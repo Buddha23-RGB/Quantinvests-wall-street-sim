@@ -1,0 +1,1718 @@
+// ============================================================================
+// STORY, PROGRESSION, MONUMENT PUZZLES & QUANTINVESTS HQ ENDGAME (js/story.js)
+// - MonumentSystem: Fuse Breaker (120s), Green -> Blue -> Red Keycards,
+//   16F Timed Chinook Hack Crate (15s), Fed Vault & Recyclers
+// - RoadmapSystem: 6 Evolution Ranks (Street Intern -> Quant Partner) +
+//   10 Lesson-Linked Finance Tasks & Interactive License Checks
+// - QuantHQSystem: Brick-and-Mortar QuantInvests.com HQ -> 6 Interior Builds
+//   (Offices, PCs, Fiber, Servers, GPU Cluster, AI Core) + 4 M&A Deals
+//   evolving HQ Tiers 1->4 + Autonomous AI Investing Engine
+// - NPCSystem: Patrolling Hazmat Scientists, Safe-Zone Turret, EMP [F], Heal [H]
+// ============================================================================
+
+// =========================================================================
+// 7. MONUMENT SYSTEM STATE MACHINE (FUSE, KEYCARDS, DOORS, ELEVATOR, HACK CRATE)
+// =========================================================================
+const MonumentSystem = {
+  powerTimer: 0,       // > 0 means NYSE Fuse Power Grid is active (120s max)
+  greenOpen: false,    // 2F Mezzanine Security Office
+  greenSlide: 0,
+  blueOpen: false,     // 1F Gold Vault
+  blueSlide: 0,
+  fedCracked: false,   // Federal Reserve Red Vault
+  fedSlide: 0,
+  hackState: 'locked', // 'locked' | 'hacking' | 'ready' | 'looted'
+  hackTimer: 15.0,
+  bellCount: 0,
+
+  inv: { fuses: 0, green: false, blue: false, red: false, tech: 0, gpu: 0, fiber: 0 },
+
+  reset() {
+    this.powerTimer = 0;
+    this.greenOpen = false; this.greenSlide = 0;
+    this.blueOpen = false;  this.blueSlide = 0;
+    this.fedCracked = false; this.fedSlide = 0;
+    this.hackState = 'locked'; this.hackTimer = 15.0;
+    this.inv = { fuses: 0, green: false, blue: false, red: false, tech: 0, gpu: 0, fiber: 0 };
+    pickups.forEach(p => p.taken = false);
+    lootCrates.forEach(c => c.looted = false);
+    if (typeof NPCSystem !== 'undefined') NPCSystem.reset();
+    this.syncUI();
+    if (typeof RoadmapSystem !== 'undefined') RoadmapSystem.syncUI();
+    if (typeof SaveSystem !== 'undefined') SaveSystem.save();
+    showToast('MONUMENT SYSTEM RESET — All puzzles, keycards, fuses, crates & Scientists respawned!');
+  },
+
+  syncUI() {
+    const setSlot = (id, text, cls) => {
+      const el = document.getElementById(id);
+      el.textContent = text;
+      el.className = 'inv-slot' + (cls ? ' ' + cls : '');
+    };
+    setSlot('slot-fuse',  `Fuse: ${this.inv.fuses}`, this.inv.fuses > 0 ? 'fuse' : '');
+    setSlot('slot-green', this.inv.green ? 'Green: Held' : 'Green Card', this.inv.green ? 'green' : '');
+    setSlot('slot-blue',  this.inv.blue  ? 'Blue: Held'  : 'Blue Card',  this.inv.blue  ? 'blue'  : '');
+    setSlot('slot-red',   this.inv.red   ? 'Red: Held'   : 'Red Card',   this.inv.red   ? 'red'   : '');
+    setSlot('slot-comp',  `Tech: ${this.inv.tech}`, this.inv.tech > 0 ? 'comp' : '');
+    setSlot('slot-gpu',   `GPU: ${this.inv.gpu}`, this.inv.gpu > 0 ? 'gpu' : '');
+    setSlot('slot-fiber', `Fiber: ${this.inv.fiber}`, this.inv.fiber > 0 ? 'fiber' : '');
+
+    const s1 = this.powerTimer > 0 || this.greenOpen || this.blueOpen;
+    const s2 = this.greenOpen;
+    const s3 = this.blueOpen;
+    const s4 = this.hackState === 'looted';
+    const s5 = this.fedCracked;
+    document.getElementById('st-fuse').classList.toggle('done', s1);
+    document.getElementById('st-green').classList.toggle('done', s2);
+    document.getElementById('st-blue').classList.toggle('done', s3);
+    document.getElementById('st-roof').classList.toggle('done', s4);
+    document.getElementById('st-fed').classList.toggle('done', s5);
+    const doneCount = [s1,s2,s3,s4,s5].filter(Boolean).length;
+    document.getElementById('prog-pct').textContent = `${doneCount}/5`;
+  }
+};
+
+
+// =========================================================================
+// 9. UNIFIED MONUMENT INTERACTION RESOLVER ([E] KEY)
+// =========================================================================
+function getInteractable() {
+  if (camMode !== 'fps' || mapOpen) return null;
+  const px = player.x, py = player.footY, pz = player.z;
+  const ms = MonumentSystem;
+
+  // 1. Collectible Pickups (Fuses & Keycards)
+  for (const pk of pickups) {
+    if (pk.taken) continue;
+    if (Math.hypot(px - pk.x, pz - pk.z) < 3.0 && Math.abs(py - (pk.y - 1.0)) < 2.2) {
+      return { type: 'pickup', pk, label: `PICK UP ${pk.label}` };
+    }
+  }
+
+  // 2. B1 Subway Electric Fuse Breaker Box (X=-6, Z=-17.3, Y=-5.8)
+  if (Math.hypot(px - (-6.0), pz - (-16.6)) < 3.2 && py < -3.0) {
+    return {
+      type: 'breaker',
+      label: ms.powerTimer > 0
+        ? `EXTEND NYSE POWER (${Math.ceil(ms.powerTimer)}s LEFT)`
+        : (ms.inv.fuses > 0 ? 'INSERT FUSE → POWER NYSE GRID (120s)' : 'BREAKER BOX (NEED ELECTRIC FUSE FROM BENCH/BULL)')
+    };
+  }
+
+  // 3. 2F Mezzanine Green Keycard Reader (X=-17.4, Z=-16.4, Y=7.2)
+  if (!ms.greenOpen && Math.hypot(px - (-17.2), pz - (-16.8)) < 3.2 && Math.abs(py - 7.2) < 1.8) {
+    if (ms.powerTimer <= 0) return { type: 'green-door', label: 'GREEN READER UNPOWERED (INSERT FUSE IN B1 SUBWAY)' };
+    return { type: 'green-door', label: ms.inv.green ? 'SWIPE GREEN KEYCARD → UNLOCK 2F OFFICE' : 'NEED GREEN KEYCARD (11 WALL LOBBY DESK)' };
+  }
+
+  // 4. 1F Gold Vault Blue Keycard Reader (X=10.6, Z=-10.3, Y=1.2)
+  if (!ms.blueOpen && Math.hypot(px - 11.2, pz - (-9.8)) < 3.2 && Math.abs(py - 1.2) < 1.8) {
+    if (ms.powerTimer <= 0) return { type: 'blue-door', label: 'BLUE READER UNPOWERED (INSERT FUSE IN B1 SUBWAY)' };
+    return { type: 'blue-door', label: ms.inv.blue ? 'SWIPE BLUE KEYCARD → UNLOCK GOLD VAULT' : 'NEED BLUE KEYCARD (INSIDE 2F GREEN OFFICE)' };
+  }
+
+  // 5. 11 Wall St Service Elevator (1F Lobby <-> 16F Roof Terrace!)
+  if (Math.hypot(px - 6.2, pz - 9.8) < 3.2 && Math.abs(py - 1.2) < 1.8) {
+    return { type: 'elev-up', label: ms.powerTimer > 0 ? 'RIDE ELEVATOR UP → 16F ROOF TERRACE' : 'ELEVATOR UNPOWERED (INSERT FUSE IN B1 SUBWAY)' };
+  }
+  if (Math.hypot(px - 7.5, pz - 6.8) < 3.2 && py > 58.0) {
+    return { type: 'elev-down', label: 'RIDE ELEVATOR DOWN → 1F 11 WALL LOBBY' };
+  }
+
+  // 6. 16F Roof Timed Hackable Locked Crate (Chinook Crate!)
+  if (ms.hackState !== 'looted' && Math.hypot(px - 14.0, pz - 8.5) < 3.5 && py > 58.0) {
+    if (ms.hackState === 'locked') {
+      return { type: 'hack-crate', label: ms.inv.red ? 'SWIPE RED CARD → START 15s CRATE HACK' : 'LOCKED CHINOOK CRATE (NEED RED KEYCARD FROM VAULT)' };
+    }
+    if (ms.hackState === 'hacking') return { type: 'hack-crate', label: `HACKING IN PROGRESS... (${Math.ceil(ms.hackTimer)}s)` };
+    if (ms.hackState === 'ready')   return { type: 'hack-crate', label: 'CLAIM HACKED CHINOOK CRATE (+250 SCRAP + 4 TECH)' };
+  }
+
+  // 7. Federal Reserve Red Keycard Vault Hatch (X=94, Z=-104, Y=0)
+  if (!ms.fedCracked && Math.hypot(px - 94.0, pz - (-104.0)) < 4.5 && Math.abs(py) < 2.0) {
+    return { type: 'fed-vault', label: ms.inv.red ? 'SWIPE RED KEYCARD → CRACK FED GOLD RESERVE (+300 SCRAP)' : 'FED RESERVE VAULT (NEED RED KEYCARD FROM NYSE)' };
+  }
+
+  // 8. Recyclers (B1 Subway X=-23.5, Z=-13.5 OR Trinity Safe Zone X=-96, Z=24)
+  const nearSubRec = Math.hypot(px - (-23.5), pz - (-13.5)) < 3.4 && py < -3.0;
+  const nearTriRec = Math.hypot(px - (-96.0), pz - 24.0) < 3.8 && Math.abs(py) < 2.0;
+  if (nearSubRec || nearTriRec) {
+    return { type: 'recycler', label: ms.inv.tech > 0 ? `RECYCLE ${ms.inv.tech} TECH TRASH → +${ms.inv.tech * 40} SCRAP` : 'RECYCLER (LOOT CRATES FOR TECH TRASH FIRST)' };
+  }
+
+  // 9. Opening Bell (2F)
+  if (Math.hypot(px - (-11.5), pz - (-15.4)) < 3.2 && Math.abs(py - 7.2) < 1.8) {
+    return { type: 'bell', label: 'RING THE NYSE OPENING BELL' };
+  }
+
+  // 10. QuantInvests.com HQ Architect & M&A Console (X=40, Z=48.5, Y=0.5)
+  if (Math.hypot(px - 40.0, pz - 48.5) < 3.6 && Math.abs(py - 0.5) < 2.0) {
+    return { type: 'qi-hq', label: 'OPEN QUANTINVESTS.COM HQ BUILDER & M&A TERMINAL [B]' };
+  }
+
+  // 10B. Giant Interactive QuantInvests Pipeline Map Cinema Wall Screen (X=40, Z=61.4, Y=0.5)
+  if (Math.hypot(px - 40.0, pz - 61.4) < 5.2 && Math.abs(py - 0.5) < 2.2) {
+    return { type: 'pipeline-wall', label: 'ENTER QUANTINVESTS 2D / 3D PIPELINE MAP SCREEN [P]' };
+  }
+
+  // 10C. Café Bellini — Mobster Espresso Counter, Don Sal Back-Room Boss & Vinny Sidewalk Lookout
+  if (Math.hypot(px - (-29.0), pz - 53.0) < 3.6 && Math.abs(py - 0.4) < 1.8) {
+    return { type: 'cafe-barista', label: 'TALK TO MARCO — ORDER DOUBLE ESPRESSO & RUMORS [E]' };
+  }
+  if (Math.hypot(px - (-40.6), pz - 56.0) < 4.2 && Math.abs(py - 0.4) < 1.8) {
+    return { type: 'cafe-don', label: 'SPEAK WITH DON SALVATORE BELLINI (BACK-ROOM STORY) [E]' };
+  }
+  if (typeof NPCSystem !== 'undefined' && NPCSystem.mobsters) {
+    const vinny = NPCSystem.mobsters.find(m => m.id === 'mob_vinny');
+    if (vinny && Math.hypot(px - vinny.x, pz - vinny.z) < 3.6 && Math.abs(py - vinny.y) < 1.8) {
+      return { type: 'cafe-vinny', label: 'TALK TO VINNY "TWO-TICKS" MORETTI (STREET INTEL) [E]' };
+    }
+  }
+
+  // 11. Subway Fast-Travel Kiosk (B1)
+  if (Math.hypot(px - 6.0, pz - (-11.0)) < 3.4 && py < -3.0) {
+    return { type: 'subway', label: 'OPEN SUBWAY FAST-TRAVEL MAP' };
+  }
+
+  // 11B. Interactive B1 4/5 Express Subway Train Boarding along Platform Edge (Z: 1.5..5.8)
+  if (py < -3.5 && pz >= 1.5 && pz <= 5.8 && px >= -24 && px <= 22) {
+    const tr = window.subwayTrainState || { atPlatform: false };
+    return tr.atPlatform
+      ? { type: 'board-train', label: 'BOARD 4/5 EXPRESS SUBWAY TRAIN (RIDE TO NEXT STATION)' }
+      : { type: 'board-train-wait', label: '4/5 EXPRESS APPROACHING — WAIT TO BOARD OR OPEN TRANSIT MAP' };
+  }
+
+  // 11. Loot Crates
+  for (const c of lootCrates) {
+    if (c.looted) continue;
+    if (Math.hypot(px - c.x, pz - c.z) < 3.2 && Math.abs(py - c.y) < 1.8) {
+      return { type: 'crate', crate: c, label: `LOOT ${c.label}` };
+    }
+  }
+  return null;
+}
+
+function doInteract() {
+  const t = getInteractable(); if (!t) return;
+  const ms = MonumentSystem;
+
+  if (t.type === 'pickup') {
+    t.pk.taken = true;
+    if (t.pk.kind === 'fuse') ms.inv.fuses++;
+    else if (t.pk.kind === 'gpu') ms.inv.gpu++;
+    else if (t.pk.kind === 'fiber') ms.inv.fiber++;
+    else ms.inv[t.pk.kind] = true;
+    ms.syncUI();
+    SoundFX.pickup();
+    showToast(`COLLECTED ${t.pk.label}`);
+  } else if (t.type === 'breaker') {
+    if (ms.inv.fuses <= 0) { showToast('NEED AN ELECTRIC FUSE — Grab the glowing fuse on the B1 workbench or Charging Bull Plaza!'); return; }
+    ms.inv.fuses--;
+    ms.powerTimer = Math.min(180, ms.powerTimer + 120);
+    ms.syncUI();
+    SoundFX.power();
+    showToast('⚡ NYSE GRID POWER RESTORED (120s) — Card Readers & 11 Wall Elevator ONLINE!');
+  } else if (t.type === 'green-door') {
+    if (ms.powerTimer <= 0) { showToast('NO POWER: Insert a Fuse in the B1 Subway Breaker first!'); return; }
+    if (!ms.inv.green) { showToast('ACCESS DENIED: Grab the Green Keycard on the 11 Wall Lobby Desk!'); return; }
+    ms.greenOpen = true; ms.syncUI(); SoundFX.card();
+    showToast('GREEN CARD ACCEPTED — 2F Security Office Unlocked! Grab the BLUE KEYCARD inside.');
+  } else if (t.type === 'blue-door') {
+    if (ms.powerTimer <= 0) { showToast('NO POWER: Insert a Fuse in the B1 Subway Breaker first!'); return; }
+    if (!ms.inv.blue) { showToast('ACCESS DENIED: Unlock the 2F Mezzanine Green Office to get the Blue Keycard!'); return; }
+    ms.blueOpen = true; ms.syncUI(); SoundFX.card();
+    showToast('BLUE CARD ACCEPTED — 1F GOLD VAULT OPEN! Grab the RED KEYCARD & Elite Loot!');
+  } else if (t.type === 'elev-up') {
+    if (ms.powerTimer <= 0) { showToast('ELEVATOR OFFLINE: Insert an Electric Fuse in the B1 Subway Breaker!'); return; }
+    rideElevator(10.0, 62.5, 8.0, -1.1, '16F 11 WALL ROOF TERRACE');
+  } else if (t.type === 'elev-down') {
+    rideElevator(9.5, 1.2, 8.8, -0.3, '1F 11 WALL LOBBY');
+  } else if (t.type === 'hack-crate') {
+    if (ms.hackState === 'locked') {
+      if (!ms.inv.red) { showToast('LOCKED: Swipe the RED KEYCARD from the 1F Gold Vault!'); return; }
+      ms.hackState = 'hacking'; ms.hackTimer = 15.0;
+      showToast('🔓 HACKING CHINOOK CRATE (15s) — Hold the 16F Roof Terrace!');
+    } else if (ms.hackState === 'ready') {
+      ms.hackState = 'looted';
+      player.scrap += 250; ms.inv.tech += 4; ms.inv.gpu += 2; ms.inv.fiber += 2; ms.syncUI();
+      showToast('🏆 CLAIMED CHINOOK CRATE: +250 SCRAP, +4 TECH, +2 GPU & +2 FIBER!');
+    }
+  } else if (t.type === 'fed-vault') {
+    if (!ms.inv.red) { showToast('LOCKED: Bring the RED KEYCARD from the NYSE Gold Vault!'); return; }
+    ms.fedCracked = true; SoundFX.card();
+    player.scrap += 300; ms.inv.tech += 5; ms.inv.gpu += 3; ms.inv.fiber += 2; ms.syncUI();
+    showToast('🏛️ FEDERAL RESERVE VAULT CRACKED: +300 SCRAP, +5 TECH, +3 GPU & +2 FIBER!');
+  } else if (t.type === 'recycler') {
+    if (ms.inv.tech <= 0) { showToast('No Tech Trash to recycle — loot Military/Elite Crates first.'); return; }
+    const gain = ms.inv.tech * 40;
+    const count = ms.inv.tech;
+    ms.inv.tech = 0; player.scrap += gain; ms.syncUI(); SoundFX.pickup();
+    RoadmapSystem.markEvent('recycled');
+    showToast(`♻️ RECYCLED ${count} TECH TRASH → +${gain} SCRAP!`);
+  } else if (t.type === 'bell') {
+    ms.bellCount++;
+    RoadmapSystem.markEvent('bell');
+    SoundFX.tone(1046, 880, 0.45, 'sine', 0.09);
+    const reg = typeof MarketEventSystem !== 'undefined' ? MarketEventSystem.getActive() : null;
+    if (reg && reg.id === 'SHORT_SQUEEZE' && MarketEventSystem.bellCooldown <= 0) {
+      MarketEventSystem.bellCooldown = 15;
+      RoadmapSystem.netWorth += 25000;
+      player.scrap += 25;
+      RoadmapSystem.syncUI();
+      showToast(`🔔 SQUEEZE OPENING BELL BONUS! +$25,000 AUM & +25 SCRAP (x${ms.bellCount})`);
+    } else {
+      showToast(`🔔 DING! NYSE OPENING BELL RUNG (x${ms.bellCount})`);
+    }
+  } else if (t.type === 'qi-hq') {
+    toggleHQModal(true);
+  } else if (t.type === 'pipeline-wall') {
+    if (typeof togglePipelineModal === 'function') togglePipelineModal(true);
+  } else if (t.type === 'cafe-barista') {
+    if (typeof StoryDialogue !== 'undefined') StoryDialogue.openSpeaker('marco');
+  } else if (t.type === 'cafe-don') {
+    if (typeof StoryDialogue !== 'undefined') StoryDialogue.openSpeaker('don');
+  } else if (t.type === 'cafe-vinny') {
+    if (typeof StoryDialogue !== 'undefined') StoryDialogue.openSpeaker('vinny');
+  } else if (t.type === 'subway' || t.type === 'board-train-wait') {
+    toggleMap(true);
+  } else if (t.type === 'board-train') {
+    const stops = ['trinity', 'fulton', 'battery', 'qihq'];
+    window._trainStopIdx = ((window._trainStopIdx || 0) + 1) % stops.length;
+    const mon = MONUMENTS.find(m => m.id === stops[window._trainStopIdx]) || MONUMENTS[0];
+    SoundFX.subwayChime();
+    travelToMonument(mon);
+    showToast(`🚇 BOARDED 4/5 EXPRESS → ARRIVING AT ${mon.name.toUpperCase()}!`);
+  } else if (t.type === 'crate') {
+    t.crate.looted = true;
+    const reg = typeof MarketEventSystem !== 'undefined' ? MarketEventSystem.getActive() : null;
+    const scrapGain = Math.round(t.crate.scrap * (reg ? reg.scrapMult : 1.0));
+    player.scrap += scrapGain;
+    ms.inv.tech += t.crate.tech;
+    ms.inv.gpu += t.crate.gpu || 0;
+    ms.inv.fiber += t.crate.fiber || 0;
+    ms.syncUI(); SoundFX.pickup();
+    if (Math.hypot(t.crate.x - (-46), t.crate.z - 138) < 25) RoadmapSystem.markEvent('bullLoot');
+    if (Math.hypot(t.crate.x - (-35), t.crate.z - 272) < 40) RoadmapSystem.markEvent('harborLoot');
+    const extras = [t.crate.tech?`+${t.crate.tech} Tech`:'', t.crate.gpu?`+${t.crate.gpu} GPU`:'', t.crate.fiber?`+${t.crate.fiber} Fiber`:''].filter(Boolean).join(', ');
+    const bonusTag = (reg && reg.scrapMult > 1) ? ` [${reg.short} +35%]` : '';
+    showToast(`LOOTED ${t.crate.label}: +${scrapGain} SCRAP${bonusTag}${extras ? ` (${extras})` : ''}`);
+  }
+  RoadmapSystem.evaluateWorldProgress();
+  if (typeof SaveSystem !== 'undefined') SaveSystem.save();
+}
+
+// =========================================================================
+// 9B. PLUG-AND-PLAY CURRICULUM ROADMAP SYSTEM (Driven by js/curriculum.js!)
+// - Supports unlimited built-in & user-created subjects (Finance, Coding/AI,
+//   History, Real Estate, Languages, Science — anything you want to learn!)
+// - Tracks independent progress per subject in localStorage
+// =========================================================================
+const RoadmapSystem = {
+  events: { visitedBull: false, bullLoot: false, visitedHarbor: false, harborLoot: false, visitedCafe: false, visitedHQ: false, recycled: false, walkedTunnel: false, bell: false },
+  progressBySubject: {}, // { [subjectId]: { quizPassed: {}, claimed: {}, currentRankId: 1 } }
+  openQuizId: null,
+  creatorOpen: false,
+  draftLessons: [],
+  netWorth: 10000,
+
+  getActiveSubject() {
+    return CurriculumRegistry.getActive();
+  },
+  getSubProg(subId) {
+    const id = subId || this.getActiveSubject().id;
+    if (!this.progressBySubject[id]) {
+      this.progressBySubject[id] = { quizPassed: {}, claimed: {}, currentRankId: 1 };
+    }
+    return this.progressBySubject[id];
+  },
+
+  load() {
+    try {
+      const raw = localStorage.getItem('nyse_rust_roadmap_v1');
+      if (!raw) return;
+      const d = JSON.parse(raw);
+      if (d.events) Object.assign(this.events, d.events);
+      if (d.progressBySubject && typeof d.progressBySubject === 'object') {
+        this.progressBySubject = d.progressBySubject;
+      } else {
+        // Seamless migration for existing Finance saves
+        this.progressBySubject.wall_street_finance = {
+          quizPassed: d.quizPassed || {},
+          claimed: d.claimed || {},
+          currentRankId: 1
+        };
+      }
+      if (typeof d.netWorth === 'number') this.netWorth = d.netWorth;
+    } catch (_) {}
+  },
+  save() {
+    try {
+      const fin = this.getSubProg('wall_street_finance');
+      localStorage.setItem('nyse_rust_roadmap_v1', JSON.stringify({
+        events: this.events,
+        progressBySubject: this.progressBySubject,
+        quizPassed: fin.quizPassed,
+        claimed: fin.claimed,
+        netWorth: this.netWorth
+      }));
+    } catch (_) {}
+  },
+  resetAll() {
+    const sub = this.getActiveSubject();
+    this.progressBySubject[sub.id] = { quizPassed: {}, claimed: {}, currentRankId: 1 };
+    if (sub.id === 'wall_street_finance') {
+      this.events = { visitedBull:false, bullLoot:false, visitedHarbor:false, harborLoot:false, visitedCafe:false, visitedHQ:false, recycled:false, walkedTunnel:false, bell:false };
+      this.netWorth = 10000;
+    }
+    this.openQuizId = null;
+    this.save(); this.syncUI(); this.renderModal();
+    showToast(`RESET PROGRESS FOR SUBJECT: ${sub.name.toUpperCase()}`);
+  },
+  switchSubject(id) {
+    const sub = CurriculumRegistry.setActive(id);
+    if (!sub) return;
+    this.openQuizId = null;
+    this.evaluateWorldProgress();
+    this.syncUI();
+    this.renderModal();
+    showToast(`${sub.icon} ACTIVE CURRICULUM: ${sub.name.toUpperCase()} (${sub.tasks.length} Lessons)`);
+    if (typeof CompanionSystem !== 'undefined') {
+      CompanionSystem.announce('CURRICULUM', `Switched learning track to "${sub.name}" (${sub.tasks.length} interactive lessons). Press [T] to explore!`, 'cyan');
+    }
+  },
+  markEvent(key) {
+    if (!this.events[key]) { this.events[key] = true; this.evaluateWorldProgress(); }
+  },
+  evaluateWorldProgress() {
+    const sub = this.getActiveSubject();
+    const prog = this.getSubProg(sub.id);
+    let changed = false;
+    for (const task of sub.tasks) {
+      const wDone = CurriculumRegistry.checkTaskWorld(task, this.events, MonumentSystem);
+      if (wDone && prog.quizPassed[task.id] && !prog.claimed[task.id]) {
+        this.completeTask(task, sub, prog);
+        changed = true;
+      }
+    }
+    if (changed) this.save();
+    this.syncUI();
+    if (roadmapModal.classList.contains('open')) this.renderModal();
+  },
+  completeTask(task, sub, prog) {
+    const activeSub = sub || this.getActiveSubject();
+    const p = prog || this.getSubProg(activeSub.id);
+    p.claimed[task.id] = true;
+    player.scrap += task.rewardScrap;
+    this.netWorth += task.rewardCash;
+    const doneCount = Object.keys(p.claimed).length;
+    let newRank = activeSub.ranks[0];
+    for (const r of activeSub.ranks) if (doneCount >= r.minDone) newRank = r;
+    if (newRank.id > p.currentRankId) {
+      p.currentRankId = newRank.id;
+      showToast(`🎖️ PROMOTED TO ${newRank.title.toUpperCase()}! (+$${task.rewardCash.toLocaleString()} & +${task.rewardScrap} SCRAP)`);
+    } else {
+      showToast(`✅ STAGE ${task.stage} COMPLETE [${task.badge}]: +$${task.rewardCash.toLocaleString()} & +${task.rewardScrap} SCRAP`);
+    }
+    this.save();
+  },
+  getRank() {
+    const sub = this.getActiveSubject();
+    const p = this.getSubProg(sub.id);
+    const doneCount = Object.keys(p.claimed).length;
+    let r = sub.ranks[0];
+    for (const rk of sub.ranks) if (doneCount >= rk.minDone) r = rk;
+    p.currentRankId = r.id;
+    return r;
+  },
+  syncUI() {
+    const sub = this.getActiveSubject();
+    const p = this.getSubProg(sub.id);
+    const rk = this.getRank();
+    document.getElementById('hud-rank-title').textContent = `${sub.icon} ${rk.short.toUpperCase()} • ${rk.era.toUpperCase()}`;
+    document.getElementById('hud-networth').textContent = `$${this.netWorth.toLocaleString()}`;
+    const next = sub.tasks.find(t => !p.claimed[t.id]);
+    document.getElementById('hud-next-task').textContent = next
+      ? `${sub.icon} Stage ${next.stage}/${sub.tasks.length}: ${next.lesson.split(':')[0]} @ ${next.monument.split('(')[0].trim()} [T]`
+      : `${sub.icon} ALL ${sub.tasks.length} LESSONS MASTERED — ${sub.name.toUpperCase()}!`;
+  },
+  renderModal() {
+    const sub = this.getActiveSubject();
+    const p = this.getSubProg(sub.id);
+    const rk = this.getRank();
+    const doneCount = Object.keys(p.claimed).length;
+
+    const hdrTitle = document.getElementById('rm-header-title');
+    if (hdrTitle) hdrTitle.textContent = `${sub.icon} ${sub.name}`;
+    const subEl = document.getElementById('rm-subtitle');
+    if (subEl) subEl.textContent = `${sub.tagline} • By ${sub.author}`;
+
+    const sel = document.getElementById('rm-subject-select');
+    if (sel) {
+      sel.innerHTML = CurriculumRegistry.subjects.map(s =>
+        `<option value="${s.id}" ${s.id === sub.id ? 'selected' : ''}>${s.icon} ${s.name} (${s.tasks.length} lessons)${s.isCustom ? ' [Custom]' : ''}</option>`
+      ).join('');
+    }
+    const delBtn = document.getElementById('rm-del-subject-btn');
+    if (delBtn) delBtn.style.display = sub.isCustom ? 'inline-block' : 'none';
+
+    document.getElementById('rm-rank-name').textContent = `${rk.title} (${rk.era})`;
+    document.getElementById('rm-networth').textContent = `$${this.netWorth.toLocaleString()}`;
+    document.getElementById('rm-done').textContent = `${doneCount} / ${sub.tasks.length}`;
+
+    const trackEl = document.getElementById('rm-rank-track');
+    trackEl.innerHTML = sub.ranks.map(r => {
+      const cls = r.id === rk.id ? 'rank-node current' : (r.id < rk.id ? 'rank-node reached' : 'rank-node');
+      return `<div class="${cls}"><div>${r.short}</div><div style="font-size:8.5px;opacity:0.8;margin-top:2px;">${r.minDone} Tasks</div></div>`;
+    }).join('');
+
+    const listEl = document.getElementById('rm-task-list');
+    listEl.innerHTML = '';
+    const firstPending = sub.tasks.find(t => !p.claimed[t.id]);
+
+    sub.tasks.forEach(task => {
+      const wDone = CurriculumRegistry.checkTaskWorld(task, this.events, MonumentSystem);
+      const qDone = !!p.quizPassed[task.id];
+      const allDone = !!p.claimed[task.id];
+      const card = document.createElement('div');
+      card.className = 'task-card' + (allDone ? ' complete' : (firstPending && firstPending.id === task.id ? ' active-stage' : ''));
+
+      const quizHtml = this.openQuizId === task.id && !qDone ? `
+        <div class="quiz-box">
+          <div style="font-size:11.5px; font-weight:800; color:#fff5d6;">${task.lesson} — Knowledge Check:</div>
+          <div style="font-size:11.5px; color:#e4dfd6;">${task.quiz.q}</div>
+          ${task.quiz.opts.map((opt, idx) => `<button class="quiz-opt" data-q="${task.id}" data-idx="${idx}">${String.fromCharCode(65+idx)}. ${opt}</button>`).join('')}
+        </div>
+      ` : '';
+
+      card.innerHTML = `
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
+          <div>
+            <span style="font-size:11px; font-weight:800; color:#ffd875;">STAGE ${task.stage}</span>
+            <span style="font-size:12.5px; font-weight:800; color:#fff; margin-left:6px;">${task.lesson}</span>
+            <span style="font-size:10.5px; color:#9bdfff; margin-left:6px;">@ ${task.monument}</span>
+          </div>
+          <div style="display:flex; gap:5px; align-items:center;">
+            <span class="pill ${wDone ? 'pill-done' : 'pill-todo'}">${wDone ? '✓ 3D Task' : '○ 3D Task'}</span>
+            <span class="pill ${qDone ? 'pill-done' : 'pill-todo'}">${qDone ? '✓ Lesson Quiz' : '○ Lesson Quiz'}</span>
+            <span class="pill" style="background:rgba(255,200,61,0.16); color:#ffd875;">+${task.rewardScrap} SCRAP / +$${task.rewardCash.toLocaleString()}</span>
+          </div>
+        </div>
+        <div style="font-size:11px; color:#c4beb4;">3D Objective: ${task.worldGoal} &nbsp;•&nbsp; Unlock: <b style="color:#80eb99;">${task.badge}</b></div>
+        <div style="display:flex; gap:6px; margin-top:2px;">
+          <button class="btn btn-sm rm-jump" data-spot="${task.spot}" data-mon="${task.monument}">Jump to Zone</button>
+          ${!qDone ? `<button class="btn btn-sm rm-quiz" data-tid="${task.id}" style="background:#7a5514; border-color:#ffc83d;">${this.openQuizId === task.id ? 'Hide Quiz' : 'Take Lesson Check'}</button>` : ''}
+          ${allDone ? `<span style="font-size:11px; font-weight:800; color:#6ce88b; align-self:center; margin-left:4px;">✓ COMPLETED &amp; CLAIMED</span>` : ''}
+        </div>
+        ${quizHtml}
+      `;
+      listEl.appendChild(card);
+    });
+
+    listEl.querySelectorAll('.rm-jump').forEach(b => {
+      b.onclick = () => {
+        const s = SPOTS[b.dataset.spot];
+        if (s) {
+          player.x = s.x; player.footY = s.y; player.z = s.z; player.vy = 0; player.yaw = s.yaw; player.pitch = s.pitch;
+          if (typeof resetHeadGlance === 'function') resetHeadGlance(true);
+          setMode('fps');
+        } else {
+          const mon = MONUMENTS.find(m => m.id === b.dataset.spot);
+          if (mon) travelToMonument(mon);
+          setMode('fps');
+        }
+        roadmapModal.classList.remove('open');
+        showToast(`OBJECTIVE ZONE: ${b.dataset.mon}`);
+      };
+    });
+    listEl.querySelectorAll('.rm-quiz').forEach(b => {
+      b.onclick = () => {
+        this.openQuizId = this.openQuizId === b.dataset.tid ? null : b.dataset.tid;
+        this.renderModal();
+      };
+    });
+    listEl.querySelectorAll('.quiz-opt').forEach(b => {
+      b.onclick = () => {
+        const task = sub.tasks.find(t => t.id === b.dataset.q);
+        const idx = parseInt(b.dataset.idx, 10);
+        if (idx === task.quiz.ans) {
+          p.quizPassed[task.id] = true;
+          this.openQuizId = null;
+          this.save();
+          showToast(`✓ CORRECT! ${task.quiz.why}`);
+          this.evaluateWorldProgress();
+        } else {
+          showToast(`✗ Try again — Hint: ${task.quiz.why}`);
+        }
+      };
+    });
+  },
+
+  wireCreatorUI() {
+    const sel = document.getElementById('rm-subject-select');
+    if (sel) sel.onchange = () => this.switchSubject(sel.value);
+
+    const panel = document.getElementById('rm-creator-panel');
+    const togglePanel = open => {
+      this.creatorOpen = typeof open === 'boolean' ? open : !this.creatorOpen;
+      if (panel) panel.classList.toggle('open', this.creatorOpen);
+    };
+    const addBtn = document.getElementById('rm-add-subject-btn');
+    if (addBtn) addBtn.onclick = () => togglePanel();
+    const closeC = document.getElementById('rmc-close');
+    if (closeC) closeC.onclick = () => togglePanel(false);
+
+    const tabF = document.getElementById('rmc-tab-form'), tabJ = document.getElementById('rmc-tab-json');
+    const paneF = document.getElementById('rmc-pane-form'), paneJ = document.getElementById('rmc-pane-json');
+    if (tabF && tabJ) {
+      tabF.onclick = () => { tabF.classList.add('active'); tabJ.classList.remove('active'); paneF.style.display = 'flex'; paneJ.style.display = 'none'; };
+      tabJ.onclick = () => { tabJ.classList.add('active'); tabF.classList.remove('active'); paneJ.style.display = 'flex'; paneF.style.display = 'none'; };
+    }
+
+    const renderDrafts = () => {
+      const el = document.getElementById('rmc-draft-list');
+      if (!el) return;
+      el.textContent = this.draftLessons.length
+        ? `Draft lessons queued (${this.draftLessons.length}): ` + this.draftLessons.map((l, i) => `${i+1}. ${l.lesson}`).join(' • ')
+        : 'Draft lessons queued: 0 (tip: fill out a lesson below and click "+ Add Lesson" or click "Save & Play Subject")';
+    };
+
+    const collectCurrentLesson = () => {
+      const lesson = (document.getElementById('rmc-lesson').value || '').trim();
+      const q = (document.getElementById('rmc-q').value || '').trim();
+      const opts = [0,1,2].map(i => (document.getElementById('rmc-opt' + i).value || '').trim()).filter(Boolean);
+      if (!lesson || !q || opts.length < 2) return null;
+      const spotEl = document.getElementById('rmc-spot');
+      const spot = spotEl.value;
+      const monLabel = spotEl.options[spotEl.selectedIndex].text.replace('Landmark: ', '');
+      const trig = document.getElementById('rmc-trigger').value;
+      return {
+        lesson, spot, monument: monLabel,
+        worldGoal: trig === 'always_ready' ? `Explore ${monLabel} or take the Lesson Check anytime` : `Complete 3D objective (${trig.replace('_', ' ')}) at ${monLabel}`,
+        worldTrigger: trig,
+        rewardScrap: 75, rewardCash: 3000, badge: `${lesson.slice(0, 22)} Badge`,
+        quiz: {
+          q, opts,
+          ans: Math.min(opts.length - 1, parseInt(document.getElementById('rmc-ans').value, 10) || 0),
+          why: (document.getElementById('rmc-why').value || '').trim() || 'Well done!'
+        }
+      };
+    };
+
+    const clearLessonFields = () => {
+      ['rmc-lesson','rmc-q','rmc-opt0','rmc-opt1','rmc-opt2','rmc-why'].forEach(id => { const el = document.getElementById(id); if (el) el.value = ''; });
+    };
+
+    const addLBtn = document.getElementById('rmc-add-lesson');
+    if (addLBtn) addLBtn.onclick = () => {
+      const l = collectCurrentLesson();
+      if (!l) { showToast('Enter a Lesson Title, Quiz Question, and at least 2 answer options!'); return; }
+      this.draftLessons.push(l);
+      clearLessonFields();
+      renderDrafts();
+      showToast(`+ Added "${l.lesson}" to draft (${this.draftLessons.length} total)`);
+    };
+
+    const saveFBtn = document.getElementById('rmc-save-form');
+    if (saveFBtn) saveFBtn.onclick = () => {
+      const name = (document.getElementById('rmc-name').value || '').trim();
+      if (!name) { showToast('Enter a Subject Name first (e.g. "Python 101" or "US History")!'); return; }
+      const pending = collectCurrentLesson();
+      if (pending) { this.draftLessons.push(pending); clearLessonFields(); }
+      if (!this.draftLessons.length) { showToast('Add at least 1 lesson & quiz question first!'); return; }
+      try {
+        const sub = CurriculumRegistry.saveCustomSubject({
+          id: name.toLowerCase().replace(/[^a-z0-9]+/g, '_') + '_' + Date.now().toString(36).slice(-3),
+          name,
+          icon: (document.getElementById('rmc-icon').value || '📚').trim() || '📚',
+          tagline: (document.getElementById('rmc-tagline').value || '').trim() || `Custom community curriculum for ${name}`,
+          author: 'You (Custom Subject)',
+          tasks: this.draftLessons
+        });
+        this.draftLessons = [];
+        document.getElementById('rmc-name').value = '';
+        document.getElementById('rmc-tagline').value = '';
+        renderDrafts();
+        togglePanel(false);
+        this.switchSubject(sub.id);
+      } catch (err) {
+        showToast('Could not save subject: ' + err.message);
+      }
+    };
+
+    const tplBtn = document.getElementById('rmc-load-tpl');
+    if (tplBtn) tplBtn.onclick = () => {
+      document.getElementById('rmc-json-area').value = CurriculumRegistry.getStarterTemplateJSON();
+      showToast('Loaded starter Curriculum JSON template — edit freely & click Import!');
+    };
+
+    const impBtn = document.getElementById('rmc-import-json');
+    if (impBtn) impBtn.onclick = () => {
+      try {
+        const parsed = JSON.parse(document.getElementById('rmc-json-area').value);
+        const sub = CurriculumRegistry.saveCustomSubject(parsed);
+        togglePanel(false);
+        this.switchSubject(sub.id);
+      } catch (err) {
+        showToast('Invalid JSON Curriculum Pack: ' + err.message);
+      }
+    };
+
+    const expBtn = document.getElementById('rm-export-subject-btn');
+    if (expBtn) expBtn.onclick = () => {
+      const json = JSON.stringify(CurriculumRegistry.toSerializable(this.getActiveSubject()), null, 2);
+      if (navigator.clipboard) navigator.clipboard.writeText(json).catch(() => {});
+      document.getElementById('rmc-json-area').value = json;
+      togglePanel(true);
+      if (tabJ) tabJ.click();
+      showToast('📋 Copied Subject JSON to clipboard & loaded in box — ready to share or open a GitHub PR!');
+    };
+
+    const delBtn = document.getElementById('rm-del-subject-btn');
+    if (delBtn) delBtn.onclick = () => {
+      const cur = this.getActiveSubject();
+      if (!cur.isCustom) return;
+      CurriculumRegistry.deleteCustomSubject(cur.id);
+      this.syncUI();
+      this.renderModal();
+      showToast(`Deleted custom subject "${cur.name}"`);
+    };
+  }
+};
+
+const roadmapModal = document.getElementById('roadmap-modal');
+function toggleRoadmap(force) {
+  const open = typeof force === 'boolean' ? force : !roadmapModal.classList.contains('open');
+  if (open) { closeAllModals('roadmap'); clearHeldKeys(); }
+  roadmapModal.classList.toggle('open', open);
+  if (open) RoadmapSystem.renderModal();
+}
+document.getElementById('btn-roadmap').onclick = () => toggleRoadmap(true);
+document.getElementById('rank-strip').onclick = () => toggleRoadmap(true);
+document.getElementById('roadmap-close').onclick = () => toggleRoadmap(false);
+document.getElementById('rm-reset-btn').onclick = () => RoadmapSystem.resetAll();
+RoadmapSystem.wireCreatorUI();
+RoadmapSystem.load();
+
+// =========================================================================
+// 9C. QUANTINVESTS.COM HQ BUILDER, M&A SYNDICATE & AUTONOMOUS AI INVESTING ENGINE
+// =========================================================================
+const HQ_BUILDS = [
+  {
+    id: 'offices', name: 'Executive Glass Offices & Branded Lobby',
+    desc: 'Construct glass-walled executive suites, slate floors, and the illuminated "QuantInvests.com — Where The Quant Invests For You" feature wall inside HQ.',
+    cost: { scrap: 80, tech: 1, gpu: 0, fiber: 0, fuse: 0 },
+    perk: '+15% AI Readiness • Branded HQ Interior'
+  },
+  {
+    id: 'workstations', name: 'Quant Trading Workstations (6-Monitor PCs)',
+    desc: 'Build 4 multi-monitor quant desks displaying live Candlestick, CI ±20 & Multiplier screens inside your HQ.',
+    cost: { scrap: 120, tech: 2, gpu: 1, fiber: 0, fuse: 0 },
+    perk: '+$350/sec Manual Quant Desk Alpha • +15% AI Compute'
+  },
+  {
+    id: 'fiber', name: 'Co-Lo Optical Fiber Switch & NYSE Feed',
+    desc: 'Install a glowing cyan fiber-optic rack linking QuantInvests HQ directly across Wall St to the NYSE matching engine.',
+    cost: { scrap: 160, tech: 1, gpu: 0, fiber: 2, fuse: 1 },
+    perk: '1.5x Desk Yield • Sub-ms Co-Lo Feed • +15% AI Compute'
+  },
+  {
+    id: 'servers', name: 'Liquid-Cooled Server Rack Cluster (4x Blades)',
+    desc: 'Assemble 4 obsidian-and-teal server blades with real-time telemetry LEDs along the east wall of your HQ.',
+    cost: { scrap: 240, tech: 3, gpu: 2, fiber: 1, fuse: 0 },
+    perk: '+25% AI Compute Power • Live Backtest Engine'
+  },
+  {
+    id: 'gpuCluster', name: 'Tensor GPU Quant Supercluster',
+    desc: 'Build twin neon-teal GPU compute monoliths in the rear server bay to train your autonomous investment model.',
+    cost: { scrap: 360, tech: 4, gpu: 3, fiber: 2, fuse: 0 },
+    perk: '+30% AI Compute Power • Unlocks Autonomous AI Core'
+  },
+  {
+    id: 'aiCore', name: 'Autonomous QuantInvests AI Model Core',
+    desc: 'Construct the floating holographic QuantInvests Neural Core in HQ center. Activates AUTONOMOUS AI INVESTING ("Where The Quant Invests For You")!',
+    cost: { scrap: 450, tech: 4, gpu: 3, fiber: 2, fuse: 1 },
+    reqBuilds: ['offices','workstations','fiber','servers','gpuCluster'],
+    reqMnaCount: 2,
+    perk: 'AUTONOMOUS AI INVESTS FOR YOU • Live Auto-Trading Feed & AUM Compounding!'
+  }
+];
+
+const MNA_DEALS = [
+  {
+    id: 'mna_broker', name: 'Acquire: Bowling Green Retail Brokerage',
+    monument: 'bull', targetPos: [-46, 138],
+    cash: 15000, scrap: 100,
+    grant: { gpu: 2, fiber: 1, tech: 2 }, yieldPerSec: 450,
+    desc: 'Absorb retail order flow at Bowling Green. Upgrades QuantInvests HQ to Tier 2 (6-story glass fund tower) + supplies 2 GPUs.'
+  },
+  {
+    id: 'mna_clearing', name: 'Acquire: Fulton Clearing & Fiber Exchange',
+    monument: 'fulton', targetPos: [-20, -182],
+    cash: 40000, scrap: 200,
+    grant: { gpu: 1, fiber: 3, tech: 2 }, yieldPerSec: 1200,
+    desc: 'Acquire underground fiber clearing infrastructure at Fulton Hub. Upgrades HQ to Tier 3 (14-story obsidian Quant Tower) + 3 Fiber Relays.'
+  },
+  {
+    id: 'mna_prop', name: 'Acquire: Wall Street Prop Market Maker',
+    monument: 'wtc', targetPos: [-172, -140],
+    cash: 85000, scrap: 300,
+    grant: { gpu: 4, fiber: 2, tech: 4 }, yieldPerSec: 2800,
+    desc: 'Merge with a high-frequency market-making desk. Supplies 4 Tensor GPUs & satisfies the 2-deal M&A requirement for the AI Core!'
+  },
+  {
+    id: 'mna_bank', name: 'Mega-Merger: Lower Manhattan Institutional Bank',
+    monument: 'fed', targetPos: [94, -120],
+    cash: 175000, scrap: 450, reqAI: true,
+    grant: { gpu: 4, fiber: 4, tech: 6 }, yieldPerSec: 9500,
+    desc: 'Consolidate Wall Street into the futuristic Tier 4 QUANTINVESTS.COM SPIRE ("Where The Quant Invests For You" sky-billboard) + 5x AI AUM compounding!'
+  }
+];
+
+const AI_TICKERS = ['NVDA','AAPL','SPY','MSFT','AMD','LLY','JPM','META','QQQ','GS','XLE','TLT'];
+
+const QuantHQSystem = {
+  built: {},
+  acquired: {},
+  tab: 'build',
+  drawsInt: [],
+  drawsTop: [],
+  aiTickTimer: 0,
+  passiveTimer: 0,
+  recentTrades: [],
+
+  load() {
+    try {
+      const raw = localStorage.getItem('nyse_rust_qihq_v1');
+      if (!raw) return;
+      const d = JSON.parse(raw);
+      if (d.built) this.built = d.built;
+      if (d.acquired) this.acquired = d.acquired;
+      if (d.inv) Object.assign(MonumentSystem.inv, d.inv);
+      if (typeof d.scrap === 'number') player.scrap = Math.max(player.scrap, d.scrap);
+    } catch (_) {}
+  },
+  save() {
+    try {
+      localStorage.setItem('nyse_rust_qihq_v1', JSON.stringify({
+        built: this.built, acquired: this.acquired, inv: MonumentSystem.inv, scrap: player.scrap
+      }));
+    } catch (_) {}
+  },
+  getMnaCount() { return Object.keys(this.acquired).length; },
+  getTier() {
+    if (this.acquired.mna_bank && this.built.aiCore) return 4;
+    if (this.getMnaCount() >= 2) return 3;
+    if (this.getMnaCount() >= 1) return 2;
+    return 1;
+  },
+  getTierTitle() {
+    const t = this.getTier();
+    if (t === 4) return 'Tier 4 — FUTURISTIC QUANTINVESTS SPIRE (24F • AI AUTONOMOUS)';
+    if (t === 3) return 'Tier 3 — Institutional Quant Tower (14F)';
+    if (t === 2) return 'Tier 2 — Boutique Wall St Quant Fund (6F)';
+    return 'Tier 1 — Brick & Mortar Seed Loft (2F)';
+  },
+  getAIComputePct() {
+    let p = 0;
+    if (this.built.offices) p += 15;
+    if (this.built.workstations) p += 15;
+    if (this.built.fiber) p += 15;
+    if (this.built.servers) p += 25;
+    if (this.built.gpuCluster) p += 30;
+    return p;
+  },
+  getPassivePerSec() {
+    let rate = 0;
+    if (this.built.workstations) rate += 350;
+    if (this.built.fiber) rate *= 1.5;
+    MNA_DEALS.forEach(d => { if (this.acquired[d.id]) rate += d.yieldPerSec; });
+    if (this.built.aiCore) rate += this.acquired.mna_bank ? 28000 : 6500;
+    return Math.round(rate);
+  },
+
+  rebuild3D() {
+    this.drawsInt.forEach(d => gl.deleteBuffer(d.buf));
+    this.drawsTop.forEach(d => gl.deleteBuffer(d.buf));
+    const gInt = mkGroup(), gTop = mkGroup();
+    const tier = this.getTier();
+    const teal = [0.00, 0.95, 1.00], dark = [0.06, 0.08, 0.13], slate = [0.16, 0.20, 0.27];
+
+    if (this.built.offices) {
+      // Flanking Brushed-Steel Columns around the Giant South Pipeline Cinema Wall Screen
+      addBox(gInt, 'solid', 31.5, 4.2, 65.85, 0.48, 6.6, 0.48, dark);
+      addBox(gInt, 'solid', 48.5, 4.2, 65.85, 0.48, 6.6, 0.48, dark);
+      // Executive Glass Conference Room (West Wing X: 28..34.8, Z: 51..61.5)
+      addBox(gInt, 'porticoGlass', 34.8, 2.6, 56.2, 0.16, 4.2, 10.6, [0.70, 0.98, 0.92]);
+      addBox(gInt, 'solid', 34.8, 4.75, 56.2, 0.26, 0.14, 10.8, teal, { emissive: 0.95 });
+      addBox(gInt, 'solid', 34.8, 0.62, 56.2, 0.24, 0.20, 10.8, dark);
+      // Long Walnut Boardroom Table + 6 Leather Conference Chairs + Presentation Screen
+      addBox(gInt, 'woodPanel', 31.2, 1.16, 56.2, 2.1, 0.14, 6.8, [0.95, 0.90, 0.84]);
+      addBox(gInt, 'solid',     31.2, 0.82, 54.0, 1.2, 0.64, 0.4, dark);
+      addBox(gInt, 'solid',     31.2, 0.82, 58.4, 1.2, 0.64, 0.4, dark);
+      addBox(gInt, 'solid',     31.2, 1.25, 56.2, 0.35, 0.04, 5.6, teal, { emissive: 0.65 });
+      for (const cz of [53.8, 56.2, 58.6]) {
+        for (const [cx, bx] of [[29.6, 29.25], [32.8, 33.15]]) {
+          addBox(gInt, 'solid', cx, 0.94, cz, 0.68, 0.14, 0.68, [0.16, 0.19, 0.23]);
+          addBox(gInt, 'solid', bx, 1.38, cz, 0.14, 0.84, 0.66, [0.18, 0.21, 0.26]);
+        }
+      }
+      addBox(gInt, 'nyseBoard', 27.95, 3.2, 56.2, 0.10, 2.4, 4.8, [1,1,1], { uvStretch: true, emissive: 0.82 });
+    }
+
+    if (this.built.workstations) {
+      // 4 Ergonomic 6-Monitor Quant Trading Workstations + Desktop PCs + Leather Chairs
+      [[36.6, 52.8], [43.4, 52.8], [36.6, 58.4], [43.4, 58.4]].forEach(([wx, wz]) => {
+        addBox(gInt, 'solid', wx, 1.26, wz, 3.4, 0.12, 1.35, slate);
+        addBox(gInt, 'solid', wx - 1.5, 0.88, wz, 0.16, 0.76, 1.2, dark);
+        addBox(gInt, 'solid', wx + 1.5, 0.88, wz, 0.16, 0.76, 1.2, dark);
+        // 3 Lower + 3 Upper Curved Quant Monitors (6-Monitor Trading Desk!)
+        for (const dx of [-0.95, 0, 0.95]) {
+          addBox(gInt, 'qiScreen', wx + dx, 1.72, wz - 0.15, 0.86, 0.56, 0.07, [1,1,1], { uvStretch: true, emissive: 0.85 });
+          addBox(gInt, 'qiScreen', wx + dx, 2.34, wz - 0.18, 0.86, 0.50, 0.07, [1,1,1], { uvStretch: true, emissive: 0.80 });
+        }
+        // Under-desk #00F2C3 LED strip + Glowing Quant Tower PC + Ergonomic Chair
+        addBox(gInt, 'solid', wx, 1.18, wz + 0.66, 3.2, 0.07, 0.07, teal, { emissive: 0.95 });
+        addBox(gInt, 'solid', wx + 1.22, 0.88, wz + 0.1, 0.36, 0.70, 0.62, dark);
+        addBox(gInt, 'solid', wx + 1.22, 0.88, wz + 0.42, 0.24, 0.52, 0.05, teal, { emissive: 0.9 });
+        addBox(gInt, 'solid', wx, 0.96, wz + 1.15, 0.74, 0.14, 0.74, dark);
+        addBox(gInt, 'solid', wx, 1.48, wz + 1.48, 0.72, 0.96, 0.14, [0.16, 0.20, 0.25]);
+      });
+    }
+
+    if (this.built.fiber) {
+      // Co-Lo Optical Fiber Switch Cabinet + Overhead Glowing #00F2C3 Ceiling Conduits
+      addBox(gInt, 'solid', 49.8, 2.3, 47.2, 2.0, 3.6, 1.6, dark);
+      addBox(gInt, 'solid', 49.8, 2.6, 46.36, 1.45, 2.4, 0.08, [0.18, 0.88, 1.0], { emissive: 0.95 });
+      addBox(gInt, 'solid', 49.8, 4.8, 45.2, 0.24, 0.24, 4.8, teal, { emissive: 0.95 });
+      addBox(gInt, 'solid', 49.8, 4.8, 53.6, 0.22, 0.22, 12.8, teal, { emissive: 0.92 });
+      addBox(gInt, 'solid', 44.8, 4.8, 55.5, 10.0, 0.22, 0.22, [0.18, 0.88, 1.0], { emissive: 0.90 });
+    }
+
+    if (this.built.servers) {
+      // 4 Liquid-Cooled Institutional Server Cabinets with Multi-Band Telemetry LEDs & Coolant Manifolds
+      for (let sz = 51.0; sz <= 60.0; sz += 3.0) {
+        addBox(gInt, 'solid', 50.2, 2.35, sz, 1.85, 3.7, 2.25, [0.07, 0.10, 0.14]);
+        addBox(gInt, 'solid', 49.24, 3.55, sz, 0.08, 0.35, 1.7, teal, { emissive: 0.95 });
+        addBox(gInt, 'solid', 49.24, 2.65, sz, 0.08, 0.45, 1.7, [0.20, 0.92, 0.50], { emissive: 0.90 });
+        addBox(gInt, 'solid', 49.24, 1.70, sz, 0.08, 0.45, 1.7, [0.20, 0.72, 1.0], { emissive: 0.90 });
+        addBox(gInt, 'solid', 50.2, 4.28, sz, 1.65, 0.18, 2.05, [0.16, 0.78, 0.98], { emissive: 0.80 });
+      }
+      addBox(gInt, 'solid', 49.1, 0.54, 55.5, 0.16, 0.06, 11.8, teal, { emissive: 0.95 });
+    }
+
+    if (this.built.gpuCluster) {
+      // Twin Monolithic Tensor GPU Superclusters with Liquid-Cooling Towers & Optical Core Bus
+      for (const gx of [33.2, 46.8]) {
+        addBox(gInt, 'solid',    gx, 2.65, 63.2, 3.7, 4.3, 2.5, [0.06, 0.10, 0.14]);
+        addBox(gInt, 'solid',    gx, 2.75, 61.92, 2.9, 3.3, 0.10, teal, { emissive: 0.95 });
+        addBox(gInt, 'qiScreen', gx, 2.75, 61.84, 2.2, 1.8, 0.06, [1,1,1], { uvStretch: true, emissive: 0.90 });
+        addCylinder(gInt, 'solid', gx, 5.05, 63.2, 0.85, 1.15, 0.72, 10, [0.22, 0.88, 1.0], 0.88);
+      }
+      addBox(gInt, 'solid', 40.0, 0.55, 60.0, 0.32, 0.08, 6.2, teal, { emissive: 0.95 });
+    }
+
+    if (this.built.aiCore) {
+      // Autonomous AI Model Core Obsidian Energy Pylons surrounding the Floating Neural Core!
+      for (const [px, pz] of [[37.6, 53.1], [42.4, 53.1], [37.6, 57.9], [42.4, 57.9]]) {
+        addBox(gInt, 'solid', px, 2.4, pz, 0.38, 3.8, 0.38, dark);
+        addBox(gInt, 'solid', px, 2.4, pz, 0.44, 0.24, 0.44, teal, { emissive: 1.0 });
+        addBox(gInt, 'solid', px, 4.2, pz, 0.46, 0.28, 0.46, teal, { emissive: 1.0 });
+      }
+    }
+
+    if (tier === 1) {
+      addBox(gTop, 'marble', 40.0, 8.3, 55.0, 26.8, 0.9, 24.8, [0.58, 0.36, 0.28], { bottomFace: true });
+    } else if (tier === 2) {
+      addBox(gTop, 'qiGlass', 40.0, 17.0, 55.0, 25.0, 18.0, 23.0, [0.95, 1.0, 1.0], { uvTile: 12 });
+      addBox(gTop, 'solid', 40.0, 26.4, 55.0, 25.8, 0.8, 23.8, teal, { emissive: 0.85 });
+      addBox(gTop, 'qiBrand', 40.0, 22.0, 43.3, 18.0, 5.5, 0.3, [1,1,1], { uvStretch: true, emissive: 0.75 });
+    } else if (tier === 3) {
+      addBox(gTop, 'qiGlass', 40.0, 28.0, 55.0, 25.0, 40.0, 23.0, [1,1,1], { uvTile: 14 });
+      addBox(gTop, 'qiGlass', 40.0, 54.0, 55.0, 19.5, 14.0, 18.0, [1,1,1], { uvTile: 12 });
+      for (const fx of [27.3, 52.7]) {
+        addBox(gTop, 'solid', fx, 28.0, 43.3, 0.65, 40.0, 0.65, teal, { emissive: 0.95 });
+        addBox(gTop, 'solid', fx, 28.0, 66.7, 0.65, 40.0, 0.65, teal, { emissive: 0.95 });
+      }
+      addBox(gTop, 'solid', 40.0, 61.4, 55.0, 20.4, 0.9, 18.8, teal, { emissive: 0.95 });
+      addBox(gTop, 'qiBrand', 40.0, 44.0, 43.2, 22.0, 7.5, 0.4, [1,1,1], { uvStretch: true, emissive: 0.85 });
+    } else if (tier === 4) {
+      addBox(gTop, 'qiGlass', 40.0, 32.0, 55.0, 25.4, 48.0, 23.4, [1,1,1], { uvTile: 14 });
+      addBox(gTop, 'solid', 40.0, 56.5, 55.0, 28.4, 1.2, 26.4, teal, { emissive: 0.95 });
+      addBox(gTop, 'qiGlass', 40.0, 72.0, 55.0, 19.6, 30.0, 18.4, [1,1,1], { uvTile: 12 });
+      addBox(gTop, 'solid', 40.0, 87.4, 55.0, 21.0, 1.0, 19.6, teal, { emissive: 1.0 });
+      addHippedRoof(gTop, 'qiGlass', 40.0, 88.0, 55.0, 18.0, 16.5, 7.0, 6.5, 9.0, [0.8, 1.0, 0.96]);
+      addCylinder(gTop, 'solid', 40.0, 108.0, 55.0, 0.4, 1.6, 24.0, 8, teal, 1.0);
+      for (const fx of [27.2, 52.8]) for (const fz of [43.2, 66.8]) {
+        addBox(gTop, 'solid', fx, 32.0, fz, 0.85, 48.0, 0.85, teal, { emissive: 1.0 });
+      }
+      addBox(gTop, 'qiBrand', 40.0, 68.0, 45.5, 22.0, 9.5, 0.5, [1,1,1], { uvStretch: true, emissive: 0.95 });
+      addBox(gTop, 'qiBrand', 29.8, 68.0, 55.0, 20.0, 9.5, 0.5, [1,1,1], { rotY: Math.PI/2, uvStretch: true, emissive: 0.95 });
+    }
+
+    MNA_DEALS.forEach(d => {
+      if (!this.acquired[d.id]) return;
+      const [rx, rz] = d.targetPos;
+      const topY = d.id === 'mna_prop' ? 198 : (d.id === 'mna_bank' ? 40 : (d.id === 'mna_clearing' ? 24 : 11));
+      addBox(gTop, 'qiBrand', rx, topY, rz, 14.0, 4.5, 0.5, [1,1,1], { uvStretch: true, emissive: 0.95 });
+    });
+
+    this.drawsInt = uploadGroup(gInt, false);
+    this.drawsTop = uploadGroup(gTop, false);
+  },
+
+  canAffordBuild(item) {
+    const c = item.cost, inv = MonumentSystem.inv;
+    if (this.built[item.id]) return false;
+    if (item.reqBuilds && item.reqBuilds.some(k => !this.built[k])) return false;
+    if (item.reqMnaCount && this.getMnaCount() < item.reqMnaCount) return false;
+    return player.scrap >= c.scrap && inv.tech >= c.tech && inv.gpu >= c.gpu && inv.fiber >= c.fiber && inv.fuses >= c.fuse;
+  },
+
+  buyBuild(id) {
+    const item = HQ_BUILDS.find(b => b.id === id);
+    if (!item || !this.canAffordBuild(item)) { showToast('Missing required electronics, scrap, or M&A tier!'); return; }
+    const c = item.cost, inv = MonumentSystem.inv;
+    player.scrap -= c.scrap; inv.tech -= c.tech; inv.gpu -= c.gpu; inv.fiber -= c.fiber; inv.fuses -= c.fuse;
+    this.built[id] = true;
+    this.rebuild3D();
+    MonumentSystem.syncUI();
+    this.save();
+    this.renderModal();
+    if (id === 'aiCore') {
+      document.getElementById('ai-live-panel').classList.add('active');
+      showToast('🤖 AUTONOMOUS QUANTINVESTS AI CORE ONLINE — "WHERE THE QUANT INVESTS FOR YOU"!');
+    } else {
+      showToast(`🏗️ BUILT IN QUANTINVESTS HQ: ${item.name.toUpperCase()}!`);
+    }
+  },
+
+  buyMna(id) {
+    const deal = MNA_DEALS.find(d => d.id === id);
+    if (!deal || this.acquired[id]) return;
+    if (deal.reqAI && !this.built.aiCore) { showToast('Build the Autonomous AI Core inside HQ before executing the Mega-Merger!'); return; }
+    if (RoadmapSystem.netWorth < deal.cash || player.scrap < deal.scrap) {
+      showToast(`Need $${deal.cash.toLocaleString()} Fund Capital & ${deal.scrap} SCRAP!`);
+      return;
+    }
+    RoadmapSystem.netWorth -= deal.cash;
+    player.scrap -= deal.scrap;
+    this.acquired[id] = true;
+    MonumentSystem.inv.gpu += deal.grant.gpu;
+    MonumentSystem.inv.fiber += deal.grant.fiber;
+    MonumentSystem.inv.tech += deal.grant.tech;
+    this.rebuild3D();
+    MonumentSystem.syncUI();
+    RoadmapSystem.syncUI();
+    this.save();
+    this.renderModal();
+    showToast(`🤝 M&A CLOSED: ${deal.name.toUpperCase()} → HQ EVOLVED TO ${this.getTierTitle()}!`);
+  },
+
+  buyElectronic(kind, scrapCost) {
+    if (player.scrap < scrapCost) { showToast(`Need ${scrapCost} SCRAP (or scavenge free across Lower Manhattan monuments!)`); return; }
+    player.scrap -= scrapCost;
+    if (kind === 'fuse') MonumentSystem.inv.fuses++;
+    else MonumentSystem.inv[kind]++;
+    MonumentSystem.syncUI();
+    this.save();
+    this.renderModal();
+    showToast(`PURCHASED +1 ${kind.toUpperCase()} FOR ${scrapCost} SCRAP`);
+  },
+
+  tick(dt) {
+    const reg = typeof MarketEventSystem !== 'undefined' ? MarketEventSystem.getActive() : { aiMult: 1, passiveMult: 1, longBias: 0.65, short: 'STEADY' };
+    const pps = Math.round(this.getPassivePerSec() * (reg.passiveMult || 1));
+    if (pps > 0) {
+      this.passiveTimer += dt;
+      if (this.passiveTimer >= 1.0) {
+        RoadmapSystem.netWorth += pps;
+        this.passiveTimer -= 1.0;
+        RoadmapSystem.syncUI();
+      }
+    }
+    const panel = document.getElementById('ai-live-panel');
+    if (this.built.aiCore) {
+      panel.classList.add('active');
+      this.aiTickTimer += dt;
+      const mult = (this.acquired.mna_bank ? 5.0 : 1.0) * (reg.aiMult || 1.0);
+      if (this.aiTickTimer >= 2.4) {
+        this.aiTickTimer = 0;
+        const sym = AI_TICKERS[Math.floor(Math.random() * AI_TICKERS.length)];
+        const bullish = Math.random() < (reg.longBias ?? 0.65);
+        const ci = bullish ? (22 + Math.floor(Math.random() * 45)) : -(22 + Math.floor(Math.random() * 40));
+        const sigM = bullish ? (3 + Math.floor(Math.random() * 5)) : -(3 + Math.floor(Math.random() * 5));
+        const pnl = Math.round((2800 + Math.random() * 5400) * mult);
+        RoadmapSystem.netWorth += pnl;
+        const side = bullish ? 'LONG ' : 'SHORT';
+        const tag = reg.id && reg.id !== 'NORMAL' ? ` [${reg.short}]` : '';
+        this.recentTrades.unshift(`${side} ${sym} +$${pnl.toLocaleString()} | CI ${ci>0?'+':''}${ci}${tag}`);
+        if (this.recentTrades.length > 3) this.recentTrades.pop();
+        document.getElementById('ai-trade-log').innerHTML = this.recentTrades.join('<br/>');
+        const aum = RoadmapSystem.netWorth;
+        document.getElementById('ai-aum-pill').textContent = aum >= 1e9 ? `$${(aum/1e9).toFixed(2)}B AUM` : (aum >= 1e6 ? `$${(aum/1e6).toFixed(2)}M AUM` : `$${Math.round(aum/1000)}K AUM`);
+        SoundFX.trade();
+        RoadmapSystem.syncUI();
+      }
+    } else {
+      panel.classList.remove('active');
+    }
+  },
+
+  renderModal() {
+    const inv = MonumentSystem.inv;
+    document.getElementById('hq-tier-lbl').textContent = this.getTierTitle();
+    document.getElementById('hq-cash-lbl').textContent = `$${RoadmapSystem.netWorth.toLocaleString()}`;
+    document.getElementById('hq-scrap-lbl').textContent = player.scrap;
+    document.getElementById('hq-elec-lbl').textContent = `${inv.tech} Tech • ${inv.gpu} GPU • ${inv.fiber} Fiber • ${inv.fuses} Fuse`;
+    document.getElementById('hq-ai-lbl').textContent = this.built.aiCore
+      ? `100% AUTONOMOUS (+$${this.getPassivePerSec().toLocaleString()}/s)`
+      : `${this.getAIComputePct()}% (${this.getMnaCount()}/2 M&A)`;
+
+    ['build','mna','parts'].forEach(t => document.getElementById('hq-tab-' + t).classList.toggle('active', this.tab === t));
+    const body = document.getElementById('hq-tab-content');
+
+    if (this.tab === 'build') {
+      body.innerHTML = `<div class="qi-grid">${HQ_BUILDS.map(item => {
+        const done = !!this.built[item.id];
+        const ok = this.canAffordBuild(item);
+        const c = item.cost;
+        const costStr = [
+          c.scrap ? `${c.scrap} Scrap` : '', c.tech ? `${c.tech} Tech` : '',
+          c.gpu ? `${c.gpu} GPU` : '', c.fiber ? `${c.fiber} Fiber` : '', c.fuse ? `${c.fuse} Fuse` : ''
+        ].filter(Boolean).join(' • ');
+        const reqStr = item.reqMnaCount ? `<div style="font-size:10px;color:#ffd875;">Requires all 5 builds + ${item.reqMnaCount} M&amp;A Deals (${this.getMnaCount()}/${item.reqMnaCount})</div>` : '';
+        return `
+          <div class="qi-item ${done ? 'built' : ''}">
+            <div>
+              <div style="font-size:12.5px;font-weight:800;color:${done ? '#00f2c3' : '#fff'};">${done ? '✓ ' : ''}${item.name}</div>
+              <div style="font-size:10.5px;color:#9eb0c2;margin-top:4px;line-height:1.4;">${item.desc}</div>
+              <div style="font-size:10px;color:#6ce88b;margin-top:5px;font-weight:700;">${item.perk}</div>
+              ${reqStr}
+            </div>
+            <div style="margin-top:8px;display:flex;justify-content:space-between;align-items:center;gap:6px;">
+              <span style="font-size:10px;color:#ffd875;font-family:monospace;">${costStr}</span>
+              ${done ? '<span style="font-size:10px;font-weight:800;color:#00f2c3;">INSTALLED</span>' : `<button class="qi-btn hq-do-build" data-id="${item.id}" ${ok ? '' : 'disabled'}>Build</button>`}
+            </div>
+          </div>
+        `;
+      }).join('')}</div>`;
+      body.querySelectorAll('.hq-do-build').forEach(b => b.onclick = () => this.buyBuild(b.dataset.id));
+    } else if (this.tab === 'mna') {
+      body.innerHTML = `<div class="qi-grid">${MNA_DEALS.map(d => {
+        const done = !!this.acquired[d.id];
+        const ok = !done && RoadmapSystem.netWorth >= d.cash && player.scrap >= d.scrap && (!d.reqAI || this.built.aiCore);
+        return `
+          <div class="qi-item ${done ? 'built' : ''}">
+            <div>
+              <div style="font-size:12.5px;font-weight:800;color:${done ? '#00f2c3' : '#fff'};">${done ? '✓ ' : ''}${d.name}</div>
+              <div style="font-size:10.5px;color:#9eb0c2;margin-top:4px;line-height:1.4;">${d.desc}</div>
+              <div style="font-size:10px;color:#6ce88b;margin-top:5px;font-weight:700;">Grants: +${d.grant.gpu} GPU, +${d.grant.fiber} Fiber, +${d.grant.tech} Tech • +$${d.yieldPerSec.toLocaleString()}/s</div>
+              ${d.reqAI ? '<div style="font-size:10px;color:#00f2c3;">Requires Autonomous AI Core Online</div>' : ''}
+            </div>
+            <div style="margin-top:8px;display:flex;justify-content:space-between;align-items:center;gap:6px;">
+              <span style="font-size:10px;color:#ffd875;font-family:monospace;">$${d.cash.toLocaleString()} + ${d.scrap} Scrap</span>
+              ${done ? '<span style="font-size:10px;font-weight:800;color:#00f2c3;">ACQUIRED</span>' : `<button class="qi-btn hq-do-mna" data-id="${d.id}" ${ok ? '' : 'disabled'}>Acquire</button>`}
+            </div>
+          </div>
+        `;
+      }).join('')}</div>`;
+      body.querySelectorAll('.hq-do-mna').forEach(b => b.onclick = () => this.buyMna(b.dataset.id));
+    } else {
+      body.innerHTML = `
+        <div style="font-size:11.5px;color:#b8c7d6;line-height:1.5;margin-bottom:8px;">
+          Scavenge <b>Tensor GPU Chips</b>, <b>Optical Fiber Relays</b>, <b>Tech Trash</b>, and <b>Electric Fuses</b> across NYSE (1F/2F/Vault/16F), B1 Subway Tunnels, Fulton Hub, Fed Reserve &amp; Charging Bull — or procure extra electronics below with SCRAP:
+        </div>
+        <div class="qi-grid">
+          <div class="qi-item"><div><b>+1 Tech Trash</b><div style="font-size:10.5px;color:#9eb0c2;">Used for glass offices, trading PCs &amp; server racks.</div></div><button class="qi-btn hq-buy-part" data-k="tech" data-c="45">Buy (45 Scrap)</button></div>
+          <div class="qi-item"><div><b class="qi-teal">+1 Tensor GPU Chip</b><div style="font-size:10.5px;color:#9eb0c2;">Powers quant workstations, GPU supercluster &amp; AI Core.</div></div><button class="qi-btn hq-buy-part" data-k="gpu" data-c="90">Buy (90 Scrap)</button></div>
+          <div class="qi-item"><div><b style="color:#38d9ff;">+1 Optical Fiber Relay</b><div style="font-size:10.5px;color:#9eb0c2;">Links QuantInvests HQ directly to NYSE matching engine.</div></div><button class="qi-btn hq-buy-part" data-k="fiber" data-c="75">Buy (75 Scrap)</button></div>
+          <div class="qi-item"><div><b style="color:#ffd875;">+1 Electric Fuse</b><div style="font-size:10.5px;color:#9eb0c2;">Powers NYSE B1 Breaker Box &amp; HQ Co-Lo Switch.</div></div><button class="qi-btn hq-buy-part" data-k="fuse" data-c="40">Buy (40 Scrap)</button></div>
+        </div>
+      `;
+      body.querySelectorAll('.hq-buy-part').forEach(b => b.onclick = () => this.buyElectronic(b.dataset.k, parseInt(b.dataset.c, 10)));
+    }
+  }
+};
+
+const hqModal = document.getElementById('hq-modal');
+function toggleHQModal(force) {
+  const open = typeof force === 'boolean' ? force : !hqModal.classList.contains('open');
+  if (open) { closeAllModals('hq'); clearHeldKeys(); }
+  hqModal.classList.toggle('open', open);
+  if (open) QuantHQSystem.renderModal();
+}
+document.getElementById('btn-hq').onclick = () => toggleHQModal(true);
+document.getElementById('hq-close').onclick = () => toggleHQModal(false);
+['build','mna','parts'].forEach(t => {
+  document.getElementById('hq-tab-' + t).onclick = () => { QuantHQSystem.tab = t; QuantHQSystem.renderModal(); };
+});
+QuantHQSystem.load();
+QuantHQSystem.rebuild3D();
+
+// =========================================================================
+// 9D. PATROLLING HAZMAT SCIENTISTS, SAFE-ZONE TURRET, EMP [F] & MEDKIT [H]
+// =========================================================================
+const NPCSystem = {
+  empFlash: 0,
+  scientists: [
+    { id: 'sci_nyse', name: 'NYSE Hazmat Scientist', x: -12, y: 1.2,  z: -1.5,   ax: -14, az: -7.5, bx: -10, bz: 4.5,  t: 0, dir: 1, spd: 0.16, alive: true },
+    { id: 'sci_roof', name: '16F Roof Scientist',    x: 15,  y: 62.5, z: 7.5,    ax: 8,   az: 7.5,  bx: 21,  bz: 8.5,  t: 0, dir: 1, spd: 0.22, alive: true },
+    { id: 'sci_fed',  name: 'Fed Reserve Guard',     x: 94,  y: 0.0,  z: -101.0, ax: 82,  az: -101, bx: 106, bz: -101, t: 0, dir: 1, spd: 0.18, alive: true }
+  ],
+  mobsters: [
+    { id: 'mob_don',   name: 'Don Salvatore Bellini', role: 'Syndicate Boss',   x: -41.5, y: 0.40, z: 56.0, rotY:  Math.PI / 2, patrol: false, suit: [0.11, 0.12, 0.15], tie: [0.78, 0.12, 0.16], fedora: [0.14, 0.13, 0.14] },
+    { id: 'mob_marco', name: 'Marco Conti',           role: 'Espresso Enforcer',x: -32.1, y: 0.40, z: 53.0, rotY:  Math.PI / 2, patrol: false, suit: [0.16, 0.15, 0.15], tie: [0.85, 0.68, 0.22], fedora: [0.18, 0.15, 0.13] },
+    { id: 'mob_vinny', name: 'Vinny "Two-Ticks"',     role: 'Sidewalk Lookout', x: -20.6, y: 0.24, z: 51.0, ax: -20.6, az: 48.0, bx: -20.6, bz: 63.5, t: 0.2, dir: 1, spd: 0.09, patrol: true, suit: [0.14, 0.15, 0.19], tie: [0.74, 0.14, 0.18], fedora: [0.12, 0.12, 0.14] }
+  ],
+  reset() {
+    this.scientists.forEach(s => { s.alive = true; s.t = 0; });
+    this.syncHUD();
+  },
+  syncHUD() {
+    const alive = this.scientists.filter(s => s.alive).length;
+    const el = document.getElementById('sci-count');
+    if (el) el.textContent = `SCIENTISTS: ${alive}/3`;
+  },
+  fireEMP() {
+    this.empFlash = 0.45;
+    SoundFX.emp();
+    const reg = typeof MarketEventSystem !== 'undefined' ? MarketEventSystem.getActive() : null;
+    const crashBonus = reg && reg.id === 'FLASH_CRASH';
+    let hits = 0;
+    for (const s of this.scientists) {
+      if (!s.alive) continue;
+      const d = Math.hypot(s.x - player.x, s.z - player.z);
+      if (d < 18.0 && Math.abs(s.y - player.footY) < 4.5) {
+        s.alive = false;
+        player.scrap += crashBonus ? 60 : 40;
+        MonumentSystem.inv.tech += 1;
+        MonumentSystem.inv.gpu += crashBonus ? 2 : 1;
+        hits++;
+      }
+    }
+    if (hits > 0) {
+      MonumentSystem.syncUI();
+      this.syncHUD();
+      showToast(`⚡ EMP DISRUPTED ${hits} SCIENTIST${hits>1?'S':''}! (+${hits*(crashBonus?60:40)} SCRAP, +${hits} TECH, +${hits*(crashBonus?2:1)} GPU${crashBonus?' [CRASH BONUS]':''})`);
+    } else {
+      showToast('⚡ EMP PULSE FIRED — Get within 18m of a patrolling Hazmat Scientist!');
+    }
+  },
+  useMedkit() {
+    if (player.hp >= 99) { showToast('Health already full (100 HP).'); return; }
+    if (player.scrap < 15) { showToast('Need 15 SCRAP to craft a Medkit Syringe (or heal free in Safe Zones).'); return; }
+    player.scrap -= 15;
+    player.hp = Math.min(100, player.hp + 40);
+    SoundFX.heal();
+    showToast('💉 MEDKIT APPLIED: +40 HP (-15 SCRAP)');
+  },
+  tick(dt) {
+    if (this.empFlash > 0) this.empFlash = Math.max(0, this.empFlash - dt);
+    if (!showRustProps) return;
+    const reg = typeof MarketEventSystem !== 'undefined' ? MarketEventSystem.getActive() : null;
+    const spdMult = (reg && reg.id === 'FLASH_CRASH') ? 1.35 : 1.0;
+    for (const s of this.scientists) {
+      if (!s.alive) continue;
+      s.t += s.dir * s.spd * spdMult * dt;
+      if (s.t >= 1) { s.t = 1; s.dir = -1; }
+      if (s.t <= 0) { s.t = 0; s.dir = 1; }
+      s.x = s.ax + (s.bx - s.ax) * s.t;
+      s.z = s.az + (s.bz - s.az) * s.t;
+      if (camMode === 'fps' && !isModalOpen()) {
+        const d = Math.hypot(s.x - player.x, s.z - player.z);
+        if (d < 12.0 && Math.abs(s.y - player.footY) < 3.0) {
+          player.hp = Math.max(10, player.hp - 5.5 * dt);
+        }
+      }
+    }
+    for (const m of this.mobsters) {
+      if (!m.patrol) continue;
+      m.t += m.dir * m.spd * dt;
+      if (m.t >= 1) { m.t = 1; m.dir = -1; }
+      if (m.t <= 0) { m.t = 0; m.dir = 1; }
+      m.x = m.ax + (m.bx - m.ax) * m.t;
+      m.z = m.az + (m.bz - m.az) * m.t;
+    }
+  }
+};
+document.getElementById('btn-emp').onclick = () => NPCSystem.fireEMP();
+document.getElementById('btn-heal').onclick = () => NPCSystem.useMedkit();
+NPCSystem.syncHUD();
+
+// =========================================================================
+// 9E. DYNAMIC WALL STREET MARKET EVENTS & LIVE 3D LED TICKER ENGINE
+// =========================================================================
+const MARKET_REGIMES = {
+  NORMAL: {
+    id: 'NORMAL', name: 'Steady Wall St Session', short: 'STEADY',
+    color: '#00f2c3', duration: 24, aiMult: 1.0, passiveMult: 1.0,
+    scrapMult: 1.0, healMult: 1.0, longBias: 0.65, scrollSpd: 0.085,
+    effect: '1.0× AI Core P&L • Balanced VIX 14.8',
+    ticker: [
+      ['NYSE LIVE', '#f5c841'], ['•', '#475569'],
+      ['NVDA +4.3%', '#46d278'], ['AAPL +1.9%', '#46d278'],
+      ['TSLA -1.1%', '#ff5a4f'], ['MSFT +2.6%', '#46d278'],
+      ['QUANTINVESTS AI +18.4%', '#00f2c3'], ['JPM +1.8%', '#46d278'], ['SPY +1.4%', '#46d278']
+    ]
+  },
+  BULL_RALLY: {
+    id: 'BULL_RALLY', name: 'AI Tech Earnings Breakout', short: 'EARNINGS',
+    color: '#46d278', duration: 30, aiMult: 2.2, passiveMult: 1.5,
+    scrapMult: 1.35, healMult: 1.0, longBias: 0.88, scrollSpd: 0.125,
+    effect: '2.2× AI LONG P&L • +35% Crate Scrap',
+    ticker: [
+      ['▲ EARNINGS BREAKOUT', '#46d278'], ['•', '#475569'],
+      ['NVDA +9.4%', '#46d278'], ['MSFT +6.1%', '#46d278'],
+      ['QQQ +4.2%', '#46d278'], ['QUANTINVESTS AI +31.8%', '#00f2c3'],
+      ['AAPL +3.8%', '#46d278'], ['SMH +7.2%', '#46d278']
+    ]
+  },
+  FED_RATE_CUT: {
+    id: 'FED_RATE_CUT', name: 'FOMC 25bps Rate Cut', short: 'FOMC CUT',
+    color: '#f5c841', duration: 30, aiMult: 1.8, passiveMult: 2.0,
+    scrapMult: 1.15, healMult: 2.0, longBias: 0.80, scrollSpd: 0.11,
+    effect: '1.8× AI P&L • 2× HQ Yield & Safe Heal',
+    ticker: [
+      ['★ FOMC RATE CUT -25BPS', '#f5c841'], ['•', '#475569'],
+      ['FED LIQUIDITY WAVE', '#ffe082'], ['JPM +5.2%', '#46d278'],
+      ['GS +4.9%', '#46d278'], ['QUANTINVESTS HQ 2X YIELD', '#00f2c3'],
+      ['SPY +3.1%', '#46d278'], ['TLT +2.8%', '#46d278']
+    ]
+  },
+  FLASH_CRASH: {
+    id: 'FLASH_CRASH', name: 'VIX 44 Liquidity Flash Crash', short: 'FLASH CRASH',
+    color: '#ff5240', duration: 28, aiMult: 2.6, passiveMult: 1.0,
+    scrapMult: 1.0, healMult: 1.0, longBias: 0.15, scrollSpd: 0.165,
+    effect: '2.6× AI SHORT Alpha • EMP +1 Bonus GPU',
+    ticker: [
+      ['⚠ FLASH CRASH VIX 44.2', '#ff5240'], ['•', '#475569'],
+      ['SPY -4.8%', '#ff5240'], ['QQQ -6.1%', '#ff5240'],
+      ['QUANTINVESTS AI SHORT +26.4%', '#00f2c3'],
+      ['TSLA -8.3%', '#ff5240'], ['VIX +62.0%', '#f5c841']
+    ]
+  },
+  SHORT_SQUEEZE: {
+    id: 'SHORT_SQUEEZE', name: 'Wall St Gamma Squeeze', short: 'SQUEEZE',
+    color: '#38d9ff', duration: 28, aiMult: 2.5, passiveMult: 1.6,
+    scrapMult: 1.2, healMult: 1.25, longBias: 0.90, scrollSpd: 0.15,
+    effect: '2.5× AI P&L • 2F Bell Pays +$25K & +25 Scrap',
+    ticker: [
+      ['⚡ WALL ST GAMMA SQUEEZE', '#38d9ff'], ['•', '#475569'],
+      ['NVDA +11.2%', '#46d278'], ['META +7.8%', '#46d278'],
+      ['QUANTINVESTS AI +42.0%', '#00f2c3'], ['RING 2F BELL +$25K', '#f5c841'],
+      ['QQQ +5.4%', '#46d278']
+    ]
+  }
+};
+const EVENT_ORDER = ['BULL_RALLY', 'FED_RATE_CUT', 'FLASH_CRASH', 'SHORT_SQUEEZE'];
+
+const MarketEventSystem = {
+  activeId: 'NORMAL',
+  timer: 24,
+  cycleIdx: 0,
+  bellCooldown: 0,
+  getActive() { return MARKET_REGIMES[this.activeId] || MARKET_REGIMES.NORMAL; },
+  setRegime(id, silent = false) {
+    const reg = MARKET_REGIMES[id] || MARKET_REGIMES.NORMAL;
+    this.activeId = reg.id;
+    this.timer = reg.duration;
+    updateTickerTexture(reg.color, reg.ticker);
+    this.syncHUD();
+    if (!silent) {
+      if (reg.id === 'FLASH_CRASH') SoundFX.marketCrash();
+      else if (reg.id !== 'NORMAL') SoundFX.marketBull();
+      showToast(`📈 MARKET CATALYST: ${reg.name.toUpperCase()} — ${reg.effect}`);
+    }
+  },
+  triggerNext() {
+    const nextId = EVENT_ORDER[this.cycleIdx % EVENT_ORDER.length];
+    this.cycleIdx++;
+    this.setRegime(nextId, false);
+  },
+  tick(dt) {
+    if (this.bellCooldown > 0) this.bellCooldown = Math.max(0, this.bellCooldown - dt);
+    if (isModalOpen()) return;
+    this.timer -= dt;
+    if (this.timer <= 0) {
+      if (this.activeId === 'NORMAL') this.triggerNext();
+      else this.setRegime('NORMAL', true);
+    }
+    const bar = document.getElementById('mkt-bar');
+    const tEl = document.getElementById('mkt-timer');
+    const reg = this.getActive();
+    if (bar) bar.style.width = `${Math.max(0, Math.min(100, (this.timer / reg.duration) * 100))}%`;
+    if (tEl) tEl.textContent = `${Math.max(0, Math.ceil(this.timer))}s`;
+  },
+  syncHUD() {
+    const reg = this.getActive();
+    const card = document.getElementById('market-tape');
+    if (!card) return;
+    card.style.borderLeftColor = reg.color;
+    const title = document.getElementById('mkt-title');
+    const eff = document.getElementById('mkt-effect');
+    const bar = document.getElementById('mkt-bar');
+    const tEl = document.getElementById('mkt-timer');
+    if (title) { title.textContent = reg.name.toUpperCase(); title.style.color = reg.color; }
+    if (eff) eff.textContent = reg.effect;
+    if (bar) { bar.style.background = reg.color; bar.style.width = `${Math.max(0, Math.min(100, (this.timer / reg.duration) * 100))}%`; }
+    if (tEl) tEl.textContent = `${Math.max(0, Math.ceil(this.timer))}s`;
+  }
+};
+const mktNextBtn = document.getElementById('btn-mkt-next');
+if (mktNextBtn) mktNextBtn.onclick = () => MarketEventSystem.triggerNext();
+MarketEventSystem.setRegime('NORMAL', true);
+
+// =========================================================================
+// 9F. FULL LOCALSTORAGE SAVE / LOAD PERSISTENCE (SaveSystem)
+// =========================================================================
+const SAVE_KEY = 'quantinvests_wallst_save_v1';
+const SaveSystem = {
+  timer: 0,
+  save() {
+    try {
+      const payload = {
+        v: 1,
+        player: {
+          x: player.x, footY: player.footY, z: player.z,
+          yaw: player.yaw, pitch: player.pitch,
+          hp: player.hp, stamina: player.stamina, scrap: player.scrap
+        },
+        view: { camMode, activePreset, sfx: SoundFX.enabled },
+        monument: {
+          powerTimer: MonumentSystem.powerTimer,
+          greenOpen: MonumentSystem.greenOpen,
+          blueOpen: MonumentSystem.blueOpen,
+          fedCracked: MonumentSystem.fedCracked,
+          hackState: MonumentSystem.hackState,
+          hackTimer: MonumentSystem.hackTimer,
+          bellCount: MonumentSystem.bellCount,
+          inv: { ...MonumentSystem.inv }
+        },
+        takenPickups: pickups.map((p, i) => p.taken ? i : -1).filter(i => i >= 0),
+        lootedCrates: lootCrates.map((c, i) => c.looted ? i : -1).filter(i => i >= 0),
+        deadScientists: NPCSystem.scientists.filter(s => !s.alive).map(s => s.id),
+        market: {
+          activeId: MarketEventSystem.activeId,
+          timer: MarketEventSystem.timer,
+          cycleIdx: MarketEventSystem.cycleIdx
+        }
+      };
+      localStorage.setItem(SAVE_KEY, JSON.stringify(payload));
+    } catch (_) {}
+  },
+  load() {
+    try {
+      const raw = localStorage.getItem(SAVE_KEY);
+      if (!raw) return false;
+      const d = JSON.parse(raw);
+      if (!d || d.v !== 1) return false;
+      if (d.player) {
+        if (Number.isFinite(d.player.x)) player.x = d.player.x;
+        if (Number.isFinite(d.player.footY)) player.footY = d.player.footY;
+        if (Number.isFinite(d.player.z)) player.z = d.player.z;
+        if (Number.isFinite(d.player.yaw)) player.yaw = d.player.yaw;
+        if (Number.isFinite(d.player.pitch)) player.pitch = d.player.pitch;
+        if (Number.isFinite(d.player.hp)) player.hp = Math.max(10, Math.min(100, d.player.hp));
+        if (Number.isFinite(d.player.stamina)) player.stamina = Math.max(0, Math.min(100, d.player.stamina));
+        if (Number.isFinite(d.player.scrap)) player.scrap = Math.max(0, d.player.scrap);
+      }
+      if (d.view) {
+        if (d.view.activePreset && PRESETS[d.view.activePreset]) {
+          activePreset = d.view.activePreset;
+          ['overcast','sunset','night'].forEach(x => {
+            const el = document.getElementById('tod-' + x);
+            if (el) el.classList.toggle('active', x === activePreset);
+          });
+        }
+        if (typeof d.view.sfx === 'boolean') {
+          SoundFX.enabled = d.view.sfx;
+          const sBtn = document.getElementById('btn-sfx');
+          if (sBtn) { sBtn.textContent = SoundFX.enabled ? 'SFX: ON' : 'SFX: OFF'; sBtn.classList.toggle('active', SoundFX.enabled); }
+        }
+        if (d.view.camMode && ['orbit','cutaway','fps'].includes(d.view.camMode)) {
+          setMode(d.view.camMode);
+        }
+      }
+      if (d.monument) {
+        const m = d.monument;
+        MonumentSystem.powerTimer = Number.isFinite(m.powerTimer) ? m.powerTimer : 0;
+        MonumentSystem.greenOpen = !!m.greenOpen;
+        MonumentSystem.greenSlide = MonumentSystem.greenOpen ? 3.6 : 0;
+        MonumentSystem.blueOpen = !!m.blueOpen;
+        MonumentSystem.blueSlide = MonumentSystem.blueOpen ? 3.9 : 0;
+        MonumentSystem.fedCracked = !!m.fedCracked;
+        MonumentSystem.fedSlide = MonumentSystem.fedCracked ? 8.2 : 0;
+        MonumentSystem.hackState = m.hackState || 'locked';
+        MonumentSystem.hackTimer = Number.isFinite(m.hackTimer) ? m.hackTimer : 15.0;
+        MonumentSystem.bellCount = Number.isFinite(m.bellCount) ? m.bellCount : 0;
+        if (m.inv) MonumentSystem.inv = { ...MonumentSystem.inv, ...m.inv };
+      }
+      if (Array.isArray(d.takenPickups)) {
+        d.takenPickups.forEach(i => { if (pickups[i]) pickups[i].taken = true; });
+      }
+      if (Array.isArray(d.lootedCrates)) {
+        d.lootedCrates.forEach(i => { if (lootCrates[i]) lootCrates[i].looted = true; });
+      }
+      if (Array.isArray(d.deadScientists)) {
+        const dead = new Set(d.deadScientists);
+        NPCSystem.scientists.forEach(s => { s.alive = !dead.has(s.id); });
+      }
+      if (d.market && d.market.activeId && MARKET_REGIMES[d.market.activeId]) {
+        MarketEventSystem.cycleIdx = Number.isFinite(d.market.cycleIdx) ? d.market.cycleIdx : 0;
+        MarketEventSystem.setRegime(d.market.activeId, true);
+        if (Number.isFinite(d.market.timer) && d.market.timer > 1) MarketEventSystem.timer = d.market.timer;
+        MarketEventSystem.syncHUD();
+      }
+      MonumentSystem.syncUI();
+      NPCSystem.syncHUD();
+      RoadmapSystem.syncUI();
+      return true;
+    } catch (_) { return false; }
+  },
+  clearAndReset() {
+    try { localStorage.removeItem(SAVE_KEY); } catch (_) {}
+    player.x = -11; player.footY = 0.0; player.z = 46; player.vy = 0;
+    player.yaw = 0.05; player.pitch = 0.14; player.hp = 100; player.stamina = 100; player.scrap = 0;
+    MarketEventSystem.cycleIdx = 0;
+    MarketEventSystem.setRegime('NORMAL', true);
+    MonumentSystem.reset();
+    showToast('🔄 RUN RESET — Local save cleared, puzzles & spawn restored!');
+  },
+  tick(dt) {
+    this.timer += dt;
+    if (this.timer >= 4.0) { this.timer = 0; this.save(); }
+  }
+};
+window.addEventListener('beforeunload', () => SaveSystem.save());
+
+// =========================================================================
+// 9G. WALL STREET NOIR STORYTELLING ENGINE & INTERACTIVE NPC DIALOGUE [J]
+// - Interactive Café Bellini Mobster Conversations (Don Sal, Marco, Vinny)
+// - 4-Act Wall Street Chronicle tracking player story milestones
+// =========================================================================
+const StoryDialogue = {
+  open: false,
+  mode: 'journal', // 'journal' | 'npc'
+  speaker: 'don',
+  donDealDone: false,
+  espressosDrunk: 0,
+
+  toggleJournal(force) {
+    const next = typeof force === 'boolean' ? force : !(this.open && this.mode === 'journal');
+    if (!next) { this.close(); return; }
+    this.mode = 'journal';
+    this.showModal();
+  },
+
+  openSpeaker(id) {
+    this.speaker = id || 'don';
+    this.mode = 'npc';
+    this.showModal();
+  },
+
+  showModal() {
+    if (typeof closeAllModals === 'function') closeAllModals('story');
+    if (typeof clearHeldKeys === 'function') clearHeldKeys();
+    this.open = true;
+    const modal = document.getElementById('story-modal');
+    if (modal) modal.classList.add('open');
+    this.render();
+  },
+
+  close() {
+    this.open = false;
+    const modal = document.getElementById('story-modal');
+    if (modal) modal.classList.remove('open');
+  },
+
+  getActs() {
+    const ms = MonumentSystem, hq = QuantHQSystem;
+    return [
+      {
+        num: 'ACT I', title: 'Broad Street Hustle', loc: 'Charging Bull & Broad St',
+        done: ms.inv.fuses > 0 || ms.inv.green || this.espressosDrunk > 0 || ms.powerTimer > 0,
+        story: 'You arrived on Lower Manhattan with $10,000, a rusted EMP scanner, and an AI iPad wired to a scavenged NVDA Tensor GPU. Across from the Exchange, the neon sign of Café Bellini flickers in the steam — the last place on Wall Street where old-school street runners still trade secrets over double espresso.'
+      },
+      {
+        num: 'ACT II', title: 'Espresso & The Syndicate', loc: 'Café Bellini (SW Broad & Wall)',
+        done: this.donDealDone,
+        story: 'Behind the crimson velvet curtain of Café Bellini sits Don Salvatore Bellini. Since 1929 his family watched ticker-tape barons rise and fall. Earn his respect in the back-room poker lounge and he hands over Syndicate Co-Lo Fiber intel and the B1 Substation Fuse secret.'
+      },
+      {
+        num: 'ACT III', title: 'The NYSE & Fed Vault Heist', loc: '18 Broad St → 33 Liberty St',
+        done: ms.blueOpen || ms.fedCracked,
+        story: 'With B1 subway power surging back online, the 2F Opening Bell Mezzanine, 1F Gold Vault, 16F Chinook Roof Crate, and Federal Reserve Bullion Vault unlock one by one — while Hazmat Scientists patrol the marbled floors.'
+      },
+      {
+        num: 'ACT IV', title: 'Sovereign Quant Empire', loc: 'QuantInvests.com HQ (Wall & Broad)',
+        done: !!hq.built.aiCore,
+        story: 'Old Wall Street ran on back-room whispers; the new Wall Street runs on transparent telemetry. Build your 6-monitor desks, optical fiber relays, liquid-cooled servers, Tensor GPU supercluster, and Autonomous AI Core inside HQ to scale from seed loft to $1B AUM.'
+      }
+    ];
+  },
+
+  render() {
+    const modal = document.getElementById('story-modal');
+    if (!modal) return;
+    const reg = MarketEventSystem.getActive();
+    const aliveSci = NPCSystem.scientists.filter(s => s.alive).length;
+
+    const tabNpc = document.getElementById('st-tab-npc');
+    const tabJrn = document.getElementById('st-tab-journal');
+    if (tabNpc) tabNpc.classList.toggle('active', this.mode === 'npc');
+    if (tabJrn) tabJrn.classList.toggle('active', this.mode === 'journal');
+
+    const body = document.getElementById('story-body');
+    if (!body) return;
+
+    if (this.mode === 'journal') {
+      const acts = this.getActs();
+      const doneCnt = acts.filter(a => a.done).length;
+      body.innerHTML = `
+        <div class="st-banner">
+          <div>
+            <div style="font-size:10px; font-family:monospace; color:#f5c841; letter-spacing:1.1px;">WALL STREET NOIR CHRONICLE • ${doneCnt}/4 ACTS COMPLETE</div>
+            <div style="font-size:14px; font-weight:900; color:#fff5e6; margin-top:2px;">From Café Bellini Back Rooms to a $1B Autonomous Quant Empire</div>
+          </div>
+          <button id="st-jump-cafe" class="btn btn-sm" style="background:#7a1822; border-color:#ff4d5a; color:#ffe6e8;">Visit Café Bellini</button>
+        </div>
+        <div class="st-acts">
+          ${acts.map(a => `
+            <div class="st-act-card ${a.done ? 'done' : ''}">
+              <div style="display:flex; justify-content:space-between; align-items:center;">
+                <span style="font-family:monospace; font-size:10px; font-weight:900; color:${a.done ? '#00e676' : '#f5c841'};">${a.num} • ${a.loc}</span>
+                <span style="font-family:monospace; font-size:10px; color:${a.done ? '#00e676' : '#94a3b8'};">${a.done ? '✓ UNLOCKED' : 'IN PROGRESS'}</span>
+              </div>
+              <div style="font-size:13px; font-weight:800; color:#f8fafc; margin:4px 0;">${a.title}</div>
+              <div style="font-size:11.5px; line-height:1.5; color:#cbd5e1;">${a.story}</div>
+            </div>
+          `).join('')}
+        </div>
+      `;
+      const jb = document.getElementById('st-jump-cafe');
+      if (jb) jb.onclick = () => {
+        this.close();
+        const s = SPOTS.cafe;
+        player.x = s.x; player.footY = s.y; player.z = s.z; player.vy = 0; player.yaw = s.yaw; player.pitch = s.pitch;
+        if (typeof resetHeadGlance === 'function') resetHeadGlance(true);
+        setMode('fps');
+        showToast('☕ ARRIVED AT CAFÉ BELLINI — Walk inside to meet Marco & Don Sal!');
+      };
+      return;
+    }
+
+    // Interactive NPC Dialogue Mode
+    let portrait = '🎩', accent = '#ff4d5a', name = 'Don Salvatore "Sal" Bellini', role = 'BACK-ROOM SYNDICATE BOSS • CAFÉ BELLINI';
+    let quote = '';
+    let choices = [];
+
+    if (this.speaker === 'marco') {
+      portrait = '☕'; accent = '#f5c841'; name = 'Marco "Double-Shot" Conti'; role = 'ESPRESSO BAR ENFORCER • CAFÉ BELLINI';
+      quote = `"Welcome to Café Bellini, kid. Same marble counter since '58, strongest espresso south of Canal Street. Across Broad St you got the marble Exchange; next door you got that glowing QuantInvests glass shop. You look like you've been dodging Hazmats in the subway — want a fresh double shot or the scoop on Don Sal in the back?"`;
+      choices = [
+        { lbl: '☕ Order Wall Street Double Espresso (+35 HP, 100% Stamina)', col: '#00e676', fn: () => {
+          this.espressosDrunk++;
+          player.hp = Math.min(100, player.hp + 35);
+          player.stamina = 100;
+          SoundFX.heal();
+          showToast('☕ DOUBLE WALL STREET ESPRESSO: +35 HP & 100% STAMINA!');
+          if (typeof CompanionSystem !== 'undefined') CompanionSystem.announce('STORY', 'Marco poured a Double Espresso at Café Bellini (+35 HP & full stamina). Don Sal awaits in the back room.', 'emerald');
+          this.close();
+        }},
+        { lbl: '🕵️ Ask About Don Sal in the Back Room', col: '#f5c841', fn: () => {
+          showToast('💬 MARCO: "Step right past the red velvet curtain. Don Sal respects sharp traders."');
+          this.speaker = 'don'; this.render();
+        }},
+        { lbl: '📖 Open 4-Act Story Chronicle', col: '#00f2fe', fn: () => { this.mode = 'journal'; this.render(); } }
+      ];
+    } else if (this.speaker === 'vinny') {
+      portrait = '🕶️'; accent = '#38bdf8'; name = 'Vinny "Two-Ticks" Moretti'; role = 'BROAD ST SIDEWALK LOOKOUT • CAFÉ BELLINI';
+      quote = `"Keep your voice low, pal. Right now the Wall St tape is running '${reg.name}' (${reg.aiMult.toFixed(1)}× AI multiplier), and I count ${aliveSci} Hazmat Scientists still patrolling NYSE and the Fed. If you're smart, grab the Syndicate Optical Fiber inside Don Sal's back room before you hit the Exchange."`;
+      choices = [
+        { lbl: '📍 Pin Waypoint: B1 Subway Fuse Breaker', col: '#f5c841', fn: () => {
+          activeWaypoint = { x: -6, z: -17, name: 'B1 FUSE BREAKER', color: '#f5c841' };
+          showToast('📍 VINNY PINNED: B1 SUBWAY FUSE BREAKER');
+          this.close();
+        }},
+        { lbl: '📍 Pin Waypoint: QuantInvests.com HQ', col: '#00f2fe', fn: () => {
+          activeWaypoint = { x: 40, z: 55, name: 'QUANTINVESTS HQ', color: '#00f2fe' };
+          showToast('📍 VINNY PINNED: QUANTINVESTS.COM HQ');
+          this.close();
+        }},
+        { lbl: '☕ Step Inside Café Bellini', col: '#ff4d5a', fn: () => { this.speaker = 'marco'; this.render(); } }
+      ];
+    } else {
+      // Don Salvatore Bellini
+      quote = this.donDealDone
+        ? `"Good to see you back at the green felt, partner. My guys keep an eye on Broad Street while your AI iPad watches the tape. Build out that Autonomous AI Core across the street and show the old-timers what modern Wall Street looks like."`
+        : `"Sit down. Pour yourself an espresso. Every decade some hotshot walks onto Broad Street thinking they can beat the Exchange. In 1929 it was tape runners. Today it's kids like you with glowing AI iPads and NVDA Tensor GPUs. Tell me straight — why should the Bellini Syndicate cut you in on the B1 Substation secret?"`;
+      choices = this.donDealDone
+        ? [
+            { lbl: '📡 Sync Syndicate Intel to AI Companion iPad [C]', col: '#00f2fe', fn: () => {
+              this.close();
+              if (typeof CompanionSystem !== 'undefined') { CompanionSystem.setMode('ipad'); CompanionSystem.askPrompt('market'); }
+            }},
+            { lbl: '📖 Review 4-Act Story Chronicle', col: '#f5c841', fn: () => { this.mode = 'journal'; this.render(); } },
+            { lbl: 'Leave Table', col: '#94a3b8', fn: () => this.close() }
+          ]
+        : [
+            { lbl: '🤝 "Respect the Old Guard — Let\'s Share Broad St Intel" (+75 Scrap, +1 Fuse, +$5K)', col: '#00e676', fn: () => this.completeDonDeal('respect') },
+            { lbl: '📱 Show Don Sal Your Live AI Companion iPad Telemetry (+75 Scrap, +1 Fuse, +$5K)', col: '#00f2fe', fn: () => this.completeDonDeal('tech') },
+            { lbl: '💰 "Cut a Back-Room Hedge Fund Alliance" (+75 Scrap, +1 Fuse, +$5K)', col: '#f5c841', fn: () => this.completeDonDeal('alliance') }
+          ];
+    }
+
+    body.innerHTML = `
+      <div class="st-npc-hdr" style="border-color:${accent}66;">
+        <div class="st-portrait" style="border-color:${accent};">${portrait}</div>
+        <div>
+          <div style="font-family:monospace; font-size:9.5px; font-weight:800; color:${accent}; letter-spacing:1px;">${role}</div>
+          <div style="font-size:16px; font-weight:900; color:#fff5e6; margin-top:2px;">${name}</div>
+        </div>
+      </div>
+      <div class="st-quote">${quote}</div>
+      <div class="st-choices" id="st-choices-wrap"></div>
+    `;
+    const cw = document.getElementById('st-choices-wrap');
+    choices.forEach((ch, idx) => {
+      const b = document.createElement('button');
+      b.className = 'st-choice-btn';
+      b.style.borderColor = ch.col + '88';
+      b.style.color = '#f8fafc';
+      b.textContent = ch.lbl;
+      b.onclick = ch.fn;
+      cw.appendChild(b);
+    });
+  },
+
+  completeDonDeal(style) {
+    if (this.donDealDone) return;
+    this.donDealDone = true;
+    player.scrap += 75;
+    MonumentSystem.inv.fuses += 1;
+    RoadmapSystem.netWorth += 5000;
+    MonumentSystem.syncUI();
+    RoadmapSystem.syncUI();
+    SoundFX.card();
+    const reply = style === 'tech'
+      ? '🎩 DON SAL: "Sharp glass, kid. Take this spare B1 Fuse & $5,000 seed money — crack the Exchange!"'
+      : style === 'alliance'
+      ? '🎩 DON SAL: "A Broad Street alliance it is! +75 Scrap, +1 Fuse & +$5,000 from the Syndicate!"'
+      : '🎩 DON SAL: "Good manners still mean something on Wall Street. Take +75 Scrap, +1 Fuse & +$5,000!"';
+    showToast(reply);
+    if (typeof CompanionSystem !== 'undefined') {
+      CompanionSystem.announce('PUZZLE', 'ACT II COMPLETE: Don Salvatore Bellini granted Syndicate Intel (+75 Scrap, +1 B1 Electric Fuse & +$5,000 Net Worth).', 'gold');
+    }
+    this.render();
+  }
+};
+const stBtn = document.getElementById('btn-story');
+if (stBtn) stBtn.onclick = () => StoryDialogue.toggleJournal(true);
+const stClose = document.getElementById('story-close');
+if (stClose) stClose.onclick = () => StoryDialogue.close();
+const stTabNpc = document.getElementById('st-tab-npc');
+if (stTabNpc) stTabNpc.onclick = () => { StoryDialogue.mode = 'npc'; StoryDialogue.render(); };
+const stTabJrn = document.getElementById('st-tab-journal');
+if (stTabJrn) stTabJrn.onclick = () => { StoryDialogue.mode = 'journal'; StoryDialogue.render(); };
+
+

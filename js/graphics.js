@@ -1,0 +1,1108 @@
+// ============================================================================
+// GRAPHICS ENGINE (js/graphics.js)
+// - Native WebGL1 context, GLSL Vertex/Fragment shaders (sun, hemisphere, fog,
+//   NYSE/QuantInvests HQ interior uplighting, subway shading, night glow)
+// - Column-major 4x4 projection/view matrix math
+// - Procedural <canvas> textures (Georgia marble, Beaux-Arts windows, pediment
+//   sculpted relief, verdigris copper, QuantInvests #00F2C3 billboards/screens)
+// - 3D geometry builders (Box, Cylinder, Gable Prism, Hipped Roof, Stairs,
+//   2D Ear-Clipping Polygon Extruder) & GPU buffer batch uploader
+// ============================================================================
+
+function mulberry32(seed) {
+  return () => {
+    let t = seed += 0x6D2B79F5;
+    t = Math.imul(t ^ (t >>> 15), t | 1);
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+const PRESETS = {
+  overcast: {
+    sunDir:[0.52,0.72,0.46], sunCol:[0.95,0.90,0.82], skyCol:[0.58,0.64,0.70], groundCol:[0.24,0.23,0.21],
+    fogCol:[0.56,0.61,0.66], skyTop:[0.34,0.44,0.56], skyMid:[0.48,0.55,0.63], sunGlowCol:[1.0,0.95,0.86],
+    waterCol:[0.11,0.20,0.28], fogDensity:0.0021, night:0.0
+  },
+  sunset: {
+    sunDir:[-0.72,0.26,0.64], sunCol:[1.20,0.72,0.40], skyCol:[0.48,0.38,0.46], groundCol:[0.22,0.16,0.14],
+    fogCol:[0.66,0.45,0.35], skyTop:[0.16,0.18,0.34], skyMid:[0.44,0.30,0.38], sunGlowCol:[1.0,0.72,0.34],
+    waterCol:[0.12,0.19,0.26], fogDensity:0.0022, night:0.38
+  },
+  night: {
+    sunDir:[0.30,0.62,-0.72], sunCol:[0.24,0.31,0.48], skyCol:[0.10,0.15,0.24], groundCol:[0.05,0.06,0.09],
+    fogCol:[0.06,0.09,0.14], skyTop:[0.02,0.03,0.07], skyMid:[0.04,0.07,0.12], sunGlowCol:[0.76,0.86,1.0],
+    waterCol:[0.04,0.08,0.14], fogDensity:0.0026, night:1.0
+  }
+};
+
+const toastEl = document.getElementById('toast');
+let toastTimer = null;
+function showToast(msg) {
+  toastEl.textContent = msg;
+  toastEl.style.opacity = '1';
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => { toastEl.style.opacity = '0'; }, 2900);
+  if (typeof CompanionSystem !== 'undefined' && CompanionSystem.announcements && CompanionSystem.announcements.length) {
+    const u = String(msg || '').toUpperCase();
+    if (u.includes('CATALYST') || u.includes('FLASH CRASH') || u.includes('SQUEEZE') || u.includes('RATE CUT') || u.includes('EARNINGS')) {
+      CompanionSystem.announce('CATALYST', msg, u.includes('CRASH') ? 'rose' : 'emerald');
+    } else if (u.includes('GPU') || u.includes('NVDA') || u.includes('TENSOR')) {
+      CompanionSystem.announce('GPU', msg, 'cyan');
+    } else if (u.includes('KEYCARD') || u.includes('BREAKER') || u.includes('CHINOOK') || u.includes('VAULT') || u.includes('CRACKED') || u.includes('POWER')) {
+      CompanionSystem.announce('PUZZLE', msg, 'emerald');
+    } else if (u.includes('RANK') || u.includes('TASK') || u.includes('PROMOT')) {
+      CompanionSystem.announce('RANK', msg, 'gold');
+    } else if (u.includes('HQ') || u.includes('BUILT') || u.includes('ACQUIRED') || u.includes('AI CORE')) {
+      CompanionSystem.announce('HQ', msg, 'cyan');
+    } else if (u.includes('RADIATION') || u.includes('HAZMAT') || u.includes('EMP')) {
+      CompanionSystem.announce('ALERT', msg, 'rose');
+    }
+  }
+}
+
+// Zero-Dependency Procedural Web Audio SFX Engine
+const SoundFX = {
+  ctx: null,
+  enabled: true,
+  ensure() {
+    if (!this.enabled) return null;
+    try {
+      if (!this.ctx) {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (!AC) return null;
+        this.ctx = new AC();
+      }
+      if (this.ctx.state === 'suspended') this.ctx.resume().catch(() => {});
+      return this.ctx;
+    } catch (_) { return null; }
+  },
+  tone(freq, endFreq, dur, type = 'sine', vol = 0.08, delay = 0) {
+    const ctx = this.ensure(); if (!ctx) return;
+    const t0 = ctx.currentTime + delay;
+    const osc = ctx.createOscillator();
+    const g = ctx.createGain();
+    osc.type = type;
+    osc.frequency.setValueAtTime(freq, t0);
+    if (endFreq && endFreq !== freq) osc.frequency.exponentialRampToValueAtTime(Math.max(20, endFreq), t0 + dur);
+    g.gain.setValueAtTime(0.0001, t0);
+    g.gain.linearRampToValueAtTime(vol, t0 + 0.01);
+    g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+    osc.connect(g); g.connect(ctx.destination);
+    osc.start(t0); osc.stop(t0 + dur + 0.02);
+  },
+  step(isSubway) {
+    const base = isSubway ? 115 : 155;
+    this.tone(base + Math.random() * 25, 58, 0.065, isSubway ? 'triangle' : 'sine', 0.045);
+  },
+  jump() { this.tone(160, 290, 0.09, 'sine', 0.055); },
+  land() { this.tone(125, 48, 0.09, 'triangle', 0.06); },
+  pickup() { this.tone(540, 820, 0.11, 'triangle', 0.075); this.tone(820, 1120, 0.12, 'sine', 0.06, 0.07); },
+  card() { this.tone(660, 660, 0.08, 'square', 0.05); this.tone(990, 1320, 0.14, 'triangle', 0.07, 0.08); },
+  power() { this.tone(110, 440, 0.35, 'sawtooth', 0.06); this.tone(440, 660, 0.22, 'triangle', 0.07, 0.25); },
+  emp() { this.tone(680, 55, 0.38, 'sawtooth', 0.085); this.tone(240, 42, 0.42, 'sine', 0.09, 0.04); },
+  heal() { this.tone(392, 523, 0.14, 'sine', 0.065); this.tone(523, 659, 0.18, 'sine', 0.065, 0.10); },
+  trade() { this.tone(880, 1175, 0.07, 'sine', 0.032); },
+  subwayChime() { this.tone(587, 587, 0.14, 'sine', 0.045); this.tone(440, 440, 0.18, 'sine', 0.045, 0.14); },
+  marketBull() { this.tone(523, 523, 0.11, 'triangle', 0.06); this.tone(659, 659, 0.11, 'triangle', 0.06, 0.09); this.tone(784, 1046, 0.18, 'sine', 0.065, 0.18); },
+  marketCrash() { this.tone(440, 293, 0.16, 'sawtooth', 0.065); this.tone(330, 185, 0.24, 'sawtooth', 0.07, 0.14); }
+};
+
+
+// =========================================================================
+// 2. NATIVE WEBGL ENGINE & SHADERS
+// =========================================================================
+const glCanvas = document.getElementById('gl');
+const gl = glCanvas.getContext('webgl', { antialias: true, alpha: false });
+if (!gl) { document.body.innerHTML = '<div style="color:#fff;padding:24px">WebGL unavailable.</div>'; throw new Error('WebGL unavailable'); }
+
+const VS_SRC = `
+  attribute vec3 aPos; attribute vec3 aNorm; attribute vec2 aUV; attribute vec3 aCol; attribute float aEmissive;
+  uniform mat4 uVP;
+  varying vec3 vWorldPos; varying vec3 vNorm; varying vec2 vUV; varying vec3 vCol; varying float vEmissive;
+  void main() {
+    vWorldPos = aPos; vNorm = aNorm; vUV = aUV; vCol = aCol; vEmissive = aEmissive;
+    gl_Position = uVP * vec4(aPos, 1.0);
+  }
+`;
+const FS_SRC = `
+  precision mediump float;
+  uniform sampler2D uTex;
+  uniform vec3 uCamPos; uniform vec3 uSunDir; uniform vec3 uSunCol;
+  uniform vec3 uSkyCol; uniform vec3 uGroundCol; uniform vec3 uFogCol;
+  uniform vec3 uWaterCol;
+  uniform float uFogDensity; uniform float uNightFactor; uniform float uAlpha; uniform float uTime;
+  varying vec3 vWorldPos; varying vec3 vNorm; varying vec2 vUV; varying vec3 vCol; varying float vEmissive;
+  void main() {
+    vec4 tex = texture2D(uTex, vUV);
+    vec3 base = tex.rgb * vCol;
+    vec3 n = normalize(vNorm);
+
+    float inSubwayArea = step(-115.0, vWorldPos.x) * step(vWorldPos.x, 32.0) * step(-190.0, vWorldPos.z) * step(vWorldPos.z, 22.0);
+    float isSubway = smoothstep(-0.7, -2.4, vWorldPos.y) * inSubwayArea;
+    float isWater = (1.0 - inSubwayArea) * step(vWorldPos.y, -1.5) * step(0.9, n.y);
+    float inNYSE = step(-29.0, vWorldPos.x) * step(vWorldPos.x, 25.0) * step(-25.0, vWorldPos.z) * step(vWorldPos.z, 15.0) * step(vWorldPos.y, 23.0);
+    float inQIHQ = step(26.0, vWorldPos.x) * step(vWorldPos.x, 54.0) * step(42.0, vWorldPos.z) * step(vWorldPos.z, 68.0) * step(vWorldPos.y, 12.0);
+    float inCafe = step(-45.5, vWorldPos.x) * step(vWorldPos.x, -22.5) * step(44.5, vWorldPos.z) * step(vWorldPos.z, 67.5) * step(vWorldPos.y, 10.5);
+
+    vec3 viewDir = normalize(uCamPos - vWorldPos);
+    vec3 lit;
+
+    if (isWater > 0.5) {
+      float w1 = sin(vWorldPos.x * 0.085 + uTime * 1.25 + vWorldPos.z * 0.03);
+      float w2 = cos(vWorldPos.z * 0.105 - uTime * 0.95 + vWorldPos.x * 0.035);
+      float w3 = sin((vWorldPos.x - vWorldPos.z) * 0.17 + uTime * 1.75);
+      vec3 wn = normalize(vec3(w1 * 0.06 + w3 * 0.028, 1.0, w2 * 0.06 - w3 * 0.028));
+      vec3 halfW = normalize(uSunDir + viewDir);
+      float fresnel = pow(1.0 - max(dot(wn, viewDir), 0.0), 3.0);
+      float ndlW = max(dot(wn, uSunDir), 0.0);
+      float specW = pow(max(dot(wn, halfW), 0.0), 68.0) * (0.95 - uNightFactor * 0.35);
+      float rippleTint = 0.92 + 0.08 * (w1 * w2);
+      vec3 waterBase = uWaterCol * rippleTint * (uGroundCol * 0.8 + uSkyCol * 0.75 + uSunCol * ndlW * 0.55);
+      vec3 skyRefl = mix(uFogCol, uSkyCol, 0.35);
+      lit = mix(waterBase, skyRefl, clamp(0.18 + fresnel * 0.65, 0.0, 0.85)) + uSunCol * specW;
+    } else {
+      float ndl = max(dot(n, uSunDir), 0.0);
+      float hemi = n.y * 0.5 + 0.5;
+      // Soft height-based contact AO so street-level walls, curbs & columns feel grounded
+      float wallMask = 1.0 - abs(n.y);
+      float contactAO = mix(1.0, mix(0.76, 1.0, smoothstep(0.0, 2.4, max(0.0, vWorldPos.y))), wallMask * (1.0 - isSubway));
+      vec3 ambient = mix(uGroundCol, uSkyCol, hemi) * contactAO;
+      vec3 intFill = vec3(0.42, 0.37, 0.30) * inNYSE * (1.0 - isSubway)
+                   + vec3(0.24, 0.44, 0.42) * inQIHQ
+                   + vec3(0.48, 0.28, 0.15) * inCafe;
+      vec3 subFill = vec3(0.26, 0.34, 0.36) * isSubway;
+
+      vec3 halfV = normalize(uSunDir + viewDir);
+      float spec = pow(max(dot(n, halfV), 0.0), 26.0) * 0.17;
+      // Subtle architectural & character Fresnel rim highlight for richer 3D silhouette depth
+      float rim = pow(1.0 - max(dot(n, viewDir), 0.0), 3.2) * (1.0 - isSubway) * (0.10 + uNightFactor * 0.08);
+
+      // Warm lit office windows & QuantInvests teal glass glow at dusk/night
+      float warmGlow = smoothstep(0.48, 0.82, tex.r - tex.b * 0.45) * (0.12 + uNightFactor * 0.88);
+      float tealGlow = smoothstep(0.45, 0.85, tex.g + tex.b * 0.7 - tex.r * 1.6) * (0.18 + uNightFactor * 0.95);
+
+      // Warm streetlamp ground pools along Wall St, Broad St & Broadway at dusk/night
+      float duskAmt = smoothstep(0.12, 0.85, uNightFactor) * (1.0 - isSubway) * step(vWorldPos.y, 9.0);
+      float onWall = exp(-pow((vWorldPos.z - 31.0) * 0.065, 2.0)) * step(-115.0, vWorldPos.x) * step(vWorldPos.x, 120.0);
+      float onBroad = exp(-pow((vWorldPos.x + 6.0) * 0.055, 2.0)) * step(12.0, vWorldPos.z) * step(vWorldPos.z, 130.0);
+      float lampPulse = 0.55 + 0.45 * cos(vWorldPos.x * 0.175) * cos(vWorldPos.z * 0.175);
+      vec3 lampPool = vec3(0.44, 0.31, 0.15) * max(onWall, onBroad) * lampPulse * duskAmt;
+
+      // Soft QuantInvests #00F2FE Electric Cyan plaza neon rim wash at dusk/night
+      float qiDist = length(vWorldPos.xz - vec2(40.0, 46.0));
+      vec3 qiGlow = vec3(0.0, 0.38, 0.45) * exp(-qiDist * 0.055) * (0.22 + uNightFactor * 0.82) * (1.0 - isSubway);
+
+      // Warm crimson-amber neon & patio spill outside Café Bellini (SW corner of Broad & Wall)
+      float cafeDist = length(vWorldPos.xz - vec2(-23.0, 56.0));
+      vec3 cafeGlow = vec3(0.48, 0.22, 0.10) * exp(-cafeDist * 0.065) * (0.28 + uNightFactor * 0.78) * (1.0 - isSubway);
+
+      vec3 sunTerm = uSunCol * ndl * (1.0 - isSubway * 0.88);
+      lit = base * (ambient * (1.0 - isSubway * 0.55) + sunTerm + intFill + subFill + lampPool + qiGlow + cafeGlow)
+          + uSunCol * spec * (1.0 - isSubway)
+          + mix(uSkyCol, uSunCol, 0.35) * rim * 0.45
+          + base * (vEmissive * (1.0 + uNightFactor * 0.35) + warmGlow + tealGlow);
+      // Gentle filmic highlight rolloff for richer contrast while preserving vibrant emissive signs
+      lit = mix(lit, (lit * 1.38) / (lit + vec3(0.68)), 0.32);
+    }
+
+    float dist = length(uCamPos - vWorldPos);
+    float fDens = mix(uFogDensity, 0.008, isSubway);
+    vec3 fCol = mix(uFogCol, vec3(0.05, 0.07, 0.09), isSubway);
+    float fogF = 1.0 - exp(-pow(dist * fDens, 1.6));
+    gl_FragColor = vec4(mix(lit, fCol, clamp(fogF, 0.0, 1.0)), uAlpha);
+  }
+`;
+
+const SKY_VS_SRC = `
+  attribute vec2 aQuad;
+  varying vec2 vNDC;
+  void main() {
+    vNDC = aQuad;
+    gl_Position = vec4(aQuad, 0.999, 1.0);
+  }
+`;
+const SKY_FS_SRC = `
+  precision mediump float;
+  uniform vec3 uCamFwd; uniform vec3 uCamRight; uniform vec3 uCamUp;
+  uniform float uAspect; uniform float uTanHalfFov;
+  uniform vec3 uSunDir; uniform vec3 uSkyTop; uniform vec3 uSkyMid;
+  uniform vec3 uFogCol; uniform vec3 uSunGlowCol;
+  uniform float uNightFactor; uniform float uTime;
+  varying vec2 vNDC;
+
+  float hash21(vec2 p) {
+    p = fract(p * vec2(123.34, 456.21));
+    p += dot(p, p + 45.32);
+    return fract(p.x * p.y);
+  }
+
+  void main() {
+    vec3 dir = normalize(uCamFwd + vNDC.x * uAspect * uTanHalfFov * uCamRight + vNDC.y * uTanHalfFov * uCamUp);
+    float h = clamp(dir.y, 0.0, 1.0);
+
+    // Seamless vertical sky gradient matching uFogCol exactly at horizon (h == 0)
+    vec3 sky = mix(uFogCol, uSkyMid, smoothstep(0.0, 0.32, h));
+    sky = mix(sky, uSkyTop, smoothstep(0.22, 0.92, h));
+
+    // Sun / Moon disc + atmospheric Mie halo
+    float sunDot = max(dot(dir, uSunDir), 0.0);
+    float horizonBoost = 1.0 - smoothstep(0.0, 0.45, h);
+    float wideHalo = pow(sunDot, 5.0) * (0.28 + 0.38 * horizonBoost) * (1.0 - uNightFactor * 0.65);
+    float tightHalo = pow(sunDot, 42.0) * (0.55 - uNightFactor * 0.25);
+    float disc = smoothstep(0.9984, 0.9993, sunDot) * (1.25 - uNightFactor * 0.35);
+    sky += uSunGlowCol * (wideHalo + tightHalo + disc);
+
+    // Procedural drifting cloud wisps above horizon
+    if (dir.y > 0.015) {
+      vec2 cuv = dir.xz / (dir.y + 0.24) * 0.55 + vec2(uTime * 0.007, uTime * 0.003);
+      float c1 = sin(cuv.x * 2.1 + sin(cuv.y * 1.7)) * cos(cuv.y * 1.9 - cos(cuv.x * 1.4));
+      float c2 = sin(cuv.x * 4.3 - cuv.y * 3.1 + uTime * 0.015) * 0.5;
+      float cloud = smoothstep(0.18, 0.85, (c1 + c2) * 0.5 + 0.42);
+      float cloudMask = smoothstep(0.015, 0.22, dir.y) * (1.0 - smoothstep(0.68, 0.98, dir.y) * 0.5);
+      vec3 cloudCol = mix(uFogCol * 1.15, uSunGlowCol, 0.18 + 0.45 * pow(sunDot, 3.0)) * (1.0 - uNightFactor * 0.72);
+      sky = mix(sky, cloudCol, cloud * cloudMask * (0.42 - uNightFactor * 0.20));
+    }
+
+    // Crisp circular twinkling starfield in Blackout (Night) mode
+    if (uNightFactor > 0.65 && dir.y > 0.06) {
+      vec2 sp = (dir.xz / (dir.y + 0.35)) * 92.0;
+      vec2 cell = floor(sp);
+      vec2 f = fract(sp) - 0.5;
+      float r = hash21(cell);
+      if (r > 0.986) {
+        vec2 jitter = vec2(hash21(cell + 13.7), hash21(cell + 29.3)) * 0.54 - 0.27;
+        float starD = length(f - jitter);
+        float starPt = smoothstep(0.14, 0.015, starD);
+        float twinkle = 0.68 + 0.32 * sin(uTime * 2.6 + r * 900.0);
+        float starVis = smoothstep(0.06, 0.32, dir.y) * smoothstep(0.65, 1.0, uNightFactor);
+        sky += vec3(0.86, 0.93, 1.0) * starPt * twinkle * starVis * 1.15;
+      }
+    }
+
+    gl_FragColor = vec4(sky, 1.0);
+  }
+`;
+
+function mkShader(type, src) {
+  const s = gl.createShader(type);
+  gl.shaderSource(s, src);
+  gl.compileShader(s);
+  if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) console.error('Shader compile error:', gl.getShaderInfoLog(s));
+  return s;
+}
+const prog = gl.createProgram();
+gl.attachShader(prog, mkShader(gl.VERTEX_SHADER, VS_SRC));
+gl.attachShader(prog, mkShader(gl.FRAGMENT_SHADER, FS_SRC));
+gl.linkProgram(prog); gl.useProgram(prog);
+
+const loc = {};
+['aPos','aNorm','aUV','aCol','aEmissive'].forEach(k => loc[k] = gl.getAttribLocation(prog, k));
+['uVP','uTex','uCamPos','uSunDir','uSunCol','uSkyCol','uGroundCol','uFogCol','uWaterCol','uFogDensity','uNightFactor','uAlpha','uTime'].forEach(k => loc[k] = gl.getUniformLocation(prog, k));
+
+const skyProg = gl.createProgram();
+gl.attachShader(skyProg, mkShader(gl.VERTEX_SHADER, SKY_VS_SRC));
+gl.attachShader(skyProg, mkShader(gl.FRAGMENT_SHADER, SKY_FS_SRC));
+gl.linkProgram(skyProg);
+const skyLoc = { aQuad: gl.getAttribLocation(skyProg, 'aQuad') };
+['uCamFwd','uCamRight','uCamUp','uAspect','uTanHalfFov','uSunDir','uSkyTop','uSkyMid','uFogCol','uSunGlowCol','uNightFactor','uTime'].forEach(k => skyLoc[k] = gl.getUniformLocation(skyProg, k));
+const skyBuf = gl.createBuffer();
+gl.bindBuffer(gl.ARRAY_BUFFER, skyBuf);
+gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1,-1, 1,-1, 1,1, -1,-1, 1,1, -1,1]), gl.STATIC_DRAW);
+
+function drawSkyDome(camPos, camTgt, preset, timeSec) {
+  let fx = camTgt[0]-camPos[0], fy = camTgt[1]-camPos[1], fz = camTgt[2]-camPos[2];
+  let fl = Math.hypot(fx, fy, fz) || 1; fx /= fl; fy /= fl; fz /= fl;
+  // Right = normalize(cross(fwd, up[0,1,0])) = (-fz, 0, fx)
+  let rx = -fz, ry = 0, rz = fx;
+  let rl = Math.hypot(rx, ry, rz) || 1; rx /= rl; rz /= rl;
+  // Up = cross(right, fwd)
+  const ux = ry*fz - rz*fy, uy = rz*fx - rx*fz, uz = rx*fy - ry*fx;
+  const sl = Math.hypot(...preset.sunDir) || 1;
+
+  gl.disable(gl.DEPTH_TEST);
+  gl.depthMask(false);
+  [loc.aPos, loc.aNorm, loc.aUV, loc.aCol, loc.aEmissive].forEach(a => { if (a >= 0) gl.disableVertexAttribArray(a); });
+  gl.useProgram(skyProg);
+  gl.bindBuffer(gl.ARRAY_BUFFER, skyBuf);
+  gl.enableVertexAttribArray(skyLoc.aQuad);
+  gl.vertexAttribPointer(skyLoc.aQuad, 2, gl.FLOAT, false, 0, 0);
+  gl.uniform3f(skyLoc.uCamFwd, fx, fy, fz);
+  gl.uniform3f(skyLoc.uCamRight, rx, ry, rz);
+  gl.uniform3f(skyLoc.uCamUp, ux, uy, uz);
+  gl.uniform1f(skyLoc.uAspect, glCanvas.width / Math.max(1, glCanvas.height));
+  gl.uniform1f(skyLoc.uTanHalfFov, Math.tan(31 * Math.PI / 180));
+  gl.uniform3f(skyLoc.uSunDir, preset.sunDir[0]/sl, preset.sunDir[1]/sl, preset.sunDir[2]/sl);
+  gl.uniform3fv(skyLoc.uSkyTop, preset.skyTop);
+  gl.uniform3fv(skyLoc.uSkyMid, preset.skyMid);
+  gl.uniform3fv(skyLoc.uFogCol, preset.fogCol);
+  gl.uniform3fv(skyLoc.uSunGlowCol, preset.sunGlowCol);
+  gl.uniform1f(skyLoc.uNightFactor, preset.night);
+  gl.uniform1f(skyLoc.uTime, timeSec);
+  gl.drawArrays(gl.TRIANGLES, 0, 6);
+  gl.disableVertexAttribArray(skyLoc.aQuad);
+  gl.depthMask(true);
+  gl.enable(gl.DEPTH_TEST);
+  gl.useProgram(prog);
+}
+
+function mat4Perspective(fovy, aspect, near, far) {
+  const f = 1/Math.tan(fovy/2), nf = 1/(near-far);
+  return new Float32Array([f/aspect,0,0,0, 0,f,0,0, 0,0,(far+near)*nf,-1, 0,0,(2*far*near)*nf,0]);
+}
+function mat4LookAt(eye, ctr, up) {
+  let zx=eye[0]-ctr[0], zy=eye[1]-ctr[1], zz=eye[2]-ctr[2], l=Math.hypot(zx,zy,zz)||1; zx/=l; zy/=l; zz/=l;
+  let xx=up[1]*zz-up[2]*zy, xy=up[2]*zx-up[0]*zz, xz=up[0]*zy-up[1]*zx; l=Math.hypot(xx,xy,xz)||1; xx/=l; xy/=l; xz/=l;
+  let yx=zy*xz-zz*xy, yy=zz*xx-zx*xz, yz=zx*xy-zy*xx;
+  return new Float32Array([xx,yx,zx,0, xy,yy,zy,0, xz,yz,zz,0, -(xx*eye[0]+xy*eye[1]+xz*eye[2]), -(yx*eye[0]+yy*eye[1]+yz*eye[2]), -(zx*eye[0]+zy*eye[1]+zz*eye[2]), 1]);
+}
+function mat4Mul(a, b) {
+  const o = new Float32Array(16);
+  for (let c=0;c<4;c++) for (let r=0;r<4;r++) o[c*4+r]=a[r]*b[c*4]+a[4+r]*b[c*4+1]+a[8+r]*b[c*4+2]+a[12+r]*b[c*4+3];
+  return o;
+}
+
+// =========================================================================
+// 3. PROCEDURAL TEXTURES
+// =========================================================================
+function makeTex(c, clamp = false) {
+  const t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t);
+  gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true);
+  gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, c);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, clamp ? gl.CLAMP_TO_EDGE : gl.REPEAT);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, clamp ? gl.CLAMP_TO_EDGE : gl.REPEAT);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+  gl.generateMipmap(gl.TEXTURE_2D);
+  return t;
+}
+
+function buildTextures() {
+  const out = {};
+  { const c=document.createElement('canvas'); c.width=4; c.height=4; c.getContext('2d').fillStyle='#fff'; c.getContext('2d').fillRect(0,0,4,4); out.solid=makeTex(c); }
+  {
+    const c=document.createElement('canvas'); c.width=256; c.height=256; const x=c.getContext('2d');
+    x.fillStyle='#ded8cb'; x.fillRect(0,0,256,256); const rng=mulberry32(101);
+    for (let r=0;r<16;r++) { for (let col=0;col<8;col++) { const s=212+Math.floor((rng()-0.5)*18); x.fillStyle=`rgb(${s},${s-5},${s-14})`; x.fillRect((col*32+(r%2)*16)%256,r*16,31,15); } x.fillStyle='rgba(72,66,56,0.22)'; x.fillRect(0,r*16,256,1.2); }
+    out.marble=makeTex(c);
+  }
+  {
+    const c=document.createElement('canvas'); c.width=256; c.height=256; const x=c.getContext('2d');
+    x.fillStyle='#dbd5c8'; x.fillRect(0,0,256,256); const rng=mulberry32(202);
+    for (let fy=0;fy<4;fy++) { const y0=fy*64; x.fillStyle='rgba(95,88,76,0.28)'; x.fillRect(0,y0+54,256,4); x.fillStyle='#ebe5d8'; x.fillRect(0,y0+51,256,3);
+      for (let bx=0;bx<4;bx++) { const x0=bx*64; for (const sub of [12,34]) { x.fillStyle='#575248'; x.fillRect(x0+sub-2,y0+10,20,41); x.fillStyle=rng()<0.14?'#d9b56a':'#242b31'; x.fillRect(x0+sub,y0+13,16,37); x.fillStyle='#6f6b61'; x.fillRect(x0+sub,y0+30,16,2); } } }
+    out.towerWin=makeTex(c);
+  }
+  {
+    const c=document.createElement('canvas'); c.width=256; c.height=256; const x=c.getContext('2d');
+    x.fillStyle='#1b2228'; x.fillRect(0,0,256,256);
+    for (let i=0;i<=5;i++) { x.fillStyle='#736c5e'; x.fillRect(i*51-3,0,6,256); }
+    for (let y=0;y<256;y+=32) { x.fillStyle='#5a554a'; x.fillRect(0,y,256,3); }
+    const g=x.createLinearGradient(0,0,0,256); g.addColorStop(0,'rgba(140,175,195,0.24)'); g.addColorStop(1,'rgba(220,180,105,0.22)'); x.fillStyle=g; x.fillRect(0,0,256,256);
+    out.porticoGlass=makeTex(c);
+  }
+  {
+    const c=document.createElement('canvas'); c.width=512; c.height=256; const x=c.getContext('2d');
+    x.fillStyle='#b9ab8f'; x.fillRect(0,0,512,256);
+    x.beginPath(); x.moveTo(22,224); x.lineTo(256,28); x.lineTo(490,224); x.closePath(); x.fillStyle='#786b54'; x.fill(); x.lineWidth=10; x.strokeStyle='#d8cfb8'; x.stroke();
+    [[256,128,22,92],[214,152,18,68],[298,152,18,68],[174,170,17,50],[338,170,17,50],[134,184,16,36],[378,184,16,36],[92,198,18,22],[420,198,18,22]].forEach(([fx,fy,fw,fh]) => {
+      x.fillStyle='rgba(42,35,26,0.55)'; x.fillRect(fx-fw/2+4,fy,fw,fh); x.fillStyle='#cfc3a7'; x.fillRect(fx-fw/2,fy,fw,fh); x.beginPath(); x.arc(fx,fy-7,fw*0.42,0,Math.PI*2); x.fill();
+    });
+    x.fillStyle='#dfd7c3'; x.fillRect(0,224,512,32); for (let dx=4;dx<512;dx+=12) { x.fillStyle='#6c6251'; x.fillRect(dx,232,5,10); }
+    out.pediment=makeTex(c, true);
+  }
+  {
+    const c=document.createElement('canvas'); c.width=256; c.height=256; const x=c.getContext('2d');
+    x.fillStyle='#4e7d63'; x.fillRect(0,0,256,256);
+    for (let i=0;i<256;i+=16) { x.fillStyle='rgba(28,50,38,0.35)'; x.fillRect(i,0,2,256); x.fillStyle='rgba(130,185,155,0.2)'; x.fillRect(i+2,0,2,256); }
+    out.copper=makeTex(c);
+  }
+  {
+    const c=document.createElement('canvas'); c.width=256; c.height=256; const x=c.getContext('2d');
+    for (let r=0;r<8;r++) for (let col=0;col<8;col++) { x.fillStyle=(r+col)%2===0?'#cfc5b2':'#9c927f'; x.fillRect(col*32,r*32,32,32); x.strokeStyle='rgba(45,40,32,0.25)'; x.strokeRect(col*32,r*32,32,32); }
+    out.floorTile=makeTex(c);
+  }
+  {
+    const c=document.createElement('canvas'); c.width=256; c.height=256; const x=c.getContext('2d');
+    x.fillStyle='#c9cec7'; x.fillRect(0,0,256,256);
+    for (let y=0;y<256;y+=16) { x.fillStyle='rgba(50,55,52,0.22)'; x.fillRect(0,y,256,1); for (let px=0;px<256;px+=32) x.fillRect(px+(y%32?16:0),y,1,16); }
+    x.fillStyle='#1f5e3b'; x.fillRect(0,62,256,30); x.fillStyle='#d4b459'; x.fillRect(0,60,256,3); x.fillRect(0,91,256,3);
+    x.fillStyle='#f2efe6'; x.font='800 18px sans-serif'; x.textAlign='center'; x.fillText('WALL ST • SUBWAY',128,83);
+    const g=x.createLinearGradient(0,175,0,256); g.addColorStop(0,'rgba(30,28,24,0)'); g.addColorStop(1,'rgba(30,28,24,0.48)'); x.fillStyle=g; x.fillRect(0,175,256,81);
+    out.subwayTile=makeTex(c);
+  }
+  {
+    const c=document.createElement('canvas'); c.width=256; c.height=256; const x=c.getContext('2d');
+    x.fillStyle='#575a5e'; x.fillRect(0,0,256,256); const rng=mulberry32(404);
+    for (let y=0;y<256;y+=32) { x.fillStyle='rgba(20,22,24,0.28)'; x.fillRect(0,y,256,3);
+      for (let px=8;px<248;px+=32) { const r=rng(); x.fillStyle=r<0.14?'#d9b162':(r<0.30?'#181c20':'#2f3d47'); x.fillRect(px,y+7,20,20); } }
+    out.skyscraper=makeTex(c);
+  }
+  // High-Detail Manhattan Asphalt Roadway (512x512: tire wear, double-yellow center, dashed lane lines, gutters & manhole)
+  {
+    const c=document.createElement('canvas'); c.width=512; c.height=512; const x=c.getContext('2d');
+    x.fillStyle='#2a2d31'; x.fillRect(0,0,512,512); const rng=mulberry32(505);
+    // Subtle gutter darkening near curb edges
+    const gL=x.createLinearGradient(0,0,56,0); gL.addColorStop(0,'rgba(12,14,16,0.52)'); gL.addColorStop(1,'rgba(12,14,16,0)');
+    x.fillStyle=gL; x.fillRect(0,0,56,512);
+    const gR=x.createLinearGradient(456,0,512,0); gR.addColorStop(0,'rgba(12,14,16,0)'); gR.addColorStop(1,'rgba(12,14,16,0.52)');
+    x.fillStyle=gR; x.fillRect(456,0,56,512);
+    // Subtle dark tire-wear tracks in each driving lane
+    x.fillStyle='rgba(16,18,20,0.22)';
+    for (const tx of [105, 168, 344, 407]) x.fillRect(tx-14, 0, 28, 512);
+    // Asphalt mineral speckle & subtle tar seam cracks
+    for (let i=0;i<1400;i++) {
+      const v=32+Math.floor(rng()*32);
+      x.fillStyle=`rgb(${v},${v},${v+3})`;
+      x.fillRect(rng()*512, rng()*512, 2 + (rng()<0.25?2:0), 2 + (rng()<0.25?2:0));
+    }
+    x.strokeStyle='rgba(14,16,18,0.45)'; x.lineWidth=1.5;
+    for (let k=0;k<6;k++) {
+      let sx=rng()*512, sy=rng()*512;
+      x.beginPath(); x.moveTo(sx,sy);
+      for (let s=0;s<4;s++) { sx+=(rng()-0.5)*36; sy+=(rng()-0.5)*42; x.lineTo(sx,sy); }
+      x.stroke();
+    }
+    // ConEd cast-iron Manhattan manhole cover
+    x.beginPath(); x.arc(185, 310, 14, 0, Math.PI*2); x.fillStyle='#3c4046'; x.fill();
+    x.lineWidth=2; x.strokeStyle='#191c20'; x.stroke();
+    // Crisp white edge lines & dashed inner lane dividers
+    x.fillStyle='rgba(232,230,222,0.52)';
+    x.fillRect(26, 0, 4, 512); x.fillRect(482, 0, 4, 512);
+    x.fillStyle='rgba(232,230,222,0.45)';
+    for (let dy=12; dy<512; dy+=64) { x.fillRect(136, dy, 4, 30); x.fillRect(372, dy, 4, 30); }
+    // Iconic NYC double-yellow centerline
+    x.fillStyle='rgba(222,178,54,0.82)';
+    x.fillRect(248, 0, 5, 512); x.fillRect(259, 0, 5, 512);
+    out.asphalt=makeTex(c);
+  }
+  // QuantInvests.com Official Brand Billboard (#070B14 Void + #00F2FE Electric Cyan + #D4AF37 Gold)
+  {
+    const c=document.createElement('canvas'); c.width=512; c.height=256; const x=c.getContext('2d');
+    x.fillStyle='#070b14'; x.fillRect(0,0,512,256);
+    x.strokeStyle='rgba(0,242,254,0.12)'; x.lineWidth=1;
+    for (let gx=0;gx<512;gx+=32) { x.beginPath(); x.moveTo(gx,0); x.lineTo(gx,256); x.stroke(); }
+    for (let gy=0;gy<256;gy+=32) { x.beginPath(); x.moveTo(0,gy); x.lineTo(512,gy); x.stroke(); }
+    x.strokeStyle='#00f2fe'; x.lineWidth=5; x.strokeRect(8,8,496,240);
+    x.strokeStyle='rgba(168,85,247,0.45)'; x.lineWidth=2; x.strokeRect(15,15,482,226);
+    const bars=[34,48,42,68,82,74,102,118,96,138,154,170];
+    bars.forEach((h,i)=>{ x.fillStyle=i%4===2?'rgba(255,23,68,0.28)':'rgba(0,230,118,0.22)'; x.fillRect(34+i*38,236-h,20,h); });
+    x.fillStyle='#00f2fe'; x.font='900 48px sans-serif'; x.textAlign='center';
+    x.fillText('QUANTINVESTS.COM', 256, 114);
+    x.fillStyle='#f8fafc'; x.font='700 20px sans-serif';
+    x.fillText('NEURAL CORE & SIGNAL ROUTING PIPELINE', 256, 158);
+    x.fillStyle='#d4af37'; x.font='700 13px monospace';
+    x.fillText('TACTICAL COMMAND HQ  •  2D FLOW  •  3D BRAIN SPACE', 256, 204);
+    out.qiBrand=makeTex(c, true);
+  }
+  // QuantInvests Multi-Monitor Workstation Telemetry Texture (#070B14 + #00F2FE + #00E676 + #D4AF37)
+  {
+    const c=document.createElement('canvas'); c.width=256; c.height=256; const x=c.getContext('2d');
+    x.fillStyle='#070b14'; x.fillRect(0,0,256,256);
+    x.strokeStyle='rgba(0,242,254,0.28)'; x.strokeRect(4,4,248,248);
+    x.fillStyle='#00f2fe'; x.font='800 15px monospace'; x.fillText('QUANTINVESTS // CORE', 14, 26);
+    for (let i=0;i<14;i++) {
+      const up = (i*7+3)%3 !== 0;
+      const bh = 18 + ((i*29)%54), by = 135 - bh + Math.sin(i*0.6)*22;
+      x.fillStyle = up ? '#00e676' : '#ff1744';
+      x.fillRect(16 + i*16, by, 10, bh);
+    }
+    x.strokeStyle='#d4af37'; x.lineWidth=2; x.beginPath();
+    for (let i=0;i<15;i++) { const px=16+i*16, py=198+Math.sin(i*0.7)*22; if(i===0)x.moveTo(px,py); else x.lineTo(px,py); }
+    x.stroke();
+    out.qiScreen=makeTex(c, true);
+  }
+  // Futuristic QuantInvests Obsidian Glass & Electric Cyan Data-Fins Facade (#070B14 + #00F2FE)
+  {
+    const c=document.createElement('canvas'); c.width=256; c.height=256; const x=c.getContext('2d');
+    x.fillStyle='#0b1220'; x.fillRect(0,0,256,256);
+    for (let y=0;y<256;y+=32) {
+      x.fillStyle='#060911'; x.fillRect(0,y,256,5);
+      for (let px=6;px<250;px+=32) {
+        x.fillStyle = ((px+y)%96===0) ? '#00d8e8' : '#152238';
+        x.fillRect(px,y+7,22,20);
+      }
+    }
+    x.fillStyle='rgba(0,242,254,0.48)'; x.fillRect(0,0,5,256); x.fillRect(251,0,5,256);
+    out.qiGlass=makeTex(c);
+  }
+  // Giant Interactive HQ Cinema Wall Screen Texture: QuantInvests Pipeline Map (1024x512)
+  {
+    const c=document.createElement('canvas'); c.width=1024; c.height=512; const x=c.getContext('2d');
+    x.fillStyle='#070b14'; x.fillRect(0,0,1024,512);
+    // Subtle cyan tactical grid
+    x.strokeStyle='rgba(0,242,254,0.08)'; x.lineWidth=1;
+    for (let gx=0;gx<1024;gx+=32) { x.beginPath(); x.moveTo(gx,0); x.lineTo(gx,512); x.stroke(); }
+    for (let gy=0;gy<512;gy+=32) { x.beginPath(); x.moveTo(0,gy); x.lineTo(1024,gy); x.stroke(); }
+    // Top Command Header Bar
+    x.fillStyle='#0f131e'; x.fillRect(16,14,992,58);
+    x.strokeStyle='rgba(0,242,254,0.45)'; x.lineWidth=2; x.strokeRect(16,14,992,58);
+    x.fillStyle='#00f2fe'; x.font='900 22px sans-serif'; x.textAlign='left'; x.textBaseline='middle';
+    x.fillText('QUANTINVESTS.COM  //  PIPELINE MAP', 34, 43);
+    // 3-way pill indicator on top-right
+    const pills = [['2D STUDIO FLOW', 560, '#00f2fe', '#070b14'], ['3D BRAIN SPACE', 725, '#a855f7', '#fff'], ['SAFETY NET HUD', 885, '#00e676', '#070b14']];
+    pills.forEach(([lbl, px, bg, fg]) => {
+      x.fillStyle=bg; x.fillRect(px, 27, 148, 32);
+      x.fillStyle=fg; x.font='800 13px monospace'; x.textAlign='center'; x.fillText(lbl, px+74, 43);
+    });
+    // 5 Stage Lane Headers
+    const stages = [
+      ['1. INGESTION', '#38bdf8', 36], ['2. HUB AGG', '#00e676', 228],
+      ['3. FRICTION', '#a855f7', 420], ['4. DECISION', '#f59e0b', 612], ['5. GOVERNANCE', '#ff1744', 804]
+    ];
+    stages.forEach(([lbl, col, sx]) => {
+      x.fillStyle='#0f131e'; x.fillRect(sx, 86, 178, 28);
+      x.fillStyle=col; x.fillRect(sx, 86, 178, 3);
+      x.font='800 12px monospace'; x.textAlign='center'; x.fillText(lbl, sx+89, 102);
+    });
+    // Animated-style arched Bezier conduits between stage nodes
+    const colsX = [125, 317, 509, 701, 893];
+    const rowsY = [[170, 265, 360], [190, 325], [175, 270, 365], [205, 330], [265]];
+    const nodeCols = ['#38bdf8', '#00e676', '#a855f7', '#d4af37', '#ff1744'];
+    for (let s=0; s<4; s++) {
+      rowsY[s].forEach(y1 => rowsY[s+1].forEach(y2 => {
+        x.strokeStyle = s===3 ? 'rgba(212,175,55,0.45)' : 'rgba(0,242,254,0.34)';
+        x.lineWidth = 2.5; x.beginPath(); x.moveTo(colsX[s]+52, y1);
+        x.bezierCurveTo(colsX[s]+110, y1, colsX[s+1]-110, y2, colsX[s+1]-52, y2); x.stroke();
+      }));
+    }
+    // Frosted Node Cards
+    const labels = [
+      ['FEED-A1', 'FEED-B2', 'FEED-C3'], ['HUB-CORE', 'HUB-GRID'],
+      ['PRESSURE', 'FRICTION', 'ENTROPY'], ['OVERCLOCK', 'WARDEN'], ['ARBITRATOR']
+    ];
+    colsX.forEach((cx, s) => {
+      rowsY[s].forEach((cy, r) => {
+        x.fillStyle='#0f131e'; x.fillRect(cx-58, cy-26, 116, 52);
+        x.strokeStyle=nodeCols[s]; x.lineWidth=2; x.strokeRect(cx-58, cy-26, 116, 52);
+        x.fillStyle='#ffffff'; x.font='800 13px monospace'; x.textAlign='center'; x.fillText(labels[s][r], cx, cy-4);
+        x.fillStyle=nodeCols[s]; x.font='700 11px monospace'; x.fillText('SYNCED • +1.4x', cx, cy+14);
+      });
+    });
+    // Concentric 3D Brain Arbitrator Rings around final node
+    [48, 66, 84].forEach((rad, i) => {
+      x.strokeStyle = i===1 ? 'rgba(212,175,55,0.75)' : 'rgba(168,85,247,0.45)';
+      x.lineWidth=2; x.beginPath(); x.arc(893, 265, rad, 0, Math.PI*2); x.stroke();
+    });
+    // Bottom Interactive Entry Banner
+    x.fillStyle='rgba(0,242,254,0.16)'; x.fillRect(16, 434, 992, 60);
+    x.strokeStyle='#00f2fe'; x.lineWidth=2.5; x.strokeRect(16, 434, 992, 60);
+    x.fillStyle='#00f2fe'; x.font='900 24px monospace'; x.textAlign='center';
+    x.fillText('PRESS [E] OR [P]  —  ENTER INTERACTIVE 2D FLOW & 3D NEURAL BRAIN', 512, 465);
+    out.pipelineWall = makeTex(c, true);
+  }
+  // Scrolling NYSE & QuantInvests Live LED Stock Ticker Marquee (1024x64 dynamic canvas)
+  {
+    tickerCanvas = document.createElement('canvas');
+    tickerCanvas.width = 1024; tickerCanvas.height = 64;
+    out.ticker = makeTex(tickerCanvas, false);
+  }
+  // Manhattan Granite Concrete Sidewalk Slabs Texture
+  {
+    const c=document.createElement('canvas'); c.width=256; c.height=256; const x=c.getContext('2d');
+    x.fillStyle='#8c8a83'; x.fillRect(0,0,256,256); const rng=mulberry32(707);
+    for (let r=0;r<4;r++) for (let col=0;col<4;col++) {
+      const v=134+Math.floor((rng()-0.5)*16);
+      x.fillStyle=`rgb(${v},${v-1},${v-4})`; x.fillRect(col*64+1,r*64+1,62,62);
+    }
+    x.strokeStyle='rgba(42,42,40,0.45)'; x.lineWidth=2;
+    for (let i=0;i<=256;i+=64) { x.beginPath(); x.moveTo(i,0); x.lineTo(i,256); x.stroke(); x.beginPath(); x.moveTo(0,i); x.lineTo(256,i); x.stroke(); }
+    for (let i=0;i<240;i++) { const s=110+Math.floor(rng()*45); x.fillStyle=`rgba(${s},${s},${s},0.25)`; x.fillRect(rng()*256,rng()*256,2,2); }
+    out.sidewalk = makeTex(c);
+  }
+  // Iconic NYC MTA Subway Entrance Signboard (WALL ST • 4 5 / J Z)
+  {
+    const c=document.createElement('canvas'); c.width=512; c.height=128; const x=c.getContext('2d');
+    x.fillStyle='#0a0d10'; x.fillRect(0,0,512,128);
+    x.fillStyle='#e8edf2'; x.fillRect(0,8,512,4);
+    x.fillStyle='#ffffff'; x.font='900 34px sans-serif'; x.textBaseline='middle';
+    x.fillText('SUBWAY', 22, 46);
+    x.fillStyle='#cbd5e1'; x.font='700 22px sans-serif';
+    x.fillText('WALL ST • BROAD ST', 22, 92);
+    const drawBullet = (bx, by, bg, fg, ch) => {
+      x.beginPath(); x.arc(bx, by, 22, 0, Math.PI*2); x.fillStyle=bg; x.fill();
+      x.fillStyle=fg; x.font='900 26px sans-serif'; x.textAlign='center'; x.fillText(ch, bx, by+2); x.textAlign='left';
+    };
+    drawBullet(334, 66, '#00933c', '#fff', '4');
+    drawBullet(386, 66, '#00933c', '#fff', '5');
+    drawBullet(438, 66, '#996633', '#fff', 'J');
+    drawBullet(484, 66, '#996633', '#fff', 'Z');
+    out.mtaSign = makeTex(c, true);
+  }
+  // NYSE Institutional Wall Market Board & Sector Heatmap Display (512x256)
+  {
+    const c=document.createElement('canvas'); c.width=512; c.height=256; const x=c.getContext('2d');
+    x.fillStyle='#07101c'; x.fillRect(0,0,512,256);
+    x.fillStyle='#0d2542'; x.fillRect(0,0,512,40);
+    x.fillStyle='#f5c841'; x.fillRect(0,38,512,3);
+    x.fillStyle='#ffffff'; x.font='900 17px sans-serif'; x.textBaseline='middle';
+    x.fillText('NYSE • NEW YORK STOCK EXCHANGE', 14, 20);
+    x.fillStyle='#00f2fe'; x.font='800 12px monospace'; x.fillText('LIVE FLOOR', 418, 20);
+    // Left half: live quote columns
+    const rows = [
+      ['NVDA', '142.85', '+4.28%', '#46d278'],
+      ['AAPL', '234.10', '+1.94%', '#46d278'],
+      ['MSFT', '448.60', '+2.65%', '#46d278'],
+      ['TSLA', '318.40', '-1.12%', '#ff5a4f'],
+      ['JPM ', '246.20', '+1.80%', '#46d278'],
+      ['GS  ', '592.75', '+2.15%', '#46d278'],
+      ['SPY ', '604.50', '+1.42%', '#46d278']
+    ];
+    x.font='800 15px monospace';
+    rows.forEach(([sym, px, chg, col], i) => {
+      const y = 60 + i * 26;
+      x.fillStyle = i % 2 === 0 ? 'rgba(255,255,255,0.03)' : 'rgba(0,0,0,0)';
+      x.fillRect(10, y-12, 260, 24);
+      x.fillStyle='#e2e8f0'; x.fillText(sym, 18, y);
+      x.fillStyle='#94a3b8'; x.fillText(px, 84, y);
+      x.fillStyle=col; x.fillText(chg, 178, y);
+    });
+    // Right half: glowing sector heatmap tiles + intraday index curve
+    const tiles = [
+      [284, 50, 104, 52, '#14532d', '#46d278', 'TECH +3.4%'],
+      [396, 50, 104, 52, '#0f4c5c', '#00f2c3', 'AI   +6.2%'],
+      [284, 108, 104, 46, '#1e3a5f', '#60a5fa', 'FIN  +1.8%'],
+      [396, 108, 104, 46, '#5c1f1f', '#ff6b5e', 'AUTO -1.1%']
+    ];
+    tiles.forEach(([tx, ty, tw, th, bg, fg, lbl]) => {
+      x.fillStyle=bg; x.fillRect(tx, ty, tw, th);
+      x.strokeStyle=fg; x.lineWidth=1.5; x.strokeRect(tx+1, ty+1, tw-2, th-2);
+      x.fillStyle=fg; x.font='800 13px monospace'; x.fillText(lbl, tx+10, ty+th/2);
+    });
+    x.strokeStyle='rgba(0,242,195,0.22)'; x.strokeRect(284, 164, 216, 78);
+    x.strokeStyle='#00f2c3'; x.lineWidth=2.5; x.beginPath();
+    for (let i=0;i<=18;i++) {
+      const gx=290+i*11.3, gy=228 - (i*2.6) - Math.sin(i*0.9)*12;
+      if (i===0) x.moveTo(gx,gy); else x.lineTo(gx,gy);
+    }
+    x.stroke();
+    out.nyseBoard = makeTex(c, true);
+  }
+  // Rich Wall Street Mahogany / Walnut Wood Paneling Texture (256x256)
+  {
+    const c=document.createElement('canvas'); c.width=256; c.height=256; const x=c.getContext('2d');
+    x.fillStyle='#4a2c1a'; x.fillRect(0,0,256,256); const rng=mulberry32(808);
+    for (let i=0;i<180;i++) {
+      const v=rng(); x.fillStyle=v>0.5?'rgba(95,56,32,0.32)':'rgba(34,18,10,0.35)';
+      x.fillRect(0, Math.floor(rng()*256), 256, 2 + Math.floor(rng()*3));
+    }
+    // Raised wainscoting recessed wood panels
+    x.strokeStyle='rgba(26,14,8,0.65)'; x.lineWidth=4;
+    for (let px=12; px<240; px+=120) {
+      x.strokeRect(px, 18, 108, 220);
+      x.strokeStyle='rgba(140,90,52,0.35)'; x.lineWidth=2;
+      x.strokeRect(px+4, 22, 100, 212);
+      x.strokeStyle='rgba(26,14,8,0.65)'; x.lineWidth=4;
+    }
+    out.woodPanel = makeTex(c);
+  }
+  // Authentic NYC MTA Overhead LED Train Arrival Countdown Clock (512x128)
+  {
+    const c=document.createElement('canvas'); c.width=512; c.height=128; const x=c.getContext('2d');
+    x.fillStyle='#0a0d12'; x.fillRect(0,0,512,128);
+    x.strokeStyle='#334155'; x.lineWidth=6; x.strokeRect(4,4,504,120);
+    x.fillStyle='#00933c'; x.beginPath(); x.arc(46, 42, 20, 0, Math.PI*2); x.fill();
+    x.fillStyle='#fff'; x.font='900 24px sans-serif'; x.textAlign='center'; x.textBaseline='middle'; x.fillText('4', 46, 44);
+    x.fillStyle='#00e676'; x.font='800 22px monospace'; x.textAlign='left';
+    x.fillText('WALL ST -> FULTON / TRINITY', 78, 42);
+    x.fillStyle='#f5c841'; x.font='900 20px monospace';
+    x.fillText('EXPRESS  •  PRESS [E] TO BOARD', 26, 94);
+    out.mtaClock = makeTex(c, true);
+  }
+  // Illuminated NYC Lower Manhattan Subway Route Map Lightbox (256x256)
+  {
+    const c=document.createElement('canvas'); c.width=256; c.height=256; const x=c.getContext('2d');
+    x.fillStyle='#0b1320'; x.fillRect(0,0,256,256);
+    x.fillStyle='#132238'; x.fillRect(10, 10, 236, 30);
+    x.fillStyle='#f8fafc'; x.font='900 13px sans-serif'; x.textAlign='center'; x.textBaseline='middle';
+    x.fillText('MTA SUBWAY MAP • LOWER MANHATTAN', 128, 25);
+    // Stylized colored NYC transit lines (4/5 Green, 2/3 Red, A/C Blue, J/Z Brown, R/W Yellow)
+    const lines = [
+      ['#00933c', [[148,50],[148,140],[135,232]]],
+      ['#ee352e', [[96,50],[96,155],[118,232]]],
+      ['#2850ad', [[58,50],[78,125],[188,165],[228,180]]],
+      ['#996633', [[182,50],[162,135],[138,170],[215,210]]],
+      ['#fccc0a', [[118,50],[112,175],[124,236]]]
+    ];
+    lines.forEach(([col, pts]) => {
+      x.strokeStyle=col; x.lineWidth=5; x.lineCap='round'; x.lineJoin='round';
+      x.beginPath(); pts.forEach(([px,py],i) => i===0 ? x.moveTo(px,py) : x.lineTo(px,py)); x.stroke();
+    });
+    // Glowing Station Transfer Nodes
+    [[148,140,'WALL ST'], [96,138,'TRINITY'], [148,88,'FULTON'], [124,220,'HARBOR']].forEach(([sx,sy,lbl]) => {
+      x.fillStyle='#fff'; x.beginPath(); x.arc(sx,sy,5.5,0,Math.PI*2); x.fill();
+      x.strokeStyle='#070b14'; x.lineWidth=2; x.stroke();
+      x.fillStyle='#e2e8f0'; x.font='800 9px monospace'; x.textAlign='left'; x.fillText(lbl, sx+9, sy+3);
+    });
+    out.mtaMap = makeTex(c, true);
+  }
+  // Authentic NYC DOT Forest-Green Street Name Sign Blade (256x64)
+  {
+    const c=document.createElement('canvas'); c.width=256; c.height=64; const x=c.getContext('2d');
+    x.fillStyle='#005a2b'; x.fillRect(0,0,256,64);
+    x.strokeStyle='#f8fafc'; x.lineWidth=4; x.strokeRect(4,4,248,56);
+    x.fillStyle='#ffffff'; x.font='900 26px sans-serif'; x.textAlign='center'; x.textBaseline='middle';
+    x.fillText('WALL ST • BROAD', 128, 34);
+    out.streetSign = makeTex(c, true);
+  }
+  // NYC Sidewalk Subway Iron Ventilation Grate Texture (128x128)
+  {
+    const c=document.createElement('canvas'); c.width=128; c.height=128; const x=c.getContext('2d');
+    x.fillStyle='#101418'; x.fillRect(0,0,128,128);
+    x.strokeStyle='#4b5563'; x.lineWidth=6; x.strokeRect(3,3,122,122);
+    x.fillStyle='#3b424c';
+    for (let gx=10; gx<120; gx+=10) x.fillRect(gx, 6, 4, 116);
+    for (let gy=24; gy<120; gy+=32) x.fillRect(6, gy, 116, 4);
+    out.grate = makeTex(c);
+  }
+  // Live Dynamic Texture for the Enlarged 3D Held QuantInvests AI iPad Screen (256x256)
+  {
+    ipadScreenCanvas = document.createElement('canvas');
+    ipadScreenCanvas.width = 256; ipadScreenCanvas.height = 256;
+    const x = ipadScreenCanvas.getContext('2d');
+    x.fillStyle = '#050911'; x.fillRect(0, 0, 256, 256);
+    x.strokeStyle = '#00f2fe'; x.lineWidth = 4; x.strokeRect(4, 4, 248, 248);
+    x.fillStyle = '#00f2fe'; x.font = '800 18px monospace'; x.textAlign = 'center';
+    x.fillText('QI AI iPAD [C]', 128, 128);
+    out.ipadScreen = makeTex(ipadScreenCanvas, true);
+  }
+  // Old-School Lower Manhattan Mobster Café Brick Facade (256x256)
+  {
+    const c = document.createElement('canvas'); c.width = 256; c.height = 256; const x = c.getContext('2d');
+    x.fillStyle = '#53251e'; x.fillRect(0, 0, 256, 256);
+    for (let row = 0; row < 16; row++) {
+      const y = row * 16, off = (row % 2) * 16;
+      for (let col = -1; col < 9; col++) {
+        const shade = ((row * 17 + col * 31) & 15) - 7;
+        x.fillStyle = `rgb(${112 + shade},${48 + Math.floor(shade * 0.5)},${38 + Math.floor(shade * 0.4)})`;
+        x.fillRect(col * 32 + off + 2, y + 2, 28, 12);
+      }
+      x.fillStyle = 'rgba(30,18,14,0.35)'; x.fillRect(0, y, 256, 2);
+    }
+    out.cafeBrick = makeTex(c);
+  }
+  // Classic Italian-American Crimson & Cream Striped Café Awning (256x256)
+  {
+    const c = document.createElement('canvas'); c.width = 256; c.height = 256; const x = c.getContext('2d');
+    for (let i = 0; i < 8; i++) {
+      x.fillStyle = i % 2 === 0 ? '#9e1b24' : '#f2e8d5';
+      x.fillRect(i * 32, 0, 32, 256);
+    }
+    x.fillStyle = '#d4af37'; x.fillRect(0, 232, 256, 8);
+    x.fillStyle = '#6b0f16'; x.fillRect(0, 240, 256, 16);
+    out.cafeAwning = makeTex(c);
+  }
+  // Glowing Vintage Neon Marquee: CAFÉ BELLINI • ESPRESSO • BACK ROOM (512x128)
+  {
+    const c = document.createElement('canvas'); c.width = 512; c.height = 128; const x = c.getContext('2d');
+    x.fillStyle = '#14080a'; x.fillRect(0, 0, 512, 128);
+    x.strokeStyle = '#ff2a3c'; x.lineWidth = 6; x.strokeRect(7, 7, 498, 114);
+    x.strokeStyle = '#f5c841'; x.lineWidth = 2; x.strokeRect(14, 14, 484, 100);
+    x.fillStyle = '#fff1d6'; x.font = '900 44px Georgia, serif'; x.textAlign = 'center'; x.textBaseline = 'middle';
+    x.fillText('CAFÉ BELLINI', 256, 52);
+    x.fillStyle = '#ff4d5a'; x.font = '800 17px monospace';
+    x.fillText('ESPRESSO  •  CANNOLI  •  SYNDICATE LOUNGE', 256, 95);
+    out.cafeSign = makeTex(c, true);
+  }
+  // Classic Polished Black & Cream NYC Bistro Checkered Terrazzo Floor (256x256)
+  {
+    const c = document.createElement('canvas'); c.width = 256; c.height = 256; const x = c.getContext('2d');
+    for (let r = 0; r < 4; r++) for (let col = 0; col < 4; col++) {
+      x.fillStyle = (r + col) % 2 === 0 ? '#18181b' : '#ebe3d3';
+      x.fillRect(col * 64, r * 64, 64, 64);
+      x.strokeStyle = 'rgba(120,110,95,0.22)'; x.strokeRect(col * 64, r * 64, 64, 64);
+    }
+    out.checkFloor = makeTex(c);
+  }
+  return out;
+}
+let tickerCanvas = null;
+let ipadScreenCanvas = null;
+const TEX = buildTextures();
+
+function updateTickerTexture(borderCol, items) {
+  const c = tickerCanvas;
+  if (!c || !TEX.ticker) return;
+  const x = c.getContext('2d');
+  x.fillStyle = '#070c12'; x.fillRect(0, 0, 1024, 64);
+  x.fillStyle = borderCol || '#00f2c3';
+  x.fillRect(0, 0, 1024, 4); x.fillRect(0, 60, 1024, 4);
+  x.fillStyle = 'rgba(255,255,255,0.045)';
+  for (let gy = 6; gy < 60; gy += 4) x.fillRect(0, gy, 1024, 1);
+  x.font = '900 23px monospace'; x.textBaseline = 'middle'; x.textAlign = 'left';
+  let cx = 14;
+  for (const [txt, col] of items) {
+    x.fillStyle = col;
+    x.fillText(txt, cx, 33);
+    cx += x.measureText(txt).width + 20;
+    if (cx > 1010) break;
+  }
+  gl.bindTexture(gl.TEXTURE_2D, TEX.ticker);
+  gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true);
+  gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, c);
+  gl.generateMipmap(gl.TEXTURE_2D);
+}
+updateTickerTexture('#00f2c3', [
+  ['NYSE LIVE', '#f5c841'], ['•', '#475569'],
+  ['NVDA +4.3%', '#46d278'], ['AAPL +1.9%', '#46d278'],
+  ['TSLA -1.1%', '#ff5a4f'], ['MSFT +2.6%', '#46d278'],
+  ['QUANTINVESTS AI +18.4%', '#00f2c3'], ['JPM +1.8%', '#46d278'], ['SPY +1.4%', '#46d278']
+]);
+
+// =========================================================================
+// 4. GEOMETRY BATCHERS, COLLIDERS, FLOORS & MONUMENT INTERACTABLES
+// =========================================================================
+function mkGroup() { const b = {}; Object.keys(TEX).forEach(k => b[k] = []); return b; }
+const baseWorld = mkGroup();
+const procCity = mkGroup();     // Procedural city filler blocks (swappable when GeoJSON is imported!)
+const exteriorShell = mkGroup();
+const rustProps = mkGroup();
+
+const colliders = [];   // { minX, maxX, minZ, maxZ, minY, maxY, doorId?, isProc? }
+const floorZones = [];  // { minX, maxX, minZ, maxZ, y0, y1, axis }
+
+// Data-driven Monument Spawners (resettable with "Reset Run"!)
+const pickups = [];     // { id, kind:'fuse'|'green'|'blue'|'red', x, y, z, taken, label, col }
+const lootCrates = [];  // { id, x, y, z, tier, col, scrap, tech, label, looted }
+const buildingFootprints = []; // { x, z, w, d, h } for Procedural Cyanotype Blueprint
+const geoState = {
+  loaded: false,
+  replaceProc: true,
+  draws: [],
+  polys: [],      // [ [ [x,z], ... ], ... ] for Blueprint Map rendering
+  roads: [],      // [ [ [x,z], ... ], ... ]
+  colliders: [],  // AABB colliders for imported GeoJSON buildings
+  tris: 0,
+  bCount: 0,
+  rCount: 0
+};
+
+function pushV(arr, x, y, z, nx, ny, nz, u, v, c, em = 0) { arr.push(x,y,z,nx,ny,nz,u,v,c[0],c[1],c[2],em); }
+function pushQ(arr, p0, p1, p2, p3, n, uv0, uv1, uv2, uv3, c, em = 0) {
+  pushV(arr,p0[0],p0[1],p0[2],n[0],n[1],n[2],uv0[0],uv0[1],c,em);
+  pushV(arr,p1[0],p1[1],p1[2],n[0],n[1],n[2],uv1[0],uv1[1],c,em);
+  pushV(arr,p2[0],p2[1],p2[2],n[0],n[1],n[2],uv2[0],uv2[1],c,em);
+  pushV(arr,p0[0],p0[1],p0[2],n[0],n[1],n[2],uv0[0],uv0[1],c,em);
+  pushV(arr,p2[0],p2[1],p2[2],n[0],n[1],n[2],uv2[0],uv2[1],c,em);
+  pushV(arr,p3[0],p3[1],p3[2],n[0],n[1],n[2],uv3[0],uv3[1],c,em);
+}
+
+function addBox(group, mat, cx, cy, cz, w, h, d, col = [1,1,1], opts = {}) {
+  const arr = group[mat], hw = w/2, hh = h/2, hd = d/2;
+  const rotY = opts.rotY || 0, ca = Math.cos(rotY), sa = Math.sin(rotY);
+  const em = opts.emissive || 0, tile = opts.uvTile || 12;
+  const uW = opts.uvStretch ? 1 : Math.max(0.25, w/tile), uH = opts.uvStretch ? 1 : Math.max(0.25, h/tile), uD = opts.uvStretch ? 1 : Math.max(0.25, d/tile);
+  const pt = (lx, ly, lz) => [cx + lx*ca + lz*sa, cy + ly, cz - lx*sa + lz*ca];
+  const rn = (nx, ny, nz) => [nx*ca + nz*sa, ny, -nx*sa + nz*ca];
+
+  pushQ(arr, pt(-hw,-hh,hd),  pt(hw,-hh,hd),  pt(hw,hh,hd),  pt(-hw,hh,hd),  rn(0,0,1),  [0,0],[uW,0],[uW,uH],[0,uH], col, em);
+  pushQ(arr, pt(hw,-hh,-hd),  pt(-hw,-hh,-hd),pt(-hw,hh,-hd),pt(hw,hh,-hd),  rn(0,0,-1), [0,0],[uW,0],[uW,uH],[0,uH], col, em);
+  pushQ(arr, pt(hw,-hh,hd),   pt(hw,-hh,-hd), pt(hw,hh,-hd), pt(hw,hh,hd),   rn(1,0,0),  [0,0],[uD,0],[uD,uH],[0,uH], col, em);
+  pushQ(arr, pt(-hw,-hh,-hd), pt(-hw,-hh,hd), pt(-hw,hh,hd), pt(-hw,hh,-hd), rn(-1,0,0), [0,0],[uD,0],[uD,uH],[0,uH], col, em);
+  const isFacadeMat = (mat === 'skyscraper' || mat === 'towerWin' || mat === 'qiGlass');
+  const roofMat = opts.roofMat || (isFacadeMat && group.solid ? 'solid' : mat);
+  const roofCol = opts.roofCol || (isFacadeMat ? [0.28, 0.29, 0.31] : col);
+  pushQ(group[roofMat], pt(-hw,hh,hd), pt(hw,hh,hd), pt(hw,hh,-hd), pt(-hw,hh,-hd), [0,1,0], [0,0],[uW,0],[uW,uD],[0,uD], roofCol, isFacadeMat ? 0 : em);
+  if (opts.bottomFace) pushQ(arr, pt(-hw,-hh,-hd), pt(hw,-hh,-hd), pt(hw,-hh,hd), pt(-hw,-hh,hd), [0,-1,0], [0,0],[uW,0],[uW,uD],[0,uD], col, em);
+
+  if (opts.collide && rotY === 0) {
+    colliders.push({ minX: cx-hw, maxX: cx+hw, minZ: cz-hd, maxZ: cz+hd, minY: cy-hh, maxY: cy+hh, doorId: opts.doorId || null, isProc: !!opts.isProc });
+  }
+}
+
+function addCylinder(group, mat, cx, cy, cz, rT, rB, h, segs, col = [1,1,1], em = 0) {
+  const arr = group[mat], y0 = cy - h/2, y1 = cy + h/2;
+  for (let i=0;i<segs;i++) {
+    const a0=(i/segs)*Math.PI*2, a1=((i+1)/segs)*Math.PI*2, c0=Math.cos(a0), s0=Math.sin(a0), c1=Math.cos(a1), s1=Math.sin(a1);
+    const p0=[cx+c0*rB,y0,cz+s0*rB], p1=[cx+c1*rB,y0,cz+s1*rB], p2=[cx+c1*rT,y1,cz+s1*rT], p3=[cx+c0*rT,y1,cz+s0*rT];
+    const nx=(c0+c1)*0.5, nz=(s0+s1)*0.5, l=Math.hypot(nx,0.12,nz)||1;
+    pushQ(arr, p0,p1,p2,p3, [nx/l,0.12/l,nz/l], [i/segs,0],[(i+1)/segs,0],[(i+1)/segs,h/8],[i/segs,h/8], col, em);
+    if (rT > 0.05) { pushV(arr,cx,y1,cz,0,1,0,0.5,0.5,col,em); pushV(arr,p3[0],p3[1],p3[2],0,1,0,0,0,col,em); pushV(arr,p2[0],p2[1],p2[2],0,1,0,1,0,col,em); }
+  }
+}
+
+function addGablePrism(group, matF, matR, cx, yB, cz, w, h, d, colF=[1,1,1], colR=[1,1,1]) {
+  const hw=w/2, hd=d/2, zF=cz+hd, zB=cz-hd, topY=yB+h;
+  pushV(group[matF], cx-hw,yB,zF, 0,0,1, 0,0, colF); pushV(group[matF], cx+hw,yB,zF, 0,0,1, 1,0, colF); pushV(group[matF], cx,topY,zF, 0,0,1, 0.5,1, colF);
+  pushV(group[matF], cx+hw,yB,zB, 0,0,-1,0,0, colF); pushV(group[matF], cx-hw,yB,zB, 0,0,-1,1,0, colF); pushV(group[matF], cx,topY,zB, 0,0,-1,0.5,1, colF);
+  const sl=Math.hypot(hw,h), nx=h/sl, ny=hw/sl;
+  pushQ(group[matR], [cx+hw,yB,zF],[cx+hw,yB,zB],[cx,topY,zB],[cx,topY,zF], [nx,ny,0], [0,0],[d/6,0],[d/6,sl/6],[0,sl/6], colR);
+  pushQ(group[matR], [cx-hw,yB,zB],[cx-hw,yB,zF],[cx,topY,zF],[cx,topY,zB], [-nx,ny,0],[0,0],[d/6,0],[d/6,sl/6],[0,sl/6], colR);
+}
+
+function addHippedRoof(group, mat, cx, yB, cz, wB, dB, wT, dT, h, col=[1,1,1]) {
+  const arr=group[mat], yT=yB+h;
+  const b0=[cx-wB/2,yB,cz+dB/2],b1=[cx+wB/2,yB,cz+dB/2],b2=[cx+wB/2,yB,cz-dB/2],b3=[cx-wB/2,yB,cz-dB/2];
+  const t0=[cx-wT/2,yT,cz+dT/2],t1=[cx+wT/2,yT,cz+dT/2],t2=[cx+wT/2,yT,cz-dT/2],t3=[cx-wT/2,yT,cz-dT/2];
+  pushQ(arr,b0,b1,t1,t0,[0,0.7,0.7],[0,0],[2,0],[2,1],[0,1],col);
+  pushQ(arr,b1,b2,t2,t1,[0.7,0.7,0],[0,0],[2,0],[2,1],[0,1],col);
+  pushQ(arr,b2,b3,t3,t2,[0,0.7,-0.7],[0,0],[2,0],[2,1],[0,1],col);
+  pushQ(arr,b3,b0,t0,t3,[-0.7,0.7,0],[0,0],[2,0],[2,1],[0,1],col);
+  pushQ(arr,t0,t1,t2,t3,[0,1,0],[0,0],[2,0],[2,2],[0,2],col);
+}
+
+function addPolyIsland(group, poly, yTop, depth, colTop, colSide) {
+  const arr = group.solid; let cx=0, cz=0; poly.forEach(p=>{cx+=p[0];cz+=p[1];}); cx/=poly.length; cz/=poly.length;
+  for (let i=0;i<poly.length;i++) {
+    const a=poly[i], b=poly[(i+1)%poly.length];
+    pushV(arr,cx,yTop,cz,0,1,0,0.5,0.5,colTop); pushV(arr,a[0],yTop,a[1],0,1,0,0,0,colTop); pushV(arr,b[0],yTop,b[1],0,1,0,1,0,colTop);
+    const dx=b[0]-a[0], dz=b[1]-a[1], l=Math.hypot(dx,dz)||1;
+    pushQ(arr,[a[0],yTop-depth,a[1]],[b[0],yTop-depth,b[1]],[b[0],yTop,b[1]],[a[0],yTop,a[1]],[dz/l,0,-dx/l],[0,0],[1,0],[1,1],[0,1],colSide);
+  }
+}
+
+function addStairs(group, mat, x1, x2, zStart, zEnd, yStart, yEnd, steps, col) {
+  const cx=(x1+x2)/2, w=Math.abs(x2-x1), dz=(zEnd-zStart)/steps, dy=(yEnd-yStart)/steps;
+  for (let i=0;i<steps;i++) {
+    const sz = zStart + (i+0.5)*dz, topY = yStart + (i+1)*dy, th = Math.max(0.45, Math.abs(dy)+0.25);
+    addBox(group, mat, cx, topY-th/2, sz, w, th, Math.abs(dz)+0.12, col, { uvTile: 6 });
+  }
+  const minZ = Math.min(zStart, zEnd), maxZ = Math.max(zStart, zEnd);
+  floorZones.push({ minX: Math.min(x1,x2), maxX: Math.max(x1,x2), minZ, maxZ, y0: zStart<zEnd?yStart:yEnd, y1: zStart<zEnd?yEnd:yStart, axis: 'z' });
+}
+
+function addCrate(x, y, z, tier) {
+  const col = tier === 3 ? [0.24, 0.40, 0.22] : tier === 2 ? [0.54, 0.40, 0.22] : [0.44, 0.30, 0.20];
+  const scrap = tier === 3 ? 50 : tier === 2 ? 25 : 12;
+  const tech = tier === 3 ? 2 : tier === 2 ? 1 : 0;
+  const gpu = tier === 3 ? 1 : 0;
+  const fiber = tier >= 2 ? 1 : 0;
+  const label = tier === 3 ? 'ELITE MILITARY CRATE' : tier === 2 ? 'MILITARY TOOL CRATE' : 'SCRAP BARREL';
+  lootCrates.push({ id: `crate-${lootCrates.length}`, x, y, z, tier, col, scrap, tech, gpu, fiber, label, looted: false });
+}
+
+function addPickup(kind, x, y, z, label) {
+  const cols = {
+    fuse:  [0.98, 0.80, 0.20],
+    green: [0.18, 0.96, 0.42],
+    blue:  [0.24, 0.68, 1.00],
+    red:   [1.00, 0.26, 0.20],
+    gpu:   [0.00, 0.95, 0.76],
+    fiber: [0.22, 0.85, 1.00]
+  };
+  pickups.push({ id: `pk-${pickups.length}`, kind, x, y, z, taken: false, label, col: cols[kind] });
+}
+
+// Build a Rust-style Recycler prop (industrial yellow/rust grinder machine)
+function addRecyclerModel(x, y, z) {
+  addBox(baseWorld, 'solid', x, y + 0.9, z, 2.2, 1.8, 1.5, [0.68, 0.50, 0.16], { collide: true });
+  addBox(baseWorld, 'solid', x, y + 1.9, z, 1.5, 0.4, 1.0, [0.24, 0.27, 0.30]);
+  addBox(baseWorld, 'solid', x + 0.8, y + 1.35, z + 0.78, 0.35, 0.25, 0.08, [0.25, 0.95, 0.42], { emissive: 0.95 });
+}
+
+
+// 2D Ear-Clipping Triangulator for arbitrary concave NYC building roofs
+function triangulateRing2D(ring) {
+  let pts = ring.slice();
+  if (pts.length > 2) {
+    const a = pts[0], b = pts[pts.length - 1];
+    if (Math.hypot(a[0] - b[0], a[1] - b[1]) < 1e-4) pts.pop();
+  }
+  if (pts.length < 3) return [];
+  // Compute signed area in XZ; ensure CCW (area > 0)
+  let area = 0;
+  for (let i = 0; i < pts.length; i++) {
+    const p = pts[i], q = pts[(i + 1) % pts.length];
+    area += p[0] * q[1] - q[0] * p[1];
+  }
+  if (area < 0) pts.reverse();
+
+  const cross = (a, b, c) => (b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0]);
+  const inTri = (p, a, b, c) => {
+    const c1 = cross(a, b, p), c2 = cross(b, c, p), c3 = cross(c, a, p);
+    return c1 >= -1e-6 && c2 >= -1e-6 && c3 >= -1e-6;
+  };
+
+  const idx = pts.map((_, i) => i);
+  const tris = [];
+  let guard = pts.length * pts.length + 10;
+  while (idx.length > 3 && guard-- > 0) {
+    let earFound = false;
+    for (let i = 0; i < idx.length; i++) {
+      const i0 = idx[(i - 1 + idx.length) % idx.length];
+      const i1 = idx[i];
+      const i2 = idx[(i + 1) % idx.length];
+      const a = pts[i0], b = pts[i1], c = pts[i2];
+      if (cross(a, b, c) <= 1e-6) continue;
+      let contains = false;
+      for (let j = 0; j < idx.length; j++) {
+        const k = idx[j];
+        if (k === i0 || k === i1 || k === i2) continue;
+        if (inTri(pts[k], a, b, c)) { contains = true; break; }
+      }
+      if (!contains) {
+        tris.push([a, b, c]);
+        idx.splice(i, 1);
+        earFound = true;
+        break;
+      }
+    }
+    if (!earFound) break;
+  }
+  if (idx.length === 3) tris.push([pts[idx[0]], pts[idx[1]], pts[idx[2]]]);
+  else if (tris.length === 0) {
+    // Fallback centroid fan if polygon is self-intersecting
+    let cx = 0, cz = 0; pts.forEach(p => { cx += p[0]; cz += p[1]; }); cx /= pts.length; cz /= pts.length;
+    for (let i = 0; i < pts.length; i++) tris.push([[cx, cz], pts[i], pts[(i + 1) % pts.length]]);
+  }
+  return tris;
+}
+
+
+function extrudeGeoRing(group, ringXZ, h, mat, tint, roofCol) {
+  if (ringXZ.length < 3) return;
+  const arr = group[mat];
+  // Ensure CCW so outward normals face away from building interior
+  let pts = ringXZ.slice();
+  if (Math.hypot(pts[0][0]-pts[pts.length-1][0], pts[0][1]-pts[pts.length-1][1]) < 1e-4) pts.pop();
+  if (pts.length < 3) return;
+  let area = 0;
+  for (let i=0;i<pts.length;i++) { const a=pts[i], b=pts[(i+1)%pts.length]; area += a[0]*b[1] - b[0]*a[1]; }
+  if (area < 0) pts.reverse();
+
+  const uvH = Math.max(0.5, h / 15);
+  for (let i = 0; i < pts.length; i++) {
+    const a = pts[i], b = pts[(i + 1) % pts.length];
+    const dx = b[0] - a[0], dz = b[1] - a[1], len = Math.hypot(dx, dz);
+    if (len < 0.05) continue;
+    // Outward normal for CCW polygon in XZ plane (Y up): (+dz, 0, -dx)
+    const nx = dz / len, nz = -dx / len;
+    const uvW = Math.max(0.25, len / 14);
+    pushQ(arr, [a[0],0,a[1]], [b[0],0,b[1]], [b[0],h,b[1]], [a[0],h,a[1]], [nx,0,nz], [0,0],[uvW,0],[uvW,uvH],[0,uvH], tint);
+  }
+  // Roof cap
+  const roofArr = group.solid;
+  const tris = triangulateRing2D(pts);
+  for (const [a, b, c] of tris) {
+    pushV(roofArr, a[0],h,a[1], 0,1,0, 0,0, roofCol);
+    pushV(roofArr, b[0],h,b[1], 0,1,0, 1,0, roofCol);
+    pushV(roofArr, c[0],h,c[1], 0,1,0, 0.5,1, roofCol);
+  }
+}
+
+
+let totalTris = 0;
+function uploadGroup(group, addToBase = true) {
+  const draws = [];
+  for (const [mat, arr] of Object.entries(group)) {
+    if (!arr.length) continue;
+    const buf = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(arr), gl.STATIC_DRAW);
+    if (addToBase) totalTris += arr.length / 36;
+    draws.push({ tex: TEX[mat], buf, count: arr.length / 12 });
+  }
+  return draws;
+}
+
+function bindDraw(buf, tex, count, alpha = 1.0) {
+  gl.bindTexture(gl.TEXTURE_2D, tex);
+  gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+  gl.enableVertexAttribArray(loc.aPos);      gl.vertexAttribPointer(loc.aPos, 3, gl.FLOAT, false, 48, 0);
+  gl.enableVertexAttribArray(loc.aNorm);     gl.vertexAttribPointer(loc.aNorm, 3, gl.FLOAT, false, 48, 12);
+  gl.enableVertexAttribArray(loc.aUV);       gl.vertexAttribPointer(loc.aUV, 2, gl.FLOAT, false, 48, 24);
+  gl.enableVertexAttribArray(loc.aCol);      gl.vertexAttribPointer(loc.aCol, 3, gl.FLOAT, false, 48, 32);
+  gl.enableVertexAttribArray(loc.aEmissive); gl.vertexAttribPointer(loc.aEmissive, 1, gl.FLOAT, false, 48, 44);
+  gl.uniform1f(loc.uAlpha, alpha);
+  gl.drawArrays(gl.TRIANGLES, 0, count);
+}
+

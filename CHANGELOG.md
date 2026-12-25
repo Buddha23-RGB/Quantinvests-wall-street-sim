@@ -1,0 +1,259 @@
+# Upgrade Changelog — QuantInvests // Wall Street 3D
+
+Running step-by-step log of every milestone built in this isolated repository (`quantinvests-wall-street-3d`).
+For plain-English instructions on how to tweak any visual or gameplay setting added below, see **[docs/BEGINNER_CUSTOMIZATION_GUIDE.md](docs/BEGINNER_CUSTOMIZATION_GUIDE.md)**.
+
+---
+
+## Step 18 — Plug-and-Play Curriculum Subjects Engine + Zero-Code In-Game Subject Builder *(current)*
+- **What changed:**
+  - **Modular Curriculum Engine (`js/curriculum.js`)**:
+    - Extracted all lessons and ranks into a clean, plug-and-play **`CurriculumRegistry`** + **`registerCurriculumSubject({...})`** API with **15 zero-code `WORLD_TRIGGERS`** (`always_ready`, `visit_cafe`, `visit_hq`, `visit_bull`, `visit_harbor`, `don_deal`, `any_loot`, `recycled`, `walked_tunnel`, `power_on`, `ring_bell`, `green_open`, `blue_open`, `roof_crate`, `fed_vault`) and automatic 4-tier mastery rank generation.
+    - Shipped **2 built-in Subject Packs**: **`📈 Wall Street & Quantitative Finance`** (all 10 original lessons preserved!) and **`💻 Coding, WebGL & AI Engineering`** (5-lesson open-source example pack showing how any topic plugs into the 3D city!).
+  - **Live Subject Switcher & Zero-Code Subject Creator inside `Roadmap [T]` (`index.html`, `styles.css`, `js/story.js`, `js/main.js`)**:
+    - Added an **`ACTIVE SUBJECT`** dropdown to switch subjects instantly with **independent per-subject saved progress** in `localStorage` (existing Finance progress migrates automatically!).
+    - Added **`+ Add / Import Subject`** with both a **Quick Form** builder and a **Paste JSON** importer (with 1-click **`Load Starter Template`**), plus **`Export JSON`** (copies clean PR-ready JSON to clipboard) and **`Delete Custom`**.
+  - **Full Open-Source Curriculum Guide (`docs/ADD_CURRICULUM_SUBJECT.md`, `README.md`, `CONTRIBUTING.md`)**:
+    - Documented both Zero-Code In-Game creation and GitHub PR subject packs down to the minor detail, including a ready-to-copy AI prompt that generates a valid 8-lesson Curriculum JSON pack for any topic in 30 seconds.
+- **Files touched:** `js/curriculum.js` (new), `docs/ADD_CURRICULUM_SUBJECT.md` (new), `index.html`, `styles.css`, `js/story.js`, `js/main.js`, `README.md`, `CONTRIBUTING.md`, `PROJECT_STATUS.md`, `TODO.md`, `CHANGELOG.md`.
+- **How to test:** Press **`[T]`**, switch the **`ACTIVE SUBJECT`** dropdown between *Wall Street Finance* and *Coding, WebGL & AI Engineering*, then click **`+ Add / Import Subject`** to build a custom subject in the Quick Form or load & import the starter Real Estate JSON template!
+
+---
+
+## Step 17 — Café Bellini Mobster Lounge, Wall Street Noir Storytelling, WebGL1 Graphics Upgrade & Open-Source Release Prep (`7a75920`)
+- **What changed:**
+  - **Mobster Café ("Café Bellini") & 3 Articulated Mobsters (`js/world.js`, `js/story.js`, `js/main.js`, `js/graphics.js`)**:
+    - Built an enterable old-school red-brick Wall Street Mobster Café on the SW corner of Broad & Wall St (`X: -44..-24, Z: 46..66`, directly facing QuantInvests HQ & NYSE) with striped crimson/cream canvas awning (`TEX.cafeAwning`), glowing vintage neon marquees (`TEX.cafeSign`), sidewalk bistro patio tables & espresso cups, black-and-cream checkered terrazzo floor (`TEX.checkFloor`), mahogany espresso bar with gleaming chrome dual-group espresso machine & cannoli display case, red-velvet booths, brass pendant lamps, and a curtained **Back-Room Syndicate Poker Lounge** (emerald felt poker table, chip stacks, armored safe & collectible Syndicate Co-Lo Fiber).
+    - Added **3 articulated 3D Mobsters** in tailored charcoal suits, white dress shirts, silk neckties, gold lapel pins, noir sunglasses, and classic fedoras (`drawRustHumanoid(..., { isMobster: true })`): **Don Salvatore Bellini** (back-room poker table), **Marco "Double-Shot" Conti** (espresso bar), and patrolling **Vinny "Two-Ticks" Moretti** (Broad St sidewalk lookout).
+  - **Upgraded Wall Street Noir Storytelling (`StoryDialogue` in `js/story.js`, `index.html`, `styles.css`, `js/companion.js`)**:
+    - Added an interactive **Story Dialogue & 4-Act Wall Street Chronicle (`[J]` / `[E]`)**: talk to Marco for a **Double Wall Street Espresso** (`+35 HP`, `100% Stamina`), get live street market & Hazmat lookout reports from Vinny, and negotiate a 3-choice **Back-Room Syndicate Deal** with Don Sal (`+75 Scrap`, `+1 B1 Electric Fuse`, `+$5,000 Net Worth`) — synced directly to the AI Companion iPad (`MIND` graph `Café Bellini` node + `cafe` hints + live announcements).
+  - **WebGL1 Graphics Upgrade (`FS_SRC` in `js/graphics.js`)**:
+    - Added height-based **street contact Ambient Occlusion**, **Fresnel rim lighting** for richer 3D building & character depth, warm **Café Bellini interior & patio neon lighting pools**, gentle **filmic highlight rolloff**, and 4 new procedural textures (`cafeBrick`, `cafeAwning`, `cafeSign`, `checkFloor`).
+  - **Open-Source Readiness & IP/Secret Audit (`LICENSE`, `CONTRIBUTING.md`, `.github/`, `README.md`, `docs/`)**:
+    - Added **MIT `LICENSE`**, comprehensive beginner-to-advanced **`CONTRIBUTING.md`** (architecture, 5 WebGL1 golden rules, and step-by-step copy-paste modding recipes), GitHub PR & Issue templates, and flagship open-source **`README.md`**.
+    - Audited the entire repository to verify **zero API keys, zero backend endpoints, zero external CDNs, and zero QuantInvests.com secrets**, and scrubbed all legacy internal references across docs and comments.
+- **Files touched:** `LICENSE` (new), `CONTRIBUTING.md` (new), `.github/PULL_REQUEST_TEMPLATE.md` (new), `.github/ISSUE_TEMPLATE/*` (new), `js/graphics.js`, `js/world.js`, `js/story.js`, `js/companion.js`, `js/main.js`, `index.html`, `styles.css`, `README.md`, `PROJECT_STATUS.md`, `TODO.md`, `CHANGELOG.md`, `docs/*.md`.
+- **How to test:** Click **`Café Bellini (Mobsters)`** in the right-side jump list, talk to **Vinny** outside, walk under the crimson-and-cream awning to order a Double Espresso from **Marco** (`[E]`), step past the red velvet curtain to meet **Don Sal Bellini** (`[E]`), and press **`[J]`** anytime to view the 4-Act Wall Street Chronicle.
+
+---
+
+## Step 16 — QuantInvests AI Companion iPad OS + Live 3D Held Tablet Screen (`1291259` + `c378496`)
+- **What changed:**
+  - **Enlarged Live 3D Held QuantInvests AI iPad (`js/graphics.js`, `js/main.js`)**:
+    - Upgraded the player's 1st-person held PDA into a larger obsidian-and-cyan **QuantInvests AI iPad** (`0.29m × 0.34m`) with a live animated **`TEX.ipadScreen`** (`256×256`) glass display rendering the rotating **Holographic `AgentFace`**, mini 16-bar audio waveform, **NVDA GPU link badge**, and live active market catalyst directly in your hand! (Active Green/Blue/Red keycards clip cleanly to the upper-left corner of the bezel; 3rd-person body also holds the enlarged tablet.)
+  - **Full Zero-CDN AI Companion iPad Component (`js/companion.js`, `index.html`, `styles.css`)**:
+    - **7-Layer 60 FPS Holographic Avatar (`drawAgentFaceCanvas`)**: Ambient radial halo, rotating 28-tick outer tech ring, counter-rotating dual orbital arcs, orbital constellation lattice with proximity synapse lines, 4 expanding acoustic speech/mic ripples, pulsing cybernetic iris (`White -> Primary -> Secondary -> Dark`), and moving cyan scanline sweep — clickable to preview `Bullish` (`#00E676`), `Bearish` (`#FF5252`), and `Neutral` (`#00F2FE`) moods.
+    - **Multi-Mode iPad Chrome & Dimmer**: Toggle seamlessly via **`[C]` / `Alt+C`**, **`AI iPad [C]`** HUD button, or the **bottom-right live mini `AgentFace` launcher pill** (with unread announcement counter) between **`iPad Full`** overlay, **`Float HUD`** (draggable header + corner resize grip + `35px` magnetic edge snap so you can keep moving while viewing hints!), and **`Minimized`** pill — plus **`Solid` | `Glass` | `Clear`** dimmer and **`🔬 Quant` vs `🗣️ Retail`** explanation vocabulary switcher.
+    - **`Hints & Feed` (`HoloMessageCard` Stream + Live Announcements)**: Automatically captures real-time Wall Street game events (Market Catalysts, NVDA Tensor GPU pickups, Keycards, Fuse Breaker, Chinook Crate, HQ Builds, M&A, Ranks & Alerts) into a live announcement strip and glowing `AI-OS` verdict cards featuring 1-click **`🔊 Read Aloud`**, KPI tiles, **5-step horizontal `S1`–`S5` signal flow**, **`Trace Live in 3D`**, and **1-click Autonomous Navigation** (`Jump to Spot →` / `Pin Waypoint →` / `Open HQ [B]`).
+    - **`Mind Graph` (`60 FPS` Force-Directed Constellation)**: Interactive `#060B13` canvas with `40px` cyan grid, 5 radial tiers (`Agents`, `Strategies`, `Monuments`, `Systems`, `GPUs & Loot`), live grab-and-drag nodes, `28` traveling cyan pulse particles, category filter toggles, rotating holographic corner dial (`MIND | CORE | FACE`), and bottom telemetry bar.
+    - **`Voice HUD` (`AudioVisualizerHud`)**: `32` rounded neon frequency bars + glowing oscilloscope sine wave (`Hybrid` | `Bars` | `Wave`), Web Speech TTS (`Play Voice` / `Stop Speech`), 4 cadence speeds (`0.85x`–`1.25x`), 3 pitch presets, and optional live browser **Mic FFT** (`Audio Input`).
+    - **`Core & Personas` (`TelemetryRings` + 7-Persona Roster)**: 4-card SVG circular readiness ring & KPI gauges + 7 clickable specialist personas (`Quant Strategist`, `Monument Scout`, `Risk Sentinel`, `HQ Architect`, `Macro Economist`, `NVDA GPU Specialist`, `Subway Navigator`).
+- **Files touched:** `js/companion.js` (new), `index.html`, `styles.css`, `js/graphics.js`, `js/world.js`, `js/main.js`, `CHANGELOG.md`, `TODO.md`, `docs/BEGINNER_CUSTOMIZATION_GUIDE.md`, `README.md`.
+- **How to test:** Press **`[C]`** (or click the bottom-right **AI iPad `[C]`** live hologram pill) to explore **`Hints & Feed`**, **`Mind Graph`** (drag nodes!), **`Voice HUD`**, **`Core & Personas`**, and **`❐ Float HUD`**; switch to **`Walk [FPS]` (`1ST [V]`)** to see the enlarged live holographic iPad right in your right hand.
+
+---
+
+## Step 15 — Realistic Subtle Mouse-Driven Head & View Glance (`52a45fe`)
+- **What changed:**
+  - **Spring-Damped Head & Eye Glance (`HEAD_GLANCE` in `js/movement.js`)**:
+    - Moving the mouse naturally over the screen in `Walk [FPS]` (`1ST [V]` or `3RD [V]`) produces a restrained, realistic head & eye glance (`±13.8°` horizontal, `±7.4°` vertical) with an `8%` calm center deadzone, gentle ease-in curve (`1.25`), and smooth spring damping (`smooth: 5.5`) so the camera never feels twitchy or overdone.
+    - **Independent Steering:** Glancing with the cursor never alters your `WASD` walking direction — you can walk straight down Wall Street while naturally glancing left/right at storefronts, traffic, and street signs.
+    - **Inertial Turn Lead:** Drag-turning or using Pointer Lock (`Look [L]`) adds a subtle `±5.7°` damped head-lead that relaxes cleanly back to shoulders when you stop turning; glance smoothly centers when opening any modal, switching modes, or moving the cursor off-screen.
+  - **Articulated 3D Survivor Head & Damped Viewmodel Lag (`js/main.js`)**:
+    - Upgraded `drawRustHumanoid()` so the survivor's head, helmet dome, and glowing goggles rotate horizontally (`±31.5°` human neck clamp) and nod slightly vertically independent of the torso — clearly visible in **`3RD [V]`** mode as your character glances where your mouse looks.
+    - Added subtle left/right patrol head-scanning (`±13.8°`) to patrolling Hazmat Scientists.
+    - Added gentle velocity-damped hand weight (`±0.022m`) to `drawFPSViewmodel()` in **`1ST [V]`** so your gloved arms and PDA/Keycard follow head turns with natural inertia.
+- **Files touched:** `js/movement.js`, `js/main.js`, `CHANGELOG.md`, `TODO.md`, `docs/BEGINNER_CUSTOMIZATION_GUIDE.md`.
+- **How to test:** Switch to **`Walk [FPS]`**, glide your mouse gently across the viewport without clicking to feel the subtle natural look/glance while walking with `WASD`, and press **`[V]`** (`3RD [V]`) to watch your survivor's helmet and goggles physically turn toward where you glance.
+
+---
+
+## Step 14 — Craftsmanship Detail-Tweaking Pass & Project `TODO.md` (`bd1b097`)
+- **What changed:**
+  - **Project Backlog (`TODO.md`)**: Added a structured [TODO.md](TODO.md) tracking upcoming milestones (Federal Reserve Vault & Fulton Oculus interiors, Manual Trade Desk inside HQ `[B]`, NYC Planning 2D Blueprint drafting style, expanded Financial District GeoJSON, and character outfit presets).
+  - **Printed NYC Street-Name Signs & Sidewalk Ventilation Grates** (`js/graphics.js`, `js/world.js`):
+    - Added procedural **`TEX.streetSign`** (`256×64` authentic NYC DOT forest-green `WALL ST • BROAD` street sign) applied to all 8 mast-arm traffic signal blades.
+    - Added procedural **`TEX.grate`** (`128×128`) flush sidewalk subway iron ventilation grates along Wall St & Broad St curbs, plus riveted dark-steel B1 subway ceiling I-beams.
+  - **Smooth Continuous Sloped Brooklyn Bridge Viaduct** (`js/world.js`):
+    - Replaced stair-stepped ramp blocks with continuous sloped `pushQ` asphalt roadway, outer granite masonry walls, and smooth sloped granite side parapets from `X = 118 (Y = 0)` to `X = 168 (Y = 16)`.
+  - **Translucent ConEd Manhattan Street Steam Wisps** (`js/main.js`):
+    - Added soft alpha-blended (`alpha = 0.22`) rising manhole steam vapor along Wall St & Broad St for authentic Lower Manhattan street atmosphere.
+  - **Tuned Jump-Spot Camera Headings & NYSE Board Margin Polish** (`js/world.js`, `js/graphics.js`):
+    - Adjusted `2F Bell & Green Office` (faces directly over the Opening Bell Podium toward the trading floor), `1F Gold Vault Door` (steps back cleanly to frame the blue card reader & armored door), `11 Wall Lobby`, and `B1 Subway` (faces across the platform toward the benches, MTA clock & `4/5` train); tightened `TEX.nyseBoard` header margins and updated its accent to `#00F2FE`.
+- **Files touched:** `TODO.md` (new), `js/graphics.js`, `js/world.js`, `js/main.js`, `CHANGELOG.md`, `docs/BEGINNER_CUSTOMIZATION_GUIDE.md`, `README.md`.
+
+---
+
+## Step 13 — Interior Design Part 3: 11 Wall Art-Deco Lobby, B1 Wall St Subway Station & Interactive `4/5` Train Boarding (`e796e4b`)
+- **What changed:**
+  - **Procedural MTA Subway Platform Textures** (`js/graphics.js`):
+    - **`TEX.mtaClock`** (`512×128`): Authentic glowing NYC MTA overhead LED arrival countdown clock (`4 WALL ST -> FULTON / TRINITY • EXPRESS • PRESS [E] TO BOARD`).
+    - **`TEX.mtaMap`** (`256×256`): Illuminated Lower Manhattan MTA subway route map lightbox showing the `4/5` green, `2/3` red, `A/C` blue, `J/Z` brown, and `R/W` yellow lines + transfer stations.
+  - **11 Wall Street Art-Deco Lobby (`js/world.js`)**:
+    - Upgraded the **11 Wall Service Elevator Portal** (`X = 6.2, Z = 10.45`) with fluted brushed-brass Art-Deco pilasters, bronze split doors, brass lintel, and a glowing amber floor-dial indicator arc.
+    - Upgraded the **Security Reception Desk** (`X = 13.2, Z = 4.5`) with mahogany paneling, marble countertop, brass kickplate, and twin glowing `TEX.qiScreen` security monitors.
+    - Added **4 Art-Deco Optical Security Speed-Gate Turnstiles** with glowing `#00E676` pass-through arrows, an illuminated East-Wall **Lobby Directory** (`TEX.nyseBoard`), **brass wall sconces**, a marble waiting bench, and potted lobby palms.
+  - **B1 Wall St Subway Station Interior (`js/world.js`)**:
+    - Added **3 classic wooden & cast-iron NYC subway platform benches**, **stainless-steel platform trash bins**, **green `WALL ST` tile column plaques**, **2 hanging illuminated MTA LED countdown clocks (`TEX.mtaClock`)**, **3 illuminated Lower Manhattan subway route map lightboxes (`TEX.mtaMap`)**, and a **brushed-steel MTA Turnstile Bank** with glowing `#00F2FE` OMNY tap scanners.
+  - **Interactive B1 `4/5` Express Subway Boarding (`js/main.js`, `js/story.js`)**:
+    - Exposed live `window.subwayTrainState = { x, atPlatform }` from the animated 3-car `4/5` train.
+    - Standing along the B1 Wall St yellow tactile platform edge (`Z: 1.5..5.8`) when the `4/5` train is stopped displays **`PRESS [E] — BOARD 4/5 EXPRESS SUBWAY TRAIN (RIDE TO NEXT STATION)`** and rides you smoothly with the MTA arrival chime between **Trinity Outpost → Fulton Transit Hub → Battery Park Harbor → QuantInvests.com HQ**!
+- **Files touched:** `js/graphics.js`, `js/world.js`, `js/story.js`, `js/main.js`, `CHANGELOG.md`, `docs/BEGINNER_CUSTOMIZATION_GUIDE.md`.
+- **How to test:** Jump to **`11 Wall Lobby & Elevator [GREEN]`** to inspect the Art-Deco lobby, then jump to **`B1 Subway & Fuse Breaker [POWER]`** (or walk down the green Wall St MTA street stairs), step to the yellow platform edge, and press **`[E]`** when the `4/5` Express train stops to board!
+
+---
+
+## Step 12 — Official QuantInvests.com Branding + Giant Interactive 2D / 3D Pipeline Map Wall Screen (`f097459`)
+- **What changed:**
+  - **Official QuantInvests.com Cyberpunk Tactical Branding** (`styles.css`, `index.html`, `js/graphics.js`, `js/world.js`, `js/story.js`, `js/main.js`):
+    - Updated all QuantInvests surfaces, billboards, plaza bollards, HQ floor LEDs, reception monitors, and modals to the official palette: **`#070B14` / `#080A0F`** deep void, **`#0F131E`** frosted glass cards, **`#00F2FE`** Electric Cyan primary accent, **`#00E676`** Neon Emerald, **`#D4AF37`** Amber Gold, **`#FF1744`** Crimson Rose, and **`#A855F7`** Violet.
+  - **Giant Interactive `PIPELINE MAP` Cinema Wall Screen inside QuantInvests.com HQ** (`js/graphics.js`, `js/world.js`, `js/story.js`):
+    - Added procedural **`TEX.pipelineWall`** (`1024×512`) mounted on a `15.6m × 5.2m` dark-obsidian & cyan/violet cinema frame on the HQ South Hero Wall (`X = 40, Z = 65.82`), with a glowing walk-up pedestal at `X = 40, Z = 61.4` (`PRESS [E] — ENTER QUANTINVESTS 2D / 3D PIPELINE MAP SCREEN [P]`) plus **`HQ Pipeline Wall Screen [2D/3D [P]]`** in the jump list and **`Pipeline [P]`** in the top-left HUD.
+  - **Full Zero-CDN Interactive Pipeline & 3D Neural Brain Engine (`js/pipeline.js`)**:
+    - 100% proprietary-safe mock game telemetry (`17` synthetic grid nodes across `5` stages, `25` conduits, `0` backend calls).
+    - **Section A — Top Command Header & Filter Strip**: `Overload Trace` / `Boost Trace`, `SHOCK` toggle, 3-way switcher (**`2D Studio Flow` | `3D Brain Space` | `Safety Net HUD`**), `0.5x | 1x | 2x` sim speed, Stream/Pause, Step, Scope chips (`ALL`, `HUBS`, `CORE`, `ENERGY`, `DEFENSE`, `AGENTS`), Baseline vs Campaign Loadout.
+    - **Section B — Shock Sandbox + 5-Stage Lanes + Interactive Viewport**: Collapsible Shock Injector (`4` one-click presets + `4` live sliders + breach counter), 2D animated Bezier schematic with `Fit Plane` auto-scaling, interactive **3D Neural Brain** (`#070B14` void, 350 stars, floor grid, undulating cyan wave mesh, hot-swappable `CONVEYOR` ↔ `SPHERE` topologies, `TENSION` & `BREATHE`, `PHOTONS`, `60s Guided TOUR`, **`WAR ROOM`** 3-column Dialectic Arena with live manual **`VETO`**, and clickable projected DOM node pills), plus **Safety Net HUD** matrix.
+    - **Section C — Time-Travel DVR Bar**: 4 scripted scenarios (`Standard Cycle`, `Blackout Crisis`, `Overload Spike`, `Trap Event`) with `T+00` → `T+08` scrubber & playback controls.
+    - **Section D — Bottom Full-Width Node Forensic Inspector**: Node search, Web Speech `Vocalize`, quick `War Room` & `3D Sphere` jumps, constituent chips, live **Signal Gain vs Shield Floor** chart, and Event Audit Ledger.
+- **Files touched:** `js/pipeline.js` (new), `index.html`, `styles.css`, `js/graphics.js`, `js/world.js`, `js/story.js`, `js/main.js`, `CHANGELOG.md`, `docs/BEGINNER_CUSTOMIZATION_GUIDE.md`, `README.md`.
+- **How to test:** Click **`HQ Pipeline Wall Screen [2D/3D [P]]`** in the jump list and press **`E`** (or press **`P`** anywhere) to enter the full QuantInvests Pipeline Map, then switch between **`2D Studio Flow`**, **`3D Brain Space`** (`CONVEYOR`/`SPHERE` + `WAR ROOM`), and **`Safety Net HUD`**.
+
+---
+
+## Step 11 — Interior Design Part 2: QuantInvests.com HQ Interior (Seed Loft & All 6 Upgrade Tiers) (`27fc835`)
+- **What changed:**
+  - **Day-1 Seed Loft Interior (`js/world.js`)**:
+    - Upgraded the entrance vestibule with brushed-steel mullions and a `#00F2C3` teal transom bar.
+    - Added recessed glowing `#00F2C3` **floor runway LED channels** leading from the entrance past the reception console to a central **octagonal AI Core sanctuary hub**.
+    - Upgraded the interactive `[E]` **Reception / Architect M&A Control Console** with an obsidian desk, quartz countertop, under-counter teal LED strips, and **triple angled live `TEX.qiScreen` command monitors**.
+    - Furnished the **North-West Executive Client Lounge** (charcoal rug, leather sofa, walnut/teal coffee table, potted indoor ficus tree), **South-West Founder's Seed Desk & chair**, wall-mounted `QUANTINVESTS.COM` & `NYSE` displays, vertical walnut acoustic wall slats, and linear overhead architectural LED ceiling strips (auto-hidden in `Int Cutaway`).
+  - **All 6 Unlockable HQ Interior Build Tiers (`QuantHQSystem.rebuild3D()` in `js/story.js`)**:
+    - **`offices`**: Frameless glass executive conference room with teal LED header rail, long walnut boardroom table, 6 leather conference chairs, glowing `TEX.nyseBoard` presentation screen, and South `QUANTINVESTS.COM` feature wall with steel columns.
+    - **`workstations`**: 4 ergonomic **6-monitor** quant trading pods (3 lower + 3 upper screens), glowing teal desktop tower PCs, under-desk LED strips, and high-back chairs.
+    - **`fiber`**: Co-Lo optical switch cabinet with overhead glowing `#00F2C3` ceiling fiber conduits routing straight to the server bay and AI hub.
+    - **`servers`**: 4 liquid-cooled server cabinets with 3-band telemetry LED rows, top coolant manifolds, and floor teal strip lighting.
+    - **`gpuCluster`**: Twin monolithic Tensor Superclusters with live `TEX.qiScreen` status panels, liquid-cooling towers, and an optical floor bus feeding the AI Core.
+    - **`aiCore`**: 4 obsidian energy pylons with glowing `#00F2C3` rings framing the floating rotating Autonomous AI Model Core.
+- **Files touched:** `js/world.js`, `js/story.js`, `CHANGELOG.md`, `docs/BEGINNER_CUSTOMIZATION_GUIDE.md`.
+- **How to test:** Click **`QuantInvests.com HQ [MY FUND]`** in the top-right jump list (try **`Blackout`** lighting!) to explore the upgraded lobby, lounge, reception console, and wall displays — then press **`[B]`** to inspect/build the 6 interior upgrades.
+
+---
+
+## Step 10 — Rust-Style Articulated User Body, 3rd-Person `[V]` Camera, FPS Hands Viewmodel & Upgraded Hazmat Rig (`6505b1f`)
+- **What changed:**
+  - **Articulated Rust Humanoid Character Rig (`drawRustHumanoid()` in `js/main.js`)**:
+    - Built the **user's own Rust-style survivor body**: heavy combat boots, striding cargo pants with knee pads, utility belt, roadsign/kevlar chest vest with QuantInvests `#00F2C3` chest indicator, tactical survival backpack with rolled bedroll, articulated swinging arms & gloves holding your active Keycard / EMP PDA, and tactical helmet with glowing teal goggles.
+    - Upgraded all **Hazmat Scientists** onto the same articulated Rust rig (striding blue Hazmat legs/boots, twin yellow oxygen tanks, hooded yellow respirator helmet with cyan visor & side filter canisters, and held tactical LR-300 carbine).
+  - **3rd-Person Over-the-Shoulder Rust Camera (`[V]` / `1ST [V]` → `3RD [V]`)** (`js/movement.js`, `index.html`, `js/main.js`):
+    - Press **`V`** or click **`1ST [V]`** to toggle smoothly between 1st-person FPS and a collision-safe Rust-style over-the-shoulder 3rd-person body camera (`3RD BODY`).
+    - Your full user body is also visible in **`Exterior`** and **`Int Cutaway`** modes.
+  - **1st-Person Gloved Arms Viewmodel & Look-Down Body Awareness (`drawFPSViewmodel()` in `js/main.js`)**:
+    - In `1ST [V]` mode, Rust-style gloved forearms & hands sway with your walking stride while holding your active Keycard (Green/Blue/Red) or the glowing `#00F2C3` QuantInvests EMP PDA, with recoil kick on `[E]` / `[F]` / `[H]` (depth-cleared so hands never clip into walls).
+    - Pitching down in 1st-person reveals your own chest, belt, striding legs, and combat boots directly beneath you.
+- **Files touched:** `index.html`, `js/movement.js`, `js/main.js`, `CHANGELOG.md`, `docs/BEGINNER_CUSTOMIZATION_GUIDE.md`, `README.md`.
+- **How to test:** Click **`Walk [FPS]`** to see your Rust 1st-person gloved hands + EMP PDA (and pitch down to look at your body), then press **`V`** (or click **`1ST [V]`**) to switch to **`3RD [V]`** over-the-shoulder view and run around Wall St or the NYSE Trading Floor with `WASD` + `Shift` + `Space`.
+
+---
+
+## Step 9 — Interior Design Part 1: NYSE 1F Trading Floor, 2F Mezzanine, Executive Office & 1F Gold Vault (`4a9549c`)
+- **What changed:**
+  - **Procedural NYSE Interior Textures** (`js/graphics.js`): Added `TEX.nyseBoard` (`512×256` glowing institutional quote table, sector heatmap tiles, and live intraday curve) and `TEX.woodPanel` (`256×256` warm Wall Street mahogany wainscoting).
+  - **1F Main Trading Floor** (`js/world.js`):
+    - Added a ceremonial **navy & brushed-brass center floor medallion**.
+    - Upgraded all 4 octagonal **Specialist Trading Pods** with mahogany counters, marble countertops, brass footrails, 4 outward-facing glowing candlestick monitors (`TEX.qiScreen`), 4 ergonomic swivel stools, and navy/brass/cyan-underlit overhead canopies wrapped with glowing `TEX.nyseBoard` displays.
+    - Added monumental framed **West & East Wall Market Boards**, classical marble pilasters with gilded capitals, 4 perimeter **floor-broker mahogany telephone booths** with emerald-green banker's desk lamps, and **2 suspended brass chandeliers** (`exteriorShell`, automatically hidden in `Int Cutaway`).
+  - **2F Opening Bell Mezzanine & Green Card Executive Office** (`js/world.js`):
+    - Upgraded the mezzanine railing with an ornate **brushed-brass balustrade** (`18` balusters) and mahogany **Opening Bell Podium** with twin microphones, gleaming brass bell, ceremonial crimson/navy drapery, glowing wall market board, and a **broadcast TV camera rig** with red ON-AIR tally light.
+    - Furnished the **2F Green Keycard Executive Office** with a plush navy executive rug, mahogany desk, leather executive swivel chair, glowing terminal monitor, green banker's desk lamp, and a floor-to-ceiling mahogany library bookshelf.
+  - **1F Gold Vault** (`js/world.js`) & **NPC Patrol Polish** (`js/story.js`):
+    - Upgraded the vault with entry hazard stripes, 2-tier stacked gleaming gold bullion pallets, steel security cage posts, overhead vault spotlights, and multi-LED armored server cabinets; centered the 1F Hazmat Scientist patrol cleanly along the main medallion aisle.
+- **Files touched:** `js/graphics.js`, `js/world.js`, `js/story.js`, `CHANGELOG.md`, `docs/BEGINNER_CUSTOMIZATION_GUIDE.md`.
+- **How to test:** Click **`Int Cutaway`** to inspect the entire NYSE complex from above, then jump to **`NYSE Trading Floor (1F)`** and **`2F Bell & Green Office`** in `Walk [FPS]` mode.
+
+---
+
+## Step 8 — Realistic NYC Roads, Street Furniture, Live Traffic Signals & Multi-Part Vehicles (`bb32623`)
+- **What changed:**
+  - **High-Detail `512×512` Manhattan Asphalt Texture** (`js/graphics.js`): Upgraded `TEX.asphalt` with dark tire-wear lane tracks, gutter shadows, fine tar seams, cast-iron ConEd manhole covers, white edge lines, dashed inner lane dividers, and NYC double-yellow centerlines.
+  - **NYC Street Furniture (`buildStreetDetails()` in `js/world.js`)**:
+    - Added 8 cantilevered mast-arm NYC traffic signal poles (`TRAFFIC_SIGNALS`) with yellow housings, corner pedestrian signal boxes, and green street-name sign blades.
+    - Added pale granite curb lips (`0.27m`) along every raised sidewalk and crisp white stop bars behind crosswalks.
+    - Added iconic Wall Street steel & granite anti-vehicle security bollards fronting NYSE & 11 Wall, red cast-iron NYC fire hydrants, green corner wire trash bins, blue USPS mailboxes, 3 glass & steel MTA bus shelters, 14 Manhattan street trees in granite tree pits, and 6 multi-part curbside parked cars.
+  - **Live Cycling Traffic Signals & Multi-Part NYC Vehicles (`drawVehicle()` in `js/main.js`)**:
+    - Added a 12-second perpendicular Wall St (`ew`) vs Broad St (`ns`) Red/Amber/Green traffic light cycle with synced eye-level pedestrian `WALK` / `DON'T WALK` indicators.
+    - Replaced simple box cars with 14 multi-part vehicles across 4 authentic NYC types: **Yellow Medallion Cabs (`cab`)** with glowing rooftop `TAXI` signs, **Black Executive SUVs (`suv`)**, **White & MTA-Blue City Buses (`bus`)** with glowing amber destination LEDs, and **Delivery Box Trucks (`truck`)** — all with 4 rubber tires, silver alloy rims, dark glass cabins, headlights, and red taillights.
+- **Files touched:** `js/graphics.js`, `js/world.js`, `js/main.js`, `CHANGELOG.md`, `docs/BEGINNER_CUSTOMIZATION_GUIDE.md`.
+- **How to test:** Click **`Walk [FPS]`** in **`Golden`** lighting at Broad & Wall St — look straight across the zebra crosswalk to see double-yellow lines, live Red/Green mast-arm traffic lights, NYSE security bollards, street trees, and multi-part Yellow Cabs / SUVs / MTA Buses / Delivery Trucks passing at 60 FPS.
+
+---
+
+## Step 7 — Full `localStorage` Save/Load Persistence & Beginner Guides (`06650b9`)
+- **What changed:**
+  - Added **`SaveSystem`** (`js/story.js`) using `localStorage` key `quantinvests_wallst_save_v1`: automatically saves every `4s`, on key interactions (`E`), lighting changes, and page close (`beforeunload`).
+  - Saves and restores: player position `(x, footY, z, yaw, pitch)`, `HP`, `Stamina`, `Scrap`, camera mode (`orbit`/`cutaway`/`fps`), lighting preset (`Overcast`/`Golden`/`Blackout`), `SFX` mute state, unlocked monument doors (`2F Green Office`, `1F Gold Vault`, `Fed Reserve Vault`), inventory cards/electronics, taken pickups, looted crates, disrupted Hazmat Scientists, and active Market Catalyst + timer.
+  - Upgraded **`Reset Run`** (`js/movement.js`) to a safe **2-click confirmation guard** (`Reset Run` → `Confirm Reset?` within `4s`) so you never wipe your saved session by accident.
+  - Added this running **`CHANGELOG.md`** and **[docs/BEGINNER_CUSTOMIZATION_GUIDE.md](docs/BEGINNER_CUSTOMIZATION_GUIDE.md)**, and updated **`README.md`**.
+- **Files touched:** `js/story.js`, `js/movement.js`, `js/main.js`, `CHANGELOG.md`, `docs/BEGINNER_CUSTOMIZATION_GUIDE.md`, `README.md`.
+- **How to test:** Change lighting to `Golden`, jump to `Wall St MTA Subway Entry`, press `N`, and refresh the browser — your exact position, lighting, and catalyst restore automatically. Click `Reset Run` twice to start fresh.
+
+---
+
+## Step 6 — Dynamic Wall Street Market Events & Live 3D LED Ticker (`d675047`)
+- **What changed:**
+  - Made the `1024×64` 3D LED ticker texture dynamically updatable via **`updateTickerTexture(borderCol, items)`** (`js/graphics.js`).
+  - Built **`MARKET_REGIMES`** and **`MarketEventSystem`** (`js/story.js`) with 4 live Wall Street catalysts that cycle automatically (or on demand via **`Next [N]`** / **`N` key**) and pause cleanly while any modal is open:
+    1. **AI Tech Earnings Breakout** (`#46d278` green): `2.2×` AI Core LONG P&L, `+35%` Crate Scrap bonus.
+    2. **FOMC 25bps Rate Cut** (`#f5c841` gold): `1.8×` AI Core P&L, `2×` HQ Passive Yield, `2×` Safe-Zone Healing.
+    3. **VIX 44 Liquidity Flash Crash** (`#ff5240` crimson): AI Core flips `85% SHORT` for `2.6×` Short-Alpha P&L; Hazmat Scientists move `1.35×` faster and drop `+1` bonus Tensor GPU + `+20` extra Scrap when EMP'd.
+    4. **Wall St Gamma Squeeze** (`#38d9ff` cyan): `2.5×` AI Core P&L; ringing the 2F NYSE Opening Bell pays `+$25,000` AUM & `+25` Scrap (`15s` cooldown).
+  - Added the **`#market-tape`** live catalyst HUD widget (`index.html`, `styles.css`) and market bull/crash Web Audio cues (`SoundFX.marketBull()`, `SoundFX.marketCrash()`).
+- **Files touched:** `index.html`, `styles.css`, `js/graphics.js`, `js/story.js`, `js/main.js`.
+- **How to test:** Press **`N`** (or click **`Next [N]`** top-right) and watch the top-right Market Tape card and the 3D NYSE portico LED marquee switch live across all 4 catalysts.
+
+---
+
+## Step 5 — Clean Roads, Sidewalks, Crosswalks, MTA Subway Entrances, Moving `4/5` Train & FPS Feel (`1124f2e`)
+- **What changed:**
+  - **Clean Roads & Crosswalks** (`js/world.js`): Staggered road heights by index to remove intersection z-fighting; added dark asphalt junction pads and white NYC zebra crosswalks (`addCrosswalk`).
+  - **Raised Granite Sidewalks** (`js/graphics.js`, `js/world.js`): Added procedural `TEX.sidewalk` granite pavement tiles and walkable `0.24m` raised sidewalks bordering NYSE, Federal Hall, QuantInvests HQ, Wall St, and Broad St.
+  - **Iconic NYC MTA Subway Entrances** (`js/graphics.js`, `js/world.js`): Added procedural `TEX.mtaSign` (`SUBWAY WALL ST • BROAD ST 4 5 J Z`) and 3 dark-green wrought-iron NYC subway kiosks with glowing green MTA globe lamps (`Wall St & Broad St`, `Trinity/Broadway`, `Fulton Hub`), including a **physically walkable street-to-B1 staircase** right beside 11 Wall St & Federal Hall (plus **`Wall St MTA Subway Entry [4·5 MTA]`** in the jump list).
+  - **Animated 3-Car MTA `4/5` Subway Train** (`js/world.js`, `js/main.js`): Upgraded B1 tracks with twin steel rails, third rail, wooden crossties, tunnel portals, and green signals; added a 3-car stainless-steel train with lit passenger windows, blue stripe, headlights, and red tail markers that arrives, stops at the platform with a chime, and departs on a `20s` cycle.
+  - **FPS Feel & Zero-Dependency Web Audio (`SoundFX`)** (`js/graphics.js`, `js/movement.js`, `js/story.js`, `js/main.js`, `index.html`): Added smooth FPS walking/sprinting head-bob, optional **`Look [L]`** Pointer Lock mouse-look, live **`XYZ (x, y, z) FLOOR • LOD • FPS`** readout, and procedural Web Audio SFX (`SFX: ON/OFF` toggle).
+- **Files touched:** `index.html`, `js/graphics.js`, `js/world.js`, `js/movement.js`, `js/story.js`, `js/main.js`.
+
+---
+
+## Step 4 — 3D Detail Polish: Flat Skyscraper Roofs, Round Stars, Brooklyn Bridge Viaduct & Live NYSE Ticker (`104adc0`)
+- **What changed:**
+  - **Live Scrolling LED Stock Ticker Marquee** (`js/graphics.js`, `js/world.js`, `js/main.js`): Replaced the flat red bar on NYSE with a `1024×64` scrolling LED stock ticker across the NYSE 18 Broad St portico, NYSE 2F Mezzanine balcony, and QuantInvests HQ front facade.
+  - **Clean Flat Skyscraper Rooftops & Spires** (`js/graphics.js`, `js/world.js`): Routed top roof faces of `skyscraper`, `towerWin`, and `qiGlass` boxes to dark gravel/concrete (`solid`) so window grids no longer render on roofs; added rooftop mechanical penthouses, antenna spires, and glowing red aviation beacons on tall towers.
+  - **Brooklyn Bridge Solid Stone Viaduct** (`js/world.js`): Replaced the floating stair-step underside on the Manhattan approach ramp with grounded granite masonry walls, buttress piers, recessed archway panels, stone parapet curbs, and a shoreline anchorage pier.
+  - **Smooth Circular Night Stars** (`js/graphics.js`): Replaced blocky grid-cell star squares with sub-cell circular pinpoint distance shading in `Blackout` mode.
+- **Files touched:** `js/graphics.js`, `js/world.js`, `js/main.js`.
+
+---
+
+## Step 3 — 3D Visual & World Upgrades: Sky Dome, Animated Water, Streetlamps & NYC Traffic (`cae0443`)
+- **What changed:**
+  - **Procedural Fullscreen Sky Dome Shader (`SKY_FS_SRC` / `drawSkyDome`)** (`js/graphics.js`, `js/main.js`): Seamless zenith-to-horizon sky gradients matching `uFogCol`, drifting procedural cloud wisps, warm sunset sun disc & corona in `Golden`, and moonlight + twinkling starfield in `Blackout`.
+  - **Animated Shimmering River Water** (`js/graphics.js`, `js/world.js`): Added 3-wave animated normal perturbation, Schlick Fresnel reflections, and sun/moon specular glitter across the East River, Hudson River, and NY Harbor.
+  - **Streetlamps & Night Glow** (`js/graphics.js`, `js/world.js`): Expanded to 22 cast-iron streetlamps with amber lanterns, QuantInvests `#00F2C3` teal plaza bollards, warm dusk/night streetlamp ground light pools, and boosted office + teal glass glow.
+  - **Animated NYC Traffic Stream** (`js/main.js`): Added 9 low-poly yellow NYC cabs and black executive town cars with glowing headlights and red taillights cruising Wall St, Broad St, Broadway, Water St, and the Brooklyn Bridge deck.
+- **Files touched:** `js/graphics.js`, `js/world.js`, `js/main.js`.
+
+---
+
+## Step 2 — Playtest Audit Bug-Fix & UI Polish Pass (`572ee9c`)
+- **What changed:**
+  - **Modal Exclusivity & Shortcut Isolation** (`js/world.js`, `js/story.js`, `js/movement.js`, `js/main.js`): Added `isModalOpen()`, `closeAllModals()`, and `clearHeldKeys()` so modals (`Map [G/M]`, `Roadmap [T]`, `QI HQ [B]`, `GeoJSON`) never stack, single `Esc` always returns to gameplay, and gameplay keys (`WASD`, `E`, `F`, `H`) ignore input while a modal is open.
+  - **Safe FPS Spawn & Modal Damage Pause** (`js/movement.js`, `js/world.js`, `js/main.js`, `js/story.js`): Moved Broad & Wall spawn to `z = 46` (outside NYSE's `46m` radiation radius so `WALK [FPS]` starts at `100 HP` / `0 RAD/S`) and paused radiation + scientist damage while reading modals.
+  - **Fixed Black Horizon Band** (`js/graphics.js`): Scoped `isSubway` darkening strictly to underground subway bounds so distant harbor water blends smoothly into atmospheric fog.
+  - **Compass, Sticky Headers & Map Polish** (`styles.css`, `js/world.js`, `js/main.js`): Two-row compass so `◆ NYSE 97m` never overlaps bearings; single-line `INT CUTAWAY` and `NYC BLUEPRINT` buttons; sticky headers & `ESC` buttons on Roadmap and QI HQ modals; separated `BROOKLYN BRIDGE` and `BK BRIDGE` map labels; immediate `LOD` triangle count on startup.
+- **Files touched:** `js/graphics.js`, `js/world.js`, `js/movement.js`, `js/story.js`, `js/main.js`, `styles.css`.
+
+---
+
+## Step 1 — Clean Standalone Project Baseline (`8c31239`)
+- **What changed:**
+  - Locked in the standalone 3D game baseline inside its own isolated Git repository (`quantinvests-wall-street-3d`) with zero external dependencies or backend bridges.
+  - Updated `.gitignore` to exclude `.localminds/`, OS noise, and logs.

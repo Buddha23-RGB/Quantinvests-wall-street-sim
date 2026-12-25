@@ -1,0 +1,800 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>QuantInvests // Wall Street 3D Survival &amp; Hedge Fund Game</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <canvas id="gl"></canvas>
+
+  <!-- Rust Compass -->
+  <div id="compass-wrap">
+    <div id="compass-center"></div>
+    <div id="compass-strip"></div>
+  </div>
+
+  <!-- Left HUD: Controls & Monument System Progression -->
+  <div id="hud-left">
+    <div class="panel header-box">
+      <div class="header-row">
+        <span id="grid-readout">E4 • NYSE COMPLEX</span>
+        <span id="mode-pill">EXTERIOR</span>
+      </div>
+      <div id="zone-readout">18 Broad St &amp; 11 Wall St • Monument System</div>
+    </div>
+
+    <div class="panel ctrl-box">
+      <div class="row">
+        <button id="btn-orbit" class="btn active">Exterior</button>
+        <button id="btn-cutaway" class="btn">Int Cutaway</button>
+        <button id="btn-fps" class="btn">Walk [FPS]</button>
+      </div>
+      <div class="row">
+        <button id="tod-overcast" class="btn btn-sm active">Overcast</button>
+        <button id="tod-sunset" class="btn btn-sm">Golden</button>
+        <button id="tod-night" class="btn btn-sm">Blackout</button>
+        <button id="btn-map" class="btn btn-sm" style="background:#8a3324;">Map [G]</button>
+      </div>
+      <div class="row">
+        <button id="btn-hq" class="btn btn-sm" style="background:#082f42; border-color:#00f2fe; color:#d4faff;">QI HQ [B]</button>
+        <button id="btn-pipeline" class="btn btn-sm" style="background:#1c1240; border-color:#a855f7; color:#e9d5ff;">Pipeline [P]</button>
+        <button id="btn-roadmap" class="btn btn-sm" style="background:#6e4e10; border-color:#d4af37;">Roadmap [T]</button>
+        <button id="btn-story" class="btn btn-sm" style="background:#5c141c; border-color:#ff4d5a; color:#ffe6e8;" title="Open 4-Act Wall Street Noir Story Chronicle & Mobster Café Lore [J]">Story [J]</button>
+      </div>
+      <div class="row">
+        <button id="btn-emp" class="btn btn-sm" style="background:#1c4d5e; border-color:#38d9ff;">EMP [F]</button>
+        <button id="btn-heal" class="btn btn-sm" style="background:#1f5c35; border-color:#59c97a;">Heal [H]</button>
+        <button id="btn-lock" class="btn btn-sm" title="Engage Pointer Lock mouse-look in Walk [FPS] mode">Look [L]</button>
+        <button id="btn-geojson" class="btn btn-sm" style="background:#10395c; border-color:#38bdf8;">Geo</button>
+      </div>
+      <div class="row">
+        <button id="btn-companion" class="btn btn-sm" style="background:#0a2638; border-color:#00f2fe; color:#cffafe;" title="Open QuantInvests AI Companion iPad (Hints, Analysis & Live Announcements) [C / Alt+C]">AI iPad [C]</button>
+        <button id="btn-body-view" class="btn btn-sm" style="background:#3a2f24; border-color:#d98b38;" title="Toggle 1st-Person FPS vs Rust 3rd-Person Body Camera [V]">1ST [V]</button>
+        <button id="btn-sfx" class="btn btn-sm active" style="background:#264653; border-color:#4fb3eb;" title="Toggle procedural Web Audio SFX">SFX: ON</button>
+        <button id="btn-reset-hero" class="btn btn-sm">Hero 3/4</button>
+        <button id="btn-reset-mon" class="btn btn-sm" title="Respawn crates, keycards, fuses, scientists and lock doors">Reset</button>
+      </div>
+      <div class="toggle-row">
+        <label><input id="toggle-rust" type="checkbox" checked /> Rust Props &amp; NPCs</label>
+        <span id="geo-badge" style="font-size:10px; color:#7ad0ff; font-weight:700;">CITY: PROCEDURAL</span>
+      </div>
+      <div id="bridge-status" style="font-size:9.5px; color:#94a3b8; font-family:monospace; display:flex; justify-content:space-between;">
+        <span>MODE: STANDALONE 3D GAME</span>
+        <span id="sci-count" style="color:#ff9b85;">SCIENTISTS: 3</span>
+      </div>
+    </div>
+
+    <!-- Live User Evolution Rank & Active Lesson Task Banner -->
+    <div id="rank-strip" class="panel" title="Click to open 10-Stage Lesson & Evolution Roadmap [T]">
+      <div class="section-lbl"><span id="hud-rank-title" style="color:#ffd875;">RANK 1: STREET INTERN</span><span id="hud-networth" style="color:#6ce88b;">$10,000</span></div>
+      <div id="hud-next-task" style="font-size:10.5px; color:#d4cec2;">Next Task: L1 Sector Loot @ Charging Bull [T]</div>
+    </div>
+
+    <!-- Rust Monument Puzzle Progression Tracker -->
+    <div id="monument-tracker" class="panel">
+      <div class="section-lbl"><span>NYSE Monument Progression</span><span id="prog-pct" style="color:#ffc83d;">0/5</span></div>
+      <div id="pwr-indicator" class="pwr-bar"><span>NYSE GRID POWER</span><span id="pwr-timer">OFF (NEED FUSE)</span></div>
+      <div id="st-fuse" class="step-row"><span class="step-dot"></span>1. Insert Fuse in B1 Subway Breaker</div>
+      <div id="st-green" class="step-row"><span class="step-dot"></span>2. Swipe Green Card at 2F Mezzanine Office</div>
+      <div id="st-blue" class="step-row"><span class="step-dot"></span>3. Swipe Blue Card at 1F Gold Vault</div>
+      <div id="st-roof" class="step-row"><span class="step-dot"></span>4. Ride Elevator → Hack 16F Roof Crate</div>
+      <div id="st-fed" class="step-row"><span class="step-dot"></span>5. Crack Fed Reserve Red Vault (East)</div>
+    </div>
+  </div>
+
+  <!-- Right HUD: Alerts, Market Tape, Hack Timer, Autonomous AI Feed & Monument Waypoints -->
+  <div id="hud-right">
+    <div id="zone-alert"></div>
+    <div id="market-tape" class="panel">
+      <div class="mkt-hdr">
+        <span id="mkt-title">STEADY WALL ST SESSION</span>
+        <span id="mkt-timer">24s</span>
+      </div>
+      <div id="mkt-effect">1.0× AI Core P&amp;L • Balanced VIX 14.8</div>
+      <div class="mkt-foot">
+        <div class="mkt-track"><div id="mkt-bar"></div></div>
+        <button id="btn-mkt-next" class="btn btn-sm" title="Simulate next Wall Street market catalyst [N]">Next [N]</button>
+      </div>
+    </div>
+    <div id="hack-banner">LOCKED CRATE HACKING: 15s</div>
+    <div id="ai-live-panel">
+      <div style="display:flex; justify-content:space-between; font-size:10px; font-weight:800; color:#00f2c3;">
+        <span>QUANTINVESTS AI • LIVE</span>
+        <span id="ai-aum-pill">$100K AUM</span>
+      </div>
+      <div style="font-size:9.5px; color:#94a3b8;">Where The Quant Invests For You</div>
+      <div id="ai-trade-log" style="font-size:10px; color:#d6fff6; line-height:1.35;">Awaiting AI Core activation...</div>
+    </div>
+    <div id="interior-jumps" class="panel">
+      <div class="section-lbl" style="padding-bottom:4px; border-bottom:1px solid rgba(255,255,255,0.1);">Jump To Monument Zones</div>
+      <button class="jump-btn" data-spot="qiHQ" style="border-color:rgba(0,242,254,0.45); background:rgba(0,242,254,0.09);"><span style="color:#cffafe;">QuantInvests.com HQ</span><span class="jump-tag" style="background:#00f2fe;color:#070b14;">MY FUND</span></button>
+      <button class="jump-btn" data-spot="pipelineWall" style="border-color:rgba(168,85,247,0.5); background:rgba(168,85,247,0.12);"><span style="color:#e9d5ff;">HQ Pipeline Wall Screen</span><span class="jump-tag" style="background:#a855f7;color:#fff;">2D/3D [P]</span></button>
+      <button class="jump-btn" data-spot="cafe" style="border-color:rgba(255,77,90,0.55); background:rgba(122,24,34,0.28);"><span style="color:#ffe4e6;">Café Bellini (Mobsters)</span><span class="jump-tag" style="background:#e63946;color:#fff;">STORY</span></button>
+      <button class="jump-btn" data-spot="street"><span>Broad &amp; Wall Exterior</span><span class="jump-tag" style="background:#555;color:#fff;">EXT</span></button>
+      <button class="jump-btn" data-spot="trading"><span>NYSE Trading Floor</span><span class="jump-tag" style="background:#4a6375;color:#fff;">1F</span></button>
+      <button class="jump-btn" data-spot="lobby"><span>11 Wall Lobby &amp; Elevator</span><span class="jump-tag" style="background:#266b3f;color:#caffdb;">GREEN</span></button>
+      <button class="jump-btn" data-spot="mezzanine"><span>2F Bell &amp; Green Office</span><span class="jump-tag" style="background:#1e5c96;color:#d6ecff;">BLUE</span></button>
+      <button class="jump-btn" data-spot="vault"><span>1F Gold Vault Door</span><span class="jump-tag" style="background:#9c2b23;color:#ffe0dd;">RED</span></button>
+      <button class="jump-btn" data-spot="roof"><span>16F Roof Hackable Crate</span><span class="jump-tag" style="background:#9c681c;color:#fff3cc;">CHINOOK</span></button>
+      <button class="jump-btn" data-spot="subwayStreet"><span>Wall St MTA Subway Entry</span><span class="jump-tag" style="background:#00933c;color:#fff;">4·5 MTA</span></button>
+      <button class="jump-btn" data-spot="subway"><span>B1 Subway &amp; Fuse Breaker</span><span class="jump-tag" style="background:#6e5220;color:#ffe6b5;">POWER</span></button>
+      <button class="jump-btn" data-spot="tunnelWest"><span>Subway Tunnel → Trinity</span><span class="jump-tag" style="background:#266b3f;color:#caffdb;">SAFE</span></button>
+      <button class="jump-btn" data-spot="tunnelNorth"><span>Subway Tunnel → Fulton</span><span class="jump-tag" style="background:#7a5a26;color:#fff0cc;">TIER 2</span></button>
+      <button class="jump-btn" data-spot="fedVault"><span>Fed Reserve Bullion Vault</span><span class="jump-tag" style="background:#9c2b23;color:#ffe0dd;">INT RED</span></button>
+      <button class="jump-btn" data-spot="fultonInt"><span>Fulton Oculus Concourse</span><span class="jump-tag" style="background:#7a5a26;color:#fff0cc;">INT T2</span></button>
+      <button class="jump-btn" data-spot="fedHall"><span>Federal Hall (26 Wall St)</span><span class="jump-tag" style="background:#4a6375;color:#fff;">HIST</span></button>
+      <button class="jump-btn" data-spot="bridge"><span>Brooklyn Bridge Deck</span><span class="jump-tag" style="background:#7a5a26;color:#fff0cc;">WALK</span></button>
+    </div>
+  </div>
+
+  <!-- Rust Keycard, Electronics & Component Hotbar -->
+  <div id="inv-strip">
+    <div id="slot-fuse" class="inv-slot">Fuse: 0</div>
+    <div id="slot-green" class="inv-slot">Green Card</div>
+    <div id="slot-blue" class="inv-slot">Blue Card</div>
+    <div id="slot-red" class="inv-slot">Red Card</div>
+    <div id="slot-comp" class="inv-slot">Tech: 0</div>
+    <div id="slot-gpu" class="inv-slot">GPU: 0</div>
+    <div id="slot-fiber" class="inv-slot">Fiber: 0</div>
+  </div>
+
+  <div id="crosshair"></div>
+  <div id="interact-prompt" class="panel">PRESS [E]</div>
+  <div id="toast" class="panel"></div>
+
+  <!-- Bottom-Right Rust Bars -->
+  <div id="hud-bars">
+    <div class="sbar"><div id="bar-hp" class="sfill" style="width:100%; background:#5a8f3b;"></div><div class="slbl"><span>HEALTH</span><span id="val-hp">100</span></div></div>
+    <div class="sbar"><div id="bar-stam" class="sfill" style="width:100%; background:#367da3;"></div><div class="slbl"><span>STAMINA</span><span id="val-stam">100</span></div></div>
+    <div class="sbar"><div id="bar-scrap" class="sfill" style="width:0%; background:#c97e2a;"></div><div class="slbl"><span>SCRAP</span><span id="val-scrap">0</span></div></div>
+  </div>
+
+  <div id="perf-badge" class="panel">LOD: -- • 60 FPS</div>
+
+  <!-- Rust G-Key Map Overlay -->
+  <div id="map-overlay">
+    <div id="map-wrap">
+      <canvas id="map-canvas"></canvas>
+      <div id="map-legend" class="panel">
+        <span>Left-Click: Select Monument</span>
+        <span>Right-Click: Waypoint Pin</span>
+        <span>Dashed Cyan: Walkable B1 Subway Tunnels</span>
+      </div>
+    </div>
+    <div id="map-sidebar">
+      <h2><span>NYC // BLUEPRINT &amp; MAP</span><button id="close-map-btn" class="btn btn-sm">ESC</button></h2>
+      <div class="row">
+        <button id="map-style-bp" class="btn btn-sm active">NYC Blueprint</button>
+        <button id="map-style-rust" class="btn btn-sm">Rust Map</button>
+        <button id="map-style-nyse" class="btn btn-sm">NYSE Plan</button>
+      </div>
+      <div id="selected-card"></div>
+      <div id="monument-list"></div>
+    </div>
+  </div>
+
+  <div id="travel-fade">
+    <div id="travel-title">SUBWAY TRANSIT</div>
+    <div id="travel-sub">TRAVELING...</div>
+  </div>
+
+  <!-- Full-Window GeoJSON Drag Overlay -->
+  <div id="drop-banner">
+    <div style="font-size:20px;">DROP LOWER MANHATTAN GEOJSON</div>
+    <div style="font-size:12px; color:#9bdfff;">Auto-extrudes NYC Open Data &amp; OpenStreetMap buildings around NYSE</div>
+  </div>
+
+  <!-- QuantInvests.com HQ Builder, Electronics Crafting & M&A Syndicate Modal -->
+  <div id="hq-modal">
+    <div id="hq-card">
+      <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:2px solid #00f2fe; padding-bottom:10px; flex-wrap:wrap; gap:8px;">
+        <div>
+          <div style="font-size:17px; font-weight:900; letter-spacing:1.4px; color:#00f2fe;">QUANTINVESTS.COM <span style="color:#fff; font-weight:700;">// NEURAL COMMAND HQ</span></div>
+          <div style="font-size:11.5px; color:#94a3b8; letter-spacing:0.6px; margin-top:2px;">Tactical Hedge Fund HQ — Build Offices, Servers &amp; Execute M&amp;A + Enter the 2D/3D Pipeline Map [P]</div>
+        </div>
+        <button id="hq-close" class="btn btn-sm">ESC</button>
+      </div>
+
+      <div style="display:flex; justify-content:space-between; align-items:center; background:rgba(0,242,254,0.06); border:1px solid rgba(0,242,254,0.28); padding:9px 12px; flex-wrap:wrap; gap:8px; font-size:11.5px;">
+        <div>HQ Tier: <b id="hq-tier-lbl" class="qi-teal">Tier 1 — Seed Brick Loft (2F)</b></div>
+        <div>Fund AUM / Cash: <b id="hq-cash-lbl" style="color:#46d278;">$10,000</b> &nbsp;|&nbsp; Scrap: <b id="hq-scrap-lbl" style="color:#f5c841;">0</b></div>
+        <div>Electronics: <b id="hq-elec-lbl" style="color:#9be8ff;">0 Tech • 0 GPU • 0 Fiber • 0 Fuse</b></div>
+        <div>AI Compute: <b id="hq-ai-lbl" class="qi-teal">0% (Offline)</b></div>
+      </div>
+
+      <div class="row">
+        <button id="hq-tab-build" class="btn active" style="border-color:#00f2c3;">1. Interior Offices, PCs &amp; Servers</button>
+        <button id="hq-tab-mna" class="btn">2. Mergers &amp; Acquisitions (M&amp;A)</button>
+        <button id="hq-tab-parts" class="btn">3. Scavenge / Hardware Supply</button>
+      </div>
+
+      <div id="hq-tab-content"></div>
+    </div>
+  </div>
+
+  <!-- User Evolution Roadmap & 10 Lesson-Linked Tasks Modal -->
+  <div id="roadmap-modal">
+    <div id="roadmap-card">
+      <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:2px solid #ffc83d; padding-bottom:8px; gap:8px; flex-wrap:wrap;">
+        <div>
+          <div id="rm-header-title" style="font-size:15px; font-weight:800; letter-spacing:1.2px; text-transform:uppercase; color:#fff5d6;">Curriculum Roadmap &amp; Interactive Learning Subjects</div>
+          <div id="rm-subtitle" style="font-size:11px; color:#b8b2a6; margin-top:2px;">Switch subjects or add ANY topic you want to learn right inside the game!</div>
+        </div>
+        <button id="roadmap-close" class="btn btn-sm">ESC</button>
+      </div>
+
+      <!-- Plug-and-Play Curriculum Subject Switcher & In-Game Subject Builder Bar -->
+      <div class="rm-subject-bar">
+        <div style="display:flex; align-items:center; gap:7px; flex:1; min-width:220px; flex-wrap:wrap;">
+          <span style="font-family:monospace; font-size:10px; font-weight:800; color:#ffd875; letter-spacing:0.6px;">ACTIVE SUBJECT:</span>
+          <select id="rm-subject-select" class="rm-select"></select>
+        </div>
+        <div style="display:flex; align-items:center; gap:5px; flex-wrap:wrap;">
+          <button id="rm-add-subject-btn" class="btn btn-sm" style="background:#0a3b2c; border-color:#00e676; color:#d1fae5;">+ Add / Import Subject</button>
+          <button id="rm-export-subject-btn" class="btn btn-sm" style="background:#10395c; border-color:#38bdf8; color:#e0f2fe;" title="Copy current subject as JSON to share or open a GitHub PR">Export JSON</button>
+          <button id="rm-del-subject-btn" class="btn btn-sm" style="display:none; background:#5c141c; border-color:#ff4d5a; color:#ffe4e6;">Delete Custom</button>
+        </div>
+      </div>
+
+      <!-- Zero-Code Curriculum Subject Creator & JSON Importer Drawer -->
+      <div id="rm-creator-panel" class="rm-creator">
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; border-bottom:1px solid rgba(255,255,255,0.1); padding-bottom:6px;">
+          <div style="font-size:12px; font-weight:800; color:#d1fae5;">Create or Import Your Own Learning Subject (Saved Locally &amp; Exportable to GitHub!)</div>
+          <div style="display:flex; gap:5px;">
+            <button id="rmc-tab-form" class="btn btn-sm active">Quick Form</button>
+            <button id="rmc-tab-json" class="btn btn-sm">Paste JSON</button>
+            <button id="rmc-close" class="btn btn-sm">Hide</button>
+          </div>
+        </div>
+
+        <div id="rmc-pane-form" style="display:flex; flex-direction:column; gap:7px;">
+          <div style="display:grid; grid-template-columns:1fr 68px 1.2fr; gap:6px;">
+            <input id="rmc-name" class="rm-inp" type="text" placeholder="Subject Name (e.g. Python 101, US History, Real Estate)" />
+            <input id="rmc-icon" class="rm-inp" type="text" value="📚" placeholder="Icon" />
+            <input id="rmc-tagline" class="rm-inp" type="text" placeholder="Short description of what learners will master" />
+          </div>
+          <div style="font-family:monospace; font-size:10px; color:#9bdfff; margin-top:2px;">ADD A LESSON &amp; QUIZ TO THIS SUBJECT:</div>
+          <div style="display:grid; grid-template-columns:1.3fr 1fr 1fr; gap:6px;">
+            <input id="rmc-lesson" class="rm-inp" type="text" placeholder="Lesson Title (e.g. Lesson 1: Compound Interest)" />
+            <select id="rmc-spot" class="rm-select">
+              <option value="cafe">Landmark: Café Bellini</option>
+              <option value="street">Landmark: Broad &amp; Wall Exterior</option>
+              <option value="trading">Landmark: NYSE 1F Floor</option>
+              <option value="qiHQ">Landmark: QuantInvests HQ</option>
+              <option value="subway">Landmark: B1 Wall St Subway</option>
+              <option value="bull">Landmark: Charging Bull Plaza</option>
+              <option value="fedHall">Landmark: Federal Hall</option>
+              <option value="bridge">Landmark: Brooklyn Bridge</option>
+            </select>
+            <select id="rmc-trigger" class="rm-select">
+              <option value="always_ready">3D Gate: Instant Quiz (No Walk Req)</option>
+              <option value="visit_cafe">3D Gate: Visit Café Bellini</option>
+              <option value="visit_hq">3D Gate: Visit QuantInvests HQ</option>
+              <option value="visit_bull">3D Gate: Visit Charging Bull</option>
+              <option value="any_loot">3D Gate: Loot Any Crate/Pickup</option>
+              <option value="power_on">3D Gate: Power B1 Breaker</option>
+              <option value="ring_bell">3D Gate: Ring NYSE Opening Bell</option>
+            </select>
+          </div>
+          <input id="rmc-q" class="rm-inp" type="text" placeholder="Quiz Question (e.g. What happens when interest compounds?)" />
+          <div style="display:grid; grid-template-columns:1fr 1fr 1fr; gap:6px;">
+            <input id="rmc-opt0" class="rm-inp" type="text" placeholder="Answer A" />
+            <input id="rmc-opt1" class="rm-inp" type="text" placeholder="Answer B" />
+            <input id="rmc-opt2" class="rm-inp" type="text" placeholder="Answer C" />
+          </div>
+          <div style="display:grid; grid-template-columns:145px 1fr auto; gap:6px;">
+            <select id="rmc-ans" class="rm-select">
+              <option value="0">Correct: Option A</option>
+              <option value="1">Correct: Option B</option>
+              <option value="2">Correct: Option C</option>
+            </select>
+            <input id="rmc-why" class="rm-inp" type="text" placeholder="Short explanation shown after answering" />
+            <button id="rmc-add-lesson" class="btn btn-sm" style="background:#1c4d5e; border-color:#38d9ff;">+ Add Lesson</button>
+          </div>
+          <div id="rmc-draft-list" style="font-size:10.5px; color:#cbd5e1; font-family:monospace;">Draft lessons queued: 0 (tip: add 1 or more lessons, then click Save &amp; Play!)</div>
+          <div style="display:flex; gap:6px; justify-content:flex-end;">
+            <button id="rmc-save-form" class="btn btn-sm" style="background:#0a3b2c; border-color:#00e676; color:#fff;">✓ Save &amp; Play Subject</button>
+          </div>
+        </div>
+
+        <div id="rmc-pane-json" style="display:none; flex-direction:column; gap:7px;">
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; flex-wrap:wrap;">
+            <span style="font-size:10.5px; color:#cbd5e1;">Paste any Curriculum Subject JSON pack below (see <b>docs/ADD_CURRICULUM_SUBJECT.md</b> for the full schema):</span>
+            <button id="rmc-load-tpl" class="btn btn-sm">Load Starter Template</button>
+          </div>
+          <textarea id="rmc-json-area" class="rm-textarea" placeholder='{"id":"my_topic","name":"My Topic","tasks":[...]}'></textarea>
+          <div style="display:flex; gap:6px; justify-content:flex-end;">
+            <button id="rmc-import-json" class="btn btn-sm" style="background:#0a3b2c; border-color:#00e676; color:#fff;">✓ Import &amp; Play JSON Subject</button>
+          </div>
+        </div>
+      </div>
+
+      <div id="rm-rank-track" class="rank-track"></div>
+
+      <div style="display:flex; justify-content:space-between; align-items:center; background:rgba(255,255,255,0.04); padding:8px 10px; border:1px solid rgba(255,255,255,0.1); font-size:11.5px; flex-wrap:wrap; gap:8px;">
+        <div>Current Rank: <b id="rm-rank-name" style="color:#ffd875;">Rank 1: Street Intern</b></div>
+        <div>Career Net Worth: <b id="rm-networth" style="color:#6ce88b;">$10,000</b> &nbsp;|&nbsp; Tasks Done: <b id="rm-done" style="color:#ffd875;">0 / 10</b></div>
+        <button id="rm-reset-btn" class="btn btn-sm">Reset Subject Progress</button>
+      </div>
+
+      <div id="rm-task-list" style="display:flex; flex-direction:column; gap:8px;"></div>
+    </div>
+  </div>
+
+  <!-- GeoJSON Importer Modal -->
+  <div id="geo-modal">
+    <div id="geo-card">
+      <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:2px solid #3ca6e0; padding-bottom:8px;">
+        <span style="font-size:14px; font-weight:800; letter-spacing:1.2px; text-transform:uppercase; color:#e8f6ff;">NYC / OSM GeoJSON 3D Importer</span>
+        <button id="geo-close" class="btn btn-sm">CLOSE</button>
+      </div>
+
+      <div id="geo-dropzone">
+        <div style="font-size:13px; font-weight:800; color:#e6f6ff;">Click to Choose `.geojson` / `.json` — or Drag &amp; Drop Anywhere</div>
+        <div style="font-size:11px; color:#9bc8e4; margin-top:4px;">Supports NYC Open Data `BUILDING` (`heightroof` in ft) &amp; OpenStreetMap Overpass (`height` / `building:levels` + `highway` streets)</div>
+        <input id="geo-file" type="file" accept=".geojson,.json,application/geo+json,application/json" style="display:none;" />
+      </div>
+
+      <div class="row">
+        <button id="geo-load-sample" class="btn active" style="background:#18689e; border-color:#5ec4ff;">Load Real Wall St Block Sample (1-Click)</button>
+        <button id="geo-clear" class="btn">Restore Procedural</button>
+      </div>
+
+      <div style="display:flex; flex-wrap:wrap; gap:10px; align-items:center; font-size:11px; background:rgba(255,255,255,0.04); padding:8px; border:1px solid rgba(255,255,255,0.1);">
+        <label style="display:flex; align-items:center; gap:5px; cursor:pointer;"><input id="geo-replace-proc" type="checkbox" checked /> Replace procedural blocks</label>
+        <label style="display:flex; align-items:center; gap:5px; cursor:pointer;"><input id="geo-cutout-nyse" type="checkbox" checked /> Keep NYSE monument cutout</label>
+        <label style="display:flex; align-items:center; gap:5px;">
+          Height Units:
+          <select id="geo-units" style="background:#0d1318; color:#e8f6ff; border:1px solid rgba(255,255,255,0.2); padding:2px 5px; font-size:11px;">
+            <option value="auto" selected>Auto (NYC ft / OSM m)</option>
+            <option value="ft">Feet (NYC Open Data)</option>
+            <option value="m">Meters (OSM)</option>
+          </select>
+        </label>
+      </div>
+
+      <div id="geo-status" style="font-size:11px; font-family:monospace; color:#9ce0ff; background:#0b1116; padding:7px 9px; border-left:3px solid #3ca6e0;">
+        Anchor: NYSE (40.706877° N, -74.011265° W) → World (0, -6) • Ready for GeoJSON.
+      </div>
+
+      <div style="display:flex; flex-direction:column; gap:5px;">
+        <div class="section-lbl">
+          <span>Quick Overpass Turbo Query (Wall St 500m Radius → Export GeoJSON)</span>
+          <button id="geo-copy-overpass" class="btn btn-sm">Copy Query</button>
+        </div>
+        <textarea id="geo-code" readonly>[out:json][timeout:25];
+(
+  way["building"](around:450,40.706877,-74.011265);
+  relation["building"](around:450,40.706877,-74.011265);
+  way["highway"](around:450,40.706877,-74.011265);
+);
+out body; >; out skel qt;</textarea>
+      </div>
+    </div>
+  </div>
+
+  <!-- Full-Screen Cyberpunk Tactical Pipeline & 3D Neural Brain Visualizer Modal (QuantInvests.com) -->
+  <div id="pipeline-modal">
+    <div id="pl-shell">
+      <!-- SECTION A: Top Command Header & Filter Strip -->
+      <div class="pl-header">
+        <div class="pl-hdr-top">
+          <div class="pl-brand">
+            <div class="pl-brand-ico">◈</div>
+            <div>
+              <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+                <span class="pl-title">QuantInvests // Neural Core &amp; Signal Routing Pipeline</span>
+                <span class="pl-badge cyan">GAME CORE v1</span>
+              </div>
+              <div class="pl-sub">Tactical 5-Stage Telemetry Flow • 3D Orbital Neural Brain • Zero-Backend Interactive Sandbox</div>
+            </div>
+          </div>
+          <div class="pl-ctrl-cluster">
+            <button id="pl-trace-red" class="pl-pill red">● Overload Trace</button>
+            <button id="pl-trace-gold" class="pl-pill gold">● Boost Trace</button>
+            <button id="pl-shock-btn" class="pl-pill">⚡ SHOCK: OFF</button>
+            <div class="pl-seg">
+              <button id="pl-view-2d" class="pl-seg-btn active">2D Studio Flow</button>
+              <button id="pl-view-3d" class="pl-seg-btn">3D Brain Space</button>
+              <button id="pl-view-safety" class="pl-seg-btn">Safety Net HUD</button>
+            </div>
+            <div class="pl-stream-pill"><span id="pl-stream-dot" class="pl-dot"></span><span id="pl-stream-lbl">Telemetry Active</span></div>
+            <div class="pl-seg">
+              <button id="pl-spd-0_5" class="pl-seg-btn">0.5x</button>
+              <button id="pl-spd-1" class="pl-seg-btn active">1x</button>
+              <button id="pl-spd-2" class="pl-seg-btn">2x</button>
+            </div>
+            <button id="pl-stream-btn" class="pl-pill active">⏸ Streaming</button>
+            <button id="pl-step-btn" class="pl-pill gold">Step ▸</button>
+            <button id="pl-close" class="pl-pill">EXIT [ESC]</button>
+          </div>
+        </div>
+        <div class="pl-hdr-bot">
+          <div class="pl-scopes">
+            <button class="pl-scope-chip active" data-scope="ALL">ALL</button>
+            <button class="pl-scope-chip" data-scope="HUBS">CLUSTER HUBS</button>
+            <button class="pl-scope-chip" data-scope="CORE">CORE</button>
+            <button class="pl-scope-chip" data-scope="ENERGY">ENERGY</button>
+            <button class="pl-scope-chip" data-scope="DEFENSE">DEFENSE</button>
+            <button class="pl-scope-chip" data-scope="AGENTS">AGENTS</button>
+          </div>
+          <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+            <button id="pl-mode-btn" class="pl-pill">Baseline Mock</button>
+            <span class="pl-badge violet">APEX: ARBITRATOR-0</span>
+            <span class="pl-meta">17 NODES • 25 CONDUITS</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- SECTION B: Collapsible Shock Sandbox + 5-Stage Lanes + Main Interactive Viewport -->
+      <div class="pl-shock-wrap">
+        <div class="pl-shock-bar">
+          <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+            <span style="font-weight:800; font-size:11px; color:#f8fafc;">SHOCK INJECTOR &amp; IMPULSE SANDBOX</span>
+            <span id="pl-shock-status" class="pl-badge cyan">BASELINE STANDBY</span>
+            <span id="pl-shock-impact" style="font-family:monospace; font-size:11px; color:#00e676;">✓ 0 / 17 Breaches — All Conduits Nominal</span>
+          </div>
+          <div style="display:flex; align-items:center; gap:6px;">
+            <button id="pl-shock-reset" class="pl-pill">Reset Baseline</button>
+            <button id="pl-shock-engage" class="pl-pill red">Engage Shock</button>
+            <button id="pl-shock-toggle" class="pl-pill">Controls <span id="pl-shock-chev">▼</span></button>
+          </div>
+        </div>
+        <div id="pl-shock-body" class="pl-shock-body">
+          <div class="pl-presets">
+            <button id="pl-preset-surge" class="pl-preset-card"><b>Reactor Surge</b><span>Load 92% • Stability 34</span></button>
+            <button id="pl-preset-blackout" class="pl-preset-card"><b>Grid Blackout</b><span>Latency 140ms • Stab 18</span></button>
+            <button id="pl-preset-jam" class="pl-preset-card"><b>Signal Jam</b><span>Entropy 2.9x • Lat 185ms</span></button>
+            <button id="pl-preset-overdrive" class="pl-preset-card"><b>Overdrive Core</b><span>Load 96% • Gain Ceiling</span></button>
+          </div>
+          <div class="pl-sliders">
+            <label>Core Load <b id="pl-sl-load-v">48%</b><input id="pl-sl-load" type="range" min="15" max="100" value="48" /></label>
+            <label>Latency Spike <b id="pl-sl-lat-v">16ms</b><input id="pl-sl-lat" type="range" min="5" max="200" value="16" /></label>
+            <label>Grid Stability <b id="pl-sl-stab-v">86</b><input id="pl-sl-stab" type="range" min="10" max="100" value="86" /></label>
+            <label>Entropy Mult <b id="pl-sl-ent-v">1.0x</b><input id="pl-sl-ent" type="range" min="0.5" max="3.0" step="0.1" value="1.0" /></label>
+          </div>
+        </div>
+      </div>
+
+      <div class="pl-stages-row">
+        <div id="pl-stage-1" class="pl-stage active" style="--sc:#38bdf8;">1. Data Ingestion</div>
+        <div id="pl-stage-2" class="pl-stage" style="--sc:#00e676;">2. Hub Aggregation</div>
+        <div id="pl-stage-3" class="pl-stage" style="--sc:#a855f7;">3. Metric &amp; Friction Eval</div>
+        <div id="pl-stage-4" class="pl-stage" style="--sc:#d4af37;">4. Decision Engine</div>
+        <div id="pl-stage-5" class="pl-stage" style="--sc:#ff1744;">5. Core Governance</div>
+        <button id="pl-fit-btn" class="pl-pill" style="margin-left:auto;">Fit Plane</button>
+      </div>
+
+      <div class="pl-viewport">
+        <!-- Context Ribbons (Shock, Replay, Trace) -->
+        <div class="pl-float-tl">
+          <div id="pl-shock-banner" class="pl-ribbon red" style="display:none;">⚠ ACTIVE SHOCK CASCADE — Shield Containment Monitoring</div>
+          <div id="pl-tt-banner" class="pl-ribbon violet" style="display:none;"><span id="pl-tt-banner-txt">⏱ REPLAY</span></div>
+          <div id="pl-trace-ribbon" class="pl-ribbon gold" style="display:none;">
+            <span id="pl-tr-lbl">TRACE</span>
+            <button id="pl-tr-prev" class="pl-mini-btn">◀</button>
+            <button id="pl-tr-next" class="pl-mini-btn">▶</button>
+            <button id="pl-tr-exit" class="pl-mini-btn">✕</button>
+          </div>
+        </div>
+
+        <!-- VIEW 1: 2D Studio Flow -->
+        <div id="pl-pane-2d" class="pl-pane">
+          <div id="pl-2d-plane">
+            <canvas id="pl-2d-canvas" width="1880" height="880"></canvas>
+            <div id="pl-2d-nodes"></div>
+          </div>
+        </div>
+
+        <!-- VIEW 2: 3D Brain Space -->
+        <div id="pl-pane-3d" class="pl-pane" style="display:none;">
+          <canvas id="pl-3d-canvas"></canvas>
+          <div id="pl-3d-badges"></div>
+          <div class="pl-3d-toolbar">
+            <button id="pl-3d-topo" class="pl-pill cyan">CONVEYOR</button>
+            <button id="pl-3d-tension" class="pl-pill">TENSION: 1.0x</button>
+            <button id="pl-3d-breathe" class="pl-pill active">BREATHE: ON</button>
+            <button id="pl-3d-photons" class="pl-pill active">PHOTONS: ON</button>
+            <button id="pl-3d-tour" class="pl-pill violet">TOUR (60s)</button>
+            <button id="pl-3d-warroom" class="pl-pill gold">WAR ROOM</button>
+            <button id="pl-3d-iso" class="pl-mini-btn">ISO</button>
+            <button id="pl-3d-front" class="pl-mini-btn">FRONT</button>
+            <button id="pl-3d-top" class="pl-mini-btn">TOP</button>
+            <button id="pl-3d-rot" class="pl-mini-btn active">↻</button>
+            <button id="pl-3d-zin" class="pl-mini-btn">+</button>
+            <button id="pl-3d-zout" class="pl-mini-btn">−</button>
+            <button id="pl-3d-reset" class="pl-mini-btn">Reset</button>
+          </div>
+          <div id="pl-tour-banner" class="pl-tour-banner" style="display:none;">
+            <b id="pl-tour-title" style="color:#00f2fe;">TOUR</b>
+            <span id="pl-tour-cap"></span>
+          </div>
+          <div class="pl-3d-legend">Left-Drag: Orbit • Right-Drag: Pan • Scroll: Zoom • Click Node Pill: Inspect</div>
+
+          <!-- WAR ROOM 3-Column Dialectic Arena Sub-Modal -->
+          <div id="pl-warroom-modal">
+            <div class="pl-war-card">
+              <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid rgba(212,175,55,0.35); padding-bottom:8px;">
+                <span style="font-weight:900; font-size:13px; color:#d4af37; letter-spacing:1px;">⚔ DIALECTIC WAR ROOM — AGENT COMMITTEE ARENA</span>
+                <button id="pl-war-close" class="pl-pill">CLOSE</button>
+              </div>
+              <div class="pl-war-cols">
+                <div class="pl-war-col" style="border-color:#00f2fe;">
+                  <div style="color:#00f2fe; font-weight:800; font-size:11px;">OVERCLOCK COMMANDER (OFFENSE)</div>
+                  <div style="font-size:24px; font-weight:900; font-family:monospace; color:#00e676;" id="pl-war-off-score">72%</div>
+                  <div style="font-size:10.5px; color:#94a3b8;">Pushes positive Signal Gain across Core &amp; Energy conduits to maximize throughput.</div>
+                </div>
+                <div class="pl-war-col" style="border-color:#d4af37;">
+                  <div style="color:#d4af37; font-weight:800; font-size:11px;">CORE ARBITRATOR (CONSENSUS)</div>
+                  <div id="pl-war-verdict" style="font-size:12px; font-weight:900; font-family:monospace; margin:8px 0; color:#00e676;">APPROVED — OVERCLOCK BOOST</div>
+                  <label style="font-size:10px; color:#cbd5e1; display:block;">Conviction <b id="pl-war-conv-v">72%</b><input id="pl-war-conv" type="range" min="10" max="100" value="72" style="width:100%;" /></label>
+                  <div style="display:flex; gap:4px; margin-top:6px;">
+                    <button class="pl-mini-btn pl-war-sens" data-sens="AGGRESSIVE">Aggressive</button>
+                    <button class="pl-mini-btn pl-war-sens active" data-sens="BALANCED">Balanced</button>
+                    <button class="pl-mini-btn pl-war-sens" data-sens="DEFENSIVE">Defensive</button>
+                  </div>
+                  <button id="pl-war-veto" class="pl-pill red" style="width:100%; margin-top:8px;">⛔ ENGAGE MANUAL VETO</button>
+                </div>
+                <div class="pl-war-col" style="border-color:#ff1744;">
+                  <div style="color:#ff5252; font-weight:800; font-size:11px;">CONTAINMENT WARDEN (DEFENSE)</div>
+                  <div style="font-size:24px; font-weight:900; font-family:monospace; color:#ff5252;" id="pl-war-def-score">44%</div>
+                  <div style="font-size:10.5px; color:#94a3b8;">Monitors Chaos Stress, Entropy &amp; Shield Floor thresholds; locks output on cascade breach.</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- VIEW 3: Safety Net HUD -->
+        <div id="pl-pane-safety" class="pl-pane" style="display:none; overflow-y:auto; padding:10px;">
+          <div id="pl-safety-grid" class="pl-sn-grid"></div>
+        </div>
+      </div>
+
+      <!-- SECTION C: Time-Travel / Mission Replay DVR Bar -->
+      <div class="pl-tt-bar">
+        <button id="pl-tt-toggle" class="pl-pill">Time-Travel: OFF</button>
+        <select id="pl-tt-scenario" class="pl-select">
+          <option value="standard">Scenario: Standard Cycle</option>
+          <option value="blackout">Scenario: Blackout Crisis</option>
+          <option value="overload">Scenario: Overload Spike</option>
+          <option value="trap">Scenario: Trap Event</option>
+        </select>
+        <button id="pl-tt-prev" class="pl-mini-btn">⏮</button>
+        <button id="pl-tt-play" class="pl-mini-btn">▶</button>
+        <button id="pl-tt-next" class="pl-mini-btn">⏭</button>
+        <input id="pl-tt-scrubber" type="range" min="0" max="8" value="0" style="width:140px;" />
+        <span id="pl-tt-info" style="font-family:monospace; font-size:10.5px; color:#cbd5e1; flex:1; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">T+00 • Baseline telemetry nominal</span>
+        <span style="font-family:monospace; font-size:10px; color:#00e676;">● 60 FPS ACCELERATED ENGINE</span>
+      </div>
+
+      <!-- SECTION D: Bottom Full-Width Node Forensic Inspector -->
+      <div class="pl-inspector">
+        <div class="pl-insp-top">
+          <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+            <span id="pl-insp-stage" class="pl-badge cyan">5. Core Governance</span>
+            <span id="pl-insp-status" class="pl-badge green">SYNCED</span>
+            <b id="pl-insp-name" style="font-size:13px; color:#f8fafc;">Core Arbitrator</b>
+            <span id="pl-insp-id" class="pl-id-tag">ARBITRATOR-0</span>
+            <span id="pl-insp-type" style="font-size:10.5px; color:#94a3b8;">CORE • Command Apex</span>
+          </div>
+          <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
+            <input id="pl-insp-search" type="text" placeholder="Search node ID..." class="pl-search" />
+            <button id="pl-insp-speak" class="pl-mini-btn">🔊 Vocalize</button>
+            <button id="pl-insp-war" class="pl-mini-btn">⚔ War Room</button>
+            <button id="pl-insp-sphere" class="pl-mini-btn">◎ 3D Sphere</button>
+          </div>
+        </div>
+        <div id="pl-insp-children" style="margin:4px 0 6px;"></div>
+        <div class="pl-insp-grid">
+          <canvas id="pl-insp-chart"></canvas>
+          <div id="pl-insp-ledger" class="pl-ledger"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Wall Street Noir Story Chronicle & Interactive Mobster Café Dialogue Modal [J / E] -->
+  <div id="story-modal">
+    <div id="story-card">
+      <div class="st-topbar">
+        <div>
+          <div style="font-size:14px; font-weight:900; letter-spacing:1.1px; text-transform:uppercase; color:#fff5e6;">Wall Street Noir Story &amp; Café Bellini</div>
+          <div style="font-size:10.5px; color:#d4a3a8;">Interactive Mobster Encounters • 4-Act Lower Manhattan Chronicle</div>
+        </div>
+        <div style="display:flex; gap:6px; align-items:center;">
+          <button id="st-tab-npc" class="btn btn-sm">Dialogue</button>
+          <button id="st-tab-journal" class="btn btn-sm active">4-Act Story</button>
+          <button id="story-close" class="btn btn-sm">ESC</button>
+        </div>
+      </div>
+      <div id="story-body" class="st-body"></div>
+    </div>
+  </div>
+
+  <!-- Bottom-Right Minimized AI Companion iPad Launcher Pill (Live 60 FPS AgentFace) -->
+  <button id="cmp-launcher-pill" title="Open QuantInvests AI Companion iPad [C / Alt+C]">
+    <div class="cmp-mini-face-wrap">
+      <canvas id="cmp-mini-face" width="48" height="48"></canvas>
+      <span class="cmp-live-dot abs"></span>
+    </div>
+    <div style="text-align:left; line-height:1.2;">
+      <div style="font-size:11px; font-weight:900; color:#f8fafc; letter-spacing:0.6px;">AI iPAD <span style="color:#00f2fe;">[C]</span></div>
+      <div id="cmp-launcher-sub" style="font-size:9.5px; font-family:monospace; color:#94a3b8;">5.0/10 • 1.0× • Alt+C</div>
+    </div>
+    <span id="cmp-unread-badge">0</span>
+  </button>
+
+  <!-- QuantInvests AI Companion iPad OS Overlay (Full iPad Mode + Draggable/Resizable Float HUD) -->
+  <div id="companion-backdrop"></div>
+  <div id="cmp-ipad-shell" class="dim-glass">
+    <!-- iPad Hardware Top Status / Drag Bar -->
+    <div id="cmp-ipad-dragbar" class="cmp-ipad-topbar">
+      <div style="display:flex; align-items:center; gap:8px;">
+        <span class="cmp-cam-dot" title="iPad Front Sensor"></span>
+        <span style="font-family:monospace; font-size:10px; font-weight:800; color:#00f2fe; letter-spacing:1px;">QUANTINVESTS iPAD OS // AI COMPANION</span>
+        <span class="cmp-badge-mini">NVDA GPU LINK</span>
+      </div>
+      <div style="display:flex; align-items:center; gap:5px; flex-wrap:wrap;">
+        <div class="cmp-seg">
+          <button class="cmp-dim-btn" data-dim="solid">Solid</button>
+          <button class="cmp-dim-btn active" data-dim="glass">Glass</button>
+          <button class="cmp-dim-btn" data-dim="clear">Clear</button>
+        </div>
+        <div class="cmp-seg">
+          <button class="cmp-voc-btn active" data-voc="quant" title="Institutional Quant Terminology">🔬 Quant</button>
+          <button class="cmp-voc-btn" data-voc="retail" title="Plain-English Game Tips">🗣️ Retail</button>
+        </div>
+        <button id="cmp-detach-btn" class="cmp-mini-btn cyan" title="Switch between Full iPad & Draggable Floating HUD">❐ Float HUD</button>
+        <button id="cmp-close-btn" class="cmp-mini-btn rose" title="Minimize to Corner Pill [ESC / C]">✕</button>
+      </div>
+    </div>
+
+    <!-- Hero AgentFace Header + Compact TelemetryRings -->
+    <div class="cmp-hero-strip">
+      <div class="cmp-hero-face-box" title="Click holographic avatar to cycle mood preview (Auto / Bullish / Bearish / Neutral)">
+        <canvas id="cmp-hero-face" width="84" height="84"></canvas>
+      </div>
+      <div style="flex:1; min-width:0; display:flex; flex-direction:column; gap:4px;">
+        <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap;">
+          <div style="display:flex; align-items:center; gap:7px; flex-wrap:wrap;">
+            <b style="font-size:14px; color:#f8fafc; letter-spacing:0.4px;">QuantInvests AI Companion</b>
+            <span id="cmp-state-pill" class="cmp-status-pill">ONLINE</span>
+            <span id="cmp-regime-pill" class="cmp-status-pill">NEUTRAL • SYNCED</span>
+          </div>
+          <div class="cmp-tab-bar">
+            <button class="cmp-tab-btn active" data-tab="feed">✦ Hints &amp; Feed</button>
+            <button class="cmp-tab-btn" data-tab="mind">◎ Mind Graph</button>
+            <button class="cmp-tab-btn" data-tab="voice">≋ Voice HUD</button>
+            <button class="cmp-tab-btn" data-tab="core">◈ Core &amp; Personas</button>
+          </div>
+        </div>
+        <div id="cmp-compact-rings" class="cmp-compact-rings"></div>
+        <div id="cmp-announce-ticker" class="cmp-announce-ticker"></div>
+      </div>
+    </div>
+
+    <!-- iPad Main Content Area (4 Interactive Views) -->
+    <div class="cmp-body">
+      <!-- TAB 1: HINTS, ANALYSIS & LIVE ANNOUNCEMENTS FEED -->
+      <div id="cmp-pane-feed" class="cmp-pane active">
+        <div id="cmp-feed-list" class="cmp-feed-list"></div>
+        <div class="cmp-composer">
+          <div id="cmp-followup-chips" class="cmp-chips-row"></div>
+          <div class="cmp-input-row">
+            <input id="cmp-prompt-input" type="text" placeholder="Ask Quant Companion (e.g. &quot;Catalyst alpha?&quot;, &quot;HQ build CapEx?&quot;, &quot;NVDA GPU scan&quot;)..." />
+            <button id="cmp-prompt-send" class="cmp-send-btn">SEND ▸</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 2: INTERACTIVE 60 FPS FORCE-DIRECTED NEURAL CONSTELLATION (MIND | CORE | FACE) -->
+      <div id="cmp-pane-mind" class="cmp-pane">
+        <div class="cmp-mind-stage">
+          <div class="cmp-mind-legend">
+            <button class="cmp-mflt" data-tier="agents" style="border-color:#a855f7; color:#e9d5ff;">● Agents</button>
+            <button class="cmp-mflt" data-tier="strategies" style="border-color:#f59e0b; color:#fef08a;">● Strategies</button>
+            <button class="cmp-mflt" data-tier="sectors" style="border-color:#00e676; color:#bbf7d0;">● Monuments</button>
+            <button class="cmp-mflt" data-tier="etfs" style="border-color:#00f2fe; color:#cffafe;">● Systems</button>
+            <button class="cmp-mflt" data-tier="equities" style="border-color:#38bdf8; color:#bae6fd;">● GPUs &amp; Loot</button>
+            <button id="cmp-mind-reset" class="cmp-mini-btn">↺ Reset Orbit</button>
+          </div>
+
+          <div id="cmp-mind-canvas-wrap" style="position:relative; width:100%; height:100%;">
+            <canvas id="cmp-mind-canvas"></canvas>
+          </div>
+          <div id="cmp-mind-core-wrap" style="display:none; padding:22px; overflow:auto; height:100%;">
+            <div style="font-family:monospace; font-size:11px; color:#00f2fe; margin-bottom:10px; letter-spacing:1px;">LIVE TELEMETRY RINGS // REAL-TIME GAME ENGINE</div>
+            <div id="cmp-mind-core-rings" class="cmp-kpi-grid"></div>
+          </div>
+          <div id="cmp-mind-face-wrap" style="display:none; align-items:center; justify-content:center; flex-direction:column; gap:10px; height:100%;">
+            <canvas id="cmp-xl-face" width="240" height="240" style="cursor:pointer;" title="Click to cycle hologram mood"></canvas>
+            <div style="font-family:monospace; font-size:11px; color:#94a3b8;">Click holographic iris to cycle Bullish / Bearish / Neutral preview</div>
+          </div>
+
+          <!-- Rotating Holographic Corner Dial (Bottom-Right) -->
+          <div class="cmp-corner-dial">
+            <div class="cmp-dial-rings">
+              <div class="cmp-dial-outer"></div>
+              <div class="cmp-dial-inner"></div>
+              <span class="cmp-dial-core">◈</span>
+            </div>
+            <div class="cmp-seg">
+              <button class="cmp-mind-sub active" data-sub="mind">MIND</button>
+              <button class="cmp-mind-sub" data-sub="core">CORE</button>
+              <button class="cmp-mind-sub" data-sub="face">FACE</button>
+            </div>
+          </div>
+        </div>
+        <div id="cmp-mind-telemetry" class="cmp-mind-telemetry"></div>
+      </div>
+
+      <!-- TAB 3: AUDIO REACTIVE VISUALIZER & VOICE HUD -->
+      <div id="cmp-pane-voice" class="cmp-pane">
+        <div class="cmp-voice-hdr">
+          <span id="cmp-voice-status" style="font-family:monospace; font-size:11px; font-weight:800; color:#00f2fe;">● IDLE STANDBY</span>
+          <div class="cmp-seg">
+            <button class="cmp-amode active" data-amode="hybrid">Hybrid</button>
+            <button class="cmp-amode" data-amode="bars">Bars</button>
+            <button class="cmp-amode" data-amode="wave">Wave</button>
+          </div>
+          <div style="display:flex; gap:6px;">
+            <button id="cmp-speak-btn" class="cmp-mini-btn violet">🔊 Play Voice</button>
+            <button id="cmp-mic-btn" class="cmp-mini-btn green">🎙 Audio Input</button>
+          </div>
+        </div>
+        <div class="cmp-audio-wrap">
+          <canvas id="cmp-audio-canvas"></canvas>
+        </div>
+        <div class="cmp-voice-ctrls">
+          <div class="cmp-vgroup">
+            <span class="cmp-vlbl">CADENCE SPEED</span>
+            <div class="cmp-seg">
+              <button class="cmp-rate" data-rate="0.85">Deep 0.85x</button>
+              <button class="cmp-rate active" data-rate="1.0">Std 1.0x</button>
+              <button class="cmp-rate" data-rate="1.1">Crisp 1.1x</button>
+              <button class="cmp-rate" data-rate="1.25">Fast 1.25x</button>
+            </div>
+          </div>
+          <div class="cmp-vgroup">
+            <span class="cmp-vlbl">VOICE PITCH</span>
+            <div class="cmp-seg">
+              <button class="cmp-pitch" data-pitch="0.85">Deep 0.85</button>
+              <button class="cmp-pitch active" data-pitch="1.0">Natural 1.0</button>
+              <button class="cmp-pitch" data-pitch="1.15">Crisp 1.15</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 4: TELEMETRY RINGS + 7-PERSONA OPERATIONS ROSTER -->
+      <div id="cmp-pane-core" class="cmp-pane">
+        <div style="padding:12px; display:flex; flex-direction:column; gap:12px; overflow-y:auto; height:100%;">
+          <div id="cmp-core-rings" class="cmp-kpi-grid"></div>
+          <div style="font-family:monospace; font-size:10.5px; font-weight:800; color:#94a3b8; letter-spacing:1px; text-transform:uppercase;">AI Companion Persona Roster — Click any specialist for instant analysis</div>
+          <div id="cmp-persona-grid" class="cmp-persona-grid"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- iPad Bottom Home Pill & Floating Resize Corner Grip -->
+    <div class="cmp-ipad-foot">
+      <span class="cmp-home-bar"></span>
+      <span style="position:absolute; right:16px; font-family:monospace; font-size:9.5px; color:#64748b;">[C] / [Alt+C] Toggle • [ESC] Minimize</span>
+    </div>
+    <div id="cmp-resize-grip" title="Drag to resize Floating HUD"></div>
+  </div>
+
+  <!-- Modular Zero-CDN Standalone 3D Game Scripts (works on file:// and http://) -->
+  <script src="js/graphics.js"></script>
+  <script src="js/world.js"></script>
+  <script src="js/movement.js"></script>
+  <script src="js/curriculum.js"></script>
+  <script src="js/story.js"></script>
+  <script src="js/pipeline.js"></script>
+  <script src="js/companion.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>

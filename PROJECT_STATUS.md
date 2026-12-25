@@ -1,0 +1,31 @@
+# Project Status — Wall Street 3D (Open-Source Standalone Game)
+
+**Last Updated:** 2026-12-25  
+**Repository:** `quantinvests-wall-street-3d` *(MIT Open-Source — zero external CDNs, zero backend dependencies, 100% fictional mock telemetry)*  
+**Current Milestone:** **Step 18 Complete — Open-Source Ready with Plug-and-Play Curriculum Subjects!**  
+**Runtime & Security Verification:**
+- All `8` classic JS modules (`graphics.js`, `world.js`, `movement.js`, `curriculum.js`, `story.js`, `pipeline.js`, `companion.js`, `main.js`) pass `node -c` with zero errors.
+- Full IP, secret, and external-CDN audit passed (`0` API keys, `0` credentials, `0` private endpoints, `0` proprietary trading algorithms).
+
+---
+
+## 1. Current Capabilities Snapshot
+
+| System | Status | Key Modules & Docs |
+| :--- | :--- | :--- |
+| **Upgraded WebGL1 Graphics, Shaders & Audio** | Complete | `js/graphics.js` — Procedural Sky Dome, Fresnel river water, height-based street contact AO, Fresnel rim lighting, warm Café Bellini/streetlamp/cyan neon light pools, filmic highlight rolloff, dynamic `TEX.ticker` & `TEX.ipadScreen`, procedural Web Audio `SoundFX` |
+| **Lower Manhattan World & NYC Streets** | Complete | `js/world.js` — Staggered asphalt roads, crosswalks, granite sidewalks, 8 live Red/Amber/Green traffic signals, `WALL ST • BROAD` signs, 3 MTA subway entries, smooth sloped Brooklyn Bridge viaduct, sidewalk grates, ConEd steam, GeoJSON 3D Importer & `G`-Key 2D Blueprint Map |
+| **Enterable Landmarks & Mobster Café** | Complete | NYSE 1F/2F/Vault/Lobby/B1 Subway (`4/5` Express boarding), **Café Bellini** (Mobster Espresso Bar & Back-Room Syndicate Poker Lounge), QuantInvests.com HQ Seed Loft + 6 build tiers, Federal Hall, Fed Reserve Vault & Fulton Oculus |
+| **Characters, Movement & Head Glance** | Complete | `js/movement.js`, `js/main.js` — Orbit / Cutaway / `Walk [FPS]` (`1ST [V]` & `3RD [V]`), subtle spring-damped `HEAD_GLANCE`, articulated Rust user body, 3 Hazmat Scientists & **3 Café Bellini Mobsters** (suits, silk ties, sunglasses, fedoras) |
+| **Noir Storytelling & Dialogue (`[J]` / `[E]`)** | Complete | `js/story.js` — Interactive conversations with Don Salvatore Bellini, Marco & Vinny, Double Espresso HP/Stamina buff, Syndicate Intel Deal & 4-Act Wall Street Chronicle |
+| **2D / 3D Pipeline Map (`[P]`)** | Complete | `js/pipeline.js` — Giant `15.6m × 5.2m` HQ Cinema Wall Screen, `2D Studio Flow`, `3D Brain Space` (`CONVEYOR`/`SPHERE`, `60s Tour`, `War Room`), `Safety Net HUD`, Shock Sandbox & Time-Travel DVR |
+| **AI Companion iPad OS (`[C] / Alt+C`)** | Complete | `js/companion.js`, [docs/AI_COMPANION_IPAD.md](docs/AI_COMPANION_IPAD.md) — Enlarged live 3D held tablet (`TEX.ipadScreen`), 7-layer 60 FPS `AgentFace`, `HoloMessageCard` hints/announcements, `MIND` force-directed constellation, `VOICE` 32-bar/oscilloscope HUD & 7-Persona Roster |
+| **Plug-and-Play Curriculum Subjects (`[T]`)** | Complete | `js/curriculum.js`, [docs/ADD_CURRICULUM_SUBJECT.md](docs/ADD_CURRICULUM_SUBJECT.md) — Switch between built-in Finance & Coding/AI tracks, or add ANY topic via the zero-code in-game builder / JSON importer / `registerCurriculumSubject()` |
+| **Open-Source Community Toolkit** | Complete | [LICENSE](LICENSE) (MIT), [README.md](README.md), [CONTRIBUTING.md](CONTRIBUTING.md), [docs/ADD_CURRICULUM_SUBJECT.md](docs/ADD_CURRICULUM_SUBJECT.md), `.github/` PR & Issue templates, [docs/BEGINNER_CUSTOMIZATION_GUIDE.md](docs/BEGINNER_CUSTOMIZATION_GUIDE.md) |
+
+---
+
+## 2. Quick Launch & Community Onboarding
+- **Play Offline:** Double-click `index.html`.
+- **Develop Locally:** Run `python -m http.server 8123` or `npx serve -l 8123 .` and visit `http://127.0.0.1:8123/`.
+- **Start Modding:** Read **[CONTRIBUTING.md](CONTRIBUTING.md)** for copy-paste recipes to add buildings, textures, mobsters, dialogue choices, and AI Companion features.

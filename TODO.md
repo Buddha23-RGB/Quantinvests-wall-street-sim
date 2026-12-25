@@ -1,0 +1,54 @@
+# TODO — QuantInvests // Wall Street 3D Game
+
+Standalone roadmap & backlog for this isolated repository (`quantinvests-wall-street-3d`).  
+See [PROJECT_STATUS.md](PROJECT_STATUS.md) for current health & resume notes, [CHANGELOG.md](CHANGELOG.md) for completed step history, [docs/AI_COMPANION_IPAD.md](docs/AI_COMPANION_IPAD.md) for Companion iPad details, and [docs/BEGINNER_CUSTOMIZATION_GUIDE.md](docs/BEGINNER_CUSTOMIZATION_GUIDE.md) for customization recipes.
+
+---
+
+## Tomorrow's Priority Queue
+
+### 1. Interior Design Part 4 — Federal Reserve Bullion Vault & Fulton Oculus Concourse
+- [ ] **Federal Reserve Bullion Vault (`fed`)**: Deep subterranean armored vault chamber, multi-row gold bullion depository cages, biometric red laser grid (deactivates on Red Keycard swipe), armored security booth, and overhead vault gantry lights.
+- [ ] **Fulton Transit Hub Oculus Concourse (`fulton`)**: Ribbed sunlit glass-and-steel oculus skylight ribs, hanging MTA departure boards, retail concourse kiosks, escalator/stair balustrades, and direct signage linking the B1 North Subway Tunnel.
+
+### 2. AI Companion iPad OS — Iteration 2 ([docs/AI_COMPANION_IPAD.md](docs/AI_COMPANION_IPAD.md))
+- [ ] **Announcements History Filter Drawer**: Filterable log inside the iPad (`ALL` | `CATALYSTS` | `GPU/LOOT` | `PUZZLES` | `HQ`) with 1-click "Clear Unread" and optional Auto-Speak toggle for market catalysts.
+- [ ] **OS Voice Persona Dropdown**: Populate real browser `speechSynthesis.getVoices()` options in `≋ Voice HUD`.
+- [ ] **NVDA GPU Overclock & Radar Widget**: Live per-GPU bonus status and 1-click compass waypoint pings for every uncollected NVDA Tensor GPU & Optical Fiber relay.
+- [ ] **3D Companion iPad Desk Dock inside QuantInvests HQ**: Glowing angled tablet stand on the Founder's Desk (`[E]` to open iPad physically inside HQ).
+
+### 3. Interactive Manual Trading Desk inside QuantInvests HQ (`[B]`)
+- [ ] Add a **`4. Live Trade Desk`** tab inside the **`QI HQ [B]`** terminal.
+- [ ] Let the player open timed **LONG** or **SHORT** positions (`$10K`, `$100K`, `25% AUM`, `50% AUM`) that react live to active **Market Catalysts** (`AI Tech Earnings Breakout`, `FOMC 25bps Rate Cut`, `VIX 44 Flash Crash`, `Wall St Gamma Squeeze`) with real-time unrealized P&L and 1-click **Close Position** to accelerate toward `$1B AUM`.
+
+### 4. Map & World Enhancements
+- [ ] **Official NYC Planning Drafting Style for `G`-Key 2D Blueprint Map**: Add tax block numbers, mapped street widths in feet, diagonal parkland hatching (Battery Park & Zuccotti), north arrow, scale bar, and topographical title block.
+- [ ] **Expanded Offline Financial District GeoJSON**: Bundle a richer local Financial District street & landmark GeoJSON preset with 1-click toggle.
+
+### 5. Movement, Character & Gameplay Polish
+- [ ] **Optional Keyboard Body Turning**: Let `←`/`→` arrow keys (or `Q`/`E`-free keys) rotate your body smoothly while `A`/`D` strafe, alongside drag-turn and `Look [L]`.
+- [ ] **Interactive B1 Subway Destination Picker**: Choose a specific stop (Trinity, Fulton, Battery Harbor, or QuantInvests HQ) when boarding the `4/5` Express train.
+- [ ] **Custom Outfit Selector**: Switch character preset in HUD/HQ (`Rust Tactical Survivor`, `Wall Street Navy Suit`, `Hazmat Quant Engineer`) using `drawRustHumanoid()` presets.
+- [ ] **Optional Ambient City Soundscape Toggle**: Subtle distant Wall Street traffic hum + underground subway rumble when on B1.
+
+---
+
+## Completed Milestones (`Steps 1–18`)
+- [x] **Step 1 (`8c31239`)** — Isolated standalone Git baseline & `.gitignore`
+- [x] **Step 2 (`572ee9c`)** — Playtest audit polish (modal exclusivity, safe FPS spawn, horizon fog, two-row compass, sticky headers)
+- [x] **Step 3 (`cae0443`)** — Procedural sky dome, animated shimmering river water, streetlamps, night glow & NYC traffic
+- [x] **Step 4 (`104adc0`)** — Clean flat skyscraper roofs & spires, circular twinkling stars, Brooklyn Bridge stone viaduct & live NYSE LED ticker
+- [x] **Step 5 (`1124f2e`)** — Staggered roads, zebra crosswalks, raised granite sidewalks, 3 NYC MTA subway entrances, animated `4/5` train, FPS head-bob, Pointer Lock `[L]` & procedural Web Audio `SoundFX`
+- [x] **Step 6 (`d675047`)** — Dynamic Wall Street Market Catalysts (`MarketEventSystem`), live 3D LED ticker redraws & Market Tape HUD
+- [x] **Step 7 (`06650b9`)** — Full `localStorage` Save/Load persistence (`SaveSystem`), safe 2-click `Reset Run` guard, `CHANGELOG.md` & `BEGINNER_CUSTOMIZATION_GUIDE.md`
+- [x] **Step 8 (`bb32623`)** — `512×512` Manhattan asphalt texture, cantilevered live Red/Amber/Green NYC traffic signals, street furniture (bollards, hydrants, trees, bus shelters, parked cars) & 4 multi-part NYC vehicle types
+- [x] **Step 9 (`4a9549c`)** — Interior Design Part 1: NYSE 1F Trading Floor pods, wall market boards, chandeliers, 2F Opening Bell Mezzanine & broadcast rig, 2F Executive Office & 1F Gold Vault
+- [x] **Step 10 (`6505b1f`)** — Rust-style articulated user body, 3rd-person `[V]` camera, 1st-person gloved hands & look-down body awareness + upgraded Hazmat Scientist rig
+- [x] **Step 11 (`27fc835`)** — Interior Design Part 2: QuantInvests.com HQ Seed Loft & all 6 unlockable build tiers
+- [x] **Step 12 (`f097459`)** — Official QuantInvests.com Cyberpunk Tactical branding (`#00F2FE` / `#070B14`) + Giant Interactive HQ `PIPELINE MAP` Cinema Wall Screen & full zero-CDN `2D Flow` / `3D Brain Space` / `Safety Net HUD` / `War Room` visualizer (`js/pipeline.js`)
+- [x] **Step 13 (`e796e4b`)** — Interior Design Part 3: 11 Wall Art-Deco Lobby, B1 Wall St Subway Station & interactive `[E]` `4/5` Express train boarding
+- [x] **Step 14 (`bd1b097`)** — Craftsmanship detail tweaks (printed `WALL ST • BROAD` street signs, smooth sloped Brooklyn Bridge viaduct roadway/parapets, tuned jump-spot camera angles, sidewalk subway ventilation grates, B1 ceiling I-beams & translucent ConEd Manhattan street steam)
+- [x] **Step 15 (`52a45fe`)** — Realistic subtle mouse-driven head & view glance (`HEAD_GLANCE` spring damping + deadzone in `js/movement.js`, articulated 3D survivor head/goggles turn + subtle 1st-person hand lag & patrolling Hazmat head scans in `js/main.js`)
+- [x] **Step 16 (`1291259`)** — QuantInvests AI Companion iPad OS (`js/companion.js` — 7-layer 60 FPS `AgentFace`, live Hints/Analysis/Announcements `HoloMessageCard` stream, interactive `MIND` force-directed constellation, 32-bar + oscilloscope `VOICE` HUD, `TelemetryRings`, 7-Persona Roster, draggable/resizable `Float HUD`, Glassmorphic Dimmer, Quant/Retail switcher) + enlarged live `TEX.ipadScreen` 3D held iPad in 1st/3rd person + [docs/AI_COMPANION_IPAD.md](docs/AI_COMPANION_IPAD.md) (`c378496`)
+- [x] **Step 17 (`7a75920`)** — **Café Bellini** Mobster Espresso Lounge & Back-Room Poker Room (`js/world.js`), **3 articulated Mobsters** (Don Sal, Marco & Vinny), **Wall Street Noir Story Dialogue & 4-Act Chronicle (`[J]` / `[E]`)**, upgraded WebGL1 lighting (street contact AO, Fresnel rim, warm café/patio glow, filmic contrast & 4 café textures), and **Open-Source Release Package** (`LICENSE` MIT, detailed `CONTRIBUTING.md`, GitHub PR/Issue templates, upgraded `README.md`, and full IP/secret audit)
+- [x] **Step 18** — **Plug-and-Play Curriculum Subjects Engine (`js/curriculum.js`)** with built-in Finance & Coding/WebGL/AI tracks, 15 zero-code `WORLD_TRIGGERS`, live Subject Switcher & zero-code **`+ Add / Import Subject`** builder + `Export JSON` inside `Roadmap [T]`, and full **[docs/ADD_CURRICULUM_SUBJECT.md](docs/ADD_CURRICULUM_SUBJECT.md)** guide

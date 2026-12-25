@@ -1,0 +1,1893 @@
+// ============================================================================
+// WORLD ARCHITECTURE, GEOJSON IMPORTER & 2D BLUEPRINT MAP (js/world.js)
+// - Lower Manhattan peninsula, Brooklyn & Jersey shores, waterfront finger piers
+// - Walkable Brooklyn Bridge + Manhattan Bridge, roads & B1 subway tunnel links
+// - Hero NYSE Complex (18 Broad St + 11 Wall St exterior & enterable interior)
+// - Federal Hall, enterable Federal Reserve Bullion Vault & Fulton Oculus
+// - QuantInvests.com HQ base shell + collectible GPU & Fiber electronic spawns
+// - Drag-and-drop NYC Open Data / OSM GeoJSON 3D Importer
+// - 3-mode G-Key Tactical Map (NYC Cyanotype Blueprint, Rust Map, NYSE Plan)
+// ============================================================================
+
+// =========================================================================
+// 1. DATA-DRIVEN MONUMENT SYSTEM CONFIGURATION
+// =========================================================================
+const WORLD_HALF = 400;
+const GRID_SIZE = 100;
+
+const MANHATTAN_POLY = [
+  [-260, -340], [220, -340], [270, -140], [240, 80],
+  [140, 240], [10, 325], [-125, 290], [-235, 145], [-265, -80]
+];
+
+// Neighboring Borough Shorelines (matching uploaded Lower Manhattan Cyanotype Blueprint!)
+const BROOKLYN_POLY = [
+  [390, -340], [520, -340], [520, 360], [295, 360], [285, 230], [340, 120], [385, -40], [365, -210]
+];
+const JERSEY_POLY = [
+  [-520, -340], [-390, -340], [-380, -120], [-365, 140], [-345, 360], [-520, 360]
+];
+
+// Hudson River (West) & East River (East) Finger Piers matching the blueprint
+const WATERFRONT_PIERS = [
+  // West Side Hudson River finger piers
+  { x: -292, z: -260, w: 68, d: 14 }, { x: -294, z: -215, w: 68, d: 14 },
+  { x: -295, z: -170, w: 68, d: 14 }, { x: -296, z: -125, w: 68, d: 14 },
+  { x: -296, z: -80,  w: 68, d: 14 }, { x: -290, z: -30,  w: 66, d: 14 },
+  { x: -282, z: 20,   w: 64, d: 14 }, { x: -272, z: 70,   w: 62, d: 14 },
+  { x: -258, z: 120,  w: 58, d: 14 },
+  // East River South St Seaport finger piers
+  { x: 274, z: -115, w: 52, d: 12, rotY: -0.22 }, { x: 266, z: -65,  w: 52, d: 12, rotY: -0.22 },
+  { x: 256, z: -15,  w: 52, d: 12, rotY: -0.22 }, { x: 245, z: 35,   w: 52, d: 12, rotY: -0.25 },
+  { x: 222, z: 95,   w: 50, d: 12, rotY: -0.45 }, { x: 185, z: 165,  w: 50, d: 12, rotY: -0.60 }
+];
+
+// East River Bridges (Brooklyn Bridge + Manhattan Bridge visible on Blueprint)
+const BRIDGES = [
+  { name: 'BROOKLYN BRIDGE',  x1: 145, z1: -195, x2: 395, z2: -85,  w: 20, deckY: 16 },
+  { name: 'MANHATTAN BRIDGE', x1: 195, z1: -285, x2: 415, z2: -225, w: 18, deckY: 16 }
+];
+
+const ROADS = [
+  { name: 'Wall Street',    x1: -120, z1: 28,   x2: 225,  z2: 34,   width: 18 },
+  { name: 'Broad Street',   x1: -10,  z1: 28,   x2: 4,    z2: 245,  width: 18 },
+  { name: 'Broadway',       x1: -92,  z1: -320, x2: -46,  z2: 245,  width: 22 },
+  { name: 'Nassau Street',  x1: -16,  z1: -310, x2: -10,  z2: -36,  width: 14 },
+  { name: 'Fulton Street',  x1: -230, z1: -185, x2: 225,  z2: -170, width: 18 },
+  { name: 'Water Street',   x1: 165,  z1: -290, x2: 120,  z2: 215,  width: 16 },
+  { name: 'Liberty Street', x1: -225, z1: -98,  x2: 175,  z2: -90,  width: 15 },
+  { name: 'Battery Loop',   x1: -165, z1: 218,  x2: 125,  z2: 242,  width: 18 }
+];
+
+// Walkable Underground Subway Tunnel Network (drawn on G-Map AND built in 3D!)
+const SUBWAY_LINKS = [
+  { from: [-28, 0],  to: [-89, 0],    label: 'WEST LINE → TRINITY' },
+  { from: [-10, -18],to: [-10, -154], label: 'NORTH LINE → FULTON' }
+];
+
+const MONUMENTS = [
+  {
+    id: 'nyse', name: 'NYSE (18 Broad & 11 Wall)', short: 'NYSE',
+    tier: 'TIER 3', tierColor: '#ff5240', x: -2, z: -6,
+    spawnOffset: [-9, 52], orbitDist: 102, orbitY: 30,
+    radius: 46, rad: 2, safe: false,
+    puzzleSummary: 'Fuse (B1) → Green Office (2F) → Blue Vault (1F) → Red Roof Hack (16F)',
+    desc: 'Flagship multi-level monument with B1 Subway Breaker + Recycler, 2F Green Card Office, 1F Blue Card Gold Vault, Powered Elevator, and 16F Roof Hackable Crate.'
+  },
+  {
+    id: 'fed', name: 'Federal Reserve Vault', short: 'FED VAULT',
+    tier: 'TIER 3', tierColor: '#ff3b30', x: 94, z: -120,
+    spawnOffset: [0, 34], orbitDist: 75, orbitY: 20,
+    radius: 40, rad: 3, safe: false,
+    puzzleSummary: 'Requires RED KEYCARD from NYSE Vault',
+    desc: 'Heavily irradiated bullion fortress. Swipe your Red Keycard at the south vault hatch for elite scrap & tech trash.'
+  },
+  {
+    id: 'wtc', name: 'One WTC Spire', short: 'WTC SPIRE',
+    tier: 'TIER 3', tierColor: '#ff3b30', x: -172, z: -140,
+    spawnOffset: [42, 30], orbitDist: 145, orbitY: 75,
+    radius: 46, rad: 3, safe: false,
+    puzzleSummary: 'Requires RED KEYCARD for Plaza Bunker Crate',
+    desc: 'Chamfered monolith dominating the northwest skyline. High radiation zone with a Red-card plaza cache.'
+  },
+  {
+    id: 'fulton', name: 'Fulton Transit Hub', short: 'FULTON HUB',
+    tier: 'TIER 2', tierColor: '#f0ad4e', x: -20, z: -182,
+    spawnOffset: [10, 26], orbitDist: 62, orbitY: 14,
+    radius: 32, rad: 1, safe: false,
+    puzzleSummary: 'Linked to NYSE via B1 North Subway Tunnel • Spare Fuse & Blue Card',
+    desc: 'Glass oculus transit hub physically connected to NYSE underground. Holds a spare Fuse and Blue Keycard crate.'
+  },
+  {
+    id: 'trinity', name: 'Trinity Church Outpost', short: 'TRINITY',
+    tier: 'SAFE ZONE', tierColor: '#4cd964', x: -116, z: 26,
+    spawnOffset: [26, -2], orbitDist: 68, orbitY: 20,
+    radius: 38, rad: 0, safe: true,
+    puzzleSummary: 'Safe Zone Recycler + Heal Station + West Subway Exit',
+    desc: 'Protected Gothic church outpost west down Wall St. Recycle Tech Trash into Scrap safely and heal radiation.'
+  },
+  {
+    id: 'zuccotti', name: 'Zuccotti Bandit Camp', short: 'ZUCCOTTI',
+    tier: 'SAFE ZONE', tierColor: '#4cd964', x: -115, z: -72,
+    spawnOffset: [32, 4], orbitDist: 55, orbitY: 12,
+    radius: 30, rad: 0, safe: true,
+    puzzleSummary: 'Safe Zone Campfire + Starter Supply Cache',
+    desc: 'Improvised trader camp off Broadway. Safe refuge with warm campfire healing.'
+  },
+  {
+    id: 'bull', name: 'Charging Bull Plaza', short: 'BULL PLAZA',
+    tier: 'TIER 1', tierColor: '#5bc0de', x: -46, z: 138,
+    spawnOffset: [20, 4], orbitDist: 44, orbitY: 8,
+    radius: 26, rad: 0, safe: false,
+    puzzleSummary: 'Starter Fuse + Green Keycard Spawn (No Rad)',
+    desc: 'Bowling Green junction where beginners grab an Electric Fuse and Green Keycard before raiding Wall Street.'
+  },
+  {
+    id: 'battery', name: 'Battery Park Harbor', short: 'HARBOR',
+    tier: 'TIER 1', tierColor: '#5bc0de', x: -35, z: 272,
+    spawnOffset: [0, -30], orbitDist: 75, orbitY: 14,
+    radius: 40, rad: 0, safe: false,
+    puzzleSummary: 'Starter Fuse + Shipping Container Crates',
+    desc: 'Southern waterfront pier overlooking NY Harbor. Safe starter loot & spare fuse spawn.'
+  },
+  {
+    id: 'bridge', name: 'Brooklyn Bridge Crossing', short: 'BK BRIDGE',
+    tier: 'TIER 2', tierColor: '#f0ad4e', x: 265, z: -142,
+    spawnOffset: [-32, -14], orbitDist: 115, orbitY: 28,
+    radius: 38, rad: 1, safe: false,
+    puzzleSummary: 'East River Suspension Span • Barricaded Choke Point & Military Crates',
+    desc: 'Iconic Gothic twin-tower suspension bridge connecting Lower Manhattan to Brooklyn across the East River.'
+  },
+  {
+    id: 'qihq', name: 'QuantInvests.com HQ (Wall & Broad)', short: 'QUANTINVESTS',
+    tier: 'SAFE ZONE', tierColor: '#00f2fe', x: 40, z: 55,
+    spawnOffset: [0, -18], orbitDist: 78, orbitY: 22,
+    radius: 24, rad: 0, safe: true,
+    puzzleSummary: 'Build Offices, Workstations, Servers & AI Core + Execute M&A [B]',
+    desc: 'Your brick-and-mortar QuantInvests.com Hedge Fund HQ across from NYSE. Evolve from a 2-story seed loft into a futuristic autonomous AI Spire: "Where The Quant Invests For You".'
+  },
+  {
+    id: 'cafe', name: 'Café Bellini (Mobster Espresso Lounge)', short: 'CAFÉ BELLINI',
+    tier: 'SYNDICATE', tierColor: '#e63946', x: -34, z: 56,
+    spawnOffset: [16, 0], orbitDist: 54, orbitY: 10,
+    radius: 22, rad: 0, safe: true,
+    puzzleSummary: 'Double Espresso Buff + Don Sal Bellini Story Quest & Back-Room Intel [E]',
+    desc: 'Old-school red-brick Wall Street mobster café on the SW corner of Broad & Wall. Sip espresso for HP/stamina, talk to Vinny on the curb, and meet Don Sal Bellini in the back-room poker lounge.'
+  }
+];
+
+// Live NYC Traffic Signal Definitions (rendered dynamically in js/main.js!)
+const TRAFFIC_SIGNALS = [
+  // Broad & Wall St 4-way hero intersection (axis: 'ew' = Wall St flow, 'ns' = Broad St flow)
+  { x: -19.5, z: 21.5, armDx:  4.6, armDz:  0.0, axis: 'ns' },
+  { x:   4.2, z: 21.5, armDx:  0.0, armDz:  4.4, axis: 'ew' },
+  { x: -19.5, z: 39.8, armDx:  0.0, armDz: -4.4, axis: 'ew' },
+  { x:   4.2, z: 39.8, armDx: -4.6, armDz:  0.0, axis: 'ns' },
+  // Wall St & Broadway (Trinity)
+  { x: -64.0, z: 20.5, armDx:  0.0, armDz:  4.4, axis: 'ew' },
+  { x: -64.0, z: 39.5, armDx: -4.6, armDz:  0.0, axis: 'ns' },
+  // Wall St & QuantInvests HQ Crossing
+  { x:  33.0, z: 39.5, armDx:  0.0, armDz: -4.2, axis: 'ew' },
+  { x:  49.0, z: 21.5, armDx:  0.0, armDz:  4.2, axis: 'ew' }
+];
+
+const SPOTS = {
+  qiHQ:        { x: 40,   y: 0.5,  z: 46,   yaw: Math.PI, pitch: 0.02, orbit: [40, 22, 55, 0.72, 0.30, 82],  label: 'QuantInvests.com HQ Interior', mode: 'fps' },
+  pipelineWall:{ x: 40,   y: 0.5,  z: 57.8, yaw: Math.PI, pitch: 0.04, orbit: [40, 6, 62, 0.25, 0.22, 24],   label: 'QuantInvests Pipeline Wall Screen', mode: 'fps' },
+  cafe:        { x: -19.2,y: 0.24, z: 56.0, yaw: Math.PI/2,pitch: 0.04, orbit: [-34, 9, 56, 1.15, 0.32, 46],  label: 'Café Bellini (Mobster Lounge)', mode: 'fps' },
+  street:      { x: -11,  y: 0.0,  z: 46,   yaw: 0.05,    pitch: 0.18, orbit: [-2, 30, -6, 0.68, 0.30, 102], label: 'Broad & Wall Exterior', mode: 'orbit' },
+  trading:     { x: -11,  y: 1.2,  z: 8.5,  yaw: 0.0,     pitch: 0.06, orbit: [-11, 6, -6, 0.45, 0.52, 48],  label: 'NYSE Trading Floor (1F)', mode: 'fps' },
+  lobby:       { x: 10.5, y: 1.2,  z: 9.2,  yaw: -0.35,   pitch: 0.02, orbit: [13, 5, 0, 0.6, 0.55, 36],     label: '11 Wall Lobby & Elevator', mode: 'fps' },
+  mezzanine:   { x: -11.5,y: 7.2,  z: -18.5,yaw: Math.PI, pitch: -0.06,orbit: [-14, 10, -18, 0.8, 0.45, 32], label: '2F Bell & Green Card Office', mode: 'fps' },
+  vault:       { x: 13.5, y: 1.2,  z: -5.5, yaw: 0.0,     pitch: 0.02, orbit: [13, 5, -14, 0.5, 0.55, 32],   label: '1F Gold Vault Door (Blue Card)', mode: 'fps' },
+  roof:        { x: 10.0, y: 62.5, z: 8.0,  yaw: -1.1,    pitch: -0.08, orbit: [14, 65, 6, 0.6, 0.35, 38],    label: '16F 11 Wall Roof Hack Crate', mode: 'fps' },
+  subwayStreet:{ x: 29.5, y: 0.24, z: 22.8, yaw: 0.0,     pitch: -0.08, orbit: [29.5, 5, 14, 0.45, 0.38, 34], label: 'Wall St MTA Subway Entrance', mode: 'fps' },
+  subway:      { x: -8.0, y: -5.8, z: -9.5, yaw: 2.85,    pitch: -0.02, orbit: [-4, -3, -6, 0.7, 0.42, 48],   label: 'B1 Subway & Fuse Breaker', mode: 'fps' },
+  tunnelWest:  { x: -34,  y: -5.8, z: 0.0,  yaw: Math.PI/2, pitch: 0.0,orbit: [-55, -2, 0, 0.4, 0.5, 50],    label: 'B1 West Subway Tunnel → Trinity', mode: 'fps' },
+  tunnelNorth: { x: -10,  y: -5.8, z: -26,  yaw: 0.0,     pitch: 0.0,  orbit: [-10, -2, -55, 0.6, 0.5, 55],  label: 'B1 North Subway Tunnel → Fulton', mode: 'fps' },
+  fedVault:    { x: 94,   y: 0.0,  z: -97,  yaw: 0.0,     pitch: 0.05, orbit: [94, 16, -120, 0.5, 0.3, 68],  label: 'Federal Reserve Bullion Vault', mode: 'fps' },
+  fultonInt:   { x: -20,  y: 0.2,  z: -176, yaw: 0.0,     pitch: 0.06, orbit: [-20, 12, -182, 0.5, 0.35, 52],label: 'Fulton Transit Oculus Concourse', mode: 'fps' },
+  fedHall:     { x: 48,   y: 0.0,  z: 24,   yaw: 0.0,     pitch: 0.14, orbit: [48, 14, 2, 0.5, 0.3, 56],     label: 'Federal Hall National Memorial', mode: 'fps' },
+  bridge:      { x: 175,  y: 16.0, z: -146, yaw: -1.57,   pitch: 0.04, orbit: [240, 32, -146, 0.7, 0.35, 130],label: 'Brooklyn Bridge Walkable Deck', mode: 'fps' }
+};
+
+const getGridCoord = (x, z) => {
+  const col = Math.max(0, Math.min(7, Math.floor((x + WORLD_HALF) / GRID_SIZE)));
+  const row = Math.max(0, Math.min(7, Math.floor((z + WORLD_HALF) / GRID_SIZE)));
+  return String.fromCharCode(65 + col) + (row + 1);
+};
+function pointInPoly(x, z, poly) {
+  let inside = false;
+  for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) {
+    const xi = poly[i][0], zi = poly[i][1], xj = poly[j][0], zj = poly[j][1];
+    if (((zi > z) !== (zj > z)) && (x < (xj - xi) * (z - zi) / (zj - zi + 1e-9) + xi)) inside = !inside;
+  }
+  return inside;
+}
+function distPointToSeg(px, pz, x1, z1, x2, z2) {
+  const dx = x2 - x1, dz = z2 - z1, lenSq = dx * dx + dz * dz || 1;
+  const t = Math.max(0, Math.min(1, ((px - x1) * dx + (pz - z1) * dz) / lenSq));
+  return Math.hypot(px - (x1 + t * dx), pz - (z1 + t * dz));
+}
+
+// =========================================================================
+// 5. BUILD NYSE COMPLEX + FULL MONUMENT PUZZLE + SUBWAY TUNNELS
+// =========================================================================
+function buildNYSEComplex() {
+  const marble = [1.0, 0.99, 0.96], warmStone = [0.90, 0.86, 0.79], darkMarble = [0.76, 0.72, 0.66];
+
+  // --- A. PORTICO, TRADING FLOOR & 11 WALL LOBBY SLABS ---
+  addBox(baseWorld, 'marble', -11.5, 0.6, 14.3, 31, 1.2, 6.6, warmStone, { uvTile: 8 });
+  floorZones.push({ minX: -27, maxX: 4, minZ: 10.5, maxZ: 17.6, y0: 1.2, y1: 1.2, axis: null });
+  addStairs(baseWorld, 'marble', -22, 0, 21.5, 17.5, 0.0, 1.2, 6, [0.89, 0.87, 0.81]);
+
+  addBox(baseWorld, 'floorTile', -12, 0.6, -6.4, 32, 1.2, 35.2, [1,1,1], { uvTile: 6, bottomFace: true });
+  floorZones.push({ minX: -27.5, maxX: 4.5, minZ: -23.5, maxZ: 11.2, y0: 1.2, y1: 1.2, axis: null });
+
+  // 11 Wall Lobby + Vault Floor (with stairwell cutout on east X: 17.5..22.2, Z: -8.5..6.0)
+  addBox(baseWorld, 'floorTile', 10.8, 0.6, -5.0, 13.6, 1.2, 38.0, [0.95,0.94,0.90], { uvTile: 5, bottomFace: true });
+  addBox(baseWorld, 'floorTile', 20.8, 0.6, 10.0, 6.4, 1.2, 8.0, [0.95,0.94,0.90], { uvTile: 5, bottomFace: true });
+  addBox(baseWorld, 'floorTile', 20.8, 0.6, -16.2, 6.4, 1.2, 15.6, [0.95,0.94,0.90], { uvTile: 5, bottomFace: true });
+  floorZones.push({ minX: 4, maxX: 17.5, minZ: -23.5, maxZ: 14.0, y0: 1.2, y1: 1.2, axis: null });
+  floorZones.push({ minX: 17.5, maxX: 23.5, minZ: 6.0, maxZ: 14.0, y0: 1.2, y1: 1.2, axis: null });
+  floorZones.push({ minX: 17.5, maxX: 23.5, minZ: -23.5, maxZ: -8.5, y0: 1.2, y1: 1.2, axis: null });
+  addStairs(baseWorld, 'marble', 10.5, 17.0, 17.6, 13.8, 0.0, 1.2, 5, warmStone);
+
+  // --- B. LOWER WALLS (Y = 0..13m) & 6 CORINTHIAN COLUMNS ---
+  addBox(baseWorld, 'marble', -27.5, 6.8, -6.4, 1.4, 12.6, 35.4, marble, { collide: true, uvTile: 10 });
+  addBox(baseWorld, 'marble', -12.0, 6.8, -23.5, 32.0, 12.6, 1.4, marble, { collide: true, uvTile: 10 });
+  addBox(baseWorld, 'marble', -22.2, 6.8, 11.2, 11.4, 12.6, 1.4, marble, { collide: true, uvTile: 10 });
+  addBox(baseWorld, 'marble', -0.7,  6.8, 11.2, 9.6,  12.6, 1.4, marble, { collide: true, uvTile: 10 });
+  addBox(exteriorShell, 'porticoGlass', -11.0, 13.5, 11.2, 11.2, 15.0, 0.8, [1,1,1], { uvStretch: true });
+  addBox(baseWorld, 'marble', -11.0, 6.4, 11.2, 11.4, 0.9, 1.8, warmStone);
+  addBox(baseWorld, 'towerWin', -25.4, 6.8, 14.5, 4.6, 12.6, 5.2, marble, { collide: true, uvTile: 10 });
+  addBox(baseWorld, 'towerWin',  2.0,  6.8, 14.5, 4.2, 12.6, 5.2, marble, { collide: true, uvTile: 10 });
+
+  for (let i=0;i<6;i++) {
+    const colX = -20.5 + i * 3.8, colZ = 15.6;
+    addBox(baseWorld, 'marble', colX, 3.0, colZ, 1.6, 3.6, 1.6, darkMarble, { collide: true });
+    addCylinder(baseWorld, 'marble', colX, 9.0, colZ, 0.68, 0.76, 8.4, 12, marble);
+    addCylinder(exteriorShell, 'marble', colX, 16.6, colZ, 0.64, 0.68, 7.2, 12, marble);
+    addBox(exteriorShell, 'marble', colX, 20.6, colZ, 1.9, 0.9, 1.9, [0.86,0.79,0.67]);
+    addBox(exteriorShell, 'marble', colX, 21.3, colZ, 2.2, 0.5, 2.2, [0.92,0.86,0.75]);
+  }
+
+  // Dividing wall Trading Floor <-> 11 Wall Lobby (Open Archway Z: -4..+6)
+  addBox(baseWorld, 'marble', 4.0, 6.8, -14.0, 1.2, 12.6, 20.0, warmStone, { collide: true, uvTile: 8 });
+  addBox(baseWorld, 'marble', 4.0, 6.8, 10.0,  1.2, 12.6, 8.0,  warmStone, { collide: true, uvTile: 8 });
+  addBox(baseWorld, 'marble', 4.0, 10.6, 1.0,  1.2, 5.0,  10.2, warmStone);
+
+  // 11 Wall St Lobby Exterior Walls
+  addBox(baseWorld, 'towerWin', 23.5, 6.8, -5.0, 1.4, 12.6, 38.0, marble, { collide: true, uvTile: 12 });
+  addBox(baseWorld, 'marble',   13.8, 6.8, -23.5, 20.0, 12.6, 1.4, marble, { collide: true, uvTile: 10 });
+  addBox(baseWorld, 'towerWin', 7.2,  6.8, 13.6, 6.6, 12.6, 1.4, marble, { collide: true, uvTile: 10 });
+  addBox(baseWorld, 'towerWin', 20.2, 6.8, 13.6, 6.8, 12.6, 1.4, marble, { collide: true, uvTile: 10 });
+  addBox(baseWorld, 'marble',   13.8, 9.8, 13.6, 6.8, 6.6,  1.4, marble);
+
+  // Powered 11 Wall St Art-Deco Brass Service Elevator Portal (Lobby X=6.2, Z=10.8 -> 16F Roof Terrace Y=62.5!)
+  {
+    const decoBrass = [0.84, 0.68, 0.28], decoObs = [0.12, 0.14, 0.17];
+    addBox(baseWorld, 'solid', 6.2, 3.8, 11.4, 3.6, 5.2, 1.8, decoObs, { collide: true });
+    addBox(baseWorld, 'solid', 5.15, 3.2, 10.45, 0.96, 3.8, 0.14, [0.54, 0.44, 0.22]); // Left bronze elevator door
+    addBox(baseWorld, 'solid', 7.25, 3.2, 10.45, 0.96, 3.8, 0.14, [0.54, 0.44, 0.22]); // Right bronze elevator door
+    addBox(baseWorld, 'solid', 6.2,  5.35, 10.42, 2.7, 0.42, 0.22, decoBrass);          // Art-Deco brass lintel
+    addBox(baseWorld, 'solid', 4.65, 3.4,  10.42, 0.36, 4.3, 0.22, decoBrass);          // Left brass pilaster
+    addBox(baseWorld, 'solid', 7.75, 3.4,  10.42, 0.36, 4.3, 0.22, decoBrass);          // Right brass pilaster
+    addBox(baseWorld, 'solid', 6.2,  5.72, 10.40, 1.15, 0.28, 0.10, [1.0, 0.82, 0.32], { emissive: 0.92 }); // Floor dial arc
+  }
+
+  // --- C. BLUE KEYCARD GOLD VAULT PARTITION (1F, Z = -11.0) ---
+  addBox(baseWorld, 'marble', 7.8,  4.8, -11.0, 7.6, 7.2, 1.0, [0.40, 0.43, 0.46], { collide: true });
+  addBox(baseWorld, 'marble', 19.5, 4.8, -11.0, 8.0, 7.2, 1.0, [0.40, 0.43, 0.46], { collide: true });
+  addBox(baseWorld, 'solid',  13.5, 7.0, -11.0, 4.2, 2.8, 1.1, [0.28, 0.30, 0.33]);
+  addBox(baseWorld, 'solid',  10.6, 3.0, -10.4, 0.5, 0.75, 0.2, [0.16, 0.22, 0.32]); // Blue Card Reader housing
+  colliders.push({ minX: 11.4, maxX: 15.6, minZ: -11.6, maxZ: -10.4, minY: 1.0, maxY: 6.2, doorId: 'blue-vault' });
+
+  // --- D. TRADING FLOOR, MEZZANINE & 2F GREEN KEYCARD OFFICE (DETAILED ARCHITECTURAL INTERIORS) ---
+  const brass = [0.82, 0.66, 0.28], darkSteel = [0.16, 0.19, 0.23], navy = [0.09, 0.16, 0.28];
+
+  // Ceremonial Navy & Brass Center Floor Medallion (1F Main Trading Floor)
+  addBox(baseWorld, 'solid', -12.0, 1.21, 0.25, 7.4, 0.03, 14.0, navy);
+  addBox(baseWorld, 'solid', -12.0, 1.22, 0.25, 6.8, 0.03, 13.4, [0.84, 0.80, 0.72]);
+  addBox(baseWorld, 'solid', -12.0, 1.23, 0.25, 6.4, 0.03, 13.0, [0.11, 0.20, 0.34]);
+  addCylinder(baseWorld, 'solid', -12.0, 1.24, 0.25, 2.2, 2.2, 0.03, 16, brass);
+  addCylinder(baseWorld, 'solid', -12.0, 1.25, 0.25, 1.85, 1.85, 0.03, 16, navy);
+
+  // 4 Multi-Screen NYSE Specialist Trading Pods (Mahogany Counters, Brass Footrails, Desk Monitors, Overhead Displays & Trader Stools)
+  [[-19,-4],[-5,-4],[-19,4.5],[-5,4.5]].forEach(([px,pz]) => {
+    // Rich mahogany octagonal pod counter + marble desktop + brass footrail
+    addCylinder(baseWorld, 'woodPanel', px, 1.95, pz, 2.75, 2.85, 1.45, 8, [0.95, 0.90, 0.85]);
+    addCylinder(baseWorld, 'marble',    px, 2.72, pz, 2.95, 2.90, 0.14, 8, [0.92, 0.89, 0.82]);
+    addCylinder(baseWorld, 'solid',     px, 1.38, pz, 3.05, 3.05, 0.08, 8, brass);
+    colliders.push({ minX: px-2.8, maxX: px+2.8, minZ: pz-2.8, maxZ: pz+2.8, minY: 1.2, maxY: 4.0 });
+
+    // Central dark-steel tech column + brass collars
+    addCylinder(baseWorld, 'solid', px, 4.1, pz, 0.72, 0.84, 4.4, 8, darkSteel);
+    addCylinder(baseWorld, 'solid', px, 2.95, pz, 0.92, 0.92, 0.18, 8, brass);
+    addCylinder(baseWorld, 'solid', px, 5.25, pz, 0.86, 0.86, 0.18, 8, brass);
+
+    // 4 Multi-Monitor Specialist Desk Workstations facing N/S/E/W around the counter
+    for (let mi = 0; mi < 4; mi++) {
+      const a = (mi * Math.PI) / 2;
+      const mx = px + Math.sin(a) * 2.05, mz = pz + Math.cos(a) * 2.05;
+      addBox(baseWorld, 'solid',    mx, 3.22, mz, 1.55, 0.82, 0.10, [0.10, 0.12, 0.15], { rotY: a });
+      addBox(baseWorld, 'qiScreen', mx + Math.sin(a)*0.06, 3.22, mz + Math.cos(a)*0.06, 1.42, 0.68, 0.04, [1,1,1], { rotY: a, uvStretch: true, emissive: 0.78 });
+      // Ergonomic trader swivel stool tucked neatly outside the counter
+      const sx = px + Math.sin(a + Math.PI/4) * 3.25, sz = pz + Math.cos(a + Math.PI/4) * 3.25;
+      addCylinder(baseWorld, 'solid', sx, 1.55, sz, 0.08, 0.30, 0.70, 6, [0.22, 0.24, 0.26]);
+      addCylinder(baseWorld, 'solid', sx, 1.94, sz, 0.34, 0.32, 0.12, 8, [0.14, 0.16, 0.20]);
+    }
+
+    // Elevated Illuminated Specialist Canopy with Brushed Brass Trim & 4 Overhead Market Boards
+    addCylinder(baseWorld, 'solid', px, 5.95, pz, 2.65, 2.55, 0.92, 10, navy);
+    addCylinder(baseWorld, 'solid', px, 6.44, pz, 2.72, 2.72, 0.10, 10, brass);
+    addCylinder(baseWorld, 'solid', px, 5.48, pz, 2.62, 2.62, 0.10, 10, [0.00, 0.92, 0.76], 0.95);
+    addBox(baseWorld, 'nyseBoard', px, 5.95, pz + 2.60, 2.6, 0.78, 0.10, [1,1,1], { uvStretch: true, emissive: 0.85 });
+    addBox(baseWorld, 'nyseBoard', px, 5.95, pz - 2.60, 2.6, 0.78, 0.10, [1,1,1], { uvStretch: true, emissive: 0.85 });
+    addBox(baseWorld, 'nyseBoard', px + 2.60, 5.95, pz, 0.10, 0.78, 2.6, [1,1,1], { uvStretch: true, emissive: 0.85 });
+    addBox(baseWorld, 'nyseBoard', px - 2.60, 5.95, pz, 0.10, 0.78, 2.6, [1,1,1], { uvStretch: true, emissive: 0.85 });
+  });
+
+  // Monumental Glowing Institutional Wall Market Boards (West & East Trading Floor Walls!)
+  for (const bz of [-5.2, 4.2]) {
+    addBox(baseWorld, 'solid',     -26.68, 7.0, bz, 0.26, 4.4, 8.2, darkSteel);
+    addBox(baseWorld, 'solid',     -26.62, 9.25, bz, 0.32, 0.16, 8.35, brass);
+    addBox(baseWorld, 'nyseBoard', -26.52, 7.0, bz, 0.08, 3.9, 7.7, [1,1,1], { uvStretch: true, emissive: 0.80 });
+  }
+  addBox(baseWorld, 'solid',     3.26, 7.0, -11.5, 0.24, 4.2, 7.8, darkSteel);
+  addBox(baseWorld, 'nyseBoard', 3.12, 7.0, -11.5, 0.08, 3.7, 7.3, [1,1,1], { uvStretch: true, emissive: 0.80 });
+
+  // Perimeter Floor-Broker Telephone Booths & Classical Wall Pilasters (West Wall X = -25.6)
+  for (const bz of [-11.5, -5.5, 0.5, 6.5]) {
+    addBox(baseWorld, 'woodPanel', -25.8, 1.95, bz, 1.55, 1.45, 3.4, [0.95, 0.90, 0.86], { collide: true });
+    addBox(baseWorld, 'marble',    -25.8, 2.70, bz, 1.65, 0.10, 3.5, [0.92, 0.89, 0.84]);
+    addBox(baseWorld, 'qiScreen',  -26.1, 3.15, bz - 0.5, 0.10, 0.62, 1.05, [1,1,1], { uvStretch: true, emissive: 0.75 });
+    // Classic Wall St emerald banker's desk lamp
+    addCylinder(baseWorld, 'solid', -25.9, 2.96, bz + 0.95, 0.06, 0.12, 0.42, 6, brass);
+    addBox(baseWorld, 'solid',      -25.9, 3.22, bz + 0.95, 0.24, 0.18, 0.38, [0.14, 0.88, 0.44], { emissive: 0.92 });
+  }
+  for (const pz of [-18, -9, 0, 8.5]) {
+    addBox(baseWorld, 'marble', -26.65, 6.8, pz, 0.55, 11.4, 1.15, warmStone);
+    addBox(baseWorld, 'solid',  -26.55, 12.2, pz, 0.72, 0.42, 1.35, brass);
+  }
+
+  // Grand Marble Staircase up to 2F Mezzanine (with Brushed Brass Banister)
+  addStairs(baseWorld, 'marble', -1.2, 3.2, 5.5, -6.5, 1.2, 7.2, 16, warmStone);
+  addBox(baseWorld, 'solid', -1.3, 5.1, -0.5, 0.18, 0.9, 12.2, brass);
+  addBox(baseWorld, 'solid',  3.25, 5.1, -0.5, 0.18, 0.9, 12.2, brass);
+
+  // 2F Mezzanine Floor, Ornate Brass Balustrade & Marble Support Columns
+  addBox(baseWorld, 'floorTile', -11.8, 6.8, -18.7, 30.6, 0.8, 8.6, [0.95,0.92,0.86], { uvTile: 5, bottomFace: true });
+  floorZones.push({ minX: -27, maxX: 3.5, minZ: -23, maxZ: -14.2, y0: 7.2, y1: 7.2, axis: null });
+  addBox(baseWorld, 'floorTile', 1.0, 6.8, -10.3, 5.0, 0.8, 8.4, [0.95,0.92,0.86], { uvTile: 5, bottomFace: true });
+  floorZones.push({ minX: -1.5, maxX: 3.5, minZ: -14.5, maxZ: -6.0, y0: 7.2, y1: 7.2, axis: null });
+  for (const bx of [-22,-14,-6,0]) {
+    addCylinder(baseWorld, 'marble', bx, 4.0, -14.8, 0.52, 0.58, 5.6, 10, warmStone);
+    addBox(baseWorld, 'solid', bx, 6.55, -14.8, 1.35, 0.35, 1.35, brass);
+  }
+  // Ornate brass mezzanine railing with spaced balusters
+  addBox(baseWorld, 'solid', -14.2, 8.28, -14.4, 25.4, 0.14, 0.22, brass, { collide: true });
+  addBox(baseWorld, 'solid', -14.2, 7.36, -14.4, 25.4, 0.14, 0.24, [0.42, 0.36, 0.28]);
+  for (let rx = -26.2; rx <= -2.0; rx += 1.45) {
+    addCylinder(baseWorld, 'solid', rx, 7.82, -14.4, 0.05, 0.05, 0.92, 6, brass);
+  }
+
+  // Ceremonial Opening Bell Podium (2F Center) + Backdrop Wall + Broadcast Media Camera!
+  addBox(baseWorld, 'woodPanel', -11.5, 7.85, -15.4, 3.6, 1.3, 1.5, [0.95, 0.90, 0.85]);
+  addBox(baseWorld, 'solid',     -11.5, 8.54, -15.4, 3.72, 0.10, 1.62, brass);
+  addCylinder(baseWorld, 'solid', -11.5, 9.05, -15.4, 0.16, 0.54, 0.78, 12, [0.98, 0.80, 0.24], 0.42); // Solid Brass Opening Bell
+  addCylinder(baseWorld, 'solid', -11.5, 9.52, -15.4, 0.08, 0.08, 0.28, 8, brass);
+  // Twin podium microphones + gavel mallet
+  for (const mx of [-12.5, -10.5]) {
+    addCylinder(baseWorld, 'solid', mx, 8.85, -15.1, 0.025, 0.035, 0.55, 6, darkSteel);
+    addBox(baseWorld, 'solid', mx, 9.15, -15.05, 0.09, 0.12, 0.09, [0.12, 0.14, 0.16]);
+  }
+  // Ceremonial NYSE Wall Backdrop & Flag Drapery behind the Opening Bell (North Wall Z = -22.65)
+  addBox(baseWorld, 'woodPanel', -11.5, 10.0, -22.68, 12.2, 5.4, 0.28, [0.92, 0.88, 0.82]);
+  addBox(baseWorld, 'nyseBoard', -11.5, 10.3, -22.50, 7.6, 3.4, 0.10, [1,1,1], { uvStretch: true, emissive: 0.78 });
+  addBox(baseWorld, 'solid',     -16.4, 10.1, -22.48, 1.55, 4.2, 0.12, [0.68, 0.14, 0.16]); // Ceremonial crimson drapery
+  addBox(baseWorld, 'solid',      -6.6, 10.1, -22.48, 1.55, 4.2, 0.12, [0.12, 0.22, 0.48]); // Ceremonial navy drapery
+  // Broadcast TV Camera Pedestal on 2F Mezzanine aimed at Opening Bell Podium
+  addCylinder(baseWorld, 'solid', -5.4, 7.95, -16.8, 0.08, 0.45, 1.5, 6, darkSteel);
+  addBox(baseWorld, 'solid', -5.4, 8.82, -16.8, 0.48, 0.42, 0.88, [0.14, 0.16, 0.20], { rotY: 1.35 });
+  addBox(baseWorld, 'solid', -5.55, 9.08, -16.8, 0.14, 0.10, 0.14, [1.0, 0.18, 0.14], { emissive: 1.0 }); // Red ON-AIR tally light
+
+  // 2F GREEN KEYCARD EXECUTIVE OFFICE (West end of Mezzanine: X: -27..-18, Z: -23..-14.5)
+  addBox(baseWorld, 'marble', -18.0, 10.2, -15.6, 0.8, 6.0, 2.4, [0.36, 0.42, 0.38], { collide: true });
+  addBox(baseWorld, 'marble', -18.0, 10.2, -21.8, 0.8, 6.0, 2.6, [0.36, 0.42, 0.38], { collide: true });
+  addBox(baseWorld, 'solid',  -18.0, 12.1, -18.6, 0.9, 2.2, 3.8, [0.24, 0.28, 0.25]); // Door header
+  addBox(baseWorld, 'solid',  -17.4, 8.9,  -16.4, 0.2, 0.7, 0.45,[0.14, 0.28, 0.18]); // Green Card Reader housing
+  colliders.push({ minX: -18.5, maxX: -17.5, minZ: -20.5, maxZ: -16.8, minY: 7.2, maxY: 11.2, doorId: 'green-office' });
+  // Executive Navy Rug, Mahogany Desk, Leather Chair, Dual Monitors, Banker Lamp & Bookshelf!
+  addBox(baseWorld, 'solid', -22.5, 7.22, -18.6, 7.4, 0.04, 6.4, navy);
+  addBox(baseWorld, 'solid', -22.5, 7.23, -18.6, 6.9, 0.04, 5.9, [0.14, 0.22, 0.34]);
+  addBox(baseWorld, 'woodPanel', -23.5, 7.82, -18.5, 2.2, 1.24, 3.8, [0.95, 0.90, 0.86], { collide: true });
+  addBox(baseWorld, 'solid',     -23.5, 8.46, -18.5, 2.32, 0.08, 3.92, [0.24, 0.16, 0.11]);
+  // Leather Executive Swivel Chair behind desk + dual monitors + green banker's lamp
+  addBox(baseWorld, 'solid', -25.4, 7.78, -18.5, 0.88, 0.18, 0.92, [0.28, 0.14, 0.10]);
+  addBox(baseWorld, 'solid', -25.8, 8.42, -18.5, 0.18, 1.22, 0.88, [0.30, 0.15, 0.11]);
+  addCylinder(baseWorld, 'solid', -25.4, 7.46, -18.5, 0.08, 0.35, 0.52, 6, darkSteel);
+  addBox(baseWorld, 'qiScreen', -23.8, 8.88, -19.5, 0.08, 0.58, 0.95, [1,1,1], { uvStretch: true, emissive: 0.78 });
+  addCylinder(baseWorld, 'solid', -23.6, 8.68, -17.1, 0.06, 0.12, 0.38, 6, brass);
+  addBox(baseWorld, 'solid', -23.6, 8.92, -17.1, 0.24, 0.16, 0.38, [0.14, 0.88, 0.44], { emissive: 0.95 });
+  // Mahogany Library Bookshelf against North Office Wall (Z = -22.5)
+  addBox(baseWorld, 'woodPanel', -22.5, 9.1, -22.55, 6.2, 3.8, 0.65, [0.92, 0.88, 0.84], { collide: true });
+  for (let sy = 7.9; sy <= 10.1; sy += 0.72) {
+    addBox(baseWorld, 'solid', -24.1, sy, -22.35, 1.8, 0.46, 0.42, [0.58, 0.18, 0.16]);
+    addBox(baseWorld, 'solid', -22.0, sy, -22.35, 1.9, 0.46, 0.42, [0.16, 0.32, 0.52]);
+    addBox(baseWorld, 'solid', -20.2, sy, -22.35, 1.2, 0.46, 0.42, [0.20, 0.42, 0.28]);
+  }
+  addPickup('blue', -23.3, 8.62, -18.5, 'BLUE KEYCARD (UNLOCKS 1F GOLD VAULT)');
+  addCrate(-24.8, 7.2, -21.2, 2);
+  addCrate(-24.8, 7.2, -15.8, 2);
+
+  // 11 Wall Art-Deco Security Reception Desk (holding GREEN KEYCARD!), Speed-Gate Turnstiles & Lobby Furnishings
+  addBox(baseWorld, 'woodPanel', 13.2, 1.85, 4.5, 4.6, 1.32, 1.45, [0.95, 0.90, 0.85], { collide: true });
+  addBox(baseWorld, 'marble',    13.2, 2.54, 4.5, 4.76, 0.10, 1.56, [0.92, 0.89, 0.83]);
+  addBox(baseWorld, 'solid',     13.2, 1.28, 5.24, 4.5, 0.14, 0.06, brass);
+  addBox(baseWorld, 'qiScreen',  12.1, 2.94, 4.45, 1.05, 0.62, 0.08, [1,1,1], { uvStretch: true, emissive: 0.82 });
+  addBox(baseWorld, 'qiScreen',  14.7, 2.94, 4.45, 0.95, 0.58, 0.08, [1,1,1], { rotY: -0.22, uvStretch: true, emissive: 0.78 });
+  addPickup('green', 13.6, 2.70, 4.5, 'GREEN KEYCARD (UNLOCKS 2F OFFICE)');
+  // Art-Deco Optical Security Speed-Gate Turnstiles (open walkable aisle at X: 8.2..10.2)
+  for (const gx of [5.4, 7.6, 10.6, 12.8]) {
+    addBox(baseWorld, 'solid', gx, 1.72, -2.2, 0.34, 1.04, 1.65, [0.22, 0.25, 0.30], { collide: true });
+    addBox(baseWorld, 'solid', gx, 2.26, -2.2, 0.38, 0.06, 1.68, brass);
+    addBox(baseWorld, 'solid', gx, 2.15, -1.36, 0.22, 0.16, 0.05, [0.00, 0.90, 0.46], { emissive: 0.95 });
+  }
+  // Illuminated East-Wall Lobby Directory, Marble Waiting Bench, Brass Sconces & Potted Palms
+  addBox(baseWorld, 'solid',     22.70, 3.6, 1.2, 0.16, 2.8, 4.6, darkSteel);
+  addBox(baseWorld, 'nyseBoard', 22.60, 3.6, 1.2, 0.08, 2.4, 4.2, [1,1,1], { uvStretch: true, emissive: 0.76 });
+  addBox(baseWorld, 'marble',    21.8,  1.62, 8.8, 1.2, 0.72, 3.6, [0.88, 0.85, 0.79], { collide: true });
+  for (const sz of [-5.5, 4.5, 10.0]) {
+    addBox(baseWorld, 'solid', 22.72, 4.4, sz, 0.18, 0.85, 0.32, brass);
+    addBox(baseWorld, 'solid', 22.60, 4.4, sz, 0.12, 0.62, 0.22, [1.0, 0.92, 0.68], { emissive: 0.92 });
+  }
+  for (const px of [10.4, 17.2]) {
+    addBox(baseWorld, 'solid', px, 1.65, 12.3, 0.85, 0.90, 0.85, darkSteel);
+    addCylinder(baseWorld, 'solid', px, 2.55, 12.3, 0.09, 0.12, 1.2, 6, [0.36, 0.25, 0.16]);
+    addCylinder(baseWorld, 'solid', px, 3.45, 12.3, 0.52, 0.88, 1.1, 8, [0.16, 0.40, 0.22]);
+  }
+
+  // 1F Gold Vault Interior (Armored Hazard Stripes, Multi-Tier Bullion Pallets, Security Bars & Glowing Server Racks!)
+  addBox(baseWorld, 'solid', 13.5, 1.22, -12.1, 4.4, 0.04, 0.7, [0.92, 0.74, 0.14]); // Entry caution bar
+  for (let gx = 6.5; gx <= 10.5; gx += 2.0) {
+    // Heavy industrial pallet + 2-tier stacked gleaming gold bullion bars!
+    addBox(baseWorld, 'solid', gx, 1.32, -18.5, 1.65, 0.22, 2.55, [0.24, 0.26, 0.29]);
+    addBox(baseWorld, 'solid', gx, 1.68, -18.5, 1.42, 0.48, 2.28, [0.96, 0.78, 0.20], { emissive: 0.22 });
+    addBox(baseWorld, 'solid', gx, 2.12, -18.5, 1.12, 0.40, 1.92, [1.00, 0.84, 0.26], { emissive: 0.28 });
+  }
+  // Security Vault Steel Cage Posts flanking the bullion bay
+  for (const cx of [5.4, 11.7]) {
+    for (let cz = -21.2; cz <= -15.8; cz += 1.35) {
+      addCylinder(baseWorld, 'solid', cx, 3.6, cz, 0.06, 0.06, 4.8, 6, [0.32, 0.36, 0.40]);
+    }
+    addBox(baseWorld, 'solid', cx, 5.95, -18.5, 0.16, 0.18, 5.8, [0.32, 0.36, 0.40]);
+  }
+  // Armored High-Frequency Vault Server Cabinets with Glowing Vertical LED Arrays
+  for (let sx = 17.0; sx <= 21.0; sx += 2.0) {
+    addBox(baseWorld, 'solid', sx, 2.9, -19.5, 1.25, 3.4, 1.25, [0.13,0.16,0.20], { collide: true });
+    addBox(baseWorld, 'solid', sx, 4.2, -18.84, 0.86, 0.18, 0.08, [0.00,0.95,0.76], { emissive: 1.0 });
+    addBox(baseWorld, 'solid', sx, 3.5, -18.84, 0.86, 0.18, 0.08, [0.20,0.95,0.45], { emissive: 0.95 });
+    addBox(baseWorld, 'solid', sx, 2.8, -18.84, 0.86, 0.18, 0.08, [0.24,0.72,1.00], { emissive: 0.95 });
+  }
+  // Overhead Vault Spotlight Strip
+  addBox(baseWorld, 'solid', 13.5, 6.8, -17.5, 12.0, 0.16, 0.45, [0.90, 0.96, 1.0], { emissive: 0.92 });
+  addPickup('red', 8.5, 2.55, -18.5, 'RED KEYCARD (16F ROOF HACK & FED RESERVE)');
+  addCrate(8.5,  1.2, -14.5, 3);
+  addCrate(14.5, 1.2, -19.5, 3);
+  addCrate(19.0, 1.2, -14.5, 3);
+
+  // --- E. B1 SUBWAY STATION, BREAKER BOX, RECYCLER & PHYSICAL TUNNELS ---
+  addStairs(baseWorld, 'marble', 17.6, 22.0, 6.0, -8.0, 1.2, -5.8, 18, [0.58,0.59,0.56]);
+  addBox(baseWorld, 'solid', 17.4, 2.1, -1.0, 0.18, 1.6, 14.0, [0.85,0.64,0.18], { collide: true });
+
+  // Platform
+  addBox(baseWorld, 'floorTile', -2.0, -6.2, -6.0, 52, 0.8, 24, [0.55,0.56,0.54], { uvTile: 5 });
+  floorZones.push({ minX: -27.5, maxX: 23.5, minZ: -17.5, maxZ: 5.5, y0: -5.8, y1: -5.8, axis: null });
+  addBox(baseWorld, 'solid', -2.0, -5.77, 5.2, 52, 0.06, 0.75, [0.92,0.76,0.16]);
+  // Tracks, Steel Rails, Crossties & Tunnel Portals (Animated 4/5 Subway Train drawn in main.js!)
+  addBox(baseWorld, 'solid', -2.0, -7.2, 10.5, 118, 0.4, 9.5, [0.14,0.15,0.16]);
+  // Twin steel running rails + third rail
+  addBox(baseWorld, 'solid', -2.0, -6.92, 8.85, 118, 0.14, 0.16, [0.68,0.72,0.76]);
+  addBox(baseWorld, 'solid', -2.0, -6.92, 11.35, 118, 0.14, 0.16, [0.68,0.72,0.76]);
+  addBox(baseWorld, 'solid', -2.0, -6.88, 12.15, 118, 0.16, 0.12, [0.76,0.58,0.22]);
+  for (let rx = -56; rx <= 54; rx += 2.4) {
+    addBox(baseWorld, 'solid', rx, -6.98, 10.1, 0.36, 0.10, 3.2, [0.24,0.20,0.16]);
+  }
+  // Dark tunnel sleeves extending West & East of the platform tracks
+  addBox(baseWorld, 'solid', -44.0, -3.6, 10.5, 32, 6.2, 9.6, [0.06,0.07,0.08], { bottomFace: true });
+  addBox(baseWorld, 'solid',  41.0, -3.6, 10.5, 34, 6.2, 9.6, [0.06,0.07,0.08], { bottomFace: true });
+  // Glowing track signal lights at tunnel mouths
+  addBox(baseWorld, 'solid', -27.4, -3.4, 6.4, 0.35, 0.9, 0.35, [0.14,0.16,0.18]);
+  addBox(baseWorld, 'solid', -27.2, -3.2, 6.4, 0.15, 0.24, 0.24, [0.18,0.98,0.45], { emissive: 1.0 });
+  addBox(baseWorld, 'solid',  23.4, -3.4, 6.4, 0.35, 0.9, 0.35, [0.14,0.16,0.18]);
+  addBox(baseWorld, 'solid',  23.2, -3.2, 6.4, 0.15, 0.24, 0.24, [0.18,0.98,0.45], { emissive: 1.0 });
+
+  // Subway Walls WITH OPENINGS for West Tunnel (X=-28, Z:-4..+4), North Tunnel (Z=-18, X:-14..-6) & East Wall St Street Stairs (X=24, Z:-1.6..+3.6)
+  addBox(baseWorld, 'subwayTile', -21.0, -3.2, -18.0, 14, 5.4, 0.8, [1,1,1], { collide: true, uvTile: 6 }); // North-West wall
+  addBox(baseWorld, 'subwayTile',   9.0, -3.2, -18.0, 30, 5.4, 0.8, [1,1,1], { collide: true, uvTile: 6 }); // North-East wall
+  addBox(baseWorld, 'subwayTile', -10.0, -1.1, -18.0, 8.2, 1.2, 0.9, [0.25,0.45,0.32]); // North tunnel portal header
+  addBox(baseWorld, 'subwayTile',  -2.0, -3.2,  15.2, 60, 5.4, 0.8, [1,1,1], { collide: true, uvTile: 6 });
+  addBox(baseWorld, 'subwayTile',  24.0, -3.2, -10.05, 0.8, 5.4, 16.9, [1,1,1], { collide: true, uvTile: 6 }); // East-North wall
+  addBox(baseWorld, 'subwayTile',  24.0, -3.2,   9.55, 0.8, 5.4, 11.9, [1,1,1], { collide: true, uvTile: 6 }); // East-South wall
+  addBox(baseWorld, 'subwayTile',  24.0, -1.1,   1.0,  0.9, 1.2,  5.4, [0.25,0.45,0.32]); // East street-stair portal header
+  addBox(baseWorld, 'subwayTile', -28.0, -3.2, -11.0, 0.8, 5.4, 14, [1,1,1], { collide: true, uvTile: 6 }); // West-North wall
+  addBox(baseWorld, 'subwayTile', -28.0, -3.2,  10.0, 0.8, 5.4, 12, [1,1,1], { collide: true, uvTile: 6 }); // West-South wall
+  addBox(baseWorld, 'subwayTile', -28.0, -1.1,   0.0, 0.9, 1.2, 8.2, [0.25,0.45,0.32]); // West tunnel portal header
+
+  // Walkable Street-Level Subway Stairwell (Wall St & Broad St Sidewalk -> B1 Platform)
+  addBox(baseWorld, 'floorTile', 28.0, -6.2, 1.0, 9.0, 0.8, 5.4, [0.52,0.54,0.52], { uvTile: 4 });
+  floorZones.push({ minX: 23.2, maxX: 32.2, minZ: -1.6, maxZ: 3.8, y0: -5.8, y1: -5.8, axis: null });
+  addBox(baseWorld, 'subwayTile', 28.2, -3.2, -1.8, 8.6, 5.4, 0.6, [0.92,0.94,0.92], { collide: true, uvTile: 6 });
+  addBox(baseWorld, 'subwayTile', 32.3, -3.2,  8.2, 0.6, 5.4, 20.6, [0.92,0.94,0.92], { collide: true, uvTile: 6 });
+  addBox(baseWorld, 'subwayTile', 26.7, -3.2, 11.0, 0.6, 5.4, 15.0, [0.92,0.94,0.92], { collide: true, uvTile: 6 });
+  addStairs(baseWorld, 'marble', 27.0, 32.0, 18.2, 3.6, 0.24, -5.8, 18, [0.60,0.61,0.58]);
+  addBox(baseWorld, 'solid', 29.5, -1.4, 9.5, 2.2, 0.16, 0.4, [0.85,0.96,1.0], { emissive: 0.95 });
+
+  for (let bx = -22; bx <= 14; bx += 9) {
+    addBox(baseWorld, 'solid', bx, -3.2, 1.5, 0.55, 5.4, 0.55, [0.14,0.28,0.20], { collide: true });
+    // Classic NYC MTA Green Tile "WALL ST" Column Plaque
+    addBox(baseWorld, 'solid', bx, -2.5, 1.80, 0.58, 0.44, 0.08, [0.00, 0.58, 0.24], { emissive: 0.35 });
+    // Riveted dark-steel subway ceiling cross-beam
+    addBox(baseWorld, 'solid', bx, -0.58, -6.0, 0.48, 0.38, 24.0, [0.16, 0.19, 0.22], { bottomFace: true });
+    addBox(baseWorld, 'solid', bx, -0.8, -5.0, 3.6, 0.18, 0.4, [0.85,0.96,1.0], { emissive: 0.95 });
+  }
+
+  // Classic NYC Wooden & Cast-Iron Subway Platform Benches + Stainless-Steel Platform Trash Bins
+  for (const px of [-16.5, -2.5, 11.5]) {
+    addBox(baseWorld, 'woodPanel', px, -5.26, -1.4, 3.4, 0.14, 0.82, [0.92, 0.86, 0.76], { collide: true });
+    addBox(baseWorld, 'woodPanel', px, -4.82, -1.78, 3.4, 0.78, 0.12, [0.88, 0.82, 0.72]);
+    for (const lx of [-1.45, 0, 1.45]) {
+      addBox(baseWorld, 'solid', px + lx, -5.54, -1.4, 0.14, 0.50, 0.74, [0.12, 0.24, 0.18]);
+    }
+  }
+  for (const tx of [-19.5, 1.5, 15.0]) {
+    addCylinder(baseWorld, 'solid', tx, -5.32, 0.6, 0.28, 0.26, 0.96, 8, [0.58, 0.62, 0.66]);
+  }
+
+  // Hanging Illuminated MTA Train Arrival Countdown Clocks (TEX.mtaClock over platform edge!)
+  for (const cx of [-13.0, 5.0]) {
+    addCylinder(baseWorld, 'solid', cx - 1.5, -1.0, 3.2, 0.04, 0.04, 1.2, 6, [0.24, 0.27, 0.30]);
+    addCylinder(baseWorld, 'solid', cx + 1.5, -1.0, 3.2, 0.04, 0.04, 1.2, 6, [0.24, 0.27, 0.30]);
+    addBox(baseWorld, 'solid',    cx, -1.85, 3.2, 4.1, 1.15, 0.28, [0.10, 0.12, 0.15]);
+    addBox(baseWorld, 'mtaClock', cx, -1.85, 3.04, 3.9, 0.96, 0.06, [1,1,1], { uvStretch: true, emissive: 0.92 });
+    addBox(baseWorld, 'mtaClock', cx, -1.85, 3.36, 3.9, 0.96, 0.06, [1,1,1], { uvStretch: true, emissive: 0.92 });
+  }
+
+  // Illuminated Lower Manhattan MTA Subway Route Map Lightboxes (North Tiled Wall Z = -17.5)
+  for (const mx of [-20.5, 1.5, 16.5]) {
+    addBox(baseWorld, 'solid',  mx, -3.5, -17.56, 2.35, 2.35, 0.14, [0.14, 0.17, 0.22]);
+    addBox(baseWorld, 'mtaMap', mx, -3.5, -17.46, 2.15, 2.15, 0.06, [1,1,1], { uvStretch: true, emissive: 0.85 });
+  }
+
+  // Brushed-Steel MTA Turnstile Bank & Glowing #00F2FE OMNY Tap Scanners (East Mezzanine Approach)
+  for (const tx of [14.2, 16.0, 17.8, 19.6]) {
+    addBox(baseWorld, 'solid', tx, -5.28, -13.2, 0.36, 1.04, 1.45, [0.64, 0.68, 0.72], { collide: true });
+    addBox(baseWorld, 'solid', tx, -4.74, -12.6, 0.24, 0.14, 0.28, [0.00, 0.95, 1.00], { emissive: 0.95 }); // OMNY tap screen
+    addBox(baseWorld, 'solid', tx + 0.45, -5.18, -13.2, 0.68, 0.08, 0.08, [0.76, 0.80, 0.84]);            // Chrome turnstile bar
+  }
+
+  // B1 ELECTRIC FUSE BREAKER BOX (X=-6, Z=-17.3) + WORKBENCH WITH SPARE FUSE (X=-16, Z=-14.5)
+  addBox(baseWorld, 'solid', -6.0, -3.9, -17.3, 1.4, 1.9, 0.5, [0.24, 0.27, 0.30], { collide: true });
+  addBox(baseWorld, 'marble', -16.0, -5.2, -14.5, 2.4, 1.1, 1.2, [0.38, 0.30, 0.22], { collide: true });
+  addPickup('fuse', -16.0, -4.45, -14.5, 'ELECTRIC FUSE (INSERT IN B1 BREAKER)');
+
+  // B1 SUBWAY RECYCLER (X=-23.5, Z=-13.5) & FAST-TRAVEL KIOSK (X=6, Z=-12)
+  addRecyclerModel(-23.5, -5.8, -13.5);
+  addBox(baseWorld, 'solid', 6.0, -4.5, -12.0, 1.6, 2.6, 0.9, [0.22,0.25,0.28], { collide: true });
+  addBox(baseWorld, 'solid', 6.0, -4.1, -11.5, 1.1, 0.9, 0.1, [0.22,0.78,0.95], { emissive: 0.95 });
+
+  // --- PHYSICAL WALKABLE UNDERGROUND TUNNEL 1: WEST → TRINITY CHURCH ---
+  addBox(baseWorld, 'floorTile', -60.0, -6.2, 0.0, 66, 0.8, 8.6, [0.48,0.50,0.48], { uvTile: 5 });
+  floorZones.push({ minX: -93, maxX: -27.5, minZ: -4.1, maxZ: 4.1, y0: -5.8, y1: -5.8, axis: null });
+  addBox(baseWorld, 'subwayTile', -60.0, -3.2, -4.5, 66, 5.4, 0.6, [0.9,0.92,0.9], { collide: true, uvTile: 6 });
+  addBox(baseWorld, 'subwayTile', -57.0, -3.2,  4.5, 59, 5.4, 0.6, [0.9,0.92,0.9], { collide: true, uvTile: 6 });
+  addBox(baseWorld, 'subwayTile', -93.0, -3.2,  0.0, 0.6, 5.4, 9.2, [0.9,0.92,0.9], { collide: true, uvTile: 6 });
+  addBox(baseWorld, 'solid',      -60.0, -0.6,  0.0, 66, 0.5, 9.2, [0.22,0.24,0.25], { bottomFace: true });
+  for (let tx = -36; tx >= -84; tx -= 16) addBox(baseWorld, 'solid', tx, -0.95, 0.0, 2.2, 0.16, 0.35, [0.85,0.95,1.0], { emissive: 0.9 });
+  addCrate(-56, -5.8, -2.8, 1);
+  // Exit stairs rising onto Trinity Outpost Courtyard (X: -92..-86, Z: 4 -> 18, Y: -5.8 -> 0)
+  addStairs(baseWorld, 'marble', -92.0, -86.0, 4.0, 18.0, -5.8, 0.0, 16, [0.58,0.58,0.55]);
+
+  // --- PHYSICAL WALKABLE UNDERGROUND TUNNEL 2: NORTH → FULTON TRANSIT HUB ---
+  addBox(baseWorld, 'floorTile', -10.0, -6.2, -85.0, 8.6, 0.8, 136, [0.48,0.50,0.48], { uvTile: 5 });
+  floorZones.push({ minX: -14.1, maxX: -5.9, minZ: -153, maxZ: -17.5, y0: -5.8, y1: -5.8, axis: null });
+  addBox(baseWorld, 'subwayTile', -14.5, -3.2, -85.0, 0.6, 5.4, 136, [0.9,0.92,0.9], { collide: true, uvTile: 6 });
+  addBox(baseWorld, 'subwayTile',  -5.5, -3.2, -85.0, 0.6, 5.4, 136, [0.9,0.92,0.9], { collide: true, uvTile: 6 });
+  addBox(baseWorld, 'solid',      -10.0, -0.6, -85.0, 9.2, 0.5, 136, [0.22,0.24,0.25], { bottomFace: true });
+  for (let tz = -32; tz >= -144; tz -= 22) addBox(baseWorld, 'solid', -10.0, -0.95, tz, 0.35, 0.16, 2.4, [1.0,0.68,0.32], { emissive: 0.9 });
+  addCrate(-12.5, -5.8, -82.0, 2);
+  // Exit stairs rising straight into Fulton Transit Hub Plaza (Z: -152 -> -166, Y: -5.8 -> 0)
+  addStairs(baseWorld, 'marble', -13.6, -6.4, -152.0, -166.0, -5.8, 0.0, 16, [0.58,0.58,0.55]);
+
+  // --- F. UPPER EXTERIOR SHELL + WALKABLE 16F ROOF SETBACK TERRACE ---
+  addBox(exteriorShell, 'marble', -27.5, 19.0, -6.4, 1.4, 12.0, 35.4, marble, { uvTile: 10 });
+  addBox(exteriorShell, 'marble', -12.0, 19.0, -23.5, 32.0, 12.0, 1.4, marble, { uvTile: 10 });
+  addBox(exteriorShell, 'marble', -22.2, 19.0, 11.2, 11.4, 12.0, 1.4, marble, { uvTile: 10 });
+  addBox(exteriorShell, 'marble', -0.7,  19.0, 11.2, 9.6,  12.0, 1.4, marble, { uvTile: 10 });
+  addBox(exteriorShell, 'towerWin', -25.4, 19.0, 14.5, 4.6, 12.0, 5.2, marble, { uvTile: 10 });
+  addBox(exteriorShell, 'towerWin',  2.0,  19.0, 14.5, 4.2, 12.0, 5.2, marble, { uvTile: 10 });
+
+  addBox(exteriorShell, 'marble', -11.5, 22.6, 15.0, 31.8, 2.1, 5.4, [0.92,0.87,0.78]);
+  addBox(exteriorShell, 'marble', -11.5, 24.0, 15.4, 32.8, 0.8, 6.0, [0.96,0.92,0.84]);
+  addGablePrism(exteriorShell, 'pediment', 'marble', -11.5, 24.4, 15.6, 28.0, 6.8, 4.2, [1,1,1], [0.84,0.79,0.69]);
+  // Classical Coffered Ceiling Beams & Skylight Glow Strips inside NYSE Main Trading Floor
+  for (const bz of [-16, -8, 0, 6]) {
+    addBox(exteriorShell, 'marble', -12.0, 23.6, bz, 30.0, 1.1, 1.2, [0.88, 0.84, 0.76], { bottomFace: true });
+  }
+  for (const bx of [-20, -12, -4]) {
+    addBox(exteriorShell, 'marble', bx, 23.6, -6.0, 1.1, 1.1, 32.0, [0.88, 0.84, 0.76], { bottomFace: true });
+  }
+  addBox(exteriorShell, 'solid', -12.0, 24.1, -4.0, 14.0, 0.16, 18.0, [1.0, 0.96, 0.86], { emissive: 0.38, bottomFace: true });
+  // Ornate Suspended Brass & Warm-Glow Chandeliers hanging in the Grand NYSE Trading Hall (hidden cleanly in Int Cutaway!)
+  for (const cz of [-4.2, 4.2]) {
+    addCylinder(exteriorShell, 'solid', -12.0, 20.6, cz, 0.08, 0.08, 6.2, 6, [0.78, 0.62, 0.26]);
+    addCylinder(exteriorShell, 'solid', -12.0, 17.4, cz, 2.6, 2.6, 0.24, 12, [0.84, 0.68, 0.30]);
+    for (let li = 0; li < 6; li++) {
+      const la = (li / 6) * Math.PI * 2;
+      addBox(exteriorShell, 'solid', -12.0 + Math.cos(la)*2.35, 17.75, cz + Math.sin(la)*2.35, 0.36, 0.48, 0.36, [1.0, 0.93, 0.72], { emissive: 0.95 });
+    }
+  }
+
+  addBox(exteriorShell, 'marble', -12.0, 24.8, -6.4, 32.0, 0.8, 35.4, warmStone, { bottomFace: true });
+  addBox(exteriorShell, 'marble', -11.5, 26.2, 11.6, 31.0, 2.4, 2.0, marble);
+  addGablePrism(exteriorShell, 'copper', 'copper', -11.5, 25.2, -3.5, 25.0, 5.2, 23.0, [0.95,1,0.96], [1,1,1]);
+  addBox(exteriorShell, 'porticoGlass', -11.5, 30.6, -3.5, 4.4, 1.0, 19.0, [0.85,0.95,1.0]);
+  addBox(exteriorShell, 'towerWin', -17.5, 30.2, -16.5, 14.5, 10.2, 11.5, [0.94,0.95,0.97], { uvTile: 9 });
+
+  // 11 Wall Street 20-Story Stepped Tower WITH WALKABLE 16F ROOF TERRACE (Y = 62.5!)
+  const twX = 14.0, twZ = -5.0;
+  addBox(exteriorShell, 'towerWin', twX, 19.0, twZ, 20.0, 12.0, 38.0, marble, { uvTile: 13 });
+  addBox(exteriorShell, 'marble',   twX, 25.4, twZ, 21.4, 1.2,  39.4, [0.95,0.92,0.86]);
+  addBox(exteriorShell, 'towerWin', twX, 43.5, twZ - 1.5, 19.6, 35.0, 33.0, marble, { uvTile: 14 });
+  addBox(exteriorShell, 'marble',   twX, 54.5, twZ - 1.5, 20.4, 0.9,  33.8, [0.94,0.90,0.83]);
+  // 16F Setback Roof Terrace Deck (Y = 62.5m)
+  addBox(exteriorShell, 'marble',   twX, 61.8, twZ - 1.5, 21.2, 1.4,  34.6, [0.96,0.93,0.86]);
+  addBox(exteriorShell, 'solid',    twX, 62.52, twZ - 1.5, 19.6, 0.16, 33.0, [0.64,0.42,0.31]);
+  floorZones.push({ minX: 4.5, maxX: 23.5, minZ: -22.5, maxZ: 10.5, y0: 62.5, y1: 62.5, axis: null });
+  // Stone Parapet Railings around 16F Roof Terrace so player can safely walk around it!
+  addBox(exteriorShell, 'marble', twX,  63.2,  10.3, 19.8, 1.4, 0.7, warmStone, { collide: true });
+  addBox(exteriorShell, 'marble', twX,  63.2, -22.5, 19.8, 1.4, 0.7, warmStone, { collide: true });
+  addBox(exteriorShell, 'marble', 4.5,  63.2,  -6.0, 0.7,  1.4, 33.4, warmStone, { collide: true });
+  addBox(exteriorShell, 'marble', 23.5, 63.2,  -6.0, 0.7,  1.4, 33.4, warmStone, { collide: true });
+  // Rooftop Elevator Penthouse Door (X=7.5, Z=5.8, Y=62.5)
+  addBox(exteriorShell, 'solid', 7.5, 64.5, 5.4, 3.0, 4.0, 1.2, [0.22, 0.25, 0.28], { collide: true });
+
+  // Upper Setbacks above Terrace (shifted slightly north so South Roof Deck Z: 5.5..10.2 is wide open!)
+  addBox(exteriorShell, 'towerWin', twX, 68.0, twZ - 5.5, 15.6, 11.0, 20.5, marble, { collide: true, uvTile: 12 });
+  addBox(exteriorShell, 'marble',   twX, 73.8, twZ - 5.5, 16.6, 1.1,  21.5, [0.95,0.92,0.85]);
+  addBox(exteriorShell, 'towerWin', twX, 78.2, twZ - 5.5, 12.0, 8.0,  16.0, marble, { uvTile: 10 });
+  addBox(exteriorShell, 'marble',   twX, 82.4, twZ - 5.5, 12.8, 0.9,  17.0, [0.95,0.92,0.85]);
+  addHippedRoof(exteriorShell, 'copper', twX, 82.9, twZ - 5.5, 11.8, 15.8, 6.8, 10.6, 3.8, [1,1,1]);
+  // Rooftop HVAC & Mechanical Cooling Units on 11 Wall Setback Terraces
+  addBox(exteriorShell, 'solid', 19.5, 63.6, -17.5, 3.2, 2.0, 4.2, [0.58, 0.61, 0.64]);
+  addCylinder(exteriorShell, 'solid', 19.5, 64.9, -17.5, 1.1, 1.1, 0.6, 8, [0.22, 0.25, 0.28]);
+  addBox(exteriorShell, 'solid', 8.5, 63.5, -18.0, 2.8, 1.8, 3.2, [0.55, 0.58, 0.61]);
+
+  // --- G. RUST SURVIVAL PROPS AROUND NYSE ---
+  for (const sx of [-20,-16,-5,-1]) addBox(rustProps, 'solid', sx, 0.55, 22.8, 2.8, 1.1, 0.9, [0.56,0.51,0.41], { rotY: 0.1 });
+  // Sleek dark LED ticker backing housing on NYSE entablature (animated ticker marquee drawn in main.js)
+  addBox(exteriorShell, 'solid', -11.5, 22.45, 17.75, 23.2, 1.55, 0.25, [0.08,0.10,0.13]);
+  addBox(rustProps, 'solid', 4.5, 1.3, 27.5, 2.8, 2.1, 5.6, [0.38,0.25,0.20], { rotY: 0.35 });
+  addBox(rustProps, 'solid', 4.8, 2.5, 27.0, 2.5, 0.9, 3.2, [0.24,0.26,0.28], { rotY: 0.35 });
+  addCrate(-21.5, 1.2, 13.5, 2);
+  addCrate(-1.5,  1.2, 13.5, 2);
+}
+
+// =========================================================================
+// 6. LOWER MANHATTAN MONUMENTS (FED RESERVE, WTC, FULTON, TRINITY, BULL, HARBOR)
+// =========================================================================
+function buildManhattanWorld() {
+  addBox(baseWorld, 'solid', 0, -2.2, 0, 2600, 0.2, 2600, [0.13,0.23,0.30]);
+  addPolyIsland(baseWorld, MANHATTAN_POLY, 0.0, 3.2, [0.35,0.35,0.33], [0.25,0.24,0.22]);
+  addPolyIsland(baseWorld, BROOKLYN_POLY,  0.0, 3.2, [0.31,0.31,0.29], [0.22,0.22,0.20]);
+  addPolyIsland(baseWorld, JERSEY_POLY,    0.0, 3.2, [0.31,0.31,0.29], [0.22,0.22,0.20]);
+  floorZones.push({ minX: -400, maxX: 400, minZ: -400, maxZ: 400, y0: 0.0, y1: 0.0, axis: null });
+  addCylinder(baseWorld, 'solid', -40, 0.06, 246, 68, 72, 0.14, 18, [0.29,0.37,0.24]);
+
+  // Hudson & East River Finger Piers (matching uploaded blueprint!)
+  WATERFRONT_PIERS.forEach(p => {
+    addBox(baseWorld, 'solid', p.x, 0.2, p.z, p.w, 1.4, p.d, [0.33, 0.30, 0.26], { rotY: p.rotY || 0 });
+  });
+
+  // Brooklyn Bridge & Manhattan Bridge spanning the East River
+  BRIDGES.forEach((b, idx) => {
+    const dx = b.x2 - b.x1, dz = b.z2 - b.z1, len = Math.hypot(dx, dz), ang = Math.atan2(dx, dz);
+    const mx = (b.x1 + b.x2) / 2, mz = (b.z1 + b.z2) / 2;
+    // Elevated bridge deck
+    addBox(baseWorld, 'asphalt', mx, b.deckY, mz, b.w, 1.4, len, [0.85,0.85,0.85], { rotY: ang, uvTile: 16 });
+    // Twin Gothic Suspension Towers at 30% & 70% span
+    for (const t of [0.30, 0.70]) {
+      const tx = b.x1 + dx * t, tz = b.z1 + dz * t;
+      const colT = idx === 0 ? [0.68, 0.63, 0.56] : [0.38, 0.48, 0.56];
+      addBox(baseWorld, 'marble', tx, 26, tz, b.w + 5, 56, 7.5, colT, { rotY: ang, uvTile: 10 });
+      addBox(baseWorld, 'solid',  tx, 54.8, tz, b.w + 6, 2.0, 8.2, [0.46, 0.44, 0.40], { rotY: ang });
+    }
+    // Main suspension cable silhouettes along both flanks
+    for (const side of [-b.w/2 + 0.8, b.w/2 - 0.8]) {
+      const sx = mx + Math.cos(ang) * side, sz = mz - Math.sin(ang) * side;
+      addBox(baseWorld, 'solid', sx, b.deckY + 14, sz, 0.5, 0.5, len * 0.92, [0.55, 0.58, 0.60], { rotY: ang });
+    }
+  });
+
+  // Walkable Brooklyn Bridge Approach Viaduct (Smooth Continuous Sloped Roadway, Solid Granite Masonry & Parapets!)
+  {
+    const x0 = 118.0, x1 = 168.0, y0 = 0.08, y1 = 16.02, zN = -153.8, zS = -138.2;
+    const stone = [0.66, 0.62, 0.56], rail = [0.74, 0.70, 0.63];
+    // Smooth sloped asphalt roadway surface (zero stair-stepping!)
+    pushQ(baseWorld.asphalt, [x0, y0, zS], [x1, y1, zS], [x1, y1, zN], [x0, y0, zN], [-0.30, 0.95, 0], [0,0],[5,0],[5,1.2],[0,1.2], [0.88,0.88,0.88]);
+    // Smooth sloped granite outer masonry walls grounded cleanly to Y=0
+    pushQ(baseWorld.marble, [x0, 0, zN], [x1, 0, zN], [x1, y1 + 1.0, zN], [x0, y0 + 1.0, zN], [0, 0, -1], [0,0],[5,0],[5,1.6],[0,0.1], stone);
+    pushQ(baseWorld.marble, [x1, 0, zS], [x0, 0, zS], [x0, y0 + 1.0, zS], [x1, y1 + 1.0, zS], [0, 0,  1], [0,0],[5,0],[5,0.1],[0,1.6], stone);
+    // Smooth sloped inner parapet walls & top granite copings along both sides of the ramp
+    pushQ(baseWorld.marble, [x1, y1, zN + 0.55], [x0, y0, zN + 0.55], [x0, y0 + 1.0, zN + 0.55], [x1, y1 + 1.0, zN + 0.55], [0, 0,  1], [0,0],[5,0],[5,0.2],[0,0.2], rail);
+    pushQ(baseWorld.marble, [x0, y0, zS - 0.55], [x1, y1, zS - 0.55], [x1, y1 + 1.0, zS - 0.55], [x0, y0 + 1.0, zS - 0.55], [0, 0, -1], [0,0],[5,0],[5,0.2],[0,0.2], rail);
+    pushQ(baseWorld.marble, [x0, y0 + 1.0, zN + 0.55], [x1, y1 + 1.0, zN + 0.55], [x1, y1 + 1.0, zN], [x0, y0 + 1.0, zN], [-0.30, 0.95, 0], [0,0],[5,0],[5,0.1],[0,0.1], rail);
+    pushQ(baseWorld.marble, [x0, y0 + 1.0, zS], [x1, y1 + 1.0, zS], [x1, y1 + 1.0, zS - 0.55], [x0, y0 + 1.0, zS - 0.55], [-0.30, 0.95, 0], [0,0],[5,0],[5,0.1],[0,0.1], rail);
+  }
+  // Romanesque Granite Viaduct Buttress Piers & Recessed Arch Panels along both flanks
+  for (let px = 124; px <= 166; px += 10.5) {
+    const pierH = Math.max(2.0, ((px - 118) / 50) * 16.0);
+    for (const pz of [-154.0, -138.0]) {
+      addBox(baseWorld, 'marble', px, pierH / 2, pz, 2.2, pierH, 1.3, [0.58, 0.54, 0.48], { uvTile: 8 });
+    }
+    if (px <= 156 && pierH > 4.2) {
+      for (const pz of [-153.85, -138.15]) {
+        addBox(baseWorld, 'solid', px + 5.25, (pierH - 2.2) / 2, pz, 5.8, pierH - 2.2, 0.3, [0.16, 0.16, 0.18]);
+      }
+    }
+  }
+  // Massive Shoreline Anchorage Pier supporting the Manhattan-to-East-River span transition (X=170)
+  addBox(baseWorld, 'marble', 170.0, 7.6, -146.0, 7.5, 15.2, 18.2, [0.64, 0.60, 0.54], { uvTile: 10 });
+  floorZones.push({ minX: 118, maxX: 168, minZ: -154, maxZ: -138, y0: 0.0, y1: 16.0, axis: 'x' });
+  addBox(baseWorld, 'asphalt', 241.5, 15.4, -146.0, 148, 1.2, 16.0, [0.85, 0.85, 0.85], { uvTile: 14 });
+  floorZones.push({ minX: 168, maxX: 315, minZ: -154, maxZ: -138, y0: 16.0, y1: 16.0, axis: null });
+  // Bridge side railings & Tier 2 Barricade Checkpoint loot
+  addBox(baseWorld, 'solid', 241.5, 16.8, -153.8, 148, 1.6, 0.5, [0.52, 0.54, 0.56], { collide: true });
+  addBox(baseWorld, 'solid', 241.5, 16.8, -138.2, 148, 1.6, 0.5, [0.52, 0.54, 0.56], { collide: true });
+  addBox(rustProps, 'solid', 238.0, 16.6, -149.0, 1.2, 1.2, 4.5, [0.56, 0.51, 0.41], { collide: true });
+  addCrate(242.0, 16.0, -146.0, 2);
+  addPickup('fiber', 246.0, 16.85, -144.0, 'BRIDGE OPTICAL FIBER RELAY');
+  addPickup('gpu',   250.0, 16.85, -148.0, 'BRIDGE TENSOR GPU CHIP');
+
+  // Clean Staggered Asphalt Roadways (zero intersection z-fighting!)
+  ROADS.forEach((r, idx) => {
+    const dx=r.x2-r.x1, dz=r.z2-r.z1, len=Math.hypot(dx,dz), angle=Math.atan2(dx,dz);
+    addBox(baseWorld, 'asphalt', (r.x1+r.x2)/2, 0.08 + idx * 0.005, (r.z1+r.z2)/2, r.width, 0.14, len+10, [1,1,1], { rotY: angle, uvTile: 16 });
+  });
+
+  // Clean Asphalt Intersection Junction Pads, White Stop Bars & Crisp White NYC Zebra Crosswalks
+  const addCrosswalk = (cx, cz, horizontal, width, stopSide = 0) => {
+    const count = Math.max(4, Math.floor(width / 2.2));
+    for (let i = 0; i < count; i++) {
+      const off = (i - (count - 1) / 2) * 2.1;
+      const sx = horizontal ? cx + off : cx, sz = horizontal ? cz : cz + off;
+      addBox(baseWorld, 'solid', sx, 0.195, sz, horizontal ? 0.95 : 3.2, 0.03, horizontal ? 3.2 : 0.95, [0.92, 0.91, 0.87]);
+    }
+    if (stopSide !== 0) {
+      const bx = horizontal ? cx : cx + stopSide * 2.55;
+      const bz = horizontal ? cz + stopSide * 2.55 : cz;
+      addBox(baseWorld, 'solid', bx, 0.196, bz, horizontal ? width * 0.88 : 0.55, 0.03, horizontal ? 0.55 : width * 0.88, [0.94, 0.93, 0.90]);
+    }
+  };
+  [
+    [-8, 30, 22, 22], [-78, 29, 24, 22], [148, 33, 20, 20], [-64, -178, 24, 22], [-68, -94, 24, 20]
+  ].forEach(([ix, iz, iw, id]) => {
+    addBox(baseWorld, 'solid', ix, 0.165, iz, iw, 0.04, id, [0.19, 0.20, 0.22]);
+  });
+  // Broad & Wall St 4-way crosswalks + white stop bars (NYSE / Federal Hall / QuantInvests HQ)
+  addCrosswalk(-8.5, 20.5, true, 16, -1);
+  addCrosswalk(-7.0, 40.5, true, 16,  1);
+  addCrosswalk(-19.5, 30.0, false, 15, -1);
+  addCrosswalk(4.5, 30.5, false, 15,  1);
+  // Wall St & Broadway (Trinity), QuantInvests HQ crossing, Fulton & Broadway
+  addCrosswalk(-64.0, 29.0, false, 15,  1);
+  addCrosswalk(-78.0, 18.0, true, 18, -1);
+  addCrosswalk(40.0, 32.0, false, 14,  0);
+  addCrosswalk(-64.0, -166.0, true, 18,  1);
+
+  // Raised Manhattan Granite Sidewalks & Crisp Granite Curb Edges (walkable at Y=0.24m!)
+  const SIDEWALKS = [
+    [-3.0, 20.6, 56.0, 3.6, 's'],   // NYSE & 11 Wall North Sidewalk (Wall St curb)
+    [52.0, 20.2, 36.0, 3.8, 's'],   // Federal Hall North Sidewalk (Wall St curb)
+    [106.0, 19.2, 68.0, 4.8, 's'],  // East Wall St North Sidewalk
+    [-67.0, 41.2, 92.0, 5.8, 'n'],  // Wall St South Sidewalk (West of Broad)
+    [41.0, 40.8, 44.0, 5.4, 'n'],   // QuantInvests.com HQ North Plaza Sidewalk
+    [102.0, 41.5, 74.0, 5.6, 'n'],  // East Wall St South Sidewalk
+    [-23.5, 92.0, 7.0, 102.0, 'e'], // Broad St West Sidewalk
+    [11.5, 92.0, 7.2, 102.0, 'w']   // Broad St East Sidewalk
+  ];
+  for (const [sx, sz, sw, sd, curb] of SIDEWALKS) {
+    addBox(baseWorld, 'sidewalk', sx, 0.12, sz, sw, 0.24, sd, [0.94, 0.93, 0.90], { uvTile: 6 });
+    // Pale Manhattan granite curbstone lip along the roadway edge
+    if (curb === 's') addBox(baseWorld, 'solid', sx, 0.135, sz + sd/2 - 0.14, sw, 0.27, 0.28, [0.74, 0.73, 0.70]);
+    if (curb === 'n') addBox(baseWorld, 'solid', sx, 0.135, sz - sd/2 + 0.14, sw, 0.27, 0.28, [0.74, 0.73, 0.70]);
+    if (curb === 'e') addBox(baseWorld, 'solid', sx + sw/2 - 0.14, 0.135, sz, 0.28, 0.27, sd, [0.74, 0.73, 0.70]);
+    if (curb === 'w') addBox(baseWorld, 'solid', sx - sw/2 + 0.14, 0.135, sz, 0.28, 0.27, sd, [0.74, 0.73, 0.70]);
+    floorZones.push({ minX: sx - sw/2, maxX: sx + sw/2, minZ: sz - sd/2, maxZ: sz + sd/2, y0: 0.24, y1: 0.24, axis: null });
+  }
+
+  // --- REALISTIC NYC STREET DETAILS (Traffic Poles, Bollards, Hydrants, Trees, Bus Shelters & Parked Cars) ---
+  buildStreetDetails();
+  buildMobsterCafe();
+
+  // Iconic NYC MTA Green Wrought-Iron Subway Street Entrances (Glowing Green Globes + Signboard!)
+  const addSubwayKiosk = (cx, cz, width, depth, rotY = 0) => {
+    const mtaGreen = [0.09, 0.29, 0.19];
+    const ca = Math.cos(rotY), sa = Math.sin(rotY);
+    const wp = (lx, lz) => [cx + lx * ca + lz * sa, cz - lx * sa + lz * ca];
+    const hw = width / 2, hd = depth / 2;
+    // Left, Right & Rear dark-green MTA parapet railings + top rails
+    for (const side of [-hw, hw]) {
+      const [rx, rz] = wp(side, 0);
+      addBox(baseWorld, 'solid', rx, 0.72, rz, 0.24, 1.25, depth, mtaGreen, { rotY, collide: true });
+      addBox(baseWorld, 'solid', rx, 1.38, rz, 0.34, 0.14, depth + 0.2, [0.16, 0.36, 0.25], { rotY });
+    }
+    const [bx, bz] = wp(0, -hd);
+    addBox(baseWorld, 'solid', bx, 0.72, bz, width + 0.24, 1.25, 0.24, mtaGreen, { rotY, collide: true });
+    // Front entry corner lamp posts + iconic glowing MTA Green Globes!
+    for (const side of [-hw, hw]) {
+      const [px, pz] = wp(side, hd);
+      addCylinder(baseWorld, 'solid', px, 1.85, pz, 0.12, 0.16, 3.5, 6, mtaGreen);
+      addCylinder(baseWorld, 'solid', px, 3.82, pz, 0.30, 0.30, 0.42, 8, [0.18, 0.98, 0.48], 1.0);
+    }
+    // Overhead MTA Subway Signboard Beam (TEX.mtaSign)
+    const [ax, az] = wp(0, hd);
+    addBox(baseWorld, 'solid', ax, 3.35, az, width + 0.4, 0.24, 0.34, mtaGreen, { rotY });
+    addBox(baseWorld, 'mtaSign', ax, 3.10, az, width - 0.1, 0.95, 0.22, [1,1,1], { rotY, uvStretch: true, emissive: 0.45 });
+  };
+  // 1. Wall St & Broad St Hero Street Entrance (walkable straight down to B1 Wall St Station!)
+  addSubwayKiosk(29.5, 11.2, 5.4, 14.2, 0);
+  // 2. Trinity Church / Wall & Broadway Entrance (West Tunnel Exit)
+  addSubwayKiosk(-89.0, 11.5, 6.2, 13.8, 0);
+  // 3. Fulton Transit Hub Entrance (North Tunnel Exit)
+  addSubwayKiosk(-10.0, -159.2, 7.2, 13.6, Math.PI);
+
+  // Historic Wall St, Broad St, Federal Hall & Broadway Cast-Iron Streetlamps (glowing warmly at dusk/night!)
+  const STREETLAMPS = [
+    [-26,20],[-26,38],[14,20],[28,38],[64,38],[95,38],[135,38],[-56,22],[-85,22],
+    [-22,55],[-20,88],[-18,125],[10,55],[12,88],[14,125],
+    [-65,36],[-65,-20],[-68,-70],[64,18],[35,20.2],[24,42],[56,42]
+  ];
+  for (const [lx, lz] of STREETLAMPS) {
+    addCylinder(baseWorld, 'solid', lx, 0.45, lz, 0.26, 0.34, 0.9, 6, [0.13, 0.16, 0.16]);
+    addCylinder(baseWorld, 'solid', lx, 3.6,  lz, 0.11, 0.19, 6.2, 6, [0.16, 0.20, 0.19]);
+    addCylinder(baseWorld, 'solid', lx, 6.75, lz, 0.32, 0.16, 0.24, 6, [0.12, 0.15, 0.15]);
+    addBox(baseWorld, 'solid', lx, 7.15, lz, 0.56, 0.68, 0.56, [1.0, 0.85, 0.48], { emissive: 0.95 });
+    addCylinder(baseWorld, 'solid', lx, 7.62, lz, 0.05, 0.34, 0.28, 6, [0.14, 0.17, 0.16]);
+  }
+  // QuantInvests.com HQ Front Plaza Electric Cyan Accent Bollards (#00F2FE)
+  for (const qx of [30.5, 36.2, 43.8, 49.5]) {
+    addCylinder(baseWorld, 'solid', qx, 0.65, 42.1, 0.18, 0.22, 1.3, 6, [0.06, 0.09, 0.15]);
+    addCylinder(baseWorld, 'solid', qx, 1.36, 42.1, 0.17, 0.17, 0.22, 6, [0.00, 0.95, 1.00], 1.0);
+  }
+
+  buildNYSEComplex();
+
+  // --- FEDERAL HALL NATIONAL MEMORIAL (26 WALL ST — Greek Revival Landmark east of NYSE!) ---
+  const fhX = 48, fhZ = 2;
+  addBox(baseWorld, 'marble', fhX, 7.5, fhZ - 1.5, 24, 15, 20, [0.92, 0.90, 0.85], { collide: true, uvTile: 10 });
+  addBox(baseWorld, 'marble', fhX, 0.6, fhZ + 10.5, 24, 1.2, 6.5, [0.88, 0.86, 0.80]);
+  addStairs(baseWorld, 'marble', fhX - 10, fhX + 10, fhZ + 16.5, fhZ + 13.0, 0.0, 1.2, 5, [0.86, 0.84, 0.78]);
+  // 8 Doric Portico Columns facing Wall Street
+  for (let i = 0; i < 8; i++) {
+    addCylinder(baseWorld, 'marble', fhX - 10.5 + i * 3.0, 7.2, fhZ + 11.2, 0.55, 0.62, 11.8, 10, [0.94, 0.92, 0.87]);
+  }
+  addGablePrism(baseWorld, 'marble', 'marble', fhX, 14.5, fhZ + 11.2, 24.5, 4.6, 3.2, [0.90,0.87,0.80], [0.82,0.80,0.75]);
+  // Bronze George Washington Statue on the Federal Hall steps!
+  addBox(baseWorld, 'marble', fhX, 2.2, fhZ + 14.2, 2.2, 2.0, 2.2, [0.82, 0.80, 0.76], { collide: true });
+  addCylinder(baseWorld, 'solid', fhX, 4.4, fhZ + 14.2, 0.45, 0.55, 2.6, 8, [0.28, 0.36, 0.30]);
+  addCrate(fhX + 12, 0, fhZ + 14, 2);
+
+  // --- QUANTINVESTS.COM BRICK-AND-MORTAR HQ SHELL & DAY-1 SEED LOFT INTERIOR (X: 27..53, Z: 43..67, Y=0.5m) ---
+  {
+    const qiTeal = [0.00, 0.95, 1.00], qiObs = [0.05, 0.07, 0.12], qiSteel = [0.18, 0.22, 0.30], brick = [0.64, 0.38, 0.30];
+    // Floor slab + walkable interior floor zone + entry stairs
+    addBox(baseWorld, 'floorTile', 40, 0.25, 55, 26, 0.5, 24, [0.24, 0.28, 0.35], { uvTile: 4 });
+    floorZones.push({ minX: 27.2, maxX: 52.8, minZ: 43.2, maxZ: 66.8, y0: 0.5, y1: 0.5, axis: null });
+    addStairs(baseWorld, 'marble', 35.5, 44.5, 40.0, 43.2, 0.0, 0.5, 3, [0.76, 0.78, 0.80]);
+    // Outer brick perimeter walls + sleek glass/steel entrance vestibule
+    addBox(baseWorld, 'marble', 31.2, 4.2, 43.2, 8.8,  7.8, 1.0, brick, { collide: true, uvTile: 8 });
+    addBox(baseWorld, 'marble', 48.8, 4.2, 43.2, 8.8,  7.8, 1.0, brick, { collide: true, uvTile: 8 });
+    addBox(baseWorld, 'marble', 40.0, 6.8, 43.2, 9.2,  2.6, 1.1, [0.09, 0.12, 0.18]);
+    addBox(baseWorld, 'solid',  35.6, 3.0, 43.2, 0.28, 5.0, 1.15, qiSteel);
+    addBox(baseWorld, 'solid',  44.4, 3.0, 43.2, 0.28, 5.0, 1.15, qiSteel);
+    addBox(baseWorld, 'solid',  40.0, 5.45, 43.2, 9.0, 0.16, 1.18, qiTeal, { emissive: 0.95 });
+    addBox(baseWorld, 'marble', 27.2, 4.2, 55.0, 1.0,  7.8, 24.4, brick, { collide: true, uvTile: 8 });
+    addBox(baseWorld, 'marble', 52.8, 4.2, 55.0, 1.0,  7.8, 24.4, brick, { collide: true, uvTile: 8 });
+    addBox(baseWorld, 'marble', 40.0, 4.2, 66.8, 26.4, 7.8, 1.0, brick, { collide: true, uvTile: 8 });
+    addBox(baseWorld, 'qiBrand', 40.0, 6.8, 42.5, 14.5, 2.4, 0.2, [1,1,1], { uvStretch: true, emissive: 0.65 });
+
+    // GIANT INTERACTIVE PIPELINE MAP CINEMA WALL SCREEN (South Hero Wall X=40, Z=65.85 — Walk up & Press [E] or [P]!)
+    addBox(baseWorld, 'solid',        40.0, 4.15, 66.05, 16.4, 5.7, 0.36, qiObs);
+    addBox(baseWorld, 'solid',        40.0, 7.05, 65.98, 16.5, 0.14, 0.42, qiTeal, { emissive: 1.0 });
+    addBox(baseWorld, 'solid',        40.0, 1.25, 65.98, 16.5, 0.14, 0.42, [0.66, 0.33, 0.97], { emissive: 0.95 });
+    addBox(baseWorld, 'pipelineWall', 40.0, 4.15, 65.82, 15.6, 5.2, 0.08, [1,1,1], { uvStretch: true, emissive: 0.92 });
+    // Glowing Interactive Entry Pedestal right in front of the Giant Pipeline Wall Screen (X=40, Z=61.4)
+    addBox(baseWorld, 'solid',    40.0, 0.56, 61.4, 3.8, 0.10, 1.6, qiObs);
+    addBox(baseWorld, 'solid',    40.0, 0.62, 61.4, 3.6, 0.04, 1.4, qiTeal, { emissive: 0.95 });
+    addBox(baseWorld, 'solid',    40.0, 1.15, 61.8, 1.5, 1.05, 0.55, qiObs, { collide: true });
+    addBox(baseWorld, 'qiScreen', 40.0, 1.88, 61.8, 1.32, 0.62, 0.08, [1,1,1], { uvStretch: true, emissive: 0.95 });
+
+    // Glowing #00F2FE Recessed Floor Runway LED Channels (Entrance -> Reception -> AI Core Hub -> Pipeline Screen)
+    addBox(baseWorld, 'solid', 37.8, 0.51, 52.8, 0.14, 0.03, 17.8, qiTeal, { emissive: 0.95 });
+    addBox(baseWorld, 'solid', 42.2, 0.51, 52.8, 0.14, 0.03, 17.8, qiTeal, { emissive: 0.95 });
+    addCylinder(baseWorld, 'solid', 40.0, 0.52, 55.5, 2.65, 2.65, 0.03, 12, qiObs);
+    addCylinder(baseWorld, 'solid', 40.0, 0.53, 55.5, 2.45, 2.45, 0.03, 12, qiTeal, 0.90);
+    addCylinder(baseWorld, 'solid', 40.0, 0.54, 55.5, 2.25, 2.25, 0.03, 12, [0.09, 0.13, 0.20]);
+
+    // Brushed-Steel & Obsidian Reception / Architect M&A Control Console (X=40, Z=48.5 — Interactive [E]!)
+    addBox(baseWorld, 'solid',    40.0, 1.15, 48.5, 4.6, 1.3, 1.25, qiObs, { collide: true });
+    addBox(baseWorld, 'marble',   40.0, 1.84, 48.5, 4.78, 0.10, 1.38, [0.88, 0.90, 0.92]);
+    addBox(baseWorld, 'solid',    40.0, 0.62, 47.86, 4.5, 0.12, 0.06, qiTeal, { emissive: 1.0 });
+    addBox(baseWorld, 'solid',    40.0, 1.72, 47.86, 4.5, 0.08, 0.06, qiTeal, { emissive: 0.95 });
+    // Triple Angled Live Quant Terminal Screens on Reception Desk
+    addBox(baseWorld, 'qiScreen', 40.0, 2.38, 48.5, 1.75, 0.92, 0.08, [1,1,1], { uvStretch: true, emissive: 0.88 });
+    addBox(baseWorld, 'qiScreen', 38.4, 2.32, 48.65, 1.20, 0.78, 0.08, [1,1,1], { rotY:  0.26, uvStretch: true, emissive: 0.82 });
+    addBox(baseWorld, 'qiScreen', 41.6, 2.32, 48.65, 1.20, 0.78, 0.08, [1,1,1], { rotY: -0.26, uvStretch: true, emissive: 0.82 });
+
+    // North-West Executive Client Lounge (Charcoal Rug, Leather L-Sofa, Walnut Coffee Table & Indoor Tree)
+    addBox(baseWorld, 'solid', 31.4, 0.52, 47.2, 5.6, 0.04, 5.2, [0.16, 0.20, 0.25]);
+    addBox(baseWorld, 'solid', 29.0, 0.95, 47.2, 1.05, 0.88, 3.6, [0.18, 0.16, 0.16], { collide: true }); // Sofa back
+    addBox(baseWorld, 'solid', 29.55, 0.76, 47.2, 1.25, 0.44, 3.4, [0.24, 0.22, 0.21]); // Sofa cushions
+    addBox(baseWorld, 'woodPanel', 31.6, 0.80, 47.2, 1.35, 0.52, 2.1, [0.92, 0.88, 0.84]); // Walnut coffee table
+    addBox(baseWorld, 'solid', 31.6, 1.08, 47.2, 1.22, 0.05, 1.96, qiTeal, { emissive: 0.45 });
+    // Sleek Indoor Potted Ficus Tree in Corner Planter
+    addBox(baseWorld, 'solid', 29.2, 0.95, 44.6, 0.95, 0.90, 0.95, qiSteel);
+    addCylinder(baseWorld, 'solid', 29.2, 2.0, 44.6, 0.10, 0.14, 1.6, 6, [0.36, 0.24, 0.16]);
+    addCylinder(baseWorld, 'solid', 29.2, 3.1, 44.6, 0.55, 0.95, 1.3, 8, [0.16, 0.42, 0.24]);
+
+    // Wall-Mounted Live Institutional Displays & Warm Walnut Acoustic Wall Slats
+    addBox(baseWorld, 'qiBrand',   27.85, 3.6, 47.4, 0.14, 2.8, 5.6, [1,1,1], { uvStretch: true, emissive: 0.78 });
+    addBox(baseWorld, 'solid',     52.18, 3.6, 47.4, 0.16, 3.2, 6.2, qiObs);
+    addBox(baseWorld, 'nyseBoard', 52.08, 3.6, 47.4, 0.08, 2.8, 5.8, [1,1,1], { uvStretch: true, emissive: 0.82 });
+    for (const wz of [52.0, 56.5, 61.0]) {
+      addBox(baseWorld, 'woodPanel', 27.82, 4.1, wz, 0.22, 6.8, 1.4, [0.86, 0.82, 0.76]);
+      addBox(baseWorld, 'woodPanel', 52.18, 4.1, wz, 0.22, 6.8, 1.4, [0.86, 0.82, 0.76]);
+    }
+    // South-West Founder's Seed Desk & Chair (always present at Tier 1!)
+    addBox(baseWorld, 'woodPanel', 30.8, 0.96, 64.2, 3.2, 0.90, 1.4, [0.94, 0.88, 0.82], { collide: true });
+    addBox(baseWorld, 'qiScreen',  30.8, 1.76, 64.4, 1.45, 0.68, 0.08, [1,1,1], { uvStretch: true, emissive: 0.82 });
+    addBox(baseWorld, 'solid',     30.8, 0.96, 62.7, 0.78, 0.16, 0.78, qiObs);
+    addBox(baseWorld, 'solid',     30.8, 1.48, 62.35, 0.76, 0.96, 0.16, qiObs);
+
+    // Overhead Linear Architectural LED Ceiling Light Strips (hidden cleanly in Int Cutaway!)
+    for (const lx of [34.0, 40.0, 46.0]) {
+      addBox(exteriorShell, 'solid', lx, 7.65, 55.0, 0.28, 0.12, 18.5, [0.85, 0.98, 0.96], { emissive: 0.92, bottomFace: true });
+    }
+  }
+
+  // Scatter Collectible Electronic Components (GPU Chips & Fiber Relays) across Monuments!
+  addPickup('gpu',   -12.0, 2.15,  0.5,  'TENSOR GPU CHIP (NYSE TRADING FLOOR)');
+  addPickup('gpu',   -21.5, 8.15, -18.5, 'TENSOR GPU CHIP (NYSE 2F GREEN OFFICE)');
+  addPickup('gpu',    12.5, 2.15, -16.5, 'TENSOR GPU CHIP (NYSE 1F GOLD VAULT)');
+  addPickup('fiber', -45.0, -4.9,  0.0,  'OPTICAL FIBER RELAY (B1 WEST TUNNEL)');
+  addPickup('fiber', -10.0, -4.9, -62.0, 'OPTICAL FIBER RELAY (B1 NORTH TUNNEL)');
+  addPickup('fiber',  90.0, 0.85, -96.0, 'OPTICAL FIBER RELAY (FED RESERVE PLAZA)');
+  addPickup('gpu',   -20.0, 0.85, -162,  'TENSOR GPU CHIP (FULTON HUB)');
+  addPickup('fiber', -38.0, 0.85,  140,  'OPTICAL FIBER RELAY (CHARGING BULL)');
+
+  // --- ENTERABLE FEDERAL RESERVE BULLION VAULT (Red Keycard Sliding Blast Door!) ---
+  const fed = MONUMENTS.find(m => m.id === 'fed');
+  addBox(baseWorld, 'floorTile', fed.x, 0.1, fed.z, 42, 0.25, 28, [0.58,0.56,0.52], { uvTile: 5 });
+  floorZones.push({ minX: fed.x - 21, maxX: fed.x + 21, minZ: fed.z - 14, maxZ: fed.z + 15, y0: 0.2, y1: 0.2, axis: null });
+  // Hollowed Fortress Walls (South Entrance Open at X: 90..98, Z = fed.z + 15)
+  addBox(baseWorld, 'towerWin', fed.x - 21.5, 18, fed.z, 1.6, 36, 30, [0.82,0.78,0.71], { collide: true, uvTile: 14 });
+  addBox(baseWorld, 'towerWin', fed.x + 21.5, 18, fed.z, 1.6, 36, 30, [0.82,0.78,0.71], { collide: true, uvTile: 14 });
+  addBox(baseWorld, 'towerWin', fed.x, 18, fed.z - 14.5, 44, 36, 1.6, [0.82,0.78,0.71], { collide: true, uvTile: 14 });
+  addBox(baseWorld, 'towerWin', fed.x - 13.0, 18, fed.z + 14.5, 18, 36, 1.6, [0.82,0.78,0.71], { collide: true, uvTile: 14 });
+  addBox(baseWorld, 'towerWin', fed.x + 13.0, 18, fed.z + 14.5, 18, 36, 1.6, [0.82,0.78,0.71], { collide: true, uvTile: 14 });
+  addBox(baseWorld, 'towerWin', fed.x, 21.5, fed.z + 14.5, 9.0, 29, 1.6, [0.82,0.78,0.71], { uvTile: 12 }); // Above door
+  addBox(baseWorld, 'marble', fed.x, 36.6, fed.z, 46, 1.4, 32, [0.76,0.72,0.65], { bottomFace: true });
+  addBox(baseWorld, 'solid', fed.x - 5.2, 1.8, fed.z + 15.6, 0.5, 0.8, 0.25, [0.35,0.14,0.14]); // Red reader
+  colliders.push({ minX: fed.x - 4.4, maxX: fed.x + 4.4, minZ: fed.z + 13.8, maxZ: fed.z + 15.4, minY: 0, maxY: 7.0, doorId: 'fed-vault-door' });
+  // Interior Fed Gold Bullion Chamber (8 gleaming stacked gold vaults + 3 Elite Crates!)
+  for (const gx of [fed.x - 12, fed.x - 4, fed.x + 4, fed.x + 12]) {
+    for (const gz of [fed.z - 7, fed.z + 3]) {
+      addBox(baseWorld, 'solid', gx, 1.4, gz, 3.2, 2.4, 3.2, [0.96, 0.78, 0.18], { collide: true, emissive: 0.22 });
+    }
+  }
+  addBox(baseWorld, 'solid', fed.x, 8.8, fed.z, 24, 0.2, 1.0, [1.0, 0.88, 0.55], { emissive: 0.9 }); // Vault ceiling light
+  addCrate(fed.x - 10, 0.2, fed.z + 20, 3);
+  addCrate(fed.x - 8,  0.2, fed.z - 1.5, 3);
+  addCrate(fed.x + 8,  0.2, fed.z - 1.5, 3);
+  addPickup('gpu',   fed.x, 1.2, fed.z - 2.0, 'FED RESERVE TENSOR GPU');
+
+  // One WTC Spire
+  const wtc = MONUMENTS.find(m => m.id === 'wtc');
+  addBox(baseWorld, 'marble', wtc.x, 13, wtc.z, 34, 26, 34, [0.46,0.49,0.52], { collide: true, uvTile: 12 });
+  addCylinder(baseWorld, 'porticoGlass', wtc.x, 110, wtc.z, 13, 18, 170, 8, [0.68,0.82,0.92]);
+  addCylinder(baseWorld, 'solid', wtc.x, 222, wtc.z, 0.4, 2.0, 56, 8, [0.84,0.87,0.90]);
+  addBox(baseWorld, 'solid', wtc.x, 251, wtc.z, 2.6, 2.6, 2.6, [1.0,0.15,0.12], { emissive: 1.0 });
+  addCrate(wtc.x + 22, 0, wtc.z + 18, 3);
+
+  // --- ENTERABLE FULTON TRANSIT HUB OCULUS (Linked directly to B1 North Subway Stairs!) ---
+  const ful = MONUMENTS.find(m => m.id === 'fulton');
+  addBox(baseWorld, 'floorTile', ful.x, 0.1, ful.z, 25, 0.25, 23, [0.78,0.82,0.85], { uvTile: 4 });
+  floorZones.push({ minX: ful.x - 12.5, maxX: ful.x + 12.5, minZ: ful.z - 11.5, maxZ: ful.z + 12, y0: 0.2, y1: 0.2, axis: null });
+  addBox(baseWorld, 'porticoGlass', ful.x - 12.5, 7, ful.z, 1.0, 14, 24, [0.78,0.88,0.94], { collide: true, uvTile: 10 });
+  addBox(baseWorld, 'porticoGlass', ful.x + 12.5, 7, ful.z, 1.0, 14, 24, [0.78,0.88,0.94], { collide: true, uvTile: 10 });
+  addBox(baseWorld, 'porticoGlass', ful.x, 7, ful.z - 11.5, 26, 14, 1.0, [0.78,0.88,0.94], { collide: true, uvTile: 10 });
+  // Open South Concourse Portal facing B1 North Subway Exit Stairs!
+  addBox(baseWorld, 'porticoGlass', ful.x - 9.0, 7, ful.z + 11.5, 8.0, 14, 1.0, [0.78,0.88,0.94], { collide: true, uvTile: 10 });
+  addBox(baseWorld, 'porticoGlass', ful.x + 9.0, 7, ful.z + 11.5, 8.0, 14, 1.0, [0.78,0.88,0.94], { collide: true, uvTile: 10 });
+  addBox(baseWorld, 'porticoGlass', ful.x, 10.5, ful.z + 11.5, 10.5, 7, 1.0, [0.78,0.88,0.94]);
+  addHippedRoof(baseWorld, 'porticoGlass', ful.x, 14, ful.z, 26, 24, 9, 8, 7, [0.85,0.95,1.0]);
+  // Interior MTA Glowing Departure Board + Spare Electronics
+  addBox(baseWorld, 'solid', ful.x, 4.2, ful.z - 10.6, 12.0, 2.2, 0.25, [0.16, 0.78, 0.96], { emissive: 0.9 });
+  addPickup('fuse', ful.x + 4, 0.95, ful.z - 3, 'ELECTRIC FUSE (FULTON CONCOURSE)');
+  addCrate(ful.x - 6, 0.2, ful.z - 4, 2);
+
+  // Trinity Church Outpost (Safe Zone + Outdoor Recycler + Auto-Turret Base!)
+  const tri = MONUMENTS.find(m => m.id === 'trinity');
+  addBox(baseWorld, 'marble', tri.x, 10, tri.z, 26, 20, 18, [0.38,0.34,0.32], { collide: true, uvTile: 10 });
+  addCylinder(baseWorld, 'marble', tri.x + 10, 36, tri.z, 0.6, 6.2, 46, 8, [0.36,0.32,0.30]);
+  addBox(rustProps, 'solid', tri.x + 15, 6, tri.z, 2.0, 2.0, 2.0, [0.28,0.92,0.45], { emissive: 0.9 });
+  addRecyclerModel(-96.0, 0.0, 24.0); // Safe Zone Recycler right beside Trinity Subway Exit!
+  addCylinder(baseWorld, 'solid', -99.0, 1.2, 19.0, 0.55, 0.85, 2.4, 8, [0.22, 0.30, 0.26]); // Safe-Zone Turret Tripod!
+
+  // Zuccotti Bandit Camp
+  const zuc = MONUMENTS.find(m => m.id === 'zuccotti');
+  addBox(rustProps, 'solid', zuc.x-8, 2.2, zuc.z-6, 8, 4.4, 6, [0.46,0.31,0.24], { collide: true });
+  addBox(rustProps, 'solid', zuc.x+7, 2.2, zuc.z+7, 7, 4.4, 5, [0.35,0.42,0.38], { collide: true });
+  addCylinder(rustProps, 'solid', zuc.x, 0.9, zuc.z, 0.2, 1.1, 1.8, 6, [1.0,0.48,0.12], 1.0);
+
+  // Charging Bull Plaza (Starter Fuse + Green Keycard!)
+  const bull = MONUMENTS.find(m => m.id === 'bull');
+  addCylinder(baseWorld, 'marble', bull.x, 0.35, bull.z, 6.0, 6.8, 0.7, 12, [0.76,0.73,0.68]);
+  addBox(baseWorld, 'solid', bull.x, 2.2, bull.z, 3.0, 2.2, 5.2, [0.48,0.36,0.22], { collide: true });
+  addBox(baseWorld, 'solid', bull.x, 1.9, bull.z-3.1, 2.0, 1.7, 1.8, [0.52,0.39,0.24]);
+  addPickup('fuse',  bull.x + 8, 0.85, bull.z - 2, 'STARTER ELECTRIC FUSE');
+  addPickup('green', bull.x + 8, 0.85, bull.z + 3, 'STARTER GREEN KEYCARD');
+  addCrate(bull.x + 10, 0, bull.z + 6, 1);
+
+  // Battery Park Harbor
+  const bat = MONUMENTS.find(m => m.id === 'battery');
+  addBox(baseWorld, 'solid', bat.x, 0.4, bat.z + 24, 22, 1.6, 62, [0.32,0.28,0.24]);
+  addBox(rustProps, 'solid', bat.x-5, 2.6, bat.z+16, 4.5, 3.6, 11, [0.58,0.21,0.16], { collide: true });
+  addBox(rustProps, 'solid', bat.x+5, 2.6, bat.z+30, 4.5, 3.6, 11, [0.18,0.35,0.48], { collide: true });
+  addPickup('fuse', bat.x, 0.85, bat.z + 12, 'HARBOR ELECTRIC FUSE');
+  addCrate(bat.x, 0, bat.z + 8, 1);
+
+  // Procedural Financial District Skyscrapers
+  const rng = mulberry32(202612);
+  const tints = [[0.88,0.86,0.82],[0.78,0.82,0.86],[0.92,0.85,0.76],[0.70,0.76,0.82]];
+  for (let gx = -245; gx <= 235; gx += 34) {
+    for (let gz = -315; gz <= 235; gz += 34) {
+      const x = gx + (rng()-0.5)*6, z = gz + (rng()-0.5)*6;
+      if (!pointInPoly(x, z, MANHATTAN_POLY) || Math.hypot(x+40, z-246) < 76) continue;
+      let blocked = false;
+      for (const r of ROADS) if (distPointToSeg(x, z, r.x1, r.z1, r.x2, r.z2) < r.width/2 + 13) { blocked = true; break; }
+      if (blocked || Math.hypot(x+2, z-4) < 52) continue;
+      if (x > 16 && x < 66 && z > 32 && z < 78) continue;
+      if (x > -54 && x < -14 && z > 36 && z < 76) continue; // Keep Café Bellini (SW Broad & Wall) clear!
+      // Keep Federal Hall (26 Wall St) and Brooklyn Bridge approach ramp clear!
+      if (x > 26 && x < 70 && z > -18 && z < 24) continue;
+      if (x > 110 && x < 260 && z > -165 && z < -128) continue;
+      for (const m of MONUMENTS) if (Math.hypot(x-m.x, z-m.z) < m.radius + 12) { blocked = true; break; }
+      if (blocked) continue;
+      const w = 16 + rng()*11, d = 16 + rng()*11;
+      const isHouseOfMorgan = x > 15 && x < 88 && z > 18 && z < 88;
+      const h = isHouseOfMorgan ? 14 + rng()*4 : (26 + rng()*88) * Math.max(0.35, 1.12 - Math.hypot(x, z+20)/330);
+      addBox(procCity, rng()>0.65 ? 'towerWin' : 'skyscraper', x, h/2, z, w, h, d, tints[Math.floor(rng()*tints.length)], { collide: true, isProc: true, uvTile: 16 });
+      // Rooftop mechanical penthouse & skyline spire/aviation beacon on tall towers
+      if (h > 44) {
+        addBox(procCity, 'solid', x, h + 1.8, z, w * 0.54, 3.6, d * 0.54, [0.34, 0.35, 0.38]);
+      }
+      if (h > 68) {
+        const spH = 12 + rng() * 14;
+        addCylinder(procCity, 'solid', x, h + 3.6 + spH / 2, z, 0.14, 0.55, spH, 6, [0.68, 0.71, 0.75]);
+        addBox(procCity, 'solid', x, h + 3.6 + spH + 0.35, z, 0.75, 0.75, 0.75, [1.0, 0.22, 0.18], { emissive: 1.0 });
+      }
+      buildingFootprints.push({ x, z, w, d, h });
+    }
+  }
+  // Low silhouette blocks across Brooklyn & Jersey City shores
+  for (const [bx, bz, bw, bd, bh] of [
+    [435,-240,26,30,34],[440,-140,28,24,42],[420,-40,26,28,38],[395,60,24,26,32],[365,165,28,24,28],
+    [-435,-210,28,28,48],[-430,-90,26,30,64],[-420,40,28,26,56],[-405,160,26,26,40]
+  ]) {
+    addBox(baseWorld, 'skyscraper', bx, bh/2, bz, bw, bh, bd, [0.68,0.72,0.76], { uvTile: 16 });
+    buildingFootprints.push({ x: bx, z: bz, w: bw, d: bd, h: bh });
+  }
+}
+
+// =========================================================================
+// 6B. CAFÉ BELLINI — OLD-SCHOOL WALL STREET MOBSTER CAFÉ & BACK-ROOM LOUNGE
+// (SW corner of Broad & Wall St: X: -44..-24, Z: 46..66, Floor Y = 0.40m)
+// =========================================================================
+function buildMobsterCafe() {
+  const cx = -34, cz = 56;
+  const mahog = [0.28, 0.14, 0.09], brass = [0.86, 0.68, 0.28], velvet = [0.58, 0.10, 0.14];
+  const cream = [0.94, 0.90, 0.82], darkTrim = [0.14, 0.11, 0.10], felt = [0.09, 0.38, 0.20];
+
+  // Checkered terrazzo floor slab (Y=0.40) + gentle sidewalk entry step ramp
+  addBox(baseWorld, 'checkFloor', cx, 0.20, cz, 20.4, 0.40, 20.4, [1, 1, 1], { uvTile: 4.5 });
+  floorZones.push({ minX: -44.2, maxX: -23.5, minZ: 45.8, maxZ: 66.2, y0: 0.40, y1: 0.40, axis: null });
+  floorZones.push({ minX: -23.8, maxX: -22.2, minZ: 53.5, maxZ: 58.5, y0: 0.40, y1: 0.24, axis: 'x' });
+
+  // Outer Red-Brick Walls (East wall facing Broad St has wide 4.4m open entry Z: 53.8..58.2)
+  addBox(baseWorld, 'cafeBrick', -44.0, 2.5, cz, 0.8, 4.6, 20.4, [1, 1, 1], { collide: true, uvTile: 5 });
+  addBox(baseWorld, 'cafeBrick', cx, 2.5, 46.0, 20.4, 4.6, 0.8, [1, 1, 1], { collide: true, uvTile: 5 });
+  addBox(baseWorld, 'cafeBrick', cx, 2.5, 66.0, 20.4, 4.6, 0.8, [1, 1, 1], { collide: true, uvTile: 5 });
+  addBox(baseWorld, 'cafeBrick', -24.0, 2.5, 49.9, 0.8, 4.6, 7.8, [1, 1, 1], { collide: true, uvTile: 4 });
+  addBox(baseWorld, 'cafeBrick', -24.0, 2.5, 62.1, 0.8, 4.6, 7.8, [1, 1, 1], { collide: true, uvTile: 4 });
+  addBox(baseWorld, 'solid', -24.0, 4.15, cz, 0.86, 1.3, 4.6, darkTrim); // Entry lintel
+  // Warm illuminated storefront display windows facing Broad St
+  addBox(baseWorld, 'solid', -23.56, 2.25, 50.0, 0.08, 2.2, 5.2, [1.0, 0.86, 0.62], { emissive: 0.48 });
+  addBox(baseWorld, 'solid', -23.56, 2.25, 62.0, 0.08, 2.2, 5.2, [1.0, 0.86, 0.62], { emissive: 0.48 });
+
+  // Classic Striped Crimson & Cream Canvas Awning + Glowing Neon Marquees!
+  addBox(baseWorld, 'cafeAwning', -22.3, 3.65, cz, 3.2, 0.34, 17.6, [1, 1, 1], { uvTile: 3.5 });
+  addBox(baseWorld, 'cafeSign', -23.52, 4.75, cz, 0.14, 1.45, 7.4, [1, 1, 1], { uvStretch: true, emissive: 0.95 });
+  addBox(baseWorld, 'cafeSign', cx, 4.75, 45.52, 7.4, 1.45, 0.14, [1, 1, 1], { uvStretch: true, emissive: 0.95 });
+
+  // Upper 2-Story Classic NYC Brownstone Tenement Shell (hidden in Int Cutaway so you see inside!)
+  addBox(exteriorShell, 'solid', cx, 4.7, cz, 20.6, 0.35, 20.6, darkTrim);
+  addBox(exteriorShell, 'cafeBrick', cx, 9.2, cz, 20.2, 8.8, 20.2, [0.95, 0.92, 0.90], { uvTile: 6 });
+  addBox(exteriorShell, 'solid', cx, 13.75, cz, 21.0, 0.55, 21.0, [0.24, 0.21, 0.19]); // Ornamental NYC roof cornice
+  // Warm glowing apartment windows on 2F & 3F above Café Bellini
+  for (const wy of [7.2, 10.8]) {
+    for (const wz of [49.5, 53.8, 58.2, 62.5]) {
+      addBox(exteriorShell, 'solid', -23.84, wy, wz, 0.12, 1.9, 1.3, [0.98, 0.82, 0.52], { emissive: 0.42 });
+    }
+    for (const wx of [-40.5, -36.2, -31.8, -27.5]) {
+      addBox(exteriorShell, 'solid', wx, wy, 45.84, 1.3, 1.9, 0.12, [0.98, 0.82, 0.52], { emissive: 0.42 });
+    }
+  }
+  // Suspended Warm Brass Pendant Lamps inside Café (auto-hidden in Cutaway)
+  for (const [lx, lz] of [[-28.0, 52.0], [-28.0, 60.0], [-39.5, 56.0]]) {
+    addCylinder(exteriorShell, 'solid', lx, 4.15, lz, 0.04, 0.04, 0.9, 6, brass);
+    addCylinder(exteriorShell, 'solid', lx, 3.60, lz, 0.18, 0.42, 0.28, 10, [1.0, 0.84, 0.48], 0.95);
+  }
+
+  // Sidewalk Bistro Patio Tables, Chairs, Espresso Cups & Planters (East sidewalk X=-21.4)
+  for (const tz of [49.5, 52.5, 60.5]) {
+    addCylinder(baseWorld, 'solid', -21.4, 0.62, tz, 0.08, 0.16, 0.72, 8, darkTrim);
+    addCylinder(baseWorld, 'solid', -21.4, 1.00, tz, 0.62, 0.62, 0.07, 12, cream);
+    addCylinder(baseWorld, 'solid', -21.25, 1.09, tz + 0.12, 0.07, 0.06, 0.11, 8, [0.98, 0.97, 0.94]); // Espresso cup
+    addBox(baseWorld, 'solid', -22.25, 0.56, tz, 0.44, 0.58, 0.44, mahog); // Bistro chair
+    addBox(baseWorld, 'solid', -20.55, 0.56, tz, 0.44, 0.58, 0.44, mahog);
+  }
+  for (const pz of [53.6, 58.4]) {
+    addBox(baseWorld, 'solid', -23.1, 0.62, pz, 0.75, 0.75, 0.75, [0.24, 0.15, 0.11]);
+    addBox(baseWorld, 'solid', -23.1, 1.32, pz, 0.68, 0.85, 0.68, [0.16, 0.36, 0.18]);
+  }
+
+  // Interior Front Espresso Bar (X=-30.5, Z: 48.8..57.2) + Chrome Espresso Machine + Cannoli Case
+  addBox(baseWorld, 'woodPanel', -30.5, 0.95, 53.0, 1.15, 1.10, 8.4, [1, 1, 1], { collide: true, uvTile: 2.5 });
+  addBox(baseWorld, 'marble', -30.5, 1.54, 53.0, 1.38, 0.12, 8.7, cream);
+  addCylinder(baseWorld, 'solid', -29.82, 0.54, 53.0, 0.04, 0.04, 8.2, 6, brass); // Brass footrail (vertical post cap)
+  // Gleaming Chrome Dual-Group Italian Espresso Machine
+  addBox(baseWorld, 'solid', -30.55, 1.98, 52.2, 0.78, 0.76, 1.45, [0.78, 0.82, 0.86]);
+  addBox(baseWorld, 'solid', -30.18, 2.02, 52.2, 0.10, 0.32, 1.18, brass);
+  addBox(baseWorld, 'solid', -30.14, 2.24, 52.2, 0.08, 0.10, 0.36, [1.0, 0.38, 0.16], { emissive: 0.95 }); // Boiler pilot glow
+  // Illuminated Glass Cannoli & Pastry Showcase
+  addBox(baseWorld, 'solid', -30.45, 1.92, 55.2, 0.86, 0.66, 2.2, [0.85, 0.92, 0.96], { emissive: 0.22 });
+  addBox(baseWorld, 'solid', -30.45, 1.78, 55.2, 0.66, 0.16, 1.8, [0.88, 0.68, 0.34]); // Cannoli trays
+  // Back Espresso Shelf Wall with warm liquor/coffee backlighting
+  addBox(baseWorld, 'woodPanel', -34.2, 2.15, 50.8, 0.65, 3.4, 5.2, [0.85, 0.78, 0.72], { uvTile: 2 });
+  addBox(baseWorld, 'solid', -33.82, 2.55, 50.8, 0.08, 0.18, 4.4, [1.0, 0.82, 0.42], { emissive: 0.9 });
+
+  // Red-Velvet Corner Booths (South Wall Z=64.0 & North Wall Z=47.8)
+  for (const bx of [-27.2, -31.8]) {
+    addBox(baseWorld, 'solid', bx, 0.98, 64.4, 3.2, 1.15, 1.0, velvet, { collide: true });
+    addBox(baseWorld, 'solid', bx, 0.92, 62.7, 2.2, 0.12, 1.15, mahog);
+    addCylinder(baseWorld, 'solid', bx, 0.65, 62.7, 0.12, 0.18, 0.52, 8, darkTrim);
+    addBox(baseWorld, 'solid', bx, 1.18, 62.7, 0.22, 0.36, 0.22, [1.0, 0.78, 0.36], { emissive: 0.95 }); // Warm brass table lamp
+  }
+
+  // Divider Partition -> Back-Room Syndicate Poker Lounge (Open archway Z: 53.5..58.5)
+  addBox(baseWorld, 'woodPanel', -35.0, 2.5, 49.8, 0.55, 4.2, 7.6, [0.75, 0.68, 0.62], { collide: true, uvTile: 2.5 });
+  addBox(baseWorld, 'woodPanel', -35.0, 2.5, 62.2, 0.55, 4.2, 7.6, [0.75, 0.68, 0.62], { collide: true, uvTile: 2.5 });
+  addBox(baseWorld, 'solid', -35.0, 4.1, cz, 0.62, 1.1, 5.2, velvet); // Crimson velvet archway valance
+
+  // Back-Room Syndicate Lounge: Burgundy Carpet + Emerald Poker Table + Gold Chips + Safe
+  addBox(baseWorld, 'solid', -39.5, 0.42, cz, 7.6, 0.05, 10.4, [0.36, 0.08, 0.11]);
+  addCylinder(baseWorld, 'solid', -39.5, 0.78, cz, 0.38, 0.56, 0.76, 10, mahog);
+  addCylinder(baseWorld, 'solid', -39.5, 1.18, cz, 1.85, 1.85, 0.16, 14, mahog);
+  addCylinder(baseWorld, 'solid', -39.5, 1.27, cz, 1.58, 1.58, 0.04, 14, felt); // Emerald poker felt
+  colliders.push({ minX: -41.1, maxX: -37.9, minZ: 54.4, maxZ: 57.6, minY: 0.4, maxY: 1.5 });
+  // Poker chip stacks + cash bundles on table
+  addCylinder(baseWorld, 'solid', -39.1, 1.38, 55.6, 0.12, 0.12, 0.18, 8, [0.96, 0.78, 0.22], 0.35);
+  addCylinder(baseWorld, 'solid', -39.9, 1.36, 56.4, 0.12, 0.12, 0.14, 8, [0.88, 0.18, 0.20], 0.25);
+  addBox(baseWorld, 'solid', -39.5, 1.33, 55.9, 0.34, 0.09, 0.20, [0.16, 0.58, 0.26]); // Cash stack
+  // Back-Room Syndicate Armored Safe & Vintage Ledger Desk (NW corner)
+  addBox(baseWorld, 'solid', -42.6, 1.15, 48.2, 1.45, 1.55, 1.35, [0.16, 0.18, 0.21], { collide: true });
+  addCylinder(baseWorld, 'solid', -41.84, 1.18, 48.2, 0.22, 0.22, 0.10, 8, brass);
+  // Collectible Syndicate Optical Fiber & Starter Fuse tucked on the side credenza
+  addBox(baseWorld, 'woodPanel', -42.8, 0.92, 62.5, 1.1, 1.0, 3.2, [0.82, 0.74, 0.66], { collide: true });
+  addPickup('fiber', -42.0, 1.25, 62.5, 'SYNDICATE CO-LO FIBER');
+  buildingFootprints.push({ x: cx, z: cz, w: 20, d: 20, h: 14 });
+}
+
+// =========================================================================
+// 6A. REALISTIC NYC STREET FURNITURE, TRAFFIC POLES, TREES & PARKED CARS
+// (Grouped here so beginners can easily customize street props!)
+// =========================================================================
+function buildStreetDetails() {
+  // 1. NYC Cantilevered Mast-Arm Traffic Signal Poles + Yellow Signal Housings + Green Street Name Blades
+  for (const s of TRAFFIC_SIGNALS) {
+    addCylinder(baseWorld, 'solid', s.x, 0.35, s.z, 0.24, 0.30, 0.5, 6, [0.24, 0.26, 0.28]);
+    addCylinder(baseWorld, 'solid', s.x, 3.4,  s.z, 0.12, 0.16, 6.2, 6, [0.28, 0.30, 0.33]);
+    // Horizontal mast arm overhanging roadway
+    const armLen = Math.hypot(s.armDx, s.armDz);
+    const armAng = Math.atan2(s.armDx, s.armDz);
+    const mx = s.x + s.armDx * 0.5, mz = s.z + s.armDz * 0.5;
+    addBox(baseWorld, 'solid', mx, 6.1, mz, 0.16, 0.18, armLen, [0.30, 0.32, 0.35], { rotY: armAng });
+    // Classic NYC yellow traffic light housing at tip of arm (bulbs drawn live in js/main.js)
+    const tx = s.x + s.armDx, tz = s.z + s.armDz;
+    addBox(baseWorld, 'solid', tx, 5.45, tz, 0.44, 1.25, 0.44, [0.92, 0.72, 0.14]);
+    // Pedestrian crosswalk signal box at eye level on pole
+    addBox(baseWorld, 'solid', s.x, 2.75, s.z, 0.36, 0.48, 0.36, [0.16, 0.18, 0.20]);
+    // Iconic NYC DOT printed green street-name sign blade ("WALL ST • BROAD") mounted below mast arm
+    addBox(baseWorld, 'streetSign', s.x + s.armDx * 0.35, 5.72, s.z + s.armDz * 0.35, 0.08, 0.34, 1.75, [1, 1, 1], { rotY: armAng, uvStretch: true });
+  }
+
+  // 1B. Iconic NYC Sidewalk Subway Ventilation Grates (flush along Wall St & Broad St granite curbs!)
+  for (const [gx, gz, gw, gd] of [
+    [-25.5, 20.6, 3.6, 1.6], [19.5, 20.6, 3.6, 1.6], [42.0, 20.2, 3.8, 1.6],
+    [-42.0, 41.2, 4.2, 1.6], [32.0, 40.8, 3.8, 1.6], [-23.5, 64.0, 1.6, 4.2], [11.5, 76.0, 1.6, 4.2]
+  ]) {
+    addBox(baseWorld, 'grate', gx, 0.246, gz, gw, 0.02, gd, [0.92, 0.94, 0.96], { uvTile: 1.4 });
+  }
+
+  // 2. Iconic Wall Street Anti-Vehicle Steel & Granite Security Bollards (fronting NYSE & 11 Wall!)
+  for (let bx = -22.5; bx <= 1.5; bx += 3.0) {
+    addCylinder(baseWorld, 'solid', bx, 0.68, 22.0, 0.16, 0.18, 0.92, 8, [0.24, 0.26, 0.28]);
+    addCylinder(baseWorld, 'solid', bx, 1.15, 22.0, 0.15, 0.16, 0.08, 8, [0.76, 0.78, 0.80]);
+  }
+  for (let bx = 9.0; bx <= 23.0; bx += 3.5) {
+    addCylinder(baseWorld, 'solid', bx, 0.68, 22.0, 0.16, 0.18, 0.92, 8, [0.24, 0.26, 0.28]);
+    addCylinder(baseWorld, 'solid', bx, 1.15, 22.0, 0.15, 0.16, 0.08, 8, [0.76, 0.78, 0.80]);
+  }
+
+  // 3. Classic NYC Fire Hydrants (red cast-iron body + silver nozzle cap)
+  const HYDRANTS = [
+    [-21.2, 22.0], [16.5, 22.0], [23.0, 39.2], [58.0, 39.2],
+    [-61.5, 39.2], [-21.0, 68.0], [9.2, 68.0], [72.0, 21.0]
+  ];
+  for (const [hx, hz] of HYDRANTS) {
+    addCylinder(baseWorld, 'solid', hx, 0.62, hz, 0.16, 0.19, 0.76, 8, [0.78, 0.16, 0.14]);
+    addCylinder(baseWorld, 'solid', hx, 1.06, hz, 0.10, 0.17, 0.18, 8, [0.80, 0.82, 0.85]);
+    addBox(baseWorld, 'solid', hx, 0.76, hz, 0.44, 0.14, 0.14, [0.72, 0.14, 0.12]);
+  }
+
+  // 4. NYC Corner Wire Trash Cans & Blue USPS Mailboxes
+  for (const [tx, tz] of [[-18.2, 21.8], [3.5, 21.8], [-18.2, 40.5], [10.0, 41.2], [56.0, 40.5], [-61.0, 40.5]]) {
+    addCylinder(baseWorld, 'solid', tx, 0.68, tz, 0.28, 0.24, 0.88, 8, [0.14, 0.30, 0.20]);
+  }
+  for (const [mx, mz] of [[-16.5, 40.6], [24.2, 40.6], [62.5, 20.6]]) {
+    addBox(baseWorld, 'solid', mx, 0.86, mz, 0.56, 1.24, 0.54, [0.10, 0.26, 0.58]);
+    addBox(baseWorld, 'solid', mx, 1.52, mz, 0.58, 0.18, 0.56, [0.08, 0.20, 0.48]);
+  }
+
+  // 5. Sleek Glass & Steel MTA Bus Stop Shelters (Broadway & East Wall St)
+  const addBusShelter = (cx, cz, rotY) => {
+    const ca = Math.cos(rotY), sa = Math.sin(rotY);
+    const wp = (lx, lz) => [cx + lx * ca + lz * sa, cz - lx * sa + lz * ca];
+    // Roof canopy + rear steel frame + bench + glowing ad lightbox
+    addBox(baseWorld, 'solid', cx, 2.85, cz, 4.4, 0.16, 1.85, [0.20, 0.22, 0.25], { rotY });
+    const [bx, bz] = wp(0, -0.78);
+    addBox(baseWorld, 'porticoGlass', bx, 1.55, bz, 4.1, 2.4, 0.12, [0.78, 0.88, 0.94], { rotY, uvStretch: true });
+    const [sx, sz] = wp(0, -0.35);
+    addBox(baseWorld, 'solid', sx, 0.72, sz, 2.8, 0.14, 0.52, [0.46, 0.34, 0.22], { rotY });
+    for (const px of [-2.0, 2.0]) {
+      const [pxw, pzw] = wp(px, 0.65);
+      addCylinder(baseWorld, 'solid', pxw, 1.55, pzw, 0.06, 0.06, 2.6, 6, [0.24, 0.26, 0.28]);
+    }
+    const [ax, az] = wp(2.05, 0.0);
+    addBox(baseWorld, 'solid', ax, 1.55, az, 0.16, 2.2, 1.35, [0.06, 0.16, 0.22], { rotY });
+    addBox(baseWorld, 'solid', ax + (ca * 0.09), 1.55, az - (sa * 0.09), 0.06, 1.85, 1.12, [0.00, 0.85, 0.72], { rotY, emissive: 0.75 });
+  };
+  addBusShelter(-52.0, 41.8, 0);
+  addBusShelter(78.0, 41.8, 0);
+  addBusShelter(-24.2, 76.0, Math.PI / 2);
+
+  // 6. Manhattan Street Trees in Granite Tree Pits (Wall St, Federal Hall, QuantInvests Plaza, Broad St)
+  const STREET_TREES = [
+    [66.0, 20.0], [84.0, 20.0], [104.0, 19.6], [122.0, 19.6],
+    [66.0, 41.6], [94.0, 41.6], [116.0, 41.6],
+    [-36.0, 41.8], [-58.0, 41.8], [-76.0, 41.8],
+    [-24.2, 58.0], [-24.2, 92.0], [11.8, 62.0], [11.8, 96.0]
+  ];
+  for (const [tx, tz] of STREET_TREES) {
+    // Granite tree pit curb + dark soil bed
+    addBox(baseWorld, 'solid', tx, 0.30, tz, 2.1, 0.20, 2.1, [0.68, 0.67, 0.64]);
+    addBox(baseWorld, 'solid', tx, 0.36, tz, 1.65, 0.12, 1.65, [0.22, 0.18, 0.14]);
+    // Tapered trunk + 2-tier natural urban foliage crown
+    addCylinder(baseWorld, 'solid', tx, 1.85, tz, 0.16, 0.24, 3.1, 6, [0.34, 0.24, 0.16]);
+    addCylinder(baseWorld, 'solid', tx, 3.85, tz, 1.15, 1.85, 2.0, 8, [0.18, 0.34, 0.19]);
+    addCylinder(baseWorld, 'solid', tx, 5.15, tz, 0.35, 1.25, 1.4, 8, [0.22, 0.40, 0.22]);
+  }
+
+  // 7. Curbside Parked Wall Street Vehicles (Multi-part sedans/SUVs cleanly tucked along street curbs!)
+  const addParkedCar = (cx, cz, rotY, bodyCol, isCab = false) => {
+    const ca = Math.cos(rotY), sa = Math.sin(rotY);
+    const wp = (lx, lz) => [cx + lx * ca + lz * sa, cz - lx * sa + lz * ca];
+    // Lower chassis + hood + dark glass cabin + roof
+    addBox(baseWorld, 'solid', cx, 0.64, cz, 1.86, 0.58, 4.35, bodyCol, { rotY, collide: false });
+    const [rx, rz] = wp(0, -0.25);
+    addBox(baseWorld, 'solid', rx, 1.16, rz, 1.56, 0.50, 2.05, [0.11, 0.14, 0.18], { rotY });
+    addBox(baseWorld, 'solid', rx, 1.42, rz, 1.48, 0.08, 1.88, bodyCol, { rotY });
+    if (isCab) addBox(baseWorld, 'solid', rx, 1.56, rz + sa * 0.0, 0.56, 0.20, 0.24, [1.0, 0.90, 0.45], { rotY, emissive: 0.45 });
+    // 4 rubber tires + silver alloy rims
+    for (const wx of [-0.90, 0.90]) for (const wz of [-1.32, 1.32]) {
+      const [px, pz] = wp(wx, wz);
+      addBox(baseWorld, 'solid', px, 0.40, pz, 0.24, 0.56, 0.56, [0.09, 0.10, 0.11], { rotY });
+      addBox(baseWorld, 'solid', px, 0.40, pz, 0.26, 0.28, 0.28, [0.68, 0.72, 0.76], { rotY });
+    }
+    // Front & rear bumpers
+    const [fx, fz] = wp(0, 2.20), [bx, bz] = wp(0, -2.20);
+    addBox(baseWorld, 'solid', fx, 0.46, fz, 1.88, 0.22, 0.16, [0.18, 0.19, 0.21], { rotY });
+    addBox(baseWorld, 'solid', bx, 0.46, bz, 1.88, 0.22, 0.16, [0.18, 0.19, 0.21], { rotY });
+  };
+  addParkedCar( 6.6,  64.0,  0.0,        [0.12, 0.14, 0.18], false); // Black Wall St Town Car on Broad St
+  addParkedCar( 6.8,  74.0,  0.0,        [0.95, 0.74, 0.12], true);  // Parked Yellow Cab on Broad St
+  addParkedCar( 7.0,  86.0,  0.0,        [0.24, 0.28, 0.34], false); // Silver Executive Sedan
+  addParkedCar(-17.8, 72.0,  Math.PI,    [0.14, 0.16, 0.20], false); // Black SUV on West Broad St
+  addParkedCar( 74.0, 23.2,  Math.PI/2,  [0.12, 0.15, 0.19], false); // Black Town Car on Wall St East
+  addParkedCar( 86.0, 23.4,  Math.PI/2,  [0.95, 0.74, 0.12], true);  // Yellow Cab on Wall St East
+}
+
+buildManhattanWorld();
+
+
+const baseDraws = uploadGroup(baseWorld);
+const procDraws = uploadGroup(procCity);
+const shellDraws = uploadGroup(exteriorShell);
+const rustDraws = uploadGroup(rustProps);
+const dynBuf = gl.createBuffer();
+
+
+// =========================================================================
+// 6B. REAL-WORLD GEOJSON 3D BUILDING & STREET IMPORTER (NYC OPEN DATA + OSM)
+// =========================================================================
+const NYSE_LAT = 40.706877, NYSE_LON = -74.011265;
+const M_PER_LAT = 111132.0;
+const M_PER_LON = 111320.0 * Math.cos(NYSE_LAT * Math.PI / 180);
+
+
+function parseBuildingHeight(props, unitMode) {
+  if (!props) return 28;
+  const p = {};
+  for (const [k, v] of Object.entries(props)) p[k.toLowerCase()] = v;
+
+  // Detect NYC Open Data attributes (heightroof / bin / cnstrct_yr are in feet)
+  const isNYC = p.heightroof !== undefined || p.bin !== undefined || p.cnstrct_yr !== undefined || p.groundelev !== undefined;
+  const raw = p.heightroof ?? p.height_roof ?? p.height ?? p.bldg_height ?? p.roof_height;
+  if (raw !== undefined && raw !== null && raw !== '') {
+    const str = String(raw).trim().toLowerCase();
+    const num = parseFloat(str);
+    if (Number.isFinite(num) && num > 1) {
+      if (str.includes('ft') || str.includes("'")) return Math.min(460, num * 0.3048);
+      if (str.includes('m')) return Math.min(460, num);
+      if (unitMode === 'ft' || (unitMode === 'auto' && isNYC)) return Math.min(460, num * 0.3048);
+      return Math.min(460, num);
+    }
+  }
+  const lvls = parseFloat(p['building:levels'] ?? p.levels ?? p.numfloors ?? p.floors);
+  if (Number.isFinite(lvls) && lvls > 0) return Math.min(460, lvls * 3.8);
+  return 26;
+}
+
+
+function clearGeoJSON() {
+  geoState.draws.forEach(d => gl.deleteBuffer(d.buf));
+  geoState.draws = []; geoState.polys = []; geoState.roads = []; geoState.colliders = [];
+  geoState.loaded = false; geoState.tris = 0; geoState.bCount = 0; geoState.rCount = 0;
+  document.getElementById('geo-badge').textContent = 'CITY: PROCEDURAL';
+  document.getElementById('geo-status').textContent = 'Restored procedural Lower Manhattan city blocks.';
+  if (mapOpen) drawRustMap();
+}
+
+function importGeoJSON(data, sourceLabel = 'GeoJSON') {
+  const features = [];
+  const collect = obj => {
+    if (!obj) return;
+    if (obj.type === 'FeatureCollection' && Array.isArray(obj.features)) obj.features.forEach(collect);
+    else if (obj.type === 'Feature' && obj.geometry) features.push(obj);
+    else if (obj.type && obj.coordinates) features.push({ type: 'Feature', properties: {}, geometry: obj });
+  };
+  collect(data);
+  if (!features.length) { showToast('No valid GeoJSON features found.'); return; }
+
+  // Determine projection origin (default NYSE GPS; auto-center if dataset is outside NYC)
+  let sampleLon = NYSE_LON, sampleLat = NYSE_LAT, foundCoord = false;
+  const findFirst = c => {
+    if (foundCoord || !Array.isArray(c)) return;
+    if (typeof c[0] === 'number' && typeof c[1] === 'number') { sampleLon = c[0]; sampleLat = c[1]; foundCoord = true; }
+    else c.forEach(findFirst);
+  };
+  for (const f of features) { findFirst(f.geometry.coordinates); if (foundCoord) break; }
+
+  let refLon = NYSE_LON, refLat = NYSE_LAT, mLon = M_PER_LON, offZ = -6;
+  const distFromNYSE = Math.hypot((sampleLon - NYSE_LON) * M_PER_LON, (sampleLat - NYSE_LAT) * M_PER_LAT);
+  if (distFromNYSE > 6500) {
+    refLon = sampleLon; refLat = sampleLat;
+    mLon = 111320.0 * Math.cos(refLat * Math.PI / 180);
+    offZ = 0;
+  }
+  const projPt = ([lon, lat]) => [(lon - refLon) * mLon, -(lat - refLat) * M_PER_LAT + offZ];
+
+  const unitMode = document.getElementById('geo-units').value;
+  const cutoutNYSE = document.getElementById('geo-cutout-nyse').checked;
+  geoState.replaceProc = document.getElementById('geo-replace-proc').checked;
+
+  const geoGroup = mkGroup();
+  const newPolys = [], newRoads = [], newCols = [];
+  const tints = [[0.89,0.86,0.80],[0.78,0.83,0.88],[0.93,0.87,0.78],[0.72,0.77,0.83],[0.84,0.82,0.79]];
+  let bCount = 0, rCount = 0;
+
+  const handlePolygon = (coords, props) => {
+    if (!coords || !coords[0] || coords[0].length < 3) return;
+    const ring = coords[0].map(projPt);
+    let minX = Infinity, maxX = -Infinity, minZ = Infinity, maxZ = -Infinity, cx = 0, cz = 0;
+    ring.forEach(([x, z]) => {
+      if (x < minX) minX = x; if (x > maxX) maxX = x;
+      if (z < minZ) minZ = z; if (z > maxZ) maxZ = z;
+      cx += x; cz += z;
+    });
+    cx /= ring.length; cz /= ring.length;
+    // Skip footprints that overlap our custom enterable NYSE Complex or QuantInvests.com HQ
+    if (cutoutNYSE && ((cx > -32 && cx < 28 && cz > -28 && cz < 22) || (cx > 23 && cx < 57 && cz > 39 && cz < 71))) return;
+    // Skip extreme far outliers > 1200m
+    if (Math.hypot(cx, cz) > 1200) return;
+
+    const h = parseBuildingHeight(props, unitMode);
+    const idx = Math.abs(Math.floor(cx * 3 + cz * 7)) % tints.length;
+    const mat = h > 95 ? 'skyscraper' : (idx % 2 === 0 ? 'towerWin' : 'skyscraper');
+    extrudeGeoRing(geoGroup, ring, h, mat, tints[idx], [0.42, 0.43, 0.45]);
+    newPolys.push(ring);
+    newCols.push({ minX, maxX, minZ, maxZ, minY: 0, maxY: h });
+    bCount++;
+  };
+
+  const handleLine = (coords, props) => {
+    if (!coords || coords.length < 2) return;
+    const pts = coords.map(projPt);
+    const w = (props && props.highway && /primary|secondary|trunk/.test(props.highway)) ? 14 : 9.5;
+    for (let i = 0; i < pts.length - 1; i++) {
+      const [x1, z1] = pts[i], [x2, z2] = pts[i + 1];
+      const len = Math.hypot(x2 - x1, z2 - z1);
+      if (len < 0.5 || Math.hypot(x1, z1) > 1200) continue;
+      addBox(geoGroup, 'asphalt', (x1 + x2)/2, 0.14, (z1 + z2)/2, w, 0.12, len + 2, [0.95,0.95,0.95], { rotY: Math.atan2(x2 - x1, z2 - z1), uvTile: 14 });
+    }
+    newRoads.push(pts);
+    rCount++;
+  };
+
+  features.forEach(f => {
+    const g = f.geometry, pr = f.properties || {};
+    if (g.type === 'Polygon') handlePolygon(g.coordinates, pr);
+    else if (g.type === 'MultiPolygon') g.coordinates.forEach(poly => handlePolygon(poly, pr));
+    else if (g.type === 'LineString') handleLine(g.coordinates, pr);
+    else if (g.type === 'MultiLineString') g.coordinates.forEach(line => handleLine(line, pr));
+  });
+
+  // Swap GPU buffers cleanly
+  geoState.draws.forEach(d => gl.deleteBuffer(d.buf));
+  geoState.draws = uploadGroup(geoGroup, false);
+  geoState.tris = geoState.draws.reduce((s, d) => s + d.count / 3, 0);
+  geoState.polys = newPolys;
+  geoState.roads = newRoads;
+  geoState.colliders = newCols;
+  geoState.loaded = true;
+
+  document.getElementById('geo-badge').textContent = `GEOJSON: ${bCount} BLDG`;
+  document.getElementById('geo-status').textContent = `Loaded ${sourceLabel}: ${bCount} extruded buildings, ${rCount} roads (${(geoState.tris/1000).toFixed(1)}k tris). Anchored at ${refLat.toFixed(4)}°N, ${refLon.toFixed(4)}°W.`;
+  if (mapOpen) drawRustMap();
+  showToast(`GEOJSON LOADED: ${bCount} REAL BUILDINGS & ${rCount} ROADS!`);
+}
+
+// Built-In Real Wall Street Landmark Block GeoJSON Sample (Actual GPS Coordinates & Real Heights!)
+const REAL_WALL_ST_SAMPLE_GEOJSON = {
+  type: 'FeatureCollection',
+  features: [
+    // 23 Wall Street (House of Morgan — iconic low-rise 4-story marble corner across Broad & Wall!)
+    { type:'Feature', properties:{ name:'23 Wall St (House of Morgan)', heightroof: 62 },
+      geometry:{ type:'Polygon', coordinates:[[[-74.01085,40.70688],[-74.01038,40.70670],[-74.01055,40.70642],[-74.01102,40.70660],[-74.01085,40.70688]]] } },
+    // Federal Hall National Memorial (26 Wall St — right across Wall St north of NYSE!)
+    { type:'Feature', properties:{ name:'Federal Hall (26 Wall St)', heightroof: 68 },
+      geometry:{ type:'Polygon', coordinates:[[[-74.01056,40.70750],[-74.01012,40.70733],[-74.01030,40.70705],[-74.01074,40.70722],[-74.01056,40.70750]]] } },
+    // 14 Wall Street (Bankers Trust Tower — 165m pyramidal landmark directly north of NYSE!)
+    { type:'Feature', properties:{ name:'14 Wall St (Bankers Trust)', heightroof: 540 },
+      geometry:{ type:'Polygon', coordinates:[[[-74.01122,40.70778],[-74.01075,40.70760],[-74.01095,40.70726],[-74.01142,40.70744],[-74.01122,40.70778]]] } },
+    // 40 Wall Street (The Trump Building — 283m iconic green-spired skyscraper!)
+    { type:'Feature', properties:{ name:'40 Wall St', heightroof: 927 },
+      geometry:{ type:'Polygon', coordinates:[[[-74.01008,40.70724],[-74.00948,40.70701],[-74.00972,40.70662],[-74.01032,40.70685],[-74.01008,40.70724]]] } },
+    // 1 Wall Street (Irving Trust Art Deco Landmark — 199m at Broadway & Wall!)
+    { type:'Feature', properties:{ name:'1 Wall St', heightroof: 654 },
+      geometry:{ type:'Polygon', coordinates:[[[-74.01215,40.70752],[-74.01162,40.70732],[-74.01188,40.70682],[-74.01242,40.70702],[-74.01215,40.70752]]] } },
+    // 15 Broad Street (Equitable Trust — 168m south of House of Morgan)
+    { type:'Feature', properties:{ name:'15 Broad St', heightroof: 550 },
+      geometry:{ type:'Polygon', coordinates:[[[-74.01105,40.70655],[-74.01045,40.70632],[-74.01072,40.70586],[-74.01132,40.70610],[-74.01105,40.70655]]] } },
+    // 20 Broad Street (Adjacent south of NYSE Exchange Hall)
+    { type:'Feature', properties:{ name:'20 Broad St', heightroof: 365 },
+      geometry:{ type:'Polygon', coordinates:[[[-74.01182,40.70652],[-74.01135,40.70634],[-74.01155,40.70596],[-74.01202,40.70614],[-74.01182,40.70652]]] } },
+    // 20 Exchange Place (City Bank-Farmers Trust — 226m)
+    { type:'Feature', properties:{ name:'20 Exchange Pl', heightroof: 741 },
+      geometry:{ type:'Polygon', coordinates:[[[-74.01015,40.70610],[-74.00950,40.70585],[-74.00975,40.70542],[-74.01040,40.70568],[-74.01015,40.70610]]] } },
+    // 48 Wall Street (Bank of New York — 156m)
+    { type:'Feature', properties:{ name:'48 Wall St', heightroof: 513 },
+      geometry:{ type:'Polygon', coordinates:[[[-74.00942,40.70696],[-74.00895,40.70678],[-74.00918,40.70642],[-74.00965,40.70660],[-74.00942,40.70696]]] } },
+    // 60 Wall Street (Deutsche Bank — 227m)
+    { type:'Feature', properties:{ name:'60 Wall St', heightroof: 745 },
+      geometry:{ type:'Polygon', coordinates:[[[-74.00895,40.70675],[-74.00825,40.70648],[-74.00852,40.70602],[-74.00922,40.70628],[-74.00895,40.70675]]] } },
+    // 70 Pine Street (Cities Service Building — 290m!)
+    { type:'Feature', properties:{ name:'70 Pine St', heightroof: 952 },
+      geometry:{ type:'Polygon', coordinates:[[[-74.00815,40.70690],[-74.00752,40.70666],[-74.00780,40.70620],[-74.00842,40.70644],[-74.00815,40.70690]]] } },
+    // 28 Liberty Street (One Chase Manhattan Plaza — 248m!)
+    { type:'Feature', properties:{ name:'28 Liberty St', heightroof: 813 },
+      geometry:{ type:'Polygon', coordinates:[[[-74.00945,40.70822],[-74.00855,40.70788],[-74.00885,40.70738],[-74.00975,40.70772],[-74.00945,40.70822]]] } },
+    // 120 Broadway (Equitable Building — 164m)
+    { type:'Feature', properties:{ name:'120 Broadway', heightroof: 538 },
+      geometry:{ type:'Polygon', coordinates:[[[-74.01142,40.70875],[-74.01058,40.70842],[-74.01092,40.70785],[-74.01176,40.70818],[-74.01142,40.70875]]] } },
+    // Real Wall St, Broad St, Nassau St, Pine St & Exchange Pl Centerlines
+    { type:'Feature', properties:{ highway:'primary', name:'Wall Street' },
+      geometry:{ type:'LineString', coordinates:[[-74.0124,40.7075],[-74.0112,40.70705],[-74.0098,40.70652],[-74.0078,40.70575]] } },
+    { type:'Feature', properties:{ highway:'secondary', name:'Broad Street' },
+      geometry:{ type:'LineString', coordinates:[[-74.0110,40.7070],[-74.0116,40.7058],[-74.0122,40.7045]] } },
+    { type:'Feature', properties:{ highway:'secondary', name:'Nassau Street' },
+      geometry:{ type:'LineString', coordinates:[[-74.0110,40.7070],[-74.0102,40.7084],[-74.0094,40.7098]] } },
+    { type:'Feature', properties:{ highway:'residential', name:'Exchange Place' },
+      geometry:{ type:'LineString', coordinates:[[-74.0123,40.7063],[-74.0108,40.7058],[-74.0092,40.7052]] } },
+    { type:'Feature', properties:{ highway:'residential', name:'Pine Street' },
+      geometry:{ type:'LineString', coordinates:[[-74.0112,40.7079],[-74.0095,40.7072],[-74.0076,40.7065]] } }
+  ]
+};
+
+// Unified Modal State & Exclusivity Helpers (prevents modal stacking & input leaks)
+function clearHeldKeys() {
+  if (typeof keys !== 'undefined') for (const k in keys) keys[k] = false;
+  if (typeof dragging !== 'undefined') dragging = false;
+  if (document.pointerLockElement) { try { document.exitPointerLock(); } catch (_) {} }
+}
+function isModalOpen() {
+  return !!(
+    (typeof mapOpen !== 'undefined' && mapOpen) ||
+    (typeof roadmapModal !== 'undefined' && roadmapModal && roadmapModal.classList.contains('open')) ||
+    (typeof hqModal !== 'undefined' && hqModal && hqModal.classList.contains('open')) ||
+    (typeof geoModal !== 'undefined' && geoModal && geoModal.classList.contains('open')) ||
+    (typeof pipelineModal !== 'undefined' && pipelineModal && pipelineModal.classList.contains('open')) ||
+    (typeof CompanionSystem !== 'undefined' && CompanionSystem.mode === 'ipad') ||
+    (typeof StoryDialogue !== 'undefined' && StoryDialogue.open)
+  );
+}
+function closeAllModals(except) {
+  if (except !== 'map' && typeof mapOpen !== 'undefined' && mapOpen) toggleMap(false);
+  if (except !== 'roadmap' && typeof roadmapModal !== 'undefined' && roadmapModal && roadmapModal.classList.contains('open')) toggleRoadmap(false);
+  if (except !== 'hq' && typeof hqModal !== 'undefined' && hqModal && hqModal.classList.contains('open')) toggleHQModal(false);
+  if (except !== 'geo' && typeof geoModal !== 'undefined' && geoModal && geoModal.classList.contains('open')) geoModal.classList.remove('open');
+  if (except !== 'pipeline' && typeof pipelineModal !== 'undefined' && pipelineModal && pipelineModal.classList.contains('open')) togglePipelineModal(false);
+  if (except !== 'companion' && typeof CompanionSystem !== 'undefined' && CompanionSystem.mode === 'ipad') CompanionSystem.setMode('minimized');
+  if (except !== 'story' && typeof StoryDialogue !== 'undefined' && StoryDialogue.open) StoryDialogue.close();
+}
+function toggleGeoModal(force) {
+  const open = typeof force === 'boolean' ? force : !geoModal.classList.contains('open');
+  if (open) { closeAllModals('geo'); clearHeldKeys(); }
+  geoModal.classList.toggle('open', open);
+}
+
+// GeoJSON Modal & Drag-Drop Wiring
+const geoModal = document.getElementById('geo-modal');
+const geoFileInput = document.getElementById('geo-file');
+const geoDropZone = document.getElementById('geo-dropzone');
+const dropBanner = document.getElementById('drop-banner');
+
+document.getElementById('btn-geojson').onclick = () => toggleGeoModal(true);
+document.getElementById('geo-close').onclick = () => toggleGeoModal(false);
+geoDropZone.onclick = () => geoFileInput.click();
+document.getElementById('geo-load-sample').onclick = () => {
+  importGeoJSON(REAL_WALL_ST_SAMPLE_GEOJSON, 'Real Wall St Core Sample');
+  geoModal.classList.remove('open');
+};
+document.getElementById('geo-clear').onclick = () => { clearGeoJSON(); geoModal.classList.remove('open'); };
+document.getElementById('geo-copy-overpass').onclick = () => {
+  const ta = document.getElementById('geo-code'); ta.select();
+  if (navigator.clipboard) navigator.clipboard.writeText(ta.value);
+  showToast('Copied Overpass Turbo query! Paste at overpass-turbo.eu → Export GeoJSON.');
+};
+
+function readGeoFile(file) {
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = () => {
+    try {
+      const json = JSON.parse(reader.result);
+      importGeoJSON(json, file.name);
+      geoModal.classList.remove('open');
+    } catch (err) {
+      showToast('Invalid JSON/GeoJSON file: ' + err.message);
+    }
+  };
+  reader.readAsText(file);
+}
+geoFileInput.onchange = e => { readGeoFile(e.target.files[0]); e.target.value = ''; };
+
+let dragDepth = 0;
+window.addEventListener('dragenter', e => { e.preventDefault(); dragDepth++; dropBanner.classList.add('show'); });
+window.addEventListener('dragover', e => e.preventDefault());
+window.addEventListener('dragleave', e => { dragDepth = Math.max(0, dragDepth - 1); if (dragDepth === 0) dropBanner.classList.remove('show'); });
+window.addEventListener('drop', e => {
+  e.preventDefault(); dragDepth = 0; dropBanner.classList.remove('show');
+  if (e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0]) readGeoFile(e.dataTransfer.files[0]);
+});
+
+
+// =========================================================================
+// 10. RUST G-KEY MAP + CYANOTYPE NYC BLUEPRINT + NYSE ARCHITECTURAL FLOOR PLAN
+// =========================================================================
+const mapOverlay = document.getElementById('map-overlay');
+const mapCanvas = document.getElementById('map-canvas');
+const mapCtx = mapCanvas.getContext('2d');
+let mapStyle = 'blueprint'; // 'blueprint' | 'rust' | 'nyse'
+let mapScale = 0.78, mapPanX = 10, mapPanZ = -20, mDrag = false, mDist = 0, mLX = 0, mLY = 0;
+
+function setMapStyle(style) {
+  mapStyle = style;
+  document.getElementById('map-style-bp').classList.toggle('active', style === 'blueprint');
+  document.getElementById('map-style-rust').classList.toggle('active', style === 'rust');
+  document.getElementById('map-style-nyse').classList.toggle('active', style === 'nyse');
+  drawRustMap();
+}
+document.getElementById('map-style-bp').onclick = () => setMapStyle('blueprint');
+document.getElementById('map-style-rust').onclick = () => setMapStyle('rust');
+document.getElementById('map-style-nyse').onclick = () => setMapStyle('nyse');
+
+function toggleMap(force) {
+  const next = typeof force === 'boolean' ? force : !mapOpen;
+  if (next) { closeAllModals('map'); clearHeldKeys(); }
+  mapOpen = next;
+  mapOverlay.classList.toggle('open', mapOpen);
+  if (mapOpen) { resizeMap(); renderMapSidebar(); drawRustMap(); }
+}
+document.getElementById('close-map-btn').onclick = () => toggleMap(false);
+function resizeMap() { const w = document.getElementById('map-wrap'); mapCanvas.width = w.clientWidth; mapCanvas.height = w.clientHeight; }
+const w2m = (wx, wz) => [mapCanvas.width/2 + (wx - mapPanX)*mapScale, mapCanvas.height/2 + (wz - mapPanZ)*mapScale];
+const m2w = (mx, my) => [(mx - mapCanvas.width/2)/mapScale + mapPanX, (my - mapCanvas.height/2)/mapScale + mapPanZ];
+
+function renderMapSidebar() {
+  const m = selectedMonument, dist = Math.round(Math.hypot(m.x - player.x, m.z - player.z));
+  document.getElementById('selected-card').innerHTML = `
+    <div style="font-size:10px;font-weight:800;color:${m.tierColor};letter-spacing:0.7px;">${m.tier} • GRID ${getGridCoord(m.x, m.z)}</div>
+    <div style="font-size:14px;font-weight:800;color:#fff;">${m.name}</div>
+    <div style="color:#ffd885;font-size:10.5px;font-weight:700;">${m.puzzleSummary}</div>
+    <div style="color:#b8b2a6;line-height:1.45;">${m.desc}</div>
+    <div style="color:#ded0b2;">Distance: <b>${dist}m</b> • Radiation: <b>${m.rad}</b></div>
+    <div class="row" style="margin-top:4px;"><button id="m-go" class="btn active">Fast Travel</button><button id="m-pin" class="btn">Waypoint</button></div>
+  `;
+  document.getElementById('m-go').onclick = () => travelToMonument(m);
+  document.getElementById('m-pin').onclick = () => { activeWaypoint = { x: m.x, z: m.z, name: m.short, color: m.tierColor }; drawRustMap(); showToast(`WAYPOINT: ${m.short}`); };
+  const list = document.getElementById('monument-list'); list.innerHTML = '';
+  MONUMENTS.forEach(item => {
+    const d = Math.round(Math.hypot(item.x - player.x, item.z - player.z));
+    const r = document.createElement('div'); r.className = 'mon-row' + (item.id === m.id ? ' active' : '');
+    r.innerHTML = `<div><div style="font-size:12px;font-weight:700;">${item.name}</div><div style="font-size:10px;color:#9ea3a8;">${getGridCoord(item.x, item.z)} • ${item.tier}</div></div><div style="font-size:11px;font-weight:700;color:#dfd0b2;">${d}m</div>`;
+    r.onclick = () => { selectedMonument = item; mapPanX = item.x; mapPanZ = item.z; if (mapStyle === 'nyse') setMapStyle('blueprint'); renderMapSidebar(); drawRustMap(); };
+    list.appendChild(r);
+  });
+}
+
+// Live 2D Architectural Cyanotype Blueprint of the NYSE Complex (18 Broad St + 11 Wall St)
+function drawNYSEFloorBlueprint(ctx) {
+  const W = mapCanvas.width, H = mapCanvas.height;
+  ctx.fillStyle = '#072a47'; ctx.fillRect(0, 0, W, H);
+  // Blueprint drafting grid
+  ctx.strokeStyle = 'rgba(135, 205, 255, 0.12)'; ctx.lineWidth = 1;
+  for (let gx = 0; gx < W; gx += 24) { ctx.beginPath(); ctx.moveTo(gx, 0); ctx.lineTo(gx, H); ctx.stroke(); }
+  for (let gy = 0; gy < H; gy += 24) { ctx.beginPath(); ctx.moveTo(0, gy); ctx.lineTo(W, gy); ctx.stroke(); }
+
+  const sc = Math.min(W / 68, H / 56);
+  const tx = wx => W / 2 + (wx + 2) * sc;
+  const ty = wz => H / 2 + (wz + 2) * sc;
+  const box = (x1, z1, x2, z2, fill, stroke, lw = 2) => {
+    ctx.fillStyle = fill; ctx.fillRect(tx(x1), ty(z1), (x2 - x1) * sc, (z2 - z1) * sc);
+    if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = lw; ctx.strokeRect(tx(x1), ty(z1), (x2 - x1) * sc, (z2 - z1) * sc); }
+  };
+
+  // Title block
+  ctx.fillStyle = '#d9f0ff'; ctx.font = '800 15px monospace'; ctx.textAlign = 'left';
+  ctx.fillText('ARCHITECTURAL FLOOR PLAN // NYSE MONUMENT (18 BROAD ST + 11 WALL ST)', 18, 28);
+  ctx.fillStyle = '#8cc8ee'; ctx.font = '600 11px monospace';
+  ctx.fillText('REF DIMENSIONS: MAIN HALL 109\'×140\'×72\'H (1903 POST)  |  11 WALL ANNEX "THE GARAGE" 50-80\'×106\'×43\'H (1922)', 18, 46);
+
+  // B1 Subway Tunnel footprints (dashed cyan underneath)
+  ctx.save(); ctx.setLineDash([6, 4]);
+  box(-38, -4.2, -27.5, 4.2, 'rgba(56,217,255,0.08)', '#38d9ff', 1.5);
+  box(-14.2, -32, -5.8, -18, 'rgba(56,217,255,0.08)', '#38d9ff', 1.5);
+  ctx.restore();
+
+  // 18 Broad St Main Trading Floor + Portico
+  box(-27.5, -23.5, 4.0, 11.2, 'rgba(205,236,255,0.09)', '#e6f5ff', 2.4);
+  box(-27.0, 11.2, 4.0, 17.6, 'rgba(205,236,255,0.05)', '#9cd3f5', 1.6);
+  // 6 Corinthian Columns
+  for (let i = 0; i < 6; i++) {
+    ctx.beginPath(); ctx.arc(tx(-20.5 + i * 3.8), ty(15.6), 0.85 * sc, 0, Math.PI * 2);
+    ctx.fillStyle = '#e6f5ff'; ctx.fill();
+  }
+  // 4 Octagonal Trading Posts
+  [[-19,-4],[-5,-4],[-19,4.5],[-5,4.5]].forEach(([px, pz]) => {
+    ctx.beginPath(); ctx.arc(tx(px), ty(pz), 2.7 * sc, 0, Math.PI * 2);
+    ctx.fillStyle = 'rgba(76,217,100,0.16)'; ctx.fill();
+    ctx.strokeStyle = '#a8e6ff'; ctx.lineWidth = 1.6; ctx.stroke();
+  });
+
+  // 2F Mezzanine & Green Card Security Office
+  box(-27.0, -23.0, 3.5, -14.5, 'rgba(255,210,105,0.10)', '#ffd269', 1.4);
+  box(-27.0, -23.0, -18.0, -14.5, MonumentSystem.greenOpen ? 'rgba(76,217,100,0.22)' : 'rgba(76,217,100,0.12)', '#4cd964', 2);
+
+  // 11 Wall St Security Lobby + Blue Card Gold Vault + B1 Subway Stairwell
+  box(4.0, -11.0, 23.5, 13.6, 'rgba(205,236,255,0.09)', '#e6f5ff', 2.4);
+  box(4.0, -23.5, 23.5, -11.0, MonumentSystem.blueOpen ? 'rgba(74,168,255,0.26)' : 'rgba(74,168,255,0.12)', '#4aa8ff', 2.2);
+  box(17.6, -8.0, 22.0, 6.0, 'rgba(56,217,255,0.18)', '#38d9ff', 1.6); // Subway stairs
+  box(-1.2, -6.5, 3.2, 5.5, 'rgba(255,210,105,0.16)', '#ffd269', 1.5); // 2F stairs
+
+  // Room Labels & Dimension Callouts
+  ctx.fillStyle = '#ffffff'; ctx.font = '700 11px monospace'; ctx.textAlign = 'center';
+  ctx.fillText('18 BROAD ST • MAIN TRADING FLOOR (1F)', tx(-12), ty(0.5));
+  ctx.fillText('6 CORINTHIAN COLUMNS (BROAD ST PORTICO)', tx(-11.5), ty(19.6));
+  ctx.fillStyle = '#4cd964'; ctx.fillText('2F GREEN OFFICE', tx(-22.5), ty(-18.5));
+  ctx.fillStyle = '#ffd269'; ctx.fillText('2F BELL MEZZANINE', tx(-8), ty(-18.5));
+  ctx.fillStyle = '#4aa8ff'; ctx.fillText('1F BLUE CARD GOLD VAULT', tx(13.8), ty(-17.0));
+  ctx.fillStyle = '#e6f5ff'; ctx.fillText('11 WALL LOBBY', tx(11.0), ty(2.0));
+  ctx.fillText('ELEVATOR → 16F', tx(7.0), ty(10.8));
+  ctx.fillStyle = '#38d9ff'; ctx.fillText('B1 STAIRS', tx(19.8), ty(-1.0));
+  ctx.fillText('← TUNNEL TO TRINITY', tx(-33), ty(0.3));
+  ctx.fillText('↑ TUNNEL TO FULTON', tx(-10), ty(-27.5));
+
+  // Live Player Marker inside Blueprint
+  const px = tx(player.x), py = ty(player.z);
+  ctx.save(); ctx.translate(px, py); ctx.rotate(-player.yaw);
+  ctx.beginPath(); ctx.moveTo(0, -10); ctx.lineTo(6, 7); ctx.lineTo(0, 3); ctx.lineTo(-6, 7); ctx.closePath();
+  ctx.fillStyle = '#fff55c'; ctx.fill(); ctx.strokeStyle = '#072a47'; ctx.lineWidth = 1.6; ctx.stroke(); ctx.restore();
+}
+
+function drawRustMap() {
+  if (!mapOpen) return;
+  const ctx = mapCtx;
+  if (mapStyle === 'nyse') { drawNYSEFloorBlueprint(ctx); return; }
+
+  const isBP = mapStyle === 'blueprint';
+  ctx.fillStyle = isBP ? '#082f4e' : '#172934';
+  ctx.fillRect(0, 0, mapCanvas.width, mapCanvas.height);
+
+  // Subtle Blueprint drafting grid over water
+  if (isBP) {
+    ctx.strokeStyle = 'rgba(130, 200, 245, 0.12)'; ctx.lineWidth = 1;
+    for (let i = -500; i <= 500; i += 25) {
+      const [xt,yt] = w2m(i,-400), [xb,yb] = w2m(i,400);
+      ctx.beginPath(); ctx.moveTo(xt,yt); ctx.lineTo(xb,yb); ctx.stroke();
+      const [xl,yl] = w2m(-500,i), [xr,yr] = w2m(500,i);
+      ctx.beginPath(); ctx.moveTo(xl,yl); ctx.lineTo(xr,yr); ctx.stroke();
+    }
+  }
+
+  // Draw Borough Landmasses (Manhattan + Brooklyn + Jersey City)
+  const drawPoly = (poly, fill, stroke, halo) => {
+    ctx.save(); ctx.beginPath();
+    poly.forEach((p, i) => { const [x,y] = w2m(p[0],p[1]); if (i===0) ctx.moveTo(x,y); else ctx.lineTo(x,y); });
+    ctx.closePath();
+    if (halo) { ctx.lineWidth = 22 * mapScale; ctx.strokeStyle = halo; ctx.stroke(); }
+    ctx.fillStyle = fill; ctx.fill();
+    ctx.lineWidth = isBP ? 1.8 : 2; ctx.strokeStyle = stroke; ctx.stroke(); ctx.restore();
+  };
+  drawPoly(BROOKLYN_POLY, isBP ? '#0e426b' : '#737065', isBP ? '#a8ddff' : '#4a473e', null);
+  drawPoly(JERSEY_POLY,   isBP ? '#0e426b' : '#737065', isBP ? '#a8ddff' : '#4a473e', null);
+  drawPoly(MANHATTAN_POLY, isBP ? '#114d7a' : '#9e9785', isBP ? '#e6f6ff' : '#5c5749', isBP ? 'rgba(110,195,250,0.16)' : 'rgba(42,82,98,0.45)');
+
+  // Finger Piers along Hudson & East Rivers (just like the uploaded blueprint!)
+  WATERFRONT_PIERS.forEach(p => {
+    const [px, py] = w2m(p.x, p.z);
+    ctx.save(); ctx.translate(px, py); ctx.rotate(-(p.rotY || 0));
+    ctx.fillStyle = isBP ? '#1b6499' : '#6c6658';
+    ctx.strokeStyle = isBP ? '#c7ebff' : '#3d3a33'; ctx.lineWidth = 1;
+    ctx.fillRect(-p.w*mapScale/2, -p.d*mapScale/2, p.w*mapScale, p.d*mapScale);
+    ctx.strokeRect(-p.w*mapScale/2, -p.d*mapScale/2, p.w*mapScale, p.d*mapScale);
+    ctx.restore();
+  });
+
+  // Building Footprints in Cyanotype Blueprint Mode (Procedural OR Imported GeoJSON!)
+  if (isBP) {
+    ctx.fillStyle = 'rgba(215, 242, 255, 0.22)';
+    ctx.strokeStyle = 'rgba(225, 246, 255, 0.58)'; ctx.lineWidth = 0.9;
+    if (!geoState.loaded || !geoState.replaceProc) {
+      buildingFootprints.forEach(b => {
+        const [bx, by] = w2m(b.x, b.z);
+        ctx.fillRect(bx - b.w*mapScale/2, by - b.d*mapScale/2, b.w*mapScale, b.d*mapScale);
+        ctx.strokeRect(bx - b.w*mapScale/2, by - b.d*mapScale/2, b.w*mapScale, b.d*mapScale);
+      });
+    }
+    if (geoState.loaded) {
+      ctx.fillStyle = 'rgba(130, 235, 255, 0.28)';
+      ctx.strokeStyle = '#d6f7ff'; ctx.lineWidth = 1.1;
+      geoState.polys.forEach(ring => {
+        ctx.beginPath();
+        ring.forEach((pt, idx) => { const [px, py] = w2m(pt[0], pt[1]); if (idx===0) ctx.moveTo(px, py); else ctx.lineTo(px, py); });
+        ctx.closePath(); ctx.fill(); ctx.stroke();
+      });
+      ctx.strokeStyle = 'rgba(255, 248, 210, 0.72)'; ctx.lineWidth = 1.4;
+      geoState.roads.forEach(line => {
+        ctx.beginPath();
+        line.forEach((pt, idx) => { const [px, py] = w2m(pt[0], pt[1]); if (idx===0) ctx.moveTo(px, py); else ctx.lineTo(px, py); });
+        ctx.stroke();
+      });
+    }
+  }
+
+  // Roads
+  ROADS.forEach(r => {
+    const [x1,y1] = w2m(r.x1,r.z1), [x2,y2] = w2m(r.x2,r.z2);
+    ctx.beginPath(); ctx.moveTo(x1,y1); ctx.lineTo(x2,y2);
+    ctx.strokeStyle = isBP ? 'rgba(235,248,255,0.78)' : '#47433c';
+    ctx.lineWidth = Math.max(2, r.width * mapScale * (isBP ? 0.45 : 0.7));
+    ctx.lineCap = 'round'; ctx.stroke();
+  });
+
+  // East River Bridges (Brooklyn Bridge + Manhattan Bridge)
+  BRIDGES.forEach(b => {
+    const [x1,y1] = w2m(b.x1,b.z1), [x2,y2] = w2m(b.x2,b.z2);
+    ctx.beginPath(); ctx.moveTo(x1,y1); ctx.lineTo(x2,y2);
+    ctx.strokeStyle = isBP ? '#ffffff' : '#c9b898';
+    ctx.lineWidth = Math.max(3, b.w * mapScale * 0.45); ctx.stroke();
+    ctx.fillStyle = isBP ? '#d9f3ff' : '#eee5d5'; ctx.font = '700 9px monospace'; ctx.textAlign = 'center';
+    const lblOffY = b.name === 'BROOKLYN BRIDGE' ? 18 : -10;
+    ctx.fillText(b.name, (x1+x2)/2, (y1+y2)/2 + lblOffY);
+  });
+
+  // Walkable B1 Subway Tunnels (Dashed Cyan)
+  SUBWAY_LINKS.forEach(link => {
+    const [x1,y1] = w2m(link.from[0], link.from[1]), [x2,y2] = w2m(link.to[0], link.to[1]);
+    ctx.save(); ctx.beginPath(); ctx.moveTo(x1,y1); ctx.lineTo(x2,y2);
+    ctx.setLineDash([6, 5]); ctx.strokeStyle = '#38d9ff'; ctx.lineWidth = 3; ctx.stroke(); ctx.restore();
+  });
+
+  // A1-H8 Rust Grid
+  ctx.strokeStyle = isBP ? 'rgba(190, 232, 255, 0.28)' : 'rgba(18,22,26,0.34)'; ctx.lineWidth = 1;
+  for (let i=0;i<=8;i++) {
+    const g = -WORLD_HALF + i * GRID_SIZE;
+    const [xt,yt] = w2m(g,-WORLD_HALF), [xb,yb] = w2m(g,WORLD_HALF);
+    ctx.beginPath(); ctx.moveTo(xt,yt); ctx.lineTo(xb,yb); ctx.stroke();
+    const [xl,yl] = w2m(-WORLD_HALF,g), [xr,yr] = w2m(WORLD_HALF,g);
+    ctx.beginPath(); ctx.moveTo(xl,yl); ctx.lineTo(xr,yr); ctx.stroke();
+  }
+  ctx.font = `700 ${Math.max(9,11*mapScale)}px monospace`;
+  ctx.fillStyle = isBP ? 'rgba(190,232,255,0.65)' : 'rgba(25,28,30,0.58)'; ctx.textAlign = 'left';
+  for (let c=0;c<8;c++) for (let r=0;r<8;r++) { const [cx,cy]=w2m(-WORLD_HALF+c*GRID_SIZE+5,-WORLD_HALF+r*GRID_SIZE+14); ctx.fillText(String.fromCharCode(65+c)+(r+1),cx,cy); }
+
+  // Water & Borough Labels
+  ctx.font = '700 11px monospace'; ctx.fillStyle = isBP ? 'rgba(170,224,255,0.45)' : 'rgba(170,210,230,0.35)'; ctx.textAlign = 'center';
+  ctx.fillText('HUDSON RIVER', ...w2m(-335, 30));
+  ctx.fillText('EAST RIVER', ...w2m(315, 50));
+  ctx.fillText('BROOKLYN', ...w2m(440, 120));
+  ctx.fillText('JERSEY CITY', ...w2m(-445, 30));
+
+  // Monuments
+  MONUMENTS.forEach(m => {
+    const [mx,my] = w2m(m.x,m.z);
+    ctx.beginPath(); ctx.arc(mx,my,m.radius*mapScale,0,Math.PI*2);
+    ctx.fillStyle = m.tierColor+'26'; ctx.fill();
+    ctx.setLineDash([5,4]); ctx.strokeStyle = m.tierColor; ctx.lineWidth = m.id===selectedMonument.id?2.6:1.4; ctx.stroke(); ctx.setLineDash([]);
+    ctx.beginPath(); ctx.arc(mx,my,5.5,0,Math.PI*2); ctx.fillStyle = m.tierColor; ctx.fill();
+    ctx.font = '800 11px sans-serif'; ctx.textAlign = 'center';
+    ctx.fillStyle = '#071a2b'; ctx.fillText(m.short,mx+1,my-10); ctx.fillStyle = '#ffffff'; ctx.fillText(m.short,mx,my-11);
+  });
+
+  const [px,py] = w2m(player.x,player.z);
+  ctx.save(); ctx.translate(px,py); ctx.rotate(-player.yaw);
+  ctx.beginPath(); ctx.moveTo(0,-10); ctx.lineTo(6,7); ctx.lineTo(0,3); ctx.lineTo(-6,7); ctx.closePath();
+  ctx.fillStyle = '#fff55c'; ctx.fill(); ctx.strokeStyle = '#111'; ctx.lineWidth = 1.4; ctx.stroke(); ctx.restore();
+}
+
+mapCanvas.addEventListener('mousedown', e => { if (e.button===0) { mDrag=true; mDist=0; mLX=e.clientX; mLY=e.clientY; } });
+window.addEventListener('mousemove', e => { if (!mapOpen||!mDrag) return; const dx=e.clientX-mLX,dy=e.clientY-mLY; mLX=e.clientX; mLY=e.clientY; mDist+=Math.hypot(dx,dy); mapPanX-=dx/mapScale; mapPanZ-=dy/mapScale; drawRustMap(); });
+window.addEventListener('mouseup', e => {
+  if (!mapOpen||!mDrag) return; mDrag=false;
+  if (mDist < 6) {
+    const rect = mapCanvas.getBoundingClientRect(), [wx,wz] = m2w(e.clientX-rect.left, e.clientY-rect.top);
+    for (const m of MONUMENTS) if (Math.hypot(wx-m.x, wz-m.z) <= Math.max(m.radius, 22/mapScale)) { selectedMonument=m; renderMapSidebar(); drawRustMap(); break; }
+  }
+});
+mapCanvas.addEventListener('wheel', e => { e.preventDefault(); mapScale = Math.max(0.45, Math.min(2.6, mapScale*(e.deltaY<0?1.12:0.89))); drawRustMap(); }, { passive: false });
+mapCanvas.addEventListener('contextmenu', e => { e.preventDefault(); const rect=mapCanvas.getBoundingClientRect(), [wx,wz]=m2w(e.clientX-rect.left,e.clientY-rect.top); activeWaypoint={x:wx,z:wz,name:`PIN ${getGridCoord(wx,wz)}`,color:'#ffc83d'}; drawRustMap(); });
+

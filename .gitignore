@@ -1,0 +1,72 @@
+# ============================================================================
+# IRONCLAD OPEN-SOURCE .gitignore — Wall Street 3D
+# Protects contributors from accidentally committing secrets, local tooling,
+# AI/agent workspace metadata, databases, build caches, or OS clutter.
+# ============================================================================
+
+# Secrets, API keys, certificates & private local configs
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+*.cert
+*.crt
+*.secret
+*secrets*
+*credentials*
+id_rsa*
+id_ed25519*
+config.local.*
+local_settings.*
+
+# Databases, local state, temporary files & logs
+*.db
+*.db-*
+*.sqlite
+*.sqlite3
+*.bak
+*.tmp
+*.tmp.*
+*.log
+logs/
+tmp/
+temp/
+
+# AI / Agent / Editor / IDE local workspace state (never publish)
+.mindgraph/
+.localminds/
+.gemini/
+.antigravity/
+.claude/
+.cursor/
+.vscode/
+.idea/
+*.code-workspace
+
+# Package managers, runtimes & build artifacts (project is zero-dependency)
+node_modules/
+dist/
+build/
+out/
+coverage/
+__pycache__/
+*.pyc
+.venv/
+venv/
+target/
+Cargo.lock
+
+# OS & editor swap clutter
+.DS_Store
+.AppleDouble
+.LSOverride
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+desktop.ini
+*.swp
+*.swo
+*~
