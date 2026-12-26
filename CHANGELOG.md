@@ -5,7 +5,23 @@ For plain-English instructions on how to tweak any visual or gameplay setting ad
 
 ---
 
-## Step 32 — Lower Manhattan B2 Brick-Arched Sewer System & Cross-District Act V Mission Network
+## Step 33 — Interactive 3D Hardware Inspector inside HQ & Specialty Field Hardware Drops (`ECC RAM`, `NVMe Gen5`, `240V Breaker`)
+- **What changed:**
+  - **Interactive 3D Crosshair Hover/Click Personal AI Hardware Inspector (`HW_3D_HITBOXES`, `QuantHQSystem.raycastHardware()` in `js/story.js`, `#hw-inspector` in `index.html`/`styles.css`, `js/main.js`, `js/movement.js`)**:
+    - Aiming your crosshair directly at any of the **18 mounted 3D Personal AI Hardware components** on the HQ ESD Workbench (E-ATX PCB, VRM, CPU, ECC RAM, NVMe SSDs, BMC/IPMI, Dual Tensor GPUs, NVLink, 2400W PSU, 480mm Liquid Loop) OR the SE 42U Datacenter Rack (4U Chassis, 100GbE QSFP28 Fiber, 400GbE ToR Switch, 24-Bay ZFS Array, 240V Sub-Panel, Online UPS, Liquid CDU Chiller, Sovereign Local AI Beacon) highlights that exact 3D component with a pulsing translucent cyan box and pops up a live inline **`#hw-inspector`** spec tooltip — zero modal needed!
+    - Shows Tier badge, `● MOUNTED IN 3D` status, engineering spec, plain-English `"Why AI needs it"`, live `+VRAM / +tok/s / +$/s` contribution, and lets you press **`[E]`** (or click directly in FPS / right-click) to jump straight into that component's Tier in the Personal AI Hardware Lab!
+    - Aiming at the empty ESD Mat before mounting parts displays a starter prompt showing how many free field-salvaged parts are ready to mount!
+  - **3 Collectible 3D Specialty Hardware Drops across Port & B2 Sewers (`hw_ram`, `hw_nvme`, `hw_240v` in `js/graphics.js`, `js/world.js`, `js/story.js`, `js/main.js`)**:
+    - **`256GB ECC DDR5 RAM Kit` (`hw_ram`)** — Sculpted twin cyan-topped DIMMs floating on **Battery Park Harbor Pier** beside the NY Harbor Ferry & shipping containers (`X = -35, Z = 290`).
+    - **`Enterprise NVMe Gen5 SSD` (`hw_nvme`)** — Copper-finned M.2 NVMe blade with pulsing emerald PLP LED along the **B2 Broad St Sewer Main Trunk** (`X = -5.8, Y = -10.0, Z = 104`).
+    - **`240V / 3-Phase Breaker Panel` (`hw_240v`)** — Industrial amber high-voltage breaker panel along the **B2 Wall St East Sewer Cross-Trunk** toward the Federal Reserve Culvert (`X = 64.0, Y = -10.0, Z = 33.2`).
+    - Picking up any drop unlocks a **100% FREE SALVAGE INSTALL (`🎁 FIELD SALVAGE — FREE (0 SCRAP!)`)** in the Personal AI Hardware Lab (bypassing Scrap/Electronics/prereq costs — or converting to `+120 Scrap, +1 Tech & +$15,000 AUM` if already mounted!), persisted in `localStorage` and announced on the AI Companion iPad!
+- **Files touched:** `index.html`, `styles.css`, `js/graphics.js`, `js/world.js`, `js/story.js`, `js/main.js`, `js/movement.js`, `CHANGELOG.md`, `TODO.md`, `PROJECT_STATUS.md`, `README.md`, `docs/BEGINNER_CUSTOMIZATION_GUIDE.md`.
+- **How to test:** Hard-refresh **http://127.0.0.1:8123/** (`Ctrl+Shift+R`), click **`AI Hardware Workbench`** in the Jump List and point your crosshair right at the ESD Workbench (or mount the E-ATX PCB / CPU / GPUs and hover each part to inspect live 3D specs without opening `[B]`!), then jump to **`B2 Sewer Hub`** or **Battery Park Harbor** to scavenge the glowing **`ECC RAM`**, **`NVMe Gen5`**, and **`240V Breaker`** drops for free 3D mounting!
+
+---
+
+## Step 32 — Lower Manhattan B2 Brick-Arched Sewer System & Cross-District Act V Mission Network (`477b27b`)
 - **What changed:**
   - **Walkable 622m B2 Brick-Arched Lower Manhattan Sewer Network (`buildSewerSystem()` in `js/world.js`, `TEX.sewerBrick` & `TEX.sewerSign` in `js/graphics.js`)**:
     - Built a continuous `622m` underground brick-vaulted drainage grid at **`Y = -10.0m`** (cleanly below B1 Subway at `-5.8m`) spanning **6 vaulted junction chambers**, **5 destination terminal chambers**, and **10 straight barrel-vaulted brick corridors**.

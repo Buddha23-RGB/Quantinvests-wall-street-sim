@@ -1248,9 +1248,12 @@ function addPickup(kind, x, y, z, label) {
     green: [0.18, 0.96, 0.42],
     blue:  [0.24, 0.68, 1.00],
     red:   [1.00, 0.26, 0.20],
-    gpu:   [0.00, 0.95, 0.76],
-    fiber: [0.22, 0.85, 1.00],
-    cargo: [1.00, 0.62, 0.14]
+    gpu:     [0.00, 0.95, 0.76],
+    fiber:   [0.22, 0.85, 1.00],
+    cargo:   [1.00, 0.62, 0.14],
+    hw_ram:  [0.00, 0.92, 1.00],
+    hw_nvme: [0.92, 0.56, 0.24],
+    hw_240v: [1.00, 0.78, 0.14]
   };
   pickups.push({ id: `pk-${pickups.length}`, kind, x, y, z, taken: false, label, col: cols[kind] });
 }

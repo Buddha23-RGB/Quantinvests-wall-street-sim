@@ -784,6 +784,25 @@ function frame(now) {
       addBox(dynG, 'solid', pk.x, pk.y + bob, pk.z, 0.78, 0.42, 0.52, pk.col, { rotY: now * 0.0014, emissive: 0.95 });
       addBox(dynG, 'solid', pk.x, pk.y + bob + 0.24, pk.z, 0.52, 0.08, 0.24, [0.00, 0.95, 1.00], { rotY: now * 0.0014, emissive: 1.0 });
     }
+    else if (pk.kind === 'hw_ram') {
+      // Twin floating tall ECC DDR5 DIMM sticks with glowing electric-cyan heatspreaders!
+      const ry = now * 0.0022;
+      addBox(dynG, 'solid', pk.x, pk.y + bob, pk.z, 0.14, 0.44, 0.62, [0.09, 0.12, 0.17], { rotY: ry });
+      addBox(dynG, 'solid', pk.x, pk.y + bob + 0.23, pk.z, 0.16, 0.07, 0.60, pk.col, { rotY: ry, emissive: 1.0 });
+      addBox(dynG, 'solid', pk.x, pk.y + bob - 0.22, pk.z, 0.08, 0.05, 0.54, [0.95, 0.78, 0.20], { rotY: ry, emissive: 0.85 });
+    }
+    else if (pk.kind === 'hw_nvme') {
+      // Copper-finned Enterprise Gen5 M.2 NVMe SSD blade with pulsing green PLP activity LED!
+      const ry = now * 0.0024;
+      addBox(dynG, 'solid', pk.x, pk.y + bob, pk.z, 0.68, 0.14, 0.24, pk.col, { rotY: ry, emissive: 0.85 });
+      addBox(dynG, 'solid', pk.x, pk.y + bob + 0.09, pk.z, 0.18, 0.06, 0.18, [0.00, 0.96, 0.52], { rotY: ry, emissive: 1.0 });
+    }
+    else if (pk.kind === 'hw_240v') {
+      // Industrial 240V / 3-Phase Electrical Sub-Panel Breaker Box with high-voltage amber beacon!
+      const ry = now * 0.0016;
+      addBox(dynG, 'solid', pk.x, pk.y + bob, pk.z, 0.48, 0.62, 0.28, [0.22, 0.26, 0.30], { rotY: ry });
+      addBox(dynG, 'solid', pk.x, pk.y + bob + 0.12, pk.z, 0.34, 0.20, 0.32, pk.col, { rotY: ry, emissive: 1.0 });
+    }
     else addBox(dynG, 'solid', pk.x, pk.y + bob, pk.z, 0.55, 0.08, 0.36, pk.col, { rotY: now * 0.0016, emissive: 0.95 });
   }
 
@@ -981,6 +1000,24 @@ function frame(now) {
       bindDraw(dynBuf, TEX.solid, sv.length / 12, inSewerNow ? 0.18 : 0.22);
     }
     gl.depthMask(true); gl.disable(gl.BLEND);
+  }
+
+  // Interactive 3D Crosshair Personal AI Hardware Inspector Raycast & Translucent Highlight Box (inside HQ!)
+  if (typeof QuantHQSystem !== 'undefined' && QuantHQSystem.raycastHardware) {
+    const ldx = camTgt[0] - camPos[0], ldy = camTgt[1] - camPos[1], ldz = camTgt[2] - camPos[2];
+    const lLen = Math.hypot(ldx, ldy, ldz) || 1;
+    const hit = QuantHQSystem.raycastHardware(camPos, [ldx / lLen, ldy / lLen, ldz / lLen]);
+    if (hit && hit.box) {
+      const b = hit.box;
+      const pulse = 0.20 + 0.10 * Math.sin(timeSec * 6.5);
+      const hv = [];
+      addBox({ solid: hv }, 'solid', b.cx, b.cy, b.cz, b.rx * 2 + 0.04, b.ry * 2 + 0.04, b.rz * 2 + 0.04, hit.empty ? [0.98, 0.80, 0.24] : [0.00, 0.96, 1.00], { emissive: 1.0 });
+      gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA); gl.depthMask(false);
+      gl.bindBuffer(gl.ARRAY_BUFFER, dynBuf);
+      gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(hv), gl.DYNAMIC_DRAW);
+      bindDraw(dynBuf, TEX.solid, hv.length / 12, pulse);
+      gl.depthMask(true); gl.disable(gl.BLEND);
+    }
   }
 
   // 1st-Person Vehicle Interior Cockpit OR Rust-Style Gloved Arms & AI iPad Viewmodel!

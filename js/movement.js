@@ -1,7 +1,7 @@
 // ============================================================================
 // RUST-STYLE MOVEMENT, CAMERA, MULTI-LEVEL STAIRS & 3D COLLISION (js/movement.js)
 // - 3 Camera Modes: Exterior Orbit (3/4 hero), Interior Cutaway, Walk [FPS] (1ST / 3RD)
-// - Click 3D screen (or [L]) for 1:1 360° Rust Mouse Look • [ESC] frees cursor
+// - Move mouse over 3D screen to turn freely (no button needed!) • Click/[L] for 360° Pointer Lock • [ESC] frees cursor
 // - Hold [Alt] for Rust Free-Look (turn head ±115° while running straight!)
 // - Hold [Ctrl] for Rust Crouch (lowers eye height & 3D character crouch stance)
 // - WASD directional movement with realistic acceleration, ground friction, air-control,
@@ -23,11 +23,15 @@ const RUST_MOVE = {
   gravity: 23.0,          // Grounded gravity
   turnKeySpeed: 2.25,     // Smooth ←/→ arrow key body rotation speed (rad/s)
   mouseSensLock: 0.0022,  // Crisp 1:1 Pointer Lock sensitivity
-  mouseSensDrag: 0.0046,  // Smooth click-drag sensitivity when cursor is unlocked
+  mouseSensFree: 0.0052,  // Smooth buttonless mouse-move turning over 3D viewport
+  mouseSensDrag: 0.0046,  // Smooth click-drag sensitivity when holding a mouse button
+  freeMouseTurn: true,    // Turn camera simply by moving mouse over 3D view (no button press needed!)
+  edgeTurnMargin: 42,     // Viewport left/right edge zone (px) for continuous 360° edge-turning
+  edgeTurnSpeed: 1.9,     // Smooth continuous turn speed (rad/s) at viewport left/right edges
   freeLookMax: 2.0,       // ±115° Rust Alt Free-Look head turn range
   bodyTurnLimit: 0.62,    // ~35° head turns before standing feet/hips pivot to follow
   bodyFollowSpeed: 10.0,  // Smooth hip/torso follow speed
-  clickToLock: true       // Clicking 3D viewport in Walk [FPS] auto-engages 360° mouse look
+  clickToLock: true       // Clicking 3D viewport in Walk [FPS] auto-engages 360° Pointer Lock
 };
 
 // Subtle passive hover glance when cursor is unlocked (never fights dragging or Pointer Lock!)
@@ -64,6 +68,7 @@ let activeWaypoint = { x: 7.8, y: 14.0, z: 95.0, name: 'APT 4B ELEVATOR', color:
 let selectedMonument = MONUMENTS[0], mapOpen = false;
 const keys = {};
 let dragging = false, dragBtn = 0, lastMX = 0, lastMY = 0, dragMoved = 0;
+let hoverLookActive = false, hoverLastMX = 0, hoverLastMY = 0, lastHoverMoveMs = 0;
 
 // =========================================================================
 // LIVE DRIVABLE NYC VEHICLES & ARCADE-SIM DRIVING ENGINE (DriveSystem)
@@ -246,9 +251,10 @@ const DriveSystem = {
     player.yaw = wrapAngle(car.yaw + Math.PI);
     player.bodyYaw = player.yaw;
 
-    // Gentle camera auto-center while driving forward unless holding Alt
+    // Gentle camera auto-center while driving forward unless holding Alt or actively looking with mouse
     const freeLookHeld = !!(keys['AltLeft'] || keys['AltRight']);
-    if (!freeLookHeld && absSpd > 2.0 && !dragging) {
+    const recentHoverLook = (performance.now() - lastHoverMoveMs) < 700;
+    if (!freeLookHeld && absSpd > 2.0 && !dragging && !recentHoverLook) {
       this.lookYaw += (0 - this.lookYaw) * Math.min(1, dt * 3.2);
       this.lookPitch += (-0.05 - this.lookPitch) * Math.min(1, dt * 2.5);
     }
@@ -305,6 +311,7 @@ function snapPlayerHeading(newYaw, newPitch) {
 
 function setMode(mode) {
   camMode = mode;
+  hoverLookActive = false;
   resetHeadGlance(false);
   if (mode !== 'fps' && document.pointerLockElement) { try { document.exitPointerLock(); } catch (_) {} }
   document.getElementById('btn-orbit').classList.toggle('active', mode === 'orbit');
@@ -333,7 +340,7 @@ function toggleBodyView() {
     return;
   }
   document.getElementById('mode-pill').textContent = player.thirdPerson ? '3RD RUST' : 'FPS WALK';
-  showToast(player.thirdPerson ? 'RUST 3RD-PERSON BODY — Click screen to turn 360°, hold [Alt] to Free-Look, [Ctrl] to Crouch' : '1ST-PERSON RUST FPS — Click screen for 360° look, [Alt] Free-Look, [Ctrl] Crouch');
+  showToast(player.thirdPerson ? 'RUST 3RD-PERSON BODY — Move mouse to turn (click for 360° lock), hold [Alt] Free-Look, [Ctrl] Crouch' : '1ST-PERSON RUST FPS — Move mouse to turn (click for 360° lock), [Alt] Free-Look, [Ctrl] Crouch');
 }
 const bodyViewBtn = document.getElementById('btn-body-view');
 if (bodyViewBtn) bodyViewBtn.onclick = () => toggleBodyView();
@@ -352,6 +359,7 @@ function togglePointerLock() {
   }
 }
 document.addEventListener('pointerlockchange', () => {
+  hoverLookActive = false;
   const locked = document.pointerLockElement === glCanvas;
   const btn = document.getElementById('btn-lock');
   if (btn) {
@@ -371,7 +379,7 @@ document.getElementById('btn-sfx').onclick = () => {
 
 document.getElementById('btn-orbit').onclick = () => setMode('orbit');
 document.getElementById('btn-cutaway').onclick = () => setMode('cutaway');
-document.getElementById('btn-fps').onclick = () => { setMode('fps'); showToast('RUST WALK MODE: Click screen for 360° look (or drag / ←→ arrows), WASD move, Shift sprint, Ctrl crouch, Alt free-look'); };
+document.getElementById('btn-fps').onclick = () => { setMode('fps'); showToast('RUST WALK MODE: Move mouse to turn (no button needed), click/[L] for 360° lock, WASD move, Shift sprint, Ctrl crouch, Alt free-look'); };
 document.getElementById('btn-map').onclick = () => toggleMap(true);
 let resetConfirmTimer = null;
 const resetMonBtn = document.getElementById('btn-reset-mon');
@@ -515,10 +523,25 @@ function applyFPSLookDelta(dx, dy, sens) {
   player.turnLeadYaw = Math.max(-HEAD_GLANCE.turnLeadMax, Math.min(HEAD_GLANCE.turnLeadMax, player.turnLeadYaw - dx * sens * 0.45));
 }
 
+function applyFPSYawRate(dyaw) {
+  if (typeof DriveSystem !== 'undefined' && DriveSystem.activeCar) {
+    const maxY = player.thirdPerson ? Math.PI : 1.58;
+    DriveSystem.lookYaw = Math.max(-maxY, Math.min(maxY, DriveSystem.lookYaw + dyaw));
+    return;
+  }
+  const freeLook = !!(keys['AltLeft'] || keys['AltRight']);
+  if (freeLook) {
+    player.freeLookYaw = Math.max(-RUST_MOVE.freeLookMax, Math.min(RUST_MOVE.freeLookMax, player.freeLookYaw + dyaw));
+    return;
+  }
+  player.yaw = wrapAngle(player.yaw + dyaw);
+}
+
 glCanvas.addEventListener('contextmenu', e => e.preventDefault());
 glCanvas.addEventListener('mousedown', e => {
   if (isModalOpen()) return;
   dragging = true; dragBtn = e.button; lastMX = e.clientX; lastMY = e.clientY; dragMoved = 0;
+  hoverLookActive = false; hoverLastMX = e.clientX; hoverLastMY = e.clientY;
   if (camMode === 'fps' && document.pointerLockElement !== glCanvas) {
     // Seamlessly absorb any subtle unlocked glance into yaw so dragging NEVER rubber-bands!
     player.yaw = wrapAngle(player.yaw + player.glanceYaw);
@@ -527,17 +550,29 @@ glCanvas.addEventListener('mousedown', e => {
   }
 });
 window.addEventListener('mouseup', () => {
+  // Click directly on a hovered 3D Personal AI Hardware part inside HQ to open its Tier Lab!
+  if (dragging && dragMoved < 6 && camMode === 'fps' && !isModalOpen() && typeof QuantHQSystem !== 'undefined' && QuantHQSystem.inspectedPart) {
+    if ((dragBtn === 0 && document.pointerLockElement === glCanvas) || dragBtn === 2) {
+      QuantHQSystem.tab = 'hw';
+      if (QuantHQSystem.inspectedPart.part) QuantHQSystem.hwTierFilter = QuantHQSystem.inspectedPart.part.tier;
+      if (typeof toggleHQModal === 'function') toggleHQModal(true);
+      dragging = false;
+      return;
+    }
+  }
   // Quick left-click on the 3D viewport in Walk [FPS] automatically engages Rust 360° Mouse Look!
   if (dragging && dragBtn === 0 && dragMoved < 6 && camMode === 'fps' && RUST_MOVE.clickToLock && !isModalOpen() && document.pointerLockElement !== glCanvas && glCanvas.requestPointerLock) {
     try { glCanvas.requestPointerLock(); } catch (_) {}
   }
   dragging = false;
 });
-document.addEventListener('mouseleave', () => resetHeadGlance(false));
-window.addEventListener('blur', () => resetHeadGlance(false));
+glCanvas.addEventListener('mouseleave', () => { hoverLookActive = false; resetHeadGlance(false); });
+document.addEventListener('mouseleave', () => { hoverLookActive = false; resetHeadGlance(false); });
+window.addEventListener('blur', () => { hoverLookActive = false; resetHeadGlance(false); });
 window.addEventListener('mousemove', e => {
-  if (isModalOpen()) { resetHeadGlance(false); return; }
+  if (isModalOpen()) { hoverLookActive = false; resetHeadGlance(false); return; }
   if (camMode === 'fps' && document.pointerLockElement === glCanvas) {
+    hoverLookActive = false;
     const dx = Math.max(-120, Math.min(120, e.movementX || 0));
     const dy = Math.max(-120, Math.min(120, e.movementY || 0));
     resetHeadGlance(true);
@@ -545,6 +580,28 @@ window.addEventListener('mousemove', e => {
     return;
   }
   if (!dragging) {
+    if (camMode === 'fps' && RUST_MOVE.freeMouseTurn) {
+      // Turn freely by moving the mouse over the 3D canvas (no button press needed!).
+      // Stops automatically when moving onto HUD panels or dragging a floating UI element.
+      if (e.target === glCanvas && e.buttons === 0) {
+        if (!hoverLookActive) {
+          hoverLookActive = true;
+          hoverLastMX = e.clientX;
+          hoverLastMY = e.clientY;
+          return;
+        }
+        const dx = Math.max(-120, Math.min(120, e.clientX - hoverLastMX));
+        const dy = Math.max(-120, Math.min(120, e.clientY - hoverLastMY));
+        hoverLastMX = e.clientX;
+        hoverLastMY = e.clientY;
+        lastHoverMoveMs = performance.now();
+        resetHeadGlance(true);
+        applyFPSLookDelta(dx, dy, RUST_MOVE.mouseSensFree);
+      } else {
+        hoverLookActive = false;
+      }
+      return;
+    }
     if (camMode === 'fps' && HEAD_GLANCE.enabled) {
       const nx = Math.max(-1, Math.min(1, (e.clientX / Math.max(1, window.innerWidth)) * 2 - 1));
       const ny = Math.max(-1, Math.min(1, (e.clientY / Math.max(1, window.innerHeight)) * 2 - 1));
@@ -562,6 +619,7 @@ window.addEventListener('mousemove', e => {
   }
   const dx = e.clientX - lastMX, dy = e.clientY - lastMY;
   lastMX = e.clientX; lastMY = e.clientY;
+  hoverLastMX = e.clientX; hoverLastMY = e.clientY;
   dragMoved += Math.abs(dx) + Math.abs(dy);
   if (camMode !== 'fps') {
     if (dragBtn === 2 || e.shiftKey) {
@@ -602,7 +660,7 @@ function travelToMonument(mon) {
 function updatePlayerMovement(dt) {
   // 1. Smooth spring-damped glance, inertial turn-lead & Alt Free-Look spring-back
   const locked = (document.pointerLockElement === glCanvas);
-  const glanceActive = (camMode === 'fps' && !isModalOpen() && HEAD_GLANCE.enabled && !locked && !dragging);
+  const glanceActive = (camMode === 'fps' && !isModalOpen() && HEAD_GLANCE.enabled && !RUST_MOVE.freeMouseTurn && !locked && !dragging);
   const tgtGY = glanceActive ? player.targetGlanceYaw : 0;
   const tgtGP = glanceActive ? player.targetGlancePitch : 0;
   const gk = Math.min(1, dt * HEAD_GLANCE.smooth);
@@ -610,6 +668,21 @@ function updatePlayerMovement(dt) {
   player.glanceYaw += (tgtGY - player.glanceYaw) * gk;
   player.glancePitch += (tgtGP - player.glancePitch) * gk;
   player.turnLeadYaw *= Math.max(0, 1 - dt * HEAD_GLANCE.turnLeadDecay);
+
+  // Smooth continuous edge-turn when hovering near the viewport's left/right edges without Pointer Lock
+  if (hoverLookActive && !locked && !dragging && camMode === 'fps' && !isModalOpen() && RUST_MOVE.freeMouseTurn && RUST_MOVE.edgeTurnSpeed > 0) {
+    const margin = RUST_MOVE.edgeTurnMargin || 42;
+    const vw = window.innerWidth || 1;
+    if (hoverLastMX <= margin) {
+      const strength = Math.min(1, (margin - hoverLastMX) / margin);
+      applyFPSYawRate(strength * RUST_MOVE.edgeTurnSpeed * dt);
+      lastHoverMoveMs = performance.now();
+    } else if (hoverLastMX >= vw - margin) {
+      const strength = Math.min(1, (hoverLastMX - (vw - margin)) / margin);
+      applyFPSYawRate(-strength * RUST_MOVE.edgeTurnSpeed * dt);
+      lastHoverMoveMs = performance.now();
+    }
+  }
 
   const freeLookHeld = !!(keys['AltLeft'] || keys['AltRight']) && camMode === 'fps' && !isModalOpen();
   if (!freeLookHeld) {

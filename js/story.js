@@ -162,10 +162,18 @@ function getInteractable() {
     return { type: 'qi-hq', label: 'OPEN QUANTINVESTS.COM HQ BUILDER & M&A TERMINAL [B]' };
   }
 
-  // 10A. Personal AI Hardware Assembly Workbench (X=46.2, Z=47.0, Y=0.5)
+  // 10A. Personal AI Hardware Assembly Workbench & 42U Datacenter Rack (Inspect or Open Lab [E]!)
+  const inspHit = (typeof QuantHQSystem !== 'undefined') ? QuantHQSystem.inspectedPart : null;
+  if (inspHit && inspHit.part) {
+    return { type: 'hw-lab-tier', tier: inspHit.part.tier, part: inspHit.part, label: `INSPECT / UPGRADE ${inspHit.part.name.toUpperCase()} (TIER ${inspHit.part.tier} LAB) [E]` };
+  }
   if (Math.hypot(px - 46.2, pz - 47.0) < 3.4 && Math.abs(py - 0.5) < 2.0) {
     const hs = typeof QuantHQSystem !== 'undefined' ? QuantHQSystem.getHardwareStats() : { installedCount: 0, totalCount: 18 };
     return { type: 'hw-lab', label: `OPEN PERSONAL AI HARDWARE WORKBENCH (${hs.installedCount}/${hs.totalCount} PARTS) [E]` };
+  }
+  if (Math.hypot(px - 50.2, pz - 63.6) < 3.6 && Math.abs(py - 0.5) < 2.0 && typeof QuantHQSystem !== 'undefined' && Object.keys(QuantHQSystem.hw || {}).some(k => QuantHQSystem.hw[k])) {
+    const hs = QuantHQSystem.getHardwareStats();
+    return { type: 'hw-lab-tier', tier: 3, label: `OPEN 42U RACK & DATACENTER HARDWARE LAB (${hs.installedCount}/${hs.totalCount} PARTS) [E]` };
   }
 
   // 10B. Giant Interactive QuantInvests Pipeline Map Cinema Wall Screen (X=40, Z=61.4, Y=0.5)
@@ -270,6 +278,23 @@ function doInteract() {
         CompanionSystem.announce('STORY', 'Harbor Smuggling Cargo secured in B2 Outfall! Move North through the Broad St Brick Sewer Trunk to Don Sal\'s Café Bellini Cellar Drop.', 'gold');
       }
     }
+    else if (t.pk.kind === 'hw_ram' || t.pk.kind === 'hw_nvme' || t.pk.kind === 'hw_240v') {
+      const partMap = { hw_ram: 'ram', hw_nvme: 'nvme', hw_240v: 'subpanel240v' };
+      const pid = partMap[t.pk.kind];
+      const partObj = AI_HW_PARTS.find(x => x.id === pid);
+      if (QuantHQSystem.hw[pid]) {
+        player.scrap += 120; ms.inv.tech += 1; RoadmapSystem.netWorth += 15000;
+        RoadmapSystem.syncUI();
+        showToast(`🎁 DUPLICATE SALVAGE (${partObj ? partObj.name : pid}): +120 SCRAP, +1 TECH & +$15,000 AUM!`);
+      } else {
+        QuantHQSystem.salvaged[pid] = true;
+        QuantHQSystem.save();
+        showToast(`🎁 SALVAGED ${partObj ? partObj.name.toUpperCase() : pid} — MOUNT IT FOR FREE AT YOUR HQ WORKBENCH [B]!`);
+        if (typeof CompanionSystem !== 'undefined') {
+          CompanionSystem.announce('HQ', `Field Hardware Salvage Secured: ${partObj ? partObj.name : pid}! Return to QuantInvests HQ Workbench [E]/[B] to mount it in 3D for 0 Scrap!`, 'emerald');
+        }
+      }
+    }
     else ms.inv[t.pk.kind] = true;
     ms.syncUI();
     SoundFX.pickup();
@@ -340,9 +365,10 @@ function doInteract() {
   } else if (t.type === 'qi-hq') {
     if (typeof MarketEventSystem !== 'undefined') MarketEventSystem.recordAction('visit_hq');
     toggleHQModal(true);
-  } else if (t.type === 'hw-lab') {
+  } else if (t.type === 'hw-lab' || t.type === 'hw-lab-tier') {
     if (typeof MarketEventSystem !== 'undefined') MarketEventSystem.recordAction('visit_hq');
     QuantHQSystem.tab = 'hw';
+    if (t.tier) QuantHQSystem.hwTierFilter = t.tier;
     toggleHQModal(true);
   } else if (t.type === 'pipeline-wall') {
     if (typeof togglePipelineModal === 'function') togglePipelineModal(true);
@@ -1088,10 +1114,34 @@ const HQ_GRID_RESERVED = {
   '7,6': '🗄️ 42U',  '0,6': '💼 SEED'
 };
 
+// Exact 3D Raycast Hitboxes for all 18 Mounted Personal AI Hardware Parts (ESD Workbench + SE 42U Rack)
+const HW_3D_HITBOXES = {
+  pcb:          { cx: 46.42, cy: 1.535, cz: 47.00, rx: 0.72, ry: 0.04, rz: 0.50, prio: 1 },
+  vrm:          { cx: 45.98, cy: 1.615, cz: 46.78, rx: 0.28, ry: 0.12, rz: 0.34, prio: 3 },
+  cpu:          { cx: 46.18, cy: 1.595, cz: 46.98, rx: 0.16, ry: 0.08, rz: 0.18, prio: 5 },
+  ram:          { cx: 46.18, cy: 1.665, cz: 46.98, rx: 0.36, ry: 0.10, rz: 0.20, prio: 3 },
+  nvme:         { cx: 46.68, cy: 1.585, cz: 47.00, rx: 0.20, ry: 0.07, rz: 0.24, prio: 4 },
+  bmc:          { cx: 45.92, cy: 1.585, cz: 47.32, rx: 0.12, ry: 0.08, rz: 0.12, prio: 5 },
+  gpuRig:       { cx: 46.66, cy: 1.760, cz: 46.92, rx: 0.42, ry: 0.22, rz: 0.26, prio: 3 },
+  nvlink:       { cx: 46.78, cy: 1.960, cz: 46.92, rx: 0.14, ry: 0.07, rz: 0.24, prio: 5 },
+  psu:          { cx: 45.02, cy: 1.660, cz: 47.22, rx: 0.28, ry: 0.18, rz: 0.26, prio: 4 },
+  cooling:      { cx: 46.60, cy: 1.860, cz: 46.44, rx: 0.62, ry: 0.35, rz: 0.12, prio: 3 },
+  chassis4u:    { cx: 50.60, cy: 1.450, cz: 63.60, rx: 0.92, ry: 0.55, rz: 0.98, prio: 1 },
+  nic100g:      { cx: 49.76, cy: 2.550, cz: 64.20, rx: 0.24, ry: 1.15, rz: 0.25, prio: 4 },
+  torSwitch:    { cx: 49.78, cy: 3.680, cz: 63.60, rx: 0.28, ry: 0.26, rz: 0.85, prio: 4 },
+  zfsNas:       { cx: 49.78, cy: 2.550, cz: 63.60, rx: 0.26, ry: 0.48, rz: 0.85, prio: 3 },
+  subpanel240v: { cx: 52.08, cy: 2.250, cz: 63.60, rx: 0.28, ry: 0.90, rz: 0.62, prio: 3 },
+  upsBattery:   { cx: 50.60, cy: 1.450, cz: 61.65, rx: 0.74, ry: 1.00, rz: 0.64, prio: 3 },
+  cduChiller:   { cx: 50.60, cy: 1.550, cz: 65.45, rx: 0.74, ry: 1.10, rz: 0.64, prio: 3 },
+  localStack:   { cx: 50.50, cy: 4.600, cz: 63.60, rx: 0.65, ry: 0.60, rz: 0.92, prio: 4 }
+};
+
 const QuantHQSystem = {
   built: {},
   acquired: {},
   hw: {},
+  salvaged: {},
+  inspectedPart: null,
   design: { floor: 'slate', accent: 'cyan', light: 'tactical', items: [] }, // items: [{ c, r, id, rot }]
   selectedCatalogId: 'exec_desk',
   placeRot: 0,
@@ -1112,6 +1162,7 @@ const QuantHQSystem = {
       if (d.built) this.built = d.built;
       if (d.acquired) this.acquired = d.acquired;
       if (d.hw) this.hw = d.hw;
+      if (d.salvaged) this.salvaged = d.salvaged;
       if (d.design) {
         this.design = {
           floor: DESIGN_FLOORS[d.design.floor] ? d.design.floor : 'slate',
@@ -1127,7 +1178,7 @@ const QuantHQSystem = {
   save() {
     try {
       localStorage.setItem('nyse_rust_qihq_v1', JSON.stringify({
-        built: this.built, acquired: this.acquired, hw: this.hw, design: this.design,
+        built: this.built, acquired: this.acquired, hw: this.hw, salvaged: this.salvaged, design: this.design,
         inv: MonumentSystem.inv, scrap: player.scrap
       }));
     } catch (_) {}
@@ -1250,6 +1301,7 @@ const QuantHQSystem = {
   },
   canAffordHw(part) {
     if (this.hw[part.id]) return false;
+    if (this.salvaged && this.salvaged[part.id]) return true; // Field-salvaged specialty drop installs FREE!
     if (part.req && part.req.some(r => !this.hw[r])) return false;
     const c = part.cost, inv = MonumentSystem.inv;
     return player.scrap >= c.scrap && inv.tech >= c.tech && inv.gpu >= c.gpu && inv.fiber >= c.fiber && inv.fuses >= c.fuse;
@@ -1257,8 +1309,13 @@ const QuantHQSystem = {
   buyHardware(id) {
     const part = AI_HW_PARTS.find(p => p.id === id);
     if (!part || !this.canAffordHw(part)) { showToast('Install prerequisites or gather required Scrap/Electronics first!'); return; }
-    const c = part.cost, inv = MonumentSystem.inv;
-    player.scrap -= c.scrap; inv.tech -= c.tech; inv.gpu -= c.gpu; inv.fiber -= c.fiber; inv.fuses -= c.fuse;
+    const isFreeSalvage = !!(this.salvaged && this.salvaged[id]);
+    if (isFreeSalvage) {
+      delete this.salvaged[id];
+    } else {
+      const c = part.cost, inv = MonumentSystem.inv;
+      player.scrap -= c.scrap; inv.tech -= c.tech; inv.gpu -= c.gpu; inv.fiber -= c.fiber; inv.fuses -= c.fuse;
+    }
     this.hw[id] = true;
     this.rebuild3D();
     MonumentSystem.syncUI();
@@ -1266,11 +1323,85 @@ const QuantHQSystem = {
     this.renderModal();
     if (typeof SoundFX !== 'undefined') SoundFX.pickup();
     const st = this.getHardwareStats();
-    showToast(`🖥️ INSTALLED [${st.installedCount}/${st.totalCount}]: ${part.name.toUpperCase()} (${st.vramGB}GB VRAM • ${st.tokPerSec} tok/s • +$${st.hwYield.toLocaleString()}/s)`);
+    showToast(`${isFreeSalvage ? '🎁 SALVAGE MOUNTED FREE' : '🖥️ INSTALLED'} [${st.installedCount}/${st.totalCount}]: ${part.name.toUpperCase()} (${st.vramGB}GB VRAM • ${st.tokPerSec} tok/s • +$${st.hwYield.toLocaleString()}/s)`);
     if (typeof MarketEventSystem !== 'undefined') MarketEventSystem.recordAction('hq_action');
     if (typeof CompanionSystem !== 'undefined') {
-      CompanionSystem.announce('HQ', `Hardware Lab [${st.installedCount}/${st.totalCount}]: Installed ${part.name} (${part.spec}). Personal AI Rig now at ${st.vramGB}GB VRAM & ${st.tokPerSec} tok/s!`, 'emerald');
+      CompanionSystem.announce('HQ', `Hardware Lab [${st.installedCount}/${st.totalCount}]: ${isFreeSalvage ? 'Free Salvage Mounted' : 'Installed'} ${part.name} (${part.spec}). Personal AI Rig now at ${st.vramGB}GB VRAM & ${st.tokPerSec} tok/s!`, 'emerald');
     }
+  },
+  raycastHardware(camPos, lookDir) {
+    const panel = document.getElementById('hw-inspector');
+    const inHQ = camMode === 'fps' && !isModalOpen() && player.x > 27 && player.x < 53 && player.z > 43 && player.z < 67 && player.footY >= 0 && player.footY < 8;
+    if (!inHQ) {
+      this.inspectedPart = null;
+      if (panel) panel.classList.remove('show');
+      return null;
+    }
+    const rayAABB = (ox, oy, oz, dx, dy, dz, b) => {
+      let tmin = -1e9, tmax = 1e9;
+      const axes = [[ox, dx, b.cx - b.rx, b.cx + b.rx], [oy, dy, b.cy - b.ry, b.cy + b.ry], [oz, dz, b.cz - b.rz, b.cz + b.rz]];
+      for (const [o, d, mn, mx] of axes) {
+        if (Math.abs(d) < 1e-6) { if (o < mn || o > mx) return -1; continue; }
+        let t1 = (mn - o) / d, t2 = (mx - o) / d;
+        if (t1 > t2) { const tmp = t1; t1 = t2; t2 = tmp; }
+        if (t1 > tmin) tmin = t1;
+        if (t2 < tmax) tmax = t2;
+        if (tmin > tmax) return -1;
+      }
+      if (tmax < 0.1 || tmin > 8.5) return -1;
+      return tmin > 0 ? tmin : tmax;
+    };
+    const [ox, oy, oz] = camPos, [dx, dy, dz] = lookDir;
+    let best = null;
+    for (const part of AI_HW_PARTS) {
+      if (!this.hw[part.id]) continue;
+      const box = HW_3D_HITBOXES[part.id];
+      if (!box) continue;
+      const t = rayAABB(ox, oy, oz, dx, dy, dz, box);
+      if (t > 0) {
+        const score = t - box.prio * 0.22;
+        if (!best || score < best.score) best = { part, box, t, score, empty: false };
+      }
+    }
+    // If no installed component hit yet and player looks right at the empty ESD Workbench mat, show starter tooltip!
+    if (!best) {
+      const matBox = { cx: 46.55, cy: 1.54, cz: 47.00, rx: 1.08, ry: 0.14, rz: 0.60 };
+      const tm = rayAABB(ox, oy, oz, dx, dy, dz, matBox);
+      if (tm > 0 && tm < 5.5) {
+        best = { part: null, box: matBox, t: tm, empty: true };
+      }
+    }
+    this.inspectedPart = best;
+    if (panel) {
+      if (!best) {
+        panel.classList.remove('show');
+      } else if (best.empty) {
+        const salvCount = Object.keys(this.salvaged || {}).filter(k => this.salvaged[k] && !this.hw[k]).length;
+        panel.classList.add('show', 'empty');
+        document.getElementById('hwi-tier').textContent = 'HQ ESD HARDWARE WORKBENCH';
+        document.getElementById('hwi-status').textContent = salvCount ? `🎁 ${salvCount} FREE SALVAGE READY` : '● READY TO BUILD';
+        document.getElementById('hwi-name').textContent = 'Anti-Static Personal AI Assembly Mat';
+        document.getElementById('hwi-spec').textContent = 'Tiers 1–4 • 18 Live 3D Components';
+        document.getElementById('hwi-why').textContent = salvCount
+          ? 'You have salvaged specialty hardware from Port / B2 Sewers ready to mount for 0 Scrap!'
+          : 'Mount your E-ATX Motherboard, CPU, ECC RAM, NVMe Gen5 & GPUs here — or scavenge free drops in Battery Park Harbor & B2 Sewers!';
+        document.getElementById('hwi-metrics').textContent = 'Aim at any mounted chip or rack blade to inspect live specs';
+        document.getElementById('hwi-foot').textContent = 'Press [E] to open Personal AI Hardware Lab';
+      } else {
+        const p = best.part;
+        panel.classList.add('show');
+        panel.classList.remove('empty');
+        document.getElementById('hwi-tier').textContent = `TIER ${p.tier} • ${p.tierName.replace(/^\d+\.\s*/, '').toUpperCase()}`;
+        document.getElementById('hwi-status').textContent = '● MOUNTED IN 3D';
+        document.getElementById('hwi-name').textContent = p.name;
+        document.getElementById('hwi-spec').textContent = p.spec;
+        document.getElementById('hwi-why').textContent = p.why;
+        const mParts = [p.vramGB ? `+${p.vramGB}GB VRAM` : '', p.tokPerSec ? `+${p.tokPerSec} tok/s` : '', `+$${p.yieldPerSec}/s Compute`].filter(Boolean);
+        document.getElementById('hwi-metrics').textContent = mParts.join(' • ');
+        document.getElementById('hwi-foot').textContent = `3D Crosshair Inspector • Press [E] to open Tier ${p.tier} Lab`;
+      }
+    }
+    return best;
   },
   getMnaCount() { return Object.keys(this.acquired).length; },
   getTier() {
@@ -1918,13 +2049,16 @@ const QuantHQSystem = {
         </div>
         <div class="qi-grid">${filtered.map(part => {
           const done = !!this.hw[part.id];
+          const isSalvaged = !!(this.salvaged && this.salvaged[part.id] && !done);
           const ok = this.canAffordHw(part);
           const c = part.cost;
-          const costStr = [
-            c.scrap ? `${c.scrap} Scrap` : '', c.tech ? `${c.tech} Tech` : '',
-            c.gpu ? `${c.gpu} GPU` : '', c.fiber ? `${c.fiber} Fiber` : '', c.fuse ? `${c.fuse} Fuse` : ''
-          ].filter(Boolean).join(' • ');
-          const missingReq = (part.req || []).filter(r => !this.hw[r]).map(r => {
+          const costStr = isSalvaged
+            ? '🎁 FIELD SALVAGE — FREE (0 SCRAP!)'
+            : [
+                c.scrap ? `${c.scrap} Scrap` : '', c.tech ? `${c.tech} Tech` : '',
+                c.gpu ? `${c.gpu} GPU` : '', c.fiber ? `${c.fiber} Fiber` : '', c.fuse ? `${c.fuse} Fuse` : ''
+              ].filter(Boolean).join(' • ');
+          const missingReq = isSalvaged ? [] : (part.req || []).filter(r => !this.hw[r]).map(r => {
             const rp = AI_HW_PARTS.find(x => x.id === r);
             return rp ? rp.name.split('(')[0].trim() : r;
           });
@@ -1934,10 +2068,10 @@ const QuantHQSystem = {
             `+$${part.yieldPerSec}/s Compute`
           ].filter(Boolean).join(' • ');
           return `
-            <div class="qi-item ${done ? 'built' : ''}">
+            <div class="qi-item ${done ? 'built' : ''}" ${isSalvaged ? 'style="border-color:#00e676; background:rgba(0,230,118,0.10);"' : ''}>
               <div>
                 <div style="display:flex;justify-content:space-between;gap:6px;align-items:center;">
-                  <span style="font-size:12px;font-weight:800;color:${done ? '#00e676' : '#fff'};">${done ? '✓ ' : ''}${part.name}</span>
+                  <span style="font-size:12px;font-weight:800;color:${done ? '#00e676' : (isSalvaged ? '#a7f3d0' : '#fff')};">${done ? '✓ ' : (isSalvaged ? '🎁 ' : '')}${part.name}</span>
                   <span style="font-family:monospace;font-size:9px;color:#94a3b8;white-space:nowrap;">${part.tierName}</span>
                 </div>
                 <div class="hw-spec-pill">${part.spec}</div>
@@ -1946,8 +2080,8 @@ const QuantHQSystem = {
                 ${missingReq.length && !done ? `<div style="font-size:9.5px;color:#f5c841;margin-top:3px;">Requires first: ${missingReq.join(', ')}</div>` : ''}
               </div>
               <div style="margin-top:8px;display:flex;justify-content:space-between;align-items:center;gap:6px;">
-                <span style="font-size:10px;color:#ffd875;font-family:monospace;">${costStr}</span>
-                ${done ? '<span style="font-size:10px;font-weight:900;color:#00e676;">MOUNTED IN 3D</span>' : `<button class="qi-btn hq-do-hw" data-id="${part.id}" ${ok ? '' : 'disabled'}>Install</button>`}
+                <span style="font-size:10px;color:${isSalvaged ? '#00e676' : '#ffd875'};font-family:monospace;font-weight:${isSalvaged ? '900' : '400'};">${costStr}</span>
+                ${done ? '<span style="font-size:10px;font-weight:900;color:#00e676;">MOUNTED IN 3D</span>' : `<button class="qi-btn hq-do-hw" data-id="${part.id}" ${ok ? '' : 'disabled'}>${isSalvaged ? 'Mount Free' : 'Install'}</button>`}
               </div>
             </div>
           `;
@@ -2560,6 +2694,7 @@ const SaveSystem = {
     MarketEventSystem.perpetual = { aiPct: 0, yieldPct: 0, scrapPct: 0, cashPct: 0 };
     MarketEventSystem.setRegime('NORMAL', true);
     QuantHQSystem.hw = {};
+    QuantHQSystem.salvaged = {};
     QuantHQSystem.built = {};
     QuantHQSystem.acquired = {};
     QuantHQSystem.design = { floor: 'slate', accent: 'cyan', light: 'tactical', items: [] };

@@ -865,3 +865,29 @@ canvas#gl { display: block; width: 100vw; height: 100vh; }
 #dest-marker.edge { border-style: dashed; background: rgba(15, 23, 42, 0.92); }
 #dest-dir { color: #00f2fe; font-size: 12px; }
 #dest-dist { color: #f5c841; }
+
+/* Inline 3D Crosshair Personal AI Hardware Inspector Tooltip inside QuantInvests HQ */
+#hw-inspector {
+  position: fixed; left: calc(50% + 26px); top: 50%; transform: translateY(-50%);
+  width: 300px; max-width: calc(46vw - 36px); z-index: 22; pointer-events: none;
+  display: none; flex-direction: column; gap: 4px; padding: 9px 11px;
+  background: rgba(7, 11, 20, 0.92); border: 1.5px solid rgba(0, 242, 254, 0.72);
+  border-left: 4px solid #00e676; border-radius: 7px;
+  backdrop-filter: blur(12px);
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.65), 0 0 18px rgba(0, 242, 254, 0.24);
+}
+#hw-inspector.show { display: flex; }
+#hw-inspector.empty { border-left-color: #f5c841; border-color: rgba(245, 200, 65, 0.65); }
+.hwi-hdr { display: flex; justify-content: space-between; align-items: center; gap: 6px; font-family: monospace; font-size: 9px; font-weight: 900; }
+.hwi-tier { color: #7dd3fc; letter-spacing: 0.7px; }
+.hwi-status { color: #00e676; }
+#hw-inspector.empty .hwi-status { color: #f5c841; }
+.hwi-name { font-size: 12.5px; font-weight: 900; color: #f8fafc; line-height: 1.25; }
+.hwi-spec {
+  display: inline-block; align-self: flex-start; font-family: monospace; font-size: 9.5px; font-weight: 800;
+  color: #00f2fe; background: rgba(0, 242, 254, 0.12); border: 1px solid rgba(0, 242, 254, 0.34);
+  padding: 2px 6px; border-radius: 3px;
+}
+.hwi-why { font-size: 10.5px; color: #cbd5e1; line-height: 1.38; margin-top: 2px; }
+.hwi-metrics { font-family: monospace; font-size: 10px; font-weight: 800; color: #6ce88b; margin-top: 2px; }
+.hwi-foot { font-family: monospace; font-size: 9px; color: #94a3b8; border-top: 1px solid rgba(255,255,255,0.10); padding-top: 4px; margin-top: 2px; }

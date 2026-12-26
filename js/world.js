@@ -1519,6 +1519,7 @@ function buildManhattanWorld() {
   addBox(rustProps, 'solid', bat.x-5, 2.6, bat.z+16, 4.5, 3.6, 11, [0.58,0.21,0.16], { collide: true });
   addBox(rustProps, 'solid', bat.x+5, 2.6, bat.z+30, 4.5, 3.6, 11, [0.18,0.35,0.48], { collide: true });
   addPickup('fuse', bat.x, 0.85, bat.z + 12, 'HARBOR ELECTRIC FUSE');
+  addPickup('hw_ram', bat.x, 1.65, bat.z + 18, 'SALVAGE DROP: 256GB ECC DDR5 RAM KIT (FREE HQ LAB INSTALL!)');
   addCrate(bat.x, 0, bat.z + 8, 1);
 
   // Procedural Financial District Skyscrapers
@@ -2389,11 +2390,13 @@ function buildSewerSystem() {
   addSewerTunnel('z',  94, -113,   26, { pipeSide:  1 });
   addSewerTunnel('x', 252,  -30,  -13, { pipeSide:  1 });
 
-  // Mid-tunnel ConEd Access Ladders + Mid-Broad St Bowling Green Loot Alcove!
+  // Mid-tunnel ConEd Access Ladders + Mid-Broad St Bowling Green Loot Alcove + Specialty Personal AI Hardware Drops!
   addSewerLadder(-11.15, 65.5, 'x', 1, amberLamp);
   addSewerLadder(28.0, 27.85, 'z', 1, amberLamp);
   addCrate(-10.1, flY, 140.0, 2);
   addPickup('fuse', -6.0, flY + 0.88, 140.0, 'SEWER SUMP ELECTRIC FUSE');
+  addPickup('hw_nvme', -5.8, flY + 0.92, 104.0, 'SALVAGE DROP: ENTERPRISE NVMe Gen5 SSD (FREE HQ LAB INSTALL!)');
+  addPickup('hw_240v', 64.0, flY + 0.92, 33.2, 'SALVAGE DROP: 240V / 3-PHASE BREAKER PANEL (FREE HQ LAB INSTALL!)');
 
   // --- 4. PHYSICAL 3D SURFACE / INTERIOR ACCESS HATCHES & MANHOLE COLLARS ---
   for (const [mx, mz] of [[-12.0, 28.0], [-14.8, 65.5], [28.0, 30.0]]) {
@@ -2633,6 +2636,7 @@ const REAL_WALL_ST_SAMPLE_GEOJSON = {
 function clearHeldKeys() {
   if (typeof keys !== 'undefined') for (const k in keys) keys[k] = false;
   if (typeof dragging !== 'undefined') dragging = false;
+  if (typeof hoverLookActive !== 'undefined') hoverLookActive = false;
   if (document.pointerLockElement) { try { document.exitPointerLock(); } catch (_) {} }
 }
 function isModalOpen() {

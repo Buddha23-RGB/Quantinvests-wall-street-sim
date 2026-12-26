@@ -2,7 +2,7 @@
 
 **Last Updated:** 2026-12-26  
 **Repository:** `quantinvests-wall-street-3d` *(MIT Open-Source — zero external CDNs, zero backend dependencies, 100% fictional mock telemetry)*  
-**Current Milestone:** **Step 32 Complete — Lower Manhattan B2 Brick-Arched Sewer System & Cross-District Act V Mission Network!**  
+**Current Milestone:** **Step 33 Complete — Interactive 3D Hardware Inspector inside HQ & Specialty Port/B2 Sewer Hardware Drops!**  
 **Runtime & Security Verification:**
 - All `8` classic JS modules (`graphics.js`, `world.js`, `movement.js`, `curriculum.js`, `story.js`, `pipeline.js`, `companion.js`, `main.js`) pass `node -c` with zero errors.
 - Full IP, secret, and external-CDN audit passed (`0` API keys, `0` credentials, `0` private endpoints, `0` proprietary trading algorithms).
@@ -21,18 +21,18 @@
 | **Voiced Noir Storytelling & Dialogue (`[J]` / `[E]`)** | Complete | `js/story.js` — Character voice acting (`VOICE_CAST` / `VoiceActors` Web Speech TTS for Don Sal, Marco, Vinny & 4-Act Narrator with `Voice: ON/OFF` & `Replay`), Double Espresso HP/Stamina buff, Syndicate Intel Deal & 4-Act Wall Street Chronicle |
 | **2D / 3D Pipeline Map (`[P]`)** | Complete | `js/pipeline.js` — Giant `15.6m × 5.2m` HQ Cinema Wall Screen, `2D Studio Flow`, `3D Brain Space` (`CONVEYOR`/`SPHERE`, `60s Tour`, `War Room`), `Safety Net HUD`, Shock Sandbox & Time-Travel DVR |
 | **AI Companion iPad OS (`[C] / Alt+C`)** | Complete | `js/companion.js`, [docs/AI_COMPANION_IPAD.md](docs/AI_COMPANION_IPAD.md) — Enlarged live 3D held tablet (`TEX.ipadScreen`), 7-layer 60 FPS `AgentFace`, `HoloMessageCard` hints/announcements, `MIND` force-directed constellation, `VOICE` 32-bar/oscilloscope HUD & 7-Persona Roster |
-| **Personal AI Hardware Lab, Interior Designer & Curriculum (`[E]` / `[B]` / `[T]`)** | Complete | `js/story.js`, `js/world.js`, `js/curriculum.js`, [docs/PERSONAL_AI_HARDWARE_BLUEPRINT.md](docs/PERSONAL_AI_HARDWARE_BLUEPRINT.md) — **3D ESD Hardware Workbench** (18 real-world Motherboard/Server/Datacenter parts live in 3D), **Interactive 3D Office & Datacenter Interior Designer** (4 themes, 4 floors, 6 LED accents, 8×7 floorplan grid, 12 rotatable 3D pieces & 2 templates), plus **3 built-in playable Curriculum tracks** & zero-code Subject Builder |
+| **Personal AI Hardware Lab, 3D Inspector, Interior Designer & Curriculum (`[E]` / `[B]` / `[T]`)** | Complete | `js/story.js`, `js/world.js`, `js/main.js`, `js/curriculum.js`, [docs/PERSONAL_AI_HARDWARE_BLUEPRINT.md](docs/PERSONAL_AI_HARDWARE_BLUEPRINT.md) — **3D ESD Hardware Workbench** (18 real-world Motherboard/Server/Datacenter parts live in 3D + **inline 3D crosshair hover/click Hardware Inspector** + **free-install Port & B2 Sewer specialty drops for `ECC RAM`, `NVMe Gen5` & `240V Breaker`**), **Interactive 3D Office & Datacenter Interior Designer** (4 themes, 4 floors, 6 LED accents, 8×7 floorplan grid, 12 rotatable 3D pieces & 2 templates), plus **3 built-in playable Curriculum tracks** & zero-code Subject Builder |
 | **Open-Source Community Toolkit** | Complete | [LICENSE](LICENSE) (MIT), [README.md](README.md), [CONTRIBUTING.md](CONTRIBUTING.md), [docs/ADD_CURRICULUM_SUBJECT.md](docs/ADD_CURRICULUM_SUBJECT.md), `.github/` PR & Issue templates, [docs/BEGINNER_CUSTOMIZATION_GUIDE.md](docs/BEGINNER_CUSTOMIZATION_GUIDE.md) |
 
 ---
 
 ## 2. Current State & Next Up
-- **Completed Cleanly Through Step 32:**
-  - Multi-layer Lower Manhattan is now playable across **Street Level**, **Skyline/Interiors (Apt 4B, Café Bellini, NYPD 1st Precinct, FDNY Ten House, QuantInvests HQ, NYSE 1F/2F/16F, Fed Vault, Fulton Oculus)**, **B1 MTA Subway & Steel-Ribbed Tunnels (`Y = -5.8m`)**, and the **622m B2 Brick-Arched Sewer Network (`Y = -10.0m`)** linking the Port/Harbor Outfall, Don Sal's Cellar, B1 Subway Bypass, 3 Street ConEd Manholes, and NYSE/HQ/Fed Reserve sub-basements!
+- **Completed Cleanly Through Step 33:**
+  - Multi-layer Lower Manhattan is playable across **Street Level**, **Skyline/Interiors**, **B1 MTA Subway (`Y = -5.8m`)**, and the **622m B2 Brick-Arched Sewer Network (`Y = -10.0m`)**, with **live 3D crosshair Hardware Inspection** inside QuantInvests HQ and collectible **`ECC RAM` / `NVMe Gen5` / `240V Breaker`** field salvage drops across Battery Park Harbor & the B2 Sewers!
   - **Next Priority Queue (see [TODO.md](TODO.md)):**
-    1. **3D Hover/Click Hardware Inspector & Specialty B2 Sewer/Port Hardware Drops** (`ECC RAM`, `NVMe Gen5`, `240V Breaker`) for the Personal AI Hardware Lab.
-    2. **AI Companion iPad OS Iteration 2** (Announcements filter drawer, OS voice dropdown, NVDA GPU radar & 3D HQ desk dock).
-    3. **Interactive Manual Trading Desk (`4. Live Trade Desk`)** inside `QI HQ [B]`.
+    1. **AI Companion iPad OS Iteration 2** (Announcements filter drawer, OS voice dropdown, NVDA GPU radar & 3D HQ desk dock).
+    2. **Interactive Manual Trading Desk (`4. Live Trade Desk`)** inside `QI HQ [B]`.
+    3. **Official NYC Planning Drafting Style for `G`-Key 2D Blueprint Map** & expanded Financial District GeoJSON.
 
 ## 3. Quick Launch & Community Onboarding
 - **Play Offline:** Double-click `index.html`.
