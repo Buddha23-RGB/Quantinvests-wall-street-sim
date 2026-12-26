@@ -588,8 +588,8 @@ canvas#gl { display: block; width: 100vw; height: 100vh; }
   backdrop-filter: blur(14px); transition: transform .15s, border-color .15s;
 }
 #cmp-launcher-pill:hover { transform: translateY(-2px); border-color: #00f2fe; }
-.cmp-mini-face-wrap { position: relative; width: 44px; height: 44px; border-radius: 50%; overflow: hidden; background: #050911; border: 1px solid rgba(0,242,254,0.35); flex-shrink: 0; }
-#cmp-mini-face { width: 44px; height: 44px; display: block; }
+.cmp-mini-face-wrap { position: relative; width: 34px; height: 34px; border-radius: 50%; overflow: hidden; background: #050911; border: 1px solid rgba(0,242,254,0.35); flex-shrink: 0; }
+#cmp-mini-face { width: 34px; height: 34px; display: block; }
 #cmp-unread-badge {
   position: absolute; top: -5px; right: -4px; min-width: 19px; height: 19px; padding: 0 4px;
   border-radius: 999px; background: #ff5252; color: #fff; font-family: monospace; font-size: 10px; font-weight: 900;
@@ -613,7 +613,7 @@ canvas#gl { display: block; width: 100vw; height: 100vh; }
 #cmp-ipad-shell.open { display: flex; }
 #cmp-ipad-shell.mode-ipad {
   top: 50%; left: 50%; transform: translate(-50%, -50%);
-  width: min(1040px, 94vw); height: min(740px, 89vh);
+  width: min(860px, 86vw); height: min(620px, 80vh);
 }
 #cmp-ipad-shell.mode-floating {
   transform: none; border-radius: 18px;

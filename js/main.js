@@ -598,24 +598,24 @@ function drawFPSViewmodel(camPos, activeYaw, pitch, timeSec, ms) {
   addLimbSegment(vmG, 'solid', rWatch, rWrist, 0.052, 0.051, 10, [0.00, 0.95, 1.00], 0.9);
   drawGlovedHand(rxOff - 0.01, ryOff + 0.01, rzOff + 0.05, 1, 0.85);
 
-  // Held Item: Enlarged QuantInvests AI Companion iPad (live holographic AgentFace glass screen!) + Active Keycard Clip!
+  // Held Item: Compact QuantInvests AI Companion Mini-Tablet (live holographic AgentFace glass screen!) + Keycard Clip
   const cardCol = ms.inv.red ? [1.0, 0.24, 0.18] : ms.inv.blue ? [0.22, 0.66, 1.0] : ms.inv.green ? [0.22, 0.95, 0.42] : null;
-  const padX = rxOff - 0.08, padY = ryOff + 0.17, padZ = rzOff + 0.21;
-  // Sleek anodized obsidian iPad aluminum chassis + glowing Electric Cyan perimeter trim
-  addCamBox(padX, padY, padZ, 0.29, 0.34, 0.022, [0.10, 0.13, 0.18]);
-  addCamBox(padX, padY, padZ - 0.008, 0.30, 0.35, 0.008, [0.00, 0.95, 1.00], 0.55);
+  const padX = rxOff - 0.015, padY = ryOff + 0.095, padZ = rzOff + 0.23;
+  // Sleek anodized obsidian iPad Mini aluminum chassis + glowing Electric Cyan perimeter trim
+  addCamBox(padX, padY, padZ, 0.165, 0.195, 0.016, [0.10, 0.13, 0.18]);
+  addCamBox(padX, padY, padZ - 0.006, 0.172, 0.202, 0.006, [0.00, 0.95, 1.00], 0.55);
   // Top-right NVDA GPU Link status LED on iPad bezel
-  addCamBox(padX + 0.105, padY + 0.155, padZ - 0.0155, 0.038, 0.012, 0.006, ms.inv.gpu > 0 ? [0.00, 0.90, 0.46] : [0.66, 0.33, 0.97], 0.95);
-  // If holding a Security Keycard, clip it visibly on the upper-left corner of the iPad!
+  addCamBox(padX + 0.060, padY + 0.088, padZ - 0.0115, 0.024, 0.008, 0.004, ms.inv.gpu > 0 ? [0.00, 0.90, 0.46] : [0.66, 0.33, 0.97], 0.95);
+  // If holding a Security Keycard, clip it visibly on the upper-left corner of the tablet!
   if (cardCol) {
-    addCamBox(padX - 0.11, padY + 0.175, padZ + 0.006, 0.11, 0.072, 0.014, [0.08, 0.10, 0.14]);
-    addCamBox(padX - 0.11, padY + 0.175, padZ - 0.002, 0.092, 0.052, 0.008, cardCol, 0.95);
+    addCamBox(padX - 0.064, padY + 0.100, padZ + 0.004, 0.066, 0.044, 0.010, [0.08, 0.10, 0.14]);
+    addCamBox(padX - 0.064, padY + 0.100, padZ - 0.002, 0.055, 0.032, 0.006, cardCol, 0.95);
   }
 
   // Live Textured iPad Glass Display Quad facing the player (TEX.ipadScreen: AgentFace + Waveform + Hint!)
   const scr = [];
   {
-    const sw = 0.255 * 0.5, sh = 0.305 * 0.5, sz = padZ - 0.015;
+    const sw = 0.145 * 0.5, sh = 0.174 * 0.5, sz = padZ - 0.011;
     const ptS = (lx, ly) => camPt(padX + lx, padY + ly, sz);
     pushQ(scr, ptS(-sw, -sh), ptS(sw, -sh), ptS(sw, sh), ptS(-sw, sh), [-fx, -fy, -fz], [0, 0], [1, 0], [1, 1], [0, 1], [1, 1, 1], 0.92);
   }
