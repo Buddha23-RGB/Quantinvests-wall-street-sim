@@ -256,8 +256,8 @@ All street props are grouped cleanly inside **`function buildStreetDetails()`** 
   - `walkSpeed: 11.8`, `sprintSpeed: 18.5`, `crouchSpeed: 5.5` → walking, sprinting (`Shift`), and crouch (`Ctrl`) speeds in m/s.
   - `groundAccel: 15.0`, `groundFriction: 11.5`, `airAccel: 3.8` → ground acceleration, stop grip, and mid-air jump steering.
   - `jumpVel: 8.4`, `gravity: 23.0` → jump height and gravity weight.
-  - `clickToLock: true` → clicking the 3D screen in `Walk [FPS]` auto-engages 360° Rust mouse look (`ESC` releases cursor); set `false` if you prefer click-and-drag only.
-  - `mouseSensLock: 0.0022`, `mouseSensDrag: 0.0046`, `turnKeySpeed: 2.25` → mouse look & `←`/`→` arrow turning sensitivity.
+  - `freeMouseTurn: false`, `edgeTurnSpeed: 0.0`, `clickToLock: false` → keeps your mouse cursor 100% steady so you can click any HUD tab without spinning the camera; hold Left/Right-Drag (or `←`/`→`) to turn, or press **`[L]`** for optional 360° Pointer Lock.
+  - `mouseSensLock: 0.0020`, `mouseSensDrag: 0.0034`, `turnKeySpeed: 2.25` → mouse look & `←`/`→` arrow turning sensitivity.
   - `freeLookMax: 2.0` (`±115°`) → how far you can look over your shoulder when holding **`Alt`**.
   - `bodyTurnLimit: 0.62` (`~35°`) & `bodyFollowSpeed: 10.0` → how far your head turns before your standing feet/hips pivot to follow!
 - **Unlocked Hover Glance (`HEAD_GLANCE`):** right below `RUST_MOVE` in `js/movement.js` — tune `enabled`, `maxYaw`, `maxPitch`, `deadzone`, and `smooth`.

@@ -22,21 +22,21 @@ const RUST_MOVE = {
   jumpVel: 8.4,           // Vertical jump impulse
   gravity: 23.0,          // Grounded gravity
   turnKeySpeed: 2.25,     // Smooth ←/→ arrow key body rotation speed (rad/s)
-  mouseSensLock: 0.0022,  // Crisp 1:1 Pointer Lock sensitivity
-  mouseSensFree: 0.0052,  // Smooth buttonless mouse-move turning over 3D viewport
-  mouseSensDrag: 0.0046,  // Smooth click-drag sensitivity when holding a mouse button
-  freeMouseTurn: true,    // Turn camera simply by moving mouse over 3D view (no button press needed!)
-  edgeTurnMargin: 42,     // Viewport left/right edge zone (px) for continuous 360° edge-turning
-  edgeTurnSpeed: 1.9,     // Smooth continuous turn speed (rad/s) at viewport left/right edges
+  mouseSensLock: 0.0020,  // Crisp 1:1 Pointer Lock sensitivity (only when pressing [L])
+  mouseSensFree: 0.0032,  // Optional free-turn sensitivity (disabled by default!)
+  mouseSensDrag: 0.0034,  // Smooth, controlled click-and-drag turning sensitivity
+  freeMouseTurn: false,   // Keep cursor 100% free & steady to click HUD tabs without spinning view!
+  edgeTurnMargin: 42,     // Viewport left/right edge zone (px)
+  edgeTurnSpeed: 0.0,     // Disabled — moving mouse to left/right HUD never spins camera!
   freeLookMax: 2.0,       // ±115° Rust Alt Free-Look head turn range
   bodyTurnLimit: 0.62,    // ~35° head turns before standing feet/hips pivot to follow
   bodyFollowSpeed: 10.0,  // Smooth hip/torso follow speed
-  clickToLock: true       // Clicking 3D viewport in Walk [FPS] auto-engages 360° Pointer Lock
+  clickToLock: false      // Never hijack cursor on click — press [L] or click Look [L] for optional 360° Lock
 };
 
-// Subtle passive hover glance when cursor is unlocked (never fights dragging or Pointer Lock!)
+// Subtle passive hover glance when cursor is unlocked (disabled by default for rock-steady tab clicking!)
 const HEAD_GLANCE = {
-  enabled: true,
+  enabled: false,
   maxYaw: 0.16,             // Subtle ~9° unlocked cursor glance
   maxPitch: 0.09,           // Subtle ~5° vertical glance
   deadzone: 0.12,
@@ -678,7 +678,7 @@ function toggleBodyView() {
     return;
   }
   document.getElementById('mode-pill').textContent = player.thirdPerson ? '3RD RUST' : 'FPS WALK';
-  showToast(player.thirdPerson ? 'RUST 3RD-PERSON BODY — Move mouse to turn (click for 360° lock), hold [Alt] Free-Look, [Ctrl] Crouch' : '1ST-PERSON RUST FPS — Move mouse to turn (click for 360° lock), [Alt] Free-Look, [Ctrl] Crouch');
+  showToast(player.thirdPerson ? 'RUST 3RD-PERSON BODY — Hold Left/Right-Drag (or ←/→) to turn • Cursor stays free to click any HUD tab!' : '1ST-PERSON RUST FPS — Hold Left/Right-Drag (or ←/→) to turn • Cursor stays free to click any HUD tab!');
 }
 const bodyViewBtn = document.getElementById('btn-body-view');
 if (bodyViewBtn) bodyViewBtn.onclick = () => toggleBodyView();
@@ -717,7 +717,7 @@ document.getElementById('btn-sfx').onclick = () => {
 
 document.getElementById('btn-orbit').onclick = () => setMode('orbit');
 document.getElementById('btn-cutaway').onclick = () => setMode('cutaway');
-document.getElementById('btn-fps').onclick = () => { setMode('fps'); showToast('RUST WALK MODE: Move mouse to turn (no button needed), click/[L] for 360° lock, WASD move, Shift sprint, Ctrl crouch, Alt free-look'); };
+document.getElementById('btn-fps').onclick = () => { setMode('fps'); showToast('WALK MODE: Cursor stays steady to click any tab! Hold Left/Right-Drag (or ←/→) to turn, WASD move, Shift sprint, [L] optional 360° Lock'); };
 document.getElementById('btn-map').onclick = () => toggleMap(true);
 let resetConfirmTimer = null;
 const resetMonBtn = document.getElementById('btn-reset-mon');
@@ -873,7 +873,7 @@ function applyFPSLookDelta(dx, dy, sens) {
     return;
   }
   player.yaw = wrapAngle(player.yaw - dx * sens);
-  player.pitch = Math.max(-1.42, Math.min(1.32, player.pitch - dy * sens));
+  player.pitch = Math.max(-1.22, Math.min(1.15, player.pitch - dy * sens));
   player.turnLeadYaw = Math.max(-HEAD_GLANCE.turnLeadMax, Math.min(HEAD_GLANCE.turnLeadMax, player.turnLeadYaw - dx * sens * 0.45));
 }
 
