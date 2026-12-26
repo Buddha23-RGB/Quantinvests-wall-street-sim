@@ -603,17 +603,33 @@ function buildTextures() {
     tickerCanvas.width = 1024; tickerCanvas.height = 64;
     out.ticker = makeTex(tickerCanvas, false);
   }
-  // Manhattan Granite Concrete Sidewalk Slabs Texture
+  // High-Detail Manhattan Granite & Bluestone Sidewalk Flagstones Texture (512x512)
   {
-    const c=document.createElement('canvas'); c.width=256; c.height=256; const x=c.getContext('2d');
-    x.fillStyle='#8c8a83'; x.fillRect(0,0,256,256); const rng=mulberry32(707);
+    const c=document.createElement('canvas'); c.width=512; c.height=512; const x=c.getContext('2d');
+    x.fillStyle='#8c8a83'; x.fillRect(0,0,512,512); const rng=mulberry32(707);
+    const slab = 128;
     for (let r=0;r<4;r++) for (let col=0;col<4;col++) {
-      const v=134+Math.floor((rng()-0.5)*16);
-      x.fillStyle=`rgb(${v},${v-1},${v-4})`; x.fillRect(col*64+1,r*64+1,62,62);
+      const v=134+Math.floor((rng()-0.5)*18);
+      const sx=col*slab, sy=r*slab;
+      x.fillStyle=`rgb(${v},${v-1},${v-4})`; x.fillRect(sx+2,sy+2,slab-4,slab-4);
+      // Subtle top/left sunlit bevel & bottom/right shadow inside each flagstone
+      x.fillStyle='rgba(255,252,245,0.12)'; x.fillRect(sx+2,sy+2,slab-4,4); x.fillRect(sx+2,sy+2,4,slab-4);
+      x.fillStyle='rgba(22,24,26,0.14)'; x.fillRect(sx+2,sy+slab-6,slab-4,4); x.fillRect(sx+slab-6,sy+2,4,slab-4);
+      // Faint sidewalk broom finish lines & weathered scuff
+      x.fillStyle='rgba(30,32,35,0.06)';
+      for (let b=12;b<slab-8;b+=12) x.fillRect(sx+6, sy+b, slab-12, 1);
     }
-    x.strokeStyle='rgba(42,42,40,0.45)'; x.lineWidth=2;
-    for (let i=0;i<=256;i+=64) { x.beginPath(); x.moveTo(i,0); x.lineTo(i,256); x.stroke(); x.beginPath(); x.moveTo(0,i); x.lineTo(256,i); x.stroke(); }
-    for (let i=0;i<240;i++) { const s=110+Math.floor(rng()*45); x.fillStyle=`rgba(${s},${s},${s},0.25)`; x.fillRect(rng()*256,rng()*256,2,2); }
+    // Crisp dark expansion joints + occasional hairline crack
+    x.strokeStyle='rgba(36,36,34,0.58)'; x.lineWidth=3;
+    for (let i=0;i<=512;i+=slab) { x.beginPath(); x.moveTo(i,0); x.lineTo(i,512); x.stroke(); x.beginPath(); x.moveTo(0,i); x.lineTo(512,i); x.stroke(); }
+    x.strokeStyle='rgba(28,28,28,0.28)'; x.lineWidth=1.2;
+    x.beginPath(); x.moveTo(148, 260); x.lineTo(182, 294); x.lineTo(226, 310); x.stroke();
+    // Mineral granite & mica speckle
+    for (let i=0;i<1100;i++) {
+      const s=98+Math.floor(rng()*72);
+      x.fillStyle=`rgba(${s},${s},${s+2},0.28)`;
+      x.fillRect(rng()*512,rng()*512,2,2);
+    }
     out.sidewalk = makeTex(c);
   }
   // Iconic NYC MTA Subway Entrance Signboard (WALL ST • 4 5 / J Z)
@@ -1228,5 +1244,209 @@ function bindDraw(buf, tex, count, alpha = 1.0) {
   gl.enableVertexAttribArray(loc.aEmissive); gl.vertexAttribPointer(loc.aEmissive, 1, gl.FLOAT, false, 48, 44);
   gl.uniform1f(loc.uAlpha, alpha);
   gl.drawArrays(gl.TRIANGLES, 0, count);
+}
+
+// =========================================================================
+// 4B. SCULPTED 3D NYC VEHICLE RENDERER (ZERO MATCHBOXES!)
+// Shared by BOTH moving NYC traffic (js/main.js) & parked cars (js/world.js)
+// Features true round 3D cylindrical wheels, sloped aerodynamic hoods,
+// angled windshields & fastback windows, sculpted bumpers, chrome grilles,
+// side wing mirrors, glowing LED headlamps/taillights & NYC license plates!
+// =========================================================================
+function drawSculptedVehicle(targetG, vx, vy, vz, rotY, type = 'cab', opts = {}) {
+  const ca = Math.cos(rotY), sa = Math.sin(rotY);
+  const wp3 = (lx, ly, lz) => [vx + lx * ca + lz * sa, vy + ly, vz - lx * sa + lz * ca];
+  const rn3 = (nx, ny, nz) => {
+    const l = Math.hypot(nx, ny, nz) || 1;
+    const rx = nx / l, ry = ny / l, rz = nz / l;
+    return [rx * ca + rz * sa, ry, -rx * sa + rz * ca];
+  };
+  const arr = targetG.solid;
+  const parked = !!opts.parked;
+  const lightEm = parked ? 0.12 : 1.0;
+
+  const darkGlass = [0.10, 0.15, 0.21];
+  const tireCol   = [0.07, 0.08, 0.09];
+  const rimCol    = [0.76, 0.80, 0.84];
+  const hubCol    = [0.22, 0.24, 0.27];
+  const trimCol   = [0.14, 0.15, 0.17];
+  const chromeCol = [0.74, 0.78, 0.82];
+  const plateCol  = [0.95, 0.76, 0.20];
+
+  // True 3D sloped trapezoid hull helper (eliminates boxy matchbox profiles!)
+  const addSlopedHull = (y0, y1, wBot, wTop, zBotB, zBotF, zTopB, zTopF, col, em = 0) => {
+    const hb = wBot * 0.5, ht = wTop * 0.5;
+    const bBL = wp3(-hb, y0, zBotB), bBR = wp3(hb, y0, zBotB), bFL = wp3(-hb, y0, zBotF), bFR = wp3(hb, y0, zBotF);
+    const tBL = wp3(-ht, y1, zTopB), tBR = wp3(ht, y1, zTopB), tFL = wp3(-ht, y1, zTopF), tFR = wp3(ht, y1, zTopF);
+    // Top roof / hood deck
+    pushQ(arr, tFL, tFR, tBR, tBL, rn3(0, 1, 0), [0,0],[1,0],[1,1],[0,1], col, em);
+    // Front sloped face (windshield / aerodynamic nose)
+    const fDz = zBotF - zTopF, fDy = y1 - y0;
+    pushQ(arr, bFL, bFR, tFR, tFL, rn3(0, fDz, fDy), [0,0],[1,0],[1,1],[0,1], col, em);
+    // Rear sloped face (rear fastback glass / trunk deck)
+    const rDz = zTopB - zBotB;
+    pushQ(arr, bBR, bBL, tBL, tBR, rn3(0, rDz, -fDy), [0,0],[1,0],[1,1],[0,1], col, em);
+    // Left & Right inward-tapered doors/flanks
+    const sDx = hb - ht;
+    pushQ(arr, bBL, bFL, tFL, tBL, rn3(-fDy, sDx, 0), [0,0],[1,0],[1,1],[0,1], col, em);
+    pushQ(arr, bFR, bBR, tBR, tFR, rn3( fDy, sDx, 0), [0,0],[1,0],[1,1],[0,1], col, em);
+  };
+
+  // True round 3D cylindrical wheel + alloy rim + center lug hub + dark wheel arch!
+  const addRoundWheel = (sideX, wz, rad, width, segs = 10) => {
+    const sgn = sideX >= 0 ? 1 : -1;
+    const pIn  = wp3(sideX - sgn * width * 0.55, rad, wz);
+    const pOut = wp3(sideX + sgn * width * 0.45, rad, wz);
+    const pRim = wp3(sideX + sgn * (width * 0.48), rad, wz);
+    const pHub = wp3(sideX + sgn * (width * 0.52), rad, wz);
+    addLimbSegment(targetG, 'solid', pIn, pOut, rad, rad, segs, tireCol);
+    // Sidewall + silver alloy rim disc + center hub
+    addLimbSegment(targetG, 'solid', pOut, pRim, rad * 0.64, rad * 0.60, segs, rimCol);
+    addLimbSegment(targetG, 'solid', pRim, pHub, rad * 0.24, rad * 0.20, 6, hubCol);
+    // Subtle dark wheel-well flare arch above tire
+    const archC = wp3(sideX + sgn * 0.02, rad * 1.48, wz);
+    addEllipsoid(targetG, 'solid', archC[0], archC[1], archC[2], 0.14, rad * 0.42, rad * 1.12, rotY, trimCol, 0, 8, 4);
+  };
+
+  // --- 1. NYC MTA CITY BUS (9.6m Sculpted Coach with Round Wheels, HVAC Pods & M15 LED) ---
+  if (type === 'bus') {
+    const busWhite = [0.92, 0.94, 0.96], mtaBlue = [0.06, 0.34, 0.72];
+    addSlopedHull(0.46, 1.34, 2.48, 2.46, -4.82, 4.86, -4.80, 4.78, mtaBlue);
+    addSlopedHull(1.34, 2.66, 2.46, 2.34, -4.80, 4.78, -4.72, 4.56, busWhite);
+    addSlopedHull(2.66, 2.86, 2.34, 2.12, -4.72, 4.56, -4.58, 4.40, busWhite);
+    // Panoramic side windows & sloped front windshield
+    addSlopedHull(1.52, 2.38, 2.48, 2.40, -4.35, 4.15, -4.30, 4.02, darkGlass);
+    addSlopedHull(1.42, 2.46, 2.30, 2.22, 4.46, 4.80, 4.35, 4.59, darkGlass);
+    // Rooftop HVAC climate pods
+    for (const hz of [-2.0, 1.6]) {
+      const [hx, hy, hzW] = wp3(0, 2.98, hz);
+      addEllipsoid(targetG, 'solid', hx, hy, hzW, 0.88, 0.20, 1.45, rotY, [0.84, 0.86, 0.89], 0, 8, 4);
+    }
+    // Front/rear bumpers & amber M15 destination sign
+    const [bfx, bfy, bfz] = wp3(0, 0.56, 4.90), [brx, bry, brz] = wp3(0, 0.56, -4.86);
+    addBox(targetG, 'solid', bfx, bfy, bfz, 2.46, 0.28, 0.20, trimCol, { rotY });
+    addBox(targetG, 'solid', brx, bry, brz, 2.46, 0.28, 0.18, trimCol, { rotY });
+    const [sx, sy, sz] = wp3(0, 2.56, 4.62);
+    addBox(targetG, 'solid', sx, sy, sz, 1.84, 0.28, 0.08, [1.0, 0.74, 0.16], { rotY, emissive: parked ? 0.35 : 0.95 });
+    // Bus side mirrors on curved stalks + headlamps/taillights
+    for (const side of [-1.26, 1.26]) {
+      addLimbSegment(targetG, 'solid', wp3(side * 0.94, 2.15, 4.55), wp3(side * 1.12, 2.02, 4.86), 0.03, 0.03, 5, trimCol);
+      const mp = wp3(side * 1.12, 1.92, 4.88);
+      addEllipsoid(targetG, 'solid', mp[0], mp[1], mp[2], 0.08, 0.18, 0.10, rotY, trimCol, 0, 6, 4);
+      const [hx, hy, hz] = wp3(side * 0.72, 0.84, 4.86), [tx, ty, tz] = wp3(side * 0.74, 0.90, -4.84);
+      addEllipsoid(targetG, 'solid', hx, hy, hz, 0.20, 0.12, 0.08, rotY, [1.0, 0.97, 0.86], lightEm, 6, 4);
+      addEllipsoid(targetG, 'solid', tx, ty, tz, 0.22, 0.14, 0.08, rotY, [1.0, 0.16, 0.12], lightEm, 6, 4);
+    }
+    for (const wx of [-1.22, 1.22]) for (const wz of [-3.05, 2.95]) addRoundWheel(wx, wz, 0.46, 0.30, 10);
+    return;
+  }
+
+  // --- 2. NYC DELIVERY TRUCK (Aerodynamic Sloped Cab + Wind Fairing + Cargo Box) ---
+  if (type === 'truck') {
+    const cabCol = opts.bodyCol || [0.80, 0.83, 0.86], boxCol = [0.92, 0.92, 0.90];
+    // Aerodynamic cab + sloped nose + wind deflector fairing
+    addSlopedHull(0.46, 1.25, 2.06, 2.02, 1.05, 3.12, 1.05, 2.94, cabCol);
+    addSlopedHull(1.25, 2.18, 2.00, 1.82, 1.05, 2.94, 1.10, 2.48, cabCol);
+    addSlopedHull(1.36, 2.06, 1.92, 1.78, 2.46, 2.90, 2.34, 2.52, darkGlass);
+    addSlopedHull(2.18, 2.86, 1.80, 1.56, 1.06, 2.36, 1.06, 1.38, cabCol); // Roof aero fairing
+    // Rear corrugated aluminum box + DOT red/white rear safety bumper
+    addSlopedHull(0.76, 2.98, 2.30, 2.26, -3.22, 1.02, -3.20, 1.02, boxCol);
+    const [cgx, cgy, cgz] = wp3(0, 0.92, 3.10), [rbX, rbY, rbZ] = wp3(0, 0.62, -3.26);
+    addBox(targetG, 'solid', cgx, cgy, cgz, 1.18, 0.44, 0.10, chromeCol, { rotY });
+    addBox(targetG, 'solid', rbX, rbY, rbZ, 2.24, 0.24, 0.16, trimCol, { rotY });
+    addBox(targetG, 'solid', rbX, rbY + 0.18, rbZ - 0.02, 2.16, 0.08, 0.06, [0.95, 0.18, 0.14], { rotY, emissive: 0.35 });
+    for (const side of [-1.04, 1.04]) {
+      addLimbSegment(targetG, 'solid', wp3(side * 0.96, 1.76, 2.42), wp3(side * 1.16, 1.74, 2.52), 0.025, 0.025, 5, trimCol);
+      const mp = wp3(side * 1.16, 1.72, 2.52);
+      addEllipsoid(targetG, 'solid', mp[0], mp[1], mp[2], 0.06, 0.15, 0.08, rotY, trimCol, 0, 6, 4);
+      const [hx, hy, hz] = wp3(side * 0.72, 0.80, 3.08), [tx, ty, tz] = wp3(side * 0.82, 0.86, -3.24);
+      addEllipsoid(targetG, 'solid', hx, hy, hz, 0.18, 0.11, 0.08, rotY, [1.0, 0.96, 0.84], lightEm, 6, 4);
+      addEllipsoid(targetG, 'solid', tx, ty, tz, 0.18, 0.11, 0.08, rotY, [1.0, 0.16, 0.12], lightEm, 6, 4);
+    }
+    for (const wx of [-1.06, 1.06]) for (const wz of [-2.02, 2.02]) addRoundWheel(wx, wz, 0.43, 0.28, 10);
+    return;
+  }
+
+  // --- 3. SCULPTED NYC YELLOW CAB ('cab'), WALL ST BLACK SUV ('suv') OR EXECUTIVE SEDAN ('sedan') ---
+  const isCab = type === 'cab';
+  const isSuv = type === 'suv';
+  const bodyCol = opts.bodyCol || (isCab ? [0.96, 0.74, 0.10] : (isSuv ? [0.10, 0.12, 0.16] : [0.22, 0.26, 0.32]));
+  const roofCol = [bodyCol[0] * 0.94, bodyCol[1] * 0.94, bodyCol[2] * 0.94];
+  const halfLen = isSuv ? 2.46 : 2.28;
+  const wBody   = isSuv ? 1.98 : 1.88;
+  const waistY  = isSuv ? 1.02 : 0.90;
+  const roofY   = isSuv ? 1.72 : 1.44;
+  const cabBack = isSuv ? -2.14 : -1.50;
+  const cabTopB = isSuv ? -1.86 : -1.04;
+  const cabFront= isSuv ? 0.92 : 0.78;
+  const cabTopF = isSuv ? 0.34 : 0.16;
+
+  // Lower rocker skirt + sculpted main body hull (tapers gently at hood & tail!)
+  addSlopedHull(0.28, 0.46, wBody - 0.08, wBody, -halfLen + 0.14, halfLen - 0.12, -halfLen + 0.04, halfLen - 0.02, trimCol);
+  addSlopedHull(0.46, waistY, wBody, wBody - 0.12, -halfLen + 0.04, halfLen - 0.02, -halfLen + 0.12, halfLen - 0.14, bodyCol);
+  // Sculpted sloped hood cowl (rises smoothly from front nose back to base of windshield!)
+  addSlopedHull(waistY - 0.08, waistY + 0.05, wBody - 0.18, wBody - 0.26, cabFront - 0.05, halfLen - 0.18, cabFront - 0.08, cabFront + 0.72, bodyCol);
+  // Tapered aerodynamic glass cabin (sloped windshield + angled rear glass + sculpted roof panel!)
+  addSlopedHull(waistY, roofY - 0.05, wBody - 0.20, wBody - 0.46, cabBack, cabFront, cabTopB, cabTopF, darkGlass);
+  addSlopedHull(roofY - 0.06, roofY + 0.03, wBody - 0.44, wBody - 0.56, cabTopB - 0.02, cabTopF + 0.02, cabTopB + 0.08, cabTopF - 0.08, roofCol);
+
+  // Sculpted A-pillars & B-pillars along the greenhouse flanks for crisp car silhouette
+  for (const sgn of [-1, 1]) {
+    const xBot = sgn * (wBody * 0.5 - 0.12), xTop = sgn * (wBody * 0.5 - 0.24);
+    addLimbSegment(targetG, 'solid', wp3(xBot, waistY, cabFront - 0.04), wp3(xTop, roofY - 0.03, cabTopF), 0.045, 0.038, 6, bodyCol);
+    addLimbSegment(targetG, 'solid', wp3(xBot, waistY, cabBack + 0.06),  wp3(xTop, roofY - 0.03, cabTopB), 0.055, 0.044, 6, bodyCol);
+    // Chrome beltline door trim + door handle
+    addLimbSegment(targetG, 'solid', wp3(sgn * (wBody * 0.5 - 0.04), waistY - 0.03, cabBack + 0.15), wp3(sgn * (wBody * 0.5 - 0.04), waistY - 0.03, cabFront), 0.022, 0.022, 5, chromeCol);
+    // Sculpted side wing mirrors!
+    const mBase = wp3(sgn * (wBody * 0.5 - 0.08), waistY + 0.02, cabFront - 0.16);
+    const mHead = wp3(sgn * (wBody * 0.5 + 0.14), waistY + 0.07, cabFront - 0.22);
+    addLimbSegment(targetG, 'solid', mBase, mHead, 0.024, 0.022, 5, trimCol);
+    addEllipsoid(targetG, 'solid', mHead[0], mHead[1], mHead[2], 0.095, 0.065, 0.075, rotY, bodyCol, 0, 7, 4);
+  }
+
+  // Taxi Roof Medallion Dome + NYC Checker Accent OR Executive SUV Roof Rails!
+  if (isCab) {
+    const [tx, ty, tz] = wp3(0, roofY + 0.12, (cabTopB + cabTopF) * 0.5 + 0.08);
+    addEllipsoid(targetG, 'solid', tx, ty, tz, 0.34, 0.13, 0.15, rotY, [1.0, 0.92, 0.45], parked ? 0.38 : 0.96, 8, 5);
+    for (const sgn of [-1, 1]) {
+      for (let cz = -0.9; cz <= 0.7; cz += 0.36) {
+        const [cx, cy, czW] = wp3(sgn * (wBody * 0.5 - 0.03), waistY - 0.16, cz);
+        addBox(targetG, 'solid', cx, cy, czW, 0.04, 0.09, 0.16, [0.10, 0.11, 0.13], { rotY });
+      }
+    }
+  } else if (isSuv) {
+    for (const sgn of [-1, 1]) {
+      addLimbSegment(targetG, 'solid', wp3(sgn * 0.62, roofY + 0.06, cabTopB + 0.18), wp3(sgn * 0.62, roofY + 0.06, cabTopF - 0.12), 0.03, 0.03, 5, chromeCol);
+    }
+  }
+
+  // Sculpted Front Chrome Grille, Lower Air Dam, Dual Curved Headlamps, Red Taillights, Exhaust & NYC Plate!
+  const [grx, gry, grz] = wp3(0, 0.66, halfLen - 0.02);
+  const [g1x, g1y, g1z] = wp3(0, 0.70, halfLen + 0.03);
+  const [g2x, g2y, g2z] = wp3(0, 0.62, halfLen + 0.03);
+  addEllipsoid(targetG, 'solid', grx, gry, grz, 0.44, 0.15, 0.10, rotY, [0.16, 0.18, 0.21], 0, 8, 4);
+  addBox(targetG, 'solid', g1x, g1y, g1z, 0.74, 0.04, 0.06, chromeCol, { rotY });
+  addBox(targetG, 'solid', g2x, g2y, g2z, 0.68, 0.04, 0.06, chromeCol, { rotY });
+  // NYC Gold License Plates (front & rear) + twin chrome exhaust tips
+  const [fpx, fpy, fpz] = wp3(0, 0.44, halfLen + 0.02);
+  const [rpx, rpy, rpz] = wp3(0, 0.56, -halfLen - 0.01);
+  addBox(targetG, 'solid', fpx, fpy, fpz, 0.34, 0.15, 0.04, plateCol, { rotY });
+  addBox(targetG, 'solid', rpx, rpy, rpz, 0.34, 0.15, 0.04, plateCol, { rotY });
+  for (const sgn of [-1, 1]) {
+    // Curved glowing headlamps + amber corner marker
+    const [hx, hy, hz] = wp3(sgn * 0.66, 0.72, halfLen - 0.08);
+    addEllipsoid(targetG, 'solid', hx, hy, hz, 0.21, 0.095, 0.12, rotY, [1.0, 0.97, 0.88], lightEm, 7, 4);
+    // Sculpted rear LED tail-light bar
+    const [tlx, tly, tlz] = wp3(sgn * 0.66, 0.76, -halfLen + 0.04);
+    addEllipsoid(targetG, 'solid', tlx, tly, tlz, 0.23, 0.095, 0.10, rotY, [1.0, 0.14, 0.10], lightEm, 7, 4);
+    // Chrome twin exhaust tips
+    addLimbSegment(targetG, 'solid', wp3(sgn * 0.56, 0.34, -halfLen + 0.12), wp3(sgn * 0.56, 0.34, -halfLen - 0.06), 0.045, 0.045, 6, chromeCol);
+  }
+  // 4 True Round 3D Cylindrical Wheels + Alloy Rims + Wheel Arches!
+  const wheelR = isSuv ? 0.39 : 0.34;
+  const wheelZ = isSuv ? 1.48 : 1.38;
+  for (const wx of [-(wBody * 0.48), wBody * 0.48]) {
+    for (const wz of [-wheelZ, wheelZ]) addRoundWheel(wx, wz, wheelR, 0.24, 10);
+  }
 }
 

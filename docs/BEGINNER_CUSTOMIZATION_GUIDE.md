@@ -225,6 +225,11 @@ All street props are grouped cleanly inside **`function buildStreetDetails()`** 
 - **Edit or Add Guided Story Missions & Destination Markers:** `js/story.js` → search for `const STORY_MISSIONS = [`. Each mission has `{ title, instruction, dest: { x, y, z, name, color }, rewardScrap, rewardCash, check() }`.
 - **Customize Mission Bar & 3D Marker Appearance:** `styles.css` → search for `#mission-hud` and `#dest-marker`.
 
+### Q. Coastline Promenade, High-Detail Roads/Sidewalks & Sculpted 3D NYC Vehicles
+- **Coastline Seawall, Finger Piers & Moored NY Harbor Ferry:** `js/world.js` → search for `function buildCoastlineDetails()` (edit seawall coping, cast-iron railings, shoreline rip-rap boulders, pier beacon colors) and `Moored 2-Deck NY Harbor Ferry` (customize the ferry colors or position).
+- **NYC Bike Lanes, ADA Curb Mats, LinkNYC Kiosks, Manholes & ConEd Roadwork:** `js/world.js` → search for `function buildStreetDetails()` (grouped cleanly into sections `1A`–`7`).
+- **Sculpted 3D Cars, SUVs, Sedans, Buses & Trucks:** `js/graphics.js` → search for `function drawSculptedVehicle(`. Shared by both live traffic (`TRAFFIC_LANES` in `js/main.js`, types: `'cab' | 'suv' | 'sedan' | 'bus' | 'truck'`) and curbside parked cars (`addParkedCar(...)` in `js/world.js`)!
+
 ---
 
 ## 3. Gameplay, Movement & Audio Customization Recipes

@@ -694,10 +694,8 @@ function buildManhattanWorld() {
   floorZones.push({ minX: -400, maxX: 400, minZ: -400, maxZ: 400, y0: 0.0, y1: 0.0, axis: null });
   addCylinder(baseWorld, 'solid', -40, 0.06, 246, 68, 72, 0.14, 18, [0.29,0.37,0.24]);
 
-  // Hudson & East River Finger Piers (matching uploaded blueprint!)
-  WATERFRONT_PIERS.forEach(p => {
-    addBox(baseWorld, 'solid', p.x, 0.2, p.z, p.w, 1.4, p.d, [0.33, 0.30, 0.26], { rotY: p.rotY || 0 });
-  });
+  // Detailed Lower Manhattan Coastline, Granite Seawall Promenade, Railings, Rip-Rap & Finger Piers!
+  buildCoastlineDetails();
 
   // Brooklyn Bridge & Manhattan Bridge spanning the East River
   BRIDGES.forEach((b, idx) => {
@@ -1213,9 +1211,52 @@ function buildManhattanWorld() {
   addPickup('green', bull.x + 8, 0.85, bull.z + 3, 'STARTER GREEN KEYCARD');
   addCrate(bull.x + 10, 0, bull.z + 6, 1);
 
-  // Battery Park Harbor
+  // Battery Park Harbor Promenade, Ferry Slip Dolphins, Buoys & Moored NY Harbor Ferry!
   const bat = MONUMENTS.find(m => m.id === 'battery');
-  addBox(baseWorld, 'solid', bat.x, 0.4, bat.z + 24, 22, 1.6, 62, [0.32,0.28,0.24]);
+  addBox(baseWorld, 'woodPanel', bat.x, 0.52, bat.z + 24, 22, 1.35, 62, [0.76, 0.72, 0.66], { uvTile: 5 });
+  // White concrete pier edge curbs & timber support pilings into NY Harbor
+  for (const px of [bat.x - 10.6, bat.x + 10.6]) {
+    addBox(baseWorld, 'solid', px, 1.24, bat.z + 24, 0.8, 0.22, 62, [0.84, 0.83, 0.79]);
+    for (let pz = bat.z - 4; pz <= bat.z + 52; pz += 9) {
+      addCylinder(baseWorld, 'solid', px, -0.7, pz, 0.38, 0.42, 3.8, 7, [0.28, 0.22, 0.16]);
+      addCylinder(baseWorld, 'solid', px, 1.56, pz, 0.20, 0.24, 0.48, 7, [0.20, 0.22, 0.25]); // Mooring bollards
+    }
+  }
+  // Waterfront Promenade Benches along Battery Park Esplanade
+  for (const bx of [bat.x - 28, bat.x - 16, bat.x + 16, bat.x + 28]) {
+    addBox(baseWorld, 'solid', bx, 0.56, bat.z - 8.5, 2.4, 0.14, 0.65, [0.44, 0.30, 0.18]);
+    addBox(baseWorld, 'solid', bx, 0.92, bat.z - 8.85, 2.4, 0.48, 0.10, [0.44, 0.30, 0.18]);
+    for (const lx of [-1.0, 1.0]) addBox(baseWorld, 'solid', bx + lx, 0.42, bat.z - 8.5, 0.12, 0.72, 0.62, [0.16, 0.18, 0.20]);
+  }
+  // Timber Ferry Slip Dolphin Clusters & Floating Red/Green Harbor Channel Buoys
+  for (const [dx, dz] of [[bat.x - 15, bat.z + 58], [bat.x + 15, bat.z + 58], [bat.x + 28, bat.z + 32]]) {
+    for (const [ox, oz] of [[0,0],[0.65,0],[-0.65,0],[0,0.65],[0,-0.65]]) {
+      addCylinder(baseWorld, 'solid', dx + ox, 0.2, dz + oz, 0.26, 0.30, 5.2, 6, [0.30, 0.23, 0.16]);
+    }
+    addCylinder(baseWorld, 'solid', dx, 1.9, dz, 0.98, 0.98, 0.22, 8, [0.22, 0.24, 0.26]); // Steel cable wrap
+  }
+  for (const [bx, bz, col] of [[bat.x - 42, bat.z + 78, [0.12, 0.88, 0.38]], [bat.x + 48, bat.z + 82, [0.96, 0.22, 0.16]]]) {
+    addCylinder(baseWorld, 'solid', bx, -1.2, bz, 0.95, 1.15, 1.8, 8, col);
+    addCylinder(baseWorld, 'solid', bx, 0.55, bz, 0.18, 0.55, 2.1, 6, col);
+    addEllipsoid(baseWorld, 'solid', bx, 1.75, bz, 0.26, 0.26, 0.26, 0, col, 0.95, 7, 4); // Glowing channel buoy beacon
+  }
+  // Moored 2-Deck NY Harbor Ferry (Staten Island Orange / White / Navy!) docked East of Battery Pier
+  {
+    const fx = bat.x + 19.5, fz = bat.z + 24.0;
+    addBox(baseWorld, 'solid', fx, -0.35, fz, 7.6, 2.4, 26.0, [0.10, 0.16, 0.26]);               // Navy steel hull
+    addEllipsoid(baseWorld, 'solid', fx, -0.25, fz + 13.0, 3.8, 1.25, 3.6, 0, [0.10, 0.16, 0.26], 0, 10, 5); // Curved bow
+    addEllipsoid(baseWorld, 'solid', fx, -0.25, fz - 13.0, 3.8, 1.25, 3.6, 0, [0.10, 0.16, 0.26], 0, 10, 5); // Curved stern
+    addBox(baseWorld, 'solid', fx, 2.15, fz, 7.2, 2.6, 22.0, [0.92, 0.42, 0.10]);                // Iconic NYC Ferry Orange main deck
+    addBox(baseWorld, 'solid', fx, 2.35, fz, 7.35, 1.05, 18.0, [0.95, 0.88, 0.62], { emissive: 0.58 }); // Warm passenger deck windows
+    addBox(baseWorld, 'solid', fx, 4.45, fz, 6.2, 2.1, 17.5, [0.94, 0.95, 0.96]);                // White upper passenger cabin
+    addBox(baseWorld, 'solid', fx, 4.55, fz, 6.32, 0.85, 14.2, [0.12, 0.18, 0.26]);              // Upper wraparound windows
+    addBox(baseWorld, 'solid', fx, 6.15, fz + 5.2, 4.2, 1.35, 4.6, [0.92, 0.42, 0.10]);          // Elevated orange wheelhouse
+    addBox(baseWorld, 'solid', fx, 6.25, fz + 5.5, 4.35, 0.58, 3.6, [0.10, 0.16, 0.24]);         // Bridge glass
+    addCylinder(baseWorld, 'solid', fx, 7.6, fz - 1.5, 0.55, 0.68, 2.4, 8, [0.92, 0.42, 0.10]);  // Funnel stack
+    addCylinder(baseWorld, 'solid', fx, 8.9, fz - 1.5, 0.56, 0.56, 0.38, 8, [0.12, 0.14, 0.18]);
+    addCylinder(baseWorld, 'solid', fx, 8.1, fz + 5.2, 0.08, 0.12, 2.8, 6, [0.85, 0.88, 0.90]);  // Radar mast
+    addEllipsoid(baseWorld, 'solid', fx, 9.55, fz + 5.2, 0.20, 0.20, 0.20, 0, [1.0, 0.88, 0.35], 1.0, 6, 4);
+  }
   addBox(rustProps, 'solid', bat.x-5, 2.6, bat.z+16, 4.5, 3.6, 11, [0.58,0.21,0.16], { collide: true });
   addBox(rustProps, 'solid', bat.x+5, 2.6, bat.z+30, 4.5, 3.6, 11, [0.18,0.35,0.48], { collide: true });
   addPickup('fuse', bat.x, 0.85, bat.z + 12, 'HARBOR ELECTRIC FUSE');
@@ -1459,7 +1500,90 @@ function buildPlayerApartment() {
 }
 
 // =========================================================================
-// 6A. REALISTIC NYC STREET FURNITURE, TRAFFIC POLES, TREES & PARKED CARS
+// 6A-0. DETAILED LOWER MANHATTAN COASTLINE, SEAWALL PROMENADE & FINGER PIERS
+// =========================================================================
+function buildCoastlineDetails() {
+  const copingCol = [0.76, 0.75, 0.71];
+  const wallDark  = [0.34, 0.34, 0.32];
+  const ironCol   = [0.16, 0.18, 0.20];
+  const rockCol   = [0.38, 0.37, 0.34];
+  const pilingCol = [0.30, 0.23, 0.17];
+
+  // 1. Continuous Granite Seawall Promenade Coping, Cast-Iron Railing, Waterfront Lamps & Shoreline Boulders
+  for (let i = 1; i < MANHATTAN_POLY.length; i++) {
+    const a = MANHATTAN_POLY[i];
+    const b = MANHATTAN_POLY[(i + 1) % MANHATTAN_POLY.length];
+    const dx = b[0] - a[0], dz = b[1] - a[1], len = Math.hypot(dx, dz);
+    if (len < 10) continue;
+    const ang = Math.atan2(dx, dz);
+    // Outward normal (pointing toward river) & inward normal (onto promenade)
+    const outX = dz / len, outZ = -dx / len;
+    const midX = (a[0] + b[0]) * 0.5, midZ = (a[1] + b[1]) * 0.5;
+    // Raised granite waterfront esplanade coping + weathered masonry bulkhead cap
+    addBox(baseWorld, 'sidewalk', midX - outX * 1.9, 0.16, midZ - outZ * 1.9, 3.8, 0.32, len + 1.0, copingCol, { rotY: ang, uvTile: 5 });
+    addBox(baseWorld, 'solid',    midX - outX * 0.25, 0.26, midZ - outZ * 0.25, 0.65, 0.44, len + 0.6, [0.80, 0.79, 0.75], { rotY: ang });
+    // Continuous cast-iron waterfront promenade railing (top bar + mid bar)
+    addBox(baseWorld, 'solid', midX - outX * 0.42, 1.24, midZ - outZ * 0.42, 0.10, 0.08, len, ironCol, { rotY: ang });
+    addBox(baseWorld, 'solid', midX - outX * 0.42, 0.80, midZ - outZ * 0.42, 0.08, 0.06, len, ironCol, { rotY: ang });
+    // Vertical railing posts every 12m + classic waterfront promenade lamps every 42m + timber fender pilings & boulders
+    const postCount = Math.max(2, Math.floor(len / 12));
+    for (let k = 0; k <= postCount; k++) {
+      const t = k / postCount;
+      const px = a[0] + dx * t, pz = a[1] + dz * t;
+      addCylinder(baseWorld, 'solid', px - outX * 0.42, 0.82, pz - outZ * 0.42, 0.05, 0.06, 0.92, 5, ironCol);
+      if (k % 3 === 1) {
+        // Timber bulkhead fender piling + granite rip-rap shoreline boulder along the water's edge
+        addCylinder(baseWorld, 'solid', px + outX * 0.75, -0.75, pz + outZ * 0.75, 0.28, 0.32, 3.2, 6, pilingCol);
+        addEllipsoid(baseWorld, 'solid', px + outX * 1.6, -1.45, pz + outZ * 1.6, 1.85, 0.95, 1.45, ang, rockCol, 0, 7, 4);
+      }
+      if (k % 4 === 2) {
+        // Classic NYC waterfront promenade streetlamp with warm glowing lantern globe!
+        const lx = px - outX * 2.6, lz = pz - outZ * 2.6;
+        addCylinder(baseWorld, 'solid', lx, 2.1, lz, 0.08, 0.14, 4.1, 6, ironCol);
+        addEllipsoid(baseWorld, 'solid', lx, 4.25, lz, 0.28, 0.36, 0.28, 0, [1.0, 0.90, 0.62], 0.92, 7, 4);
+      }
+    }
+  }
+
+  // 2. Upgraded Hudson & East River Finger Piers (Wood Plank Decks, Pilings, Bollards & Harbor Beacons!)
+  WATERFRONT_PIERS.forEach((p, idx) => {
+    const rotY = p.rotY || 0;
+    const ca = Math.cos(rotY), sa = Math.sin(rotY);
+    const wp = (lx, lz) => [p.x + lx * ca + lz * sa, p.z - lx * sa + lz * ca];
+    // Concrete pier sub-apron + weathered wooden plank deck + white safety edge curbs
+    addBox(baseWorld, 'solid',     p.x, -0.15, p.z, p.w, 1.0, p.d, wallDark, { rotY });
+    addBox(baseWorld, 'woodPanel', p.x,  0.48, p.z, p.w - 0.6, 0.32, p.d - 0.6, [0.78, 0.74, 0.68], { rotY, uvTile: 5 });
+    for (const side of [-p.d * 0.48, p.d * 0.48]) {
+      const [cx, cz] = wp(0, side);
+      addBox(baseWorld, 'solid', cx, 0.74, cz, p.w, 0.22, 0.45, [0.85, 0.84, 0.80], { rotY });
+    }
+    // Timber support pilings driven into river water + mooring bollards along pier edges
+    const stepX = Math.max(10, p.w / 5);
+    for (let lx = -p.w * 0.45; lx <= p.w * 0.46; lx += stepX) {
+      for (const lz of [-p.d * 0.46, p.d * 0.46]) {
+        const [px, pz] = wp(lx, lz);
+        addCylinder(baseWorld, 'solid', px, -0.85, pz, 0.34, 0.38, 3.6, 6, pilingCol);
+        addCylinder(baseWorld, 'solid', px,  0.98, pz, 0.18, 0.22, 0.38, 6, ironCol); // Iron mooring cleat
+      }
+    }
+    // Maritime Harbor Navigation Beacon at the outer river tip of every pier (Green Hudson / Red East River)
+    const isWest = p.x < 0;
+    const tipX = isWest ? -p.w * 0.47 : p.w * 0.47;
+    const [bx, bz] = wp(tipX, 0);
+    const beaconCol = isWest ? [0.14, 0.94, 0.46] : [1.0, 0.28, 0.22];
+    addCylinder(baseWorld, 'solid', bx, 2.2, bz, 0.12, 0.18, 3.2, 6, [0.86, 0.86, 0.84]);
+    addEllipsoid(baseWorld, 'solid', bx, 3.95, bz, 0.32, 0.32, 0.32, 0, beaconCol, 1.0, 7, 4);
+    // Occasional maritime pier warehouse shed for authentic NYC harbor silhouette
+    if (idx % 3 === 1) {
+      const [sx, sz] = wp(isWest ? p.w * 0.14 : -p.w * 0.14, 0);
+      addBox(baseWorld, 'solid', sx, 2.8, sz, p.w * 0.36, 4.2, p.d * 0.64, [0.46, 0.49, 0.52], { rotY });
+      addBox(baseWorld, 'solid', sx, 5.05, sz, p.w * 0.38, 0.35, p.d * 0.68, [0.28, 0.32, 0.36], { rotY });
+    }
+  });
+}
+
+// =========================================================================
+// 6A. REALISTIC NYC STREET FURNITURE, ROAD MARKINGS, SIDEWALKS & PARKED CARS
 // (Grouped here so beginners can easily customize street props!)
 // =========================================================================
 function buildStreetDetails() {
@@ -1481,12 +1605,73 @@ function buildStreetDetails() {
     addBox(baseWorld, 'streetSign', s.x + s.armDx * 0.35, 5.72, s.z + s.armDz * 0.35, 0.08, 0.34, 1.75, [1, 1, 1], { rotY: armAng, uvStretch: true });
   }
 
-  // 1B. Iconic NYC Sidewalk Subway Ventilation Grates (flush along Wall St & Broad St granite curbs!)
+  // 1A. High-Detail Roadway Markings: NYC Green Protected Bike Lanes, ConEd Manholes, Storm Drains & Turn Arrows!
+  const bikeGreen = [0.12, 0.54, 0.32], paintW = [0.93, 0.92, 0.88];
+  // Protected green bike lane along Broad St West curb + crisp white buffer stripe
+  addBox(baseWorld, 'solid', -16.8, 0.185, 92.0, 1.9, 0.02, 98.0, bikeGreen);
+  addBox(baseWorld, 'solid', -15.7, 0.188, 92.0, 0.20, 0.02, 98.0, paintW);
+  // Protected green bike lane along East Wall St South curb
+  addBox(baseWorld, 'solid', 92.0, 0.185, 37.8, 72.0, 0.02, 1.8, bikeGreen);
+  addBox(baseWorld, 'solid', 92.0, 0.188, 36.75, 72.0, 0.02, 0.18, paintW);
+  // Flush 3D Cast-Iron ConEd Manhole Covers across Wall St & Broad St asphalt
+  for (const [mhx, mhz] of [[-12, 28], [2, 33], [28, 30], [56, 31], [-8, 56], [-4, 78], [-2, 102], [-50, 29]]) {
+    addCylinder(baseWorld, 'solid', mhx, 0.192, mhz, 0.62, 0.64, 0.03, 10, [0.28, 0.30, 0.33]);
+    addCylinder(baseWorld, 'solid', mhx, 0.198, mhz, 0.50, 0.50, 0.02, 10, [0.22, 0.24, 0.27]);
+  }
+  // Curbside Cast-Iron Storm-Drain Catch Basins along Wall & Broad gutters
+  for (const [dx, dz, rotY] of [[-19.6, 22.8, 0], [18.0, 22.8, 0], [52.0, 22.6, 0], [-19.6, 38.2, 0], [36.0, 38.0, 0], [-19.6, 62.0, Math.PI/2], [7.6, 62.0, Math.PI/2]]) {
+    addBox(baseWorld, 'grate', dx, 0.195, dz, 1.45, 0.04, 0.72, [0.55, 0.58, 0.62], { rotY, uvTile: 1.5 });
+  }
+  // Painted White Lane Arrows approaching Broad & Wall St
+  const addRoadArrow = (ax, az, rotY) => {
+    const ca = Math.cos(rotY), sa = Math.sin(rotY);
+    const wp = (lx, lz) => [ax + lx * ca + lz * sa, az - lx * sa + lz * ca];
+    addBox(baseWorld, 'solid', ax, 0.196, az, 0.42, 0.02, 2.8, paintW, { rotY });
+    const [hx, hz] = wp(0, 1.55);
+    addBox(baseWorld, 'solid', hx, 0.196, hz, 1.15, 0.02, 0.45, paintW, { rotY: rotY + 0.55 });
+    addBox(baseWorld, 'solid', hx, 0.196, hz, 1.15, 0.02, 0.45, paintW, { rotY: rotY - 0.55 });
+  };
+  addRoadArrow(-10.5, 50.0, Math.PI);
+  addRoadArrow( -2.2, 52.0, 0);
+  addRoadArrow( 22.0, 33.4, Math.PI / 2);
+  addRoadArrow(-32.0, 26.8, -Math.PI / 2);
+
+  // 1B. Iconic NYC Sidewalk Subway Ventilation Grates & Bright-Yellow ADA Tactile Curb Ramps!
   for (const [gx, gz, gw, gd] of [
     [-25.5, 20.6, 3.6, 1.6], [19.5, 20.6, 3.6, 1.6], [42.0, 20.2, 3.8, 1.6],
     [-42.0, 41.2, 4.2, 1.6], [32.0, 40.8, 3.8, 1.6], [-23.5, 64.0, 1.6, 4.2], [11.5, 76.0, 1.6, 4.2]
   ]) {
     addBox(baseWorld, 'grate', gx, 0.246, gz, gw, 0.02, gd, [0.92, 0.94, 0.96], { uvTile: 1.4 });
+  }
+  // NYC Signature Bright-Yellow ADA Detectable Warning Tactile Mats at every crosswalk curb ramp!
+  const adaYellow = [0.95, 0.78, 0.12];
+  for (const [ax, az, aw, ad] of [
+    [-19.8, 21.8, 2.2, 0.85], [3.5, 21.8, 2.2, 0.85], [-19.8, 38.8, 2.2, 0.85], [9.2, 38.8, 2.2, 0.85],
+    [-20.6, 42.5, 0.85, 2.2], [8.5, 42.5, 0.85, 2.2], [38.0, 38.5, 2.4, 0.85], [-61.0, 38.8, 2.2, 0.85]
+  ]) {
+    addBox(baseWorld, 'solid', ax, 0.252, az, aw, 0.025, ad, adaYellow);
+  }
+
+  // 1C. Modern LinkNYC Glowing Cyan Sidewalk Wi-Fi Kiosks (Wall St & Broad St!)
+  for (const [kx, kz, rotY] of [[28.5, 41.0, 0], [-32.0, 41.2, 0], [11.2, 68.5, Math.PI/2], [68.0, 20.2, 0]]) {
+    addBox(baseWorld, 'solid', kx, 1.56, kz, 0.86, 2.68, 0.34, [0.76, 0.79, 0.83], { rotY, collide: true });
+    addBox(baseWorld, 'solid', kx, 1.62, kz, 0.68, 1.85, 0.38, [0.06, 0.10, 0.15], { rotY });
+    addBox(baseWorld, 'solid', kx, 1.68, kz, 0.56, 1.38, 0.40, [0.00, 0.92, 0.96], { rotY, emissive: 0.78 });
+  }
+
+  // 1D. Authentic NYC ConEd Roadwork Utility Barricade & Orange Traffic Cones (Broad St steam stack!)
+  {
+    const rx = -14.8, rz = 65.5;
+    for (const [bx, bz, ang] of [[rx, rz - 1.9, 0], [rx, rz + 1.9, 0], [rx + 1.8, rz, Math.PI/2]]) {
+      addBox(baseWorld, 'solid', bx, 0.92, bz, 1.85, 0.36, 0.10, [0.96, 0.42, 0.10], { rotY: ang });
+      addBox(baseWorld, 'solid', bx, 0.92, bz, 0.55, 0.38, 0.11, [0.95, 0.95, 0.95], { rotY: ang });
+      addBox(baseWorld, 'solid', bx, 0.46, bz, 1.65, 0.72, 0.08, [0.22, 0.24, 0.26], { rotY: ang });
+    }
+    for (const [cx, cz] of [[rx - 1.4, rz - 2.1], [rx + 1.7, rz - 2.1], [rx + 1.7, rz + 2.1], [rx - 1.4, rz + 2.1]]) {
+      addBox(baseWorld, 'solid', cx, 0.22, cz, 0.42, 0.06, 0.42, [0.14, 0.14, 0.16]);
+      addCylinder(baseWorld, 'solid', cx, 0.56, cz, 0.04, 0.18, 0.64, 7, [0.98, 0.38, 0.08]);
+      addCylinder(baseWorld, 'solid', cx, 0.62, cz, 0.09, 0.12, 0.14, 7, [0.96, 0.96, 0.96]); // Reflective collar
+    }
   }
 
   // 2. Iconic Wall Street Anti-Vehicle Steel & Granite Security Bollards (fronting NYSE & 11 Wall!)
@@ -1510,13 +1695,27 @@ function buildStreetDetails() {
     addBox(baseWorld, 'solid', hx, 0.76, hz, 0.44, 0.14, 0.14, [0.72, 0.14, 0.12]);
   }
 
-  // 4. NYC Corner Wire Trash Cans & Blue USPS Mailboxes
+  // 4. NYC Corner Wire Trash Cans, Blue USPS Mailboxes, Newspaper Racks & Sidewalk Park Benches!
   for (const [tx, tz] of [[-18.2, 21.8], [3.5, 21.8], [-18.2, 40.5], [10.0, 41.2], [56.0, 40.5], [-61.0, 40.5]]) {
     addCylinder(baseWorld, 'solid', tx, 0.68, tz, 0.28, 0.24, 0.88, 8, [0.14, 0.30, 0.20]);
   }
   for (const [mx, mz] of [[-16.5, 40.6], [24.2, 40.6], [62.5, 20.6]]) {
     addBox(baseWorld, 'solid', mx, 0.86, mz, 0.56, 1.24, 0.54, [0.10, 0.26, 0.58]);
     addBox(baseWorld, 'solid', mx, 1.52, mz, 0.58, 0.18, 0.56, [0.08, 0.20, 0.48]);
+  }
+  // Classic NYC Corner Newspaper Dispenser Boxes (Red / Teal / Gold)
+  for (const [nx, nz, rotY] of [[10.4, 46.5, Math.PI/2], [-21.4, 45.5, Math.PI/2], [53.5, 20.4, 0]]) {
+    for (const [off, col] of [[-0.55, [0.78, 0.16, 0.16]], [0, [0.08, 0.42, 0.52]], [0.55, [0.88, 0.66, 0.14]]]) {
+      const ox = rotY ? nx : nx + off, oz = rotY ? nz + off : nz;
+      addBox(baseWorld, 'solid', ox, 0.78, oz, 0.46, 1.08, 0.44, col, { rotY });
+      addBox(baseWorld, 'solid', ox, 1.02, oz, 0.38, 0.34, 0.46, [0.86, 0.90, 0.94], { rotY });
+    }
+  }
+  // Classic NYC Cast-Iron & Wood-Slat Sidewalk Benches (Federal Hall & QuantInvests Plaza!)
+  for (const [bx, bz, rotY] of [[48.0, 20.6, 0], [56.0, 20.6, 0], [36.0, 41.6, 0], [45.0, 41.6, 0]]) {
+    addBox(baseWorld, 'solid', bx, 0.62, bz, 2.1, 0.12, 0.58, [0.42, 0.28, 0.17], { rotY });
+    addBox(baseWorld, 'solid', bx, 0.96, bz + (rotY ? 0 : -0.26), 2.1, 0.44, 0.10, [0.42, 0.28, 0.17], { rotY });
+    for (const lx of [-0.88, 0.88]) addBox(baseWorld, 'solid', bx + lx, 0.52, bz, 0.10, 0.68, 0.54, [0.16, 0.18, 0.20], { rotY });
   }
 
   // 5. Sleek Glass & Steel MTA Bus Stop Shelters (Broadway & East Wall St)
@@ -1541,7 +1740,7 @@ function buildStreetDetails() {
   addBusShelter(78.0, 41.8, 0);
   addBusShelter(-24.2, 76.0, Math.PI / 2);
 
-  // 6. Manhattan Street Trees in Granite Tree Pits (Wall St, Federal Hall, QuantInvests Plaza, Broad St)
+  // 6. Manhattan Street Trees in Granite Tree Pits + Wrought-Iron NYC Tree Guards & Organic Leaf Canopies!
   const STREET_TREES = [
     [66.0, 20.0], [84.0, 20.0], [104.0, 19.6], [122.0, 19.6],
     [66.0, 41.6], [94.0, 41.6], [116.0, 41.6],
@@ -1549,42 +1748,32 @@ function buildStreetDetails() {
     [-24.2, 58.0], [-24.2, 92.0], [11.8, 62.0], [11.8, 96.0]
   ];
   for (const [tx, tz] of STREET_TREES) {
-    // Granite tree pit curb + dark soil bed
-    addBox(baseWorld, 'solid', tx, 0.30, tz, 2.1, 0.20, 2.1, [0.68, 0.67, 0.64]);
+    // Granite tree pit curb + dark soil bed + wrought-iron NYC perimeter tree guard fence
+    addBox(baseWorld, 'solid', tx, 0.30, tz, 2.15, 0.20, 2.15, [0.68, 0.67, 0.64]);
     addBox(baseWorld, 'solid', tx, 0.36, tz, 1.65, 0.12, 1.65, [0.22, 0.18, 0.14]);
-    // Tapered trunk + 2-tier natural urban foliage crown
-    addCylinder(baseWorld, 'solid', tx, 1.85, tz, 0.16, 0.24, 3.1, 6, [0.34, 0.24, 0.16]);
-    addCylinder(baseWorld, 'solid', tx, 3.85, tz, 1.15, 1.85, 2.0, 8, [0.18, 0.34, 0.19]);
-    addCylinder(baseWorld, 'solid', tx, 5.15, tz, 0.35, 1.25, 1.4, 8, [0.22, 0.40, 0.22]);
+    for (const sgn of [-0.98, 0.98]) {
+      addBox(baseWorld, 'solid', tx, 0.72, tz + sgn, 2.02, 0.06, 0.06, [0.16, 0.18, 0.20]);
+      addBox(baseWorld, 'solid', tx + sgn, 0.72, tz, 0.06, 0.06, 2.02, [0.16, 0.18, 0.20]);
+      addCylinder(baseWorld, 'solid', tx + sgn, 0.56, tz + sgn, 0.04, 0.04, 0.42, 5, [0.16, 0.18, 0.20]);
+      addCylinder(baseWorld, 'solid', tx + sgn, 0.56, tz - sgn, 0.04, 0.04, 0.42, 5, [0.16, 0.18, 0.20]);
+    }
+    // Tapered trunk + sculpted organic multi-cluster foliage crown (smooth ellipsoids instead of cones!)
+    addCylinder(baseWorld, 'solid', tx, 1.85, tz, 0.15, 0.24, 3.1, 7, [0.34, 0.24, 0.16]);
+    addEllipsoid(baseWorld, 'solid', tx, 4.15, tz, 1.75, 1.45, 1.75, 0, [0.18, 0.35, 0.19], 0, 9, 5);
+    addEllipsoid(baseWorld, 'solid', tx + 0.65, 4.65, tz - 0.45, 1.15, 1.05, 1.15, 0, [0.23, 0.42, 0.22], 0, 8, 5);
+    addEllipsoid(baseWorld, 'solid', tx - 0.60, 4.45, tz + 0.55, 1.10, 0.95, 1.10, 0, [0.16, 0.31, 0.17], 0, 8, 5);
   }
 
-  // 7. Curbside Parked Wall Street Vehicles (Multi-part sedans/SUVs cleanly tucked along street curbs!)
-  const addParkedCar = (cx, cz, rotY, bodyCol, isCab = false) => {
-    const ca = Math.cos(rotY), sa = Math.sin(rotY);
-    const wp = (lx, lz) => [cx + lx * ca + lz * sa, cz - lx * sa + lz * ca];
-    // Lower chassis + hood + dark glass cabin + roof
-    addBox(baseWorld, 'solid', cx, 0.64, cz, 1.86, 0.58, 4.35, bodyCol, { rotY, collide: false });
-    const [rx, rz] = wp(0, -0.25);
-    addBox(baseWorld, 'solid', rx, 1.16, rz, 1.56, 0.50, 2.05, [0.11, 0.14, 0.18], { rotY });
-    addBox(baseWorld, 'solid', rx, 1.42, rz, 1.48, 0.08, 1.88, bodyCol, { rotY });
-    if (isCab) addBox(baseWorld, 'solid', rx, 1.56, rz + sa * 0.0, 0.56, 0.20, 0.24, [1.0, 0.90, 0.45], { rotY, emissive: 0.45 });
-    // 4 rubber tires + silver alloy rims
-    for (const wx of [-0.90, 0.90]) for (const wz of [-1.32, 1.32]) {
-      const [px, pz] = wp(wx, wz);
-      addBox(baseWorld, 'solid', px, 0.40, pz, 0.24, 0.56, 0.56, [0.09, 0.10, 0.11], { rotY });
-      addBox(baseWorld, 'solid', px, 0.40, pz, 0.26, 0.28, 0.28, [0.68, 0.72, 0.76], { rotY });
-    }
-    // Front & rear bumpers
-    const [fx, fz] = wp(0, 2.20), [bx, bz] = wp(0, -2.20);
-    addBox(baseWorld, 'solid', fx, 0.46, fz, 1.88, 0.22, 0.16, [0.18, 0.19, 0.21], { rotY });
-    addBox(baseWorld, 'solid', bx, 0.46, bz, 1.88, 0.22, 0.16, [0.18, 0.19, 0.21], { rotY });
+  // 7. Sculpted Curbside Parked Wall Street Vehicles (True Cylindrical Wheels & Aerodynamic Hulls!)
+  const addParkedCar = (cx, cz, rotY, bodyCol, type = 'sedan') => {
+    drawSculptedVehicle(baseWorld, cx, 0.16, cz, rotY, type, { bodyCol, parked: true });
   };
-  addParkedCar( 6.6,  64.0,  0.0,        [0.12, 0.14, 0.18], false); // Black Wall St Town Car on Broad St
-  addParkedCar( 6.8,  74.0,  0.0,        [0.95, 0.74, 0.12], true);  // Parked Yellow Cab on Broad St
-  addParkedCar( 7.0,  86.0,  0.0,        [0.24, 0.28, 0.34], false); // Silver Executive Sedan
-  addParkedCar(-17.8, 72.0,  Math.PI,    [0.14, 0.16, 0.20], false); // Black SUV on West Broad St
-  addParkedCar( 74.0, 23.2,  Math.PI/2,  [0.12, 0.15, 0.19], false); // Black Town Car on Wall St East
-  addParkedCar( 86.0, 23.4,  Math.PI/2,  [0.95, 0.74, 0.12], true);  // Yellow Cab on Wall St East
+  addParkedCar( 6.6,  64.0,  0.0,        [0.10, 0.12, 0.16], 'sedan'); // Black Wall St Town Car on Broad St
+  addParkedCar( 6.8,  74.0,  0.0,        [0.96, 0.74, 0.10], 'cab');   // Parked Yellow Medallion Cab on Broad St
+  addParkedCar( 7.0,  86.0,  0.0,        [0.34, 0.38, 0.44], 'sedan'); // Silver Executive Sedan
+  addParkedCar(-18.2, 72.0,  Math.PI,    [0.11, 0.13, 0.17], 'suv');   // Black Executive SUV on West Broad St
+  addParkedCar( 74.0, 23.2,  Math.PI/2,  [0.12, 0.15, 0.22], 'sedan'); // Navy Wall St Sedan on Wall St East
+  addParkedCar( 86.0, 23.4,  Math.PI/2,  [0.96, 0.74, 0.10], 'cab');   // Yellow Medallion Cab on Wall St East
 }
 
 buildManhattanWorld();

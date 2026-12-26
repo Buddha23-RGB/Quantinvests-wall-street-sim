@@ -5,7 +5,24 @@ For plain-English instructions on how to tweak any visual or gameplay setting ad
 
 ---
 
-## Step 24 — Actionable Liquidity Event Playbooks, Realistic 4:00 Windows & Perpetual Empire Buffs *(current)*
+## Step 25 — Detailed Lower Manhattan Coastline, High-Detail Roads & Sidewalks + Sculpted 3D NYC Vehicles *(current)*
+- **What changed:**
+  - **Sculpted 3D NYC Vehicles — Zero Matchboxes (`drawSculptedVehicle()` in `js/graphics.js`, `js/main.js`, `js/world.js`)**:
+    - Replaced boxy matchbox cars and square wheels across **both** live traffic (`js/main.js`) and curbside parked cars (`js/world.js`) with a shared sculpted 3D vehicle engine (`cab`, `suv`, `sedan`, `bus`, `truck`).
+    - Features **true round 3D cylindrical tires** with silver alloy rims, center lug hubs & wheel-well arches, **sloped aerodynamic hoods**, **angled windshields & fastback windows** with A/B pillars, **side wing mirrors**, chrome grilles & beltlines, curved glowing headlamps & LED tail-lights, twin chrome exhaust tips, NYC gold license plates, cab checkerboard trim + sculpted medallion dome, MTA bus rooftop HVAC pods, and delivery truck cab wind fairings!
+  - **Detailed Lower Manhattan Coastline, Seawall Promenade & Waterfront Piers (`buildCoastlineDetails()` in `js/world.js`)**:
+    - Wrapped the entire Manhattan shoreline with a continuous **granite seawall promenade coping**, **cast-iron waterfront railings**, **promenade lantern streetlamps**, **timber fender pilings**, and **granite shoreline rip-rap boulders**.
+    - Upgraded all **15 Hudson & East River Finger Piers** with wooden plank decks, white concrete safety curbs, river support pilings, iron mooring bollards, pier warehouse sheds, and glowing maritime channel navigation beacons (green Hudson / red East River).
+    - Upgraded **Battery Park Harbor** with harbor-view promenade benches, 5-piling wooden ferry slip dolphins, floating red/green channel buoys, and a **moored 2-deck NY Harbor Ferry (Staten Island orange/navy/white)** with wheelhouse, illuminated passenger cabin windows & radar mast!
+  - **High-Detail Manhattan Roads & Sidewalks (`js/graphics.js`, `buildStreetDetails()` in `js/world.js`)**:
+    - Upgraded `TEX.sidewalk` to crisp **`512×512` Manhattan bluestone/granite flagstones** with beveled slab joints, broom finish & mica speckle.
+    - Added **NYC green protected bike lanes** with white buffer stripes, **3D flush ConEd manhole covers**, **curbside storm-drain catch basins**, **painted white roadway lane arrows**, **bright-yellow ADA tactile curb ramps**, **modern LinkNYC glowing cyan Wi-Fi kiosks**, **ConEd orange/white roadwork barricades & reflective cones**, **corner newspaper boxes**, **sidewalk park benches**, **wrought-iron tree guards**, and **organic multi-cluster tree canopies**!
+- **Files touched:** `js/graphics.js`, `js/world.js`, `js/main.js`, `CHANGELOG.md`, `TODO.md`, `PROJECT_STATUS.md`, `README.md`, `docs/BEGINNER_CUSTOMIZATION_GUIDE.md`.
+- **How to test:** Hard-refresh **http://127.0.0.1:8123/** (`Ctrl+Shift+R`) — step onto Broad & Wall St to inspect the sculpted round-wheeled cars/cabs/SUVs, green bike lane, ADA yellow curb mats, LinkNYC kiosks & ConEd roadwork cones, then jump to **Battery Park Harbor** (or Orbit out) to view the granite seawall promenade, lit waterfront piers & moored NY Harbor Ferry!
+
+---
+
+## Step 24 — Actionable Liquidity Event Playbooks, Realistic 4:00 Windows & Perpetual Empire Buffs (`5bae811`)
 - **What changed:**
   - **Realistic Multi-Minute Liquidity Event Windows (`MARKET_REGIMES` in `js/story.js`)**:
     - Expanded every Liquidity / Market Catalyst window from `24–30s` to a realistic, playable **`4:00` (`240s`)** (with a **`1:30` (`90s`)** steady prep window between cycles — or press **`[N]`** anytime to trigger the next catalyst immediately), displayed cleanly in **`MM:SS`** format.

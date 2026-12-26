@@ -51,97 +51,31 @@ window.addEventListener('resize', resize); resize();
 
 let lastT = performance.now(), fpsF = 0, fpsT = 0, lastSubwayStop = false;
 
-// Realistic NYC Traffic Lanes (Edit speed, phase, or type: 'cab' | 'suv' | 'bus' | 'truck')
+// Realistic NYC Traffic Lanes (Edit speed, phase, or type: 'cab' | 'suv' | 'sedan' | 'bus' | 'truck')
 const TRAFFIC_LANES = [
   // Wall Street Eastbound & Westbound
-  { x1: -115, z1: 32.8, x2: 195,  z2: 36.6, y: 0.20, spd: 13.5, phase: 0.06, type: 'cab' },
-  { x1: -115, z1: 32.8, x2: 195,  z2: 36.6, y: 0.20, spd: 13.5, phase: 0.56, type: 'suv' },
-  { x1: 195,  z1: 27.2, x2: -115, z2: 24.4, y: 0.20, spd: 12.0, phase: 0.28, type: 'cab' },
-  { x1: 195,  z1: 27.2, x2: -115, z2: 24.4, y: 0.20, spd: 12.0, phase: 0.78, type: 'truck' },
+  { x1: -115, z1: 32.8, x2: 195,  z2: 36.6, y: 0.16, spd: 13.5, phase: 0.06, type: 'cab' },
+  { x1: -115, z1: 32.8, x2: 195,  z2: 36.6, y: 0.16, spd: 13.5, phase: 0.56, type: 'suv' },
+  { x1: 195,  z1: 27.2, x2: -115, z2: 24.4, y: 0.16, spd: 12.0, phase: 0.28, type: 'sedan' },
+  { x1: 195,  z1: 27.2, x2: -115, z2: 24.4, y: 0.16, spd: 12.0, phase: 0.78, type: 'truck' },
   // Broad Street Southbound & Northbound
-  { x1: -11.5, z1: 48,  x2: -2.0, z2: 225,  y: 0.20, spd: 12.5, phase: 0.14, type: 'cab' },
-  { x1: -11.5, z1: 48,  x2: -2.0, z2: 225,  y: 0.20, spd: 12.5, phase: 0.64, type: 'suv' },
-  { x1:  2.2,  z1: 225, x2: -6.2, z2: 48,   y: 0.20, spd: 11.5, phase: 0.38, type: 'cab' },
+  { x1: -11.5, z1: 48,  x2: -2.0, z2: 225,  y: 0.16, spd: 12.5, phase: 0.14, type: 'cab' },
+  { x1: -11.5, z1: 48,  x2: -2.0, z2: 225,  y: 0.16, spd: 12.5, phase: 0.64, type: 'suv' },
+  { x1:  2.2,  z1: 225, x2: -6.2, z2: 48,   y: 0.16, spd: 11.5, phase: 0.38, type: 'sedan' },
   // Broadway (MTA City Bus + Yellow Cabs + Black SUVs)
-  { x1: -88,  z1: -260, x2: -52,  z2: 215,  y: 0.20, spd: 15.0, phase: 0.12, type: 'bus' },
-  { x1: -88,  z1: -260, x2: -52,  z2: 215,  y: 0.20, spd: 15.0, phase: 0.62, type: 'cab' },
-  { x1: -44,  z1: 215,  x2: -80,  z2: -260, y: 0.20, spd: 14.5, phase: 0.34, type: 'suv' },
-  { x1: -44,  z1: 215,  x2: -80,  z2: -260, y: 0.20, spd: 14.5, phase: 0.84, type: 'cab' },
+  { x1: -88,  z1: -260, x2: -52,  z2: 215,  y: 0.16, spd: 15.0, phase: 0.12, type: 'bus' },
+  { x1: -88,  z1: -260, x2: -52,  z2: 215,  y: 0.16, spd: 15.0, phase: 0.62, type: 'cab' },
+  { x1: -44,  z1: 215,  x2: -80,  z2: -260, y: 0.16, spd: 14.5, phase: 0.34, type: 'suv' },
+  { x1: -44,  z1: 215,  x2: -80,  z2: -260, y: 0.16, spd: 14.5, phase: 0.84, type: 'cab' },
   // Water Street
-  { x1: 158,  z1: -240, x2: 125,  z2: 190,  y: 0.20, spd: 16.0, phase: 0.35, type: 'truck' },
+  { x1: 158,  z1: -240, x2: 125,  z2: 190,  y: 0.16, spd: 16.0, phase: 0.35, type: 'truck' },
   // Brooklyn Bridge Elevated Deck
-  { x1: 172,  z1: -149, x2: 312,  z2: -149, y: 16.05, spd: 17.5, phase: 0.10, type: 'cab' },
-  { x1: 312,  z1: -143, x2: 172,  z2: -143, y: 16.05, spd: 15.5, phase: 0.58, type: 'bus' }
+  { x1: 172,  z1: -149, x2: 312,  z2: -149, y: 16.02, spd: 17.5, phase: 0.10, type: 'cab' },
+  { x1: 312,  z1: -143, x2: 172,  z2: -143, y: 16.02, spd: 15.5, phase: 0.58, type: 'bus' }
 ];
 
 function drawVehicle(dynG, vx, vy, vz, rotY, type) {
-  const ca = Math.cos(rotY), sa = Math.sin(rotY);
-  const wp = (lx, lz) => [vx + lx * ca + lz * sa, vz - lx * sa + lz * ca];
-  const darkGlass = [0.10, 0.14, 0.19], tireCol = [0.08, 0.09, 0.10], rimCol = [0.72, 0.76, 0.80];
-
-  if (type === 'bus') {
-    // Authentic White & MTA-Blue NYC City Bus (9.6m long!)
-    addBox(dynG, 'solid', vx, vy + 1.55, vz, 2.45, 2.35, 9.6, [0.92, 0.94, 0.96], { rotY });
-    addBox(dynG, 'solid', vx, vy + 0.72, vz, 2.48, 0.52, 9.62, [0.07, 0.34, 0.70], { rotY }); // MTA blue lower stripe
-    addBox(dynG, 'solid', vx, vy + 1.88, vz, 2.50, 0.96, 8.2, darkGlass, { rotY }); // Panoramic windows
-    const [fx, fz] = wp(0, 4.82), [bx, bz] = wp(0, -4.82);
-    addBox(dynG, 'solid', fx, vy + 2.48, fz, 1.85, 0.30, 0.08, [1.0, 0.74, 0.18], { rotY, emissive: 0.95 }); // Amber M15 LED destination
-    for (const side of [-0.88, 0.88]) {
-      const [hx, hz] = wp(side, 4.83), [tx, tz] = wp(side, -4.83);
-      addBox(dynG, 'solid', hx, vy + 0.75, hz, 0.38, 0.24, 0.08, [1.0, 0.97, 0.85], { rotY, emissive: 1.0 });
-      addBox(dynG, 'solid', tx, vy + 0.82, tz, 0.42, 0.24, 0.08, [1.0, 0.16, 0.12], { rotY, emissive: 1.0 });
-    }
-    for (const wx of [-1.22, 1.22]) for (const wz of [-3.1, 3.0]) {
-      const [px, pz] = wp(wx, wz);
-      addBox(dynG, 'solid', px, vy + 0.46, pz, 0.28, 0.88, 0.88, tireCol, { rotY });
-      addBox(dynG, 'solid', px, vy + 0.46, pz, 0.30, 0.42, 0.42, rimCol, { rotY });
-    }
-    return;
-  }
-
-  if (type === 'truck') {
-    // NYC White Box Delivery Truck
-    const [cx, cz] = wp(0, 2.05), [bx, bz] = wp(0, -0.95);
-    addBox(dynG, 'solid', cx, vy + 1.25, cz, 2.05, 1.65, 1.85, [0.76, 0.79, 0.82], { rotY });
-    addBox(dynG, 'solid', cx, vy + 1.52, cz, 2.08, 0.68, 1.55, darkGlass, { rotY });
-    addBox(dynG, 'solid', bx, vy + 1.75, bz, 2.26, 2.45, 4.45, [0.91, 0.91, 0.89], { rotY });
-    const [fx, fz] = wp(0, 3.00), [rx, rz] = wp(0, -3.20);
-    addBox(dynG, 'solid', fx, vy + 0.72, fz, 1.72, 0.24, 0.10, [1.0, 0.96, 0.82], { rotY, emissive: 1.0 });
-    addBox(dynG, 'solid', rx, vy + 0.76, rz, 1.85, 0.22, 0.10, [1.0, 0.18, 0.14], { rotY, emissive: 1.0 });
-    for (const wx of [-1.05, 1.05]) for (const wz of [-2.05, 2.05]) {
-      const [px, pz] = wp(wx, wz);
-      addBox(dynG, 'solid', px, vy + 0.42, pz, 0.26, 0.78, 0.78, tireCol, { rotY });
-      addBox(dynG, 'solid', px, vy + 0.42, pz, 0.28, 0.36, 0.36, rimCol, { rotY });
-    }
-    return;
-  }
-
-  // Multi-Part NYC Yellow Medallion Cab ('cab') or Wall Street Black Executive SUV ('suv')
-  const isCab = type === 'cab';
-  const bodyCol = isCab ? [0.96, 0.75, 0.11] : [0.11, 0.13, 0.17];
-  const len = isCab ? 4.45 : 4.95, cabLen = isCab ? 2.15 : 2.95, cabH = isCab ? 0.54 : 0.68, cabZ = isCab ? -0.25 : -0.35;
-  addBox(dynG, 'solid', vx, vy + 0.66, vz, 1.90, 0.62, len, bodyCol, { rotY });
-  const [gx, gz] = wp(0, cabZ);
-  addBox(dynG, 'solid', gx, vy + 0.96 + cabH * 0.5, gz, 1.62, cabH, cabLen, darkGlass, { rotY });
-  addBox(dynG, 'solid', gx, vy + 0.96 + cabH + 0.04, gz, 1.54, 0.09, cabLen - 0.16, bodyCol, { rotY });
-  if (isCab) {
-    // Glowing Rooftop NYC TAXI Medallion Sign!
-    addBox(dynG, 'solid', gx, vy + 1.68, gz, 0.62, 0.22, 0.26, [1.0, 0.92, 0.45], { rotY, emissive: 0.95 });
-  }
-  // Chrome front grille + Dual Headlights + Dual Red Taillights
-  const [grx, grz] = wp(0, len / 2 + 0.02);
-  addBox(dynG, 'solid', grx, vy + 0.62, grz, 0.82, 0.28, 0.08, [0.58, 0.62, 0.66], { rotY });
-  for (const side of [-0.66, 0.66]) {
-    const [hx, hz] = wp(side, len / 2 + 0.03), [tx, tz] = wp(side, -len / 2 - 0.03);
-    addBox(dynG, 'solid', hx, vy + 0.68, hz, 0.36, 0.20, 0.08, [1.0, 0.97, 0.84], { rotY, emissive: 1.0 });
-    addBox(dynG, 'solid', tx, vy + 0.72, tz, 0.40, 0.20, 0.08, [1.0, 0.16, 0.12], { rotY, emissive: 1.0 });
-  }
-  // 4 Rubber Tires + Silver Alloy Rims
-  for (const wx of [-0.92, 0.92]) for (const wz of [-len * 0.31, len * 0.31]) {
-    const [px, pz] = wp(wx, wz);
-    addBox(dynG, 'solid', px, vy + 0.36, pz, 0.24, 0.62, 0.62, tireCol, { rotY });
-    addBox(dynG, 'solid', px, vy + 0.36, pz, 0.26, 0.32, 0.32, rimCol, { rotY });
-  }
+  drawSculptedVehicle(dynG, vx, vy, vz, rotY, type, { parked: false });
 }
 const compassStrip = document.getElementById('compass-strip');
 const zoneAlert = document.getElementById('zone-alert');

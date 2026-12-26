@@ -2,7 +2,7 @@
 
 **Last Updated:** 2026-12-26  
 **Repository:** `quantinvests-wall-street-3d` *(MIT Open-Source — zero external CDNs, zero backend dependencies, 100% fictional mock telemetry)*  
-**Current Milestone:** **Step 24 Complete — Actionable Liquidity Event Playbooks, 4:00 Windows & Perpetual Empire Buffs!**  
+**Current Milestone:** **Step 25 Complete — Detailed Coastline Promenade, NYC Roads/Sidewalks & Sculpted 3D Vehicles!**  
 **Runtime & Security Verification:**
 - All `8` classic JS modules (`graphics.js`, `world.js`, `movement.js`, `curriculum.js`, `story.js`, `pipeline.js`, `companion.js`, `main.js`) pass `node -c` with zero errors.
 - Full IP, secret, and external-CDN audit passed (`0` API keys, `0` credentials, `0` private endpoints, `0` proprietary trading algorithms).
@@ -14,7 +14,7 @@
 | System | Status | Key Modules & Docs |
 | :--- | :--- | :--- |
 | **Upgraded WebGL1 Graphics, Shaders & Audio** | Complete | `js/graphics.js` — Procedural Sky Dome, Fresnel river water, height-based street contact AO, Fresnel rim lighting, warm Apartment/Café/Fed Vault/Fulton Oculus/streetlamp/cyan neon lighting pools, filmic highlight rolloff, dynamic `TEX.ticker` & `TEX.ipadScreen`, procedural Web Audio `SoundFX` |
-| **Lower Manhattan World & NYC Streets** | Complete | `js/world.js` — Staggered asphalt roads, crosswalks, granite sidewalks, 8 live Red/Amber/Green traffic signals, `WALL ST • BROAD` signs, 3 MTA subway entries, smooth sloped Brooklyn Bridge viaduct, sidewalk grates, ConEd steam, GeoJSON 3D Importer & `G`-Key 2D Blueprint Map |
+| **Lower Manhattan Coastline, Roads, Sidewalks & Sculpted Vehicles** | Complete | `js/world.js`, `js/graphics.js`, `js/main.js` — Granite seawall promenade, railings, rip-rap boulders, 15 lit wooden finger piers & moored NY Harbor Ferry; `512×512` flagstone sidewalks, NYC green bike lanes, ADA yellow curb mats, LinkNYC Wi-Fi kiosks, ConEd manholes/roadwork cones, 8 live traffic signals, **sculpted round-wheeled 3D NYC cabs/SUVs/sedans/buses/trucks (`drawSculptedVehicle`)**, GeoJSON Importer & `G`-Key 2D Map |
 | **Enterable Landmarks & Mobster Café** | Complete | **40 Broad St Spawn Apartment 4B** (panoramic loft overlooking HQ, Fed, NYSE & Café), NYSE 1F/2F/Vault/Lobby/B1 Subway (`4/5` Express boarding), **Café Bellini** (Mobster Espresso Bar & Back-Room Poker Lounge), QuantInvests.com HQ Seed Loft + 6 build tiers, **Federal Reserve Bullion Vault** (6 gold cages, biometric laser grid, security booth & gantry lights), **Fulton Oculus Concourse** (12-rib skylight, hanging MTA boards, retail/OMNY kiosks & walkable mezzanine), and Federal Hall |
 | **Guided Missions, Liquidity Events & Destination Marker** | Complete | `MissionSystem` & `MarketEventSystem` (`js/story.js`, `js/main.js`) — 10-step guided campaign + **4:00 actionable Liquidity Event playbooks (`WHAT TO DO NEXT`, `📍 Pin`, `⏸ Hold` `∞ HELD`) with permanent stacked Perpetual Empire Buffs (`+AI`, `+Yield`, `+Scrap`, `+AUM`)** + live rotating directional arrow (`➤`) + 3D-projected Destination Marker (`#dest-marker`) |
 | **Rust Movement, Kinematics & Characters** | Complete | `js/movement.js`, `js/main.js`, `js/graphics.js` — Click-to-lock 360° mouse look, `Alt` Free-Look (`±115°`), `Ctrl` Stealth Crouch, `RUST_MOVE` accel/friction/air-control/landing dip, independent `bodyYaw` hip-follow, **smooth organic tapered limbs (`addLimbSegment`/`addEllipsoid`), hip/shoulder counter-rotation & anatomical 4-fingered gloved FPS hands (`drawGlovedHand`)** (`1ST [V]` / `3RD [V]`), 3 Hazmat Scientists & **3 Café Bellini Mobsters** |

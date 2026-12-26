@@ -28,7 +28,7 @@ See [PROJECT_STATUS.md](PROJECT_STATUS.md) for current health & resume notes, [C
 
 ---
 
-## Completed Milestones (`Steps 1–24`)
+## Completed Milestones (`Steps 1–25`)
 - [x] **Step 1 (`8c31239`)** — Isolated standalone Git baseline & `.gitignore`
 - [x] **Step 2 (`572ee9c`)** — Playtest audit polish (modal exclusivity, safe FPS spawn, horizon fog, two-row compass, sticky headers)
 - [x] **Step 3 (`cae0443`)** — Procedural sky dome, animated shimmering river water, streetlamps, night glow & NYC traffic
@@ -52,4 +52,5 @@ See [PROJECT_STATUS.md](PROJECT_STATUS.md) for current health & resume notes, [C
 - [x] **Step 21 (`520a754`)** — **40 Broad St Spawn Apartment 4B** overlooking QuantInvests HQ, Federal Reserve, NYSE & Café Bellini + **10-Step Guided Story Mission Campaign (`MissionSystem`)** + **live rotating directional arrow & 3D-projected screen-space Destination Marker** (`js/world.js`, `js/story.js`, `js/main.js`, `index.html`, `styles.css`)
 - [x] **Step 22 (`6705f40`)** — **Character Voice Acting (`VOICE_CAST` & `VoiceActors` in `js/story.js`)** giving Don Sal, Marco, Vinny & the 4-Act Noir Narrator distinct browser TTS voices, auto-speech on `[E]`, `🔊 Replay` / `■ Stop`, `● SPEAKING` badge & `🔊 Voice: ON/OFF` toggle
 - [x] **Step 23 (`1c40d8a`)** — **Organic Sculpted Character Body & Anatomical Fingered Hands** (`addLimbSegment` & `addEllipsoid` in `js/graphics.js`, hip/shoulder counter-rotation & smooth tapered limbs in `drawRustHumanoid()`, and angled 1st-person sleeves + 4-fingered gloved hands with opposable thumbs cradling the AI iPad in `drawFPSViewmodel()` / `drawGlovedHand()`)
-- [x] **Step 24** — **Actionable Liquidity Event Playbooks, Realistic 4:00 Windows & Perpetual Empire Buffs** (`MARKET_REGIMES` / `MarketEventSystem` upgraded to `4:00` `MM:SS` windows, `WHAT TO DO NEXT` action instructions, `📍 Pin` 3D Destination Marker, `⏸ Hold` (`∞ HELD`) timer lock, and permanent stacked `perpetual` AI/Yield/Scrap/AUM buffs saved in `SaveSystem` & synced to AI Companion iPad)
+- [x] **Step 24 (`5bae811`)** — **Actionable Liquidity Event Playbooks, Realistic 4:00 Windows & Perpetual Empire Buffs** (`MARKET_REGIMES` / `MarketEventSystem` upgraded to `4:00` `MM:SS` windows, `WHAT TO DO NEXT` action instructions, `📍 Pin` 3D Destination Marker, `⏸ Hold` (`∞ HELD`) timer lock, and permanent stacked `perpetual` AI/Yield/Scrap/AUM buffs saved in `SaveSystem` & synced to AI Companion iPad)
+- [x] **Step 25** — **Detailed Lower Manhattan Coastline, Roads & Sidewalks + Sculpted 3D NYC Vehicles** (`drawSculptedVehicle()` with round cylindrical wheels, sloped hoods/windshields, mirrors & grilles for all moving/parked cars, buses & trucks; granite seawall promenade, railings, rip-rap, lit wooden finger piers & moored NY Harbor Ferry; `512×512` flagstone sidewalks, NYC green bike lanes, ADA yellow curb mats, LinkNYC Wi-Fi kiosks, ConEd manholes/roadwork cones & wrought-iron tree guards)
