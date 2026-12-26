@@ -161,6 +161,22 @@ const MONUMENTS = [
     radius: 16, rad: 0, safe: true,
     puzzleSummary: 'Panoramic Loft Overlooking QuantInvests HQ, Fed Reserve, NYSE & Café Bellini',
     desc: 'Your 4th-floor Wall Street starter loft (40 Broad St, Apt 4B). Survey your future empire out the panoramic corner windows, then ride the elevator down to Broad Street.'
+  },
+  {
+    id: 'nypd', name: 'NYPD 1st Precinct Station House', short: 'NYPD 1ST',
+    tier: 'SAFE ZONE', tierColor: '#38bdf8', x: -34, z: 88,
+    spawnOffset: [16, 0], orbitDist: 56, orbitY: 12,
+    radius: 22, rad: 0, safe: true,
+    puzzleSummary: 'Safe Zone Precinct Lobby + Drivable NYPD Interceptor Cruiser Out Front [E]',
+    desc: 'Historic Beaux-Arts NYPD 1st Precinct on Broad Street directly across from Apt 4B & south of Café Bellini. Enter the precinct lobby or hop into the drivable NYPD Cruiser out front!'
+  },
+  {
+    id: 'fdny', name: 'FDNY Engine 10 / Ladder 10 Firehouse', short: 'FDNY TEN',
+    tier: 'SAFE ZONE', tierColor: '#ff4d5a', x: 71, z: 55,
+    spawnOffset: [0, -18], orbitDist: 58, orbitY: 12,
+    radius: 22, rad: 0, safe: true,
+    puzzleSummary: 'Open Apparatus Bay, Brass Fire Pole + Drivable FDNY Ladder Truck Out Front [E]',
+    desc: 'Iconic red-brick Wall Street firehouse directly East of QuantInvests.com HQ. Walk into the twin open apparatus bays, inspect the brass fire pole, or drive the FDNY Ladder Truck!'
   }
 ];
 
@@ -185,6 +201,8 @@ const SPOTS = {
   hwLab:       { x: 46.2, y: 0.5,  z: 49.6, yaw: 0.0,     pitch: -0.22,orbit: [46.2, 2.2, 47.0, 0.5, 0.48, 8], label: 'HQ Personal AI Hardware Workbench', mode: 'fps' },
   pipelineWall:{ x: 40,   y: 0.5,  z: 57.8, yaw: Math.PI, pitch: 0.04, orbit: [40, 6, 62, 0.25, 0.22, 24],   label: 'QuantInvests Pipeline Wall Screen', mode: 'fps' },
   cafe:        { x: -19.2,y: 0.24, z: 56.0, yaw: Math.PI/2,pitch: 0.04, orbit: [-34, 9, 56, 1.15, 0.32, 46],  label: 'Café Bellini (Mobster Lounge)', mode: 'fps' },
+  police:      { x: -19.0,y: 0.24, z: 88.0, yaw: Math.PI/2,pitch: 0.04, orbit: [-34, 10, 88, 1.12, 0.32, 48], label: 'NYPD 1st Precinct (Broad St)', mode: 'fps' },
+  firehouse:   { x: 71.0, y: 0.24, z: 36.5, yaw: Math.PI,  pitch: 0.05, orbit: [71, 10, 55, 0.45, 0.32, 52],  label: 'FDNY Engine 10 / Ladder 10 (Wall St)', mode: 'fps' },
   street:      { x: -11,  y: 0.0,  z: 46,   yaw: 0.05,    pitch: 0.18, orbit: [-2, 30, -6, 0.68, 0.30, 102], label: 'Broad & Wall Exterior', mode: 'orbit' },
   trading:     { x: -11,  y: 1.2,  z: 8.5,  yaw: 0.0,     pitch: 0.06, orbit: [-11, 6, -6, 0.45, 0.52, 48],  label: 'NYSE Trading Floor (1F)', mode: 'fps' },
   lobby:       { x: 10.5, y: 1.2,  z: 9.2,  yaw: -0.35,   pitch: 0.02, orbit: [13, 5, 0, 0.6, 0.55, 36],     label: '11 Wall Lobby & Elevator', mode: 'fps' },
@@ -911,6 +929,7 @@ function buildManhattanWorld() {
   buildStreetDetails();
   buildMobsterCafe();
   buildPlayerApartment();
+  buildEmergencyStations();
 
   // Iconic NYC MTA Green Wrought-Iron Subway Street Entrances (Granite Curb, Open Balustrade, Spherical Green Globes & Canopy!)
   const addSubwayKiosk = (cx, cz, width, depth, rotY = 0) => {
@@ -1421,6 +1440,8 @@ function buildManhattanWorld() {
       if (blocked || Math.hypot(x+2, z-4) < 52) continue;
       if (x > 16 && x < 66 && z > 32 && z < 78) continue;
       if (x > -54 && x < -14 && z > 36 && z < 76) continue; // Keep Café Bellini (SW Broad & Wall) clear!
+      if (x > -54 && x < -14 && z > 68 && z < 108) continue; // Keep NYPD 1st Precinct (West Broad St) clear!
+      if (x > 52 && x < 92 && z > 36 && z < 76) continue;   // Keep FDNY Engine 10 Firehouse (East of HQ) clear!
       if (x > -2 && x < 34 && z > 66 && z < 108) continue;  // Keep 40 Broad St Spawn Apartment clear!
       if (distPointToSeg(x, z, 14, 86, 94, -120) < 26) continue; // Keep panoramic Apt -> HQ -> Fed Reserve sightline open!
       // Keep Federal Hall (26 Wall St) and Brooklyn Bridge approach ramp clear!
@@ -1912,6 +1933,110 @@ function buildStreetDetails() {
   }
 
   // 7. Curbside Wall Street Vehicles are now LIVE DRIVABLE VEHICLES managed by DriveSystem (js/movement.js) & drawn dynamically in js/main.js!
+}
+
+// =========================================================================
+// 6A-2. NYPD 1ST PRECINCT POLICE STATION & FDNY ENGINE 10 / LADDER 10 FIREHOUSE
+// Placed directly on the adjacent Broad St & Wall St blocks beside our hero district!
+// =========================================================================
+function buildEmergencyStations() {
+  const stone = [0.84, 0.82, 0.77], darkSlate = [0.22, 0.25, 0.30], brass = [0.88, 0.72, 0.28];
+  const nypdBlue = [0.06, 0.30, 0.74], fdRed = [0.76, 0.12, 0.14], white = [0.94, 0.94, 0.92];
+
+  // --- 1. NYPD 1ST PRECINCT STATION HOUSE (X: -44..-24, Z: 78..98 — West Broad St across from Apt 4B!) ---
+  {
+    const cx = -34.0, cz = 88.0;
+    // Walkable 1F Precinct Lobby floor slab (Y = 0.50m) + Broad St entry steps
+    addBox(baseWorld, 'floorTile', cx, 0.25, cz, 20.0, 0.50, 20.0, [0.72, 0.75, 0.79], { uvTile: 5 });
+    floorZones.push({ minX: -43.5, maxX: -24.5, minZ: 78.5, maxZ: 97.5, y0: 0.50, y1: 0.50, axis: null });
+    addStairs(baseWorld, 'marble', -24.5, -21.2, 85.2, 90.8, 0.24, 0.50, 3, stone);
+    // Ground-floor perimeter limestone walls (wide open East Broad St doorway Z: 85.4..90.6!)
+    addBox(baseWorld, 'marble', -44.0, 2.7, cz, 1.0, 4.8, 20.0, stone, { collide: true, uvTile: 8 }); // West back wall
+    addBox(baseWorld, 'marble', cx, 2.7, 78.0, 20.0, 4.8, 1.0, stone, { collide: true, uvTile: 8 }); // North wall
+    addBox(baseWorld, 'marble', cx, 2.7, 98.0, 20.0, 4.8, 1.0, stone, { collide: true, uvTile: 8 }); // South wall
+    addBox(baseWorld, 'marble', -24.0, 2.7, 81.6, 1.0, 4.8, 7.4, stone, { collide: true, uvTile: 6 }); // East-North flank
+    addBox(baseWorld, 'marble', -24.0, 2.7, 94.4, 1.0, 4.8, 7.4, stone, { collide: true, uvTile: 6 }); // East-South flank
+    addBox(baseWorld, 'marble', -24.0, 4.4, cz,   1.2, 1.6, 5.8, stone);                             // Doorway lintel
+    // Upper 2F–3F Beaux-Arts Precinct Facade, Stone Cornice & Police Radio Mast!
+    addBox(baseWorld, 'towerWin', cx, 9.2, cz, 20.4, 8.4, 20.4, [0.78, 0.80, 0.84], { uvTile: 9, bottomFace: true });
+    addBox(baseWorld, 'marble',   cx, 13.7, cz, 21.4, 0.8, 21.4, stone);
+    addBox(baseWorld, 'solid',    cx, 14.3, cz, 18.8, 0.5, 18.8, [0.24, 0.26, 0.29]);
+    addCylinder(baseWorld, 'solid', -38.0, 17.8, 84.0, 0.09, 0.22, 6.8, 6, [0.72, 0.76, 0.80]);
+    addEllipsoid(baseWorld, 'solid', -38.0, 21.3, 84.0, 0.24, 0.24, 0.24, 0, [0.16, 0.58, 1.0], 1.0, 7, 4);
+    // Iconic Illuminated NYPD Fascia Signboard (TEX.nypdSign) + Twin Emerald-Green NYC Precinct Lantern Globes!
+    addBox(baseWorld, 'nypdSign', -23.38, 4.85, cz, 0.16, 1.65, 9.4, [1,1,1], { uvStretch: true, emissive: 0.65 });
+    for (const lz of [84.6, 91.4]) {
+      addCylinder(baseWorld, 'solid', -23.1, 1.85, lz, 0.14, 0.18, 3.0, 8, [0.12, 0.15, 0.18]);
+      addEllipsoid(baseWorld, 'solid', -23.1, 3.55, lz, 0.34, 0.34, 0.34, 0, [0.10, 0.96, 0.44], 1.0, 10, 6); // Iconic NYPD green precinct globe!
+    }
+    // NYPD 1F Enterable Lobby Interior: Desk Sergeant's High Counter, Wall St Dispatch Screens & Waiting Bench!
+    addBox(baseWorld, 'woodPanel', -36.5, 1.32, cz, 2.1, 1.64, 7.6, [0.74, 0.54, 0.38], { collide: true });
+    addBox(baseWorld, 'marble',    -36.5, 2.18, cz, 2.25, 0.10, 7.8, [0.88, 0.86, 0.82]);
+    addBox(baseWorld, 'solid',     -35.4, 1.35, cz, 0.08, 0.95, 3.8, nypdBlue);
+    addBox(baseWorld, 'solid',     -35.34, 1.35, cz, 0.04, 0.55, 0.55, brass, { emissive: 0.55 }); // Gold precinct shield
+    // Dispatch Monitor Wall behind Desk Sergeant + Interior Ceiling Lights + Waiting Bench
+    addBox(baseWorld, 'qiScreen', -43.35, 2.85, cz - 2.2, 0.10, 1.65, 3.4, [1,1,1], { uvStretch: true, emissive: 0.85 });
+    addBox(baseWorld, 'qiScreen', -43.35, 2.85, cz + 2.2, 0.10, 1.65, 3.4, [1,1,1], { uvStretch: true, emissive: 0.85 });
+    addBox(baseWorld, 'woodPanel', -30.5, 0.92, 95.8, 5.2, 0.16, 0.78, [0.78, 0.58, 0.40]);
+    addBox(baseWorld, 'solid',     -34.0, 4.72, cz, 8.0, 0.12, 0.55, [0.92, 0.97, 1.0], { emissive: 0.92 });
+    addCrate(-30.0, 0.50, 80.6, 1);
+  }
+
+  // --- 2. FDNY ENGINE 10 / LADDER 10 FIREHOUSE (X: 60..82, Z: 44..66 — East of QuantInvests HQ on Wall St!) ---
+  {
+    const fx = 71.0, fz = 55.0;
+    // Walkable 1F Concrete Apparatus Bay Floor (Y = 0.35m) + gentle North driveway apron ramp onto Wall St
+    addBox(baseWorld, 'floorTile', fx, 0.175, fz, 22.0, 0.35, 22.0, [0.52, 0.54, 0.56], { uvTile: 5 });
+    floorZones.push({ minX: 60.5, maxX: 81.5, minZ: 43.2, maxZ: 65.5, y0: 0.35, y1: 0.35, axis: null });
+    addBox(baseWorld, 'sidewalk', fx, 0.14, 42.6, 20.0, 0.28, 3.2, [0.78, 0.76, 0.72], { uvTile: 4 });
+    // Historic Red-Brick Firehouse Perimeter Walls with TWIN WIDE OPEN APPARATUS BAYS facing Wall St (Z = 44.0)!
+    addBox(baseWorld, 'cafeBrick', 60.0, 2.9, fz, 1.0, 5.2, 22.0, [0.95, 0.90, 0.86], { collide: true, uvTile: 8 });
+    addBox(baseWorld, 'cafeBrick', 82.0, 2.9, fz, 1.0, 5.2, 22.0, [0.95, 0.90, 0.86], { collide: true, uvTile: 8 });
+    addBox(baseWorld, 'cafeBrick', fx, 2.9, 66.0, 22.0, 5.2, 1.0, [0.95, 0.90, 0.86], { collide: true, uvTile: 8 });
+    // 3 Crimson-Trimmed Brick Front Piers framing Bay 1 (X: 62..70) & Bay 2 (X: 72..80)
+    for (const px of [60.8, 71.0, 81.2]) {
+      addBox(baseWorld, 'cafeBrick', px, 2.9, 44.0, 2.0, 5.2, 1.2, [0.95, 0.90, 0.86], { collide: true });
+      addBox(baseWorld, 'solid',     px, 2.8, 43.35, 0.32, 4.8, 0.18, fdRed);
+    }
+    // Rolled-up Segmented White Garage Doors tucked above both open bays!
+    for (const bx of [66.0, 76.0]) {
+      addBox(baseWorld, 'solid', bx, 4.85, 44.0, 8.2, 0.88, 0.32, white);
+      addBox(baseWorld, 'solid', bx, 5.38, 43.9, 8.6, 0.24, 1.35, fdRed);
+    }
+    // Upper 2F–3F Red-Brick Bunkhouse, Limestone Trim, Cornice & Rooftop Hose-Drying Tower!
+    addBox(baseWorld, 'cafeBrick', fx, 9.6, fz, 22.4, 8.4, 22.4, [0.95, 0.90, 0.86], { uvTile: 8, bottomFace: true });
+    // Upper arched bunkhouse windows with stone sills facing Wall St
+    for (const wx of [64.0, 68.5, 73.5, 78.0]) {
+      addBox(baseWorld, 'solid', wx, 8.6, 43.75, 2.1, 2.6, 0.14, [0.12, 0.16, 0.22]);
+      addBox(baseWorld, 'marble', wx, 7.22, 43.70, 2.4, 0.26, 0.32, stone);
+      addBox(baseWorld, 'solid', wx, 11.8, 43.75, 2.1, 2.2, 0.14, [0.12, 0.16, 0.22]);
+    }
+    addBox(baseWorld, 'marble', fx, 14.1, fz, 23.4, 0.85, 23.4, stone);
+    addBox(baseWorld, 'solid',  fx, 14.65, fz, 20.6, 0.45, 20.6, darkSlate);
+    // Iconic Illuminated FDNY Fascia Signboard (TEX.fdnySign) + Flanking Glowing Red Firehouse Beacons!
+    addBox(baseWorld, 'fdnySign', fx, 5.95, 43.68, 12.6, 1.75, 0.18, [1,1,1], { uvStretch: true, emissive: 0.68 });
+    for (const bx of [60.8, 71.0, 81.2]) {
+      addEllipsoid(baseWorld, 'solid', bx, 4.45, 43.25, 0.28, 0.28, 0.28, 0, [1.0, 0.16, 0.12], 1.0, 8, 5);
+    }
+    // Enterable Apparatus Bay Interior: Gleaming Brass Fireman's Pole, Yellow Turnout Gear Lockers & Coiled Red Hoses!
+    addCylinder(baseWorld, 'solid', 63.0, 2.95, 58.0, 0.11, 0.11, 5.2, 10, brass, 0.35); // Brass fireman's pole!
+    addCylinder(baseWorld, 'solid', 63.0, 0.42, 58.0, 0.68, 0.72, 0.14, 12, [0.14, 0.15, 0.17]); // Rubber landing mat
+    // Yellow Firefighter Turnout Gear Rack along West Interior Wall (X = 61.2)
+    for (let gz = 48.0; gz <= 55.5; gz += 1.5) {
+      addBox(baseWorld, 'solid', 61.2, 1.45, gz, 0.75, 2.15, 1.15, [0.22, 0.25, 0.29], { collide: true });
+      addBox(baseWorld, 'solid', 61.62, 1.50, gz, 0.18, 1.35, 0.62, [0.94, 0.76, 0.12]); // High-vis turnout coat
+      addBox(baseWorld, 'solid', 61.65, 1.35, gz, 0.20, 0.16, 0.64, [0.68, 0.96, 0.24], { emissive: 0.45 }); // Reflective lime stripe
+    }
+    // Red Fire Hose Reel Rack & Wall Dispatch Monitor along South Back Wall (Z = 65.1)
+    addBox(baseWorld, 'qiScreen', 71.0, 2.75, 65.35, 4.2, 1.85, 0.10, [1,1,1], { uvStretch: true, emissive: 0.85 });
+    for (const hx of [65.5, 76.5]) {
+      addCylinder(baseWorld, 'solid', hx, 1.45, 65.2, 0.55, 0.55, 0.32, 10, fdRed);
+    }
+    for (const lx of [66.0, 76.0]) {
+      addBox(baseWorld, 'solid', lx, 5.25, 55.0, 0.45, 0.12, 14.0, [0.95, 0.97, 1.0], { emissive: 0.92 });
+    }
+    addCrate(78.5, 0.35, 62.5, 1);
+  }
 }
 
 buildManhattanWorld();

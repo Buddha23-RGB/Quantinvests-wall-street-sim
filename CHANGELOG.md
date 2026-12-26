@@ -5,7 +5,25 @@ For plain-English instructions on how to tweak any visual or gameplay setting ad
 
 ---
 
-## Step 30 — Drivable NYC Vehicles, Arcade-Sim Driving Physics & Detailed 3D Vehicle Cockpit Interiors *(current)*
+## Step 31 — NYPD 1st Precinct Police Station & FDNY Engine 10 / Ladder 10 Firehouse + Drivable Police Cruiser & Ladder Fire Truck *(current)*
+- **What changed:**
+  - **NYPD 1st Precinct Station House (`buildEmergencyStations()` in `js/world.js`, `TEX.nypdSign` in `js/graphics.js`)**:
+    - Built on the West Broad St block (`X: -44..-24, Z: 78..98`) directly across from **Apartment 4B** and right down the block from **Café Bellini**!
+    - Features 3-story Beaux-Arts limestone facade, rooftop police radio mast, illuminated **`NYPD • 1ST PRECINCT`** fascia plaque, twin iconic glowing **emerald-green NYC precinct lantern globes**, Safe-Zone healing, and an **enterable 1F Precinct Lobby** with mahogany Desk Sergeant's counter, gold precinct shield, live dispatch screens, waiting bench & supply crate.
+  - **FDNY Engine 10 / Ladder 10 Firehouse ("Ten House") (`buildEmergencyStations()` in `js/world.js`, `TEX.fdnySign` in `js/graphics.js`)**:
+    - Built on the South Wall St block (`X: 60..82, Z: 44..66`) right next door to **QuantInvests.com HQ**!
+    - Features 3-story red-brick & limestone Manhattan firehouse architecture, **twin wide-open crimson-framed apparatus bays** with rolled-up white overhead doors, illuminated **`FDNY • ENGINE 10 / LADDER 10`** fascia plaque, red firehouse beacon lanterns, Safe-Zone healing, and an **enterable 1F Apparatus Bay** with a **gleaming brass fireman's pole**, yellow firefighter turnout gear locker rack, coiled red hoses, dispatch board & supply crate!
+  - **Drivable NYPD Police Cruiser & FDNY Ladder Fire Truck (`js/graphics.js`, `js/movement.js`, `js/main.js`, `index.html`)**:
+    - Parked live out front of each station (`car_nypd_cruiser` on Broad St & `car_fdny_truck` on Wall St — enter/drive anytime with **`[E]`**!):
+      - **NYPD 1st Precinct Interceptor (`police`)**: White/NYPD-blue side stripes, push-bar bumper, **live flashing Red/Blue rooftop lightbar**, high-speed `38 m/s` (`~85 MPH`) pursuit tuning, and **`H`** sounds an **NYPD Police Siren Yelp (`SoundFX.sirenPolice()`)**!
+      - **FDNY Ladder 10 Fire Truck (`fire`)**: Crimson/white crew cab, silver roll-up equipment doors, **extendable brushed-aluminum rooftop aerial ladder**, chrome front bumper, **live flashing Red/White lightbar**, elevated cab cockpit view, and **`H`** blasts a **deep FDNY Air Horn (`SoundFX.sirenFire()`)**!
+    - Added both stations to `MONUMENTS` (`G`-Key Blueprint Map & Compass), `SPOTS`, and `#interior-jumps` (`NYPD 1st Precinct` & `FDNY Engine 10 Firehouse`).
+- **Files touched:** `js/graphics.js`, `js/world.js`, `js/movement.js`, `js/main.js`, `index.html`, `CHANGELOG.md`, `TODO.md`, `PROJECT_STATUS.md`, `README.md`, `docs/BEGINNER_CUSTOMIZATION_GUIDE.md`.
+- **How to test:** Hard-refresh **http://127.0.0.1:8123/** (`Ctrl+Shift+R`), click **`NYPD 1st Precinct`** or **`FDNY Engine 10 Firehouse`** in the right Jump List — walk inside the precinct lobby & firehouse apparatus bay (check the brass fireman's pole!), then press **`[E]`** beside the **NYPD Cruiser** or **FDNY Ladder Truck** out front and press **`[H]`** to blast the siren/air horn!
+
+---
+
+## Step 30 — Drivable NYC Vehicles, Arcade-Sim Driving Physics & Detailed 3D Vehicle Cockpit Interiors (`cc63119`)
 - **What changed:**
   - **6 Live Drivable NYC Vehicles across Broad St & Wall St (`DRIVABLE_CARS` & `DriveSystem` in `js/movement.js`, `js/world.js`, `js/story.js`)**:
     - Converted all 6 curbside Wall Street & Broad Street vehicles (*Black Wall St Town Car*, *NYC Yellow Medallion Cab*, *Silver Executive Sport Sedan*, *Black Executive SUV* outside Café Bellini, *Navy Wall St Sedan*, and *East Wall St Yellow Cab*) into **live drivable 3D vehicles** you can walk up to and enter/exit anytime with **`[E]`**!

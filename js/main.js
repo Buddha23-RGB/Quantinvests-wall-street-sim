@@ -288,13 +288,15 @@ function drawVehicleInterior(car, timeSec) {
   const wp3 = (lx, ly, lz) => [car.x + lx * ca + lz * sa, car.y + ly, car.z - lx * sa + lz * ca];
   const isSuv = car.type === 'suv';
   const isCab = car.type === 'cab';
-  const baseY = isSuv ? 0.18 : 0.0;
+  const isPolice = car.type === 'police';
+  const isFire = car.type === 'fire';
+  const baseY = isFire ? 0.68 : (isSuv ? 0.18 : 0.0);
 
   const leather = [0.11, 0.12, 0.14];
   const dashTop = [0.08, 0.09, 0.11];
   const trimCol = [0.22, 0.25, 0.29];
   const chrome  = [0.74, 0.78, 0.82];
-  const accent  = isCab ? [0.98, 0.78, 0.14] : [0.00, 0.95, 1.00];
+  const accent  = isFire ? [1.0, 0.20, 0.16] : (isPolice ? [0.14, 0.56, 1.0] : (isCab ? [0.98, 0.78, 0.14] : [0.00, 0.95, 1.00]));
   const glove   = [0.14, 0.13, 0.13];
   const skin    = [0.78, 0.61, 0.49];
 
@@ -383,7 +385,7 @@ function drawVehicleInterior(car, timeSec) {
   }
 
   // 5. Angled A-Pillars, Roof Headliner, Suspended Rearview Mirror, Side Doors, Wing Mirrors & Passenger Seat!
-  const roofY = (isSuv ? 1.68 : 1.42) + (isSuv ? 0 : 0);
+  const roofY = isFire ? 2.28 : (isSuv ? 1.68 : 1.42);
   for (const sgn of [-1, 1]) {
     // Angled A-pillars framing the windshield
     addLimbSegment(cabG, 'solid', wp3(sgn * 0.78, 0.90 + baseY, 0.74), wp3(sgn * 0.68, roofY, 0.14), 0.048, 0.042, 6, dashTop);
@@ -888,7 +890,8 @@ function frame(now) {
       if (isCockpit) continue; // Rendered with detailed 3D interior cockpit instead of opaque exterior windshield!
       drawSculptedVehicle(dynG, car.x, car.y, car.z, car.yaw, car.type, {
         bodyCol: car.bodyCol,
-        parked: car !== activeCar
+        parked: car !== activeCar,
+        timeSec
       });
     }
   }

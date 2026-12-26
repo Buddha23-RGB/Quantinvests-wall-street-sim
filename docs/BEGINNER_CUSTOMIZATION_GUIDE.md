@@ -233,9 +233,10 @@ All street props are grouped cleanly inside **`function buildStreetDetails()`** 
 ### Q. Coastline Promenade, High-Detail Roads/Sidewalks & Sculpted 3D NYC Vehicles
 - **Coastline Seawall, Finger Piers & Moored NY Harbor Ferry:** `js/world.js` → search for `function buildCoastlineDetails()` (edit seawall coping, cast-iron railings, shoreline rip-rap boulders, pier beacon colors) and `Moored 2-Deck NY Harbor Ferry` (customize the ferry colors or position).
 - **NYC Bike Lanes, ADA Curb Mats, LinkNYC Kiosks, Manholes & ConEd Roadwork:** `js/world.js` → search for `function buildStreetDetails()` (grouped cleanly into sections `1A`–`7`).
-- **Sculpted 3D Cars, SUVs, Sedans, Buses & Trucks:** `js/graphics.js` → search for `function drawSculptedVehicle(`. Shared by both live traffic (`TRAFFIC_LANES` in `js/main.js`, types: `'cab' | 'suv' | 'sedan' | 'bus' | 'truck'`) and all 6 live drivable curbside vehicles!
-- **Drivable NYC Vehicles, Top Speeds & 3D Cockpit Interiors:**
-  - Edit or add drivable cars, paint colors, `maxSpd` (`m/s`), `accel`, or `seatH`: `js/movement.js` → search for `const DRIVABLE_CAR_SPAWNS = [` and `const DriveSystem = {`.
+- **Sculpted 3D Cars, SUVs, Sedans, Police Cruisers, Fire Trucks & Buses:** `js/graphics.js` → search for `function drawSculptedVehicle(`. Shared by both live traffic (`TRAFFIC_LANES` in `js/main.js`) and all 8 live drivable curbside vehicles (types: `'cab' | 'suv' | 'sedan' | 'police' | 'fire' | 'bus' | 'truck'`)!
+- **NYPD 1st Precinct & FDNY Engine 10 / Ladder 10 Firehouse:** `js/world.js` → search for `function buildEmergencyStations()` (plus `out.nypdSign` / `out.fdnySign` in `js/graphics.js`) to customize station signs, precinct lobby, brass fireman's pole, or apparatus bays.
+- **Drivable NYC Vehicles, Sirens, Top Speeds & 3D Cockpit Interiors:**
+  - Edit or add drivable cars (including `car_nypd_cruiser` & `car_fdny_truck`), paint colors, `maxSpd` (`m/s`), `accel`, or `seatH`: `js/movement.js` → search for `const DRIVABLE_CAR_SPAWNS = [` and `const DriveSystem = {`.
   - Customize the 1st-person 3D dashboard, steering wheel, Nav screen, taxi meter & passenger cabin: `js/main.js` → search for `function drawVehicleInterior(`.
 
 ---

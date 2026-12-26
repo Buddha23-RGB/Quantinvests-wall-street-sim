@@ -107,7 +107,9 @@ const SoundFX = {
   marketBull() { this.tone(523, 523, 0.11, 'triangle', 0.06); this.tone(659, 659, 0.11, 'triangle', 0.06, 0.09); this.tone(784, 1046, 0.18, 'sine', 0.065, 0.18); },
   marketCrash() { this.tone(440, 293, 0.16, 'sawtooth', 0.065); this.tone(330, 185, 0.24, 'sawtooth', 0.07, 0.14); },
   engineStart() { this.tone(68, 128, 0.26, 'sawtooth', 0.055); this.tone(95, 76, 0.34, 'triangle', 0.05, 0.22); },
-  carHorn() { this.tone(392, 390, 0.28, 'sawtooth', 0.055); this.tone(494, 492, 0.28, 'sawtooth', 0.050); }
+  carHorn() { this.tone(392, 390, 0.28, 'sawtooth', 0.055); this.tone(494, 492, 0.28, 'sawtooth', 0.050); },
+  sirenPolice() { this.tone(660, 1240, 0.24, 'sawtooth', 0.055); this.tone(1240, 660, 0.24, 'sawtooth', 0.055, 0.24); },
+  sirenFire() { this.tone(196, 194, 0.42, 'sawtooth', 0.068); this.tone(246, 244, 0.42, 'sawtooth', 0.060); }
 };
 
 
@@ -918,6 +920,34 @@ function buildTextures() {
     x.fillText('↓ DIRECT ACCESS TO B1 NORTH SUBWAY TUNNEL & NYSE COMPLEX ↓', 256, 115);
     out.fultonBoard = makeTex(c, true);
   }
+  // NYPD 1st Precinct Fascia Signboard (512x128 — Official NYC Navy Blue, Crisp White & Gold)
+  {
+    const c = document.createElement('canvas'); c.width = 512; c.height = 128; const x = c.getContext('2d');
+    x.fillStyle = '#091b38'; x.fillRect(0, 0, 512, 128);
+    x.strokeStyle = '#e5b93c'; x.lineWidth = 5; x.strokeRect(6, 6, 500, 116);
+    x.fillStyle = '#144282'; x.fillRect(10, 10, 492, 22);
+    x.fillStyle = '#e5b93c'; x.font = '900 13px sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle';
+    x.fillText('POLICE DEPARTMENT • CITY OF NEW YORK', 256, 22);
+    x.fillStyle = '#ffffff'; x.font = '900 40px sans-serif';
+    x.fillText('NYPD  •  1ST PRECINCT', 256, 68);
+    x.fillStyle = '#7dd3fc'; x.font = '700 15px monospace';
+    x.fillText('BROAD ST & FINANCIAL DISTRICT PATROL', 256, 106);
+    out.nypdSign = makeTex(c, true);
+  }
+  // FDNY Engine 10 / Ladder 10 Firehouse Signboard (512x128 — Classic Crimson, Gold Leaf & Maltese Badge)
+  {
+    const c = document.createElement('canvas'); c.width = 512; c.height = 128; const x = c.getContext('2d');
+    x.fillStyle = '#5c0e14'; x.fillRect(0, 0, 512, 128);
+    x.strokeStyle = '#f5c841'; x.lineWidth = 5; x.strokeRect(6, 6, 500, 116);
+    x.fillStyle = '#8c141d'; x.fillRect(10, 10, 492, 22);
+    x.fillStyle = '#f5c841'; x.font = '900 13px sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle';
+    x.fillText('FIRE DEPARTMENT • CITY OF NEW YORK', 256, 22);
+    x.fillStyle = '#fff5e6'; x.font = '900 38px sans-serif';
+    x.fillText('FDNY  •  ENGINE 10 / LADDER 10', 256, 68);
+    x.fillStyle = '#fde68a'; x.font = '700 15px monospace';
+    x.fillText('WALL ST TEN HOUSE • EMERGENCY APPARATUS BAY', 256, 106);
+    out.fdnySign = makeTex(c, true);
+  }
   return out;
 }
 let tickerCanvas = null;
@@ -1394,10 +1424,56 @@ function drawSculptedVehicle(targetG, vx, vy, vz, rotY, type = 'cab', opts = {})
     return;
   }
 
-  // --- 3. SCULPTED NYC YELLOW CAB ('cab'), WALL ST BLACK SUV ('suv') OR EXECUTIVE SEDAN ('sedan') ---
+  // --- 2B. SCULPTED FDNY LADDER FIRE TRUCK ('fire' — Crimson/White Cab, Chrome Bumper, Rooftop Aluminum Ladder & Flashing Lightbar!) ---
+  if (type === 'fire') {
+    const fdRed = [0.84, 0.11, 0.12], fdWhite = [0.95, 0.96, 0.97], gold = [0.96, 0.78, 0.20];
+    // Heavy crew cab + white upper stripe + sloped windshield + rear apparatus equipment body
+    addSlopedHull(0.48, 1.48, 2.32, 2.28,  1.25, 3.65,  1.25, 3.48, fdRed);
+    addSlopedHull(1.48, 2.48, 2.26, 2.12,  1.25, 3.48,  1.30, 3.12, fdWhite);
+    addSlopedHull(1.56, 2.28, 2.18, 2.08,  3.08, 3.46,  2.96, 3.16, darkGlass);
+    addSlopedHull(0.54, 2.38, 2.36, 2.32, -3.75, 1.22, -3.72, 1.22, fdRed);
+    // Silver roll-up equipment compartment doors along both flanks + gold pinstripe
+    for (const sgn of [-1, 1]) {
+      for (const cz of [-2.6, -0.9, 0.5]) {
+        const [sx, sy, sz] = wp3(sgn * 1.19, 1.46, cz);
+        addBox(targetG, 'solid', sx, sy, sz, 0.06, 1.22, 1.15, [0.76, 0.79, 0.83], { rotY });
+      }
+      addLimbSegment(targetG, 'solid', wp3(sgn * 1.18, 1.05, -3.6), wp3(sgn * 1.18, 1.05, 3.4), 0.035, 0.035, 5, gold);
+    }
+    // Iconic Extendable Brushed-Aluminum Aerial Ladder Rack mounted atop rear deck!
+    for (const sgn of [-0.42, 0.42]) {
+      addLimbSegment(targetG, 'solid', wp3(sgn, 2.58, -3.55), wp3(sgn, 2.78, 2.15), 0.06, 0.06, 6, chromeCol);
+    }
+    for (let lz = -3.3; lz <= 1.9; lz += 0.55) {
+      const ly = 2.58 + ((lz + 3.55) / 5.7) * 0.20;
+      addLimbSegment(targetG, 'solid', wp3(-0.42, ly, lz), wp3(0.42, ly, lz), 0.03, 0.03, 5, chromeCol);
+    }
+    // Extended chrome front bumper + grille + emergency flashing red/white cab lightbar!
+    const [fbx, fby, fbz] = wp3(0, 0.68, 3.74);
+    addBox(targetG, 'solid', fbx, fby, fbz, 2.36, 0.34, 0.34, chromeCol, { rotY });
+    const [grx, gry, grz] = wp3(0, 1.12, 3.60);
+    addBox(targetG, 'solid', grx, gry, grz, 1.42, 0.52, 0.10, chromeCol, { rotY });
+    const flash = Math.floor((opts.timeSec || 0) * 7.0) % 2 === 0;
+    const emL = parked ? 0.45 : (flash ? 1.0 : 0.25);
+    const emR = parked ? 0.45 : (flash ? 0.25 : 1.0);
+    const [lbL, lbLY, lbLZ] = wp3( 0.52, 2.60, 2.95);
+    const [lbR, lbRY, lbRZ] = wp3(-0.52, 2.60, 2.95);
+    addBox(targetG, 'solid', lbL, lbLY, lbLZ, 0.68, 0.16, 0.28, [1.0, 0.12, 0.10], { rotY, emissive: emL });
+    addBox(targetG, 'solid', lbR, lbRY, lbRZ, 0.68, 0.16, 0.28, [1.0, 0.96, 0.92], { rotY, emissive: emR });
+    for (const sgn of [-1, 1]) {
+      const [hx, hy, hz] = wp3(sgn * 0.84, 0.92, 3.64), [tx, ty, tz] = wp3(sgn * 0.92, 0.96, -3.76);
+      addEllipsoid(targetG, 'solid', hx, hy, hz, 0.18, 0.12, 0.08, rotY, [1.0, 0.97, 0.86], lightEm, 6, 4);
+      addEllipsoid(targetG, 'solid', tx, ty, tz, 0.18, 0.14, 0.08, rotY, [1.0, 0.14, 0.10], lightEm, 6, 4);
+    }
+    for (const wx of [-1.14, 1.14]) for (const wz of [-2.45, 2.45]) addRoundWheel(wx, wz, 0.48, 0.30, 10);
+    return;
+  }
+
+  // --- 3. SCULPTED NYC YELLOW CAB ('cab'), NYPD CRUISER ('police'), BLACK SUV ('suv') OR EXECUTIVE SEDAN ('sedan') ---
   const isCab = type === 'cab';
+  const isPolice = type === 'police';
   const isSuv = type === 'suv';
-  const bodyCol = opts.bodyCol || (isCab ? [0.96, 0.74, 0.10] : (isSuv ? [0.10, 0.12, 0.16] : [0.22, 0.26, 0.32]));
+  const bodyCol = opts.bodyCol || (isPolice ? [0.94, 0.96, 0.98] : (isCab ? [0.96, 0.74, 0.10] : (isSuv ? [0.10, 0.12, 0.16] : [0.22, 0.26, 0.32])));
   const roofCol = [bodyCol[0] * 0.94, bodyCol[1] * 0.94, bodyCol[2] * 0.94];
   const halfLen = isSuv ? 2.46 : 2.28;
   const wBody   = isSuv ? 1.98 : 1.88;
@@ -1431,8 +1507,24 @@ function drawSculptedVehicle(targetG, vx, vy, vz, rotY, type = 'cab', opts = {})
     addEllipsoid(targetG, 'solid', mHead[0], mHead[1], mHead[2], 0.095, 0.065, 0.075, rotY, bodyCol, 0, 7, 4);
   }
 
-  // Taxi Roof Medallion Dome + NYC Checker Accent OR Executive SUV Roof Rails!
-  if (isCab) {
+  // Taxi Roof Medallion Dome + NYC Checker Accent, NYPD Blue Stripes + Red/Blue Lightbar, OR SUV Roof Rails!
+  if (isPolice) {
+    const nypdBlue = [0.06, 0.32, 0.78];
+    const flash = Math.floor((opts.timeSec || 0) * 8.0) % 2 === 0;
+    const emRed  = parked ? 0.55 : (flash ? 1.0 : 0.22);
+    const emBlue = parked ? 0.55 : (flash ? 0.22 : 1.0);
+    const [lrX, lrY, lrZ] = wp3( 0.34, roofY + 0.11, (cabTopB + cabTopF) * 0.5 + 0.05);
+    const [lbX, lbY, lbZ] = wp3(-0.34, roofY + 0.11, (cabTopB + cabTopF) * 0.5 + 0.05);
+    addBox(targetG, 'solid', lrX, lrY, lrZ, 0.52, 0.13, 0.22, [1.0, 0.14, 0.14], { rotY, emissive: emRed });
+    addBox(targetG, 'solid', lbX, lbY, lbZ, 0.52, 0.13, 0.22, [0.12, 0.52, 1.0], { rotY, emissive: emBlue });
+    // Iconic NYPD Blue Side Stripes & Front Push-Bar Bumper!
+    for (const sgn of [-1, 1]) {
+      const [sx, sy, sz] = wp3(sgn * (wBody * 0.5 - 0.02), waistY - 0.18, -0.05);
+      addBox(targetG, 'solid', sx, sy, sz, 0.05, 0.16, halfLen * 1.65, nypdBlue, { rotY });
+    }
+    const [pbx, pby, pbz] = wp3(0, 0.62, halfLen + 0.12);
+    addBox(targetG, 'solid', pbx, pby, pbz, 0.96, 0.38, 0.10, trimCol, { rotY });
+  } else if (isCab) {
     const [tx, ty, tz] = wp3(0, roofY + 0.12, (cabTopB + cabTopF) * 0.5 + 0.08);
     addEllipsoid(targetG, 'solid', tx, ty, tz, 0.34, 0.13, 0.15, rotY, [1.0, 0.92, 0.45], parked ? 0.38 : 0.96, 8, 5);
     for (const sgn of [-1, 1]) {
