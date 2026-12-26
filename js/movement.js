@@ -13,9 +13,9 @@ const orbit = { targetX: 14, targetY: 16, targetZ: 86, yaw: 0.72, pitch: 0.28, d
 
 // Rust-Style Movement & Turning Feel (edit freely to tune!)
 const RUST_MOVE = {
-  walkSpeed: 6.8,         // Grounded realistic walking pace (m/s)
-  sprintSpeed: 11.8,      // Rust sprint speed (forward & diagonal only)
-  crouchSpeed: 3.4,       // Stealth crouch speed (Ctrl)
+  walkSpeed: 11.8,        // Brisk default walking pace (matches previous Shift sprint speed, m/s)
+  sprintSpeed: 18.5,      // Fast Shift sprint speed (forward & diagonal only, m/s)
+  crouchSpeed: 5.5,       // Stealth crouch speed (Ctrl)
   groundAccel: 15.0,      // Responsive acceleration with physical weight
   groundFriction: 11.5,   // Crisp stop without slippery ice feel
   airAccel: 3.8,          // Authentic Rust jump momentum & light mid-air steering
@@ -1096,13 +1096,19 @@ function updatePlayerMovement(dt) {
   player.vz += (targetVz - player.vz) * blend;
 
   const stepX = player.vx * dt, stepZ = player.vz * dt;
-  if (Math.abs(stepX) > 1e-5) {
-    if (!collidesAt(player.x + stepX, player.z, player.footY)) player.x += stepX;
-    else player.vx = 0;
+  const sub = Math.max(1, Math.ceil(Math.max(Math.abs(stepX), Math.abs(stepZ)) / 0.35));
+  const sx = stepX / sub, sz = stepZ / sub;
+  for (let i = 0; i < sub; i++) {
+    if (Math.abs(sx) > 1e-5) {
+      if (!collidesAt(player.x + sx, player.z, player.footY)) player.x += sx;
+      else { player.vx = 0; break; }
+    }
   }
-  if (Math.abs(stepZ) > 1e-5) {
-    if (!collidesAt(player.x, player.z + stepZ, player.footY)) player.z += stepZ;
-    else player.vz = 0;
+  for (let i = 0; i < sub; i++) {
+    if (Math.abs(sz) > 1e-5) {
+      if (!collidesAt(player.x, player.z + sz, player.footY)) player.z += sz;
+      else { player.vz = 0; break; }
+    }
   }
 
   // 5. Gravity, Jump & Tactile Landing Knee-Dip

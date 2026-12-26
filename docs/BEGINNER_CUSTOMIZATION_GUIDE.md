@@ -253,7 +253,7 @@ All street props are grouped cleanly inside **`function buildStreetDetails()`** 
 
 ### A. Rust Movement Physics, Sprint, Crouch, Free-Look & Head Glance
 - **File:** `js/movement.js` → search for `const RUST_MOVE = {` (top of file) to tune every Rust movement & turning parameter:
-  - `walkSpeed: 6.8`, `sprintSpeed: 11.8`, `crouchSpeed: 3.4` → walking, sprinting (`Shift`), and crouch (`Ctrl`) speeds in m/s.
+  - `walkSpeed: 11.8`, `sprintSpeed: 18.5`, `crouchSpeed: 5.5` → walking, sprinting (`Shift`), and crouch (`Ctrl`) speeds in m/s.
   - `groundAccel: 15.0`, `groundFriction: 11.5`, `airAccel: 3.8` → ground acceleration, stop grip, and mid-air jump steering.
   - `jumpVel: 8.4`, `gravity: 23.0` → jump height and gravity weight.
   - `clickToLock: true` → clicking the 3D screen in `Walk [FPS]` auto-engages 360° Rust mouse look (`ESC` releases cursor); set `false` if you prefer click-and-drag only.
