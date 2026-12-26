@@ -5,6 +5,17 @@ For plain-English instructions on how to tweak any visual or gameplay setting ad
 
 ---
 
+## Step 44 — Rust Monument Compounds for QuantInvests HQ, Federal Reserve & Café Bellini Blocks
+- **What changed:**
+  - Added **`buildRustHeroCompounds()`** in `js/world.js` with reusable authentic Rust monument geometry helpers (`addRustFenceSpan`, `addRustSandbags`, `addRustBarrelCluster`, `addFireBarrel`, `addRustContainer`, `addRustWatchtower`, `addJerseyBarrier`) and expanded **`HERO_EXCLUSIONS`** so all three hero blocks look like gritty, fortified Rust compounds fused with Lower Manhattan instead of flat rectangular boxes (with zero road or doorway obstruction):
+    - **Café Bellini Mobster HQ Block (`X: -58..-21, Z: 43..68`):** 2-tier black wrought-iron exterior fire escape + drop ladder, rooftop wooden NYC water tower & rusty HVAC blower, plus a **West Syndicate Smuggler Yard** (Bandit Camp atmosphere: crimson 20ft shipping container, corrugated scrap lean-to awning, strung warm amber festoon bulbs, burning 55-gallon fire barrel, sandbagged lookout cover, barrel clusters, barbed-wire perimeter fence & bonus alley military crate).
+    - **QuantInvests.com HQ Compound Block (`X: 15..58, Z: 40..68`):** External dark-steel exoskeleton buttresses with glowing cyan fiber/HVAC conduits, Rust Outpost overhead steel entry gantry & sandbagged turret bunker flanking Wall St, **West Salvage & GPU Logistics Yard** (weathered navy 20ft GPU container, `13.5m` floodlight/comms mast, fire barrel, oil drums, barbed-wire fence & logistics crate), and an East service alley overhead pipe bridge + external datacenter chiller linking HQ to FDNY Ten House.
+    - **Federal Reserve Fortress Compound Block (`X: 64..124, Z: -138..-102`):** Stepped concrete blast buttresses breaking up the limestone box, overhead armored blast-portico truss, **twin `12m` elevated Rust Military Guard Watchtowers** with floodlights & red beacons, angled concrete Jersey barriers & olive sandbag bunkers flanking an open checkpoint boom-gate, twin burning fire barrels, East/West olive military shipping containers, barbed-wire perimeter fencing, and a rooftop parabolic radar dish & steel comms mast!
+- **Files touched:** `js/world.js`, `index.html`, `CHANGELOG.md`, `PROJECT_STATUS.md`.
+- **How to test:** Hard-refresh **http://127.0.0.1:8123/** (`Ctrl+Shift+R`) and visit **`Café Bellini (Mobsters)`**, **`QuantInvests.com HQ`** (step out to Wall St & the West Salvage Yard), and **`Fed Reserve Bullion Vault`** (step South or toggle **`Exterior`**) to explore all three fortified Rust compounds!
+
+---
+
 ## Steps 42 & 43 — Rust-Style Wall Street Executive Briefcase (`[Tab]` / `[I]`), HQ Purchase Verification & Redesigned 2-Story QuantInvests.com HQ Trading Floor
 - **What changed:**
   - **Step 42 — Rust-Style Executive Wall Street Briefcase Inventory (`[Tab]` / `[I]`) + HQ Purchase & Mounting Feedback (`js/story.js`, `js/world.js`, `js/main.js`, `index.html`, `styles.css`)**:

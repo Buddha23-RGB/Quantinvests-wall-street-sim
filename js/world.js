@@ -1169,6 +1169,7 @@ function buildManhattanWorld() {
   buildMobsterCafe();
   buildPlayerApartment();
   buildEmergencyStations();
+  buildRustHeroCompounds();
   buildSewerSystem();
 
   // Iconic NYC MTA Green Wrought-Iron Subway Street Entrances (Granite Curb, Open Balustrade, Spherical Green Globes & Canopy!)
@@ -1861,12 +1862,12 @@ function buildManhattanWorld() {
     { x0: 25,   x1: 35,   z0: 2,    z1: 21   }, // Wall St MTA Subway Entrance
     { x0: 33,   x1: 63,   z0: -16,  z1: 21   }, // Federal Hall (26 Wall St)
     { x0: 65,   x1: 92,   z0: -18,  z1: 21   }, // ConEd Manhattan Powergrid Substation (Heavy Fuse Compound)
-    { x0: 24,   x1: 56,   z0: 40,   z1: 68   }, // QuantInvests.com HQ
+    { x0: 15,   x1: 58,   z0: 40,   z1: 68   }, // QuantInvests.com HQ + West Rust Salvage Yard & East Service Alley
     { x0: 57,   x1: 85,   z0: 41,   z1: 68   }, // FDNY Engine 10 / Ladder 10 Firehouse
-    { x0: -47,  x1: -21,  z0: 43,   z1: 68   }, // Café Bellini Mobster Lounge
+    { x0: -58,  x1: -21,  z0: 43,   z1: 68   }, // Café Bellini Mobster Lounge + West Bandit-Camp Smuggler Yard
     { x0: -47,  x1: -21,  z0: 75,   z1: 101  }, // NYPD 1st Precinct Station House
     { x0: 2,    x1: 26,   z0: 74,   z1: 99   }, // 40 Broad St Spawn Apartment 4B
-    { x0: 69,   x1: 119,  z0: -138, z1: -102 }, // Federal Reserve Bullion Vault
+    { x0: 64,   x1: 124,  z0: -138, z1: -102 }, // Federal Reserve Bullion Vault + Rust Military Perimeter Compound
     { x0: -36,  x1: -3,   z0: -197, z1: -149 }, // Fulton Transit Hub Oculus & B1 North Stairs
     { x0: -133, x1: -85,  z0: 2,    z1: 38   }, // Trinity Church Outpost & B1 West Stairs
     { x0: -131, x1: -100, z0: -85,  z1: -59  }, // Zuccotti Bandit Camp
@@ -2506,6 +2507,311 @@ function buildEmergencyStations() {
       addBox(baseWorld, 'solid', lx, 5.25, 55.0, 0.45, 0.12, 14.0, [0.95, 0.97, 1.0], { emissive: 0.92 });
     }
     addCrate(78.5, 0.35, 62.5, 1);
+  }
+}
+
+// =========================================================================
+// 6A-2B. RUST-STYLE MONUMENT COMPOUNDS FOR THE 3 HERO BLOCKS
+// Transforms QuantInvests HQ, Federal Reserve Vault & Café Bellini Mobster HQ
+// from clean boxes into weathered, fortified Rust monuments fused with NYC grit
+// (Watchtowers, Barbed-Wire Fencing, Sandbag Bunkers, Fire Barrels, Corrugated
+// Shelters, Fire Escapes, Wooden Water Tower, Shipping Containers & Pipe Bridges!)
+// =========================================================================
+function buildRustHeroCompounds() {
+  const rustSteel  = [0.34, 0.24, 0.19];
+  const darkIron   = [0.15, 0.17, 0.19];
+  const galvSteel  = [0.46, 0.49, 0.52];
+  const sandbagCol = [0.54, 0.49, 0.37];
+  const concCol    = [0.52, 0.51, 0.48];
+  const hazYellow  = [0.92, 0.72, 0.14];
+  const oliveMil   = [0.24, 0.29, 0.21];
+  const amberGlow  = [1.00, 0.68, 0.20];
+  const cyanGlow   = [0.00, 0.95, 1.00];
+  const redBeacon  = [1.00, 0.20, 0.16];
+
+  // Helper 1: Galvanized Rust Chain-Link & Barbed-Wire Compound Fence Span
+  const addRustFenceSpan = (x0, z0, x1, z1, y = 0.24, h = 2.7) => {
+    const dx = x1 - x0, dz = z1 - z0, len = Math.hypot(dx, dz);
+    if (len < 1.0) return;
+    const ang = Math.atan2(dx, dz);
+    const steps = Math.max(2, Math.round(len / 3.2));
+    for (let i = 0; i <= steps; i++) {
+      const t = i / steps;
+      const px = x0 + dx * t, pz = z0 + dz * t;
+      addCylinder(baseWorld, 'solid', px, y + h * 0.5, pz, 0.055, 0.065, h, 6, galvSteel);
+      // Angled top barbed-wire outrigger bracket
+      addLimbSegment(baseWorld, 'solid', [px, y + h, pz], [px - (dz / len) * 0.35, y + h + 0.42, pz + (dx / len) * 0.35], 0.025, 0.025, 4, rustSteel);
+    }
+    const mx = (x0 + x1) * 0.5, mz = (z0 + z1) * 0.5;
+    // Lower concrete base sill + horizontal steel rails + taut barbed-wire strands
+    addBox(baseWorld, 'solid', mx, y + 0.14, mz, 0.24, 0.28, len, concCol, { rotY: ang, collide: true });
+    for (const ry of [0.85, 1.75, h]) {
+      addBox(baseWorld, 'solid', mx, y + ry, mz, 0.06, 0.06, len, galvSteel, { rotY: ang });
+    }
+    // Translucent mesh wire infill (grate texture!)
+    addBox(baseWorld, 'grate', mx, y + h * 0.52, mz, 0.05, h - 0.3, len, [0.58, 0.62, 0.65], { rotY: ang, uvTile: Math.max(2, len * 0.6) });
+    // Dual top barbed-wire lines
+    for (const wy of [h + 0.22, h + 0.40]) {
+      const off = (wy - h) * 0.85;
+      const wx = mx - (dz / len) * off, wz = mz + (dx / len) * off;
+      addBox(baseWorld, 'solid', wx, y + wy, wz, 0.03, 0.03, len, rustSteel, { rotY: ang });
+    }
+  };
+
+  // Helper 2: Stacked Olive-Drab Rust Sandbag Barricade Wall (organic ellipsoids!)
+  const addRustSandbags = (cx, cz, y = 0.24, rotY = 0, count = 4) => {
+    const ca = Math.cos(rotY), sa = Math.sin(rotY);
+    for (let row = 0; row < 3; row++) {
+      const n = count - (row === 2 ? 1 : 0);
+      for (let i = 0; i < n; i++) {
+        const lx = (i - (n - 1) * 0.5) * 0.72 + (row % 2 ? 0.14 : 0);
+        const bx = cx + lx * ca, bz = cz - lx * sa;
+        const col = (i + row) % 2 ? sandbagCol : [0.46, 0.43, 0.33];
+        addEllipsoid(baseWorld, 'solid', bx, y + 0.18 + row * 0.30, bz, 0.38, 0.17, 0.24, rotY, col, 0, 7, 4);
+      }
+    }
+  };
+
+  // Helper 3: Iconic Rust 55-Gallon Oil/Scrap Barrel Cluster + Wooden Salvage Pallet
+  const addRustBarrelCluster = (cx, cz, y = 0.24) => {
+    addBox(baseWorld, 'woodPanel', cx, y + 0.08, cz, 1.55, 0.14, 1.55, [0.68, 0.56, 0.42]);
+    const specs = [
+      [-0.36, -0.28, [0.16, 0.36, 0.56], 0.94], // Blue oil barrel
+      [ 0.36, -0.24, [0.58, 0.22, 0.16], 0.94], // Red fuel barrel
+      [ 0.02,  0.34, [0.38, 0.26, 0.18], 0.94]  // Rusted salvage drum
+    ];
+    for (const [ox, oz, col, h] of specs) {
+      addCylinder(baseWorld, 'solid', cx + ox, y + 0.15 + h * 0.5, cz + oz, 0.29, 0.29, h, 9, col);
+      addCylinder(baseWorld, 'solid', cx + ox, y + 0.15 + h * 0.30, cz + oz, 0.305, 0.305, 0.05, 9, darkIron);
+      addCylinder(baseWorld, 'solid', cx + ox, y + 0.15 + h * 0.70, cz + oz, 0.305, 0.305, 0.05, 9, darkIron);
+    }
+  };
+
+  // Helper 4: Burning 55-Gallon Rust Trash-Can Fire Barrel (Warm Atmospheric Beacon!)
+  const addFireBarrel = (cx, cz, y = 0.24) => {
+    addCylinder(baseWorld, 'solid', cx, y + 0.52, cz, 0.33, 0.31, 1.04, 10, [0.22, 0.17, 0.14]);
+    addCylinder(baseWorld, 'solid', cx, y + 0.85, cz, 0.34, 0.34, 0.05, 10, rustSteel);
+    addEllipsoid(baseWorld, 'solid', cx, y + 1.04, cz, 0.26, 0.16, 0.26, 0, [1.0, 0.44, 0.10], 1.0, 8, 4);
+    addEllipsoid(baseWorld, 'solid', cx, y + 1.24, cz, 0.16, 0.24, 0.16, 0, [1.0, 0.76, 0.18], 1.0, 7, 4);
+  };
+
+  // Helper 5: Weathered 20ft Corrugated Rust Shipping Container
+  const addRustContainer = (cx, y, cz, rotY, col) => {
+    const ca = Math.cos(rotY), sa = Math.sin(rotY);
+    const wp = (lx, lz) => [cx + lx * ca + lz * sa, cz - lx * sa + lz * ca];
+    addBox(baseWorld, 'solid', cx, y + 1.32, cz, 2.55, 2.64, 6.2, col, { rotY, collide: true });
+    addBox(baseWorld, 'solid', cx, y + 2.66, cz, 2.62, 0.10, 6.28, darkIron, { rotY });
+    addBox(baseWorld, 'solid', cx, y + 0.08, cz, 2.62, 0.16, 6.28, darkIron, { rotY });
+    // Corrugated vertical steel ribs along both flanks
+    for (let rz = -2.7; rz <= 2.7; rz += 0.68) {
+      for (const side of [-1.29, 1.29]) {
+        const [rx, rzw] = wp(side, rz);
+        addBox(baseWorld, 'solid', rx, y + 1.32, rzw, 0.08, 2.35, 0.14, [col[0]*0.82, col[1]*0.82, col[2]*0.82], { rotY });
+      }
+    }
+    // End cargo door locking bars
+    for (const dx of [-0.55, 0.55]) {
+      const [bx, bz] = wp(dx, 3.13);
+      addCylinder(baseWorld, 'solid', bx, y + 1.32, bz, 0.035, 0.035, 2.35, 5, galvSteel);
+    }
+  };
+
+  // Helper 6: Rust Monument Lattice Steel Watchtower / Floodlight Mast
+  const addRustWatchtower = (cx, cz, y = 0.24, h = 11.5, lampCol = amberGlow, withGuardBox = true) => {
+    const legHalf = withGuardBox ? 1.35 : 0.72;
+    for (const lx of [-legHalf, legHalf]) for (const lz of [-legHalf, legHalf]) {
+      addLimbSegment(baseWorld, 'solid', [cx + lx, y, cz + lz], [cx + lx * 0.75, y + h, cz + lz * 0.75], 0.10, 0.08, 6, darkIron);
+    }
+    // Cross-bracing X-struts up the lattice tower
+    for (let ly = y + 1.2; ly < y + h - 2.2; ly += 3.2) {
+      const f0 = 1 - ((ly - y) / h) * 0.25, f1 = 1 - ((ly + 3.0 - y) / h) * 0.25;
+      addLimbSegment(baseWorld, 'solid', [cx - legHalf * f0, ly, cz + legHalf * f0], [cx + legHalf * f1, ly + 3.0, cz + legHalf * f1], 0.045, 0.045, 4, rustSteel);
+      addLimbSegment(baseWorld, 'solid', [cx + legHalf * f0, ly, cz - legHalf * f0], [cx - legHalf * f1, ly + 3.0, cz - legHalf * f1], 0.045, 0.045, 4, rustSteel);
+    }
+    if (withGuardBox) {
+      // Elevated Rust corrugated guard deck + waist-high parapet + tin roof + floodlights!
+      addBox(baseWorld, 'solid', cx, y + h - 2.4, cz, 3.4, 0.24, 3.4, darkIron);
+      addBox(baseWorld, 'solid', cx, y + h - 1.75, cz + 1.62, 3.4, 1.10, 0.14, oliveMil);
+      addBox(baseWorld, 'solid', cx, y + h - 1.75, cz - 1.62, 3.4, 1.10, 0.14, oliveMil);
+      addBox(baseWorld, 'solid', cx - 1.62, y + h - 1.75, cz, 0.14, 1.10, 3.4, oliveMil);
+      addBox(baseWorld, 'solid', cx + 1.62, y + h - 1.75, cz, 0.14, 1.10, 3.4, oliveMil);
+      addBox(baseWorld, 'solid', cx, y + h + 0.15, cz, 3.8, 0.20, 3.8, rustSteel);
+      for (const fx of [-0.85, 0.85]) {
+        addBox(baseWorld, 'solid', cx + fx, y + h - 0.15, cz + 1.85, 0.45, 0.28, 0.24, lampCol, { emissive: 1.0 });
+      }
+      addCylinder(baseWorld, 'solid', cx, y + h + 1.4, cz, 0.05, 0.08, 2.4, 6, galvSteel);
+      addEllipsoid(baseWorld, 'solid', cx, y + h + 2.65, cz, 0.20, 0.20, 0.20, 0, redBeacon, 1.0, 6, 4);
+    } else {
+      // Tall industrial floodlight crossbar mast
+      addBox(baseWorld, 'solid', cx, y + h, cz, 2.8, 0.18, 0.22, darkIron);
+      for (const fx of [-1.05, 0, 1.05]) {
+        addBox(baseWorld, 'solid', cx + fx, y + h + 0.18, cz, 0.46, 0.28, 0.26, lampCol, { emissive: 1.0 });
+      }
+    }
+  };
+
+  // Helper 7: Weathered Concrete Jersey Security Barrier w/ Yellow/Black Hazard Chevrons
+  const addJerseyBarrier = (cx, cz, y = 0.24, rotY = 0) => {
+    addBox(baseWorld, 'solid', cx, y + 0.22, cz, 2.4, 0.44, 0.68, concCol, { rotY, collide: true });
+    addBox(baseWorld, 'solid', cx, y + 0.68, cz, 2.35, 0.52, 0.34, [0.58, 0.57, 0.54], { rotY });
+    addBox(baseWorld, 'solid', cx, y + 0.86, cz, 2.20, 0.14, 0.36, hazYellow, { rotY, emissive: 0.25 });
+  };
+
+  // =========================================================================
+  // 1. CAFÉ BELLINI MOBSTER HQ BLOCK (X: -58..-21, Z: 43..67 — Bandit Camp × Little Italy!)
+  // =========================================================================
+  {
+    // A. Iconic NYC Black Wrought-Iron Zigzag Fire Escape on North Brick Wall (Z = 45.1)
+    for (const fy of [5.2, 9.0]) {
+      addBox(baseWorld, 'grate', -34.0, fy, 44.75, 8.6, 0.12, 1.45, darkIron, { uvTile: 4 });
+      addBox(baseWorld, 'solid', -34.0, fy + 0.95, 44.04, 8.6, 0.07, 0.07, darkIron);
+      for (let bx = -38.1; bx <= -29.9; bx += 0.9) {
+        addCylinder(baseWorld, 'solid', bx, fy + 0.48, 44.04, 0.025, 0.025, 0.96, 4, darkIron);
+      }
+    }
+    addLimbSegment(baseWorld, 'solid', [-37.6, 5.2, 44.6], [-30.4, 9.0, 44.6], 0.07, 0.07, 5, darkIron);
+    addLimbSegment(baseWorld, 'solid', [-37.6, 6.0, 44.6], [-30.4, 9.8, 44.6], 0.04, 0.04, 5, rustSteel);
+    // Drop-down steel ladder from 2F fire escape to sidewalk alley
+    addLimbSegment(baseWorld, 'solid', [-38.1, 2.2, 44.6], [-38.1, 5.2, 44.6], 0.05, 0.05, 5, darkIron);
+    addLimbSegment(baseWorld, 'solid', [-37.5, 2.2, 44.6], [-37.5, 5.2, 44.6], 0.05, 0.05, 5, darkIron);
+
+    // B. Classic Wooden NYC Rooftop Water Tower + Rusty HVAC Unit atop Café Bellini (exteriorShell!)
+    const wtx = -40.2, wtz = 61.2, roofY = 14.05;
+    for (const lx of [-1.0, 1.0]) for (const lz of [-1.0, 1.0]) {
+      addLimbSegment(exteriorShell, 'solid', [wtx + lx, roofY, wtz + lz], [wtx + lx * 0.72, roofY + 3.2, wtz + lz * 0.72], 0.08, 0.07, 5, rustSteel);
+    }
+    addCylinder(exteriorShell, 'woodPanel', wtx, roofY + 4.8, wtz, 1.45, 1.52, 3.2, 12, [0.58, 0.44, 0.32]);
+    addCylinder(exteriorShell, 'solid', wtx, roofY + 4.1, wtz, 1.53, 1.53, 0.08, 12, darkIron);
+    addCylinder(exteriorShell, 'solid', wtx, roofY + 5.4, wtz, 1.49, 1.49, 0.08, 12, darkIron);
+    addCylinder(exteriorShell, 'solid', wtx, roofY + 7.1, wtz, 0.12, 1.72, 1.5, 12, [0.22, 0.21, 0.20]); // Conical tar roof
+    addBox(exteriorShell, 'solid', -28.5, roofY + 0.9, 51.5, 2.6, 1.6, 2.2, galvSteel); // Rusty rooftop HVAC blower
+
+    // C. West Syndicate Smuggler Yard (X: -57..-44.5, Z: 46..65 — Rust Bandit Camp Atmosphere!)
+    addRustContainer(-51.8, 0.24, 49.4, 0.06, [0.54, 0.16, 0.14]); // Crimson smuggling container
+    // Corrugated scrap-metal lean-to awning attached to Café Bellini's West brick wall
+    for (const pz of [54.2, 59.6, 63.8]) {
+      addCylinder(baseWorld, 'solid', -49.2, 1.85, pz, 0.08, 0.10, 3.25, 6, rustSteel);
+    }
+    addBox(baseWorld, 'solid', -46.8, 3.55, 59.0, 5.4, 0.14, 10.6, rustSteel, { bottomFace: true });
+    // Strung Bandit-Camp Warm Amber Festoon Lights across the Smuggler Yard!
+    addLimbSegment(baseWorld, 'solid', [-44.2, 3.85, 53.5], [-52.2, 3.45, 53.5], 0.025, 0.025, 4, darkIron);
+    for (const lx of [-45.6, -47.6, -49.6, -51.4]) {
+      addEllipsoid(baseWorld, 'solid', lx, 3.55, 53.5, 0.12, 0.15, 0.12, 0, amberGlow, 1.0, 6, 4);
+    }
+    // Burning Fire Barrel + Sandbagged Lookout Cover + Barrels + Chain-Link Perimeter Fence (open North/South alley!)
+    addFireBarrel(-47.4, 56.4, 0.24);
+    addRustSandbags(-51.2, 58.6, 0.24, Math.PI / 2, 4);
+    addRustBarrelCluster(-46.4, 62.6, 0.24);
+    addRustFenceSpan(-55.5, 45.2, -55.5, 65.5, 0.24, 2.8);
+    addRustFenceSpan(-55.5, 65.5, -44.8, 65.5, 0.24, 2.8);
+    addCrate(-46.4, 0.24, 59.2, 2); // Bonus Syndicate Alley Military Crate!
+  }
+
+  // =========================================================================
+  // 2. QUANTINVESTS.COM HQ COMPOUND BLOCK (X: 16..59, Z: 40.5..67 — Rust Outpost × Tech Bunker!)
+  // =========================================================================
+  {
+    // A. Heavy Industrial Steel Exoskeleton Buttresses & External Conduit Pipes hugging HQ outer brick walls!
+    for (const bz of [46.5, 52.0, 58.0, 63.5]) {
+      addBox(baseWorld, 'solid', 26.55, 4.3, bz, 0.45, 8.2, 0.48, darkIron);
+      addBox(baseWorld, 'solid', 53.45, 4.3, bz, 0.45, 8.2, 0.48, darkIron);
+      addBox(baseWorld, 'solid', 26.30, 4.3, bz, 0.08, 7.6, 0.14, cyanGlow, { emissive: 0.75 });
+      addBox(baseWorld, 'solid', 53.70, 4.3, bz, 0.08, 7.6, 0.14, cyanGlow, { emissive: 0.75 });
+    }
+    // External galvanized HVAC exhaust ducts & glowing cyan fiber conduit climbing the West exterior wall
+    addLimbSegment(baseWorld, 'solid', [26.4, 0.4, 49.0], [26.4, 8.4, 49.0], 0.22, 0.22, 7, galvSteel);
+    addLimbSegment(baseWorld, 'solid', [26.4, 0.4, 55.0], [26.4, 8.4, 55.0], 0.12, 0.12, 6, cyanGlow, 0.90);
+
+    // B. Rust Outpost Overhead Steel Entry Gantry & Sandbagged Turret Defenses (North Plaza Z = 41.2, wide open center!)
+    addCylinder(baseWorld, 'solid', 34.4, 3.0, 41.0, 0.16, 0.20, 5.6, 8, darkIron);
+    addCylinder(baseWorld, 'solid', 45.6, 3.0, 41.0, 0.16, 0.20, 5.6, 8, darkIron);
+    addBox(baseWorld, 'solid', 40.0, 5.75, 41.0, 11.8, 0.34, 0.44, darkIron);
+    addBox(baseWorld, 'solid', 40.0, 5.56, 41.0, 10.6, 0.08, 0.48, cyanGlow, { emissive: 1.0 });
+    for (const lx of [36.2, 43.8]) {
+      addBox(baseWorld, 'solid', lx, 5.45, 40.76, 0.65, 0.20, 0.22, amberGlow, { emissive: 1.0 });
+    }
+    // Sandbag bunker protecting the HQ Auto-Turret & Concrete Jersey Bumpers flanking the entry steps
+    addRustSandbags(31.8, 41.0, 0.24, 0.18, 3);
+    addJerseyBarrier(29.2, 40.6, 0.24, 0.0);
+    addJerseyBarrier(50.8, 40.6, 0.24, 0.0);
+
+    // C. West QuantInvests Salvage & GPU Logistics Yard (X: 16..26.2, Z: 43..66 — Rust Outpost Yard!)
+    addRustContainer(21.4, 0.24, 58.8, -0.05, [0.10, 0.24, 0.34]); // Weathered Navy/Cyan GPU logistics container
+    addRustWatchtower(19.6, 46.8, 0.24, 13.5, cyanGlow, false);   // Tall Rust Comms & Floodlight Mast!
+    addFireBarrel(23.2, 51.6, 0.24);
+    addRustBarrelCluster(24.2, 46.8, 0.24);
+    addRustSandbags(22.4, 43.6, 0.24, 0.0, 4);
+    addRustFenceSpan(17.2, 43.4, 17.2, 66.2, 0.24, 2.8);
+    addRustFenceSpan(17.2, 66.2, 26.8, 66.2, 0.24, 2.8);
+    addCrate(20.6, 0.24, 53.2, 2); // Bonus HQ Yard Logistics Crate!
+
+    // D. East Industrial Alley linking QuantInvests HQ to FDNY Ten House (X: 53.8..59.2)
+    addLimbSegment(baseWorld, 'solid', [53.2, 6.2, 52.0], [59.8, 6.2, 52.0], 0.16, 0.16, 6, rustSteel);
+    addLimbSegment(baseWorld, 'solid', [53.2, 5.7, 52.0], [59.8, 5.7, 52.0], 0.09, 0.09, 6, cyanGlow, 0.85);
+    addBox(baseWorld, 'solid', 56.2, 1.35, 61.5, 2.6, 2.2, 3.8, galvSteel, { collide: true }); // External Datacenter Chiller
+    addBox(baseWorld, 'grate', 56.2, 2.48, 61.5, 2.2, 0.08, 3.2, darkIron, { uvTile: 2 });
+    addRustBarrelCluster(56.4, 55.8, 0.24);
+  }
+
+  // =========================================================================
+  // 3. FEDERAL RESERVE VAULT FORTRESS COMPOUND (X: 65..123, Z: -136..-102.5 — Tier-3 Rust Military Monument!)
+  // =========================================================================
+  {
+    const fx = 94.0, fz = -120.0;
+
+    // A. Massive Stepped Concrete Blast Buttresses & Rust-Iron Armored Slats breaking up the flat limestone box!
+    for (const bx of [fx - 17.5, fx - 9.5, fx + 9.5, fx + 17.5]) {
+      addBox(baseWorld, 'solid', bx, 4.8, fz + 15.65, 1.8, 9.2, 1.1, [0.64, 0.62, 0.58]);
+      addBox(baseWorld, 'solid', bx, 2.2, fz + 16.25, 2.1, 4.0, 0.8, concCol);
+    }
+    for (const bz of [fz - 9.0, fz, fz + 9.0]) {
+      addBox(baseWorld, 'solid', fx - 22.6, 5.2, bz, 1.2, 10.0, 2.2, [0.64, 0.62, 0.58]);
+      addBox(baseWorld, 'solid', fx + 22.6, 5.2, bz, 1.2, 10.0, 2.2, [0.64, 0.62, 0.58]);
+    }
+    // Overhead Armored Steel Blast-Portico Truss jutting out over the Vault Door (X: 88..100, Z = -104.2)
+    addBox(baseWorld, 'solid', fx, 7.6, fz + 16.6, 13.4, 0.55, 3.2, darkIron, { bottomFace: true });
+    addBox(baseWorld, 'solid', fx, 7.30, fz + 17.8, 12.6, 0.14, 0.16, redBeacon, { emissive: 1.0 });
+    for (const px of [fx - 6.2, fx + 6.2]) {
+      addCylinder(baseWorld, 'solid', px, 3.8, fz + 17.8, 0.24, 0.30, 7.4, 8, darkIron);
+    }
+
+    // B. Twin 12m Elevated Rust Military Guard Watchtowers flanking the Vault Checkpoint (SW & SE corners!)
+    addRustWatchtower(71.5, -104.2, 0.24, 12.0, amberGlow, true);
+    addRustWatchtower(116.5, -104.2, 0.24, 12.0, amberGlow, true);
+
+    // C. Fortified Military Checkpoint Barricades (strictly North of Liberty St Z <= -102.5, wide 10m central vault lane!)
+    addJerseyBarrier(77.0, -102.8, 0.24, 0.08);
+    addJerseyBarrier(80.5, -102.8, 0.24, -0.05);
+    addJerseyBarrier(84.2, -103.0, 0.24, 0.12);
+    addJerseyBarrier(103.8, -103.0, 0.24, -0.12);
+    addJerseyBarrier(107.5, -102.8, 0.24, 0.05);
+    addJerseyBarrier(111.0, -102.8, 0.24, -0.08);
+    addRustSandbags(84.8, -104.8, 0.24, 0.28, 4);
+    addRustSandbags(103.2, -104.8, 0.24, -0.28, 4);
+    addFireBarrel(83.2, -105.6, 0.24);
+    addFireBarrel(104.8, -105.6, 0.24);
+
+    // Military Checkpoint Boom-Gate Post (open upward at 52° so players walk/drive right in!)
+    addBox(baseWorld, 'solid', 87.2, 0.95, -102.8, 0.45, 1.45, 0.45, hazYellow);
+    addLimbSegment(baseWorld, 'solid', [87.2, 1.50, -102.8], [91.4, 4.65, -102.8], 0.07, 0.05, 6, [0.95, 0.18, 0.16]);
+
+    // D. East & West Military Aprons (Shipping Containers, Barbed-Wire Compound Fence, Fuel Barrels & Generator!)
+    addRustContainer(68.2, 0.24, -118.0, 0.04, oliveMil);        // West Military Container
+    addRustContainer(119.8, 0.24, -121.0, -0.04, [0.28, 0.30, 0.26]); // East Military Container
+    addRustBarrelCluster(68.8, -111.5, 0.24);
+    addRustBarrelCluster(119.2, -113.5, 0.24);
+    // Military Barbed-Wire Perimeter Fencing along East & West Compound Boundaries (cleanly inside William St / Water St!)
+    addRustFenceSpan(65.4, -135.0, 65.4, -103.2, 0.24, 3.0);
+    addRustFenceSpan(122.6, -135.0, 122.6, -103.2, 0.24, 3.0);
+    addRustFenceSpan(65.4, -135.0, 122.6, -135.0, 0.24, 3.0);
+
+    // E. Rooftop Military Parabolic Radar Dish & Steel Communications Mast atop Fed Reserve (Y = 37.3m!)
+    const rfY = 37.3;
+    addCylinder(exteriorShell, 'solid', fx - 12.0, rfY + 4.5, fz - 4.0, 0.16, 0.36, 9.0, 8, galvSteel);
+    addEllipsoid(exteriorShell, 'solid', fx - 12.0, rfY + 9.2, fz - 4.0, 0.38, 0.38, 0.38, 0, redBeacon, 1.0, 7, 4);
+    addCylinder(exteriorShell, 'solid', fx + 10.5, rfY + 1.8, fz + 2.0, 0.45, 0.65, 3.6, 8, darkIron);
+    addEllipsoid(exteriorShell, 'solid', fx + 10.5, rfY + 4.2, fz + 3.2, 2.8, 2.8, 0.65, 0.4, [0.80, 0.82, 0.84], 0, 12, 6);
+    addLimbSegment(exteriorShell, 'solid', [fx + 10.5, rfY + 4.2, fz + 3.4], [fx + 11.4, rfY + 4.8, fz + 5.2], 0.12, 0.06, 6, darkIron);
   }
 }
 

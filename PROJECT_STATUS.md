@@ -2,7 +2,7 @@
 
 **Last Updated:** 2026-12-26  
 **Repository:** `quantinvests-wall-street-3d` *(MIT Open-Source — zero external CDNs, zero backend dependencies, 100% fictional mock telemetry)*  
-**Current Milestone:** **Steps 42 & 43 Complete — Rust-Style Wall Street Executive Briefcase (`[Tab]`/`[I]`) + HQ Purchase/Mount Verification + Redesigned 2-Story QuantInvests.com HQ Trading Floor & Walkable 2F Glass Catwalk!**  
+**Current Milestone:** **Step 44 Complete — Fortified Rust Monument Compounds across QuantInvests HQ, Federal Reserve Vault & Café Bellini Mobster HQ Blocks!** (Plus Wall Street Executive Briefcase `[Tab]`/`[I]`, HQ GPU Purchase/Mount Verification & 2-Story QuantInvests HQ Trading Floor!)  
 **Runtime & Security Verification:**
 - All `8` classic JS modules (`graphics.js`, `world.js`, `movement.js`, `curriculum.js`, `story.js`, `pipeline.js`, `companion.js`, `main.js`) pass `node -c` with zero errors.
 - Full IP, secret, and external-CDN audit passed (`0` API keys, `0` credentials, `0` private endpoints, `0` proprietary trading algorithms).
