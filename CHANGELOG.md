@@ -5,6 +5,21 @@ For plain-English instructions on how to tweak any visual or gameplay setting ad
 
 ---
 
+## Step 22 — Character Voice Acting for NPC Conversations & 4-Act Noir Narration *(current)*
+- **What changed:**
+  - **Zero-Dependency Character Voice Engine (`VOICE_CAST` & `VoiceActors` in `js/story.js`)**:
+    - Added distinct Web Speech API (`speechSynthesis`) voice profiles for every Café Bellini character + the Story Narrator:
+      - **Don Salvatore Bellini (`don`)**: Deep, calm godfather cadence (`pitch: 0.72, rate: 0.88`).
+      - **Marco Conti (`marco`)**: Warm, energetic NYC barista (`pitch: 1.04, rate: 1.05`) + spoken espresso pour line.
+      - **Vinny "Two-Ticks" Moretti (`vinny`)**: Fast-talking Broad St lookout (`pitch: 0.92, rate: 1.16`).
+      - **Noir Narrator (`narrator`)**: Documentary-noir narration (`pitch: 0.85, rate: 0.95`) via **`🔊 Narrate`** buttons on each Act card in the 4-Act Chronicle.
+  - **Clean Conversation Audio Controls (`index.html`, `js/story.js`)**:
+    - Added **`🔊 Voice: ON/OFF`** toggle in `#story-modal` (respects global `SFX: ON/OFF`), **`🔊 Replay Line` / `■ Stop Voice`** button, live **`● SPEAKING`** pill, spoken Don Sal deal replies, and instant auto-stop whenever you close the dialogue or switch speakers.
+- **Files touched:** `js/story.js`, `index.html`, `CHANGELOG.md`, `TODO.md`, `PROJECT_STATUS.md`, `README.md`, `docs/BEGINNER_CUSTOMIZATION_GUIDE.md`.
+- **How to test:** Hard-refresh **http://127.0.0.1:8123/** (`Ctrl+Shift+R`), walk up to **Vinny**, **Marco**, or **Don Sal Bellini** at **Café Bellini** and press **`[E]`** to hear them speak in character — or press **`[J]`** and click **`🔊 Narrate`** on any Act card!
+
+---
+
 ## Step 21 — Spawn Apartment 4B Overlooking HQ & Fed Reserve + 10-Step Guided Missions & 3D Destination Marker (`520a754`)
 - **What changed:**
   - **40 Broad St — Trader's Loft (Apartment 4B Spawn) (`js/world.js`, `js/graphics.js`, `js/movement.js`)**:

@@ -211,7 +211,7 @@ All street props are grouped cleanly inside **`function buildStreetDetails()`** 
 - **Café Bellini Neon Sign, Awning, Brick & Checkered Floor Textures:** `js/graphics.js` → search for `out.cafeBrick`, `out.cafeAwning`, `out.cafeSign`, and `out.checkFloor`. Edit `'CAFÉ BELLINI'` on `out.cafeSign` to rename the café!
 - **Café Architecture, Patio Tables, Espresso Bar & Back-Room Poker Table:** `js/world.js` → search for `function buildMobsterCafe()`.
 - **Mobster Roster (Outfits, Fedoras & Patrol Routes):** `js/story.js` → search for `mobsters: [` inside `NPCSystem`. Change `suit`, `tie`, or `fedora` RGB values, or set `patrol: true` with `ax, az, bx, bz` to make any mobster patrol!
-- **Interactive Dialogue Quotes, Espresso Rewards & 4-Act Story Chronicle:** `js/story.js` → search for `const StoryDialogue = {`. Edit Marco's espresso heal amount (`+35 HP`), Don Sal's Syndicate Deal reward (`+75 Scrap, +1 Fuse, +$5,000`), or add new story acts inside `getActs()`.
+- **Interactive Dialogue Quotes, Voice Acting Profiles, Espresso Rewards & 4-Act Story Chronicle:** `js/story.js` → search for `const VOICE_CAST = {` (tune `pitch`, `rate`, and OS voice preference for `don`, `marco`, `vinny`, and `narrator`) and `const StoryDialogue = {` (edit Marco's espresso heal amount, Don Sal's Syndicate Deal reward, or add new story acts inside `getActs()`).
 
 ### O. Federal Reserve Bullion Vault & Fulton Transit Hub Oculus Concourse
 - **Gold Bullion Ingots, Fed Depository Plaque & Fulton MTA Departure Board Artwork:** `js/graphics.js` → search for `out.fedGold`, `out.fedSign`, and `out.fultonBoard`. Edit train arrival times, subway route bullets, or bullion gold gradients right on those canvases!

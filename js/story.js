@@ -1505,16 +1505,84 @@ const SaveSystem = {
 window.addEventListener('beforeunload', () => SaveSystem.save());
 
 // =========================================================================
-// 9G. WALL STREET NOIR STORYTELLING ENGINE & INTERACTIVE NPC DIALOGUE [J]
+// 9G. WALL STREET NOIR STORYTELLING ENGINE, VOICE ACTORS & NPC DIALOGUE [J]
+// - Zero-dependency character voice acting via browser Web Speech API
 // - Interactive Café Bellini Mobster Conversations (Don Sal, Marco, Vinny)
-// - 4-Act Wall Street Chronicle tracking player story milestones
+// - 4-Act Wall Street Chronicle with optional noir narration
 // =========================================================================
+const VOICE_CAST = {
+  don:      { pitch: 0.72, rate: 0.88, prefer: ['David', 'George', 'Daniel', 'Mark', 'Guy', 'Male'] },
+  marco:    { pitch: 1.04, rate: 1.05, prefer: ['Andrew', 'Christopher', 'Alex', 'Google US English', 'Male'] },
+  vinny:    { pitch: 0.92, rate: 1.16, prefer: ['Mark', 'Brian', 'Eric', 'David', 'Male'] },
+  narrator: { pitch: 0.85, rate: 0.95, prefer: ['Daniel', 'George', 'David', 'Guy', 'Google UK English Male'] }
+};
+
+const VoiceActors = {
+  enabled: true,
+  speaking: false,
+  pickVoice(preferList) {
+    if (!('speechSynthesis' in window)) return null;
+    const voices = window.speechSynthesis.getVoices() || [];
+    const en = voices.filter(v => /en/i.test(v.lang));
+    const pool = en.length ? en : voices;
+    for (const hint of (preferList || [])) {
+      const hit = pool.find(v => v.name.toLowerCase().includes(hint.toLowerCase()));
+      if (hit) return hit;
+    }
+    return pool[0] || null;
+  },
+  stop() {
+    if ('speechSynthesis' in window) {
+      try { window.speechSynthesis.cancel(); } catch (_) {}
+    }
+    this.speaking = false;
+    this.syncBadge();
+  },
+  speak(castId, rawText, force = false) {
+    if (!('speechSynthesis' in window)) return;
+    if (!force && (!this.enabled || (typeof SoundFX !== 'undefined' && !SoundFX.enabled))) return;
+    const clean = String(rawText || '').replace(/["""`]/g, '').replace(/\[E\]/g, 'E').replace(/\[B\]/g, 'B').replace(/\[P\]/g, 'P').replace(/\[C\]/g, 'C').trim();
+    if (!clean) return;
+    try {
+      window.speechSynthesis.cancel();
+      const profile = VOICE_CAST[castId] || VOICE_CAST.narrator;
+      const u = new SpeechSynthesisUtterance(clean);
+      const chosen = this.pickVoice(profile.prefer);
+      if (chosen) u.voice = chosen;
+      u.pitch = profile.pitch;
+      u.rate = profile.rate;
+      u.volume = 0.95;
+      u.onstart = () => { this.speaking = true; this.syncBadge(); };
+      u.onend = () => { this.speaking = false; this.syncBadge(); };
+      u.onerror = () => { this.speaking = false; this.syncBadge(); };
+      window.speechSynthesis.speak(u);
+      this.speaking = true;
+      this.syncBadge();
+    } catch (_) {}
+  },
+  syncBadge() {
+    const b = document.getElementById('st-speaking-badge');
+    if (b) b.style.display = this.speaking ? 'inline-flex' : 'none';
+    const rep = document.getElementById('st-replay-voice');
+    if (rep) rep.textContent = this.speaking ? '■ Stop Voice' : '🔊 Replay Line';
+    const vb = document.getElementById('st-voice-btn');
+    if (vb) {
+      vb.classList.toggle('active', this.enabled);
+      vb.textContent = this.enabled ? '🔊 Voice: ON' : '🔇 Voice: OFF';
+    }
+  }
+};
+if ('speechSynthesis' in window && window.speechSynthesis.onvoiceschanged !== undefined) {
+  window.speechSynthesis.onvoiceschanged = () => {};
+}
+
 const StoryDialogue = {
   open: false,
   mode: 'journal', // 'journal' | 'npc'
   speaker: 'don',
   donDealDone: false,
   espressosDrunk: 0,
+  lastSpokenQuote: '',
 
   toggleJournal(force) {
     const next = typeof force === 'boolean' ? force : !(this.open && this.mode === 'journal');
@@ -1535,11 +1603,12 @@ const StoryDialogue = {
     this.open = true;
     const modal = document.getElementById('story-modal');
     if (modal) modal.classList.add('open');
-    this.render();
+    this.render(true);
   },
 
   close() {
     this.open = false;
+    VoiceActors.stop();
     const modal = document.getElementById('story-modal');
     if (modal) modal.classList.remove('open');
   },
@@ -1570,7 +1639,7 @@ const StoryDialogue = {
     ];
   },
 
-  render() {
+  render(autoSpeak = false) {
     const modal = document.getElementById('story-modal');
     if (!modal) return;
     const reg = MarketEventSystem.getActive();
@@ -1580,11 +1649,13 @@ const StoryDialogue = {
     const tabJrn = document.getElementById('st-tab-journal');
     if (tabNpc) tabNpc.classList.toggle('active', this.mode === 'npc');
     if (tabJrn) tabJrn.classList.toggle('active', this.mode === 'journal');
+    VoiceActors.syncBadge();
 
     const body = document.getElementById('story-body');
     if (!body) return;
 
     if (this.mode === 'journal') {
+      VoiceActors.stop();
       const acts = this.getActs();
       const doneCnt = acts.filter(a => a.done).length;
       body.innerHTML = `
@@ -1596,11 +1667,14 @@ const StoryDialogue = {
           <button id="st-jump-cafe" class="btn btn-sm" style="background:#7a1822; border-color:#ff4d5a; color:#ffe6e8;">Visit Café Bellini</button>
         </div>
         <div class="st-acts">
-          ${acts.map(a => `
+          ${acts.map((a, i) => `
             <div class="st-act-card ${a.done ? 'done' : ''}">
-              <div style="display:flex; justify-content:space-between; align-items:center;">
+              <div style="display:flex; justify-content:space-between; align-items:center; gap:6px;">
                 <span style="font-family:monospace; font-size:10px; font-weight:900; color:${a.done ? '#00e676' : '#f5c841'};">${a.num} • ${a.loc}</span>
-                <span style="font-family:monospace; font-size:10px; color:${a.done ? '#00e676' : '#94a3b8'};">${a.done ? '✓ UNLOCKED' : 'IN PROGRESS'}</span>
+                <div style="display:flex; align-items:center; gap:5px;">
+                  <button class="btn btn-sm st-narrate-btn" data-act="${i}" style="padding:2px 6px; font-size:9.5px;">🔊 Narrate</button>
+                  <span style="font-family:monospace; font-size:10px; color:${a.done ? '#00e676' : '#94a3b8'};">${a.done ? '✓ UNLOCKED' : 'IN PROGRESS'}</span>
+                </div>
               </div>
               <div style="font-size:13px; font-weight:800; color:#f8fafc; margin:4px 0;">${a.title}</div>
               <div style="font-size:11.5px; line-height:1.5; color:#cbd5e1;">${a.story}</div>
@@ -1608,6 +1682,12 @@ const StoryDialogue = {
           `).join('')}
         </div>
       `;
+      body.querySelectorAll('.st-narrate-btn').forEach(nb => {
+        nb.onclick = () => {
+          const act = acts[Number(nb.dataset.act)];
+          if (act) VoiceActors.speak('narrator', `${act.num}, ${act.title}. ${act.story}`, true);
+        };
+      });
       const jb = document.getElementById('st-jump-cafe');
       if (jb) jb.onclick = () => {
         this.close();
@@ -1637,10 +1717,11 @@ const StoryDialogue = {
           showToast('☕ DOUBLE WALL STREET ESPRESSO: +35 HP & 100% STAMINA!');
           if (typeof CompanionSystem !== 'undefined') CompanionSystem.announce('STORY', 'Marco poured a Double Espresso at Café Bellini (+35 HP & full stamina). Don Sal awaits in the back room.', 'emerald');
           this.close();
+          VoiceActors.speak('marco', 'Double espresso, hot off the brass machine. Stay sharp on Broad Street, kid.');
         }},
         { lbl: '🕵️ Ask About Don Sal in the Back Room', col: '#f5c841', fn: () => {
           showToast('💬 MARCO: "Step right past the red velvet curtain. Don Sal respects sharp traders."');
-          this.speaker = 'don'; this.render();
+          this.speaker = 'don'; this.render(true);
         }},
         { lbl: '📖 Open 4-Act Story Chronicle', col: '#00f2fe', fn: () => { this.mode = 'journal'; this.render(); } }
       ];
@@ -1658,7 +1739,7 @@ const StoryDialogue = {
           showToast('📍 VINNY PINNED: QUANTINVESTS.COM HQ');
           this.close();
         }},
-        { lbl: '☕ Step Inside Café Bellini', col: '#ff4d5a', fn: () => { this.speaker = 'marco'; this.render(); } }
+        { lbl: '☕ Step Inside Café Bellini', col: '#ff4d5a', fn: () => { this.speaker = 'marco'; this.render(true); } }
       ];
     } else {
       // Don Salvatore Bellini
@@ -1681,17 +1762,29 @@ const StoryDialogue = {
           ];
     }
 
+    this.lastSpokenQuote = quote;
     body.innerHTML = `
-      <div class="st-npc-hdr" style="border-color:${accent}66;">
-        <div class="st-portrait" style="border-color:${accent};">${portrait}</div>
-        <div>
-          <div style="font-family:monospace; font-size:9.5px; font-weight:800; color:${accent}; letter-spacing:1px;">${role}</div>
-          <div style="font-size:16px; font-weight:900; color:#fff5e6; margin-top:2px;">${name}</div>
+      <div class="st-npc-hdr" style="border-color:${accent}66; justify-content:space-between; flex-wrap:wrap;">
+        <div style="display:flex; align-items:center; gap:12px;">
+          <div class="st-portrait" style="border-color:${accent};">${portrait}</div>
+          <div>
+            <div style="display:flex; align-items:center; gap:8px;">
+              <span style="font-family:monospace; font-size:9.5px; font-weight:800; color:${accent}; letter-spacing:1px;">${role}</span>
+              <span id="st-speaking-badge" style="display:none; align-items:center; gap:4px; font-family:monospace; font-size:9px; font-weight:900; color:#00e676; background:rgba(0,230,118,0.14); border:1px solid #00e676; padding:1px 6px; border-radius:999px;">● SPEAKING</span>
+            </div>
+            <div style="font-size:16px; font-weight:900; color:#fff5e6; margin-top:2px;">${name}</div>
+          </div>
         </div>
+        <button id="st-replay-voice" class="btn btn-sm" style="background:#1c2538; border-color:${accent}; color:#f8fafc;">🔊 Replay Line</button>
       </div>
       <div class="st-quote">${quote}</div>
       <div class="st-choices" id="st-choices-wrap"></div>
     `;
+    const repBtn = document.getElementById('st-replay-voice');
+    if (repBtn) repBtn.onclick = () => {
+      if (VoiceActors.speaking) VoiceActors.stop();
+      else VoiceActors.speak(this.speaker, this.lastSpokenQuote, true);
+    };
     const cw = document.getElementById('st-choices-wrap');
     choices.forEach((ch, idx) => {
       const b = document.createElement('button');
@@ -1702,6 +1795,8 @@ const StoryDialogue = {
       b.onclick = ch.fn;
       cw.appendChild(b);
     });
+    if (autoSpeak) VoiceActors.speak(this.speaker, quote, false);
+    else VoiceActors.syncBadge();
   },
 
   completeDonDeal(style) {
@@ -1713,16 +1808,18 @@ const StoryDialogue = {
     MonumentSystem.syncUI();
     RoadmapSystem.syncUI();
     SoundFX.card();
-    const reply = style === 'tech'
-      ? '🎩 DON SAL: "Sharp glass, kid. Take this spare B1 Fuse & $5,000 seed money — crack the Exchange!"'
+    const spoken = style === 'tech'
+      ? 'Sharp glass, kid. Take this spare B1 Fuse and five thousand seed money. Go crack the Exchange.'
       : style === 'alliance'
-      ? '🎩 DON SAL: "A Broad Street alliance it is! +75 Scrap, +1 Fuse & +$5,000 from the Syndicate!"'
-      : '🎩 DON SAL: "Good manners still mean something on Wall Street. Take +75 Scrap, +1 Fuse & +$5,000!"';
+      ? 'A Broad Street alliance it is. Take this spare fuse, scrap, and five thousand from the Bellini Syndicate.'
+      : 'Good manners still mean something on Wall Street. Take this fuse, scrap, and five thousand to get started.';
+    const reply = `🎩 DON SAL: "${spoken}"`;
     showToast(reply);
     if (typeof CompanionSystem !== 'undefined') {
       CompanionSystem.announce('PUZZLE', 'ACT II COMPLETE: Don Salvatore Bellini granted Syndicate Intel (+75 Scrap, +1 B1 Electric Fuse & +$5,000 Net Worth).', 'gold');
     }
-    this.render();
+    this.render(false);
+    VoiceActors.speak('don', spoken, false);
   }
 };
 const stBtn = document.getElementById('btn-story');
@@ -1730,9 +1827,16 @@ if (stBtn) stBtn.onclick = () => StoryDialogue.toggleJournal(true);
 const stClose = document.getElementById('story-close');
 if (stClose) stClose.onclick = () => StoryDialogue.close();
 const stTabNpc = document.getElementById('st-tab-npc');
-if (stTabNpc) stTabNpc.onclick = () => { StoryDialogue.mode = 'npc'; StoryDialogue.render(); };
+if (stTabNpc) stTabNpc.onclick = () => { StoryDialogue.mode = 'npc'; StoryDialogue.render(true); };
 const stTabJrn = document.getElementById('st-tab-journal');
-if (stTabJrn) stTabJrn.onclick = () => { StoryDialogue.mode = 'journal'; StoryDialogue.render(); };
+if (stTabJrn) stTabJrn.onclick = () => { StoryDialogue.mode = 'journal'; StoryDialogue.render(false); };
+const stVoiceBtn = document.getElementById('st-voice-btn');
+if (stVoiceBtn) stVoiceBtn.onclick = () => {
+  VoiceActors.enabled = !VoiceActors.enabled;
+  if (!VoiceActors.enabled) VoiceActors.stop();
+  VoiceActors.syncBadge();
+  showToast(VoiceActors.enabled ? '🔊 NPC CONVERSATION VOICE ACTING: ON' : '🔇 NPC CONVERSATION VOICE ACTING: OFF');
+};
 
 // =========================================================================
 // 9H. GUIDED 10-STEP WALL STREET STORY CAMPAIGN & DESTINATION MARKER ENGINE
