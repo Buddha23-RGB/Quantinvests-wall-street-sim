@@ -5,6 +5,28 @@ For plain-English instructions on how to tweak any visual or gameplay setting ad
 
 ---
 
+## Step 41 — Core Gameplay Mechanics, Vehicle Steering & Fluidity Overhaul
+- **What changed:**
+  - **Fixed Inverted Car & RHIB Steering Wheels + Live 3D Front Wheels & Body Roll (`js/main.js`, `js/graphics.js`, `js/movement.js`)**:
+    - Corrected the steering-wheel sign in `drawVehicleInterior()` for **all drivable NYC cars** (`wheelAngle = -car.steer * 1.40`) and the **Harbor RHIB Speedboat helm** (`wAng = -car.steer * 1.55` + rotating 3-spoke rim & animated 9-and-3 hands), so pressing **`A`** turns the top of the wheel **LEFT** (counter-clockwise) and **`D`** turns **RIGHT** (clockwise) with natural non-crossing hand kinematics.
+    - Upgraded `drawSculptedVehicle()` to visibly pivot **front wheels** into turns (`±24°`), apply subtle **chassis suspension pitch & cornering body roll**, and brighten rear LED brake lights when braking/drifting in `3RD CHASE`.
+    - Upgraded `DriveSystem` land driving with **substepped collision** (`≤ 0.45m` increments), **smooth oblique wall-sliding** (`0.78×` speed retention instead of abrupt `0.32×` dead-stops), `carStuck` escape, wider multi-candidate exit placement, and **spring-damped `3RD CHASE` camera distance & vertical smoothing** (`smoothCamDist`, `smoothCamY`).
+  - **Silky On-Foot Movement, Stairs/Curbs, Doorway Sliding & `3RD [V]` Camera (`js/movement.js`)**:
+    - Added **`player.smoothFootY`** vertical interpolation so climbing/descending stairs (NYSE, MTA Subways, Apt 4B, HQ) and `0.24m` sidewalk curbs glides smoothly with zero camera snapping.
+    - Added **Coyote Time (`0.12s`)** and **Jump Buffering (`0.12s`)** for crisp, responsive jumping.
+    - Tightened on-foot collision radius (`0.58m → 0.42m`) + added **gentle doorway corner-slide nudging** (`±0.22m`) so shoulders never snag on doorframes (Café Bellini, QuantInvests HQ, NYSE, NYPD, FDNY, ConEd).
+    - Added spring-damped **`player.smoothCamDist`** in `3RD [V]` so passing near columns/walls never snaps the camera harshly.
+  - **Crosshair-Aware `[E]` Targeting, Locked Vault Occlusion & Hazmat 100% Rad Immunity (`js/story.js`, `js/main.js`)**:
+    - Upgraded `getInteractable()` from a rigid first-match waterfall to **distance + crosshair facing-dot scoring**, so `[E]` always picks the exact crate, pickup, door, NPC, or vehicle you are looking at on your current floor.
+    - Added `isInsideLockedVault()` occlusion across both `getInteractable()` and `#item-e-layer` so items sealed inside locked NYSE/Fed vaults never bleed floating `[E]` badges or trigger through closed walls.
+    - Upgraded **Hazmat Quant Suit** (`GEAR_PRESETS`) to **100% Monument Radiation Protection** (`HAZMAT SEALED • 100% RAD IMMUNE`) and softened non-Hazmat rad buildup/decay.
+  - **60 FPS Render Loop & HUD DOM Optimization (`js/main.js`, `index.html`)**:
+    - Cached hot HUD DOM references (`hudDom`) outside `frame()` and skipped unchanged `compassStrip` / `itemELayer` `innerHTML` writes (quantized to `0.5°` / `2px`) to eliminate per-frame DOM layout thrashing. Bumped script cache-busters to `?v=46`.
+- **Files touched:** `js/graphics.js`, `js/movement.js`, `js/story.js`, `js/main.js`, `index.html`, `CHANGELOG.md`, `PROJECT_STATUS.md`.
+- **How to test:** Hard-refresh **http://127.0.0.1:8123/** (`Ctrl+Shift+R`), press **`[E]`** to enter any curbside NYC car and hold **`W + A`** / **`W + D`** in `1ST COCKPIT` and `3RD CHASE [V]` (steering wheel & front wheels turn cleanly with the car!), walk through Café Bellini & NYSE doorways/stairs, and press **`[K]`** to equip the **Hazmat Suit** inside NYSE (`HAZMAT SEALED • 100% RAD IMMUNE`) with zero badges bleeding through the closed 1F Gold Vault door.
+
+---
+
 ## Steps 39 & 40 — Waterfront Fishing Mini-Game (`[Y]`, April 2026 Overfishing Rule) + Safe-House Respawn Bags & Syndicate/HQ Authorization (`7. Team & Bags 🏕️`)
 - **What changed:**
   - **Step 39 — Authentic Rust Waterfront Fishing Mini-Game (`FishingSystem` in `js/story.js`, `js/main.js`, `js/graphics.js`, `index.html`, `styles.css`)**:

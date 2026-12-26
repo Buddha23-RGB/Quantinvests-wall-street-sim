@@ -81,8 +81,19 @@ const MonumentSystem = {
 };
 
 
+// Shared guard so items sealed inside locked vaults never trigger [E] or bleed badges through walls!
+function isInsideLockedVault(x, y, z) {
+  const ms = MonumentSystem;
+  if (!ms.blueOpen && x >= 4.2 && x <= 24.0 && z >= -24.0 && z <= -11.1 && y >= -0.5 && y <= 5.5) return true;
+  if (!ms.greenOpen && x >= -28.0 && x <= -18.1 && z >= -24.0 && z <= -14.0 && y >= 5.5 && y <= 11.5) return true;
+  if (!ms.fedCracked && x >= 72.0 && x <= 116.0 && z >= -136.0 && z <= -105.7 && y >= -0.5 && y <= 12.0) return true;
+  return false;
+}
+
 // =========================================================================
-// 9. UNIFIED MONUMENT INTERACTION RESOLVER ([E] KEY)
+// 9. UNIFIED CROSSHAIR-AWARE MONUMENT INTERACTION RESOLVER ([E] KEY)
+// Collects all valid same-floor in-range targets and picks the best match
+// by distance + crosshair facing direction (never hijacked behind your back!)
 // =========================================================================
 function getInteractable() {
   if (camMode !== 'fps' || mapOpen) return null;
@@ -90,7 +101,23 @@ function getInteractable() {
     return { type: 'exit-car', label: `EXIT ${DriveSystem.activeCar.name.toUpperCase()}` };
   }
   const px = player.x, py = player.footY, pz = player.z;
+  const lookX = -Math.sin(player.yaw), lookZ = -Math.cos(player.yaw);
   const ms = MonumentSystem;
+
+  // Immediate direct crosshair raycast on HQ Personal AI Hardware always wins
+  const inspHit = (typeof QuantHQSystem !== 'undefined') ? QuantHQSystem.inspectedPart : null;
+  if (inspHit && inspHit.part) {
+    return { type: 'hw-lab-tier', tier: inspHit.part.tier, part: inspHit.part, label: `INSPECT / UPGRADE ${inspHit.part.name.toUpperCase()} (TIER ${inspHit.part.tier} LAB) [E]` };
+  }
+
+  let best = null, bestScore = Infinity;
+  const consider = (tx, tz, prio, obj) => {
+    const dx = tx - px, dz = tz - pz;
+    const dist = Math.hypot(dx, dz);
+    const dot = dist > 0.08 ? ((dx * lookX + dz * lookZ) / dist) : 1.0;
+    const score = dist - dot * 1.45 - prio;
+    if (score < bestScore) { bestScore = score; best = obj; }
+  };
 
   // 0. Drivable NYC Land, Water & Air Vehicles (Cars, Harbor RHIB Speedboat & Rooftop/Harbor Minicopters!)
   if (typeof DRIVABLE_CARS !== 'undefined') {
@@ -101,155 +128,153 @@ function getInteractable() {
       if (Math.hypot(px - car.x, pz - car.z) < rDist && Math.abs(py - car.y) < yDist) {
         const verb = car.category === 'water' ? 'BOARD' : (car.category === 'air' ? 'FLY' : 'DRIVE');
         const tag = car.category === 'water' ? 'HUDSON & EAST RIVER' : (car.category === 'air' ? 'SPACE CLIMB • CTRL LAND' : 'COCKPIT & CHASE VIEW');
-        return { type: 'enter-car', car, label: `${verb} ${car.name.toUpperCase()} (${tag})` };
+        consider(car.x, car.z, isSpecial ? 0.25 : -0.15, { type: 'enter-car', car, label: `${verb} ${car.name.toUpperCase()} (${tag})` });
       }
     }
   }
 
-  // 1. Collectible Pickups (Fuses & Keycards)
+  // 1. Collectible Pickups (Fuses & Keycards — never reachable through closed vault walls!)
   for (const pk of pickups) {
     if (pk.taken) continue;
+    if (isInsideLockedVault(pk.x, pk.y, pk.z)) continue;
     if (Math.hypot(px - pk.x, pz - pk.z) < 3.0 && Math.abs(py - (pk.y - 1.0)) < 2.2) {
-      return { type: 'pickup', pk, label: `PICK UP ${pk.label}` };
+      consider(pk.x, pk.z, 0.75, { type: 'pickup', pk, label: `PICK UP ${pk.label}` });
     }
   }
 
   // 2. B1 Subway Electric Fuse Breaker Box (X=-6, Z=-17.3, Y=-5.8 ONLY — never triggers from B2 Sewer!)
   if (Math.hypot(px - (-6.0), pz - (-16.6)) < 3.2 && py < -3.0 && py > -7.5) {
-    return {
+    consider(-6.0, -17.3, 0.65, {
       type: 'breaker',
       label: ms.powerTimer > 0
         ? `EXTEND NYSE POWER (${Math.ceil(ms.powerTimer)}s LEFT)`
         : (ms.inv.fuses > 0 ? 'INSERT FUSE → POWER NYSE GRID (120s)' : 'BREAKER BOX (NEED ELECTRIC FUSE FROM BENCH/BULL)')
-    };
+    });
   }
 
   // 3. 2F Mezzanine Green Keycard Reader (X=-17.4, Z=-16.4, Y=7.2)
   if (!ms.greenOpen && Math.hypot(px - (-17.2), pz - (-16.8)) < 3.2 && Math.abs(py - 7.2) < 1.8) {
-    if (ms.powerTimer <= 0) return { type: 'green-door', label: 'GREEN READER UNPOWERED (INSERT FUSE IN B1 SUBWAY)' };
-    return { type: 'green-door', label: ms.inv.green ? 'SWIPE GREEN KEYCARD → UNLOCK 2F OFFICE' : 'NEED GREEN KEYCARD (11 WALL LOBBY DESK)' };
+    consider(-17.4, -16.4, 0.65, {
+      type: 'green-door',
+      label: ms.powerTimer <= 0 ? 'GREEN READER UNPOWERED (INSERT FUSE IN B1 SUBWAY)' : (ms.inv.green ? 'SWIPE GREEN KEYCARD → UNLOCK 2F OFFICE' : 'NEED GREEN KEYCARD (11 WALL LOBBY DESK)')
+    });
   }
 
   // 4. 1F Gold Vault Blue Keycard Reader (X=10.6, Z=-10.3, Y=1.2)
   if (!ms.blueOpen && Math.hypot(px - 11.2, pz - (-9.8)) < 3.2 && Math.abs(py - 1.2) < 1.8) {
-    if (ms.powerTimer <= 0) return { type: 'blue-door', label: 'BLUE READER UNPOWERED (INSERT FUSE IN B1 SUBWAY)' };
-    return { type: 'blue-door', label: ms.inv.blue ? 'SWIPE BLUE KEYCARD → UNLOCK GOLD VAULT' : 'NEED BLUE KEYCARD (INSIDE 2F GREEN OFFICE)' };
+    consider(10.6, -10.3, 0.65, {
+      type: 'blue-door',
+      label: ms.powerTimer <= 0 ? 'BLUE READER UNPOWERED (INSERT FUSE IN B1 SUBWAY)' : (ms.inv.blue ? 'SWIPE BLUE KEYCARD → UNLOCK GOLD VAULT' : 'NEED BLUE KEYCARD (INSIDE 2F GREEN OFFICE)')
+    });
   }
 
   // 5. 11 Wall St Service Elevator (1F Lobby <-> 16F Roof Terrace!)
   if (Math.hypot(px - 6.2, pz - 9.8) < 3.2 && Math.abs(py - 1.2) < 1.8) {
-    return { type: 'elev-up', label: ms.powerTimer > 0 ? 'RIDE ELEVATOR UP → 16F ROOF TERRACE' : 'ELEVATOR UNPOWERED (INSERT FUSE IN B1 SUBWAY)' };
+    consider(6.2, 9.8, 0.45, { type: 'elev-up', label: ms.powerTimer > 0 ? 'RIDE ELEVATOR UP → 16F ROOF TERRACE' : 'ELEVATOR UNPOWERED (INSERT FUSE IN B1 SUBWAY)' });
   }
   if (Math.hypot(px - 7.5, pz - 6.8) < 3.2 && py > 58.0) {
-    return { type: 'elev-down', label: 'RIDE ELEVATOR DOWN → 1F 11 WALL LOBBY' };
+    consider(7.5, 6.8, 0.45, { type: 'elev-down', label: 'RIDE ELEVATOR DOWN → 1F 11 WALL LOBBY' });
   }
 
   // 6. 16F Roof Timed Hackable Locked Crate (Chinook Crate!)
   if (ms.hackState !== 'looted' && Math.hypot(px - 14.0, pz - 8.5) < 3.5 && py > 58.0) {
-    if (ms.hackState === 'locked') {
-      return { type: 'hack-crate', label: ms.inv.red ? 'SWIPE RED CARD → START 15s CRATE HACK' : 'LOCKED CHINOOK CRATE (NEED RED KEYCARD FROM VAULT)' };
-    }
-    if (ms.hackState === 'hacking') return { type: 'hack-crate', label: `HACKING IN PROGRESS... (${Math.ceil(ms.hackTimer)}s)` };
-    if (ms.hackState === 'ready')   return { type: 'hack-crate', label: 'CLAIM HACKED CHINOOK CRATE (+250 SCRAP + 4 TECH)' };
+    const lbl = ms.hackState === 'locked'
+      ? (ms.inv.red ? 'SWIPE RED CARD → START 15s CRATE HACK' : 'LOCKED CHINOOK CRATE (NEED RED KEYCARD FROM VAULT)')
+      : (ms.hackState === 'hacking' ? `HACKING IN PROGRESS... (${Math.ceil(ms.hackTimer)}s)` : 'CLAIM HACKED CHINOOK CRATE (+250 SCRAP + 4 TECH)');
+    consider(14.0, 8.5, 0.70, { type: 'hack-crate', label: lbl });
   }
 
   // 7. Federal Reserve Red Keycard Vault Hatch (X=94, Z=-104, Y=0)
   if (!ms.fedCracked && Math.hypot(px - 94.0, pz - (-104.0)) < 4.5 && Math.abs(py) < 2.0) {
-    return { type: 'fed-vault', label: ms.inv.red ? 'SWIPE RED KEYCARD → CRACK FED GOLD RESERVE (+300 SCRAP)' : 'FED RESERVE VAULT (NEED RED KEYCARD FROM NYSE)' };
+    consider(94.0, -104.0, 0.65, { type: 'fed-vault', label: ms.inv.red ? 'SWIPE RED KEYCARD → CRACK FED GOLD RESERVE (+300 SCRAP)' : 'FED RESERVE VAULT (NEED RED KEYCARD FROM NYSE)' });
   }
 
   // 8. Recyclers (B1 Subway X=-23.5, Z=-13.5 OR Trinity Safe Zone X=-96, Z=24)
-  const nearSubRec = Math.hypot(px - (-23.5), pz - (-13.5)) < 3.4 && py < -3.0 && py > -7.5;
-  const nearTriRec = Math.hypot(px - (-96.0), pz - 24.0) < 3.8 && Math.abs(py) < 2.0;
-  if (nearSubRec || nearTriRec) {
-    return { type: 'recycler', label: ms.inv.tech > 0 ? `RECYCLE ${ms.inv.tech} TECH TRASH → +${ms.inv.tech * 40} SCRAP` : 'RECYCLER (LOOT CRATES FOR TECH TRASH FIRST)' };
+  if (Math.hypot(px - (-23.5), pz - (-13.5)) < 3.4 && py < -3.0 && py > -7.5) {
+    consider(-23.5, -13.5, 0.40, { type: 'recycler', label: ms.inv.tech > 0 ? `RECYCLE ${ms.inv.tech} TECH TRASH → +${ms.inv.tech * 40} SCRAP` : 'RECYCLER (LOOT CRATES FOR TECH TRASH FIRST)' });
+  }
+  if (Math.hypot(px - (-96.0), pz - 24.0) < 3.8 && Math.abs(py) < 2.0) {
+    consider(-96.0, 24.0, 0.40, { type: 'recycler', label: ms.inv.tech > 0 ? `RECYCLE ${ms.inv.tech} TECH TRASH → +${ms.inv.tech * 40} SCRAP` : 'RECYCLER (LOOT CRATES FOR TECH TRASH FIRST)' });
   }
 
   // 9. Opening Bell (2F)
   if (Math.hypot(px - (-11.5), pz - (-15.4)) < 3.2 && Math.abs(py - 7.2) < 1.8) {
-    return { type: 'bell', label: 'RING THE NYSE OPENING BELL' };
+    consider(-11.5, -15.4, 0.50, { type: 'bell', label: 'RING THE NYSE OPENING BELL' });
   }
 
-  // 10. QuantInvests.com HQ Architect & M&A Console (X=40, Z=48.5, Y=0.5)
+  // 10. QuantInvests.com HQ Architect, Hardware Workbench & Pipeline Wall
   if (Math.hypot(px - 40.0, pz - 48.5) < 3.6 && Math.abs(py - 0.5) < 2.0) {
-    return { type: 'qi-hq', label: 'OPEN QUANTINVESTS.COM HQ BUILDER & M&A TERMINAL [B]' };
-  }
-
-  // 10A. Personal AI Hardware Assembly Workbench & 42U Datacenter Rack (Inspect or Open Lab [E]!)
-  const inspHit = (typeof QuantHQSystem !== 'undefined') ? QuantHQSystem.inspectedPart : null;
-  if (inspHit && inspHit.part) {
-    return { type: 'hw-lab-tier', tier: inspHit.part.tier, part: inspHit.part, label: `INSPECT / UPGRADE ${inspHit.part.name.toUpperCase()} (TIER ${inspHit.part.tier} LAB) [E]` };
+    consider(40.0, 48.5, 0.45, { type: 'qi-hq', label: 'OPEN QUANTINVESTS.COM HQ BUILDER & M&A TERMINAL [B]' });
   }
   if (Math.hypot(px - 46.2, pz - 47.0) < 3.4 && Math.abs(py - 0.5) < 2.0) {
     const hs = typeof QuantHQSystem !== 'undefined' ? QuantHQSystem.getHardwareStats() : { installedCount: 0, totalCount: 18 };
-    return { type: 'hw-lab', label: `OPEN PERSONAL AI HARDWARE WORKBENCH (${hs.installedCount}/${hs.totalCount} PARTS) [E]` };
+    consider(46.2, 47.0, 0.50, { type: 'hw-lab', label: `OPEN PERSONAL AI HARDWARE WORKBENCH (${hs.installedCount}/${hs.totalCount} PARTS) [E]` });
   }
   if (Math.hypot(px - 50.2, pz - 63.6) < 3.6 && Math.abs(py - 0.5) < 2.0 && typeof QuantHQSystem !== 'undefined' && Object.keys(QuantHQSystem.hw || {}).some(k => QuantHQSystem.hw[k])) {
     const hs = QuantHQSystem.getHardwareStats();
-    return { type: 'hw-lab-tier', tier: 3, label: `OPEN 42U RACK & DATACENTER HARDWARE LAB (${hs.installedCount}/${hs.totalCount} PARTS) [E]` };
+    consider(50.2, 63.6, 0.45, { type: 'hw-lab-tier', tier: 3, label: `OPEN 42U RACK & DATACENTER HARDWARE LAB (${hs.installedCount}/${hs.totalCount} PARTS) [E]` });
   }
-
-  // 10B. Giant Interactive QuantInvests Pipeline Map Cinema Wall Screen (X=40, Z=61.4, Y=0.5)
   if (Math.hypot(px - 40.0, pz - 61.4) < 5.2 && Math.abs(py - 0.5) < 2.2) {
-    return { type: 'pipeline-wall', label: 'ENTER QUANTINVESTS 2D / 3D PIPELINE MAP SCREEN [P]' };
+    consider(40.0, 61.4, 0.35, { type: 'pipeline-wall', label: 'ENTER QUANTINVESTS 2D / 3D PIPELINE MAP SCREEN [P]' });
   }
 
   // 10C. Café Bellini — Mobster Espresso Counter, Don Sal Back-Room Boss & Vinny Sidewalk Lookout
   if (Math.hypot(px - (-29.0), pz - 53.0) < 3.6 && Math.abs(py - 0.4) < 1.8) {
-    return { type: 'cafe-barista', label: 'TALK TO MARCO — ORDER DOUBLE ESPRESSO & RUMORS [E]' };
+    consider(-29.0, 53.0, 0.55, { type: 'cafe-barista', label: 'TALK TO MARCO — ORDER DOUBLE ESPRESSO & RUMORS [E]' });
   }
   if (Math.hypot(px - (-40.6), pz - 56.0) < 4.2 && Math.abs(py - 0.4) < 1.8) {
-    return { type: 'cafe-don', label: 'SPEAK WITH DON SALVATORE BELLINI (BACK-ROOM STORY) [E]' };
+    consider(-40.6, 56.0, 0.55, { type: 'cafe-don', label: 'SPEAK WITH DON SALVATORE BELLINI (BACK-ROOM STORY) [E]' });
   }
   if (typeof NPCSystem !== 'undefined' && NPCSystem.mobsters) {
     const vinny = NPCSystem.mobsters.find(m => m.id === 'mob_vinny');
     if (vinny && Math.hypot(px - vinny.x, pz - vinny.z) < 3.6 && Math.abs(py - vinny.y) < 1.8) {
-      return { type: 'cafe-vinny', label: 'TALK TO VINNY "TWO-TICKS" MORETTI (STREET INTEL) [E]' };
+      consider(vinny.x, vinny.z, 0.55, { type: 'cafe-vinny', label: 'TALK TO VINNY "TWO-TICKS" MORETTI (STREET INTEL) [E]' });
     }
   }
 
   // 10D. 40 Broad St Spawn Apartment 4B Elevator (Loft Y=14.0m <-> Broad St Lobby Y=0.24m)
   if (Math.hypot(px - 7.8, pz - 94.4) < 3.6 && py > 11.5 && py < 17.0) {
-    return { type: 'apt-down', label: 'TAKE APARTMENT ELEVATOR DOWN → BROAD ST (CAFÉ & HQ)' };
+    consider(7.8, 94.4, 0.50, { type: 'apt-down', label: 'TAKE APARTMENT ELEVATOR DOWN → BROAD ST (CAFÉ & HQ)' });
   }
   if (Math.hypot(px - 4.2, pz - 86.0) < 3.6 && Math.abs(py - 0.24) < 2.0) {
-    return { type: 'apt-up', label: 'RIDE APARTMENT ELEVATOR UP → MY LOFT (APT 4B)' };
+    consider(4.2, 86.0, 0.40, { type: 'apt-up', label: 'RIDE APARTMENT ELEVATOR UP → MY LOFT (APT 4B)' });
   }
 
   // 10E. Lower Manhattan B2 Sewer Network — 9 Cross-District Manholes, Cellar Hatch, Subway Bypass & Sub-Basements!
   if (typeof SEWER_ACCESS !== 'undefined') {
     for (const acc of SEWER_ACCESS) {
       if (Math.hypot(px - acc.above.x, pz - acc.above.z) < 2.8 && Math.abs(py - acc.above.y) < 1.9) {
-        return { type: 'sewer-down', acc, label: acc.downLabel };
+        consider(acc.above.x, acc.above.z, 0.30, { type: 'sewer-down', acc, label: acc.downLabel });
       }
       if (py < -7.2 && Math.hypot(px - acc.below.x, pz - acc.below.z) < 3.2) {
-        return { type: 'sewer-up', acc, label: acc.upLabel };
+        consider(acc.below.x, acc.below.z, 0.35, { type: 'sewer-up', acc, label: acc.upLabel });
       }
     }
   }
 
-  // 10F. Café Bellini B2 Bootlegger Cellar Contraband Smuggling Drop Table (X=-37.2, Z=53.6, Y=-10.0m)
+  // 10F. Café Bellini B2 Bootlegger Cellar Contraband Smuggling Drop Table
   if (py < -7.2 && Math.hypot(px - (-37.2), pz - 53.6) < 3.4) {
     const done = typeof MissionSystem !== 'undefined' && MissionSystem.flags.smuggleDone;
     if (ms.inv.cargo > 0) {
-      return { type: 'sewer-drop', label: 'DELIVER SMUGGLED HARBOR GPU CARGO → DON SAL & QUANTINVESTS HQ (+150 SCRAP, +2 GPU, +2 FIBER)' };
-    }
-    if (!done) {
-      return { type: 'sewer-drop', label: 'BELLINI SMUGGLER DROP (RETRIEVE CARGO FROM B2 BATTERY PARK HARBOR OUTFALL FIRST)' };
+      consider(-37.2, 53.6, 0.80, { type: 'sewer-drop', label: 'DELIVER SMUGGLED HARBOR GPU CARGO → DON SAL & QUANTINVESTS HQ (+150 SCRAP, +2 GPU, +2 FIBER)' });
+    } else if (!done) {
+      consider(-37.2, 53.6, 0.40, { type: 'sewer-drop', label: 'BELLINI SMUGGLER DROP (RETRIEVE CARGO FROM B2 BATTERY PARK HARBOR OUTFALL FIRST)' });
     }
   }
 
-  // 11. Loot Crates (checked BEFORE passive transit kiosks so item boxes right in front of you ALWAYS pick up cleanly!)
+  // 11. Loot Crates (never reachable through locked vault walls!)
   for (const c of lootCrates) {
     if (c.looted) continue;
+    if (isInsideLockedVault(c.x, c.y, c.z)) continue;
     if (Math.hypot(px - c.x, pz - c.z) < 3.8 && Math.abs(py - c.y) < 2.2) {
-      return { type: 'crate', crate: c, label: `PICK UP ${c.label}` };
+      consider(c.x, c.z, 0.65, { type: 'crate', crate: c, label: `PICK UP ${c.label}` });
     }
   }
 
   // 11B. Subway Fast-Travel Kiosk & MTA Station Agent Token Booth (B1 ONLY: Y = -5.8!)
-  if ((Math.hypot(px - 6.0, pz - (-11.0)) < 3.4 || Math.hypot(px - 11.2, pz - (-13.2)) < 3.4) && py < -3.0 && py > -7.5) {
-    return { type: 'subway', label: 'OPEN MTA SUBWAY TRANSIT & DESTINATION MAP' };
+  if (py < -3.0 && py > -7.5) {
+    if (Math.hypot(px - 6.0, pz - (-11.0)) < 3.4) consider(6.0, -11.0, 0.10, { type: 'subway', label: 'OPEN MTA SUBWAY TRANSIT & DESTINATION MAP' });
+    if (Math.hypot(px - 11.2, pz - (-13.2)) < 3.4) consider(11.2, -13.2, 0.10, { type: 'subway', label: 'OPEN MTA SUBWAY TRANSIT & DESTINATION MAP' });
   }
 
   // 11C. Interactive B1 4/5 Express Subway Train Boarding along Platform Edge (B1 ONLY: Y = -5.8!)
@@ -257,15 +282,15 @@ function getInteractable() {
     const tr = window.subwayTrainState || { atPlatform: false };
     const stopNames = ['TRINITY SAFE ZONE', 'FULTON OCULUS HUB', 'BATTERY PARK HARBOR', 'QUANTINVESTS HQ'];
     const nextStop = stopNames[((window._trainStopIdx || 0)) % stopNames.length];
-    return tr.atPlatform
+    consider(px, 8.5, 0.05, tr.atPlatform
       ? { type: 'board-train', label: `BOARD 4/5 EXPRESS DOORS OPEN → ${nextStop}` }
-      : { type: 'board-train-wait', label: `4/5 EXPRESS APPROACHING (${nextStop}) — WAIT OR OPEN TRANSIT MAP` };
+      : { type: 'board-train-wait', label: `4/5 EXPRESS APPROACHING (${nextStop}) — WAIT OR OPEN TRANSIT MAP` });
   }
 
-  // 12. Dynamic Rust World Event Crates (Landed Airdrops, Cargo Ship Deck Crates & Locked Crate, Orbital Satellite Wreck!)
+  // 12. Dynamic Rust World Event Crates
   if (typeof WorldEventSystem !== 'undefined') {
     const evHit = WorldEventSystem.getInteractable(px, py, pz);
-    if (evHit) return evHit;
+    if (evHit) consider(px + lookX * 1.5, pz + lookZ * 1.5, 0.70, evHit);
   }
 
   // 13. Dropped Hazmat Scientist Loot Bags (36.3% authentic Rust Green Keycard drop!)
@@ -273,7 +298,7 @@ function getInteractable() {
     for (const bag of SurvivalSystem.sciLootBags) {
       if (bag.looted) continue;
       if (Math.hypot(px - bag.x, pz - bag.z) < 3.6 && Math.abs(py - bag.y) < 2.2) {
-        return { type: 'sci-bag', bag, label: `PICK UP ${bag.label}` };
+        consider(bag.x, bag.z, 0.72, { type: 'sci-bag', bag, label: `PICK UP ${bag.label}` });
       }
     }
   }
@@ -281,9 +306,10 @@ function getInteractable() {
   // 14. 2026 Rust Island Powergrid Heavy-Fuse Boxes & Unlocked Powergrid Loot Rooms!
   if (typeof PowerGridSystem !== 'undefined') {
     const pgHit = PowerGridSystem.getInteractable(px, py, pz);
-    if (pgHit) return pgHit;
+    if (pgHit) consider(px + lookX * 1.5, pz + lookZ * 1.5, 0.68, pgHit);
   }
-  return null;
+
+  return best;
 }
 
 function doInteract() {
@@ -3929,8 +3955,8 @@ const GEAR_PRESETS = [
     jacketCol: [0.22, 0.26, 0.20], vestCol: [0.16, 0.20, 0.17], pantCol: [0.16, 0.18, 0.21], accentCol: [0.00, 0.95, 0.76]
   },
   {
-    id: 'hazmat', name: 'Hazmat Quant Suit', short: '☣️ HAZMAT (50% RAD • 30% PROJ)',
-    proj: 0.30, rad: 0.50, cold: 0.50,
+    id: 'hazmat', name: 'Hazmat Quant Suit', short: '☣️ HAZMAT (100% RAD • 30% PROJ)',
+    proj: 0.30, rad: 1.00, cold: 0.50,
     isHazmat: true, isMobster: false,
     jacketCol: [0.88, 0.70, 0.14], vestCol: [0.16, 0.36, 0.64], pantCol: [0.84, 0.66, 0.12], accentCol: [0.98, 0.84, 0.18]
   },
@@ -4078,16 +4104,16 @@ const SurvivalSystem = {
       player.hp = Math.min(100, player.hp + 2.2 * (this.comfort / 100) * dt);
     }
 
-    // 3. Monument Radiation (Mitigated by Hazmat Suit's 50% Rad protection!)
+    // 3. Monument Radiation (Hazmat Suit provides 100% immunity in standard monuments, matching authentic Rust!)
     const inRadZone = !!(activeMon && activeMon.rad > 0 && showRustProps && player.footY >= -2.5);
-    if (inRadZone) {
-      const radGain = activeMon.rad * 3.8 * (1.0 - g.rad);
+    if (inRadZone && g.rad < 0.99) {
+      const radGain = activeMon.rad * 2.6 * (1.0 - g.rad);
       this.radiation = Math.min(100, this.radiation + radGain * dt);
     } else {
-      this.radiation = Math.max(0, this.radiation - (inSafe ? 12.0 : 4.5) * dt);
+      this.radiation = Math.max(0, this.radiation - (inSafe ? 16.0 : 6.5) * dt);
     }
-    if (this.radiation > 8 && !this.wounded) {
-      player.hp = Math.max(12, player.hp - (this.radiation * 0.045) * dt);
+    if (this.radiation > 8 && !this.wounded && g.rad < 0.99) {
+      player.hp = Math.max(15, player.hp - (this.radiation * 0.036) * dt);
     }
 
     // 4. Bleeding & Wounded Heartbeat Loop

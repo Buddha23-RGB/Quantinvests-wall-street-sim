@@ -1450,7 +1450,14 @@ function bindDraw(buf, tex, count, alpha = 1.0) {
 // =========================================================================
 function drawSculptedVehicle(targetG, vx, vy, vz, rotY, type = 'cab', opts = {}) {
   const ca = Math.cos(rotY), sa = Math.sin(rotY);
-  const wp3 = (lx, ly, lz) => [vx + lx * ca + lz * sa, vy + ly, vz - lx * sa + lz * ca];
+  const steerAng = (opts.steer || 0) * 0.42; // Front wheel turn angle (positive = left, matching +lx left!)
+  const pitch = opts.pitchTilt || 0;
+  const roll  = opts.rollTilt  || 0;
+  const wp3Raw = (lx, ly, lz) => [vx + lx * ca + lz * sa, vy + ly, vz - lx * sa + lz * ca];
+  const wp3 = (lx, ly, lz) => {
+    const lyTilt = ly + lx * roll + lz * pitch;
+    return [vx + lx * ca + lz * sa, vy + lyTilt, vz - lx * sa + lz * ca];
+  };
   const rn3 = (nx, ny, nz) => {
     const l = Math.hypot(nx, ny, nz) || 1;
     const rx = nx / l, ry = ny / l, rz = nz / l;
@@ -1459,6 +1466,7 @@ function drawSculptedVehicle(targetG, vx, vy, vz, rotY, type = 'cab', opts = {})
   const arr = targetG.solid;
   const parked = !!opts.parked;
   const lightEm = parked ? 0.12 : 1.0;
+  const brakeEm = opts.braking ? 1.0 : lightEm;
 
   const darkGlass = [0.10, 0.15, 0.21];
   const tireCol   = [0.07, 0.08, 0.09];
@@ -1488,12 +1496,16 @@ function drawSculptedVehicle(targetG, vx, vy, vz, rotY, type = 'cab', opts = {})
   };
 
   // True round 3D cylindrical wheel + alloy rim + center lug hub + dark wheel arch!
+  // Front wheels (wz > 0) smoothly pivot along steerAng when driving!
   const addRoundWheel = (sideX, wz, rad, width, segs = 10) => {
     const sgn = sideX >= 0 ? 1 : -1;
-    const pIn  = wp3(sideX - sgn * width * 0.55, rad, wz);
-    const pOut = wp3(sideX + sgn * width * 0.45, rad, wz);
-    const pRim = wp3(sideX + sgn * (width * 0.48), rad, wz);
-    const pHub = wp3(sideX + sgn * (width * 0.52), rad, wz);
+    const wTurn = wz > 0 ? steerAng : 0;
+    const axX = Math.cos(wTurn) * sgn;
+    const axZ = -Math.sin(wTurn) * sgn;
+    const pIn  = wp3Raw(sideX - axX * width * 0.55, rad, wz - axZ * width * 0.55);
+    const pOut = wp3Raw(sideX + axX * width * 0.45, rad, wz + axZ * width * 0.45);
+    const pRim = wp3Raw(sideX + axX * (width * 0.48), rad, wz + axZ * (width * 0.48));
+    const pHub = wp3Raw(sideX + axX * (width * 0.52), rad, wz + axZ * (width * 0.52));
     addLimbSegment(targetG, 'solid', pIn, pOut, rad, rad, segs, tireCol);
     // Sidewall + silver alloy rim disc + center hub
     addLimbSegment(targetG, 'solid', pOut, pRim, rad * 0.64, rad * 0.60, segs, rimCol);
@@ -1693,9 +1705,9 @@ function drawSculptedVehicle(targetG, vx, vy, vz, rotY, type = 'cab', opts = {})
     // Curved glowing headlamps + amber corner marker
     const [hx, hy, hz] = wp3(sgn * 0.66, 0.72, halfLen - 0.08);
     addEllipsoid(targetG, 'solid', hx, hy, hz, 0.21, 0.095, 0.12, rotY, [1.0, 0.97, 0.88], lightEm, 7, 4);
-    // Sculpted rear LED tail-light bar
+    // Sculpted rear LED tail-light bar (brightens on braking/drift!)
     const [tlx, tly, tlz] = wp3(sgn * 0.66, 0.76, -halfLen + 0.04);
-    addEllipsoid(targetG, 'solid', tlx, tly, tlz, 0.23, 0.095, 0.10, rotY, [1.0, 0.14, 0.10], lightEm, 7, 4);
+    addEllipsoid(targetG, 'solid', tlx, tly, tlz, 0.23, 0.095, 0.10, rotY, opts.braking ? [1.0, 0.06, 0.04] : [1.0, 0.14, 0.10], brakeEm, 7, 4);
     // Chrome twin exhaust tips
     addLimbSegment(targetG, 'solid', wp3(sgn * 0.56, 0.34, -halfLen + 0.12), wp3(sgn * 0.56, 0.34, -halfLen - 0.06), 0.045, 0.045, 6, chromeCol);
   }

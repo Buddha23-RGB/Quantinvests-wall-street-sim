@@ -320,18 +320,24 @@ function drawVehicleInterior(car, timeSec) {
     addBox(cabG, 'solid', gx, gy, gz, 0.40, 0.22, 0.06, [0.06, 0.12, 0.18], { rotY: car.yaw });
     const [glx, gly, glz] = wp3(0.22, 1.68, 0.08);
     addBox(cabG, 'solid', glx, gly, glz, 0.34, 0.16, 0.02, [0.00, 0.94, 1.00], { rotY: car.yaw, emissive: 0.95 });
-    const wAng = car.steer * 1.8;
+    // RHIB Marine Helm Wheel — negative sign matches +lx=LEFT so pressing A turns top of helm LEFT!
+    const wAng = -car.steer * 1.55;
     const hub = wp3(-0.18, 1.62, -0.02);
+    const rhibRimPt = (ang, r = 0.17) => wp3(-0.18 + Math.cos(ang) * r, 1.62 + Math.sin(ang) * r, -0.04);
     addEllipsoid(cabG, 'solid', hub[0], hub[1], hub[2], 0.05, 0.05, 0.03, car.yaw, chrome, 0, 6, 4);
     for (let i = 0; i < 10; i++) {
       const a0 = wAng + (i / 10) * Math.PI * 2, a1 = wAng + ((i + 1) / 10) * Math.PI * 2;
-      addLimbSegment(cabG, 'solid', wp3(-0.18 + Math.cos(a0) * 0.17, 1.62 + Math.sin(a0) * 0.17, -0.04), wp3(-0.18 + Math.cos(a1) * 0.17, 1.62 + Math.sin(a1) * 0.17, -0.04), 0.018, 0.018, 5, chrome);
+      addLimbSegment(cabG, 'solid', rhibRimPt(a0), rhibRimPt(a1), 0.018, 0.018, 5, (i === 2 || i === 3) ? [0.00, 0.94, 1.00] : chrome);
+    }
+    for (const sp of [0, Math.PI * 2 / 3, -Math.PI * 2 / 3]) {
+      addLimbSegment(cabG, 'solid', hub, rhibRimPt(wAng + sp, 0.16), 0.014, 0.012, 5, chrome);
     }
     const [tx, ty, tz] = wp3(-0.48, 1.62 + Math.min(0.10, Math.max(-0.08, car.speed * 0.004)), 0.12);
     addLimbSegment(cabG, 'solid', wp3(-0.48, 1.48, 0.12), [tx, ty, tz], 0.018, 0.018, 5, chrome);
     addEllipsoid(cabG, 'solid', tx, ty, tz, 0.04, 0.03, 0.04, car.yaw, [0.92, 0.20, 0.16], 0.35, 6, 4);
-    addEllipsoid(cabG, 'solid', hub[0] + 0.16 * ca, hub[1], hub[2] - 0.16 * sa, 0.04, 0.035, 0.04, car.yaw, glove, 0, 6, 4);
-    addEllipsoid(cabG, 'solid', hub[0] - 0.16 * ca, hub[1], hub[2] + 0.16 * sa, 0.04, 0.035, 0.04, car.yaw, glove, 0, 6, 4);
+    const lHelm = rhibRimPt(wAng + 0.12, 0.17), rHelm = rhibRimPt(wAng + Math.PI - 0.12, 0.17);
+    addEllipsoid(cabG, 'solid', lHelm[0], lHelm[1], lHelm[2], 0.04, 0.035, 0.04, car.yaw, glove, 0, 6, 4);
+    addEllipsoid(cabG, 'solid', rHelm[0], rHelm[1], rHelm[2], 0.04, 0.035, 0.04, car.yaw, glove, 0, 6, 4);
     if (cab.length) { gl.bindBuffer(gl.ARRAY_BUFFER, dynBuf); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(cab), gl.DYNAMIC_DRAW); bindDraw(dynBuf, TEX.solid, cab.length / 12, 1.0); }
     return;
   }
@@ -428,7 +434,8 @@ function drawVehicleInterior(car, timeSec) {
   {
     const swX = 0.42, swY = 0.92 + baseY, swZ = 0.20;
     const swRad = 0.175;
-    const wheelAngle = car.steer * 1.95; // Smoothly turns up to ~112° left/right!
+    // Negative sign matches +lx=LEFT: pressing A (car.steer > 0) turns the top of the wheel LEFT!
+    const wheelAngle = -car.steer * 1.40; // Smooth ~80° lock-to-lock so 9-and-3 hands never cross awkwardly!
     const tiltCos = Math.cos(0.32), tiltSin = Math.sin(0.32); // Authentic 18° driver steering column tilt
     const swPt = (ang, r = swRad) => {
       const lx = Math.cos(ang) * r;
@@ -637,6 +644,34 @@ function drawFPSViewmodel(camPos, activeYaw, pitch, timeSec, ms) {
   }
 }
 
+// Cached HUD DOM elements & last-rendered strings to eliminate 60 FPS DOM/layout thrashing!
+const hudDom = {
+  perfBadge: document.getElementById('perf-badge'),
+  gridReadout: document.getElementById('grid-readout'),
+  zoneReadout: document.getElementById('zone-readout'),
+  barHp: document.getElementById('bar-hp'),
+  valHp: document.getElementById('val-hp'),
+  barStam: document.getElementById('bar-stam'),
+  valStam: document.getElementById('val-stam'),
+  barScrap: document.getElementById('bar-scrap'),
+  valScrap: document.getElementById('val-scrap'),
+  missionArrow: document.getElementById('mission-arrow'),
+  mhDist: document.getElementById('mh-dist'),
+  destMarker: document.getElementById('dest-marker'),
+  destDir: document.getElementById('dest-dir'),
+  destLabel: document.getElementById('dest-label'),
+  destDist: document.getElementById('dest-dist'),
+  itemELayer: document.getElementById('item-e-layer'),
+  lastCompassHTML: '',
+  lastItemEHTML: '',
+  lastGrid: '',
+  lastZone: '',
+  lastInteract: '',
+  lastHp: -1,
+  lastStam: -1,
+  lastScrap: -1
+};
+
 function frame(now) {
   requestAnimationFrame(frame);
   const dt = Math.min(0.05, (now - lastT) / 1000); lastT = now;
@@ -648,7 +683,7 @@ function frame(now) {
     const py = camMode === 'fps' ? player.footY : orbit.targetY;
     const pz = camMode === 'fps' ? player.z : orbit.targetZ;
     const flr = camMode !== 'fps' ? camMode.toUpperCase() : (py < -7.2 ? 'B2 SEWER' : py < -2.5 ? 'B1 SUBWAY' : py > 55 ? '16F ROOF' : py > 12 ? 'BRIDGE' : py > 5 ? '2F' : py > 0.8 ? '1F' : 'STREET');
-    document.getElementById('perf-badge').textContent = `XYZ (${Math.round(px)}, ${py.toFixed(1)}, ${Math.round(pz)}) ${flr} • LOD: ${(totalTris/1000).toFixed(1)}k tris • ${Math.round(fpsF/fpsT)} FPS`;
+    if (hudDom.perfBadge) hudDom.perfBadge.textContent = `XYZ (${Math.round(px)}, ${py.toFixed(1)}, ${Math.round(pz)}) ${flr} • LOD: ${(totalTris/1000).toFixed(1)}k tris • ${Math.round(fpsF/fpsT)} FPS`;
     fpsF = 0; fpsT = 0;
   }
 
@@ -1019,6 +1054,10 @@ function frame(now) {
         drawSculptedVehicle(dynG, car.x, car.y, car.z, car.yaw, car.type, {
           bodyCol: car.bodyCol,
           parked: car !== activeCar,
+          steer: car === activeCar ? car.steer : 0,
+          pitchTilt: car === activeCar ? car.pitchTilt : 0,
+          rollTilt: car === activeCar ? car.rollTilt : 0,
+          braking: car === activeCar && car.braking,
           timeSec
         });
       }
@@ -1441,8 +1480,10 @@ function frame(now) {
       if (typeof MarketEventSystem !== 'undefined') MarketEventSystem.recordAction('visit_hq');
     }
   }
-  document.getElementById('grid-readout').textContent = `${getGridCoord(rx, rz)} • ${activeMon ? activeMon.short : 'WALL ST'}`;
-  document.getElementById('zone-readout').textContent = roomName || (activeMon ? `${activeMon.name} • ${activeMon.tier}` : 'Financial District • Lower Manhattan');
+  const nextGrid = `${getGridCoord(rx, rz)} • ${activeMon ? activeMon.short : 'WALL ST'}`;
+  const nextZone = roomName || (activeMon ? `${activeMon.name} • ${activeMon.tier}` : 'Financial District • Lower Manhattan');
+  if (nextGrid !== hudDom.lastGrid) { hudDom.lastGrid = nextGrid; if (hudDom.gridReadout) hudDom.gridReadout.textContent = nextGrid; }
+  if (nextZone !== hudDom.lastZone) { hudDom.lastZone = nextZone; if (hudDom.zoneReadout) hudDom.zoneReadout.textContent = nextZone; }
 
   const modalPaused = isModalOpen();
   if (typeof SurvivalSystem !== 'undefined') SurvivalSystem.tick(dt, activeMon);
@@ -1452,27 +1493,32 @@ function frame(now) {
     if (!modalPaused) player.hp = Math.min(100, player.hp + 8 * healMult * dt);
   } else if (camMode === 'fps' && activeMon && activeMon.rad > 0 && showRustProps && player.footY >= -2.5) {
     const radProt = typeof SurvivalSystem !== 'undefined' ? Math.round(SurvivalSystem.getGear().rad * 100) : 0;
-    zoneAlert.className = 'rad';
-    zoneAlert.textContent = modalPaused ? 'RADIATION • PAUSED (MODAL)' : `RADIATION • ${activeMon.rad * 12} RAD/S (${radProt}% PROT)`;
+    zoneAlert.className = radProt >= 100 ? 'safe' : 'rad';
+    zoneAlert.textContent = modalPaused ? 'RADIATION • PAUSED (MODAL)' : (radProt >= 100 ? 'HAZMAT SEALED • 100% RAD IMMUNE' : `RADIATION • ${activeMon.rad * 12} RAD/S (${radProt}% PROT)`);
   } else { zoneAlert.className = ''; }
 
   const inter = getInteractable();
-  interactEl.style.display = inter ? 'block' : 'none';
-  if (inter) interactEl.textContent = `PRESS [E] — ${inter.label}`;
+  const nextInteract = inter ? `PRESS [E] — ${inter.label}` : '';
+  if (nextInteract !== hudDom.lastInteract) {
+    hudDom.lastInteract = nextInteract;
+    interactEl.style.display = inter ? 'block' : 'none';
+    if (inter) interactEl.textContent = nextInteract;
+  }
 
-  document.getElementById('bar-hp').style.width = `${player.hp}%`; document.getElementById('val-hp').textContent = Math.round(player.hp);
-  document.getElementById('bar-stam').style.width = `${player.stamina}%`; document.getElementById('val-stam').textContent = Math.round(player.stamina);
-  document.getElementById('bar-scrap').style.width = `${Math.min(100, player.scrap/5)}%`; document.getElementById('val-scrap').textContent = player.scrap;
+  const rHp = Math.round(player.hp), rStam = Math.round(player.stamina), rScrap = player.scrap;
+  if (rHp !== hudDom.lastHp) { hudDom.lastHp = rHp; if (hudDom.barHp) hudDom.barHp.style.width = `${player.hp}%`; if (hudDom.valHp) hudDom.valHp.textContent = rHp; }
+  if (rStam !== hudDom.lastStam) { hudDom.lastStam = rStam; if (hudDom.barStam) hudDom.barStam.style.width = `${player.stamina}%`; if (hudDom.valStam) hudDom.valStam.textContent = rStam; }
+  if (rScrap !== hudDom.lastScrap) { hudDom.lastScrap = rScrap; if (hudDom.barScrap) hudDom.barScrap.style.width = `${Math.min(100, player.scrap/5)}%`; if (hudDom.valScrap) hudDom.valScrap.textContent = rScrap; }
 
-  // Compass
-  const heading = ((-activeYaw * 180 / Math.PI) % 360 + 360) % 360;
+  // Compass (quantized to 0.5° so static views skip DOM rebuilds!)
+  const heading = Math.round((((-activeYaw * 180 / Math.PI) % 360 + 360) % 360) * 2) / 2;
   const cw = compassStrip.clientWidth || 440, mid = cw/2, pxDeg = 3.0;
   const cards = { 0:'N',45:'NE',90:'E',135:'SE',180:'S',225:'SW',270:'W',315:'NW' };
   let html = '';
   for (let d=0;d<360;d+=15) {
     const diff = ((d - heading + 540) % 360) - 180;
     if (Math.abs(diff) > 65) continue;
-    html += `<div class="c-tick ${cards[d]?'card':''}" style="left:${mid + diff*pxDeg}px">${cards[d]||d}</div>`;
+    html += `<div class="c-tick ${cards[d]?'card':''}" style="left:${(mid + diff*pxDeg).toFixed(1)}px">${cards[d]||d}</div>`;
   }
   if (activeWaypoint) {
     const dx = activeWaypoint.x - camPos[0], dz = activeWaypoint.z - camPos[2];
@@ -1483,16 +1529,14 @@ function frame(now) {
     const vertTag = dyWp <= -2.5 ? ` • ↓ ${Math.round(-dyWp)}m BELOW (${floorHint})` : (dyWp >= 2.5 ? ` • ↑ ${Math.round(dyWp)}m ABOVE (${floorHint})` : '');
     const distLabel = `${distM}m${vertTag}`;
     const diff = (((Math.atan2(dx,-dz)*180/Math.PI + 360) % 360) - heading + 540) % 360 - 180;
-    if (Math.abs(diff) <= 65) html += `<div class="c-mark" style="left:${mid + diff*pxDeg}px; background:${activeWaypoint.color}">◆ ${activeWaypoint.name} ${distLabel}</div>`;
+    if (Math.abs(diff) <= 65) html += `<div class="c-mark" style="left:${(mid + diff*pxDeg).toFixed(1)}px; background:${activeWaypoint.color}">◆ ${activeWaypoint.name} ${distLabel}</div>`;
 
     // Rotate Top-Center Mission Directional Arrow (➤ points right by default, so -90° = straight ahead!)
-    const arrowEl = document.getElementById('mission-arrow');
-    const distEl = document.getElementById('mh-dist');
-    if (arrowEl) arrowEl.style.transform = `rotate(${(diff - 90).toFixed(1)}deg)`;
-    if (distEl) distEl.textContent = dyWp <= -2.5 ? `${distM}m ↓${floorHint}` : (dyWp >= 2.5 ? `${distM}m ↑${floorHint}` : `${distM}m`);
+    if (hudDom.missionArrow) hudDom.missionArrow.style.transform = `rotate(${(diff - 90).toFixed(1)}deg)`;
+    if (hudDom.mhDist) hudDom.mhDist.textContent = dyWp <= -2.5 ? `${distM}m ↓${floorHint}` : (dyWp >= 2.5 ? `${distM}m ↑${floorHint}` : `${distM}m`);
 
     // Project 3D Destination Marker onto Screen (or clamp cleanly to viewport edge with directional arrow!)
-    const dm = document.getElementById('dest-marker');
+    const dm = hudDom.destMarker;
     if (dm) {
       if (isModalOpen()) {
         dm.style.display = 'none';
@@ -1521,21 +1565,20 @@ function frame(now) {
         dm.style.top = `${clY.toFixed(0)}px`;
         dm.style.borderColor = activeWaypoint.color || '#00f2fe';
         dm.classList.toggle('edge', offScreen);
-        const dirEl = document.getElementById('dest-dir');
-        if (dirEl) {
-          dirEl.style.color = activeWaypoint.color || '#00f2fe';
-          dirEl.textContent = dyWp <= -2.5 ? '▼' : (dyWp >= 2.5 ? '▲' : (!offScreen ? '◆' : (diff < -25 ? '◀' : diff > 25 ? '▶' : (sy < 122 ? '▲' : '▼'))));
+        if (hudDom.destDir) {
+          hudDom.destDir.style.color = activeWaypoint.color || '#00f2fe';
+          hudDom.destDir.textContent = dyWp <= -2.5 ? '▼' : (dyWp >= 2.5 ? '▲' : (!offScreen ? '◆' : (diff < -25 ? '◀' : diff > 25 ? '▶' : (sy < 122 ? '▲' : '▼'))));
         }
-        document.getElementById('dest-label').textContent = activeWaypoint.name || 'DESTINATION';
-        document.getElementById('dest-dist').textContent = distLabel;
+        if (hudDom.destLabel) hudDom.destLabel.textContent = activeWaypoint.name || 'DESTINATION';
+        if (hudDom.destDist) hudDom.destDist.textContent = distLabel;
       }
     }
   }
-  // 3D-Projected Floating "PRESS [E]" Badges Directly Over Nearby Item Boxes (Loot Crates & Pickups!)
-  const itemELayer = document.getElementById('item-e-layer');
+  // 3D-Projected Floating "PRESS [E]" Badges Directly Over Nearby Item Boxes (hides items behind locked vault walls!)
+  const itemELayer = hudDom.itemELayer;
   if (itemELayer) {
     if (isModalOpen() || camMode === 'orbit') {
-      if (itemELayer.childElementCount) itemELayer.innerHTML = '';
+      if (hudDom.lastItemEHTML !== '') { hudDom.lastItemEHTML = ''; itemELayer.innerHTML = ''; }
     } else {
       const W = window.innerWidth, H = window.innerHeight;
       const tags = [];
@@ -1547,11 +1590,12 @@ function frame(now) {
         const sx = (cx / cw * 0.5 + 0.5) * W;
         const sy = (-cy / cw * 0.5 + 0.5) * H;
         if (sx < 40 || sx > W - 40 || sy < 72 || sy > H - 48) return;
-        tags.push({ sx, sy, dist, isPickup, inRange, text, verb });
+        tags.push({ sx: Math.round(sx * 0.5) * 2, sy: Math.round(sy * 0.5) * 2, dist, isPickup, inRange, text, verb });
       };
       if (showRustProps) {
         for (const c of lootCrates) {
           if (c.looted) continue;
+          if (typeof isInsideLockedVault === 'function' && isInsideLockedVault(c.x, c.y, c.z)) continue;
           if (Math.abs(c.y - player.footY) > 3.8) continue;
           const d = Math.hypot(c.x - player.x, c.z - player.z);
           if (d > 18) continue;
@@ -1561,6 +1605,7 @@ function frame(now) {
       }
       for (const pk of pickups) {
         if (pk.taken) continue;
+        if (typeof isInsideLockedVault === 'function' && isInsideLockedVault(pk.x, pk.y, pk.z)) continue;
         if (Math.abs((pk.y - 0.85) - player.footY) > 3.8) continue;
         const d = Math.hypot(pk.x - player.x, pk.z - player.z);
         if (d > 16) continue;
@@ -1647,13 +1692,20 @@ function frame(now) {
       }
       tags.sort((a, b) => a.dist - b.dist);
       const shown = tags.slice(0, 6);
-      itemELayer.innerHTML = shown.map(t =>
-        `<div class="item-e-tag ${t.isPickup ? 'pickup' : ''} ${t.inRange ? 'in-range' : ''}" style="left:${t.sx.toFixed(0)}px;top:${t.sy.toFixed(0)}px;"><span class="ekey">${t.inRange ? `PRESS [E] ${t.verb}` : `[E] ${t.verb}`}</span><span>${t.text}</span></div>`
+      const nextItemHTML = shown.map(t =>
+        `<div class="item-e-tag ${t.isPickup ? 'pickup' : ''} ${t.inRange ? 'in-range' : ''}" style="left:${t.sx}px;top:${t.sy}px;"><span class="ekey">${t.inRange ? `PRESS [E] ${t.verb}` : `[E] ${t.verb}`}</span><span>${t.text}</span></div>`
       ).join('');
+      if (nextItemHTML !== hudDom.lastItemEHTML) {
+        hudDom.lastItemEHTML = nextItemHTML;
+        itemELayer.innerHTML = nextItemHTML;
+      }
     }
   }
 
-  compassStrip.innerHTML = html;
+  if (html !== hudDom.lastCompassHTML) {
+    hudDom.lastCompassHTML = html;
+    compassStrip.innerHTML = html;
+  }
   if (mapOpen) drawRustMap();
 }
 

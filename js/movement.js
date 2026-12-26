@@ -54,12 +54,12 @@ function wrapAngle(a) {
 }
 
 const player = {
-  x: 14.2, footY: 14.0, z: 84.5, vx: 0, vy: 0, vz: 0,
+  x: 14.2, footY: 14.0, smoothFootY: 14.0, z: 84.5, vx: 0, vy: 0, vz: 0,
   yaw: -0.34, pitch: -0.04, bodyYaw: -0.34,
   freeLookYaw: 0, freeLookPitch: 0,
-  onGround: true, crouchAmt: 0, landDip: 0, leanAmt: 0,
+  onGround: true, coyoteTimer: 0.12, jumpBufTimer: 0, crouchAmt: 0, landDip: 0, leanAmt: 0,
   hp: 100, stamina: 100, scrap: 0,
-  bobPhase: 0, bobAmt: 0, stepSign: 1, thirdPerson: false,
+  bobPhase: 0, bobAmt: 0, stepSign: 1, thirdPerson: false, smoothCamDist: 3.75,
   strideAmt: 0, strideDir: 1, actionKick: 0,
   glanceYaw: 0, glancePitch: 0, targetGlanceYaw: 0, targetGlancePitch: 0,
   turnLeadYaw: 0, glanceVelX: 0, glanceVelY: 0
@@ -98,6 +98,8 @@ const DriveSystem = {
   lookYaw: 0,
   lookPitch: -0.05,
   chaseYaw: 0,
+  smoothCamDist: 6.6,
+  smoothCamY: 0,
   hornCooldown: 0,
   fuelWarnCd: 0,
 
@@ -117,8 +119,10 @@ const DriveSystem = {
     this.lookYaw = 0;
     this.lookPitch = car.category === 'air' ? -0.10 : -0.05;
     this.chaseYaw = car.yaw;
+    this.smoothCamDist = (car.category === 'water' || car.category === 'air') ? 9.4 : 6.6;
+    this.smoothCamY = car.y;
     player.vx = 0; player.vy = 0; player.vz = 0;
-    player.x = car.x; player.z = car.z; player.footY = car.y;
+    player.x = car.x; player.z = car.z; player.footY = car.y; player.smoothFootY = car.y;
     player.yaw = wrapAngle(car.yaw + Math.PI);
     player.bodyYaw = player.yaw;
     resetHeadGlance(true);
@@ -262,11 +266,14 @@ const DriveSystem = {
         }
       }
     } else {
-      // Try driver-side (left = +2.25 local X), then passenger-side (-2.25), then rear (-3.2 local Z)
+      // Try driver-side (left = +2.25 local X), passenger-side (-2.25), rear (-3.2), front (+3.2), then wider offsets
       const candidates = [
         [car.x + 2.25 * ca, car.z - 2.25 * sa],
         [car.x - 2.25 * ca, car.z + 2.25 * sa],
-        [car.x - 3.2 * sa,  car.z - 3.2 * ca]
+        [car.x - 3.3 * sa,  car.z - 3.3 * ca],
+        [car.x + 3.3 * sa,  car.z + 3.3 * ca],
+        [car.x + 3.1 * ca,  car.z - 3.1 * sa],
+        [car.x - 3.1 * ca,  car.z + 3.1 * sa]
       ];
       for (const [tx, tz] of candidates) {
         if (!collidesAt(tx, tz, car.y)) { ex = tx; ez = tz; break; }
@@ -276,7 +283,7 @@ const DriveSystem = {
 
     this.activeCar = null;
     player.x = ex; player.z = ez;
-    player.footY = ey;
+    player.footY = ey; player.smoothFootY = ey;
     snapPlayerHeading(wrapAngle(car.yaw + Math.PI), -0.02);
     const hud = document.getElementById('drive-hud');
     if (hud) hud.classList.remove('active');
@@ -562,29 +569,47 @@ const DriveSystem = {
       car.yaw = wrapAngle(car.yaw + car.steer * 2.15 * spdFactor * driftBoost * dirSign * dt);
     }
 
-    // Integrate vehicle world position with building & perimeter collision sliding + Brooklyn Bridge ramp height!
+    // Integrate vehicle world position with substepped collision sliding + gentle glancing scrapes + Brooklyn Bridge ramp!
+    const prevSpeed = car.speed;
     const fx = Math.sin(car.yaw), fz = Math.cos(car.yaw);
     const stepX = fx * car.speed * dt, stepZ = fz * car.speed * dt;
     const onBridge = (car.x > 114 && car.x < 392 && car.z > -156 && car.z < -136);
     const inBounds = (nx, nz) => (nx > -255 && nx < 255 && nz > -325 && nz < 290) || (nx > 114 && nx < 388 && nz > -152.5 && nz < -139.5);
+    const carStuck = this.carCollides(car.x, car.z, car.y, car.yaw);
+    const sub = Math.max(1, Math.ceil(Math.max(Math.abs(stepX), Math.abs(stepZ)) / 0.45));
+    const sx = stepX / sub, sz = stepZ / sub;
+    let hitX = false, hitZ = false;
+    for (let i = 0; i < sub; i++) {
+      if (Math.abs(sx) > 1e-5) {
+        if (inBounds(car.x + sx, car.z) && (carStuck || !this.carCollides(car.x + sx, car.z, car.y, car.yaw))) car.x += sx;
+        else { hitX = true; break; }
+      }
+    }
+    for (let i = 0; i < sub; i++) {
+      if (Math.abs(sz) > 1e-5) {
+        if (inBounds(car.x, car.z + sz) && (carStuck || !this.carCollides(car.x, car.z + sz, car.y, car.yaw))) car.z += sz;
+        else { hitZ = true; break; }
+      }
+    }
+    if (hitX && hitZ) car.speed *= 0.35;
+    else if (hitX || hitZ) car.speed *= 0.78; // Smooth oblique curb/wall scrape instead of harsh dead-stop!
 
-    if (inBounds(car.x + stepX, car.z) && !this.carCollides(car.x + stepX, car.z, car.y, car.yaw)) {
-      car.x += stepX;
-    } else if (Math.abs(stepX) > 0.001) {
-      car.speed *= 0.32;
-    }
-    if (inBounds(car.x, car.z + stepZ) && !this.carCollides(car.x, car.z + stepZ, car.y, car.yaw)) {
-      car.z += stepZ;
-    } else if (Math.abs(stepZ) > 0.001) {
-      car.speed *= 0.32;
-    }
+    // Dynamic chassis suspension pitch (accel squat / brake nose-dive) & body roll in turns!
+    const accelEst = dt > 0.0005 ? (car.speed - prevSpeed) / dt : 0;
+    const tgtPitch = Math.max(-0.048, Math.min(0.042, (car.braking ? -0.040 : accelEst * 0.0022)));
+    const tgtRoll  = Math.max(-0.058, Math.min(0.058, car.steer * Math.min(1.0, absSpd / 16.0) * (drift ? 0.058 : 0.042)));
+    car.pitchTilt += (tgtPitch - car.pitchTilt) * Math.min(1, dt * 8.5);
+    car.rollTilt  += (tgtRoll  - car.rollTilt)  * Math.min(1, dt * 7.5);
+
     const targetY = Math.max(0.0, getFloorHeight(car.x, car.z, car.y + 0.5)) + (onBridge ? 0.02 : 0.14);
     car.y += (targetY - car.y) * Math.min(1, dt * 14.0);
+    this.smoothCamY += (car.y - this.smoothCamY) * Math.min(1, dt * 9.5);
 
     // Keep player synced to car so zone alerts, compass, missions & radiation track smoothly!
     player.x = car.x;
     player.z = car.z;
     player.footY = car.y;
+    player.smoothFootY = car.y;
     player.yaw = wrapAngle(car.yaw + Math.PI);
     player.bodyYaw = player.yaw;
 
@@ -643,6 +668,7 @@ function snapPlayerHeading(newYaw, newPitch) {
   player.bodyYaw = newYaw;
   if (typeof newPitch === 'number') player.pitch = newPitch;
   player.vx = 0; player.vy = 0; player.vz = 0;
+  player.smoothFootY = player.footY;
   player.freeLookYaw = 0; player.freeLookPitch = 0;
   resetHeadGlance(true);
 }
@@ -802,7 +828,7 @@ function getFloorHeight(x, z, footY) {
 }
 
 function collidesAt(nx, nz, footY) {
-  const r = 0.58, headY = footY + (1.75 - player.crouchAmt * 0.52);
+  const r = 0.42, headY = footY + (1.75 - player.crouchAmt * 0.52);
   const hideProc = geoState.loaded && geoState.replaceProc;
   for (let i=0;i<colliders.length;i++) {
     const c = colliders[i];
@@ -1111,27 +1137,60 @@ function updatePlayerMovement(dt) {
 
   const stepX = player.vx * dt, stepZ = player.vz * dt;
   const currentlyStuck = collidesAt(player.x, player.z, player.footY);
-  const sub = Math.max(1, Math.ceil(Math.max(Math.abs(stepX), Math.abs(stepZ)) / 0.35));
+  const sub = Math.max(1, Math.ceil(Math.max(Math.abs(stepX), Math.abs(stepZ)) / 0.32));
   const sx = stepX / sub, sz = stepZ / sub;
   for (let i = 0; i < sub; i++) {
     if (Math.abs(sx) > 1e-5) {
-      if (currentlyStuck || !collidesAt(player.x + sx, player.z, player.footY)) player.x += sx;
-      else { player.vx = 0; break; }
+      if (currentlyStuck || !collidesAt(player.x + sx, player.z, player.footY)) {
+        player.x += sx;
+      } else {
+        // Gentle doorway corner-slide nudge so shoulders glide smoothly past doorframes!
+        let nudged = false;
+        for (const nzOff of [0.22, -0.22]) {
+          if (!collidesAt(player.x + sx, player.z + nzOff, player.footY)) {
+            player.x += sx * 0.65;
+            player.z += Math.sign(nzOff) * Math.min(Math.abs(nzOff), Math.abs(sx) * 0.75);
+            nudged = true;
+            break;
+          }
+        }
+        if (!nudged) { player.vx = 0; break; }
+      }
     }
   }
   for (let i = 0; i < sub; i++) {
     if (Math.abs(sz) > 1e-5) {
-      if (currentlyStuck || !collidesAt(player.x, player.z + sz, player.footY)) player.z += sz;
-      else { player.vz = 0; break; }
+      if (currentlyStuck || !collidesAt(player.x, player.z + sz, player.footY)) {
+        player.z += sz;
+      } else {
+        let nudged = false;
+        for (const nxOff of [0.22, -0.22]) {
+          if (!collidesAt(player.x + nxOff, player.z + sz, player.footY)) {
+            player.z += sz * 0.65;
+            player.x += Math.sign(nxOff) * Math.min(Math.abs(nxOff), Math.abs(sz) * 0.75);
+            nudged = true;
+            break;
+          }
+        }
+        if (!nudged) { player.vz = 0; break; }
+      }
     }
   }
 
-  // 5. Gravity, Jump & Tactile Landing Knee-Dip
+  // 5. Gravity, Crisp Coyote-Time + Buffered Jump & Silky Stair/Curb Vertical Smoothing
   const groundY = getFloorHeight(player.x, player.z, player.footY);
   const wasAir = !player.onGround;
-  if (keys['Space'] && player.onGround) {
+  if (player.onGround) player.coyoteTimer = 0.12;
+  else player.coyoteTimer = Math.max(0, (player.coyoteTimer || 0) - dt);
+
+  if (keys['Space']) player.jumpBufTimer = 0.12;
+  else player.jumpBufTimer = Math.max(0, (player.jumpBufTimer || 0) - dt);
+
+  if (player.jumpBufTimer > 0 && player.coyoteTimer > 0) {
     player.vy = RUST_MOVE.jumpVel * (player.crouchAmt > 0.5 ? 0.84 : 1.0);
     player.onGround = false;
+    player.coyoteTimer = 0;
+    player.jumpBufTimer = 0;
     SoundFX.jump();
   }
   player.vy -= RUST_MOVE.gravity * dt;
@@ -1144,8 +1203,18 @@ function updatePlayerMovement(dt) {
     player.footY = groundY;
     player.vy = 0;
     player.onGround = true;
+  } else if (player.onGround && player.footY - groundY > 0.48) {
+    // Stepped off a high ledge — enter freefall cleanly (coyoteTimer still gives 120ms grace jump!)
+    player.onGround = false;
   }
   player.landDip *= Math.max(0, 1 - dt * 10.5);
+
+  // Smooth visual foot height on stairs & 0.24m sidewalk curbs (instant tracking in mid-air or big teleports!)
+  if (!Number.isFinite(player.smoothFootY) || Math.abs(player.footY - player.smoothFootY) > 2.2 || !player.onGround) {
+    player.smoothFootY = player.footY;
+  } else {
+    player.smoothFootY += (player.footY - player.smoothFootY) * Math.min(1, dt * 16.5);
+  }
 
   // 6. Realistic Rust Lower-Body & Hip Orientation (player.bodyYaw)
   // - Moving forward/diagonal: hips naturally turn toward actual movement vector!
@@ -1217,20 +1286,25 @@ function computeCamera() {
     const ca = Math.cos(car.yaw), sa = Math.sin(car.yaw);
     const isBoatOrAir = (car.category === 'water' || car.category === 'air');
     if (player.thirdPerson) {
-      // Smooth 3rd-Person Chase Camera trailing behind the moving vehicle / boat / helicopter
+      // Smooth spring-damped 3rd-Person Chase Camera trailing behind vehicle / boat / helicopter
       const chaseViewYaw = wrapAngle(DriveSystem.chaseYaw + Math.PI + DriveSystem.lookYaw);
       const chasePitch = Math.max(-0.58, Math.min(0.45, (car.category === 'air' ? -0.22 : -0.18) + DriveSystem.lookPitch));
       const cp = Math.cos(chasePitch), sp = Math.sin(chasePitch);
       const fx = -Math.sin(chaseViewYaw) * cp, fy = sp, fz = -Math.cos(chaseViewYaw) * cp;
-      let camDist = isBoatOrAir ? 9.4 : 6.6;
+      let targetDist = isBoatOrAir ? 9.4 : 6.6;
       if (car.category === 'land') {
-        for (let st = 1.2; st <= camDist; st += 0.45) {
-          if (collidesAt(car.x - fx * st, car.z - fz * st, car.y + 1.4)) { camDist = Math.max(2.2, st - 0.5); break; }
+        for (let st = 1.2; st <= targetDist; st += 0.45) {
+          if (collidesAt(car.x - fx * st, car.z - fz * st, car.y + 1.4)) { targetDist = Math.max(2.2, st - 0.5); break; }
         }
       }
+      if (!Number.isFinite(DriveSystem.smoothCamDist)) DriveSystem.smoothCamDist = targetDist;
+      const dRate = targetDist < DriveSystem.smoothCamDist ? 0.36 : 0.12;
+      DriveSystem.smoothCamDist += (targetDist - DriveSystem.smoothCamDist) * dRate;
+      const camDist = DriveSystem.smoothCamDist;
+      const baseY = car.category === 'land' && Number.isFinite(DriveSystem.smoothCamY) ? DriveSystem.smoothCamY : car.y;
       const elev = car.category === 'air' ? 3.1 : (car.category === 'water' ? 2.9 : 2.45);
-      const camPos = [car.x - fx * camDist, Math.max(car.y + 1.2, car.y + elev - fy * camDist * 0.55), car.z - fz * camDist];
-      const camTgt = [car.x + fx * 10.0, car.y + (isBoatOrAir ? 1.55 : 1.25) + fy * 4.0, car.z + fz * 10.0];
+      const camPos = [car.x - fx * camDist, Math.max(baseY + 1.2, baseY + elev - fy * camDist * 0.55), car.z - fz * camDist];
+      const camTgt = [car.x + fx * 10.0, baseY + (isBoatOrAir ? 1.55 : 1.25) + fy * 4.0, car.z + fz * 10.0];
       return { camPos, camTgt, activeYaw: chaseViewYaw, viewPitch: chasePitch };
     }
     // 1st-Person Cockpit Camera (centered helm/pilot seat for RHIB & Minicopter; US left seat for NYC cars!)
@@ -1238,7 +1312,8 @@ function computeCamera() {
     const lzSeat = car.category === 'water' ? -0.55 : (car.category === 'air' ? -0.28 : -0.16);
     const seatX = car.x + lxSeat * ca + lzSeat * sa;
     const seatZ = car.z - lxSeat * sa + lzSeat * ca;
-    const seatY = car.y + (car.seatH || 1.18) + Math.sin(performance.now() * 0.018) * Math.min(0.012, Math.abs(car.speed) * 0.0006);
+    const seatBaseY = car.category === 'land' && Number.isFinite(DriveSystem.smoothCamY) ? DriveSystem.smoothCamY : car.y;
+    const seatY = seatBaseY + (car.seatH || 1.18) + Math.sin(performance.now() * 0.018) * Math.min(0.010, Math.abs(car.speed) * 0.0005);
     const cockYaw = wrapAngle(car.yaw + Math.PI + DriveSystem.lookYaw + player.glanceYaw * 0.5);
     const cockPitch = Math.max(-0.55, Math.min(0.50, DriveSystem.lookPitch + player.glancePitch * 0.5));
     const cp = Math.cos(cockPitch), sp = Math.sin(cockPitch);
@@ -1247,24 +1322,28 @@ function computeCamera() {
   }
 
   const baseEyeH = 1.82 - player.crouchAmt * 0.62 - player.landDip;
-  const eyeY = player.footY + baseEyeH + Math.sin(player.bobPhase) * player.bobAmt;
+  const visualFootY = Number.isFinite(player.smoothFootY) ? player.smoothFootY : player.footY;
+  const eyeY = visualFootY + baseEyeH + Math.sin(player.bobPhase) * player.bobAmt;
   const viewYaw = wrapAngle(player.yaw + player.freeLookYaw + player.glanceYaw);
   const viewPitch = Math.max(-1.42, Math.min(1.32, player.pitch + player.freeLookPitch + player.glancePitch));
   const vcp = Math.cos(viewPitch), vsp = Math.sin(viewPitch);
   const vFwdX = -Math.sin(viewYaw) * vcp, vFwdY = vsp, vFwdZ = -Math.cos(viewYaw) * vcp;
 
   if (player.thirdPerson) {
-    // Authentic Rust Over-the-Shoulder 3rd-Person Camera aligned cleanly to viewYaw/viewPitch
+    // Authentic Rust Over-the-Shoulder 3rd-Person Camera with spring-damped collision arm!
     const rgtX = Math.cos(viewYaw), rgtZ = -Math.sin(viewYaw);
-    let camDist = 3.75;
-    for (let step = 0.55; step <= 3.75; step += 0.32) {
+    let targetDist = 3.75;
+    for (let step = 0.55; step <= 3.75; step += 0.30) {
       const tx = player.x - vFwdX * step + rgtX * 0.52;
       const tz = player.z - vFwdZ * step + rgtZ * 0.52;
-      if (collidesAt(tx, tz, player.footY + 0.6)) { camDist = Math.max(0.85, step - 0.42); break; }
+      if (collidesAt(tx, tz, visualFootY + 0.6)) { targetDist = Math.max(0.85, step - 0.42); break; }
     }
+    if (!Number.isFinite(player.smoothCamDist)) player.smoothCamDist = targetDist;
+    player.smoothCamDist += (targetDist - player.smoothCamDist) * (targetDist < player.smoothCamDist ? 0.38 : 0.14);
+    const camDist = player.smoothCamDist;
     const camPos = [
       player.x - vFwdX * camDist + rgtX * 0.52,
-      Math.max(player.footY + 0.55, eyeY + 0.36 - vFwdY * camDist * 0.72),
+      Math.max(visualFootY + 0.55, eyeY + 0.36 - vFwdY * camDist * 0.72),
       player.z - vFwdZ * camDist + rgtZ * 0.52
     ];
     const camTgt = [
