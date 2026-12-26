@@ -261,6 +261,8 @@ All street props are grouped cleanly inside **`function buildStreetDetails()`** 
   - `freeLookMax: 2.0` (`±115°`) → how far you can look over your shoulder when holding **`Alt`**.
   - `bodyTurnLimit: 0.62` (`~35°`) & `bodyFollowSpeed: 10.0` → how far your head turns before your standing feet/hips pivot to follow!
 - **Unlocked Hover Glance (`HEAD_GLANCE`):** right below `RUST_MOVE` in `js/movement.js` — tune `enabled`, `maxYaw`, `maxPitch`, `deadzone`, and `smooth`.
+- **Land, Water (RHIB) & Air (Minicopter) Vehicles + Low-Grade Fuel:** `js/movement.js` → search for `const DRIVABLE_CAR_SPAWNS = [`.
+  - Edit `maxSpd`, `accel`, `fuelBurn` (set `fuelBurn: 0` for infinite fuel!), or spawn positions `(x, y, z)` for any of the 8 NYC cars, the **Rust Harbor RHIB Speedboat**, or the **2 Rust Minicopters** (`Battery Park Helipad` & `16F 11 Wall Roof Terrace`). Press **`[R]`** anytime inside a vehicle to refuel with Low-Grade Fuel (`LGF`)!
 
 ### B. Starting Spawn Point & Fast-Travel Jump Spots
 - **Starting FPS Spawn:** `js/movement.js` → search for `const player = {`:

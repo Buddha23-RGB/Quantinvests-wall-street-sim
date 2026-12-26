@@ -130,7 +130,10 @@ const SoundFX = {
   satCrash() { this.tone(860, 120, 0.46, 'sawtooth', 0.072); this.tone(95, 36, 0.55, 'triangle', 0.085, 0.38); },
   heliWarning() { this.tone(880, 880, 0.09, 'square', 0.045); this.tone(1175, 1175, 0.11, 'square', 0.048, 0.11); },
   heartbeat() { this.tone(58, 42, 0.11, 'sine', 0.10); this.tone(52, 36, 0.13, 'sine', 0.085, 0.16); },
-  drink() { this.tone(360, 520, 0.09, 'sine', 0.05); this.tone(420, 620, 0.10, 'sine', 0.045, 0.11); }
+  drink() { this.tone(360, 520, 0.09, 'sine', 0.05); this.tone(420, 620, 0.10, 'sine', 0.045, 0.11); },
+  boatHorn() { this.tone(185, 180, 0.44, 'sawtooth', 0.068); this.tone(233, 228, 0.44, 'sawtooth', 0.058); },
+  rotorStart() { this.tone(58, 165, 0.42, 'sawtooth', 0.055); this.tone(110, 220, 0.38, 'triangle', 0.048, 0.18); },
+  refuel() { this.tone(220, 310, 0.10, 'sine', 0.055); this.tone(260, 370, 0.11, 'sine', 0.055, 0.11); this.tone(320, 440, 0.12, 'triangle', 0.055, 0.22); }
 };
 
 
@@ -1651,6 +1654,159 @@ function drawSculptedVehicle(targetG, vx, vy, vz, rotY, type = 'cab', opts = {})
   const wheelZ = isSuv ? 1.48 : 1.38;
   for (const wx of [-(wBody * 0.48), wBody * 0.48]) {
     for (const wz of [-wheelZ, wheelZ]) addRoundWheel(wx, wz, wheelR, 0.24, 10);
+  }
+}
+
+// =========================================================================
+// 3D SCULPTED RUST HARBOR RHIB SPEEDBOAT (Rigid-Hulled Inflatable Boat!)
+// =========================================================================
+function drawSculptedRHIB(targetG, x, y, z, rotY, opts = {}) {
+  const ca = Math.cos(rotY), sa = Math.sin(rotY);
+  const pitch = opts.pitchTilt || 0;
+  const roll = opts.rollTilt || 0;
+  const wp3 = (lx, ly, lz) => {
+    const py = ly + lz * Math.sin(pitch) - lx * Math.sin(roll);
+    return [x + lx * ca + lz * sa, y + py, z - lx * sa + lz * ca];
+  };
+  const hullCol = [0.16, 0.20, 0.25];
+  const tubeCol = [0.22, 0.24, 0.26];
+  const deckCol = [0.40, 0.44, 0.48];
+  const accent  = [0.00, 0.92, 0.98];
+  const chrome  = [0.76, 0.80, 0.85];
+  const spd = Math.abs(opts.speed || 0);
+
+  // Deep-V Fiberglass Hull & Non-Skid Deck
+  const [hx, hy, hz] = wp3(0, 0.32, -0.2);
+  addBox(targetG, 'solid', hx, hy, hz, 2.35, 0.68, 6.2, hullCol, { rotY });
+  const [dx, dy, dz] = wp3(0, 0.72, -0.2);
+  addBox(targetG, 'solid', dx, dy, dz, 2.15, 0.14, 5.8, deckCol, { rotY });
+  // Tapered Bow Nose
+  const [bnx, bny, bnz] = wp3(0, 0.54, 3.35);
+  addEllipsoid(targetG, 'solid', bnx, bny, bnz, 1.12, 0.56, 1.35, rotY, hullCol, 0, 8, 5);
+
+  // Iconic Thick Black/Charcoal Inflatable Rubber Pontoon Tubes wrapping Port, Starboard & Bow!
+  for (const sgn of [-1, 1]) {
+    addLimbSegment(targetG, 'solid', wp3(sgn * 1.24, 0.86, -3.15), wp3(sgn * 1.20, 0.92, 1.85), 0.40, 0.38, 10, tubeCol);
+    addLimbSegment(targetG, 'solid', wp3(sgn * 1.20, 0.92, 1.85),  wp3(sgn * 0.45, 1.04, 3.65), 0.38, 0.34, 8, tubeCol);
+    // Orange/Red Maritime Rescue Rub-Strake Stripe along inflatable tubes
+    addLimbSegment(targetG, 'solid', wp3(sgn * 1.56, 0.88, -2.75), wp3(sgn * 1.50, 0.94, 1.70), 0.06, 0.06, 5, [0.92, 0.32, 0.14], 0.35);
+  }
+  const [btx, bty, btz] = wp3(0, 1.06, 3.85);
+  addEllipsoid(targetG, 'solid', btx, bty, btz, 0.62, 0.34, 0.48, rotY, tubeCol, 0, 8, 4);
+
+  // Center Helm Console, Tinted Windshield, Cyan GPS Sonar & Steering Wheel
+  const [cx, cy, cz] = wp3(0, 1.32, 0.35);
+  addBox(targetG, 'solid', cx, cy, cz, 1.10, 1.08, 0.92, [0.84, 0.87, 0.90], { rotY });
+  const [wsx, wsy, wsz] = wp3(0, 2.02, 0.66);
+  addBox(targetG, 'solid', wsx, wsy, wsz, 1.04, 0.48, 0.08, [0.10, 0.24, 0.34], { rotY, emissive: 0.32 });
+  const [gx, gy, gz] = wp3(0, 1.66, 0.02);
+  addBox(targetG, 'solid', gx, gy, gz, 0.54, 0.26, 0.08, accent, { rotY, emissive: 0.92 });
+  // Low-Grade Fuel Red Jerrycan strapped inside deck!
+  const [fx, fy, fz] = wp3(0.68, 1.04, -1.65);
+  addBox(targetG, 'solid', fx, fy, fz, 0.36, 0.52, 0.26, [0.88, 0.16, 0.12], { rotY });
+
+  // Aft Stainless Radar Arch + Glowing Amber Marine Mast Light + Red/Green Nav Lights
+  for (const sgn of [-1, 1]) {
+    addLimbSegment(targetG, 'solid', wp3(sgn * 1.08, 1.05, -2.15), wp3(sgn * 0.86, 2.62, -2.55), 0.065, 0.055, 6, chrome);
+    const [nx, ny, nz] = wp3(sgn * 0.96, 2.68, -2.55);
+    addEllipsoid(targetG, 'solid', nx, ny, nz, 0.09, 0.09, 0.09, 0, sgn > 0 ? [1.0, 0.18, 0.14] : [0.16, 0.98, 0.42], 1.0, 6, 4);
+  }
+  addLimbSegment(targetG, 'solid', wp3(-0.88, 2.62, -2.55), wp3(0.88, 2.62, -2.55), 0.055, 0.055, 6, chrome);
+  const [ax, ay, az] = wp3(0, 2.85, -2.55);
+  addEllipsoid(targetG, 'solid', ax, ay, az, 0.14, 0.14, 0.14, 0, [1.0, 0.82, 0.20], 1.0, 6, 4);
+
+  // Twin High-Output Black Outboard Engines at Transom
+  for (const sgn of [-0.52, 0.52]) {
+    const [mx, my, mz] = wp3(sgn, 1.02, -3.48);
+    addBox(targetG, 'solid', mx, my, mz, 0.42, 0.72, 0.54, [0.10, 0.11, 0.14], { rotY });
+    addBox(targetG, 'solid', mx, my - 0.65, mz, 0.18, 0.78, 0.26, [0.16, 0.18, 0.22], { rotY });
+  }
+  // White Foaming Water Wake Ribbons behind transom when cruising!
+  if (spd > 1.8) {
+    const wLen = Math.min(9.5, spd * 0.36);
+    for (const sgn of [-0.85, 0.85]) {
+      addLimbSegment(targetG, 'solid', wp3(sgn, 0.06, -3.6), wp3(sgn * 1.9, 0.04, -3.6 - wLen), 0.22, 0.62, 5, [0.88, 0.96, 1.0], 0.55);
+    }
+  }
+}
+
+// =========================================================================
+// 3D SCULPTED RUST MINICOPTER (Open Scrap-Metal Gyrocopter + Spinning Rotors!)
+// =========================================================================
+function drawSculptedMinicopter(targetG, x, y, z, rotY, opts = {}) {
+  const ca = Math.cos(rotY), sa = Math.sin(rotY);
+  const pitch = opts.pitchTilt || 0;
+  const roll  = opts.rollTilt || 0;
+  const wp3 = (lx, ly, lz) => {
+    const py = ly + lz * Math.sin(pitch) - lx * Math.sin(roll);
+    return [x + lx * ca + lz * sa, y + py, z - lx * sa + lz * ca];
+  };
+  const rustMetal = [0.42, 0.32, 0.24];
+  const darkSteel = [0.16, 0.18, 0.21];
+  const seatCol   = [0.24, 0.18, 0.14];
+  const accent    = [0.98, 0.74, 0.18];
+  const rotorAng  = opts.rotorAngle || 0;
+  const spinning  = !!opts.spinning;
+
+  // 1. Twin Tubular Steel Landing Skids & Cross-Struts
+  for (const sgn of [-0.92, 0.92]) {
+    addLimbSegment(targetG, 'solid', wp3(sgn, 0.10, -1.75), wp3(sgn, 0.10, 1.85), 0.06, 0.06, 6, darkSteel);
+    addLimbSegment(targetG, 'solid', wp3(sgn, 0.10, 1.85),  wp3(sgn, 0.32, 2.25), 0.055, 0.05, 5, darkSteel);
+    addLimbSegment(targetG, 'solid', wp3(sgn, 0.10, -0.75), wp3(sgn * 0.55, 0.68, -0.60), 0.05, 0.05, 5, rustMetal);
+    addLimbSegment(targetG, 'solid', wp3(sgn, 0.10,  0.85), wp3(sgn * 0.55, 0.68,  0.70), 0.05, 0.05, 5, rustMetal);
+  }
+
+  // 2. Open Scrap-Metal Chassis Floor, Bucket Seats, Nose Cone & Spotlight
+  const [flx, fly, flz] = wp3(0, 0.68, 0.25);
+  addBox(targetG, 'solid', flx, fly, flz, 1.15, 0.16, 2.65, rustMetal, { rotY });
+  // Front Nose Fairing + Glowing LED Landing Searchlight
+  const [nx, ny, nz] = wp3(0, 0.88, 1.72);
+  addEllipsoid(targetG, 'solid', nx, ny, nz, 0.48, 0.32, 0.68, rotY, [0.58, 0.24, 0.16], 0, 8, 5);
+  const [lx, ly, lz] = wp3(0, 0.82, 2.34);
+  addEllipsoid(targetG, 'solid', lx, ly, lz, 0.14, 0.14, 0.10, rotY, [1.0, 0.96, 0.82], spinning ? 1.0 : 0.35, 6, 4);
+  // Pilot & Front Passenger Bucket Seats
+  for (const sz of [-0.35, 0.62]) {
+    const [sx, sy, szW] = wp3(0, 0.92, sz);
+    addBox(targetG, 'solid', sx, sy, szW, 0.56, 0.14, 0.48, seatCol, { rotY });
+    const [sbx, sby, sbz] = wp3(0, 1.28, sz - 0.22);
+    addBox(targetG, 'solid', sbx, sby, sbz, 0.52, 0.64, 0.12, seatCol, { rotY });
+  }
+
+  // 3. Tubular Open Roll-Cage Frame, Rear Engine Block & Red Low-Grade Fuel Tank!
+  for (const sgn of [-0.54, 0.54]) {
+    addLimbSegment(targetG, 'solid', wp3(sgn, 0.74, 1.48), wp3(sgn * 0.78, 1.98, 0.15), 0.042, 0.042, 5, darkSteel);
+    addLimbSegment(targetG, 'solid', wp3(sgn * 0.78, 1.98, 0.15), wp3(sgn * 0.65, 2.02, -0.95), 0.042, 0.042, 5, darkSteel);
+    addLimbSegment(targetG, 'solid', wp3(sgn, 0.74, -0.95), wp3(sgn * 0.65, 2.02, -0.95), 0.045, 0.045, 5, darkSteel);
+  }
+  addLimbSegment(targetG, 'solid', wp3(-0.42, 1.98, 0.15), wp3(0.42, 1.98, 0.15), 0.04, 0.04, 5, darkSteel);
+  // Exposed Rear Engine & Bright Red Low-Grade Fuel Drum
+  const [ex, ey, ez] = wp3(0, 1.18, -1.18);
+  addBox(targetG, 'solid', ex, ey, ez, 0.78, 0.72, 0.78, [0.22, 0.25, 0.28], { rotY });
+  const [ftx, fty, ftz] = wp3(0.48, 1.32, -0.82);
+  addCylinder(targetG, 'solid', ftx, fty, ftz, 0.16, 0.16, 0.56, 8, [0.88, 0.18, 0.14], 0.15);
+
+  // 4. Tail Boom, Vertical Fin, Glowing Red Tail Beacon & Spinning Tail Rotor
+  addLimbSegment(targetG, 'solid', wp3(0, 1.15, -1.35), wp3(0, 1.28, -4.15), 0.16, 0.09, 7, rustMetal);
+  const [tfx, tfy, tfz] = wp3(0, 1.62, -4.05);
+  addBox(targetG, 'solid', tfx, tfy, tfz, 0.09, 0.92, 0.68, [0.58, 0.24, 0.16], { rotY });
+  const [tbx, tby, tbz] = wp3(0, 2.12, -4.05);
+  addEllipsoid(targetG, 'solid', tbx, tby, tbz, 0.09, 0.09, 0.09, 0, [1.0, 0.22, 0.16], 1.0, 6, 4);
+  const trC = wp3(0.20, 1.32, -4.08);
+  const trA = rotorAng * 2.4;
+  addLimbSegment(targetG, 'solid',
+    [trC[0], trC[1] + Math.sin(trA) * 0.55, trC[2] + Math.cos(trA) * 0.55 * ca],
+    [trC[0], trC[1] - Math.sin(trA) * 0.55, trC[2] - Math.cos(trA) * 0.55 * ca],
+    0.04, 0.04, 4, darkSteel
+  );
+
+  // 5. Tall Main Rotor Mast & Twin Spinning Main Rotor Blades!
+  addLimbSegment(targetG, 'solid', wp3(0, 1.42, -0.88), wp3(0, 2.52, -0.88), 0.10, 0.08, 7, darkSteel);
+  const [mhx, mhy, mhz] = wp3(0, 2.56, -0.88);
+  addCylinder(targetG, 'solid', mhx, mhy, mhz, 0.22, 0.22, 0.16, 8, accent, 0.25);
+  const bladeLen = 6.8;
+  addBox(targetG, 'solid', mhx, mhy + 0.06, mhz, bladeLen, 0.055, spinning ? 0.34 : 0.22, [0.12, 0.14, 0.17], { rotY: rotorAng });
+  if (spinning) {
+    addBox(targetG, 'solid', mhx, mhy + 0.05, mhz, 0.34, 0.045, bladeLen, [0.14, 0.16, 0.20], { rotY: rotorAng + 0.5 });
   }
 }
 

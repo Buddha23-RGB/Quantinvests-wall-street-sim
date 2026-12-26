@@ -308,14 +308,15 @@ const SPOTS = {
   lobby:       { x: 10.5, y: 1.2,  z: 9.2,  yaw: -0.35,   pitch: 0.02, orbit: [13, 5, 0, 0.6, 0.55, 36],     label: '11 Wall Lobby & Elevator', mode: 'fps' },
   mezzanine:   { x: -11.5,y: 7.2,  z: -18.5,yaw: Math.PI, pitch: -0.06,orbit: [-14, 10, -18, 0.8, 0.45, 32], label: '2F Bell & Green Card Office', mode: 'fps' },
   vault:       { x: 13.5, y: 1.2,  z: -5.5, yaw: 0.0,     pitch: 0.02, orbit: [13, 5, -14, 0.5, 0.55, 32],   label: '1F Gold Vault Door (Blue Card)', mode: 'fps' },
-  roof:        { x: 10.0, y: 62.5, z: 8.0,  yaw: -1.1,    pitch: -0.08, orbit: [14, 65, 6, 0.6, 0.35, 38],    label: '16F 11 Wall Roof Hack Crate', mode: 'fps' },
+  roof:        { x: 10.0, y: 62.5, z: 8.0,  yaw: -1.1,    pitch: -0.08, orbit: [14, 65, 6, 0.6, 0.35, 38],    label: '16F Roof Hack Crate & Minicopter', mode: 'fps' },
   subwayStreet:{ x: 29.5, y: 0.24, z: 22.8, yaw: 0.0,     pitch: -0.08, orbit: [29.5, 5, 14, 0.45, 0.38, 34], label: 'Wall St MTA Subway Entrance', mode: 'fps' },
   subway:      { x: -8.0, y: -5.8, z: -9.5, yaw: 2.85,    pitch: -0.02, orbit: [-4, -3, -6, 0.7, 0.42, 48],   label: 'B1 Subway & Fuse Breaker', mode: 'fps' },
   tunnelWest:  { x: -34,  y: -5.8, z: 0.0,  yaw: Math.PI/2, pitch: 0.0,orbit: [-55, -2, 0, 0.4, 0.5, 50],    label: 'B1 West Subway Tunnel → Trinity', mode: 'fps' },
   tunnelNorth: { x: -10,  y: -5.8, z: -26,  yaw: 0.0,     pitch: 0.0,  orbit: [-10, -2, -55, 0.6, 0.5, 55],  label: 'B1 North Subway Tunnel → Fulton', mode: 'fps' },
   sewerHub:    { x: -8.0, y: -10.0,z: 31.0, yaw: Math.PI, pitch: -0.02,orbit: [-8, -8, 31, 0.65, 0.42, 42],   label: 'B2 Sewer Central Junction (Broad & Wall)', mode: 'fps' },
   sewerHarbor: { x: -35.0,y: -10.0,z: 252.0,yaw: 0.0,     pitch: -0.02,orbit: [-35, -8, 252, 0.65, 0.42, 42], label: 'B2 Harbor Outfall Smuggler Culvert', mode: 'fps' },
-  harbor:      { x: -35.0,y: 1.2,  z: 280.0,yaw: 0.85,    pitch: 0.02, orbit: [-46, 14, 296, 0.88, 0.34, 86], label: 'Battery Park Harbor & Cargo Ship', mode: 'fps' },
+  harbor:      { x: -35.0,y: 1.2,  z: 318.0,yaw: Math.PI, pitch: -0.06, orbit: [-42, 14, 305, 0.88, 0.34, 86], label: 'Battery Park Pier, RHIB Boat & Cargo Ship', mode: 'fps' },
+  heliport:    { x: -16.5,y: 0.28, z: 258.0,yaw: -Math.PI/2,pitch: 0.02,orbit: [-10, 12, 260, 0.65, 0.34, 46], label: 'Battery Park Helipad & Minicopter', mode: 'fps' },
   fedVault:    { x: 94,   y: 0.0,  z: -97,  yaw: 0.0,     pitch: 0.06, orbit: [94, 14, -120, 0.5, 0.35, 62],  label: 'Federal Reserve Bullion Vault', mode: 'fps' },
   fultonInt:   { x: -20,  y: 0.2,  z: -172.5,yaw: 0.0,    pitch: 0.14, orbit: [-20, 12, -182, 0.5, 0.36, 48], label: 'Fulton Transit Oculus Concourse', mode: 'fps' },
   fedHall:     { x: 48,   y: 0.0,  z: 24,   yaw: 0.0,     pitch: 0.14, orbit: [48, 14, 2, 0.5, 0.3, 56],     label: 'Federal Hall National Memorial', mode: 'fps' },
@@ -875,6 +876,17 @@ function buildNYSEComplex() {
   addBox(exteriorShell, 'marble', 23.5, 63.2,  -6.0, 0.7,  1.4, 33.4, warmStone, { collide: true });
   // Rooftop Elevator Penthouse Door (X=7.5, Z=5.8, Y=62.5)
   addBox(exteriorShell, 'solid', 7.5, 64.5, 5.4, 3.0, 4.0, 1.2, [0.22, 0.25, 0.28], { collide: true });
+  // Painted 16F Rooftop Minicopter Helipad ("H") on East South Terrace (X=19.2, Z=5.2, Y=62.60)
+  {
+    const hx = 19.2, hz = 5.2, hy = 62.61;
+    addCylinder(exteriorShell, 'solid', hx, hy, hz, 3.3, 3.3, 0.04, 16, [0.16, 0.18, 0.22]);
+    addBox(exteriorShell, 'solid', hx - 0.95, hy + 0.03, hz, 0.32, 0.03, 2.3, [0.98, 0.80, 0.14], { emissive: 0.75 });
+    addBox(exteriorShell, 'solid', hx + 0.95, hy + 0.03, hz, 0.32, 0.03, 2.3, [0.98, 0.80, 0.14], { emissive: 0.75 });
+    addBox(exteriorShell, 'solid', hx,        hy + 0.03, hz, 1.9,  0.03, 0.32,[0.98, 0.80, 0.14], { emissive: 0.75 });
+    for (const [bx, bz] of [[-2.6,-2.6],[2.6,-2.6],[-2.6,2.6],[2.6,2.6]]) {
+      addEllipsoid(exteriorShell, 'solid', hx + bx, hy + 0.16, hz + bz, 0.14, 0.14, 0.14, 0, [1.0, 0.76, 0.14], 1.0, 6, 4);
+    }
+  }
 
   // Upper Setbacks above Terrace (shifted slightly north so South Roof Deck Z: 5.5..10.2 is wide open!)
   addBox(exteriorShell, 'towerWin', twX, 68.0, twZ - 5.5, 15.6, 11.0, 20.5, marble, { collide: true, uvTile: 12 });
@@ -1600,6 +1612,22 @@ function buildManhattanWorld() {
   addPickup('fuse', bat.x, 0.85, bat.z + 12, 'HARBOR ELECTRIC FUSE');
   addPickup('hw_ram', bat.x, 1.65, bat.z + 18, 'SALVAGE DROP: 256GB ECC DDR5 RAM KIT (FREE HQ LAB INSTALL!)');
   addCrate(bat.x, 0, bat.z + 8, 1);
+
+  // Floating Timber Boat-Launch Finger Dock at South Tip of Battery Pier (for boarding the Rust RHIB Speedboat!)
+  addBox(baseWorld, 'woodPanel', bat.x, 0.38, bat.z + 57.5, 6.2, 0.42, 4.8, [0.66, 0.56, 0.44], { uvTile: 3 });
+  floorZones.push({ minX: bat.x - 3.2, maxX: bat.x + 3.2, minZ: bat.z + 54.8, maxZ: bat.z + 60.2, y0: 0.62, y1: 0.62, axis: null });
+  // Battery Park Waterfront Asphalt Helipad ("H") East of Pier (X=-10.0, Z=258.0) for the Waterfront Minicopter!
+  {
+    const hx = -10.0, hz = 258.0, hy = 0.28;
+    addCylinder(baseWorld, 'solid', hx, hy, hz, 5.4, 5.6, 0.14, 16, [0.16, 0.18, 0.21]);
+    addBox(baseWorld, 'solid', hx - 1.35, hy + 0.08, hz, 0.42, 0.04, 3.4, [0.98, 0.80, 0.14], { emissive: 0.72 });
+    addBox(baseWorld, 'solid', hx + 1.35, hy + 0.08, hz, 0.42, 0.04, 3.4, [0.98, 0.80, 0.14], { emissive: 0.72 });
+    addBox(baseWorld, 'solid', hx,        hy + 0.08, hz, 2.7,  0.04, 0.42,[0.98, 0.80, 0.14], { emissive: 0.72 });
+    for (const [bx, bz] of [[-4.1,-4.1],[4.1,-4.1],[-4.1,4.1],[4.1,4.1]]) {
+      addEllipsoid(baseWorld, 'solid', hx + bx, hy + 0.22, hz + bz, 0.18, 0.18, 0.18, 0, [0.00, 0.95, 1.00], 1.0, 6, 4);
+    }
+    floorZones.push({ minX: hx - 5.6, maxX: hx + 5.6, minZ: hz - 5.6, maxZ: hz + 5.6, y0: 0.34, y1: 0.34, axis: null });
+  }
 
   // Structured City-Block Financial District Skyscrapers (100% aligned inside city blocks with >= 4.2m sidewalks & ZERO road/intersection overlap!)
   const rng = mulberry32(202612);
@@ -3127,6 +3155,24 @@ function drawRustMap() {
     ctx.font = '800 11px sans-serif'; ctx.textAlign = 'center';
     ctx.fillStyle = '#071a2b'; ctx.fillText(m.short,mx+1,my-10); ctx.fillStyle = '#ffffff'; ctx.fillText(m.short,mx,my-11);
   });
+
+  // Live Drivable RHIB Speedboat & Minicopters on 2D Blueprint Map!
+  if (typeof DRIVABLE_CARS !== 'undefined') {
+    for (const v of DRIVABLE_CARS) {
+      if (v.category !== 'water' && v.category !== 'air') continue;
+      const [vx, vy] = w2m(v.x, v.z);
+      const isAir = v.category === 'air';
+      ctx.save();
+      ctx.beginPath(); ctx.arc(vx, vy, 6.2, 0, Math.PI * 2);
+      ctx.fillStyle = isAir ? 'rgba(250,204,21,0.28)' : 'rgba(56,189,248,0.32)'; ctx.fill();
+      ctx.strokeStyle = isAir ? '#facc15' : '#38bdf8'; ctx.lineWidth = 1.8; ctx.stroke();
+      ctx.font = '900 9px monospace'; ctx.textAlign = 'center';
+      const tag = isAir ? '🚁 MINI' : '🚤 RHIB';
+      ctx.fillStyle = '#071a2b'; ctx.fillText(tag, vx + 1, vy - 9);
+      ctx.fillStyle = isAir ? '#fef08a' : '#7dd3fc'; ctx.fillText(tag, vx, vy - 10);
+      ctx.restore();
+    }
+  }
 
   // Live Rust Dynamic World Events on 2D Blueprint Map (Cargo Ship, Airdrops, Patrol Heli, Satellite Crash!)
   if (typeof WorldEventSystem !== 'undefined') {

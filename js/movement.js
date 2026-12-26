@@ -75,16 +75,23 @@ let hoverLookActive = false, hoverLastMX = 0, hoverLastMY = 0, lastHoverMoveMs =
 // Walk up to any curbside Wall St / Broad St car and press [E] to drive!
 // =========================================================================
 const DRIVABLE_CAR_SPAWNS = [
-  { id: 'car_hq_sedan',   name: 'Black Wall St Town Car',  type: 'sedan', bodyCol: [0.10, 0.12, 0.16], x: -1.4,  y: 0.16, z: 58.0, yaw: 0.0,       maxSpd: 32, accel: 16.5, seatH: 1.18 },
-  { id: 'car_apt_cab',    name: 'NYC Yellow Medallion Cab',type: 'cab',   bodyCol: [0.96, 0.74, 0.10], x: -1.4,  y: 0.16, z: 79.0, yaw: 0.0,       maxSpd: 29, accel: 15.0, seatH: 1.18 },
-  { id: 'car_apt_sport',  name: 'Silver Executive Sport',  type: 'sedan', bodyCol: [0.34, 0.38, 0.44], x: -1.4,  y: 0.16, z: 89.0, yaw: 0.0,       maxSpd: 36, accel: 19.0, seatH: 1.16 },
-  { id: 'car_cafe_suv',   name: 'Black Executive SUV',     type: 'suv',   bodyCol: [0.11, 0.13, 0.17], x: -14.2, y: 0.16, z: 60.0, yaw: Math.PI,   maxSpd: 28, accel: 14.5, seatH: 1.38 },
-  { id: 'car_wall_navy',  name: 'Navy Wall St Sedan',      type: 'sedan', bodyCol: [0.12, 0.15, 0.22], x:  74.0, y: 0.16, z: 23.4, yaw: Math.PI/2, maxSpd: 32, accel: 16.5, seatH: 1.18 },
-  { id: 'car_wall_cab',   name: 'East Wall St Yellow Cab', type: 'cab',   bodyCol: [0.96, 0.74, 0.10], x:  86.0, y: 0.16, z: 23.4, yaw: Math.PI/2, maxSpd: 29, accel: 15.0, seatH: 1.18 },
-  { id: 'car_nypd_cruiser',name:'NYPD 1st Precinct Cruiser',type:'police',bodyCol: [0.94, 0.96, 0.98], x: -14.2, y: 0.16, z: 88.0, yaw: Math.PI,   maxSpd: 38, accel: 21.0, seatH: 1.20 },
-  { id: 'car_fdny_truck', name: 'FDNY Ladder 10 Fire Truck',type:'fire',  bodyCol: [0.84, 0.11, 0.12], x:  71.0, y: 0.16, z: 36.6, yaw: -Math.PI/2,maxSpd: 26, accel: 13.5, seatH: 1.88 }
+  { id: 'car_hq_sedan',     name: 'Black Wall St Town Car',     category: 'land',  type: 'sedan',      bodyCol: [0.10, 0.12, 0.16], x: -1.4,  y: 0.16,  z: 58.0,  yaw: 0.0,        maxSpd: 32, accel: 16.5, seatH: 1.18, fuelBurn: 0.40 },
+  { id: 'car_apt_cab',      name: 'NYC Yellow Medallion Cab',   category: 'land',  type: 'cab',        bodyCol: [0.96, 0.74, 0.10], x: -1.4,  y: 0.16,  z: 79.0,  yaw: 0.0,        maxSpd: 29, accel: 15.0, seatH: 1.18, fuelBurn: 0.40 },
+  { id: 'car_apt_sport',    name: 'Silver Executive Sport',     category: 'land',  type: 'sedan',      bodyCol: [0.34, 0.38, 0.44], x: -1.4,  y: 0.16,  z: 89.0,  yaw: 0.0,        maxSpd: 36, accel: 19.0, seatH: 1.16, fuelBurn: 0.45 },
+  { id: 'car_cafe_suv',     name: 'Black Executive SUV',        category: 'land',  type: 'suv',        bodyCol: [0.11, 0.13, 0.17], x: -14.2, y: 0.16,  z: 60.0,  yaw: Math.PI,    maxSpd: 28, accel: 14.5, seatH: 1.38, fuelBurn: 0.45 },
+  { id: 'car_wall_navy',    name: 'Navy Wall St Sedan',         category: 'land',  type: 'sedan',      bodyCol: [0.12, 0.15, 0.22], x:  74.0, y: 0.16,  z: 23.4,  yaw: Math.PI/2,  maxSpd: 32, accel: 16.5, seatH: 1.18, fuelBurn: 0.40 },
+  { id: 'car_wall_cab',     name: 'East Wall St Yellow Cab',    category: 'land',  type: 'cab',        bodyCol: [0.96, 0.74, 0.10], x:  86.0, y: 0.16,  z: 23.4,  yaw: Math.PI/2,  maxSpd: 29, accel: 15.0, seatH: 1.18, fuelBurn: 0.40 },
+  { id: 'car_nypd_cruiser', name: 'NYPD 1st Precinct Cruiser',  category: 'land',  type: 'police',     bodyCol: [0.94, 0.96, 0.98], x: -14.2, y: 0.16,  z: 88.0,  yaw: Math.PI,    maxSpd: 38, accel: 21.0, seatH: 1.20, fuelBurn: 0.45 },
+  { id: 'car_fdny_truck',   name: 'FDNY Ladder 10 Fire Truck',  category: 'land',  type: 'fire',       bodyCol: [0.84, 0.11, 0.12], x:  71.0, y: 0.16,  z: 36.6,  yaw: -Math.PI/2, maxSpd: 26, accel: 13.5, seatH: 1.88, fuelBurn: 0.55 },
+  // Step 37 — Authentic Rust Water & Air Vehicles (Low-Grade Fuel!)
+  { id: 'boat_harbor_rhib', name: 'Rust Harbor RHIB Speedboat', category: 'water', type: 'rhib',       bodyCol: [0.22, 0.24, 0.26], x: -35.0, y: -0.34, z: 334.2, yaw: 0.0,        maxSpd: 26, accel: 15.0, seatH: 1.92, fuelBurn: 1.05 },
+  { id: 'heli_harbor_mini', name: 'Waterfront Rust Minicopter', category: 'air',   type: 'minicopter', bodyCol: [0.42, 0.32, 0.24], x: -10.0, y: 0.36,  z: 258.0, yaw: Math.PI,    maxSpd: 34, accel: 18.0, seatH: 1.52, fuelBurn: 1.30 },
+  { id: 'heli_16f_mini',    name: '16F Rooftop Rust Minicopter',category: 'air',   type: 'minicopter', bodyCol: [0.42, 0.32, 0.24], x:  19.2, y: 62.62, z: 5.2,   yaw: 0.0,        maxSpd: 34, accel: 18.0, seatH: 1.52, fuelBurn: 1.30 }
 ];
-const DRIVABLE_CARS = DRIVABLE_CAR_SPAWNS.map(c => ({ ...c, speed: 0, steer: 0, braking: false, boost: false }));
+const DRIVABLE_CARS = DRIVABLE_CAR_SPAWNS.map(c => ({
+  ...c, speed: 0, steer: 0, braking: false, boost: false,
+  fuel: 100, maxFuel: 100, vy: 0, pitchTilt: 0, rollTilt: 0, rotorAngle: 0, rotorSpd: 0
+}));
 
 const DriveSystem = {
   activeCar: null,
@@ -92,11 +99,15 @@ const DriveSystem = {
   lookPitch: -0.05,
   chaseYaw: 0,
   hornCooldown: 0,
+  fuelWarnCd: 0,
 
   resetCars() {
     if (this.activeCar) this.exit(true);
     DRIVABLE_CAR_SPAWNS.forEach((sp, i) => {
-      Object.assign(DRIVABLE_CARS[i], { ...sp, speed: 0, steer: 0, braking: false, boost: false });
+      Object.assign(DRIVABLE_CARS[i], {
+        ...sp, speed: 0, steer: 0, braking: false, boost: false,
+        fuel: 100, maxFuel: 100, vy: 0, pitchTilt: 0, rollTilt: 0, rotorAngle: 0, rotorSpd: 0
+      });
     });
   },
   enter(car) {
@@ -104,45 +115,176 @@ const DriveSystem = {
     if (camMode !== 'fps') setMode('fps');
     this.activeCar = car;
     this.lookYaw = 0;
-    this.lookPitch = -0.05;
+    this.lookPitch = car.category === 'air' ? -0.10 : -0.05;
     this.chaseYaw = car.yaw;
     player.vx = 0; player.vy = 0; player.vz = 0;
     player.x = car.x; player.z = car.z; player.footY = car.y;
     player.yaw = wrapAngle(car.yaw + Math.PI);
     player.bodyYaw = player.yaw;
     resetHeadGlance(true);
-    if (typeof SoundFX !== 'undefined' && SoundFX.engineStart) SoundFX.engineStart();
+    if (car.category === 'air') {
+      if (typeof SoundFX !== 'undefined' && SoundFX.rotorStart) SoundFX.rotorStart();
+    } else if (typeof SoundFX !== 'undefined' && SoundFX.engineStart) {
+      SoundFX.engineStart();
+    }
     const hud = document.getElementById('drive-hud');
     if (hud) hud.classList.add('active');
     const nm = document.getElementById('dh-car-name');
     if (nm) nm.textContent = car.name.toUpperCase();
+    const unitEl = document.getElementById('dh-unit');
+    if (unitEl) unitEl.textContent = car.category === 'land' ? 'MPH' : 'KTS';
+    const rpmLbl = document.getElementById('dh-rpm-title');
+    if (rpmLbl) rpmLbl.textContent = car.category === 'air' ? 'ROTOR' : (car.category === 'water' ? 'OUTBOARD' : 'RPM');
+    const hintEl = document.getElementById('dh-hint');
+    if (hintEl) {
+      hintEl.textContent = car.category === 'air'
+        ? 'Space Climb • Ctrl/Q Descend • W/S Fly • A/D Yaw • Shift Surge • R Refuel (LGF) • V View • E Land & Exit'
+        : car.category === 'water'
+        ? 'W/S Throttle • A/D Rudder • Shift Boost • H Foghorn • R Refuel (LGF) • V Helm/Chase • E Disembark Pier/Ship'
+        : 'W/S Gas/Brake • A/D Steer • Space Drift • Shift Boost • H Horn • R Refuel (LGF) • V Cockpit/Chase • E Exit';
+    }
     this.syncViewTag();
-    showToast(`🚗 ENTERED ${car.name.toUpperCase()} — W/S Gas/Brake • A/D Steer • Space Drift • H Horn • V Cockpit/Chase • E Exit`);
+    this.syncFuelHUD(car);
+    if (car.category === 'air') {
+      showToast(`🚁 PILOTING ${car.name.toUpperCase()} — Space Climb • Ctrl/Q Descend • W/S Fly • A/D Turn • R Refuel • V Chase • E Land & Exit`);
+    } else if (car.category === 'water') {
+      showToast(`🚤 BOARDED ${car.name.toUpperCase()} — Sail Hudson & East River, all 15 Piers & Cargo Ship! R Refuel • H Horn • E Disembark`);
+    } else {
+      showToast(`🚗 ENTERED ${car.name.toUpperCase()} — W/S Gas/Brake • A/D Steer • Space Drift • R Refuel • H Horn • V Cockpit/Chase • E Exit`);
+    }
+  },
+  refuel() {
+    const car = this.activeCar;
+    if (!car) {
+      showToast('⛽ Enter a Car, RHIB Speedboat, or Minicopter first, then press [R] to pour Low-Grade Fuel!');
+      return;
+    }
+    if (car.fuel >= 99.5) {
+      showToast(`⛽ ${car.name.toUpperCase()} tank is already full (100% LGF)!`);
+      return;
+    }
+    const need = Math.ceil(car.maxFuel - car.fuel);
+    const inv = (typeof MonumentSystem !== 'undefined' && MonumentSystem.inv) ? MonumentSystem.inv : null;
+    let avail = inv && Number.isFinite(inv.lgf) ? inv.lgf : 0;
+    if (avail <= 0) {
+      if (player.scrap >= 15) {
+        player.scrap -= 15;
+        avail = 50;
+        if (inv) inv.lgf = 50;
+        showToast('🛢️ Refined +50 Low-Grade Fuel from 15 Scrap!');
+      } else {
+        showToast('⛽ Out of Low-Grade Fuel (LGF) — loot crates/airdrops or carry 15 Scrap for emergency fuel!');
+        return;
+      }
+    }
+    const pour = Math.min(avail, Math.min(50, need));
+    car.fuel = Math.min(car.maxFuel, car.fuel + pour);
+    if (inv) { inv.lgf = Math.max(0, (inv.lgf || 0) - pour); MonumentSystem.syncUI(); }
+    if (typeof SoundFX !== 'undefined' && SoundFX.refuel) SoundFX.refuel();
+    this.syncFuelHUD(car);
+    showToast(`⛽ REFUELED +${pour} LGF → ${Math.round(car.fuel)}% Tank (${inv ? inv.lgf : 0} LGF remaining)`);
+  },
+  syncFuelHUD(car) {
+    const fBar = document.getElementById('dh-fuel-bar');
+    const fVal = document.getElementById('dh-fuel-val');
+    const pct = Math.max(0, Math.min(100, Math.round((car.fuel / (car.maxFuel || 100)) * 100)));
+    if (fBar) {
+      fBar.style.width = `${pct}%`;
+      fBar.style.background = pct < 20 ? '#ff4d5a' : (pct < 45 ? '#f5c841' : '#fb923c');
+    }
+    if (fVal) fVal.textContent = `${pct}% LGF [R]`;
+  },
+  getGroundBelowAir(x, z, y) {
+    let gy = Math.max(-0.2, getFloorHeight(x, z, y + 0.5));
+    // Check Docked Cargo Ship walkable deck (Y = 2.48)
+    if (typeof WorldEventSystem !== 'undefined' && WorldEventSystem.cargo && WorldEventSystem.cargo.active && WorldEventSystem.cargo.state === 'docked') {
+      const cg = WorldEventSystem.cargo;
+      if (Math.abs(x - cg.x) < 6.8 && Math.abs(z - cg.z) < 23.0) gy = Math.max(gy, 2.48);
+    }
+    // Check Battery Park Pier deck (Y = 1.2)
+    if (x > -46.2 && x < -23.8 && z > 265 && z < 327) gy = Math.max(gy, 1.22);
+    // Check roof tops of procedural & landmark buildings so Minicopter can land on skyscrapers!
+    if (typeof buildingFootprints !== 'undefined') {
+      for (const b of buildingFootprints) {
+        if (Math.abs(x - b.x) <= b.w * 0.5 && Math.abs(z - b.z) <= b.d * 0.5 && y >= b.h - 2.5) {
+          gy = Math.max(gy, b.h + 0.05);
+        }
+      }
+    }
+    return gy;
   },
   exit(silent = false) {
     const car = this.activeCar;
     if (!car) return;
-    car.speed *= 0.25;
+    if (!silent && car.category === 'air') {
+      const gy = this.getGroundBelowAir(car.x, car.z, car.y);
+      const agl = car.y - gy;
+      if (agl > 3.2) {
+        showToast(`🚁 TOO HIGH TO EXIT (${Math.round(agl)}m AGL) — Hold [Ctrl] or [Q] to land on a roof, street, or pier first!`);
+        return;
+      }
+      car.y = gy + 0.06;
+      car.vy = 0; car.speed = 0; car.pitchTilt = 0; car.rollTilt = 0;
+    }
+    car.speed *= 0.22;
     car.braking = false;
     car.boost = false;
     const ca = Math.cos(car.yaw), sa = Math.sin(car.yaw);
-    // Try driver-side (left = +2.05 local X), then passenger-side (-2.05), then rear (-3.0 local Z)
-    const candidates = [
-      [car.x + 2.05 * ca, car.z - 2.05 * sa],
-      [car.x - 2.05 * ca, car.z + 2.05 * sa],
-      [car.x - 3.1 * sa,  car.z - 3.1 * ca]
-    ];
-    let ex = car.x, ez = car.z;
-    for (const [tx, tz] of candidates) {
-      if (!collidesAt(tx, tz, car.y)) { ex = tx; ez = tz; break; }
+    let ex = car.x, ez = car.z, ey = car.y;
+
+    if (car.category === 'water') {
+      // Check if adjacent to Battery Park Pier, Docked Cargo Ship, or any of the 15 Waterfront Finger Piers!
+      let docked = false;
+      if (typeof WorldEventSystem !== 'undefined' && WorldEventSystem.cargo && WorldEventSystem.cargo.active && WorldEventSystem.cargo.state === 'docked') {
+        const cg = WorldEventSystem.cargo;
+        if (Math.hypot(car.x - cg.x, car.z - cg.z) < 28) {
+          ex = cg.x; ez = cg.z - 5.0; ey = 2.48; docked = true;
+        }
+      }
+      if (!docked && car.x > -56 && car.x < -14 && car.z > 260 && car.z < 346) {
+        ex = -35.0; ez = 326.5; ey = 1.22; docked = true;
+      }
+      if (!docked && typeof WATERFRONT_PIERS !== 'undefined') {
+        for (const p of WATERFRONT_PIERS) {
+          if (Math.hypot(car.x - p.x, car.z - p.z) < Math.max(p.w, p.d) * 0.68 + 10) {
+            ex = p.x; ez = p.z; ey = 1.35; docked = true; break;
+          }
+        }
+      }
+      if (!docked) {
+        if (!silent) {
+          // Gently return to Battery Park Pier if disembarking in open water
+          ex = -35.0; ez = 326.5; ey = 1.22;
+          car.x = -35.0; car.z = 334.2; car.yaw = 0.0; car.speed = 0;
+          showToast('🚤 RHIB auto-moored back at Battery Park Pier — stepped ashore safely!');
+        } else {
+          ex = -35.0; ez = 326.5; ey = 1.22;
+        }
+      }
+    } else {
+      // Try driver-side (left = +2.25 local X), then passenger-side (-2.25), then rear (-3.2 local Z)
+      const candidates = [
+        [car.x + 2.25 * ca, car.z - 2.25 * sa],
+        [car.x - 2.25 * ca, car.z + 2.25 * sa],
+        [car.x - 3.2 * sa,  car.z - 3.2 * ca]
+      ];
+      for (const [tx, tz] of candidates) {
+        if (!collidesAt(tx, tz, car.y)) { ex = tx; ez = tz; break; }
+      }
+      ey = car.category === 'air' ? Math.max(0, this.getGroundBelowAir(ex, ez, car.y)) : getFloorHeight(ex, ez, car.y);
     }
+
     this.activeCar = null;
     player.x = ex; player.z = ez;
-    player.footY = getFloorHeight(ex, ez, car.y);
+    player.footY = ey;
     snapPlayerHeading(wrapAngle(car.yaw + Math.PI), -0.02);
     const hud = document.getElementById('drive-hud');
     if (hud) hud.classList.remove('active');
-    if (!silent) showToast(`🚶 EXITED ${car.name.toUpperCase()} — Car parked safely at ${getGridCoord(car.x, car.z)}`);
+    if (!silent && car.category !== 'water') {
+      showToast(`🚶 EXITED ${car.name.toUpperCase()} — Parked safely at ${getGridCoord(car.x, car.z)}`);
+    } else if (!silent && car.category === 'water' && car.z !== 334.2) {
+      showToast(`⚓ MOORED ${car.name.toUpperCase()} & STEPPED ASHORE at ${getGridCoord(ex, ez)}!`);
+    }
   },
   syncViewTag() {
     const vt = document.getElementById('dh-view-tag');
@@ -151,7 +293,13 @@ const DriveSystem = {
   honk() {
     if (!this.activeCar || this.hornCooldown > 0) return;
     this.hornCooldown = 0.42;
-    if (this.activeCar.type === 'police') {
+    if (this.activeCar.category === 'water') {
+      if (typeof SoundFX !== 'undefined' && SoundFX.boatHorn) SoundFX.boatHorn();
+      showToast('🚢 MARINE AIR HORN! — NY Harbor RHIB');
+    } else if (this.activeCar.category === 'air') {
+      if (typeof SoundFX !== 'undefined' && SoundFX.heliWarning) SoundFX.heliWarning();
+      showToast('🚁 MINICOPTER AIRSPACE BEACON PING!');
+    } else if (this.activeCar.type === 'police') {
       if (typeof SoundFX !== 'undefined' && SoundFX.sirenPolice) SoundFX.sirenPolice();
       showToast('🚨 NYPD SIREN YELP! — 1st Precinct Patrol');
     } else if (this.activeCar.type === 'fire') {
@@ -161,6 +309,18 @@ const DriveSystem = {
       if (typeof SoundFX !== 'undefined' && SoundFX.carHorn) SoundFX.carHorn();
       showToast('📯 BEEP BEEP! — Wall Street Horn');
     }
+  },
+  isNavigableWater(nx, nz) {
+    if (nx < -374 || nx > 374 || nz < -334 || nz > 415) return false;
+    if (typeof pointInPoly === 'function') {
+      if (pointInPoly(nx, nz, MANHATTAN_POLY)) return false;
+      if (pointInPoly(nx, nz, BROOKLYN_POLY)) return false;
+      if (pointInPoly(nx, nz, JERSEY_POLY)) return false;
+    }
+    // Keep clear of solid Battery Park Pier pilings & Moored NY Ferry
+    if (nx > -47.5 && nx < -22.5 && nz > 263 && nz < 330.5) return false;
+    if (nx > -20.5 && nx < -10.5 && nz > 280 && nz < 312) return false;
+    return true;
   },
   carCollides(nx, nz, ny, yaw) {
     const ca = Math.cos(yaw), sa = Math.sin(yaw);
@@ -178,17 +338,188 @@ const DriveSystem = {
   },
   update(dt) {
     if (this.hornCooldown > 0) this.hornCooldown = Math.max(0, this.hornCooldown - dt);
+    if (this.fuelWarnCd > 0) this.fuelWarnCd = Math.max(0, this.fuelWarnCd - dt);
+    const nowSec = performance.now() * 0.001;
+
+    // Animate idle wave heave on RHIB & rotor spool-down on parked Minicopters
+    for (const v of DRIVABLE_CARS) {
+      if (v === this.activeCar) continue;
+      if (v.category === 'water') {
+        v.y = -0.34 + Math.sin(nowSec * 1.8 + v.x * 0.07) * 0.11;
+        v.pitchTilt *= Math.max(0, 1 - dt * 3);
+        v.rollTilt *= Math.max(0, 1 - dt * 3);
+      } else if (v.category === 'air' && v.rotorSpd > 0.05) {
+        v.rotorSpd = Math.max(0, v.rotorSpd - 6.5 * dt);
+        v.rotorAngle += v.rotorSpd * dt;
+      }
+    }
+
     const car = this.activeCar;
     if (!car) return;
     if (camMode !== 'fps' || isModalOpen()) return;
 
-    const gas = (keys['KeyW'] || keys['ArrowUp']) ? 1 : 0;
-    const rev = (keys['KeyS'] || keys['ArrowDown']) ? 1 : 0;
-    const left = (keys['KeyA'] || keys['ArrowLeft']) ? 1 : 0;
+    const gas   = (keys['KeyW'] || keys['ArrowUp']) ? 1 : 0;
+    const rev   = (keys['KeyS'] || keys['ArrowDown']) ? 1 : 0;
+    const left  = (keys['KeyA'] || keys['ArrowLeft']) ? 1 : 0;
     const right = (keys['KeyD'] || keys['ArrowRight']) ? 1 : 0;
-    const drift = !!keys['Space'];
     const boost = !!(keys['ShiftLeft'] || keys['ShiftRight']) && gas > 0;
-    car.boost = boost;
+    const hasFuel = car.fuel > 0.05;
+
+    // -----------------------------------------------------------------
+    // A. WATER VEHICLE PHYSICS (Rust Harbor RHIB Speedboat!)
+    // -----------------------------------------------------------------
+    if (car.category === 'water') {
+      car.boost = boost && hasFuel;
+      const targetSteer = left - right;
+      car.steer += (targetSteer - car.steer) * Math.min(1, dt * 5.0);
+      const topSpd = car.maxSpd * (car.boost ? 1.30 : 1.0);
+      if (gas > 0 && hasFuel) {
+        car.speed = Math.min(topSpd, car.speed + car.accel * (car.boost ? 1.45 : 1.0) * dt);
+        car.fuel = Math.max(0, car.fuel - (car.fuelBurn || 1.05) * (car.boost ? 1.4 : 1.0) * dt);
+      } else if (rev > 0 && hasFuel) {
+        car.speed = Math.max(-9.0, car.speed - 14.0 * dt);
+        car.fuel = Math.max(0, car.fuel - (car.fuelBurn || 1.05) * 0.55 * dt);
+      } else {
+        car.speed -= Math.sign(car.speed) * Math.min(Math.abs(car.speed), 6.2 * dt);
+        if ((gas > 0 || rev > 0) && !hasFuel && this.fuelWarnCd <= 0) {
+          this.fuelWarnCd = 3.5;
+          showToast('⛽ OUT OF LOW-GRADE FUEL — Press [R] to pour LGF into the RHIB!');
+        }
+      }
+      const turnAuthority = 0.65 + Math.min(1.0, Math.abs(car.speed) / 6.0) * 1.15;
+      const dirSign = car.speed >= -0.2 ? 1 : -1;
+      car.yaw = wrapAngle(car.yaw + car.steer * turnAuthority * dirSign * dt);
+
+      const fx = Math.sin(car.yaw), fz = Math.cos(car.yaw);
+      const stepX = fx * car.speed * dt, stepZ = fz * car.speed * dt;
+      if (this.isNavigableWater(car.x + stepX, car.z)) car.x += stepX; else car.speed *= 0.25;
+      if (this.isNavigableWater(car.x, car.z + stepZ)) car.z += stepZ; else car.speed *= 0.25;
+
+      const wave = Math.sin(nowSec * 2.3 + car.x * 0.08 + car.z * 0.05) * 0.14;
+      car.y = -0.32 + wave + Math.min(0.24, Math.max(0, car.speed) * 0.01);
+      car.pitchTilt += ((Math.min(0.16, Math.max(-0.05, car.speed * 0.006)) + Math.cos(nowSec * 2.1) * 0.025) - car.pitchTilt) * Math.min(1, dt * 6);
+      car.rollTilt += ((-car.steer * Math.min(0.24, Math.abs(car.speed) * 0.011)) - car.rollTilt) * Math.min(1, dt * 6);
+
+      player.x = car.x; player.z = car.z; player.footY = car.y + 0.8;
+      player.yaw = wrapAngle(car.yaw + Math.PI); player.bodyYaw = player.yaw;
+      const dChase = wrapAngle(car.yaw - this.chaseYaw);
+      this.chaseYaw = wrapAngle(this.chaseYaw + dChase * Math.min(1, dt * 5.2));
+
+      const kts = Math.round(Math.abs(car.speed) * 1.944);
+      const mphEl = document.getElementById('dh-mph');
+      const gearEl = document.getElementById('dh-gear');
+      const rpmBar = document.getElementById('dh-rpm-bar');
+      const boostEl = document.getElementById('dh-boost-lbl');
+      if (mphEl) mphEl.textContent = String(kts);
+      if (gearEl) {
+        gearEl.textContent = car.speed < -0.5 ? 'R' : (car.boost ? '⚡' : (Math.abs(car.speed) > 1 ? 'F' : 'N'));
+        gearEl.style.background = car.boost ? '#00f2fe' : '#38bdf8';
+      }
+      if (rpmBar) rpmBar.style.width = `${Math.min(100, Math.round(12 + (Math.abs(car.speed) / (car.maxSpd * 1.3)) * 88))}%`;
+      if (boostEl) {
+        boostEl.textContent = !hasFuel ? 'NO FUEL [R]' : (car.boost ? 'TWIN OUTBOARD MAX!' : (Math.abs(car.speed) > 12 ? 'PLANING' : 'WATER CRUISE'));
+        boostEl.style.color = !hasFuel ? '#ff4d5a' : (car.boost ? '#00f2fe' : '#7dd3fc');
+      }
+      this.syncFuelHUD(car);
+      return;
+    }
+
+    // -----------------------------------------------------------------
+    // B. AIR VEHICLE PHYSICS (Authentic Rust Minicopter!)
+    // -----------------------------------------------------------------
+    if (car.category === 'air') {
+      const climb = !!keys['Space'];
+      const desc  = !!(keys['ControlLeft'] || keys['ControlRight'] || keys['KeyQ']);
+      car.boost = boost && hasFuel;
+      const groundY = this.getGroundBelowAir(car.x, car.z, car.y);
+      const agl = Math.max(0, car.y - groundY);
+      const airborne = agl > 0.25 || (climb && hasFuel);
+
+      // Spool rotor speed cleanly
+      const targetRotor = hasFuel ? (airborne ? (car.boost ? 28.0 : 22.0) : 11.0) : (airborne ? 12.0 : 0.0);
+      car.rotorSpd += (targetRotor - car.rotorSpd) * Math.min(1, dt * 3.8);
+      car.rotorAngle += car.rotorSpd * dt;
+
+      // Smooth Yaw & Visual Roll Banking
+      const targetSteer = left - right;
+      car.steer += (targetSteer - car.steer) * Math.min(1, dt * 6.0);
+      car.yaw = wrapAngle(car.yaw + car.steer * (airborne ? 1.85 : 0.75) * dt);
+
+      // Vertical Collective (Space = Climb, Ctrl/Q = Descend, Auto-Hover when airborne w/ fuel, Autorotate when empty!)
+      if (hasFuel) {
+        let tgtVy = 0;
+        if (climb) tgtVy = car.boost ? 16.5 : 13.0;
+        else if (desc) tgtVy = -11.5;
+        car.vy += (tgtVy - car.vy) * Math.min(1, dt * 5.0);
+        const fuelMult = (climb || gas || car.boost) ? (car.boost ? 1.45 : 1.0) : (airborne ? 0.42 : 0.08);
+        car.fuel = Math.max(0, car.fuel - (car.fuelBurn || 1.30) * fuelMult * dt);
+      } else {
+        // Authentic Rust Autorotation: safe controlled glide down!
+        car.vy += ((-3.8) - car.vy) * Math.min(1, dt * 3.0);
+        if (airborne && this.fuelWarnCd <= 0) {
+          this.fuelWarnCd = 3.2;
+          showToast('⛽ OUT OF LOW-GRADE FUEL — AUTOROTATING! Press [R] to refuel mid-flight!');
+        }
+      }
+
+      // Forward/Back Airspeed & Nose Pitch Tilt
+      const topAir = car.maxSpd * (car.boost ? 1.32 : 1.0);
+      if (airborne && gas > 0 && hasFuel) {
+        car.speed = Math.min(topAir, car.speed + car.accel * (car.boost ? 1.45 : 1.0) * dt);
+      } else if (airborne && rev > 0 && hasFuel) {
+        car.speed = Math.max(-14.0, car.speed - 20.0 * dt);
+      } else {
+        car.speed -= Math.sign(car.speed) * Math.min(Math.abs(car.speed), (airborne ? 8.5 : 18.0) * dt);
+      }
+
+      car.y = Math.min(152.0, car.y + car.vy * dt);
+      if (car.y <= groundY + 0.05) {
+        car.y = groundY + 0.05;
+        if (car.vy < 0) car.vy = 0;
+        car.speed *= Math.max(0, 1 - dt * 8.0);
+      }
+
+      const fx = Math.sin(car.yaw), fz = Math.cos(car.yaw);
+      const stepX = fx * car.speed * dt, stepZ = fz * car.speed * dt;
+      const inAirBounds = (nx, nz) => nx > -385 && nx < 385 && nz > -355 && nz < 410;
+      const lowWallHit = (nx, nz) => car.y < 14 && collidesAt(nx, nz, car.y + 0.8);
+      if (inAirBounds(car.x + stepX, car.z) && !lowWallHit(car.x + stepX, car.z)) car.x += stepX; else car.speed *= 0.35;
+      if (inAirBounds(car.x, car.z + stepZ) && !lowWallHit(car.x, car.z + stepZ)) car.z += stepZ; else car.speed *= 0.35;
+
+      const tgtPitch = airborne ? (-Math.max(-0.24, Math.min(0.28, car.speed * 0.008))) : 0;
+      const tgtRoll  = airborne ? (-car.steer * 0.28) : 0;
+      car.pitchTilt += (tgtPitch - car.pitchTilt) * Math.min(1, dt * 6.5);
+      car.rollTilt  += (tgtRoll - car.rollTilt) * Math.min(1, dt * 6.5);
+
+      player.x = car.x; player.z = car.z; player.footY = car.y;
+      player.yaw = wrapAngle(car.yaw + Math.PI); player.bodyYaw = player.yaw;
+      const dChase = wrapAngle(car.yaw - this.chaseYaw);
+      this.chaseYaw = wrapAngle(this.chaseYaw + dChase * Math.min(1, dt * 5.8));
+
+      const kts = Math.round(Math.abs(car.speed) * 1.944);
+      const mphEl = document.getElementById('dh-mph');
+      const gearEl = document.getElementById('dh-gear');
+      const rpmBar = document.getElementById('dh-rpm-bar');
+      const boostEl = document.getElementById('dh-boost-lbl');
+      if (mphEl) mphEl.textContent = String(kts);
+      if (gearEl) {
+        gearEl.textContent = `${Math.round(car.y)}m`;
+        gearEl.style.background = !hasFuel ? '#ff4d5a' : (airborne ? '#facc15' : '#00e676');
+      }
+      if (rpmBar) rpmBar.style.width = `${Math.min(100, Math.round((car.rotorSpd / 28.0) * 100))}%`;
+      if (boostEl) {
+        boostEl.textContent = !hasFuel ? 'AUTOROTATING [R]' : (climb ? 'CLIMBING' : (desc ? 'DESCENDING' : (airborne ? `ALT ${Math.round(agl)}m AGL` : 'LANDED • [E] EXIT')));
+        boostEl.style.color = !hasFuel ? '#ff4d5a' : (airborne ? '#facc15' : '#00e676');
+      }
+      this.syncFuelHUD(car);
+      return;
+    }
+
+    // -----------------------------------------------------------------
+    // C. LAND VEHICLE PHYSICS (NYC Cabs, SUVs, Sedans, NYPD & FDNY!)
+    // -----------------------------------------------------------------
+    const drift = !!keys['Space'];
+    car.boost = boost && hasFuel;
     car.braking = (rev > 0 && car.speed > 0.8) || drift;
 
     // Smooth steering input (-1 right .. +1 left)
@@ -196,19 +527,26 @@ const DriveSystem = {
     const steerRate = targetSteer !== 0 ? 5.6 : 7.2;
     car.steer += (targetSteer - car.steer) * Math.min(1, dt * steerRate);
 
-    // Realistic Acceleration, Braking, Reverse & Rolling Drag
-    const topSpd = car.maxSpd * (boost ? 1.28 : 1.0);
+    // Realistic Acceleration, Braking, Reverse & Rolling Drag (runs on Low-Grade Fuel!)
+    const topSpd = car.maxSpd * (car.boost ? 1.28 : 1.0);
     const revMax = -10.5;
-    if (gas > 0) {
-      const torque = car.accel * (boost ? 1.45 : 1.0) * (1.0 - Math.max(0, car.speed / (topSpd * 1.25)) * 0.55);
+    if (gas > 0 && hasFuel) {
+      const torque = car.accel * (car.boost ? 1.45 : 1.0) * (1.0 - Math.max(0, car.speed / (topSpd * 1.25)) * 0.55);
       car.speed = Math.min(topSpd, car.speed + torque * dt);
-    } else if (rev > 0) {
+      car.fuel = Math.max(0, car.fuel - (car.fuelBurn || 0.40) * (car.boost ? 1.4 : 1.0) * dt);
+    } else if (rev > 0 && (hasFuel || car.speed > 0.6)) {
       if (car.speed > 0.6) car.speed = Math.max(0, car.speed - 28.0 * dt); // Strong disc brakes
-      else car.speed = Math.max(revMax, car.speed - 11.0 * dt);           // Reverse gear
+      else if (hasFuel) {
+        car.speed = Math.max(revMax, car.speed - 11.0 * dt);
+        car.fuel = Math.max(0, car.fuel - (car.fuelBurn || 0.40) * 0.5 * dt);
+      }
     } else {
-      // Natural rolling resistance
       const drag = Math.sign(car.speed) * Math.min(Math.abs(car.speed), 5.8 * dt);
       car.speed -= drag;
+      if (gas > 0 && !hasFuel && this.fuelWarnCd <= 0) {
+        this.fuelWarnCd = 3.5;
+        showToast('⛽ OUT OF LOW-GRADE FUEL — Press [R] to refuel!');
+      }
     }
     if (drift) {
       const hdrag = Math.sign(car.speed) * Math.min(Math.abs(car.speed), 14.5 * dt);
@@ -230,14 +568,13 @@ const DriveSystem = {
     const onBridge = (car.x > 114 && car.x < 316 && car.z > -156 && car.z < -136);
     const inBounds = (nx, nz) => (nx > -255 && nx < 255 && nz > -325 && nz < 290) || (nx > 114 && nx < 312 && nz > -152.5 && nz < -139.5);
 
-    let moved = false;
     if (inBounds(car.x + stepX, car.z) && !this.carCollides(car.x + stepX, car.z, car.y, car.yaw)) {
-      car.x += stepX; moved = true;
+      car.x += stepX;
     } else if (Math.abs(stepX) > 0.001) {
       car.speed *= 0.32;
     }
     if (inBounds(car.x, car.z + stepZ) && !this.carCollides(car.x, car.z + stepZ, car.y, car.yaw)) {
-      car.z += stepZ; moved = true;
+      car.z += stepZ;
     } else if (Math.abs(stepZ) > 0.001) {
       car.speed *= 0.32;
     }
@@ -261,7 +598,7 @@ const DriveSystem = {
     const dChase = wrapAngle(car.yaw - this.chaseYaw);
     this.chaseYaw = wrapAngle(this.chaseYaw + dChase * Math.min(1, dt * 6.5));
 
-    // Update live Digital Speedometer & Gear HUD (#drive-hud)
+    // Update live Digital Speedometer, Gear & Low-Grade Fuel HUD (#drive-hud)
     const mph = Math.round(absSpd * 2.237);
     const mphEl = document.getElementById('dh-mph');
     const gearEl = document.getElementById('dh-gear');
@@ -278,13 +615,14 @@ const DriveSystem = {
     if (mphEl) mphEl.textContent = String(mph);
     if (gearEl) {
       gearEl.textContent = gear;
-      gearEl.style.background = gear === 'R' ? '#ff4d5a' : (boost ? '#00f2fe' : '#00e676');
+      gearEl.style.background = gear === 'R' ? '#ff4d5a' : (car.boost ? '#00f2fe' : '#00e676');
     }
     if (rpmBar) rpmBar.style.width = `${Math.round(rpmPct)}%`;
     if (boostEl) {
-      boostEl.textContent = drift ? 'DRIFTING' : (boost ? 'TURBO BOOST!' : (car.braking ? 'BRAKING' : 'DRIVE'));
-      boostEl.style.color = boost ? '#00f2fe' : (drift ? '#f5c841' : '#94a3b8');
+      boostEl.textContent = !hasFuel ? 'NO FUEL [R]' : (drift ? 'DRIFTING' : (car.boost ? 'TURBO BOOST!' : (car.braking ? 'BRAKING' : 'DRIVE')));
+      boostEl.style.color = !hasFuel ? '#ff4d5a' : (car.boost ? '#00f2fe' : (drift ? '#f5c841' : '#94a3b8'));
     }
+    this.syncFuelHUD(car);
   }
 };
 
@@ -856,23 +1194,29 @@ function computeCamera() {
   if (typeof DriveSystem !== 'undefined' && DriveSystem.activeCar) {
     const car = DriveSystem.activeCar;
     const ca = Math.cos(car.yaw), sa = Math.sin(car.yaw);
+    const isBoatOrAir = (car.category === 'water' || car.category === 'air');
     if (player.thirdPerson) {
-      // Smooth 3rd-Person Chase Camera trailing behind the moving vehicle
+      // Smooth 3rd-Person Chase Camera trailing behind the moving vehicle / boat / helicopter
       const chaseViewYaw = wrapAngle(DriveSystem.chaseYaw + Math.PI + DriveSystem.lookYaw);
-      const chasePitch = Math.max(-0.55, Math.min(0.45, -0.18 + DriveSystem.lookPitch));
+      const chasePitch = Math.max(-0.58, Math.min(0.45, (car.category === 'air' ? -0.22 : -0.18) + DriveSystem.lookPitch));
       const cp = Math.cos(chasePitch), sp = Math.sin(chasePitch);
       const fx = -Math.sin(chaseViewYaw) * cp, fy = sp, fz = -Math.cos(chaseViewYaw) * cp;
-      let camDist = 6.6;
-      for (let st = 1.2; st <= 6.6; st += 0.45) {
-        if (collidesAt(car.x - fx * st, car.z - fz * st, car.y + 1.4)) { camDist = Math.max(2.2, st - 0.5); break; }
+      let camDist = isBoatOrAir ? 9.4 : 6.6;
+      if (car.category === 'land') {
+        for (let st = 1.2; st <= camDist; st += 0.45) {
+          if (collidesAt(car.x - fx * st, car.z - fz * st, car.y + 1.4)) { camDist = Math.max(2.2, st - 0.5); break; }
+        }
       }
-      const camPos = [car.x - fx * camDist, Math.max(car.y + 1.1, car.y + 2.45 - fy * camDist * 0.55), car.z - fz * camDist];
-      const camTgt = [car.x + fx * 10.0, car.y + 1.25 + fy * 4.0, car.z + fz * 10.0];
+      const elev = car.category === 'air' ? 3.1 : (car.category === 'water' ? 2.9 : 2.45);
+      const camPos = [car.x - fx * camDist, Math.max(car.y + 1.2, car.y + elev - fy * camDist * 0.55), car.z - fz * camDist];
+      const camTgt = [car.x + fx * 10.0, car.y + (isBoatOrAir ? 1.55 : 1.25) + fy * 4.0, car.z + fz * 10.0];
       return { camPos, camTgt, activeYaw: chaseViewYaw, viewPitch: chasePitch };
     }
-    // 1st-Person US Left-Side Driver Seat Cockpit Camera (lx = +0.42, lz = -0.16 inside cabin!)
-    const seatX = car.x + 0.42 * ca - 0.16 * sa;
-    const seatZ = car.z - 0.42 * sa - 0.16 * ca;
+    // 1st-Person Cockpit Camera (centered helm/pilot seat for RHIB & Minicopter; US left seat for NYC cars!)
+    const lxSeat = isBoatOrAir ? 0.0 : 0.42;
+    const lzSeat = car.category === 'water' ? -0.55 : (car.category === 'air' ? -0.28 : -0.16);
+    const seatX = car.x + lxSeat * ca + lzSeat * sa;
+    const seatZ = car.z - lxSeat * sa + lzSeat * ca;
     const seatY = car.y + (car.seatH || 1.18) + Math.sin(performance.now() * 0.018) * Math.min(0.012, Math.abs(car.speed) * 0.0006);
     const cockYaw = wrapAngle(car.yaw + Math.PI + DriveSystem.lookYaw + player.glanceYaw * 0.5);
     const cockPitch = Math.max(-0.55, Math.min(0.50, DriveSystem.lookPitch + player.glancePitch * 0.5));

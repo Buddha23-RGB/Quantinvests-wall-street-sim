@@ -36,6 +36,7 @@ document.addEventListener('keydown', e => {
   if (e.code === 'KeyX') { e.preventDefault(); if (typeof WorldEventSystem !== 'undefined') WorldEventSystem.throwSupplySignal(); return; }
   if (e.code === 'KeyU') { e.preventDefault(); if (typeof SurvivalSystem !== 'undefined') SurvivalSystem.drinkWater(); return; }
   if (e.code === 'KeyK') { e.preventDefault(); if (typeof SurvivalSystem !== 'undefined') SurvivalSystem.cycleGear(); return; }
+  if (e.code === 'KeyR') { e.preventDefault(); if (typeof DriveSystem !== 'undefined') DriveSystem.refuel(); return; }
   if (e.code === 'KeyE') { player.actionKick = 0.65; doInteract(); return; }
   if (camMode === 'fps' && (e.code === 'AltLeft' || e.code === 'AltRight' || e.code === 'ArrowLeft' || e.code === 'ArrowRight' || e.code === 'ArrowUp' || e.code === 'ArrowDown' || e.code === 'Space')) {
     e.preventDefault();
@@ -292,6 +293,67 @@ function drawVehicleInterior(car, timeSec) {
   const scr = [];
   const ca = Math.cos(car.yaw), sa = Math.sin(car.yaw);
   const wp3 = (lx, ly, lz) => [car.x + lx * ca + lz * sa, car.y + ly, car.z - lx * sa + lz * ca];
+
+  // A. 1ST-PERSON RUST RHIB HELM COCKPIT (Inflatable Bow Tubes, Cyan Chartplotter, Helm Wheel & Throttle!)
+  if (car.type === 'rhib') {
+    const tubeCol = [0.22, 0.24, 0.26], consoleCol = [0.84, 0.87, 0.90], chrome = [0.76, 0.80, 0.85], glove = [0.14, 0.13, 0.13];
+    for (const sgn of [-1, 1]) {
+      addLimbSegment(cabG, 'solid', wp3(sgn * 1.18, 0.94, 0.0), wp3(sgn * 1.12, 1.02, 2.0), 0.36, 0.34, 8, tubeCol);
+      addLimbSegment(cabG, 'solid', wp3(sgn * 1.12, 1.02, 2.0), wp3(sgn * 0.42, 1.14, 3.65), 0.34, 0.30, 7, tubeCol);
+      addLimbSegment(cabG, 'solid', wp3(sgn * 0.62, 1.48, 0.56), wp3(sgn * 0.56, 2.04, 0.72), 0.03, 0.03, 5, chrome);
+    }
+    const [btx, bty, btz] = wp3(0, 1.16, 3.85);
+    addEllipsoid(cabG, 'solid', btx, bty, btz, 0.58, 0.30, 0.44, car.yaw, tubeCol, 0, 8, 4);
+    const [cx, cy, cz] = wp3(0, 1.34, 0.35);
+    addBox(cabG, 'solid', cx, cy, cz, 1.08, 0.72, 0.78, consoleCol, { rotY: car.yaw });
+    // Glowing Cyan Marine Chartplotter Screen + Steering Wheel + Throttle Lever!
+    const [gx, gy, gz] = wp3(0.22, 1.68, 0.12);
+    addBox(cabG, 'solid', gx, gy, gz, 0.40, 0.22, 0.06, [0.06, 0.12, 0.18], { rotY: car.yaw });
+    const [glx, gly, glz] = wp3(0.22, 1.68, 0.08);
+    addBox(cabG, 'solid', glx, gly, glz, 0.34, 0.16, 0.02, [0.00, 0.94, 1.00], { rotY: car.yaw, emissive: 0.95 });
+    const wAng = car.steer * 1.8;
+    const hub = wp3(-0.18, 1.62, -0.02);
+    addEllipsoid(cabG, 'solid', hub[0], hub[1], hub[2], 0.05, 0.05, 0.03, car.yaw, chrome, 0, 6, 4);
+    for (let i = 0; i < 10; i++) {
+      const a0 = wAng + (i / 10) * Math.PI * 2, a1 = wAng + ((i + 1) / 10) * Math.PI * 2;
+      addLimbSegment(cabG, 'solid', wp3(-0.18 + Math.cos(a0) * 0.17, 1.62 + Math.sin(a0) * 0.17, -0.04), wp3(-0.18 + Math.cos(a1) * 0.17, 1.62 + Math.sin(a1) * 0.17, -0.04), 0.018, 0.018, 5, chrome);
+    }
+    const [tx, ty, tz] = wp3(-0.48, 1.62 + Math.min(0.10, Math.max(-0.08, car.speed * 0.004)), 0.12);
+    addLimbSegment(cabG, 'solid', wp3(-0.48, 1.48, 0.12), [tx, ty, tz], 0.018, 0.018, 5, chrome);
+    addEllipsoid(cabG, 'solid', tx, ty, tz, 0.04, 0.03, 0.04, car.yaw, [0.92, 0.20, 0.16], 0.35, 6, 4);
+    addEllipsoid(cabG, 'solid', hub[0] + 0.16 * ca, hub[1], hub[2] - 0.16 * sa, 0.04, 0.035, 0.04, car.yaw, glove, 0, 6, 4);
+    addEllipsoid(cabG, 'solid', hub[0] - 0.16 * ca, hub[1], hub[2] + 0.16 * sa, 0.04, 0.035, 0.04, car.yaw, glove, 0, 6, 4);
+    if (cab.length) { gl.bindBuffer(gl.ARRAY_BUFFER, dynBuf); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(cab), gl.DYNAMIC_DRAW); bindDraw(dynBuf, TEX.solid, cab.length / 12, 1.0); }
+    return;
+  }
+
+  // B. 1ST-PERSON RUST MINICOPTER OPEN-FRAME COCKPIT (Roll-Cage, Cyclic Stick, Altimeter/LGF Pod & Spinning Rotor!)
+  if (car.type === 'minicopter') {
+    const steel = [0.16, 0.18, 0.21], rust = [0.46, 0.32, 0.22], accent = [0.98, 0.78, 0.16], glove = [0.14, 0.13, 0.13];
+    for (const sgn of [-0.56, 0.56]) {
+      addLimbSegment(cabG, 'solid', wp3(sgn, 0.85, 1.45), wp3(sgn * 0.78, 1.98, 0.15), 0.038, 0.038, 5, steel);
+      addLimbSegment(cabG, 'solid', wp3(sgn * 0.88, 0.22, 0.40), wp3(sgn * 0.88, 0.28, 2.25), 0.052, 0.048, 5, steel);
+    }
+    addLimbSegment(cabG, 'solid', wp3(-0.46, 1.98, 0.15), wp3(0.46, 1.98, 0.15), 0.036, 0.036, 5, steel);
+    const [nx, ny, nz] = wp3(0, 0.92, 1.65);
+    addEllipsoid(cabG, 'solid', nx, ny, nz, 0.44, 0.26, 0.62, car.yaw, [0.58, 0.24, 0.16], 0, 7, 4);
+    // Glowing Altimeter + Low-Grade Fuel Gauge Console ahead of cyclic stick!
+    const [px, py, pz] = wp3(0, 1.24, 0.66);
+    addBox(cabG, 'solid', px, py, pz, 0.44, 0.18, 0.16, steel, { rotY: car.yaw });
+    const [px2, py2, pz2] = wp3(0, 1.25, 0.56);
+    addBox(cabG, 'solid', px2, py2, pz2, 0.36 * Math.max(0.1, (car.fuel || 0) / 100), 0.045, 0.02, car.fuel < 22 ? [1.0, 0.22, 0.18] : accent, { rotY: car.yaw, emissive: 1.0 });
+    // Center Cyclic Flight Stick + Gloved Pilot Hand tilting with steering & airspeed!
+    const stX = car.steer * 0.09, stZ = Math.max(-0.08, Math.min(0.08, car.speed * 0.003));
+    const stickTop = wp3(stX, 1.22, 0.16 + stZ);
+    addLimbSegment(cabG, 'solid', wp3(0, 0.82, 0.18), stickTop, 0.022, 0.018, 6, steel);
+    addEllipsoid(cabG, 'solid', stickTop[0], stickTop[1], stickTop[2], 0.042, 0.038, 0.042, car.yaw, glove, 0, 6, 4);
+    // Overhead Spinning Rotor Blades visible above the open roll cage!
+    const [mhx, mhy, mhz] = wp3(0, 2.48, -0.55);
+    addBox(cabG, 'solid', mhx, mhy, mhz, 6.4, 0.05, 0.28, [0.12, 0.14, 0.18], { rotY: car.rotorAngle || 0 });
+    if (cab.length) { gl.bindBuffer(gl.ARRAY_BUFFER, dynBuf); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(cab), gl.DYNAMIC_DRAW); bindDraw(dynBuf, TEX.solid, cab.length / 12, 1.0); }
+    return;
+  }
+
   const isSuv = car.type === 'suv';
   const isCab = car.type === 'cab';
   const isPolice = car.type === 'police';
@@ -920,17 +982,28 @@ function frame(now) {
     drawVehicle(dynG, vx, tr.y, vz, rotY, tr.type);
   }
 
-  // Live Drivable NYC Vehicles (All 6 Broad St & Wall St cars — Press [E] to enter & drive!)
+  // Live Drivable NYC Land, Water & Air Vehicles (Cars, Harbor RHIB Speedboat & Rust Minicopters!)
   if (typeof DRIVABLE_CARS !== 'undefined') {
     const activeCar = (typeof DriveSystem !== 'undefined') ? DriveSystem.activeCar : null;
     for (const car of DRIVABLE_CARS) {
       const isCockpit = (car === activeCar && camMode === 'fps' && !player.thirdPerson);
       if (isCockpit) continue; // Rendered with detailed 3D interior cockpit instead of opaque exterior windshield!
-      drawSculptedVehicle(dynG, car.x, car.y, car.z, car.yaw, car.type, {
-        bodyCol: car.bodyCol,
-        parked: car !== activeCar,
-        timeSec
-      });
+      if (car.type === 'rhib') {
+        drawSculptedRHIB(dynG, car.x, car.y, car.z, car.yaw, {
+          speed: car.speed, pitchTilt: car.pitchTilt, rollTilt: car.rollTilt, timeSec
+        });
+      } else if (car.type === 'minicopter') {
+        drawSculptedMinicopter(dynG, car.x, car.y, car.z, car.yaw, {
+          rotorAngle: car.rotorAngle, spinning: car === activeCar || car.rotorSpd > 1.5,
+          pitchTilt: car.pitchTilt, rollTilt: car.rollTilt
+        });
+      } else {
+        drawSculptedVehicle(dynG, car.x, car.y, car.z, car.yaw, car.type, {
+          bodyCol: car.bodyCol,
+          parked: car !== activeCar,
+          timeSec
+        });
+      }
     }
   }
 
@@ -1352,7 +1425,7 @@ function frame(now) {
     } else {
       const W = window.innerWidth, H = window.innerHeight;
       const tags = [];
-      const projTag = (wx, wy, wz, dist, isPickup, inRange, text) => {
+      const projTag = (wx, wy, wz, dist, isPickup, inRange, text, verb = 'TO PICK UP') => {
         const cx = vp[0]*wx + vp[4]*wy + vp[8]*wz + vp[12];
         const cy = vp[1]*wx + vp[5]*wy + vp[9]*wz + vp[13];
         const cw = vp[3]*wx + vp[7]*wy + vp[11]*wz + vp[15];
@@ -1360,7 +1433,7 @@ function frame(now) {
         const sx = (cx / cw * 0.5 + 0.5) * W;
         const sy = (-cy / cw * 0.5 + 0.5) * H;
         if (sx < 40 || sx > W - 40 || sy < 72 || sy > H - 48) return;
-        tags.push({ sx, sy, dist, isPickup, inRange, text });
+        tags.push({ sx, sy, dist, isPickup, inRange, text, verb });
       };
       if (showRustProps) {
         for (const c of lootCrates) {
@@ -1421,10 +1494,22 @@ function frame(now) {
           projTag(bag.x, bag.y + 0.85, bag.z, d, true, d < 3.6 && Math.abs(player.footY - bag.y) < 2.2, d < 3.6 ? bag.label : `${bag.label} • ${Math.round(d)}m`);
         }
       }
+      if (typeof DRIVABLE_CARS !== 'undefined' && !(typeof DriveSystem !== 'undefined' && DriveSystem.activeCar)) {
+        for (const v of DRIVABLE_CARS) {
+          if (v.category !== 'water' && v.category !== 'air') continue;
+          if (Math.abs(v.y - player.footY) > 6.0) continue;
+          const d = Math.hypot(v.x - player.x, v.z - player.z);
+          if (d > 28) continue;
+          const inRange = d < 6.2 && Math.abs(player.footY - v.y) < 3.8;
+          const icon = v.category === 'water' ? '🚤' : '🚁';
+          const verb = v.category === 'water' ? 'TO BOARD' : 'TO FLY';
+          projTag(v.x, v.y + (v.category === 'air' ? 2.8 : 2.5), v.z, d, true, inRange, inRange ? `${icon} ${v.name.toUpperCase()}` : `${icon} ${v.name.toUpperCase()} • ${Math.round(d)}m`, verb);
+        }
+      }
       tags.sort((a, b) => a.dist - b.dist);
       const shown = tags.slice(0, 6);
       itemELayer.innerHTML = shown.map(t =>
-        `<div class="item-e-tag ${t.isPickup ? 'pickup' : ''} ${t.inRange ? 'in-range' : ''}" style="left:${t.sx.toFixed(0)}px;top:${t.sy.toFixed(0)}px;"><span class="ekey">${t.inRange ? 'PRESS [E] TO PICK UP' : '[E] TO PICK UP'}</span><span>${t.text}</span></div>`
+        `<div class="item-e-tag ${t.isPickup ? 'pickup' : ''} ${t.inRange ? 'in-range' : ''}" style="left:${t.sx.toFixed(0)}px;top:${t.sy.toFixed(0)}px;"><span class="ekey">${t.inRange ? `PRESS [E] ${t.verb}` : `[E] ${t.verb}`}</span><span>${t.text}</span></div>`
       ).join('');
     }
   }

@@ -127,6 +127,7 @@ canvas#gl { display: block; width: 100vw; height: 100vh; }
 .inv-slot.blue { border-color: #4aa8ff; color: #d6ecff; background: rgba(22,68,118,0.88); }
 .inv-slot.red { border-color: #ff5442; color: #ffdad6; background: rgba(124,28,22,0.88); }
 .inv-slot.comp { border-color: #c98a3c; color: #ffebd0; background: rgba(94,62,24,0.86); }
+.inv-slot.lgf { border-color: #fb923c; color: #ffedd5; background: rgba(124,45,18,0.86); }
 
 /* Crosshair & Interact Prompt */
 #crosshair { display: none; position: fixed; top: 50%; left: 50%; transform: translate(-50%,-50%); width: 6px; height: 6px; border-radius: 50%; background: rgba(255,255,255,0.88); box-shadow: 0 0 4px #000; pointer-events: none; z-index: 15; }
@@ -155,6 +156,12 @@ canvas#gl { display: block; width: 100vw; height: 100vh; }
 .dh-rpm-lbl { display: flex; justify-content: space-between; font-family: monospace; font-size: 9px; font-weight: 800; color: #94a3b8; }
 .dh-rpm-track { height: 7px; background: rgba(255,255,255,0.12); border-radius: 3px; overflow: hidden; }
 #dh-rpm-bar { height: 100%; width: 12%; background: linear-gradient(90deg, #00e676, #f5c841, #ff4d5a); transition: width 0.08s linear; }
+.dh-fuel-row { display: flex; align-items: center; gap: 5px; margin-top: 2px; font-family: monospace; font-size: 9px; font-weight: 800; color: #fdba74; }
+.dh-fuel-lbl { font-size: 10px; }
+.dh-fuel-track { flex: 1; height: 5px; background: rgba(255,255,255,0.12); border-radius: 3px; overflow: hidden; }
+#dh-fuel-bar { height: 100%; width: 100%; background: #fb923c; transition: width 0.14s linear; }
+#dh-fuel-val { white-space: nowrap; }
+.dh-gear { min-width: 34px; padding: 0 5px; }
 .dh-hint { font-size: 9.5px; color: #94a3b8; text-align: center; letter-spacing: 0.2px; }
 
 /* Bottom-Right Rust Bars */

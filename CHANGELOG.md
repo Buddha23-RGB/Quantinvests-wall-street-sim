@@ -5,7 +5,25 @@ For plain-English instructions on how to tweak any visual or gameplay setting ad
 
 ---
 
-## Step 36 — Rust Survival Vitals (Calories, Hydration, Radiation, Comfort), Bleeding/Wounded + Heartbeat Audio, Wearable Gear/Armor Presets & 36.3% Scientist Keycard Drops
+## Step 37 — Authentic Rust Water & Air Vehicles + Low-Grade Fuel (`RHIB Speedboat`, `2 Minicopters` & `[R]` Refueling)
+- **What changed:**
+  - **Drivable Rust Harbor RHIB Speedboat (`boat_harbor_rhib` in `js/movement.js`, `js/graphics.js`, `js/world.js`, `js/main.js`)**:
+    - Sculpted military Rigid-Hulled Inflatable Boat (`drawSculptedRHIB()`) moored at the new floating timber launch dock off the South tip of **Battery Park Pier** (`harbor` jump spot): thick inflatable rubber pontoon tubes with orange rescue stripe, deep-V hull, center helm console with cyan GPS chartplotter, aft stainless radar arch with red/green/amber marine nav beacons, red Low-Grade Fuel jerrycan, twin black outboards, and white foaming wake ribbons at planing speed!
+    - Full **Hudson River, East River & Upper NY Bay navigation** (`DriveSystem` water physics with shoreline deflection off Manhattan/Brooklyn/Jersey polygons, wave heave, bow planing pitch, rudder banking, marine air horn `[H]` via `SoundFX.boatHorn()`, and seamless `[E]` disembarking onto Battery Park Pier, any of the 15 finger piers, or directly onto the Docked Cargo Ship deck!).
+  - **2 Drivable Rust Minicopters + Painted `H` Helipads (`heli_harbor_mini` & `heli_16f_mini` in `js/movement.js`, `js/graphics.js`, `js/world.js`, `js/main.js`)**:
+    - Sculpted open-frame Rust Minicopters (`drawSculptedMinicopter()`) with tubular landing skids, open steel roll-cage, front/pilot bucket seats, rear engine block & red Low-Grade Fuel drum, tail boom + spinning tail rotor, and tall twin spinning main rotor blades (`SoundFX.rotorStart()`).
+    - Parked on two newly built illuminated yellow **`H` Helipads**: **Battery Park Waterfront Helipad** (`heliport` jump spot) and **16F 11 Wall Street Rooftop Terrace** (`roof` jump spot)!
+    - Full **3D helicopter flight physics** (`Space` Collective Climb up to `152m` over Lower Manhattan skyscrapers, `Ctrl`/`Q` Descend & Land on any roof, street, bridge, or Cargo Ship deck, `W/S` Fly/Hover-Brake, `A/D` Yaw + visual banking roll, `Shift` Rotor Surge, safe auto-hover stabilization, and authentic Rust **autorotation** if fuel runs dry!).
+  - **1st-Person 3D Cockpits & Low-Grade Fuel (`LGF`) System (`[R]` Refuel in `js/movement.js`, `js/main.js`, `js/story.js`, `index.html`, `styles.css`)**:
+    - Built dedicated 1st-person 3D cockpits inside `drawVehicleInterior()`: **RHIB Helm Cockpit** (bow pontoons, cyan nautical chartplotter, turning stainless wheel & throttle lever) and **Minicopter Open-Frame Cockpit** (roll-cage framing Manhattan, tilting cyclic flight stick, live glowing fuel gauge pod & overhead spinning rotor blades) — toggleable with **`[V]`** (`1ST COCKPIT` ↔ `3RD CHASE`)!
+    - Added **Low-Grade Fuel (`LGF`)** inventory (`#slot-lgf`, starts with `150 LGF`, loot crates drop `+35 LGF`, Scientist bags drop `+25 LGF`), live **`⛽ % LGF [R]`** fuel gauge inside `#drive-hud`, and **`[R]` Refuel** (`SoundFX.refuel()`, with emergency `15 Scrap → +50 LGF` synthesis so you're never stranded!).
+    - Added live **`🚤 RHIB`** & **`🚁 MINI`** icons on the `G`-Key 2D Blueprint Map and floating 3D **`PRESS [E] TO BOARD / FLY`** badges over nearby boats & helicopters!
+- **Files touched:** `js/graphics.js`, `js/world.js`, `js/movement.js`, `js/story.js`, `js/main.js`, `index.html`, `styles.css`, `CHANGELOG.md`, `TODO.md`, `PROJECT_STATUS.md`, `README.md`, `docs/BEGINNER_CUSTOMIZATION_GUIDE.md`.
+- **How to test:** Hard-refresh **http://127.0.0.1:8123/** (`Ctrl+Shift+R`), click **`Battery Park Helipad (Mini)`** (or **`16F Roof Crate & Minicopter`**) and press **`[E]`** to fly over Lower Manhattan (`Space` climb, `Ctrl`/`Q` descend, `W/S/A/D` fly, `[V]` 3rd-person chase, `[R]` refuel LGF), or click **`Battery Pier, RHIB Boat & Ship`** to board the moored **Rust Harbor RHIB Speedboat** and cruise the Hudson & East Rivers!
+
+---
+
+## Step 36 — Rust Survival Vitals (Calories, Hydration, Radiation, Comfort), Bleeding/Wounded + Heartbeat Audio, Wearable Gear/Armor Presets & 36.3% Scientist Keycard Drops (`f6584c2`)
 - **What changed:**
   - **Authentic Rust Survival Vitals (`SurvivalSystem` in `js/story.js`, `js/main.js`, `index.html`, `styles.css`)**:
     - Added live **Calories (`0–500`, starts `380`)** and **Hydration (`0–250`, starts `210`)** mini-gauges right under HP & Stamina in `#hud-bars`, implementing the **+10% sprint burn penalty** (Printed & Polished, Nov 2026 Rust spec).

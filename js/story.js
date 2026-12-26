@@ -25,7 +25,7 @@ const MonumentSystem = {
   hackTimer: 15.0,
   bellCount: 0,
 
-  inv: { fuses: 0, green: false, blue: false, red: false, tech: 0, gpu: 0, fiber: 0, cargo: 0, signals: 1 },
+  inv: { fuses: 0, green: false, blue: false, red: false, tech: 0, gpu: 0, fiber: 0, cargo: 0, signals: 1, lgf: 150 },
 
   reset() {
     this.powerTimer = 0;
@@ -33,7 +33,7 @@ const MonumentSystem = {
     this.blueOpen = false;  this.blueSlide = 0;
     this.fedCracked = false; this.fedSlide = 0;
     this.hackState = 'locked'; this.hackTimer = 15.0;
-    this.inv = { fuses: 0, green: false, blue: false, red: false, tech: 0, gpu: 0, fiber: 0, cargo: 0, signals: 1 };
+    this.inv = { fuses: 0, green: false, blue: false, red: false, tech: 0, gpu: 0, fiber: 0, cargo: 0, signals: 1, lgf: 150 };
     pickups.forEach(p => p.taken = false);
     lootCrates.forEach(c => c.looted = false);
     if (typeof NPCSystem !== 'undefined') NPCSystem.reset();
@@ -59,6 +59,9 @@ const MonumentSystem = {
     const sigCnt = Number.isFinite(this.inv.signals) ? this.inv.signals : 0;
     const sigSlot = document.getElementById('slot-signal');
     if (sigSlot) { sigSlot.textContent = `Signal: ${sigCnt}`; sigSlot.className = 'inv-slot' + (sigCnt > 0 ? ' signal' : ''); }
+    const lgfCnt = Number.isFinite(this.inv.lgf) ? this.inv.lgf : 0;
+    const lgfSlot = document.getElementById('slot-lgf');
+    if (lgfSlot) { lgfSlot.textContent = `LGF: ${lgfCnt}`; lgfSlot.className = 'inv-slot' + (lgfCnt > 0 ? ' lgf' : ''); }
     const flareBtn = document.getElementById('btn-we-flare');
     if (flareBtn) flareBtn.textContent = `🟣 Signal (${sigCnt}) [X]`;
 
@@ -89,11 +92,16 @@ function getInteractable() {
   const px = player.x, py = player.footY, pz = player.z;
   const ms = MonumentSystem;
 
-  // 0. Drivable NYC Vehicles (Walk up to any curbside Wall St / Broad St car & press [E] to drive!)
+  // 0. Drivable NYC Land, Water & Air Vehicles (Cars, Harbor RHIB Speedboat & Rooftop/Harbor Minicopters!)
   if (typeof DRIVABLE_CARS !== 'undefined') {
     for (const car of DRIVABLE_CARS) {
-      if (Math.hypot(px - car.x, pz - car.z) < 3.8 && Math.abs(py - car.y) < 2.2) {
-        return { type: 'enter-car', car, label: `DRIVE ${car.name.toUpperCase()} (COCKPIT & CHASE VIEW)` };
+      const isSpecial = (car.category === 'water' || car.category === 'air');
+      const rDist = isSpecial ? 6.2 : 3.8;
+      const yDist = isSpecial ? 3.8 : 2.2;
+      if (Math.hypot(px - car.x, pz - car.z) < rDist && Math.abs(py - car.y) < yDist) {
+        const verb = car.category === 'water' ? 'BOARD' : (car.category === 'air' ? 'FLY' : 'DRIVE');
+        const tag = car.category === 'water' ? 'HUDSON & EAST RIVER' : (car.category === 'air' ? 'SPACE CLIMB • CTRL LAND' : 'COCKPIT & CHASE VIEW');
+        return { type: 'enter-car', car, label: `${verb} ${car.name.toUpperCase()} (${tag})` };
       }
     }
   }
@@ -465,10 +473,11 @@ function doInteract() {
     ms.inv.tech += t.crate.tech;
     ms.inv.gpu += t.crate.gpu || 0;
     ms.inv.fiber += t.crate.fiber || 0;
+    ms.inv.lgf = (ms.inv.lgf || 0) + 35;
     ms.syncUI(); SoundFX.pickup();
     if (Math.hypot(t.crate.x - (-46), t.crate.z - 138) < 25) RoadmapSystem.markEvent('bullLoot');
     if (Math.hypot(t.crate.x - (-35), t.crate.z - 272) < 40) RoadmapSystem.markEvent('harborLoot');
-    const extras = [t.crate.tech?`+${t.crate.tech} Tech`:'', t.crate.gpu?`+${t.crate.gpu} GPU`:'', t.crate.fiber?`+${t.crate.fiber} Fiber`:''].filter(Boolean).join(', ');
+    const extras = [t.crate.tech?`+${t.crate.tech} Tech`:'', t.crate.gpu?`+${t.crate.gpu} GPU`:'', t.crate.fiber?`+${t.crate.fiber} Fiber`:'', '+35 LGF'].filter(Boolean).join(', ');
     const bonusTag = scrapMult > 1.01 ? ` [${Math.round((scrapMult - 1) * 100)}% BONUS]` : '';
     showToast(`LOOTED ${t.crate.label}: +${scrapGain} SCRAP${bonusTag}${extras ? ` (${extras})` : ''}`);
     if (typeof SurvivalSystem !== 'undefined') { SurvivalSystem.water += 1; SurvivalSystem.syncHUD(); }
@@ -477,7 +486,7 @@ function doInteract() {
     if (typeof WorldEventSystem !== 'undefined') WorldEventSystem.interact(t);
   } else if (t.type === 'sci-bag' && t.bag && !t.bag.looted) {
     t.bag.looted = true;
-    player.scrap += 25; ms.inv.tech += 1;
+    player.scrap += 25; ms.inv.tech += 1; ms.inv.lgf = (ms.inv.lgf || 0) + 25;
     if (t.bag.hasGreenCard) ms.inv.green = true;
     if (typeof SurvivalSystem !== 'undefined') {
       SurvivalSystem.water += 1; SurvivalSystem.medkits += 1; SurvivalSystem.syncHUD();
