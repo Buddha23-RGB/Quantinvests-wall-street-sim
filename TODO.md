@@ -13,11 +13,11 @@ See [PROJECT_STATUS.md](PROJECT_STATUS.md) for current health & resume notes, [C
 - [ ] **NVDA GPU Overclock & Radar Widget**: Live per-GPU bonus status and 1-click compass waypoint pings for every uncollected NVDA Tensor GPU & Optical Fiber relay.
 - [ ] **3D Companion iPad Desk Dock inside QuantInvests HQ**: Glowing angled tablet stand on the Founder's Desk (`[E]` to open iPad physically inside HQ).
 
-### 3. Interactive Manual Trading Desk inside QuantInvests HQ (`[B]`)
+### 2. Interactive Manual Trading Desk inside QuantInvests HQ (`[B]`)
 - [ ] Add a **`4. Live Trade Desk`** tab inside the **`QI HQ [B]`** terminal.
 - [ ] Let the player open timed **LONG** or **SHORT** positions (`$10K`, `$100K`, `25% AUM`, `50% AUM`) that react live to active **Market Catalysts** (`AI Tech Earnings Breakout`, `FOMC 25bps Rate Cut`, `VIX 44 Flash Crash`, `Wall St Gamma Squeeze`) with real-time unrealized P&L and 1-click **Close Position** to accelerate toward `$1B AUM`.
 
-### 4. Map & World Enhancements
+### 3. Map & World Enhancements
 - [ ] **Official NYC Planning Drafting Style for `G`-Key 2D Blueprint Map**: Add tax block numbers, mapped street widths in feet, diagonal parkland hatching (Battery Park & Zuccotti), north arrow, scale bar, and topographical title block.
 - [ ] **Expanded Offline Financial District GeoJSON**: Bundle a richer local Financial District street & landmark GeoJSON preset with 1-click toggle.
 
@@ -49,4 +49,4 @@ See [PROJECT_STATUS.md](PROJECT_STATUS.md) for current health & resume notes, [C
 - [x] **Step 18 (`a9924ed`)** — **Plug-and-Play Curriculum Subjects Engine (`js/curriculum.js`)** with built-in Finance & Coding/WebGL/AI tracks, 15 zero-code `WORLD_TRIGGERS`, live Subject Switcher & zero-code **`+ Add / Import Subject`** builder + `Export JSON` inside `Roadmap [T]`, and full **[docs/ADD_CURRICULUM_SUBJECT.md](docs/ADD_CURRICULUM_SUBJECT.md)** guide
 - [x] **Step 19 (`8fbbd47`)** — **Interior Design Part 4**: **Federal Reserve Bullion Vault** (6 barred `999.9 AU` gold depository cages, dynamic Red Keycard biometric laser grid, armored security booth, bullion scale & overhead gantry lights) + **Fulton Transit Hub Oculus Concourse** (12-rib sunlit glass-and-steel oculus dome, double-sided hanging MTA departure boards, retail & OMNY kiosks, twin glass-balustrade escalators to walkable North mezzanine & B1 North Tunnel wayfinding)
 - [x] **Step 20 (`35adffe`)** — **Authentic Rust-Style Player Mechanics**: Click-to-lock 360° mouse look, zero-rubber-band drag, `←`/`→` body rotation, **`Alt` Free-Look** (`±115°`), **`Ctrl` Stealth Crouch**, acceleration/friction/air-control physics, landing knee-dip, independent `player.bodyYaw` hip-follow, and **2-segment multi-jointed 3D leg/arm/torso animation** (`js/movement.js`, `js/main.js`)
-- [x] **Step 21** — **40 Broad St Spawn Apartment 4B** overlooking QuantInvests HQ, Federal Reserve, NYSE & Café Bellini + **10-Step Guided Story Mission Campaign (`MissionSystem`)** + **live rotating directional arrow & 3D-projected screen-space Destination Marker** (`js/world.js`, `js/story.js`, `js/main.js`, `index.html`, `styles.css`)
+- [x] **Step 21 (`520a754`)** — **40 Broad St Spawn Apartment 4B** overlooking QuantInvests HQ, Federal Reserve, NYSE & Café Bellini + **10-Step Guided Story Mission Campaign (`MissionSystem`)** + **live rotating directional arrow & 3D-projected screen-space Destination Marker** (`js/world.js`, `js/story.js`, `js/main.js`, `index.html`, `styles.css`)

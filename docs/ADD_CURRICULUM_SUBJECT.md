@@ -109,7 +109,7 @@ registerCurriculumSubject({
 *(Developers can also pass a custom `checkWorld: (events, monumentSystem) => true/false` function in JS packs!)*
 
 ### B. Valid `spot` Landmark IDs (for "Jump to Zone")
-`'cafe'` • `'qiHQ'` • `'pipelineWall'` • `'street'` • `'trading'` • `'lobby'` • `'mezzanine'` • `'vault'` • `'roof'` • `'subwayStreet'` • `'subway'` • `'tunnelWest'` • `'tunnelNorth'` • `'fedVault'` • `'fultonInt'` • `'fedHall'` • `'bridge'` • `'bull'` • `'battery'`
+`'apartment'` • `'cafe'` • `'qiHQ'` • `'pipelineWall'` • `'street'` • `'trading'` • `'lobby'` • `'mezzanine'` • `'vault'` • `'roof'` • `'subwayStreet'` • `'subway'` • `'tunnelWest'` • `'tunnelNorth'` • `'fedVault'` • `'fultonInt'` • `'fedHall'` • `'bridge'` • `'bull'` • `'battery'`
 
 ---
 

@@ -5,7 +5,7 @@ For plain-English instructions on how to tweak any visual or gameplay setting ad
 
 ---
 
-## Step 21 — Spawn Apartment 4B Overlooking HQ & Fed Reserve + 10-Step Guided Missions & 3D Destination Marker *(current)*
+## Step 21 — Spawn Apartment 4B Overlooking HQ & Fed Reserve + 10-Step Guided Missions & 3D Destination Marker (`520a754`)
 - **What changed:**
   - **40 Broad St — Trader's Loft (Apartment 4B Spawn) (`js/world.js`, `js/graphics.js`, `js/movement.js`)**:
     - Built a furnished 4th-floor panoramic corner loft at **`X: 5..23, Z: 76..96, Y = 14.0m`** with an unobstructed scenic sightline corridor looking directly across **QuantInvests.com HQ**, the **Federal Reserve Bullion Fortress**, **NYSE**, and **Café Bellini Mobster Corner**!
