@@ -767,9 +767,17 @@ document.querySelectorAll('.jump-btn').forEach(btn => {
 
 
 function getFloorHeight(x, z, footY) {
+  let inSubwayHole = false;
+  if (typeof SUBWAY_STAIR_HOLES !== 'undefined') {
+    for (let h = 0; h < SUBWAY_STAIR_HOLES.length; h++) {
+      const sh = SUBWAY_STAIR_HOLES[h];
+      if (x >= sh.x0 && x <= sh.x1 && z >= sh.z0 && z <= sh.z1) { inSubwayHole = true; break; }
+    }
+  }
   let best = -999;
   for (let i=0;i<floorZones.length;i++) {
     const f = floorZones[i];
+    if (f.isGround && inSubwayHole) continue; // Keep all 4 subway stairwells 100% open down to B1!
     if (x < f.minX || x > f.maxX || z < f.minZ || z > f.maxZ) continue;
     let fy = f.y0;
     if (f.axis === 'z') fy = f.y0 + ((z - f.minZ) / Math.max(0.01, f.maxZ - f.minZ)) * (f.y1 - f.y0);

@@ -921,12 +921,28 @@ function buildNYSEComplex() {
 // =========================================================================
 // 6. LOWER MANHATTAN MONUMENTS (FED RESERVE, WTC, FULTON, TRINITY, BULL, HARBOR)
 // =========================================================================
+// Exact 4 Open Subway Stairwell Cutouts punched cleanly through BOTH the Y=0.0 Manhattan Ground Slab & Y=0.24 Sidewalks!
+const SUBWAY_STAIR_HOLES = [
+  { x0: 26.8,  x1: 32.2,  z0: 3.4,    z1: 18.4   }, // Wall St & Broad St MTA Street Subway Stairwell
+  { x0: -92.2, x1: -85.8, z0: 3.8,    z1: 18.2   }, // Trinity Church B1 West Subway Stairwell
+  { x0: -13.8, x1: -6.2,  z0: -166.2, z1: -151.8 }, // Fulton Transit Hub B1 North Subway Stairwell
+  { x0: 17.5,  x1: 22.1,  z0: -8.2,   z1: 6.2    }  // 11 Wall St Internal Lobby-to-B1 Stairwell
+];
+
 function buildManhattanWorld() {
   addBox(baseWorld, 'solid', 0, -2.2, 0, 2600, 0.2, 2600, [0.13,0.23,0.30]);
-  addPolyIsland(baseWorld, MANHATTAN_POLY, 0.0, 3.2, [0.35,0.35,0.33], [0.25,0.24,0.22]);
+  addPolyIsland(baseWorld, MANHATTAN_POLY, 0.0, 3.2, [0.35,0.35,0.33], [0.25,0.24,0.22], SUBWAY_STAIR_HOLES);
   addPolyIsland(baseWorld, BROOKLYN_POLY,  0.0, 3.2, [0.31,0.31,0.29], [0.22,0.22,0.20]);
   addPolyIsland(baseWorld, JERSEY_POLY,    0.0, 3.2, [0.31,0.31,0.29], [0.22,0.22,0.20]);
-  floorZones.push({ minX: -400, maxX: 400, minZ: -400, maxZ: 400, y0: 0.0, y1: 0.0, axis: null });
+  floorZones.push({ minX: -400, maxX: 400, minZ: -400, maxZ: 400, y0: 0.0, y1: 0.0, axis: null, isGround: true });
+  // Tiled concrete retaining side walls lining all 3 sunken MTA street subway stairwells down to B1 (Y=-5.8m)!
+  for (const h of SUBWAY_STAIR_HOLES.slice(0, 3)) {
+    const cx = (h.x0 + h.x1) * 0.5, cz = (h.z0 + h.z1) * 0.5, d = h.z1 - h.z0, w = h.x1 - h.x0;
+    addBox(baseWorld, 'subwayTile', h.x0 - 0.18, -2.9, cz, 0.36, 6.2, d + 0.4, [0.82, 0.85, 0.83], { uvTile: 4 });
+    addBox(baseWorld, 'subwayTile', h.x1 + 0.18, -2.9, cz, 0.36, 6.2, d + 0.4, [0.82, 0.85, 0.83], { uvTile: 4 });
+    // Warm overhead stairwell fluorescent strip lighting the descent into B1 Subway!
+    addBox(baseWorld, 'solid', cx, -0.35, cz, w - 1.2, 0.08, 0.28, [1.0, 0.94, 0.78], { emissive: 0.95 });
+  }
   addCylinder(baseWorld, 'solid', -40, 0.06, 246, 68, 72, 0.14, 18, [0.29,0.37,0.24]);
 
   // Detailed Lower Manhattan Coastline, Granite Seawall Promenade, Railings, Rip-Rap & Finger Piers!

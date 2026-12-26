@@ -1230,11 +1230,53 @@ function addEllipsoid(group, mat, cx, cy, cz, rx, ry, rz, rotY = 0, col = [1,1,1
   }
 }
 
-function addPolyIsland(group, poly, yTop, depth, colTop, colSide) {
+function clipPolyHalfPlane(pts, fnVal) {
+  if (!pts || pts.length < 3) return [];
+  const out = [];
+  for (let i = 0; i < pts.length; i++) {
+    const a = pts[i], b = pts[(i + 1) % pts.length];
+    const va = fnVal(a), vb = fnVal(b);
+    if (va >= 0) out.push(a);
+    if ((va >= 0 && vb < 0) || (va < 0 && vb >= 0)) {
+      const t = va / (va - vb);
+      out.push([a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t]);
+    }
+  }
+  return out;
+}
+
+function addPolyIsland(group, poly, yTop, depth, colTop, colSide, holes = []) {
   const arr = group.solid; let cx=0, cz=0; poly.forEach(p=>{cx+=p[0];cz+=p[1];}); cx/=poly.length; cz/=poly.length;
   for (let i=0;i<poly.length;i++) {
     const a=poly[i], b=poly[(i+1)%poly.length];
-    pushV(arr,cx,yTop,cz,0,1,0,0.5,0.5,colTop); pushV(arr,a[0],yTop,a[1],0,1,0,0,0,colTop); pushV(arr,b[0],yTop,b[1],0,1,0,1,0,colTop);
+    // Punch exact rectangular openings (e.g., sunken MTA subway stairwells!) out of the top ground surface
+    let pieces = [[[cx, cz], a, b]];
+    for (const h of holes) {
+      const next = [];
+      for (const p of pieces) {
+        let mnX = 1e9, mxX = -1e9, mnZ = 1e9, mxZ = -1e9;
+        for (const pt of p) { if (pt[0]<mnX) mnX=pt[0]; if (pt[0]>mxX) mxX=pt[0]; if (pt[1]<mnZ) mnZ=pt[1]; if (pt[1]>mxZ) mxZ=pt[1]; }
+        if (mxX <= h.x0 || mnX >= h.x1 || mxZ <= h.z0 || mnZ >= h.z1) { next.push(p); continue; }
+        const left = clipPolyHalfPlane(p, pt => h.x0 - pt[0]);
+        if (left.length >= 3) next.push(left);
+        const midX = clipPolyHalfPlane(p, pt => pt[0] - h.x0);
+        const right = clipPolyHalfPlane(midX, pt => pt[0] - h.x1);
+        if (right.length >= 3) next.push(right);
+        const inX = clipPolyHalfPlane(midX, pt => h.x1 - pt[0]);
+        const north = clipPolyHalfPlane(inX, pt => h.z0 - pt[1]);
+        if (north.length >= 3) next.push(north);
+        const south = clipPolyHalfPlane(inX, pt => pt[1] - h.z1);
+        if (south.length >= 3) next.push(south);
+      }
+      pieces = next;
+    }
+    for (const p of pieces) {
+      for (let k = 1; k < p.length - 1; k++) {
+        pushV(arr, p[0][0], yTop, p[0][1], 0,1,0, 0.5,0.5, colTop);
+        pushV(arr, p[k][0], yTop, p[k][1], 0,1,0, 0,0, colTop);
+        pushV(arr, p[k+1][0], yTop, p[k+1][1], 0,1,0, 1,0, colTop);
+      }
+    }
     const dx=b[0]-a[0], dz=b[1]-a[1], l=Math.hypot(dx,dz)||1;
     pushQ(arr,[a[0],yTop-depth,a[1]],[b[0],yTop-depth,b[1]],[b[0],yTop,b[1]],[a[0],yTop,a[1]],[dz/l,0,-dx/l],[0,0],[1,0],[1,1],[0,1],colSide);
   }
