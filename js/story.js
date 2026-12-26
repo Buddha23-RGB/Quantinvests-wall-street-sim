@@ -63,7 +63,7 @@ const MonumentSystem = {
     const lgfSlot = document.getElementById('slot-lgf');
     if (lgfSlot) { lgfSlot.textContent = `LGF: ${lgfCnt}`; lgfSlot.className = 'inv-slot' + (lgfCnt > 0 ? ' lgf' : ''); }
     const flareBtn = document.getElementById('btn-we-flare');
-    if (flareBtn) flareBtn.textContent = `🟣 Signal (${sigCnt}) [X]`;
+    if (flareBtn) setHotkeyText(flareBtn, `🟣 Signal (${sigCnt}) [X]`);
 
     const s1 = this.powerTimer > 0 || this.greenOpen || this.blueOpen;
     const s2 = this.greenOpen;
@@ -4657,9 +4657,9 @@ const SurvivalSystem = {
       vbRad.textContent = `☢️ RAD ${Math.round(this.radiation)}`;
     }
     const wBtn = document.getElementById('btn-water');
-    if (wBtn) wBtn.textContent = `💧 H2O (${this.water}) [U]`;
+    if (wBtn) setHotkeyText(wBtn, `💧 H2O (${this.water}) [U]`);
     const hBtn = document.getElementById('btn-heal');
-    if (hBtn) hBtn.textContent = `Medkit (${this.medkits}) [H]`;
+    if (hBtn) setHotkeyText(hBtn, `Medkit (${this.medkits}) [H]`);
     const wv = document.getElementById('wounded-vignette');
     if (wv) {
       wv.classList.toggle('show', this.wounded);

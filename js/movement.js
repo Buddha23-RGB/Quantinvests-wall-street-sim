@@ -196,7 +196,7 @@ const DriveSystem = {
       fBar.style.width = `${pct}%`;
       fBar.style.background = pct < 20 ? '#ff4d5a' : (pct < 45 ? '#f5c841' : '#fb923c');
     }
-    if (fVal) fVal.textContent = `${pct}% LGF [R]`;
+    if (fVal) setHotkeyText(fVal, `${pct}% LGF [R]`);
   },
   getGroundBelowAir(x, z, y) {
     let gy = Math.max(-0.2, getFloorHeight(x, z, y + 0.5));
@@ -295,7 +295,7 @@ const DriveSystem = {
   },
   syncViewTag() {
     const vt = document.getElementById('dh-view-tag');
-    if (vt) vt.textContent = player.thirdPerson ? '3RD CHASE [V]' : '1ST COCKPIT [V]';
+    if (vt) setHotkeyText(vt, player.thirdPerson ? '3RD CHASE [V]' : '1ST COCKPIT [V]');
   },
   honk() {
     if (!this.activeCar || this.hornCooldown > 0) return;
@@ -695,7 +695,7 @@ function toggleBodyView() {
   const btn = document.getElementById('btn-body-view');
   if (btn) {
     btn.classList.toggle('active', player.thirdPerson);
-    btn.textContent = player.thirdPerson ? '3RD [V]' : '1ST [V]';
+    setHotkeyText(btn, player.thirdPerson ? '3RD [V]' : '1ST [V]');
   }
   if (typeof DriveSystem !== 'undefined' && DriveSystem.activeCar) {
     DriveSystem.syncViewTag();
@@ -728,7 +728,7 @@ document.addEventListener('pointerlockchange', () => {
   const btn = document.getElementById('btn-lock');
   if (btn) {
     btn.classList.toggle('active', locked);
-    btn.textContent = locked ? 'Locked [ESC]' : 'Look [L]';
+    setHotkeyText(btn, locked ? 'Locked [ESC]' : 'Look [L]');
   }
   if (locked) showToast('RUST 360° MOUSE LOOK ACTIVE — Move mouse to turn, hold [Alt] Free-Look, [ESC] for cursor');
 });

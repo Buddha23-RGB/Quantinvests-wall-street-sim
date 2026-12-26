@@ -1523,7 +1523,7 @@ function frame(now) {
   if (nextInteract !== hudDom.lastInteract) {
     hudDom.lastInteract = nextInteract;
     interactEl.style.display = inter ? 'block' : 'none';
-    if (inter) interactEl.textContent = nextInteract;
+    if (inter) setHotkeyText(interactEl, nextInteract);
   }
 
   const rHp = Math.round(player.hp), rStam = Math.round(player.stamina), rScrap = player.scrap;
@@ -1714,7 +1714,7 @@ function frame(now) {
       tags.sort((a, b) => a.dist - b.dist);
       const shown = tags.slice(0, 6);
       const nextItemHTML = shown.map(t =>
-        `<div class="item-e-tag ${t.isPickup ? 'pickup' : ''} ${t.inRange ? 'in-range' : ''}" style="left:${t.sx}px;top:${t.sy}px;"><span class="ekey">${t.inRange ? `PRESS [E] ${t.verb}` : `[E] ${t.verb}`}</span><span>${t.text}</span></div>`
+        `<div class="item-e-tag ${t.isPickup ? 'pickup' : ''} ${t.inRange ? 'in-range' : ''}" style="left:${t.sx}px;top:${t.sy}px;"><span class="ekey">${formatHotkeys(t.inRange ? `PRESS [E] ${t.verb}` : `[E] ${t.verb}`)}</span><span>${formatHotkeys(t.text)}</span></div>`
       ).join('');
       if (nextItemHTML !== hudDom.lastItemEHTML) {
         hudDom.lastItemEHTML = nextItemHTML;
@@ -1730,12 +1730,24 @@ function frame(now) {
   if (mapOpen) drawRustMap();
 }
 
+// Style all static HUD buttons, hotbar slots & hints with bold high-contrast [KEY] badges on boot!
+function upgradeStaticHotkeys() {
+  document.querySelectorAll('#hud-left .btn, #hud-right .btn, #mission-hud .btn, #inv-strip .inv-slot, #interior-jumps .jump-tag, #fishing-hud .btn, #briefcase-card .btn').forEach(el => {
+    if (el.querySelector('.hk')) return;
+    if (HOTKEY_RE.test(el.textContent)) {
+      HOTKEY_RE.lastIndex = 0;
+      el.innerHTML = formatHotkeys(el.textContent);
+    }
+  });
+}
+
 const plBtn = document.getElementById('btn-pipeline');
 if (plBtn) plBtn.onclick = () => togglePipelineModal(true);
 const restoredSave = SaveSystem.load();
 setMode(camMode);
 MonumentSystem.syncUI();
 RoadmapSystem.syncUI();
+upgradeStaticHotkeys();
 if (typeof MissionSystem !== 'undefined') MissionSystem.pinActiveMission(true);
 if (typeof CompanionSystem !== 'undefined') CompanionSystem.init();
 document.getElementById('perf-badge').textContent = `LOD: ${(totalTris/1000).toFixed(1)}k tris • 60 FPS`;

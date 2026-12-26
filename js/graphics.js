@@ -36,10 +36,21 @@ const PRESETS = {
   }
 };
 
+// Formats keyboard hotkey brackets ([E], [Tab], [B], [P], [ESC], [Alt+C], etc.) into bold high-contrast keycaps!
+const HOTKEY_RE = /\[(E|B|P|T|J|F|H|U|K|L|C|V|Y|G|N|X|R|I|M|Q|S|Tab|TAB|ESC|Space|SPACE|Ctrl|CTRL|Alt|ALT|Shift|SHIFT|Alt\+C|Tab\s*\/\s*I|TAB\s*\/\s*I|ESC\s*\/\s*TAB|C\s*\/\s*Alt\+C|J\s*\/\s*E)\]/g;
+function formatHotkeys(raw) {
+  const esc = String(raw || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  return esc.replace(HOTKEY_RE, (m, k) => `<span class="hk${k === 'E' ? ' hk-e' : ''}">[${k}]</span>`);
+}
+function setHotkeyText(el, str) {
+  if (!el) return;
+  el.innerHTML = formatHotkeys(str);
+}
+
 const toastEl = document.getElementById('toast');
 let toastTimer = null;
 function showToast(msg) {
-  toastEl.textContent = msg;
+  toastEl.innerHTML = formatHotkeys(msg);
   toastEl.style.opacity = '1';
   clearTimeout(toastTimer);
   toastTimer = setTimeout(() => { toastEl.style.opacity = '0'; }, 2900);
