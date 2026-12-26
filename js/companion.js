@@ -671,27 +671,65 @@ const CompanionSystem = {
     }
   },
 
-  // Speech Synthesis & Mic FFT
+  // Speech Synthesis & Mic FFT (Chromium-safe: local voice priority, cancel/resume delay & GC guard!)
   speakText(text) {
+    const clean = String(text || '').trim();
+    if (!clean) return;
     if (!('speechSynthesis' in window)) {
-      showToast('Browser Speech Synthesis unavailable — visual Audio HUD active.');
+      if (typeof SoundFX !== 'undefined' && SoundFX.voiceCadence) SoundFX.voiceCadence(1.1);
+      showToast('🔇 Browser Speech Synthesis unavailable — open http://127.0.0.1:8123/ in Chrome or Edge for Voice HUD!');
       return;
     }
     try {
-      window.speechSynthesis.cancel();
-      const u = new SpeechSynthesisUtterance(text);
-      u.rate = this.speechRate;
-      u.pitch = this.speechPitch;
-      u.onstart = () => { this.activity = 'speaking'; this.syncVoiceUI(); };
-      u.onend = () => { this.activity = this.micActive ? 'listening' : 'idle'; this.syncVoiceUI(); };
-      u.onerror = () => { this.activity = this.micActive ? 'listening' : 'idle'; this.syncVoiceUI(); };
-      window.speechSynthesis.speak(u);
-      this.activity = 'speaking';
-      this.syncVoiceUI();
+      const ss = window.speechSynthesis;
+      const wasBusy = ss.speaking || ss.pending;
+      clearTimeout(this._ttsTimer);
+      clearTimeout(this._ttsWatchdog);
+      if (wasBusy) ss.cancel();
+      const fire = (useDefaultVoice = false) => {
+        const u = new SpeechSynthesisUtterance(clean);
+        u.lang = 'en-US';
+        u.rate = this.speechRate;
+        u.pitch = this.speechPitch;
+        u.volume = 1.0;
+        if (!useDefaultVoice) {
+          const vs = ss.getVoices() || [];
+          const pick = vs.find(v => v.localService && /^en/i.test(v.lang)) || vs.find(v => /^en/i.test(v.lang)) || vs[0];
+          if (pick) u.voice = pick;
+        }
+        this._curUtterance = u;
+        let started = false;
+        u.onstart = () => { started = true; clearTimeout(this._ttsWatchdog); this.activity = 'speaking'; this.syncVoiceUI(); };
+        u.onend = () => { clearTimeout(this._ttsWatchdog); this.activity = this.micActive ? 'listening' : 'idle'; this.syncVoiceUI(); };
+        u.onerror = () => {
+          clearTimeout(this._ttsWatchdog);
+          if (!useDefaultVoice) { fire(true); return; }
+          this.activity = this.micActive ? 'listening' : 'idle'; this.syncVoiceUI();
+          if (typeof SoundFX !== 'undefined' && SoundFX.voiceCadence) SoundFX.voiceCadence(1.1);
+        };
+        try { if (ss.paused) ss.resume(); } catch (_) {}
+        ss.speak(u);
+        this.activity = 'speaking';
+        this.syncVoiceUI();
+        this._ttsWatchdog = setTimeout(() => {
+          if (started || this._curUtterance !== u) return;
+          if (!useDefaultVoice) { try { ss.cancel(); } catch (_) {} this._ttsTimer = setTimeout(() => fire(true), 60); }
+          else {
+            this.activity = this.micActive ? 'listening' : 'idle'; this.syncVoiceUI();
+            if (typeof SoundFX !== 'undefined' && SoundFX.voiceCadence) SoundFX.voiceCadence(1.1);
+            showToast('🔇 Browser Speech TTS is muted in this embedded tab — open http://127.0.0.1:8123/ in Chrome or Edge for full voice!');
+          }
+        }, 950);
+      };
+      if (wasBusy) this._ttsTimer = setTimeout(() => fire(false), 60);
+      else fire(false);
     } catch (_) {}
   },
 
   stopSpeech() {
+    clearTimeout(this._ttsTimer);
+    clearTimeout(this._ttsWatchdog);
+    this._curUtterance = null;
     if ('speechSynthesis' in window) {
       try { window.speechSynthesis.cancel(); } catch (_) {}
     }

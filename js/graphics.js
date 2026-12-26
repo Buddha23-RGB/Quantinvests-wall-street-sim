@@ -135,7 +135,13 @@ const SoundFX = {
   rotorStart() { this.tone(58, 165, 0.42, 'sawtooth', 0.055); this.tone(110, 220, 0.38, 'triangle', 0.048, 0.18); },
   refuel() { this.tone(220, 310, 0.10, 'sine', 0.055); this.tone(260, 370, 0.11, 'sine', 0.055, 0.11); this.tone(320, 440, 0.12, 'triangle', 0.055, 0.22); },
   castSplash() { this.tone(480, 140, 0.14, 'sine', 0.055); this.tone(260, 95, 0.18, 'triangle', 0.048, 0.08); },
-  fishBite() { this.tone(520, 780, 0.09, 'triangle', 0.065); this.tone(780, 1040, 0.11, 'sine', 0.06, 0.09); }
+  fishBite() { this.tone(520, 780, 0.09, 'triangle', 0.065); this.tone(780, 1040, 0.11, 'sine', 0.06, 0.09); },
+  voiceCadence(pitch = 1.0) {
+    const f = 190 * Math.max(0.65, Math.min(1.4, pitch));
+    this.tone(f, f * 1.12, 0.07, 'triangle', 0.045, 0.0);
+    this.tone(f * 1.06, f * 0.94, 0.08, 'sine', 0.040, 0.10);
+    this.tone(f * 1.15, f * 1.02, 0.09, 'triangle', 0.038, 0.21);
+  }
 };
 
 

@@ -2814,45 +2814,118 @@ const VOICE_CAST = {
 const VoiceActors = {
   enabled: true,
   speaking: false,
+  _curUtterance: null,
+  _queue: [],
+  _timer: null,
+  _watchdog: null,
+  _warnedNoTTS: false,
   pickVoice(preferList) {
     if (!('speechSynthesis' in window)) return null;
     const voices = window.speechSynthesis.getVoices() || [];
-    const en = voices.filter(v => /en/i.test(v.lang));
-    const pool = en.length ? en : voices;
-    for (const hint of (preferList || [])) {
-      const hit = pool.find(v => v.name.toLowerCase().includes(hint.toLowerCase()));
-      if (hit) return hit;
+    if (!voices.length) return null;
+    // Prefer LOCAL offline OS voices first (Microsoft David/Mark/Zira, macOS Daniel/Alex) — remote cloud voices often fail silently!
+    const enLocal = voices.filter(v => v.localService && /^en/i.test(v.lang));
+    const enAny   = voices.filter(v => /^en/i.test(v.lang));
+    const pools   = [enLocal, enAny, voices.filter(v => v.localService), voices];
+    for (const pool of pools) {
+      if (!pool.length) continue;
+      for (const hint of (preferList || [])) {
+        const hit = pool.find(v => v.name.toLowerCase().includes(hint.toLowerCase()));
+        if (hit) return hit;
+      }
+      return pool[0];
     }
-    return pool[0] || null;
+    return null;
   },
   stop() {
+    clearTimeout(this._timer);
+    clearTimeout(this._watchdog);
+    this._queue = [];
+    this._curUtterance = null;
     if ('speechSynthesis' in window) {
       try { window.speechSynthesis.cancel(); } catch (_) {}
     }
     this.speaking = false;
     this.syncBadge();
   },
-  speak(castId, rawText, force = false) {
-    if (!('speechSynthesis' in window)) return;
-    if (!force && (!this.enabled || (typeof SoundFX !== 'undefined' && !SoundFX.enabled))) return;
-    const clean = String(rawText || '').replace(/["""`]/g, '').replace(/\[E\]/g, 'E').replace(/\[B\]/g, 'B').replace(/\[P\]/g, 'P').replace(/\[C\]/g, 'C').trim();
-    if (!clean) return;
-    try {
-      window.speechSynthesis.cancel();
-      const profile = VOICE_CAST[castId] || VOICE_CAST.narrator;
-      const u = new SpeechSynthesisUtterance(clean);
+  _playNext(castId, retryDefault = false) {
+    if (!this._queue.length) { this.speaking = false; this._curUtterance = null; this.syncBadge(); return; }
+    const ss = window.speechSynthesis;
+    const chunk = this._queue[0];
+    const profile = VOICE_CAST[castId] || VOICE_CAST.narrator;
+    const u = new SpeechSynthesisUtterance(chunk);
+    u.lang = 'en-US';
+    if (!retryDefault) {
       const chosen = this.pickVoice(profile.prefer);
       if (chosen) u.voice = chosen;
-      u.pitch = profile.pitch;
-      u.rate = profile.rate;
-      u.volume = 0.95;
-      u.onstart = () => { this.speaking = true; this.syncBadge(); };
-      u.onend = () => { this.speaking = false; this.syncBadge(); };
-      u.onerror = () => { this.speaking = false; this.syncBadge(); };
-      window.speechSynthesis.speak(u);
-      this.speaking = true;
-      this.syncBadge();
-    } catch (_) {}
+    }
+    u.pitch = profile.pitch;
+    u.rate = profile.rate;
+    u.volume = 1.0;
+    this._curUtterance = u; // Keep strong reference so Chromium GC never kills narration!
+    let started = false;
+    clearTimeout(this._watchdog);
+    u.onstart = () => { started = true; clearTimeout(this._watchdog); this.speaking = true; this.syncBadge(); };
+    u.onend = () => {
+      clearTimeout(this._watchdog);
+      if (this._curUtterance !== u) return;
+      this._queue.shift();
+      this._playNext(castId, false);
+    };
+    u.onerror = () => {
+      clearTimeout(this._watchdog);
+      if (this._curUtterance !== u) return;
+      if (!retryDefault) { this._playNext(castId, true); return; }
+      this._queue = []; this.speaking = false; this._curUtterance = null; this.syncBadge();
+      this._fallbackAudio(profile.pitch);
+    };
+    try { if (ss.paused) ss.resume(); } catch (_) {}
+    try { ss.speak(u); } catch (_) { this._fallbackAudio(profile.pitch); return; }
+    this.speaking = true;
+    this.syncBadge();
+    // Watchdog: if Chromium/WebView fails to start speech within 950ms, retry OS default or notify!
+    this._watchdog = setTimeout(() => {
+      if (started || this._curUtterance !== u) return;
+      if (!retryDefault) {
+        try { ss.cancel(); } catch (_) {}
+        this._timer = setTimeout(() => this._playNext(castId, true), 60);
+      } else {
+        this._queue = []; this.speaking = false; this._curUtterance = null; this.syncBadge();
+        this._fallbackAudio(profile.pitch);
+      }
+    }, 950);
+  },
+  _fallbackAudio(pitch = 1.0) {
+    if (typeof SoundFX !== 'undefined' && SoundFX.voiceCadence) SoundFX.voiceCadence(pitch);
+    if (!this._warnedNoTTS) {
+      this._warnedNoTTS = true;
+      showToast('🔇 Browser Speech TTS blocked/no OS voices in this tab — open http://127.0.0.1:8123/ in Chrome or Edge for full voice narration!');
+    }
+  },
+  speak(castId, rawText, force = false) {
+    if (!force && (!this.enabled || (typeof SoundFX !== 'undefined' && !SoundFX.enabled))) return;
+    const clean = String(rawText || '').replace(/["""`]/g, '').replace(/\[E\]/g, 'E').replace(/\[B\]/g, 'B').replace(/\[P\]/g, 'P').replace(/\[C\]/g, 'C').replace(/\s+/g, ' ').trim();
+    if (!clean) return;
+    if (!('speechSynthesis' in window)) { this._fallbackAudio(); return; }
+    try {
+      const ss = window.speechSynthesis;
+      const wasBusy = ss.speaking || ss.pending;
+      clearTimeout(this._timer);
+      clearTimeout(this._watchdog);
+      if (wasBusy) ss.cancel();
+      // Split long chronicles into <=180-char sentence chunks so Chromium's 15s cutoff never drops audio!
+      const sentences = clean.match(/[^.!?]+[.!?]*/g) || [clean];
+      this._queue = [];
+      let cur = '';
+      for (const s of sentences) {
+        if ((cur + ' ' + s).trim().length > 180 && cur) { this._queue.push(cur.trim()); cur = s; }
+        else cur = (cur + ' ' + s).trim();
+      }
+      if (cur) this._queue.push(cur);
+      const go = () => this._playNext(castId, false);
+      if (wasBusy) this._timer = setTimeout(go, 60);
+      else go();
+    } catch (_) { this._fallbackAudio(); }
   },
   syncBadge() {
     const b = document.getElementById('st-speaking-badge');
@@ -2866,8 +2939,11 @@ const VoiceActors = {
     }
   }
 };
-if ('speechSynthesis' in window && window.speechSynthesis.onvoiceschanged !== undefined) {
-  window.speechSynthesis.onvoiceschanged = () => {};
+if ('speechSynthesis' in window) {
+  try { window.speechSynthesis.getVoices(); } catch (_) {}
+  if (window.speechSynthesis.onvoiceschanged !== undefined) {
+    window.speechSynthesis.onvoiceschanged = () => { try { window.speechSynthesis.getVoices(); } catch (_) {} };
+  }
 }
 
 const StoryDialogue = {
