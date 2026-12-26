@@ -1002,6 +1002,69 @@ function addHippedRoof(group, mat, cx, yB, cz, wB, dB, wT, dT, h, col=[1,1,1]) {
   pushQ(arr,t0,t1,t2,t3,[0,1,0],[0,0],[2,0],[2,2],[0,2],col);
 }
 
+// Smooth-shaded 3D oriented tapered limb/bone capsule connecting any two 3D joints p0 -> p1
+function addLimbSegment(group, mat, p0, p1, r0, r1, segs, col = [1,1,1], em = 0) {
+  const arr = group[mat];
+  const dx = p1[0] - p0[0], dy = p1[1] - p0[1], dz = p1[2] - p0[2];
+  const len = Math.hypot(dx, dy, dz);
+  if (len < 1e-4) return;
+  const ax = dx / len, ay = dy / len, az = dz / len;
+  // Build orthonormal frame (u, v) perpendicular to bone axis a
+  const rx = Math.abs(ay) > 0.92 ? 1 : 0, ry = Math.abs(ay) > 0.92 ? 0 : 1, rz = 0;
+  let ux = ry * az - rz * ay, uy = rz * ax - rx * az, uz = rx * ay - ry * ax;
+  const ul = Math.hypot(ux, uy, uz) || 1;
+  ux /= ul; uy /= ul; uz /= ul;
+  const vx = ay * uz - az * uy, vy = az * ux - ax * uz, vz = ax * uy - ay * ux;
+
+  for (let i = 0; i < segs; i++) {
+    const a0 = (i / segs) * Math.PI * 2, a1 = ((i + 1) / segs) * Math.PI * 2;
+    const c0 = Math.cos(a0), s0 = Math.sin(a0), c1 = Math.cos(a1), s1 = Math.sin(a1);
+    const n0x = c0 * ux + s0 * vx, n0y = c0 * uy + s0 * vy, n0z = c0 * uz + s0 * vz;
+    const n1x = c1 * ux + s1 * vx, n1y = c1 * uy + s1 * vy, n1z = c1 * uz + s1 * vz;
+    const b0 = [p0[0] + n0x * r0, p0[1] + n0y * r0, p0[2] + n0z * r0];
+    const b1 = [p0[0] + n1x * r0, p0[1] + n1y * r0, p0[2] + n1z * r0];
+    const t1 = [p1[0] + n1x * r1, p1[1] + n1y * r1, p1[2] + n1z * r1];
+    const t0 = [p1[0] + n0x * r1, p1[1] + n0y * r1, p1[2] + n0z * r1];
+    // Smooth Gouraud-interpolated curved cylinder normals
+    pushV(arr, b0[0], b0[1], b0[2], n0x, n0y, n0z, i/segs, 0, col, em);
+    pushV(arr, b1[0], b1[1], b1[2], n1x, n1y, n1z, (i+1)/segs, 0, col, em);
+    pushV(arr, t1[0], t1[1], t1[2], n1x, n1y, n1z, (i+1)/segs, 1, col, em);
+    pushV(arr, b0[0], b0[1], b0[2], n0x, n0y, n0z, i/segs, 0, col, em);
+    pushV(arr, t1[0], t1[1], t1[2], n1x, n1y, n1z, (i+1)/segs, 1, col, em);
+    pushV(arr, t0[0], t0[1], t0[2], n0x, n0y, n0z, i/segs, 1, col, em);
+  }
+}
+
+// Smooth-shaded sculpted 3D ellipsoid (rounded heads, shoulder deltoids, knees, elbows, palms & domes)
+function addEllipsoid(group, mat, cx, cy, cz, rx, ry, rz, rotY = 0, col = [1,1,1], em = 0, segs = 10, rings = 6) {
+  const arr = group[mat];
+  const ca = Math.cos(rotY), sa = Math.sin(rotY);
+  const pt = (lat, lon) => {
+    const cl = Math.cos(lat), sl = Math.sin(lat), co = Math.cos(lon), so = Math.sin(lon);
+    const lx = cl * co * rx, ly = sl * ry, lz = cl * so * rz;
+    const wx = cx + lx * ca + lz * sa, wy = cy + ly, wz = cz - lx * sa + lz * ca;
+    const nlx = cl * co / rx, nly = sl / ry, nlz = cl * so / rz;
+    const nl = Math.hypot(nlx, nly, nlz) || 1;
+    const rnx = (nlx * ca + nlz * sa) / nl, rny = nly / nl, rnz = (-nlx * sa + nlz * ca) / nl;
+    return [wx, wy, wz, rnx, rny, rnz];
+  };
+  for (let r = 0; r < rings; r++) {
+    const lat0 = -Math.PI / 2 + (r / rings) * Math.PI;
+    const lat1 = -Math.PI / 2 + ((r + 1) / rings) * Math.PI;
+    for (let s = 0; s < segs; s++) {
+      const lon0 = (s / segs) * Math.PI * 2;
+      const lon1 = ((s + 1) / segs) * Math.PI * 2;
+      const a = pt(lat0, lon0), b = pt(lat0, lon1), c = pt(lat1, lon1), d = pt(lat1, lon0);
+      pushV(arr, a[0], a[1], a[2], a[3], a[4], a[5], 0, 0, col, em);
+      pushV(arr, b[0], b[1], b[2], b[3], b[4], b[5], 1, 0, col, em);
+      pushV(arr, c[0], c[1], c[2], c[3], c[4], c[5], 1, 1, col, em);
+      pushV(arr, a[0], a[1], a[2], a[3], a[4], a[5], 0, 0, col, em);
+      pushV(arr, c[0], c[1], c[2], c[3], c[4], c[5], 1, 1, col, em);
+      pushV(arr, d[0], d[1], d[2], d[3], d[4], d[5], 0, 1, col, em);
+    }
+  }
+}
+
 function addPolyIsland(group, poly, yTop, depth, colTop, colSide) {
   const arr = group.solid; let cx=0, cz=0; poly.forEach(p=>{cx+=p[0];cz+=p[1];}); cx/=poly.length; cz/=poly.length;
   for (let i=0;i<poly.length;i++) {

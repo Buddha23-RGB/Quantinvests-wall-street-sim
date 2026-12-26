@@ -5,7 +5,21 @@ For plain-English instructions on how to tweak any visual or gameplay setting ad
 
 ---
 
-## Step 22 — Character Voice Acting for NPC Conversations & 4-Act Noir Narration *(current)*
+## Step 23 — Organic Sculpted Character Body, Smooth Tapered Limbs & Anatomical Fingered Hands *(current)*
+- **What changed:**
+  - **Smooth Organic 3D Primitives (`js/graphics.js`)**:
+    - Added **`addLimbSegment(group, mat, p0, p1, r0, r1, segs, col, em)`** — smooth-shaded oriented 3D tapered bone capsules connecting any two 3D joints with curved per-vertex normals (replacing rigid vertical cube limbs!).
+    - Added **`addEllipsoid(group, mat, cx, cy, cz, rx, ry, rz, rotY, col, em, segs, rings)`** — smooth-shaded rounded organic 3D ellipsoids for human heads, shoulder deltoids, elbows, knees, palms, helmet domes & Mobster fedora crowns.
+  - **Less-Boxy Organic 3D Character Kinematics (`drawRustHumanoid()` in `js/main.js`)**:
+    - Replaced blocky limbs and torsos for the **User Survivor**, **3 Café Bellini Mobsters**, and **3 Hazmat Scientists** with athletic tapered torsos, smooth rounded heads/helmets/fedoras, rounded shoulder/elbow/knee joints, angled tapered thighs/shins/biceps/forearms, natural **hip & shoulder counter-rotation** + subtle vertical walk bounce, and **sculpted 3rd-person palms, opposable thumbs & curled finger clusters**.
+  - **Anatomical 1st-Person FPS Forearms & Fingered Hands (`drawFPSViewmodel()` & `drawGlovedHand()` in `js/main.js`)**:
+    - Replaced blocky FPS rectangle hands with angled organic tapered sleeves coming in from off-screen elbows, rounded cuffs, wrapped glowing cyan tactical watch band, and **fingerless tactical gloved hands** featuring tapered palms, **2-segment opposable thumbs**, and **4 individual 2-segment curled fingers** (Index, Middle, Ring, Pinky with skin fingertips) cradling the live **QuantInvests AI iPad**.
+- **Files touched:** `js/graphics.js`, `js/main.js`, `CHANGELOG.md`, `TODO.md`, `PROJECT_STATUS.md`, `README.md`, `docs/BEGINNER_CUSTOMIZATION_GUIDE.md`.
+- **How to test:** Hard-refresh **http://127.0.0.1:8123/** (`Ctrl+Shift+R`) and look at your **1st-person hands (`1ST [V]`)** holding the AI iPad — then press **`[V]`** to switch to **`3RD [V]`** and walk/sprint/crouch to watch the smooth tapered limbs, counter-rotating hips/shoulders, and rounded character geometry!
+
+---
+
+## Step 22 — Character Voice Acting for NPC Conversations & 4-Act Noir Narration (`6705f40`)
 - **What changed:**
   - **Zero-Dependency Character Voice Engine (`VOICE_CAST` & `VoiceActors` in `js/story.js`)**:
     - Added distinct Web Speech API (`speechSynthesis`) voice profiles for every Café Bellini character + the Story Narrator:

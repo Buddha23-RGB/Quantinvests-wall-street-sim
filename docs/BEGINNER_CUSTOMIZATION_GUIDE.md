@@ -157,12 +157,13 @@ All street props are grouped cleanly inside **`function buildStreetDetails()`** 
   - **2F Executive Office & 1F Gold Vault:** right below the Opening Bell Podium — adjust rug color, banker lamp glow `[0.14, 0.88, 0.44]`, bookshelf colors, or gold bullion tint `[1.00, 0.84, 0.26]`.
 
 ### I. Rust-Style User Body, 3rd-Person `[V]` Camera & FPS Hands Viewmodel
-- **Customize your user body colors & gear (`drawRustHumanoid`):** `js/main.js` → search for `function drawRustHumanoid(`.
+- **Customize your sculpted organic user body & gear (`drawRustHumanoid`):** `js/main.js` → search for `function drawRustHumanoid(`.
+  - Built with smooth-shaded tapered bone capsules (`addLimbSegment()`) and rounded ellipsoids (`addEllipsoid()` in `js/graphics.js`), with automatic hip & shoulder counter-rotation (`hipRotY` / `upperRotY`) during stride!
   - `jacketCol`, `vestCol`, `pantCol`, `bootCol`, `skinCol`, `gloveCol`, `accentCol` control every piece of your survivor outfit (default: olive/charcoal tactical Rust gear with QuantInvests `#00F2C3` teal accent).
   - Example: want a sleek Wall Street Navy Suit survivor? Change `jacketCol` to `[0.10, 0.14, 0.24]` and `pantCol` to `[0.09, 0.12, 0.20]`!
-  - Backpack & rolled bedroll colors live under `// 3. Survival Backpack (User)`.
-- **Customize 1st-Person FPS hands & held PDA (`drawFPSViewmodel`):** `js/main.js` → search for `function drawFPSViewmodel(`.
-  - `sleeve`, `cuff`, `glove`, `skin` control your 1st-person arms/hands; `[0.00, 0.95, 0.76]` controls the glowing PDA screen & tactical watch strip.
+  - Rounded backpack & rolled bedroll colors live under `// 3. Organic Survival Backpack`.
+- **Customize anatomical 1st-Person FPS forearms, fingered hands & held iPad (`drawFPSViewmodel` / `drawGlovedHand`):** `js/main.js` → search for `function drawFPSViewmodel(`.
+  - `sleeve`, `cuff`, `glove`, `skin` control your angled tapered forearms, fingerless tactical gloves, opposable thumbs, and 4 individual curled fingers (`fingerSpecs`); `[0.00, 0.95, 0.76]` controls the glowing tactical watch strip.
   - To hide 1st-person hands completely, comment out the `drawFPSViewmodel(...)` call near the end of `frame()`.
 - **Adjust 3rd-Person `[V]` Camera Distance & Shoulder Offset:** `js/movement.js` → search for `if (player.thirdPerson)` inside `computeCamera()`.
   - `let camDist = 3.85;` → increase to `5.5` for a wider pull-back, or lower to `2.6` for a tight over-the-shoulder Rust view.

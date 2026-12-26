@@ -150,159 +150,199 @@ const pwrBar = document.getElementById('pwr-indicator');
 const pwrTimerEl = document.getElementById('pwr-timer');
 const hackBanner = document.getElementById('hack-banner');
 
-// Multi-Jointed Articulated Rust-Style Humanoid Renderer (User Survivor, Hazmat Scientists & Mobsters!)
+// Organic Sculpted Multi-Jointed Humanoid Renderer (User Survivor, Hazmat Scientists & Mobsters!)
+// Uses smooth-shaded angled limb capsules (addLimbSegment) & rounded joints/head (addEllipsoid) — ZERO boxy limbs!
 function drawRustHumanoid(dynG, x, y, z, rotY, cfg) {
-  const ca = Math.cos(rotY), sa = Math.sin(rotY);
-  const wp = (lx, lz) => [x + lx * ca + lz * sa, z - lx * sa + lz * ca];
   const stride = cfg.stride || 0; // -1..+1 walking/sprinting cycle
   const crouch = cfg.crouch || 0; // 0..1 crouch squat blend
   const lean = cfg.lean || 0;     // 0..1 forward sprint lean
   const landDip = cfg.landDip || 0;
   const inAir = !!cfg.inAir;
-  const hipDrop = crouch * 0.36 + landDip * 0.55;
-  const leanZ = lean * 0.12 + crouch * 0.12;
-  const legSwing = stride;
-  const armSwing = -stride;
+  const hipDrop = crouch * 0.34 + landDip * 0.52;
+  const walkBounce = Math.abs(stride) * 0.032;
+  const leanZ = lean * 0.13 + crouch * 0.13;
+
+  // Natural human hip & shoulder counter-rotation during stride!
+  const hipRotY = rotY + stride * 0.13;
+  const upperRotY = rotY - stride * 0.15;
+  const hca = Math.cos(hipRotY), hsa = Math.sin(hipRotY);
+  const uca = Math.cos(upperRotY), usa = Math.sin(upperRotY);
+  const wpHip = (lx, ly, lz) => [x + lx * hca + lz * hsa, y + ly, z - lx * hsa + lz * hca];
+  const wpUp  = (lx, ly, lz) => [x + lx * uca + lz * usa, y + ly, z - lx * usa + lz * uca];
+
   const hideHead = !!cfg.hideHead;
   const hideArms = !!cfg.hideArms;
   const bootCol = cfg.bootCol || [0.14, 0.12, 0.10];
   const pantCol = cfg.pantCol || [0.22, 0.24, 0.22];
-  const kneeCol = cfg.kneeCol || [0.16, 0.17, 0.16];
+  const kneeCol = cfg.kneeCol || [0.15, 0.16, 0.16];
   const jacketCol = cfg.jacketCol || [0.26, 0.30, 0.24];
   const vestCol = cfg.vestCol || [0.17, 0.19, 0.21];
   const skinCol = cfg.skinCol || [0.76, 0.60, 0.48];
-  const gloveCol = cfg.gloveCol || [0.15, 0.15, 0.16];
+  const gloveCol = cfg.gloveCol || [0.15, 0.14, 0.14];
   const accentCol = cfg.accentCol || [0.00, 0.95, 0.76];
 
-  // 1. Two-Segment Articulated Legs (Hip -> Thigh -> Bent Knee Pad -> Shin -> Lifting Combat Boot!)
-  const hipY = 0.84 - hipDrop;
-  for (const [side, sw] of [[-0.17, legSwing], [0.17, -legSwing]]) {
-    const kneeZ = sw * 0.23 + crouch * 0.22 + (inAir ? 0.14 : 0);
-    const kneeY = 0.48 - hipDrop * 0.48 + Math.max(0, sw) * 0.08 + (inAir ? 0.10 : 0);
-    const footZ = sw * 0.32 + (inAir ? -0.06 : 0);
-    const footLift = Math.max(0, sw) * 0.13 + (inAir ? 0.16 : 0);
+  const hipY = 0.88 - hipDrop + walkBounce;
+  const chestY = 1.40 - hipDrop + walkBounce;
 
-    // Upper Thigh (hip -> knee)
-    const [tx, tz] = wp(side, kneeZ * 0.52);
-    addBox(dynG, 'solid', tx, y + (hipY + kneeY) * 0.5, tz, 0.21, Math.max(0.24, hipY - kneeY + 0.08), 0.22 + Math.abs(kneeZ) * 0.22, pantCol, { rotY });
-    // Armored Knee Pad riding directly on the knee joint
-    const [kx, kz] = wp(side, kneeZ + 0.10);
-    addBox(dynG, 'solid', kx, y + kneeY, kz, 0.17, 0.16, 0.07, kneeCol, { rotY });
-    // Lower Shin (knee -> ankle)
-    const ankleY = 0.16 + footLift;
-    const [shx, shz] = wp(side, (kneeZ + footZ) * 0.5);
-    addBox(dynG, 'solid', shx, y + (kneeY + ankleY) * 0.5, shz, 0.18, Math.max(0.20, kneeY - ankleY + 0.06), 0.19, pantCol, { rotY });
-    // Lifting Combat Boot with sole & toe cap
-    const [bx, bz] = wp(side, footZ + 0.05);
-    addBox(dynG, 'solid', bx, y + 0.10 + footLift, bz, 0.19, 0.20, 0.34, bootCol, { rotY });
+  // 1. Organic Angled 2-Segment Legs (Hip -> Tapered Thigh -> Rounded Knee -> Tapered Shin -> Sculpted Boot!)
+  for (const [side, sw] of [[-0.145, stride], [0.145, -stride]]) {
+    const hipPt = wpHip(side, hipY, 0.0);
+    const kneeZ = sw * 0.26 + crouch * 0.24 + (inAir ? 0.18 : 0.04);
+    const kneeY = 0.49 - hipDrop * 0.46 + Math.max(0, sw) * 0.09 + (inAir ? 0.12 : 0);
+    const footZ = sw * 0.36 + (inAir ? -0.08 : 0);
+    const footLift = Math.max(0, sw) * 0.14 + (inAir ? 0.18 : 0);
+
+    const kneePt  = wpHip(side * 1.04, kneeY, kneeZ);
+    const anklePt = wpHip(side * 1.02, 0.14 + footLift, footZ - 0.03);
+    const heelPt  = wpHip(side * 1.02, 0.09 + footLift, footZ - 0.08);
+    const toePt   = wpHip(side * 1.02, 0.08 + footLift * 0.85, footZ + 0.16);
+
+    addLimbSegment(dynG, 'solid', hipPt, kneePt, 0.105, 0.082, 8, pantCol);
+    addEllipsoid(dynG, 'solid', kneePt[0], kneePt[1], kneePt[2], 0.085, 0.082, 0.092, hipRotY, kneeCol, 0, 8, 5);
+    addLimbSegment(dynG, 'solid', kneePt, anklePt, 0.080, 0.062, 8, pantCol);
+    // Sculpted rounded combat boot / dress shoe
+    addLimbSegment(dynG, 'solid', heelPt, toePt, 0.075, 0.068, 8, bootCol);
+    addEllipsoid(dynG, 'solid', toePt[0], toePt[1], toePt[2], 0.072, 0.056, 0.082, hipRotY, bootCol, 0, 8, 4);
   }
 
-  // 2. Pelvis, Utility Belt & Forward-Leaning Rust Kevlar / Mobster Suit Torso
-  const torsoY = 1.22 - hipDrop;
-  const [plx, plz] = wp(0, leanZ * 0.25);
-  addBox(dynG, 'solid', plx, y + 0.85 - hipDrop, plz, 0.50, 0.18, 0.28, [0.14, 0.12, 0.11], { rotY });
-  const [trx, trz] = wp(0, leanZ * 0.65);
-  addBox(dynG, 'solid', trx, y + torsoY, trz, 0.54, 0.62, 0.30, jacketCol, { rotY });
+  // 2. Sculpted Athletic Pelvis, Tapered Waist & Broad Ribcage/Chest (NOT a boxy fridge!)
+  const pelPt = wpHip(0, hipY, leanZ * 0.2);
+  const waistPt = wpUp(0, hipY + 0.10, leanZ * 0.35);
+  const upperChestPt = wpUp(0, chestY, leanZ * 0.80);
+  addEllipsoid(dynG, 'solid', pelPt[0], pelPt[1], pelPt[2], 0.22, 0.13, 0.14, hipRotY, [0.15, 0.14, 0.13], 0, 10, 5);
+  addLimbSegment(dynG, 'solid', waistPt, upperChestPt, 0.185, 0.235, 10, jacketCol);
+  addEllipsoid(dynG, 'solid', upperChestPt[0], upperChestPt[1] - 0.04, upperChestPt[2], 0.255, 0.19, 0.165, upperRotY, cfg.isMobster ? jacketCol : vestCol, 0, 10, 6);
+
   if (cfg.isMobster) {
     // Crisp White Dress Shirt V, Silk Necktie & Gold Lapel Pin
-    const [sx, sz] = wp(0, leanZ * 0.65 + 0.155);
-    addBox(dynG, 'solid', sx, y + torsoY + 0.14, sz, 0.18, 0.32, 0.04, [0.95, 0.94, 0.90], { rotY });
-    const [tix, tiz] = wp(0, leanZ * 0.65 + 0.175);
-    addBox(dynG, 'solid', tix, y + torsoY + 0.04, tiz, 0.065, 0.38, 0.03, cfg.tieCol || [0.78, 0.12, 0.16], { rotY });
-    const [px, pz] = wp(0.16, leanZ * 0.65 + 0.165);
-    addBox(dynG, 'solid', px, y + torsoY + 0.16, pz, 0.05, 0.04, 0.03, [0.92, 0.76, 0.28], { rotY, emissive: 0.4 });
+    const shPt = wpUp(0, chestY - 0.02, leanZ * 0.80 + 0.14);
+    addBox(dynG, 'solid', shPt[0], shPt[1], shPt[2], 0.14, 0.26, 0.04, [0.95, 0.94, 0.90], { rotY: upperRotY });
+    const tieTop = wpUp(0, chestY + 0.06, leanZ * 0.80 + 0.165);
+    const tieBot = wpUp(0, hipY + 0.16, leanZ * 0.45 + 0.165);
+    addLimbSegment(dynG, 'solid', tieTop, tieBot, 0.032, 0.040, 6, cfg.tieCol || [0.78, 0.12, 0.16]);
+    const pinPt = wpUp(0.13, chestY + 0.02, leanZ * 0.80 + 0.155);
+    addEllipsoid(dynG, 'solid', pinPt[0], pinPt[1], pinPt[2], 0.026, 0.022, 0.022, upperRotY, [0.92, 0.76, 0.28], 0.45, 6, 4);
   } else {
-    addBox(dynG, 'solid', trx, y + torsoY + 0.02, trz, 0.56, 0.46, 0.34, vestCol, { rotY });
-    const [cx, cz] = wp(0, leanZ * 0.65 + 0.185);
-    addBox(dynG, 'solid', cx, y + torsoY - 0.12, cz, 0.42, 0.16, 0.07, [0.24, 0.22, 0.19], { rotY });
-    const [ax, az] = wp(0.14, leanZ * 0.65 + 0.185);
-    addBox(dynG, 'solid', ax, y + torsoY + 0.14, az, 0.14, 0.08, 0.04, accentCol, { rotY, emissive: cfg.accentGlow || 0.7 });
+    // Tactical chest vest plates + glowing QuantInvests / Hazmat indicator strip
+    const chPt = wpUp(0, chestY - 0.14, leanZ * 0.70 + 0.165);
+    addEllipsoid(dynG, 'solid', chPt[0], chPt[1], chPt[2], 0.17, 0.09, 0.055, upperRotY, [0.22, 0.21, 0.19], 0, 8, 4);
+    const axPt = wpUp(0.11, chestY + 0.01, leanZ * 0.80 + 0.165);
+    addBox(dynG, 'solid', axPt[0], axPt[1], axPt[2], 0.11, 0.055, 0.035, accentCol, { rotY: upperRotY, emissive: cfg.accentGlow || 0.75 });
   }
 
-  // 3. Survival Backpack (User) OR Twin Oxygen Tanks (Hazmat Scientist) — Mobsters wear clean tailored backs
-  const [pkx, pkz] = wp(0, leanZ * 0.55 - 0.25);
+  // 3. Organic Survival Backpack + Rolled Bedroll (User) OR Twin Oxygen Tanks (Hazmat)
   if (cfg.isHazmat) {
-    for (const oside of [-0.12, 0.12]) {
-      const [ox, oz] = wp(oside, leanZ * 0.55 - 0.24);
-      addCylinder(dynG, 'solid', ox, y + torsoY + 0.02, oz, 0.09, 0.09, 0.54, 6, [0.88, 0.74, 0.16]);
-      addBox(dynG, 'solid', ox, y + torsoY + 0.32, oz, 0.08, 0.08, 0.08, [0.35, 0.38, 0.42], { rotY });
+    for (const oside of [-0.11, 0.11]) {
+      const tBot = wpUp(oside, hipY + 0.12, leanZ * 0.55 - 0.22);
+      const tTop = wpUp(oside, chestY + 0.12, leanZ * 0.75 - 0.22);
+      addLimbSegment(dynG, 'solid', tBot, tTop, 0.082, 0.082, 8, [0.88, 0.74, 0.16]);
+      addEllipsoid(dynG, 'solid', tTop[0], tTop[1], tTop[2], 0.08, 0.06, 0.08, upperRotY, [0.35, 0.38, 0.42], 0, 8, 4);
     }
   } else if (!cfg.isMobster) {
-    addBox(dynG, 'solid', pkx, y + torsoY + 0.01, pkz, 0.40, 0.50, 0.22, [0.28, 0.25, 0.20], { rotY });
-    addBox(dynG, 'solid', pkx, y + torsoY + 0.30, pkz, 0.42, 0.13, 0.15, [0.38, 0.34, 0.26], { rotY });
+    const pkPt = wpUp(0, chestY - 0.14, leanZ * 0.65 - 0.21);
+    addEllipsoid(dynG, 'solid', pkPt[0], pkPt[1], pkPt[2], 0.19, 0.24, 0.12, upperRotY, [0.27, 0.24, 0.20], 0, 10, 6);
+    const bedL = wpUp(-0.20, chestY + 0.11, leanZ * 0.75 - 0.20);
+    const bedR = wpUp( 0.20, chestY + 0.11, leanZ * 0.75 - 0.20);
+    addLimbSegment(dynG, 'solid', bedL, bedR, 0.068, 0.068, 8, [0.39, 0.34, 0.26]); // Rolled bedroll cylinder!
   }
 
-  // 4. Two-Segment Articulated Arms (Shoulder -> Upper Arm -> Bent Elbow -> Forearm -> Glove!)
+  // 4. Sculpted 2-Segment Arms + Rounded Shoulders/Elbows + Anatomical Gloved Hands (Palm + Thumb + Fingers!)
   if (!hideArms) {
-    const shY = torsoY + 0.22;
-    for (const [side, sw] of [[-0.36, armSwing], [0.36, cfg.isHazmat ? 0.55 : -armSwing]]) {
-      const elZ = sw * 0.16 - 0.04 + leanZ * 0.65 + (cfg.isHazmat ? 0.14 : 0);
-      const elY = shY - 0.25 + Math.max(0, sw) * 0.04;
-      const haZ = sw * 0.28 + 0.12 + leanZ * 0.8 + (cfg.isHazmat ? 0.22 : 0);
-      const haY = elY - 0.24 + Math.max(0, sw) * 0.10 + (cfg.isHazmat ? 0.14 : 0);
-
-      const [shx, shz] = wp(side, leanZ * 0.7);
-      addBox(dynG, 'solid', shx, y + shY, shz, 0.20, 0.20, 0.22, vestCol, { rotY });
-      const [uax, uaz] = wp(side, (leanZ * 0.7 + elZ) * 0.5);
-      addBox(dynG, 'solid', uax, y + (shY + elY) * 0.5, uaz, 0.16, 0.28, 0.17, jacketCol, { rotY });
-      const [fax, faz] = wp(side, (elZ + haZ) * 0.5);
-      addBox(dynG, 'solid', fax, y + (elY + haY) * 0.5, faz, 0.14, 0.26, 0.16, jacketCol, { rotY });
-      const [hx, hz] = wp(side, haZ);
-      addBox(dynG, 'solid', hx, y + haY, hz, 0.14, 0.14, 0.15, gloveCol, { rotY });
+    const shY = chestY + 0.05;
+    for (const [side, sw, isRight] of [[-0.275, -stride, false], [0.275, stride, true]]) {
+      const shPt = wpUp(side, shY, leanZ * 0.82);
+      let elPt, wrPt, palmPt;
+      if (cfg.isHazmat && isRight) {
+        elPt   = wpUp(side + 0.02, shY - 0.24, leanZ * 0.85 + 0.12);
+        wrPt   = wpUp(side - 0.04, shY - 0.26, leanZ * 0.90 + 0.36);
+        palmPt = wpUp(side - 0.05, shY - 0.25, leanZ * 0.92 + 0.44);
+      } else if (cfg.heldColor && isRight) {
+        // Natural bent-elbow tablet-holding posture for the User's right arm!
+        elPt   = wpUp(side + 0.03, shY - 0.25, leanZ * 0.85 + 0.08 + sw * 0.08);
+        wrPt   = wpUp(side - 0.02, shY - 0.30, leanZ * 0.90 + 0.30 + sw * 0.10);
+        palmPt = wpUp(side - 0.03, shY - 0.28, leanZ * 0.92 + 0.38 + sw * 0.10);
+      } else {
+        const elZ = sw * 0.18 - 0.04 + leanZ * 0.75;
+        const elY = shY - 0.27 + Math.max(0, sw) * 0.04;
+        const wrZ = sw * 0.30 + 0.11 + leanZ * 0.85;
+        const wrY = elY - 0.25 + Math.max(0, sw) * 0.11;
+        elPt   = wpUp(side * 1.08, elY, elZ);
+        wrPt   = wpUp(side * 1.02, wrY, wrZ);
+        palmPt = wpUp(side * 1.00, wrY - 0.04, wrZ + 0.06);
+      }
+      // Deltoid shoulder -> Bicep -> Rounded Elbow -> Forearm -> Sculpted Hand + Thumb + Curled Fingers
+      addEllipsoid(dynG, 'solid', shPt[0], shPt[1], shPt[2], 0.098, 0.095, 0.098, upperRotY, cfg.isMobster ? jacketCol : vestCol, 0, 8, 5);
+      addLimbSegment(dynG, 'solid', shPt, elPt, 0.076, 0.064, 8, jacketCol);
+      addEllipsoid(dynG, 'solid', elPt[0], elPt[1], elPt[2], 0.064, 0.062, 0.064, upperRotY, jacketCol, 0, 7, 4);
+      addLimbSegment(dynG, 'solid', elPt, wrPt, 0.062, 0.048, 8, jacketCol);
+      // Rounded palm + anatomical thumb + curled finger cluster (oriented cleanly in character local space!)
+      const handCol = cfg.isHazmat ? gloveCol : (cfg.isMobster ? skinCol : gloveCol);
+      const tipCol  = cfg.isHazmat ? gloveCol : skinCol;
+      addEllipsoid(dynG, 'solid', palmPt[0], palmPt[1], palmPt[2], 0.048, 0.038, 0.056, upperRotY, handCol, 0, 7, 4);
+      const fingEnd = [palmPt[0] + (palmPt[0] - wrPt[0]) * 0.65, palmPt[1] - 0.042, palmPt[2] + (palmPt[2] - wrPt[2]) * 0.65];
+      addLimbSegment(dynG, 'solid', palmPt, fingEnd, 0.035, 0.024, 6, tipCol);
+      const inX = -(side > 0 ? 1 : -1) * 0.045;
+      const thmEnd = [palmPt[0] + inX * uca + (palmPt[0] - wrPt[0]) * 0.45, palmPt[1] + 0.012, palmPt[2] - inX * usa + (palmPt[2] - wrPt[2]) * 0.45];
+      addLimbSegment(dynG, 'solid', palmPt, thmEnd, 0.021, 0.015, 6, tipCol);
     }
+
     if (cfg.isHazmat) {
-      const [gx, gz] = wp(0.22, 0.46 + leanZ * 0.7);
-      addBox(dynG, 'solid', gx, y + torsoY - 0.10, gz, 0.10, 0.16, 0.82, [0.16, 0.18, 0.20], { rotY });
-      const [mx, mz] = wp(0.22, 0.54 + leanZ * 0.7);
-      addBox(dynG, 'solid', mx, y + torsoY - 0.26, mz, 0.07, 0.22, 0.12, [0.12, 0.13, 0.15], { rotY });
-      const [sx, sz] = wp(0.22, 0.88 + leanZ * 0.7);
-      addBox(dynG, 'solid', sx, y + torsoY - 0.07, sz, 0.05, 0.05, 0.08, [1.0, 0.22, 0.18], { rotY, emissive: 1.0 });
+      const gStart = wpUp(0.20, chestY - 0.18, leanZ * 0.88 + 0.18);
+      const gEnd   = wpUp(0.20, chestY - 0.16, leanZ * 0.88 + 0.88);
+      addLimbSegment(dynG, 'solid', gStart, gEnd, 0.052, 0.036, 6, [0.16, 0.18, 0.20]);
+      addEllipsoid(dynG, 'solid', gEnd[0], gEnd[1] + 0.03, gEnd[2], 0.032, 0.032, 0.032, upperRotY, [1.0, 0.22, 0.18], 1.0, 6, 4);
     } else if (cfg.heldColor) {
-      const [tx, tz] = wp(0.37, -armSwing * 0.28 + 0.22 + leanZ * 0.8);
-      addBox(dynG, 'solid', tx, y + torsoY - 0.22, tz, 0.20, 0.26, 0.05, [0.10, 0.13, 0.18], { rotY });
-      addBox(dynG, 'solid', tx, y + torsoY - 0.21, tz, 0.16, 0.21, 0.06, cfg.heldColor, { rotY, emissive: 0.92 });
+      // Sleek QuantInvests AI Companion iPad cradled cleanly in right hand!
+      const pPt = wpUp(0.24, chestY - 0.18, leanZ * 0.92 + 0.44);
+      addBox(dynG, 'solid', pPt[0], pPt[1], pPt[2], 0.20, 0.26, 0.032, [0.10, 0.13, 0.18], { rotY: upperRotY });
+      addBox(dynG, 'solid', pPt[0], pPt[1], pPt[2], 0.16, 0.21, 0.038, cfg.heldColor, { rotY: upperRotY, emissive: 0.92 });
     }
   }
 
-  // 5. Independently Articulated Head, Helmet / Fedora & Visor (Supports Rust ±68° Alt Free-Look!)
+  // 5. Smooth Rounded Human Head, Tapered Neck, Curved Helmet / Fedora & Visor (Supports ±68° Alt Free-Look!)
   if (!hideHead) {
     const headYaw = Math.max(-1.18, Math.min(1.18, cfg.headYaw || 0));
     const headPitch = Math.max(-0.42, Math.min(0.42, cfg.headPitch || 0));
     const headRotY = rotY + headYaw;
-    const hca = Math.cos(headRotY), hsa = Math.sin(headRotY);
-    const [hBaseX, hBaseZ] = wp(0, leanZ * 0.85);
-    const hwp = (lx, lz) => [hBaseX + lx * hca + lz * hsa, hBaseZ - lx * hsa + lz * hca];
-    const nodY = headPitch * 0.06;
-    const neckY = torsoY + 0.36;
-    addCylinder(dynG, 'solid', hBaseX, y + neckY, hBaseZ, 0.09, 0.10, 0.12, 6, cfg.isHazmat ? [0.14, 0.16, 0.18] : skinCol);
+    const hca2 = Math.cos(headRotY), hsa2 = Math.sin(headRotY);
+    const neckBot = wpUp(0, chestY + 0.12, leanZ * 0.84);
+    const headCtr = [neckBot[0], neckBot[1] + 0.22, neckBot[2]];
+    const hwp = (lx, ly, lz) => [headCtr[0] + lx * hca2 + lz * hsa2, headCtr[1] + ly, headCtr[2] - lx * hsa2 + lz * hca2];
+    const nodY = headPitch * 0.055;
+
+    addLimbSegment(dynG, 'solid', neckBot, [headCtr[0], headCtr[1] - 0.08, headCtr[2]], 0.078, 0.068, 8, cfg.isHazmat ? [0.14, 0.16, 0.18] : skinCol);
     if (cfg.isHazmat) {
-      addBox(dynG, 'solid', hBaseX, y + neckY + 0.20, hBaseZ, 0.36, 0.38, 0.36, [0.92, 0.78, 0.18], { rotY: headRotY });
-      const [vx, vz] = hwp(0, 0.18);
-      addBox(dynG, 'solid', vx, y + neckY + 0.23 + nodY, vz, 0.28, 0.14, 0.08, [0.18, 0.98, 1.0], { rotY: headRotY, emissive: 0.95 });
-      for (const fx of [-0.14, 0.14]) {
-        const [rx, rz] = hwp(fx, 0.17);
-        addCylinder(dynG, 'solid', rx, y + neckY + 0.09 + nodY * 0.6, rz, 0.07, 0.07, 0.10, 6, [0.16, 0.18, 0.20]);
+      addEllipsoid(dynG, 'solid', headCtr[0], headCtr[1] + 0.02, headCtr[2], 0.18, 0.20, 0.19, headRotY, [0.92, 0.78, 0.18], 0, 10, 6);
+      const vp = hwp(0, 0.03 + nodY, 0.155);
+      addEllipsoid(dynG, 'solid', vp[0], vp[1], vp[2], 0.135, 0.072, 0.055, headRotY, [0.18, 0.98, 1.0], 0.95, 8, 5);
+      for (const fx of [-0.11, 0.11]) {
+        const rp = hwp(fx, -0.07 + nodY * 0.6, 0.15);
+        addEllipsoid(dynG, 'solid', rp[0], rp[1], rp[2], 0.055, 0.055, 0.06, headRotY, [0.16, 0.18, 0.20], 0, 7, 4);
       }
     } else if (cfg.isMobster) {
-      addBox(dynG, 'solid', hBaseX, y + neckY + 0.17, hBaseZ, 0.29, 0.31, 0.29, skinCol, { rotY: headRotY });
-      const [gx, gz] = hwp(0, 0.15);
-      addBox(dynG, 'solid', gx, y + neckY + 0.20 + nodY, gz, 0.25, 0.075, 0.05, [0.06, 0.07, 0.09], { rotY: headRotY });
+      addEllipsoid(dynG, 'solid', headCtr[0], headCtr[1], headCtr[2], 0.14, 0.168, 0.15, headRotY, skinCol, 0, 10, 6);
+      const gp = hwp(0, 0.02 + nodY, 0.138);
+      addBox(dynG, 'solid', gp[0], gp[1], gp[2], 0.22, 0.06, 0.04, [0.06, 0.07, 0.09], { rotY: headRotY }); // Noir shades
       const fedCol = cfg.fedoraCol || [0.13, 0.12, 0.14];
-      addBox(dynG, 'solid', hBaseX, y + neckY + 0.34 + nodY * 0.3, hBaseZ, 0.48, 0.045, 0.48, fedCol, { rotY: headRotY });
-      addBox(dynG, 'solid', hBaseX, y + neckY + 0.42 + nodY * 0.3, hBaseZ, 0.31, 0.15, 0.33, fedCol, { rotY: headRotY });
-      addBox(dynG, 'solid', hBaseX, y + neckY + 0.37 + nodY * 0.3, hBaseZ, 0.32, 0.04, 0.34, cfg.tieCol || [0.78, 0.12, 0.16], { rotY: headRotY });
+      const brimPt = hwp(0, 0.13 + nodY * 0.3, 0);
+      addEllipsoid(dynG, 'solid', brimPt[0], brimPt[1], brimPt[2], 0.25, 0.026, 0.27, headRotY, fedCol, 0, 12, 4); // Smooth fedora brim
+      addEllipsoid(dynG, 'solid', brimPt[0], brimPt[1] + 0.075, brimPt[2], 0.155, 0.095, 0.17, headRotY, fedCol, 0, 10, 5); // Fedora crown
+      addCylinder(dynG, 'solid', brimPt[0], brimPt[1] + 0.032, brimPt[2], 0.158, 0.162, 0.032, 10, cfg.tieCol || [0.78, 0.12, 0.16]);
     } else {
-      addBox(dynG, 'solid', hBaseX, y + neckY + 0.17, hBaseZ, 0.30, 0.32, 0.30, skinCol, { rotY: headRotY });
-      const [hmx, hmz] = hwp(0, -headPitch * 0.035);
-      addBox(dynG, 'solid', hmx, y + neckY + 0.28 + nodY * 0.45, hmz, 0.34, 0.20, 0.34, [0.22, 0.25, 0.22], { rotY: headRotY });
-      const [gx, gz] = hwp(0, 0.155);
-      addBox(dynG, 'solid', gx, y + neckY + 0.21 + nodY, gz, 0.28, 0.09, 0.06, [0.12, 0.15, 0.18], { rotY: headRotY });
-      addBox(dynG, 'solid', gx, y + neckY + 0.21 + nodY, gz, 0.22, 0.05, 0.07, accentCol, { rotY: headRotY, emissive: 0.85 });
+      // Sculpted Organic Survivor Head + Rounded Tactical Helmet Dome + Curved Glowing HUD Goggles
+      addEllipsoid(dynG, 'solid', headCtr[0], headCtr[1], headCtr[2], 0.142, 0.172, 0.152, headRotY, skinCol, 0, 10, 6);
+      const hmPt = hwp(0, 0.08 + nodY * 0.4, -0.015 - headPitch * 0.025);
+      addEllipsoid(dynG, 'solid', hmPt[0], hmPt[1], hmPt[2], 0.172, 0.122, 0.184, headRotY, [0.22, 0.25, 0.22], 0, 10, 5);
+      const gp = hwp(0, 0.025 + nodY, 0.138);
+      addEllipsoid(dynG, 'solid', gp[0], gp[1], gp[2], 0.128, 0.048, 0.042, headRotY, [0.12, 0.15, 0.18], 0, 8, 4);
+      const glp = hwp(0, 0.025 + nodY, 0.152);
+      addEllipsoid(dynG, 'solid', glp[0], glp[1], glp[2], 0.102, 0.028, 0.034, headRotY, accentCol, 0.88, 8, 4);
     }
   }
 }
 
-// Rust-Style First-Person Arms, Gloved Hands & Active Held Tool Viewmodel (Depth-cleared so hands never clip into walls!)
+// Sculpted Anatomical First-Person Forearms, Fingered Gloved Hands & Live QuantInvests AI iPad!
+// Uses true angled tapered sleeves (addLimbSegment) & sculpted palms/knuckles/fingers (ZERO blocky hands!)
 function drawFPSViewmodel(camPos, activeYaw, pitch, timeSec, ms) {
   const vm = [], vmG = { solid: vm };
   const cp = Math.cos(pitch), sp = Math.sin(pitch);
@@ -310,14 +350,24 @@ function drawFPSViewmodel(camPos, activeYaw, pitch, timeSec, ms) {
   const rx =  Math.cos(activeYaw),       ry = 0,  rz = -Math.sin(activeYaw);
   const ux =  ry * fz - rz * fy,         uy = rz * fx - rx * fz, uz = rx * fy - ry * fx;
 
-  const lagX = Math.max(-0.022, Math.min(0.022, (player.glanceVelX || 0) * 0.028));
-  const lagY = Math.max(-0.015, Math.min(0.015, -(player.glanceVelY || 0) * 0.022));
-  const swayX = Math.cos(player.bobPhase * 0.5) * player.bobAmt * 0.45 + lagX;
-  const swayY = Math.abs(Math.sin(player.bobPhase * 0.5)) * player.bobAmt * 0.55 + lagY;
-  const idleY = Math.sin(timeSec * 2.2) * 0.006;
-  const kick = player.actionKick * 0.12;
+  const lagX = Math.max(-0.024, Math.min(0.024, (player.glanceVelX || 0) * 0.028));
+  const lagY = Math.max(-0.016, Math.min(0.016, -(player.glanceVelY || 0) * 0.022));
+  const swayX = Math.cos(player.bobPhase * 0.5) * player.bobAmt * 0.52 + lagX;
+  const swayY = Math.abs(Math.sin(player.bobPhase * 0.5)) * player.bobAmt * 0.60 + lagY;
+  const idleY = Math.sin(timeSec * 2.1) * 0.0055;
+  const idleX = Math.cos(timeSec * 1.35) * 0.003;
+  const sprintTuck = (player.leanAmt || 0) * 0.045;
+  const crouchIn = (player.crouchAmt || 0) * 0.025;
+  const kick = player.actionKick * 0.11;
 
-  // Helper to place a camera-aligned box in viewmodel space (right=lx, up=ly, forward=lz)
+  // Convert local camera-space (lx=right, ly=up, lz=forward) to world-space [x,y,z]
+  const camPt = (lx, ly, lz) => [
+    camPos[0] + rx * lx + ux * ly + fx * lz,
+    camPos[1] + ry * lx + uy * ly + fy * lz,
+    camPos[2] + rz * lx + uz * ly + fz * lz
+  ];
+
+  // Oriented camera-space box (for crisp iPad bezel & keycard hardware)
   const addCamBox = (lx, ly, lz, w, h, d, col, em = 0) => {
     const cx = camPos[0] + rx * lx + ux * ly + fx * lz;
     const cy = camPos[1] + ry * lx + uy * ly + fy * lz;
@@ -337,23 +387,69 @@ function drawFPSViewmodel(camPos, activeYaw, pitch, timeSec, ms) {
     pushQ(vm, pt(-hw,-hh,-hd), pt(hw,-hh,-hd), pt(hw,-hh,hd), pt(-hw,-hh,hd), rn(0,-1,0), [0,0],[1,0],[1,1],[0,1], col, em);
   };
 
-  const sleeve = [0.24, 0.28, 0.23], cuff = [0.16, 0.17, 0.18], glove = [0.15, 0.14, 0.13], skin = [0.76, 0.60, 0.48];
-  // Left Rust Forearm & Gloved Hand (lower-left steadying stance)
-  addCamBox(-0.42 + swayX * 0.7, -0.38 - swayY + idleY, 0.42, 0.13, 0.13, 0.42, sleeve);
-  addCamBox(-0.36 + swayX * 0.7, -0.34 - swayY + idleY, 0.60, 0.14, 0.14, 0.08, cuff);
-  addCamBox(-0.33 + swayX * 0.7, -0.32 - swayY + idleY, 0.68, 0.11, 0.11, 0.12, glove);
+  // Sculpted anatomical fingerless tactical glove hand helper (Palm + Knuckles + Thumb + 4 Curled Fingers!)
+  const sleeve = [0.24, 0.28, 0.23], cuff = [0.15, 0.16, 0.18], glove = [0.15, 0.14, 0.14], skin = [0.78, 0.61, 0.49];
+  const drawGlovedHand = (wx, wy, wz, sideSign, gripTight = 0.0) => {
+    // sideSign: -1 for Left Hand, +1 for Right Hand
+    const wrist = camPt(wx, wy, wz);
+    const palm  = camPt(wx - sideSign * 0.018, wy + 0.022, wz + 0.068);
+    const knuck = camPt(wx - sideSign * 0.024, wy + 0.036, wz + 0.118);
 
-  // Right Rust Forearm, Wrist Tactical Watch & Gloved Hand holding QuantInvests EMP PDA / Active Keycard!
-  const rxOff = 0.36 + swayX, ryOff = -0.33 - swayY + idleY + kick * 0.25, rzOff = 0.46 + kick;
-  addCamBox(rxOff + 0.08, ryOff - 0.06, rzOff - 0.12, 0.13, 0.13, 0.42, sleeve);
-  addCamBox(rxOff + 0.03, ryOff - 0.02, rzOff + 0.08, 0.14, 0.14, 0.08, cuff);
-  addCamBox(rxOff + 0.01, ryOff + 0.00, rzOff + 0.13, 0.12, 0.05, 0.06, [0.00, 0.95, 0.76], 0.9); // Teal tactical watch strip
-  addCamBox(rxOff - 0.01, ryOff + 0.01, rzOff + 0.19, 0.12, 0.11, 0.13, glove);
-  addCamBox(rxOff - 0.04, ryOff + 0.04, rzOff + 0.24, 0.04, 0.05, 0.06, skin); // Fingerless Rust glove thumb tip
+    // Tapered organic palm (wrist -> palm -> knuckle ridge)
+    addLimbSegment(vmG, 'solid', wrist, palm, 0.044, 0.048, 10, glove);
+    addLimbSegment(vmG, 'solid', palm, knuck, 0.047, 0.040, 10, glove);
+    addEllipsoid(vmG, 'solid', palm[0], palm[1], palm[2], 0.046, 0.036, 0.052, activeYaw, glove, 0, 8, 5);
+
+    // Opposable Anatomical Thumb (2 segments + fingerless skin tip)
+    const thBase = camPt(wx - sideSign * 0.042, wy + 0.026, wz + 0.058);
+    const thMid  = camPt(wx - sideSign * 0.072, wy + 0.052, wz + 0.095);
+    const thTip  = camPt(wx - sideSign * (0.082 - gripTight * 0.018), wy + 0.072, wz + 0.132);
+    addLimbSegment(vmG, 'solid', thBase, thMid, 0.018, 0.015, 7, glove);
+    addLimbSegment(vmG, 'solid', thMid, thTip, 0.014, 0.011, 7, skin);
+    addEllipsoid(vmG, 'solid', thTip[0], thTip[1], thTip[2], 0.011, 0.011, 0.012, activeYaw, skin, 0, 6, 4);
+
+    // 4 Individual Curled Fingers (Index, Middle, Ring, Pinky) with fingerless skin tips!
+    const fingerSpecs = [
+      { offX: -0.028, len: 0.062, curl: 0.024 + gripTight * 0.020 }, // Index
+      { offX: -0.009, len: 0.068, curl: 0.028 + gripTight * 0.022 }, // Middle
+      { offX:  0.010, len: 0.063, curl: 0.032 + gripTight * 0.024 }, // Ring
+      { offX:  0.027, len: 0.050, curl: 0.035 + gripTight * 0.024 }  // Pinky
+    ];
+    for (const f of fingerSpecs) {
+      const fx0 = wx - sideSign * (0.022 - f.offX);
+      const pBase = camPt(fx0, wy + 0.038, wz + 0.114);
+      const pMid  = camPt(fx0 - sideSign * 0.004, wy + 0.044 - f.curl * 0.45, wz + 0.114 + f.len * 0.55);
+      const pTip  = camPt(fx0 - sideSign * (0.010 + gripTight * 0.012), wy + 0.032 - f.curl * 1.15, wz + 0.114 + f.len * 0.92);
+      addLimbSegment(vmG, 'solid', pBase, pMid, 0.0115, 0.0098, 6, glove);
+      addLimbSegment(vmG, 'solid', pMid, pTip, 0.0095, 0.0078, 6, skin);
+      addEllipsoid(vmG, 'solid', pTip[0], pTip[1], pTip[2], 0.0078, 0.0078, 0.0085, activeYaw, skin, 0, 6, 3);
+    }
+  };
+
+  // --- LEFT ANGLED FOREARM & ANATOMICAL STEADYING HAND ---
+  const lxOff = -0.36 + swayX * 0.72 + idleX + crouchIn, lyOff = -0.34 - swayY + idleY - sprintTuck * 0.5, lzOff = 0.50 + sprintTuck;
+  const lElbow = camPt(lxOff - 0.26, lyOff - 0.24, lzOff - 0.32);
+  const lCuff  = camPt(lxOff - 0.02, lyOff - 0.02, lzOff - 0.02);
+  const lWrist = camPt(lxOff + 0.01, lyOff + 0.01, lzOff + 0.04);
+  addLimbSegment(vmG, 'solid', lElbow, lCuff, 0.068, 0.056, 10, sleeve);
+  addLimbSegment(vmG, 'solid', lCuff, lWrist, 0.058, 0.047, 10, cuff);
+  drawGlovedHand(lxOff + 0.01, lyOff + 0.01, lzOff + 0.04, -1, 0.25);
+
+  // --- RIGHT ANGLED FOREARM, TACTICAL WATCH & ANATOMICAL HAND HOLDING QUANTINVESTS AI iPAD ---
+  const rxOff = 0.34 + swayX + idleX - crouchIn, ryOff = -0.31 - swayY + idleY + kick * 0.22 - sprintTuck * 0.4, rzOff = 0.50 + kick - sprintTuck * 0.3;
+  const rElbow = camPt(rxOff + 0.26, ryOff - 0.24, rzOff - 0.32);
+  const rCuff  = camPt(rxOff + 0.02, ryOff - 0.02, rzOff - 0.02);
+  const rWatch = camPt(rxOff + 0.00, ryOff + 0.00, rzOff + 0.025);
+  const rWrist = camPt(rxOff - 0.01, ryOff + 0.01, rzOff + 0.05);
+  addLimbSegment(vmG, 'solid', rElbow, rCuff, 0.068, 0.056, 10, sleeve);
+  addLimbSegment(vmG, 'solid', rCuff, rWrist, 0.058, 0.047, 10, cuff);
+  // Glowing Cyan Tactical Watch Strip wrapped cleanly around the right wrist!
+  addLimbSegment(vmG, 'solid', rWatch, rWrist, 0.052, 0.051, 10, [0.00, 0.95, 1.00], 0.9);
+  drawGlovedHand(rxOff - 0.01, ryOff + 0.01, rzOff + 0.05, 1, 0.85);
 
   // Held Item: Enlarged QuantInvests AI Companion iPad (live holographic AgentFace glass screen!) + Active Keycard Clip!
   const cardCol = ms.inv.red ? [1.0, 0.24, 0.18] : ms.inv.blue ? [0.22, 0.66, 1.0] : ms.inv.green ? [0.22, 0.95, 0.42] : null;
-  const padX = rxOff - 0.04, padY = ryOff + 0.15, padZ = rzOff + 0.24;
+  const padX = rxOff - 0.08, padY = ryOff + 0.17, padZ = rzOff + 0.21;
   // Sleek anodized obsidian iPad aluminum chassis + glowing Electric Cyan perimeter trim
   addCamBox(padX, padY, padZ, 0.29, 0.34, 0.022, [0.10, 0.13, 0.18]);
   addCamBox(padX, padY, padZ - 0.008, 0.30, 0.35, 0.008, [0.00, 0.95, 1.00], 0.55);
@@ -369,11 +465,7 @@ function drawFPSViewmodel(camPos, activeYaw, pitch, timeSec, ms) {
   const scr = [];
   {
     const sw = 0.255 * 0.5, sh = 0.305 * 0.5, sz = padZ - 0.015;
-    const ptS = (lx, ly) => [
-      camPos[0] + rx * (padX + lx) + ux * (padY + ly) + fx * sz,
-      camPos[1] + ry * (padX + lx) + uy * (padY + ly) + fy * sz,
-      camPos[2] + rz * (padX + lx) + uz * (padY + ly) + fz * sz
-    ];
+    const ptS = (lx, ly) => camPt(padX + lx, padY + ly, sz);
     pushQ(scr, ptS(-sw, -sh), ptS(sw, -sh), ptS(sw, sh), ptS(-sw, sh), [-fx, -fy, -fz], [0, 0], [1, 0], [1, 1], [0, 1], [1, 1, 1], 0.92);
   }
 
