@@ -5,7 +5,7 @@ For plain-English instructions on how to tweak any visual or gameplay setting ad
 
 ---
 
-## Step 31 — NYPD 1st Precinct Police Station & FDNY Engine 10 / Ladder 10 Firehouse + Drivable Police Cruiser & Ladder Fire Truck *(current)*
+## Step 31 — NYPD 1st Precinct Police Station & FDNY Engine 10 / Ladder 10 Firehouse + Drivable Police Cruiser & Ladder Fire Truck (`77caf0b`)
 - **What changed:**
   - **NYPD 1st Precinct Station House (`buildEmergencyStations()` in `js/world.js`, `TEX.nypdSign` in `js/graphics.js`)**:
     - Built on the West Broad St block (`X: -44..-24, Z: 78..98`) directly across from **Apartment 4B** and right down the block from **Café Bellini**!

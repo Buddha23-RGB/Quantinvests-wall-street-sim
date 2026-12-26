@@ -26,7 +26,15 @@
 
 ---
 
-## 2. Quick Launch & Community Onboarding
+## 2. Where We Left Off & Next Up After Break
+- **Session Completed Cleanly Through Step 31 (`77caf0b` on `origin/main`):**
+  - Core Financial District blocks are richly built out: **40 Broad St Spawn Apt 4B**, **Café Bellini (Voiced Mobsters)**, **NYPD 1st Precinct + Drivable Cruiser**, **QuantInvests.com HQ (18-Part 3D AI Hardware Workbench + 3D Office/Datacenter Interior Designer + 2D/3D Pipeline Wall)**, **FDNY Engine 10 Firehouse + Drivable Ladder Truck**, **NYSE Complex**, **Authentic B1 Subway + Steel-Ribbed Tunnels + Sliding-Door `4/5` Train**, **Federal Reserve Bullion Vault**, **Fulton Oculus**, and **Battery Park Harbor + Ferry**.
+  - **Next Priority Queue (see [TODO.md](TODO.md)):**
+    1. **Lower Manhattan B2 Brick-Arched Sewer System** connecting the Port/Harbor Outfall, Café Bellini cellar, B1 Subways, Street ConEd manholes & building sub-basements for Act V+ missions.
+    2. **3D Hover/Click Hardware Inspector & Specialty Sewer/Port Hardware Drops** for the Personal AI Hardware Lab.
+    3. **AI Companion iPad OS Iteration 2** (Announcements filter drawer, OS voice dropdown, NVDA GPU radar & 3D HQ desk dock).
+
+## 3. Quick Launch & Community Onboarding
 - **Play Offline:** Double-click `index.html`.
 - **Develop Locally:** Run `python -m http.server 8123` or `npx serve -l 8123 .` and visit `http://127.0.0.1:8123/`.
 - **Start Modding:** Read **[CONTRIBUTING.md](CONTRIBUTING.md)** for copy-paste recipes to add buildings, textures, mobsters, dialogue choices, and AI Companion features.
