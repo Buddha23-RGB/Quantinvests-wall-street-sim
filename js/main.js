@@ -463,9 +463,25 @@ function frame(now) {
   const bLed = ms.blueOpen ? [0.18,0.98,0.42] : (powered ? [0.24,0.72,1.0] : [0.95,0.20,0.18]);
   addBox(dynG, 'solid', 10.6, 3.15, -10.25, 0.22, 0.22, 0.1, bLed, { emissive: 1.0 });
 
-  // Fed Reserve Sliding Armored Vault Door + Red Reader LED
+  // Fed Reserve Sliding Armored Vault Door + Red Reader LED + Live Biometric Red Laser Grid!
   addBox(dynG, 'solid', 94.0 + ms.fedSlide, 3.5, -105.5, 8.2, 7.0, 0.75, [0.28, 0.24, 0.22]);
   addBox(dynG, 'solid', 88.8, 1.9, -104.2, 0.25, 0.25, 0.12, ms.fedCracked ? [0.18,0.98,0.42] : [1.0,0.22,0.18], { emissive: 1.0 });
+  // Emitter tower status pods (crimson armed -> emerald disarmed when Red Keycard is swiped!)
+  const laserPodCol = ms.fedCracked ? [0.00, 0.90, 0.46] : [1.0, 0.12, 0.18];
+  for (const lx of [89.5, 98.5]) {
+    addBox(dynG, 'solid', lx, 5.8, -107.0, 0.34, 0.26, 0.34, laserPodCol, { emissive: 1.0 });
+  }
+  if (!ms.fedCracked) {
+    // Active Biometric Red Laser Grid across vault threshold (deactivates automatically on Red Keycard swipe!)
+    const lPulse = 0.85 + 0.15 * Math.sin(timeSec * 8.0);
+    for (const ly of [0.95, 1.85, 2.75, 3.65, 4.55]) {
+      addBox(dynG, 'solid', 94.0, ly, -107.0, 8.8, 0.055, 0.055, [1.0 * lPulse, 0.08, 0.14], { emissive: 1.0 });
+    }
+    const scanX1 = 94.0 + Math.sin(timeSec * 1.9) * 3.6;
+    const scanX2 = 94.0 - Math.cos(timeSec * 1.6) * 3.6;
+    addBox(dynG, 'solid', scanX1, 2.8, -107.0, 0.055, 4.4, 0.055, [1.0, 0.14, 0.22], { emissive: 1.0 });
+    addBox(dynG, 'solid', scanX2, 2.8, -107.0, 0.055, 4.4, 0.055, [1.0, 0.14, 0.22], { emissive: 1.0 });
+  }
 
   // Trinity Church Safe-Zone Rotating Auto-Turret Head (Friendly Green Scanner!)
   addBox(dynG, 'solid', -99.0, 2.75, 19.0, 1.1, 0.7, 1.5, [0.22, 0.34, 0.28], { rotY: Math.sin(now * 0.0014) * 1.1 });
@@ -726,6 +742,12 @@ function frame(now) {
     }
     else if (rx > -44.5 && rx < -23.5 && rz > 45.5 && rz < 66.5 && player.footY >= 0 && player.footY < 6) {
       roomName = rx < -35.0 ? 'CAFÉ BELLINI — BACK-ROOM SYNDICATE LOUNGE' : 'CAFÉ BELLINI — BROAD ST ESPRESSO BAR';
+    }
+    else if (rx > 72.5 && rx < 115.5 && rz > -135.0 && rz < -105.0 && player.footY >= 0 && player.footY < 14) {
+      roomName = `FEDERAL RESERVE BANK — ${ms.fedCracked ? 'BULLION VAULT (LASERS DISARMED)' : 'ARMORED DEPOSITORY (BIOMETRIC LOCK)'}`;
+    }
+    else if (rx > -32.8 && rx < -7.2 && rz > -194.0 && rz < -170.0 && player.footY >= 0 && player.footY < 14) {
+      roomName = player.footY > 3.0 ? 'FULTON OCULUS — UPPER VIEWING MEZZANINE' : 'FULTON TRANSIT HUB — OCULUS CONCOURSE (2·3 4·5 A·C J·Z)';
     }
     else if (player.footY > 55.0) roomName = '16F 11 WALL ROOF TERRACE (CHINOOK CRATE)';
     else if (player.footY < -2.5) {

@@ -185,8 +185,8 @@ const SPOTS = {
   subway:      { x: -8.0, y: -5.8, z: -9.5, yaw: 2.85,    pitch: -0.02, orbit: [-4, -3, -6, 0.7, 0.42, 48],   label: 'B1 Subway & Fuse Breaker', mode: 'fps' },
   tunnelWest:  { x: -34,  y: -5.8, z: 0.0,  yaw: Math.PI/2, pitch: 0.0,orbit: [-55, -2, 0, 0.4, 0.5, 50],    label: 'B1 West Subway Tunnel → Trinity', mode: 'fps' },
   tunnelNorth: { x: -10,  y: -5.8, z: -26,  yaw: 0.0,     pitch: 0.0,  orbit: [-10, -2, -55, 0.6, 0.5, 55],  label: 'B1 North Subway Tunnel → Fulton', mode: 'fps' },
-  fedVault:    { x: 94,   y: 0.0,  z: -97,  yaw: 0.0,     pitch: 0.05, orbit: [94, 16, -120, 0.5, 0.3, 68],  label: 'Federal Reserve Bullion Vault', mode: 'fps' },
-  fultonInt:   { x: -20,  y: 0.2,  z: -176, yaw: 0.0,     pitch: 0.06, orbit: [-20, 12, -182, 0.5, 0.35, 52],label: 'Fulton Transit Oculus Concourse', mode: 'fps' },
+  fedVault:    { x: 94,   y: 0.0,  z: -97,  yaw: 0.0,     pitch: 0.06, orbit: [94, 14, -120, 0.5, 0.35, 62],  label: 'Federal Reserve Bullion Vault', mode: 'fps' },
+  fultonInt:   { x: -20,  y: 0.2,  z: -172.5,yaw: 0.0,    pitch: 0.14, orbit: [-20, 12, -182, 0.5, 0.36, 48], label: 'Fulton Transit Oculus Concourse', mode: 'fps' },
   fedHall:     { x: 48,   y: 0.0,  z: 24,   yaw: 0.0,     pitch: 0.14, orbit: [48, 14, 2, 0.5, 0.3, 56],     label: 'Federal Hall National Memorial', mode: 'fps' },
   bridge:      { x: 175,  y: 16.0, z: -146, yaw: -1.57,   pitch: 0.04, orbit: [240, 32, -146, 0.7, 0.35, 130],label: 'Brooklyn Bridge Walkable Deck', mode: 'fps' }
 };
@@ -967,31 +967,97 @@ function buildManhattanWorld() {
   addPickup('gpu',   -20.0, 0.85, -162,  'TENSOR GPU CHIP (FULTON HUB)');
   addPickup('fiber', -38.0, 0.85,  140,  'OPTICAL FIBER RELAY (CHARGING BULL)');
 
-  // --- ENTERABLE FEDERAL RESERVE BULLION VAULT (Red Keycard Sliding Blast Door!) ---
+  // --- ENTERABLE FEDERAL RESERVE SUBTERRANEAN BULLION VAULT (Interior Design Part 4!) ---
   const fed = MONUMENTS.find(m => m.id === 'fed');
-  addBox(baseWorld, 'floorTile', fed.x, 0.1, fed.z, 42, 0.25, 28, [0.58,0.56,0.52], { uvTile: 5 });
-  floorZones.push({ minX: fed.x - 21, maxX: fed.x + 21, minZ: fed.z - 14, maxZ: fed.z + 15, y0: 0.2, y1: 0.2, axis: null });
-  // Hollowed Fortress Walls (South Entrance Open at X: 90..98, Z = fed.z + 15)
-  addBox(baseWorld, 'towerWin', fed.x - 21.5, 18, fed.z, 1.6, 36, 30, [0.82,0.78,0.71], { collide: true, uvTile: 14 });
-  addBox(baseWorld, 'towerWin', fed.x + 21.5, 18, fed.z, 1.6, 36, 30, [0.82,0.78,0.71], { collide: true, uvTile: 14 });
-  addBox(baseWorld, 'towerWin', fed.x, 18, fed.z - 14.5, 44, 36, 1.6, [0.82,0.78,0.71], { collide: true, uvTile: 14 });
-  addBox(baseWorld, 'towerWin', fed.x - 13.0, 18, fed.z + 14.5, 18, 36, 1.6, [0.82,0.78,0.71], { collide: true, uvTile: 14 });
-  addBox(baseWorld, 'towerWin', fed.x + 13.0, 18, fed.z + 14.5, 18, 36, 1.6, [0.82,0.78,0.71], { collide: true, uvTile: 14 });
-  addBox(baseWorld, 'towerWin', fed.x, 21.5, fed.z + 14.5, 9.0, 29, 1.6, [0.82,0.78,0.71], { uvTile: 12 }); // Above door
-  addBox(baseWorld, 'marble', fed.x, 36.6, fed.z, 46, 1.4, 32, [0.76,0.72,0.65], { bottomFace: true });
-  addBox(baseWorld, 'solid', fed.x - 5.2, 1.8, fed.z + 15.6, 0.5, 0.8, 0.25, [0.35,0.14,0.14]); // Red reader
-  colliders.push({ minX: fed.x - 4.4, maxX: fed.x + 4.4, minZ: fed.z + 13.8, maxZ: fed.z + 15.4, minY: 0, maxY: 7.0, doorId: 'fed-vault-door' });
-  // Interior Fed Gold Bullion Chamber (8 gleaming stacked gold vaults + 3 Elite Crates!)
-  for (const gx of [fed.x - 12, fed.x - 4, fed.x + 4, fed.x + 12]) {
-    for (const gz of [fed.z - 7, fed.z + 3]) {
-      addBox(baseWorld, 'solid', gx, 1.4, gz, 3.2, 2.4, 3.2, [0.96, 0.78, 0.18], { collide: true, emissive: 0.22 });
+  {
+    const fx = fed.x, fz = fed.z;
+    const vaultSteel = [0.20, 0.23, 0.27], darkIron = [0.11, 0.13, 0.16], goldTrim = [0.88, 0.72, 0.26];
+
+    // Armored dark-slate vault floor + glowing gold central runway aisle
+    addBox(baseWorld, 'floorTile', fx, 0.1, fz, 42, 0.25, 28, [0.42, 0.44, 0.48], { uvTile: 6 });
+    addBox(baseWorld, 'solid', fx, 0.24, fz + 1.0, 5.2, 0.04, 24.5, [0.16, 0.18, 0.22]);
+    addBox(baseWorld, 'solid', fx - 2.65, 0.25, fz + 1.0, 0.12, 0.05, 24.5, goldTrim, { emissive: 0.75 });
+    addBox(baseWorld, 'solid', fx + 2.65, 0.25, fz + 1.0, 0.12, 0.05, 24.5, goldTrim, { emissive: 0.75 });
+    floorZones.push({ minX: fx - 21, maxX: fx + 21, minZ: fz - 14, maxZ: fz + 15, y0: 0.22, y1: 0.22, axis: null });
+
+    // Hollowed Fortress Limestone Walls (South Entrance Open at X: 90..98, Z = fz + 14.5)
+    addBox(baseWorld, 'towerWin', fx - 21.5, 18, fz, 1.6, 36, 30, [0.82,0.78,0.71], { collide: true, uvTile: 14 });
+    addBox(baseWorld, 'towerWin', fx + 21.5, 18, fz, 1.6, 36, 30, [0.82,0.78,0.71], { collide: true, uvTile: 14 });
+    addBox(baseWorld, 'towerWin', fx, 18, fz - 14.5, 44, 36, 1.6, [0.82,0.78,0.71], { collide: true, uvTile: 14 });
+    addBox(baseWorld, 'towerWin', fx - 13.0, 18, fz + 14.5, 18, 36, 1.6, [0.82,0.78,0.71], { collide: true, uvTile: 14 });
+    addBox(baseWorld, 'towerWin', fx + 13.0, 18, fz + 14.5, 18, 36, 1.6, [0.82,0.78,0.71], { collide: true, uvTile: 14 });
+    addBox(baseWorld, 'towerWin', fx, 21.5, fz + 14.5, 9.0, 29, 1.6, [0.82,0.78,0.71], { uvTile: 12 });
+    addBox(exteriorShell, 'marble', fx, 36.6, fz, 46, 1.4, 32, [0.76,0.72,0.65], { bottomFace: true });
+
+    // Armored Steel Interior Vault Lining & Heavy Blast-Door Frame Pillars
+    addBox(baseWorld, 'solid', fx - 20.4, 4.2, fz, 0.55, 8.2, 27.6, vaultSteel);
+    addBox(baseWorld, 'solid', fx + 20.4, 4.2, fz, 0.55, 8.2, 27.6, vaultSteel);
+    addBox(baseWorld, 'solid', fx, 4.2, fz - 13.4, 41.0, 8.2, 0.55, vaultSteel);
+    for (const px of [fx - 4.5, fx + 4.5]) {
+      addBox(baseWorld, 'solid', px, 3.8, fz + 14.5, 1.15, 7.6, 2.2, darkIron);
+      addCylinder(baseWorld, 'solid', px, 3.4, fz + 13.0, 0.24, 0.24, 6.2, 8, [0.28, 0.30, 0.34]); // Biometric laser emitter tower!
     }
+    // Monumental Federal Reserve Depository Plaques (Outer Blast Header + Inner North Back Wall)
+    addBox(baseWorld, 'fedSign', fx, 8.4, fz + 15.42, 10.6, 2.5, 0.18, [1, 1, 1], { uvStretch: true, emissive: 0.85 });
+    addBox(baseWorld, 'fedSign', fx, 6.0, fz - 13.02, 12.0, 2.8, 0.18, [1, 1, 1], { uvStretch: true, emissive: 0.75 });
+    addBox(baseWorld, 'solid', fx - 5.2, 1.8, fz + 15.6, 0.55, 0.85, 0.28, [0.35,0.14,0.14]); // Red keycard reader box
+    colliders.push({ minX: fx - 4.4, maxX: fx + 4.4, minZ: fz + 13.8, maxZ: fz + 15.4, minY: 0, maxY: 7.0, doorId: 'fed-vault-door' });
+
+    // Armored Security Control Booth (SW Interior Corner X=80.2, Z=-109.2)
+    addBox(baseWorld, 'solid', fx - 13.8, 0.85, fz + 10.6, 7.2, 1.3, 4.8, darkIron, { collide: true });
+    addBox(baseWorld, 'porticoGlass', fx - 13.8, 2.35, fz + 8.3, 6.8, 1.8, 0.14, [0.65, 0.84, 0.92], { uvStretch: true }); // Bulletproof window
+    addBox(baseWorld, 'porticoGlass', fx - 10.3, 2.35, fz + 10.6, 0.14, 1.8, 4.4, [0.65, 0.84, 0.92], { uvStretch: true });
+    addBox(baseWorld, 'solid', fx - 13.8, 3.45, fz + 10.6, 7.6, 0.35, 5.2, vaultSteel);
+    addBox(baseWorld, 'qiScreen', fx - 14.6, 2.05, fz + 10.2, 1.5, 0.85, 0.12, [1, 1, 1], { uvStretch: true, emissive: 0.92 });
+    addBox(baseWorld, 'qiScreen', fx - 12.6, 2.05, fz + 10.2, 1.5, 0.85, 0.12, [1, 1, 1], { uvStretch: true, emissive: 0.92 });
+    addBox(baseWorld, 'solid', fx - 10.4, 3.75, fz + 8.4, 0.32, 0.32, 0.32, [1.0, 0.20, 0.18], { emissive: 1.0 }); // Security beacon
+
+    // Multi-Row Sovereign Gold Bullion Depository Cages (6 Compartmentalized Cages!)
+    const addGoldCage = (cx, cz, faceSign) => {
+      // Heavy steel base plinth + top cage cornice
+      addBox(baseWorld, 'solid', cx, 0.42, cz, 5.4, 0.44, 5.4, darkIron, { collide: true });
+      addBox(baseWorld, 'solid', cx, 4.65, cz, 5.6, 0.36, 5.6, vaultSteel);
+      addBox(baseWorld, 'solid', cx, 4.65, cz + faceSign * 2.86, 1.4, 0.24, 0.08, goldTrim, { emissive: 0.75 }); // Compartment tag
+      // Vertical armored iron cage bars around all 4 sides
+      for (let bi = -2; bi <= 2; bi++) {
+        addCylinder(baseWorld, 'solid', cx + bi * 1.18, 2.55, cz + 2.6, 0.06, 0.06, 4.1, 6, darkIron);
+        addCylinder(baseWorld, 'solid', cx + bi * 1.18, 2.55, cz - 2.6, 0.06, 0.06, 4.1, 6, darkIron);
+        addCylinder(baseWorld, 'solid', cx + 2.6, 2.55, cz + bi * 1.18, 0.06, 0.06, 4.1, 6, darkIron);
+        addCylinder(baseWorld, 'solid', cx - 2.6, 2.55, cz + bi * 1.18, 0.06, 0.06, 4.1, 6, darkIron);
+      }
+      // Tiered Gleaming 999.9 Sovereign Gold Bullion Pallet Stacks inside the cage!
+      addBox(baseWorld, 'fedGold', cx, 1.45, cz, 3.8, 1.75, 3.8, [1, 1, 1], { uvTile: 2.2, emissive: 0.22 });
+      addBox(baseWorld, 'fedGold', cx, 2.85, cz, 2.8, 1.10, 2.8, [1, 1, 1], { uvTile: 1.6, emissive: 0.26 });
+      addBox(baseWorld, 'fedGold', cx, 3.70, cz, 1.7, 0.65, 1.7, [1, 1, 1], { uvTile: 1.1, emissive: 0.30 });
+    };
+    // West Bullion Wing (3 cages) + East Bullion Wing (3 cages)
+    for (const [cx, cz, fs] of [
+      [fx - 13.5, fz - 7.5,  1], [fx - 6.8, fz - 7.5,  1], [fx - 13.5, fz + 0.5,  1],
+      [fx + 13.5, fz - 7.5,  1], [fx + 6.8, fz - 7.5,  1], [fx + 13.5, fz + 0.5,  1]
+    ]) {
+      addGoldCage(cx, cz, fs);
+    }
+
+    // Central Sovereign Bullion Weighing Scale & Inspection Podium (X=94, Z=-128.5)
+    addBox(baseWorld, 'solid', fx, 0.72, fz - 8.5, 4.2, 1.0, 2.6, darkIron, { collide: true });
+    addBox(baseWorld, 'fedGold', fx - 1.1, 1.50, fz - 8.5, 1.4, 0.58, 1.5, [1, 1, 1], { uvTile: 1.0, emissive: 0.32 });
+    addBox(baseWorld, 'solid', fx + 1.1, 1.55, fz - 8.5, 1.1, 0.68, 1.1, [0.76, 0.80, 0.85]); // Precision bullion scale
+
+    // Overhead Armored Vault Steel Gantry Trusses & Suspended High-Bay Gantry Lights (Cutaway-friendly!)
+    for (const gz of [fz - 9.0, fz - 2.5, fz + 4.0, fz + 10.2]) {
+      addBox(exteriorShell, 'solid', fx, 10.4, gz, 40.2, 0.55, 0.55, darkIron);
+      for (const lx of [fx - 12.0, fx, fx + 12.0]) {
+        addCylinder(exteriorShell, 'solid', lx, 9.85, gz, 0.05, 0.05, 0.8, 6, vaultSteel);
+        addBox(exteriorShell, 'solid', lx, 9.35, gz, 3.2, 0.24, 0.72, darkIron);
+        addBox(exteriorShell, 'solid', lx, 9.20, gz, 2.8, 0.12, 0.52, [1.0, 0.90, 0.62], { emissive: 1.0 });
+      }
+    }
+
+    addCrate(fx - 10, 0.2, fz + 20, 3);
+    addCrate(fx - 7.0, 0.22, fz + 1.5, 3);
+    addCrate(fx + 7.0, 0.22, fz + 1.5, 3);
+    addPickup('gpu', fx, 1.45, fz - 4.0, 'FED RESERVE TENSOR GPU');
   }
-  addBox(baseWorld, 'solid', fed.x, 8.8, fed.z, 24, 0.2, 1.0, [1.0, 0.88, 0.55], { emissive: 0.9 }); // Vault ceiling light
-  addCrate(fed.x - 10, 0.2, fed.z + 20, 3);
-  addCrate(fed.x - 8,  0.2, fed.z - 1.5, 3);
-  addCrate(fed.x + 8,  0.2, fed.z - 1.5, 3);
-  addPickup('gpu',   fed.x, 1.2, fed.z - 2.0, 'FED RESERVE TENSOR GPU');
 
   // One WTC Spire
   const wtc = MONUMENTS.find(m => m.id === 'wtc');
@@ -1001,22 +1067,118 @@ function buildManhattanWorld() {
   addBox(baseWorld, 'solid', wtc.x, 251, wtc.z, 2.6, 2.6, 2.6, [1.0,0.15,0.12], { emissive: 1.0 });
   addCrate(wtc.x + 22, 0, wtc.z + 18, 3);
 
-  // --- ENTERABLE FULTON TRANSIT HUB OCULUS (Linked directly to B1 North Subway Stairs!) ---
+  // --- ENTERABLE FULTON TRANSIT HUB OCULUS CONCOURSE (Interior Design Part 4!) ---
   const ful = MONUMENTS.find(m => m.id === 'fulton');
-  addBox(baseWorld, 'floorTile', ful.x, 0.1, ful.z, 25, 0.25, 23, [0.78,0.82,0.85], { uvTile: 4 });
-  floorZones.push({ minX: ful.x - 12.5, maxX: ful.x + 12.5, minZ: ful.z - 11.5, maxZ: ful.z + 12, y0: 0.2, y1: 0.2, axis: null });
-  addBox(baseWorld, 'porticoGlass', ful.x - 12.5, 7, ful.z, 1.0, 14, 24, [0.78,0.88,0.94], { collide: true, uvTile: 10 });
-  addBox(baseWorld, 'porticoGlass', ful.x + 12.5, 7, ful.z, 1.0, 14, 24, [0.78,0.88,0.94], { collide: true, uvTile: 10 });
-  addBox(baseWorld, 'porticoGlass', ful.x, 7, ful.z - 11.5, 26, 14, 1.0, [0.78,0.88,0.94], { collide: true, uvTile: 10 });
-  // Open South Concourse Portal facing B1 North Subway Exit Stairs!
-  addBox(baseWorld, 'porticoGlass', ful.x - 9.0, 7, ful.z + 11.5, 8.0, 14, 1.0, [0.78,0.88,0.94], { collide: true, uvTile: 10 });
-  addBox(baseWorld, 'porticoGlass', ful.x + 9.0, 7, ful.z + 11.5, 8.0, 14, 1.0, [0.78,0.88,0.94], { collide: true, uvTile: 10 });
-  addBox(baseWorld, 'porticoGlass', ful.x, 10.5, ful.z + 11.5, 10.5, 7, 1.0, [0.78,0.88,0.94]);
-  addHippedRoof(baseWorld, 'porticoGlass', ful.x, 14, ful.z, 26, 24, 9, 8, 7, [0.85,0.95,1.0]);
-  // Interior MTA Glowing Departure Board + Spare Electronics
-  addBox(baseWorld, 'solid', ful.x, 4.2, ful.z - 10.6, 12.0, 2.2, 0.25, [0.16, 0.78, 0.96], { emissive: 0.9 });
-  addPickup('fuse', ful.x + 4, 0.95, ful.z - 3, 'ELECTRIC FUSE (FULTON CONCOURSE)');
-  addCrate(ful.x - 6, 0.2, ful.z - 4, 2);
+  {
+    const ux = ful.x, uz = ful.z;
+    const alu = [0.82, 0.86, 0.90], darkSteel = [0.16, 0.20, 0.25], cyanLed = [0.00, 0.95, 1.00], oak = [0.64, 0.46, 0.28];
+
+    // Bright Terrazzo Concourse Floor + Concentric Oculus Compass Medallion + B1 Tunnel Wayfinding Strip
+    addBox(baseWorld, 'floorTile', ux, 0.1, uz, 26, 0.25, 24, [0.86, 0.89, 0.92], { uvTile: 5 });
+    addCylinder(baseWorld, 'solid', ux, 0.24, uz, 4.8, 4.8, 0.04, 20, [0.22, 0.26, 0.32]);
+    addCylinder(baseWorld, 'solid', ux, 0.25, uz, 4.2, 4.2, 0.04, 20, [0.88, 0.90, 0.93]);
+    addCylinder(baseWorld, 'solid', ux, 0.26, uz, 1.6, 1.6, 0.04, 16, cyanLed, 0.65);
+    // Illuminated cyan floor wayfinding guide linking Oculus Center -> South Portal -> B1 North Subway Stairs!
+    addBox(baseWorld, 'solid', ux, 0.25, uz + 7.2, 0.32, 0.04, 10.5, cyanLed, { emissive: 0.85 });
+    addBox(baseWorld, 'solid', ux + 5.0, 0.25, uz + 13.8, 10.5, 0.04, 0.32, cyanLed, { emissive: 0.85 });
+    floorZones.push({ minX: ux - 13.0, maxX: ux + 13.0, minZ: uz - 12.0, maxZ: uz + 12.5, y0: 0.22, y1: 0.22, axis: null });
+
+    // Sunlit Perimeter Glass Curtain Walls + Brushed Aluminum Structural Columns
+    addBox(baseWorld, 'porticoGlass', ux - 12.6, 7, uz, 0.8, 14, 24, [0.80, 0.90, 0.96], { collide: true, uvTile: 10 });
+    addBox(baseWorld, 'porticoGlass', ux + 12.6, 7, uz, 0.8, 14, 24, [0.80, 0.90, 0.96], { collide: true, uvTile: 10 });
+    addBox(baseWorld, 'porticoGlass', ux, 7, uz - 11.6, 26, 14, 0.8, [0.80, 0.90, 0.96], { collide: true, uvTile: 10 });
+    // Wide Open South Concourse Portal facing B1 North Subway Exit Stairs (X: -25..-15)
+    addBox(baseWorld, 'porticoGlass', ux - 9.0, 7, uz + 11.6, 8.0, 14, 0.8, [0.80, 0.90, 0.96], { collide: true, uvTile: 10 });
+    addBox(baseWorld, 'porticoGlass', ux + 9.0, 7, uz + 11.6, 8.0, 14, 0.8, [0.80, 0.90, 0.96], { collide: true, uvTile: 10 });
+    addBox(baseWorld, 'porticoGlass', ux, 10.5, uz + 11.6, 10.5, 7, 0.8, [0.80, 0.90, 0.96]);
+    for (const [cx, cz] of [[-12.2,-11.2],[12.2,-11.2],[-12.2,11.2],[12.2,11.2],[-12.2,0],[12.2,0],[-5.0,11.2],[5.0,11.2]]) {
+      addCylinder(baseWorld, 'solid', ux + cx, 7.0, uz + cz, 0.34, 0.34, 14.0, 8, alu);
+    }
+
+    // Ribbed Sunlit Glass-and-Steel Oculus Skylight Dome (12 Radial Architectural Ribs + Glowing Sky Reflector-Net Ring!)
+    addHippedRoof(exteriorShell, 'porticoGlass', ux, 14.0, uz, 26, 24, 7.5, 8.5, 8.5, [0.86, 0.96, 1.0]);
+    for (let ri = 0; ri < 12; ri++) {
+      const ang = (ri / 12) * Math.PI * 2;
+      const ca = Math.cos(ang), sa = Math.sin(ang);
+      for (let seg = 0; seg < 4; seg++) {
+        const u0 = seg / 4, u1 = (seg + 1) / 4;
+        const r0 = 12.0 - u0 * 7.4, y0 = 14.0 + u0 * 6.8;
+        const r1 = 12.0 - u1 * 7.4, y1 = 14.0 + u1 * 6.8;
+        const mx = ux + ca * ((r0 + r1) * 0.5), my = (y0 + y1) * 0.5, mz = uz + sa * ((r0 + r1) * 0.5);
+        addBox(exteriorShell, 'solid', mx, my, mz, 0.34, 0.42, 2.35, alu, { rotY: -ang + Math.PI / 2 });
+      }
+    }
+    // Concentric Oculus Tension Rings & Glowing Sunlit Sky Reflector-Net Aperture
+    for (let ri = 0; ri < 16; ri++) {
+      const ang = (ri / 16) * Math.PI * 2;
+      addBox(exteriorShell, 'solid', ux + Math.cos(ang) * 4.5, 20.6, uz + Math.sin(ang) * 4.5, 0.35, 0.45, 1.95, [0.95, 0.99, 1.0], { rotY: -ang, emissive: 0.95 });
+      addBox(exteriorShell, 'solid', ux + Math.cos(ang) * 8.4, 17.2, uz + Math.sin(ang) * 8.4, 0.24, 0.26, 3.45, alu, { rotY: -ang });
+    }
+    addCylinder(exteriorShell, 'solid', ux, 20.8, uz, 4.3, 4.3, 0.14, 16, [0.92, 0.98, 1.0], 0.95); // Sunlit oculus sky aperture
+
+    // Hanging Illuminated MTA Departure Boards (Double-sided concourse boards + B1 Tunnel Directional Sign!)
+    for (const bz of [uz + 5.6, uz - 5.4]) {
+      addCylinder(exteriorShell, 'solid', ux - 4.4, 9.8, bz, 0.06, 0.06, 8.4, 6, alu);
+      addCylinder(exteriorShell, 'solid', ux + 4.4, 9.8, bz, 0.06, 0.06, 8.4, 6, alu);
+      addBox(baseWorld, 'solid', ux, 5.45, bz, 10.6, 2.45, 0.32, darkSteel);
+      addBox(baseWorld, 'fultonBoard', ux, 5.45, bz + 0.19, 10.2, 2.20, 0.06, [1, 1, 1], { uvStretch: true, emissive: 0.95 });
+      addBox(baseWorld, 'fultonBoard', ux, 5.45, bz - 0.19, 10.2, 2.20, 0.06, [1, 1, 1], { uvStretch: true, emissive: 0.95 });
+    }
+    // Direct B1 North Subway Tunnel Signage over South Exit Portal
+    addBox(baseWorld, 'mtaClock', ux + 7.2, 4.2, uz + 11.0, 5.4, 1.25, 0.18, [1, 1, 1], { uvStretch: true, emissive: 0.95 });
+
+    // Walkable North Viewing Mezzanine Balcony + Twin Glass-Balustrade Escalators!
+    addBox(baseWorld, 'floorTile', ux, 3.85, uz - 9.4, 24.4, 0.35, 3.8, [0.84, 0.88, 0.92], { uvTile: 4, bottomFace: true });
+    floorZones.push({ minX: ux - 12.2, maxX: ux + 12.2, minZ: uz - 11.3, maxZ: uz - 7.4, y0: 4.02, y1: 4.02, axis: null });
+    // Glass Mezzanine Railings overlooking Oculus floor
+    addBox(baseWorld, 'porticoGlass', ux, 4.65, uz - 7.55, 11.2, 1.15, 0.10, [0.75, 0.90, 0.98], { uvStretch: true });
+    addBox(baseWorld, 'solid', ux, 5.25, uz - 7.55, 11.4, 0.10, 0.14, alu);
+    // West & East Escalator Banks ascending from Concourse (Z=uz-1.8) -> Mezzanine (Z=uz-7.5)
+    for (const ex of [ux - 7.4, ux + 7.4]) {
+      addStairs(baseWorld, 'solid', ex - 1.35, ex + 1.35, uz - 1.8, uz - 7.5, 0.22, 4.02, 14, [0.46, 0.50, 0.55]);
+      // Sleek Escalator Glass & Black-Rubber Handrail Balustrades
+      for (const side of [-1.45, 1.45]) {
+        for (let s = 0; s < 6; s++) {
+          const t0 = s / 6, sz = (uz - 2.2) - t0 * 5.0, sy = 1.05 + t0 * 3.6;
+          addBox(baseWorld, 'solid', ex + side, sy, sz, 0.14, 0.85, 0.95, darkSteel);
+          addBox(baseWorld, 'solid', ex + side, sy + 0.46, sz, 0.16, 0.10, 0.98, [0.08, 0.09, 0.10]); // Rubber handrail
+        }
+        addBox(baseWorld, 'solid', ex + side, 0.42, uz - 1.8, 0.18, 0.35, 0.35, cyanLed, { emissive: 0.9 });
+      }
+    }
+
+    // Retail Concourse Kiosk 1 (West: Modern Espresso & Newsstand Kiosk X=-29.2, Z=-181.5)
+    addBox(baseWorld, 'solid', ux - 9.2, 0.82, uz + 0.5, 3.2, 1.2, 6.4, [0.92, 0.93, 0.95], { collide: true });
+    addBox(baseWorld, 'woodPanel', ux - 9.2, 1.48, uz + 0.5, 3.4, 0.14, 6.6, [0.95, 0.88, 0.78]);
+    addBox(baseWorld, 'solid', ux - 10.6, 2.25, uz + 0.5, 0.35, 2.8, 6.2, darkSteel);
+    addBox(baseWorld, 'cafeSign', ux - 10.35, 3.05, uz + 0.5, 0.12, 1.05, 4.8, [1, 1, 1], { uvStretch: true, emissive: 0.9 });
+    addBox(baseWorld, 'solid', ux - 7.55, 0.35, uz + 0.5, 0.08, 0.10, 6.0, cyanLed, { emissive: 0.85 }); // Under-counter LED
+
+    // Retail Concourse Kiosk 2 (East: MTA Commuter Info, Route Map & OMNY Vending Machines X=-10.8, Z=-181.5)
+    addBox(baseWorld, 'solid', ux + 9.2, 0.82, uz + 0.5, 3.2, 1.2, 6.4, darkSteel, { collide: true });
+    addBox(baseWorld, 'solid', ux + 9.2, 1.48, uz + 0.5, 3.4, 0.14, 6.6, alu);
+    addBox(baseWorld, 'mtaMap', ux + 10.55, 2.65, uz + 0.5, 0.16, 2.1, 2.1, [1, 1, 1], { uvStretch: true, emissive: 0.92 });
+    addBox(baseWorld, 'qiScreen', ux + 10.55, 2.55, uz - 1.6, 0.14, 1.4, 1.4, [1, 1, 1], { uvStretch: true, emissive: 0.9 });
+    for (const vz of [uz + 4.8, uz + 6.4]) {
+      addBox(baseWorld, 'solid', ux + 10.8, 1.25, vz, 0.9, 2.1, 1.15, [0.12, 0.28, 0.56], { collide: true }); // OMNY Kiosk
+      addBox(baseWorld, 'solid', ux + 10.32, 1.45, vz, 0.08, 0.72, 0.68, cyanLed, { emissive: 0.95 });
+    }
+
+    // Modern Oak & Brushed-Steel Concourse Benches + Indoor Architectural Planters
+    for (const [bx, bz] of [[ux - 4.8, uz + 6.5], [ux + 4.8, uz + 6.5]]) {
+      addBox(baseWorld, 'solid', bx, 0.56, bz, 3.2, 0.14, 0.88, oak);
+      addBox(baseWorld, 'solid', bx - 1.2, 0.36, bz, 0.16, 0.36, 0.78, darkSteel);
+      addBox(baseWorld, 'solid', bx + 1.2, 0.36, bz, 0.16, 0.36, 0.78, darkSteel);
+    }
+    for (const [px, pz] of [[ux - 10.0, uz + 9.4], [ux + 10.0, uz + 9.4]]) {
+      addCylinder(baseWorld, 'solid', px, 0.58, pz, 0.72, 0.62, 0.76, 10, alu);
+      addCylinder(baseWorld, 'solid', px, 1.45, pz, 0.10, 0.12, 1.15, 6, [0.34, 0.24, 0.16]);
+      addBox(baseWorld, 'solid', px, 2.25, pz, 1.35, 1.25, 1.35, [0.18, 0.44, 0.22], { rotY: 0.4 });
+    }
+
+    addPickup('fuse', ux + 3.5, 0.95, uz + 1.2, 'ELECTRIC FUSE (FULTON CONCOURSE)');
+    addCrate(ux - 3.5, 0.22, uz - 1.5, 2);
+  }
 
   // Trinity Church Outpost (Safe Zone + Outdoor Recycler + Auto-Turret Base!)
   const tri = MONUMENTS.find(m => m.id === 'trinity');

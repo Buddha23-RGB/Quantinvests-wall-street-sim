@@ -213,6 +213,12 @@ All street props are grouped cleanly inside **`function buildStreetDetails()`** 
 - **Mobster Roster (Outfits, Fedoras & Patrol Routes):** `js/story.js` → search for `mobsters: [` inside `NPCSystem`. Change `suit`, `tie`, or `fedora` RGB values, or set `patrol: true` with `ax, az, bx, bz` to make any mobster patrol!
 - **Interactive Dialogue Quotes, Espresso Rewards & 4-Act Story Chronicle:** `js/story.js` → search for `const StoryDialogue = {`. Edit Marco's espresso heal amount (`+35 HP`), Don Sal's Syndicate Deal reward (`+75 Scrap, +1 Fuse, +$5,000`), or add new story acts inside `getActs()`.
 
+### O. Federal Reserve Bullion Vault & Fulton Transit Hub Oculus Concourse
+- **Gold Bullion Ingots, Fed Depository Plaque & Fulton MTA Departure Board Artwork:** `js/graphics.js` → search for `out.fedGold`, `out.fedSign`, and `out.fultonBoard`. Edit train arrival times, subway route bullets, or bullion gold gradients right on those canvases!
+- **Federal Reserve Gold Cages, Security Booth & Overhead Gantry Lights:** `js/world.js` → search for `ENTERABLE FEDERAL RESERVE SUBTERRANEAN BULLION VAULT`. Add/move cages inside `for (const [cx, cz, fs] of [...])` or tweak `vaultSteel` / `goldTrim`.
+- **Dynamic Biometric Red Laser Grid:** `js/main.js` → search for `Active Biometric Red Laser Grid`. Adjust beam heights (`[0.95, 1.85, 2.75, 3.65, 4.55]`), scan speeds (`1.9` / `1.6`), or laser color (`[1.0, 0.08, 0.14]`).
+- **Fulton Oculus Skylight Ribs, Hanging Boards, Escalators & Kiosks:** `js/world.js` → search for `ENTERABLE FULTON TRANSIT HUB OCULUS CONCOURSE`. Change `for (let ri = 0; ri < 12; ri++)` to add more or fewer radial skylight ribs!
+
 ---
 
 ## 3. Gameplay, Movement & Audio Customization Recipes

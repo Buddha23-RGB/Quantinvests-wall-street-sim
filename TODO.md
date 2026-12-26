@@ -7,11 +7,7 @@ See [PROJECT_STATUS.md](PROJECT_STATUS.md) for current health & resume notes, [C
 
 ## Tomorrow's Priority Queue
 
-### 1. Interior Design Part 4 — Federal Reserve Bullion Vault & Fulton Oculus Concourse
-- [ ] **Federal Reserve Bullion Vault (`fed`)**: Deep subterranean armored vault chamber, multi-row gold bullion depository cages, biometric red laser grid (deactivates on Red Keycard swipe), armored security booth, and overhead vault gantry lights.
-- [ ] **Fulton Transit Hub Oculus Concourse (`fulton`)**: Ribbed sunlit glass-and-steel oculus skylight ribs, hanging MTA departure boards, retail concourse kiosks, escalator/stair balustrades, and direct signage linking the B1 North Subway Tunnel.
-
-### 2. AI Companion iPad OS — Iteration 2 ([docs/AI_COMPANION_IPAD.md](docs/AI_COMPANION_IPAD.md))
+### 1. AI Companion iPad OS — Iteration 2 ([docs/AI_COMPANION_IPAD.md](docs/AI_COMPANION_IPAD.md))
 - [ ] **Announcements History Filter Drawer**: Filterable log inside the iPad (`ALL` | `CATALYSTS` | `GPU/LOOT` | `PUZZLES` | `HQ`) with 1-click "Clear Unread" and optional Auto-Speak toggle for market catalysts.
 - [ ] **OS Voice Persona Dropdown**: Populate real browser `speechSynthesis.getVoices()` options in `≋ Voice HUD`.
 - [ ] **NVDA GPU Overclock & Radar Widget**: Live per-GPU bonus status and 1-click compass waypoint pings for every uncollected NVDA Tensor GPU & Optical Fiber relay.
@@ -33,7 +29,7 @@ See [PROJECT_STATUS.md](PROJECT_STATUS.md) for current health & resume notes, [C
 
 ---
 
-## Completed Milestones (`Steps 1–18`)
+## Completed Milestones (`Steps 1–19`)
 - [x] **Step 1 (`8c31239`)** — Isolated standalone Git baseline & `.gitignore`
 - [x] **Step 2 (`572ee9c`)** — Playtest audit polish (modal exclusivity, safe FPS spawn, horizon fog, two-row compass, sticky headers)
 - [x] **Step 3 (`cae0443`)** — Procedural sky dome, animated shimmering river water, streetlamps, night glow & NYC traffic
@@ -51,4 +47,5 @@ See [PROJECT_STATUS.md](PROJECT_STATUS.md) for current health & resume notes, [C
 - [x] **Step 15 (`52a45fe`)** — Realistic subtle mouse-driven head & view glance (`HEAD_GLANCE` spring damping + deadzone in `js/movement.js`, articulated 3D survivor head/goggles turn + subtle 1st-person hand lag & patrolling Hazmat head scans in `js/main.js`)
 - [x] **Step 16 (`1291259`)** — QuantInvests AI Companion iPad OS (`js/companion.js` — 7-layer 60 FPS `AgentFace`, live Hints/Analysis/Announcements `HoloMessageCard` stream, interactive `MIND` force-directed constellation, 32-bar + oscilloscope `VOICE` HUD, `TelemetryRings`, 7-Persona Roster, draggable/resizable `Float HUD`, Glassmorphic Dimmer, Quant/Retail switcher) + enlarged live `TEX.ipadScreen` 3D held iPad in 1st/3rd person + [docs/AI_COMPANION_IPAD.md](docs/AI_COMPANION_IPAD.md) (`c378496`)
 - [x] **Step 17 (`7a75920`)** — **Café Bellini** Mobster Espresso Lounge & Back-Room Poker Room (`js/world.js`), **3 articulated Mobsters** (Don Sal, Marco & Vinny), **Wall Street Noir Story Dialogue & 4-Act Chronicle (`[J]` / `[E]`)**, upgraded WebGL1 lighting (street contact AO, Fresnel rim, warm café/patio glow, filmic contrast & 4 café textures), and **Open-Source Release Package** (`LICENSE` MIT, detailed `CONTRIBUTING.md`, GitHub PR/Issue templates, upgraded `README.md`, and full IP/secret audit)
-- [x] **Step 18** — **Plug-and-Play Curriculum Subjects Engine (`js/curriculum.js`)** with built-in Finance & Coding/WebGL/AI tracks, 15 zero-code `WORLD_TRIGGERS`, live Subject Switcher & zero-code **`+ Add / Import Subject`** builder + `Export JSON` inside `Roadmap [T]`, and full **[docs/ADD_CURRICULUM_SUBJECT.md](docs/ADD_CURRICULUM_SUBJECT.md)** guide
+- [x] **Step 18 (`a9924ed`)** — **Plug-and-Play Curriculum Subjects Engine (`js/curriculum.js`)** with built-in Finance & Coding/WebGL/AI tracks, 15 zero-code `WORLD_TRIGGERS`, live Subject Switcher & zero-code **`+ Add / Import Subject`** builder + `Export JSON` inside `Roadmap [T]`, and full **[docs/ADD_CURRICULUM_SUBJECT.md](docs/ADD_CURRICULUM_SUBJECT.md)** guide
+- [x] **Step 19** — **Interior Design Part 4**: **Federal Reserve Bullion Vault** (6 barred `999.9 AU` gold depository cages, dynamic Red Keycard biometric laser grid, armored security booth, bullion scale & overhead gantry lights) + **Fulton Transit Hub Oculus Concourse** (12-rib sunlit glass-and-steel oculus dome, double-sided hanging MTA departure boards, retail & OMNY kiosks, twin glass-balustrade escalators to walkable North mezzanine & B1 North Tunnel wayfinding)

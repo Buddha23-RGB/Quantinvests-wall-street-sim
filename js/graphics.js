@@ -144,6 +144,8 @@ const FS_SRC = `
     float inNYSE = step(-29.0, vWorldPos.x) * step(vWorldPos.x, 25.0) * step(-25.0, vWorldPos.z) * step(vWorldPos.z, 15.0) * step(vWorldPos.y, 23.0);
     float inQIHQ = step(26.0, vWorldPos.x) * step(vWorldPos.x, 54.0) * step(42.0, vWorldPos.z) * step(vWorldPos.z, 68.0) * step(vWorldPos.y, 12.0);
     float inCafe = step(-45.5, vWorldPos.x) * step(vWorldPos.x, -22.5) * step(44.5, vWorldPos.z) * step(vWorldPos.z, 67.5) * step(vWorldPos.y, 10.5);
+    float inFed  = step(72.0, vWorldPos.x) * step(vWorldPos.x, 116.0) * step(-135.5, vWorldPos.z) * step(vWorldPos.z, -104.5) * step(vWorldPos.y, 14.0);
+    float inFul  = step(-33.5, vWorldPos.x) * step(vWorldPos.x, -6.5) * step(-194.5, vWorldPos.z) * step(vWorldPos.z, -169.5) * step(vWorldPos.y, 24.0);
 
     vec3 viewDir = normalize(uCamPos - vWorldPos);
     vec3 lit;
@@ -170,7 +172,9 @@ const FS_SRC = `
       vec3 ambient = mix(uGroundCol, uSkyCol, hemi) * contactAO;
       vec3 intFill = vec3(0.42, 0.37, 0.30) * inNYSE * (1.0 - isSubway)
                    + vec3(0.24, 0.44, 0.42) * inQIHQ
-                   + vec3(0.48, 0.28, 0.15) * inCafe;
+                   + vec3(0.48, 0.28, 0.15) * inCafe
+                   + vec3(0.44, 0.35, 0.20) * inFed
+                   + vec3(0.36, 0.44, 0.50) * inFul;
       vec3 subFill = vec3(0.26, 0.34, 0.36) * isSubway;
 
       vec3 halfV = normalize(uSunDir + viewDir);
@@ -813,6 +817,61 @@ function buildTextures() {
       x.strokeStyle = 'rgba(120,110,95,0.22)'; x.strokeRect(col * 64, r * 64, 64, 64);
     }
     out.checkFloor = makeTex(c);
+  }
+  // Stacked Sovereign Gold Bullion Ingot Texture for Federal Reserve Vault Cages (256x256)
+  {
+    const c = document.createElement('canvas'); c.width = 256; c.height = 256; const x = c.getContext('2d');
+    x.fillStyle = '#3d2c08'; x.fillRect(0, 0, 256, 256);
+    for (let row = 0; row < 8; row++) {
+      const y = row * 32, off = (row % 2) * 32;
+      for (let col = -1; col < 5; col++) {
+        const bx = col * 64 + off + 3, by = y + 3;
+        const g = x.createLinearGradient(bx, by, bx, by + 26);
+        g.addColorStop(0, '#ffe885'); g.addColorStop(0.45, '#e8b923'); g.addColorStop(1, '#9c720c');
+        x.fillStyle = g; x.fillRect(bx, by, 58, 26);
+        x.strokeStyle = '#fff5bd'; x.lineWidth = 1.5; x.strokeRect(bx + 1, by + 1, 56, 24);
+        x.fillStyle = 'rgba(92,62,6,0.55)'; x.font = '900 9px monospace'; x.textAlign = 'center'; x.textBaseline = 'middle';
+        x.fillText('999.9 AU', bx + 29, by + 14);
+      }
+    }
+    out.fedGold = makeTex(c);
+  }
+  // Monumental Federal Reserve Subterranean Gold Depository Header Plaque (512x128)
+  {
+    const c = document.createElement('canvas'); c.width = 512; c.height = 128; const x = c.getContext('2d');
+    x.fillStyle = '#12151a'; x.fillRect(0, 0, 512, 128);
+    x.strokeStyle = '#d4af37'; x.lineWidth = 5; x.strokeRect(6, 6, 500, 116);
+    x.strokeStyle = 'rgba(255,36,56,0.75)'; x.lineWidth = 2; x.strokeRect(13, 13, 486, 102);
+    x.fillStyle = '#f5d36b'; x.font = '900 28px Georgia, serif'; x.textAlign = 'center'; x.textBaseline = 'middle';
+    x.fillText('FEDERAL RESERVE BANK', 256, 46);
+    x.fillStyle = '#cbd5e1'; x.font = '800 14px monospace';
+    x.fillText('SUBTERRANEAN GOLD DEPOSITORY • 33 LIBERTY ST', 256, 78);
+    x.fillStyle = '#ff4252'; x.font = '900 12px monospace';
+    x.fillText('BIOMETRIC LASER GRID • RED KEYCARD CLEARANCE REQUIRED', 256, 102);
+    out.fedSign = makeTex(c, true);
+  }
+  // Fulton Transit Hub Oculus Hanging MTA Departure Board (512x128)
+  {
+    const c = document.createElement('canvas'); c.width = 512; c.height = 128; const x = c.getContext('2d');
+    x.fillStyle = '#090e16'; x.fillRect(0, 0, 512, 128);
+    x.fillStyle = '#00f2fe'; x.fillRect(0, 0, 512, 5);
+    x.fillStyle = '#f8fafc'; x.font = '900 18px sans-serif'; x.textAlign = 'left'; x.textBaseline = 'middle';
+    x.fillText('FULTON CENTER OCULUS', 16, 24);
+    const bullets = [['2','#ee352e',278],['3','#ee352e',304],['4','#00933c',330],['5','#00933c',356],['A','#2850ad',382],['C','#2850ad',408],['J','#996633',434],['Z','#996633',460],['R','#fccc0a',486]];
+    for (const [lbl, col, bx] of bullets) {
+      x.fillStyle = col; x.beginPath(); x.arc(bx, 24, 10.5, 0, Math.PI * 2); x.fill();
+      x.fillStyle = col === '#fccc0a' ? '#090e16' : '#ffffff';
+      x.font = '900 12px sans-serif'; x.textAlign = 'center'; x.fillText(lbl, bx, 25);
+    }
+    x.strokeStyle = 'rgba(255,255,255,0.16)'; x.beginPath(); x.moveTo(14, 44); x.lineTo(498, 44); x.stroke();
+    x.textAlign = 'left'; x.font = '800 15px monospace';
+    x.fillStyle = '#00e676'; x.fillText('4 EXPRESS -> WALL ST / NYSE (B1 SOUTH)', 18, 66);
+    x.fillStyle = '#f5c841'; x.textAlign = 'right'; x.fillText('1 MIN', 494, 66);
+    x.textAlign = 'left'; x.fillStyle = '#38bdf8'; x.fillText('A EXPRESS -> BROOKLYN / HIGH ST', 18, 92);
+    x.fillStyle = '#f5c841'; x.textAlign = 'right'; x.fillText('3 MIN', 494, 92);
+    x.textAlign = 'center'; x.fillStyle = '#94a3b8'; x.font = '700 11px monospace';
+    x.fillText('↓ DIRECT ACCESS TO B1 NORTH SUBWAY TUNNEL & NYSE COMPLEX ↓', 256, 115);
+    out.fultonBoard = makeTex(c, true);
   }
   return out;
 }

@@ -5,7 +5,25 @@ For plain-English instructions on how to tweak any visual or gameplay setting ad
 
 ---
 
-## Step 18 — Plug-and-Play Curriculum Subjects Engine + Zero-Code In-Game Subject Builder *(current)*
+## Step 19 — Interior Design Part 4: Federal Reserve Bullion Vault & Fulton Oculus Concourse *(current)*
+- **What changed:**
+  - **New Procedural Textures & Interior Shader Lighting (`js/graphics.js`)**:
+    - Added **`TEX.fedGold`** (`256×256` stamped `999.9 AU` stacked gold bullion ingots), **`TEX.fedSign`** (`512×128` bronze & crimson Federal Reserve Subterranean Gold Depository plaque), and **`TEX.fultonBoard`** (`512×128` illuminated NYC MTA Fulton Center departure board with `2·3 4·5 A·C J·Z R` route bullets).
+    - Added localized **`inFed`** (sovereign vault gold-steel fill) and **`inFul`** (sunlit sky-reflector oculus fill) lighting masks to `FS_SRC`.
+  - **Federal Reserve Subterranean Bullion Vault (`fed`, `js/world.js`, `js/main.js`)**:
+    - Built an armored dark-slate vault floor with glowing gold central walkway guides, riveted steel interior lining, monumental outer & inner `TEX.fedSign` plaques, and cutaway-friendly overhead **steel gantry trusses & suspended high-bay gantry lights** (`exteriorShell`).
+    - Added **6 multi-row Gold Bullion Depository Cages** (heavy vertical iron cage bars, glowing compartment tags, and 3-tier stacked `TEX.fedGold` bullion pallets), an **Armored Security Control Booth** (bulletproof glass windows, twin `TEX.qiScreen` biometric monitors & security beacon), and a central **Bullion Weighing Scale & Inspection Podium**.
+    - Added a **Live Dynamic Biometric Red Laser Grid** across the vault entrance threshold (`5` pulsing horizontal beams + `2` oscillating vertical scan beams + flanking emitter towers) that **automatically deactivates** (and flips tower LEDs to `#00E676` emerald) the instant you swipe the Red Keycard!
+  - **Fulton Transit Hub Oculus Concourse (`fulton`, `js/world.js`, `js/main.js`)**:
+    - Built a **12-rib sunlit glass-and-steel Oculus Skylight Dome** (`exteriorShell`) converging on an illuminated **Sky Reflector-Net aperture ring** over a concentric terrazzo & aluminum concourse compass medallion.
+    - Added **twin double-sided hanging MTA Departure Boards (`TEX.fultonBoard`)**, direct **`B1 NORTH SUBWAY TUNNEL ↓`** portal signage & glowing cyan floor wayfinding strips connecting straight to the B1 North Subway stairs.
+    - Added **2 Concourse Retail Kiosks** (West modern Espresso & Newsstand counter + East MTA Commuter Info kiosk with illuminated `TEX.mtaMap`, telemetry monitor & dual OMNY ticket vending machines), **twin glass-balustrade escalators** leading up to a **walkable North Viewing Mezzanine (`Y = 4.02m`)**, oak concourse benches, and indoor planters.
+- **Files touched:** `js/graphics.js`, `js/world.js`, `js/main.js`, `CHANGELOG.md`, `TODO.md`, `PROJECT_STATUS.md`, `docs/BEGINNER_CUSTOMIZATION_GUIDE.md`.
+- **How to test:** Click **`Fed Reserve Bullion Vault`** in the right-side jump list to inspect the armored facade, biometric laser grid & gold cages (or toggle **`Int Cutaway`** to view the full bullion chamber from above), then click **`Fulton Oculus Concourse`** to look up into the 12-rib sunlit oculus skylight, check the hanging MTA boards, and ride/walk up the glass-balustrade escalators onto the North mezzanine!
+
+---
+
+## Step 18 — Plug-and-Play Curriculum Subjects Engine + Zero-Code In-Game Subject Builder (`fabf010` / `a9924ed`)
 - **What changed:**
   - **Modular Curriculum Engine (`js/curriculum.js`)**:
     - Extracted all lessons and ranks into a clean, plug-and-play **`CurriculumRegistry`** + **`registerCurriculumSubject({...})`** API with **15 zero-code `WORLD_TRIGGERS`** (`always_ready`, `visit_cafe`, `visit_hq`, `visit_bull`, `visit_harbor`, `don_deal`, `any_loot`, `recycled`, `walked_tunnel`, `power_on`, `ring_bell`, `green_open`, `blue_open`, `roof_crate`, `fed_vault`) and automatic 4-tier mastery rank generation.
