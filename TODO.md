@@ -7,28 +7,24 @@ See [PROJECT_STATUS.md](PROJECT_STATUS.md) for current health & resume notes, [C
 
 ## Priority Queue
 
-### 1. Rust Electricity, Rooftop Power & Island Powergrid (`rust-electricity-logic.md`, `rust-monuments-loot.md`)
-- [ ] **HQ Solar Panels (`20 rW`), Wind Turbines (`150 rW`) & Rechargeable Batteries (`rWm`)**: Power Auto-Turrets (`10 rW`), HBHF Sensors (`1 rW`) & AI Racks cleanly across Blackout nights with free zero-power logic gates/timers/switches.
-- [ ] **Heavy Fuses & Manhattan Powergrid Loot Rooms (2026 Rust mechanic)**: Slot Heavy Fuses into ConEd Substation / B2 Sewer Powergrid boxes to unlock bonus high-tier loot rooms across monuments.
-
-### 2. Waterfront Fishing Mini-Game (`rust-fishing.md`)
+### 1. Waterfront Fishing Mini-Game (`rust-fishing.md`)
 - [ ] **Handmade Fishing Rod, Bait & Overfishing Zones**: Cast from Battery Park Harbor or any of the 15 Hudson/East River finger piers, reel in fish or sunken Wall St salvage, rotate spots to avoid overfishing, and sell catches for Scrap & Calories.
 
-### 3. Safe-House Respawn Bags & Syndicate/HQ Auth (`rust-teams-clans.md`)
+### 2. Safe-House Respawn Bags & Syndicate/HQ Auth (`rust-teams-clans.md`)
 - [ ] **Placeable Respawn Points & Cooldowns**: Set custom respawn points (Apt 4B, Café Bellini, QuantInvests HQ) with Rust-style respawn timers.
 - [ ] **HQ / Auto-Turret Authorization**: Authorize QuantInvests / Bellini Syndicate allies on turrets, doors & shared map markers.
 
-### 4. AI Companion iPad OS — Iteration 2 ([docs/AI_COMPANION_IPAD.md](docs/AI_COMPANION_IPAD.md))
+### 3. AI Companion iPad OS — Iteration 2 ([docs/AI_COMPANION_IPAD.md](docs/AI_COMPANION_IPAD.md))
 - [ ] **Announcements History Filter Drawer**: Filterable log inside the iPad (`ALL` | `CATALYSTS` | `GPU/LOOT` | `PUZZLES` | `HQ`) with 1-click "Clear Unread" and optional Auto-Speak toggle for market catalysts.
 - [ ] **OS Voice Persona Dropdown**: Populate real browser `speechSynthesis.getVoices()` options in `≋ Voice HUD`.
 - [ ] **NVDA GPU Overclock & Radar Widget**: Live per-GPU bonus status and 1-click compass waypoint pings for every uncollected NVDA Tensor GPU & Optical Fiber relay.
 - [ ] **3D Companion iPad Desk Dock inside QuantInvests HQ**: Glowing angled tablet stand on the Founder's Desk (`[E]` to open iPad physically inside HQ).
 
-### 5. Interactive Manual Trading Desk inside QuantInvests HQ (`[B]`)
-- [ ] Add a **`4. Live Trade Desk`** tab inside the **`QI HQ [B]`** terminal.
+### 4. Interactive Manual Trading Desk inside QuantInvests HQ (`[B]`)
+- [ ] Add a **`7. Live Trade Desk`** tab inside the **`QI HQ [B]`** terminal.
 - [ ] Let the player open timed **LONG** or **SHORT** positions (`$10K`, `$100K`, `25% AUM`, `50% AUM`) that react live to active **Market Catalysts** (`AI Tech Earnings Breakout`, `FOMC 25bps Rate Cut`, `VIX 44 Flash Crash`, `Wall St Gamma Squeeze`) with real-time unrealized P&L and 1-click **Close Position** to accelerate toward `$1B AUM`.
 
-### 6. Map, World & Audio Polish
+### 5. Map, World & Audio Polish
 - [ ] **Official NYC Planning Drafting Style for `G`-Key 2D Blueprint Map**: Add tax block numbers, mapped street widths in feet, diagonal parkland hatching (Battery Park & Zuccotti), north arrow, scale bar, and topographical title block.
 - [ ] **Expanded Offline Financial District GeoJSON**: Bundle a richer local Financial District street & landmark GeoJSON preset with 1-click toggle.
 - [ ] **Interactive B1 Subway Destination Picker**: Choose a specific stop (Trinity, Fulton, Battery Harbor, or QuantInvests HQ) when boarding the `4/5` Express train.
@@ -36,7 +32,7 @@ See [PROJECT_STATUS.md](PROJECT_STATUS.md) for current health & resume notes, [C
 
 ---
 
-## Completed Milestones (`Steps 1–37`)
+## Completed Milestones (`Steps 1–38`)
 - [x] **Step 1 (`8c31239`)** — Isolated standalone Git baseline & `.gitignore`
 - [x] **Step 2 (`572ee9c`)** — Playtest audit polish (modal exclusivity, safe FPS spawn, horizon fog, two-row compass, sticky headers)
 - [x] **Step 3 (`cae0443`)** — Procedural sky dome, animated shimmering river water, streetlamps, night glow & NYC traffic
@@ -73,4 +69,5 @@ See [PROJECT_STATUS.md](PROJECT_STATUS.md) for current health & resume notes, [C
 - [x] **Step 34 (`dd8f49e`)** — **Structured Orthogonal Manhattan City-Block Grid, Full Block Sidewalks, 44 Intersections & Zero-Overlap Urban Planning (`js/world.js`, `js/main.js`, `js/movement.js`)** — Rebuilt Lower Manhattan on a straight **16-road orthogonal street grid** with **44 automatic intersection pads & zebra crosswalks**, curb-to-curb raised granite sidewalks on every city block (with automatic subway/landmark cutouts), structured zero-jitter parcelled skyscrapers with `3.2m–4.2m` sidewalk setbacks & 1F granite plinths (`0` road/intersection overlaps!), and curbed streetlamps, trees, traffic lanes & drivable cars!
 - [x] **Step 35 (`8ccb091`)** — **Authentic Rust Dynamic World Events (`WorldEventSystem` in `js/story.js`, `js/main.js`, `js/world.js`, `js/movement.js`, `js/graphics.js`, `index.html`, `styles.css`)** — Live **C-130 Airdrops & Throwable Purple Smoke Supply Signal (`[X]`)**, **52m Harbor Cargo Ship** docking at Battery Park Pier with walkable boarding gangplank, 3 timed loot rounds & 12s Hackable Locked Crate, **Patrol Helicopter Sweep** (indoor/sewer cover + `[F]` EMP Jam!), **2026 Orbital Quant Satellite Crash**, `#world-event-panel` HUD, and live `G`-Key 2D Map event icons!
 - [x] **Step 36 (`f6584c2`)** — **Rust Survival Vitals, Bleeding/Wounded + Heartbeat Audio, Wearable Gear Presets & 36.3% Scientist Green Keycard Drops (`SurvivalSystem`, `GEAR_PRESETS` in `js/story.js`, `js/main.js`, `js/graphics.js`, `index.html`, `styles.css`)** — Live **Calories (`0–500`) & Hydration (`0–250`)** gauges (`+10%` sprint drain), **Water `[U]` (`+30 H2O, -5 Rad, +5 HP`)**, **Comfort (`0–100%`)** healing near campfires/Apt 4B/Café Bellini, **Bleeding & Wounded Crawl State** with procedural `SoundFX.heartbeat()` & Large Medkit `[H]` guaranteed self-revive, **4 live 3D switchable Gear/Armor Presets `[K]`** (`Tactical`, `Hazmat Suit` 50% rad/30% proj, `Metal Plate` 55% proj, `Wall St Exec Suit` +15% HQ yield), and physical 3D **Scientist Loot Bags** with **`36.3%` Green Keycard** drop rate!
-- [x] **Step 37** — **Authentic Rust Water & Air Vehicles + Low-Grade Fuel (`drawSculptedRHIB`, `drawSculptedMinicopter`, `DriveSystem` water/air/LGF engine in `js/graphics.js`, `js/world.js`, `js/movement.js`, `js/story.js`, `js/main.js`, `index.html`, `styles.css`)** — **Drivable Harbor RHIB Speedboat** moored at Battery Park Pier (Hudson & East River navigation, 15 piers & Cargo Ship boarding, planing wake, 1st-person Helm Cockpit + 3RD Chase), **2 Drivable Rust Minicopters** on newly built illuminated `H` Helipads (**Battery Park Waterfront** & **16F 11 Wall Roof Terrace** — `Space` climb to `152m`, `Ctrl/Q` land on any roof, autorotation, open-frame 1st-person cockpit + 3RD Chase), **Low-Grade Fuel (`LGF`)** inventory/gauge/`[R]` refueling, and live `G`-Key 2D Map `🚤 RHIB` & `🚁 MINI` icons!
+- [x] **Step 37 (`b1c8e1b`)** — **Authentic Rust Water & Air Vehicles + Low-Grade Fuel (`drawSculptedRHIB`, `drawSculptedMinicopter`, `DriveSystem` water/air/LGF engine in `js/graphics.js`, `js/world.js`, `js/movement.js`, `js/story.js`, `js/main.js`, `index.html`, `styles.css`)** — **Drivable Harbor RHIB Speedboat** moored at Battery Park Pier (Hudson & East River navigation, 15 piers & Cargo Ship boarding, planing wake, 1st-person Helm Cockpit + 3RD Chase), **2 Drivable Rust Minicopters** on newly built illuminated `H` Helipads (**Battery Park Waterfront** & **16F 11 Wall Roof Terrace** — `Space` climb to `152m`, `Ctrl/Q` land on any roof, autorotation, open-frame 1st-person cockpit + 3RD Chase), **Low-Grade Fuel (`LGF`)** inventory/gauge/`[R]` refueling, and live `G`-Key 2D Map `🚤 RHIB` & `🚁 MINI` icons!
+- [x] **Step 38** — **Authentic Rust Electricity, Rooftop Power & 2026 Heavy-Fuse Manhattan Powergrid (`PowerGridSystem` & `6. Electricity ⚡` tab in `js/story.js`, `js/world.js`, `js/main.js`, `index.html`)** — Live **Large Solar Panels (`20 rW`)**, **Spinning Rooftop Wind Turbines (`150 rW`)**, **Small LGF Generator (`40 rW`)**, **Small/Medium/Large Rechargeable Batteries (`400 / 9,000 / 24,000 rWm`)**, **HQ Auto-Turret (`10 rW`)**, **HBHF Sensor (`1 rW`)**, **Free `0 rW` Logic Gates** (Smart Switches + Blackout Auto-Backup Blocker), and the new enterable **ConEd Manhattan Powergrid Substation** (`2/2 Heavy Fuses` unlocking ConEd & Fulton Oculus High-Voltage Powergrid Loot Rooms)!

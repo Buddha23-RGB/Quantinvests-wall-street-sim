@@ -283,6 +283,7 @@ All street props are grouped cleanly inside **`function buildStreetDetails()`** 
 - **Liquidity Event Timers, Playbook Instructions & Perpetual Buffs:** `js/story.js` → search for `const MARKET_REGIMES = {`.
   - Edit `duration` (default `240` seconds = `4:00` per Liquidity Event, `90` seconds = `1:30` for Steady Session), `playbook.nextStep` (the plain-English **`WHAT TO DO NEXT`** instructions), `playbook.dest` (where **`📍 Pin`** drops the 3D Destination Marker), or `playbook.permStep` (the permanent percentage buff stacked in perpetuity when completed!).
   - Players can also click **`⏸ Hold`** on the right-hand Market Tape card to freeze any Liquidity Event window indefinitely (`∞ HELD`).
+- **HQ Electricity (`rW` / `rWm`) & 2026 Island Powergrid:** `js/story.js` → search for `const BATTERY_SPECS = {` and `const PowerGridSystem = {` to adjust Solar (`20 rW`), Wind Turbine (`150 rW`), Generator (`40 rW`), Battery `rWm` capacities, Auto-Turret range (`34m`), or Heavy Fuse requirements!
 - **QuantInvests HQ Build Costs & AI Trade Speed:** `js/story.js`:
   - `const HQ_BUILDS = [ ... ]` → change `cost: { scrap, tech, gpu, fiber, fuse }` to make HQ progression faster or harder.
   - Search for `if (this.aiTickTimer >= 2.4)` → lower `2.4` to `1.0` for rapid-fire Autonomous AI Core trades!

@@ -675,6 +675,7 @@ function frame(now) {
   if (ms.blueOpen  && ms.blueSlide  < 3.9) ms.blueSlide  = Math.min(3.9, ms.blueSlide  + 3.2 * dt);
   if (ms.fedCracked && ms.fedSlide  < 8.2) ms.fedSlide   = Math.min(8.2, ms.fedSlide   + 3.8 * dt);
   NPCSystem.tick(dt);
+  if (typeof PowerGridSystem !== 'undefined') PowerGridSystem.tick(dt);
 
   // 1. Update Movement & Camera (js/movement.js)
   updatePlayerMovement(dt);
@@ -854,6 +855,12 @@ function frame(now) {
     if (pk.taken) continue;
     const bob = Math.sin(now * 0.004 + pk.x) * 0.08;
     if (pk.kind === 'fuse') addCylinder(dynG, 'solid', pk.x, pk.y + bob, pk.z, 0.14, 0.14, 0.48, 8, pk.col, 0.9);
+    else if (pk.kind === 'hfuse') {
+      // Heavy-Duty 2026 Rust Island Powergrid Heavy Fuse (Industrial Yellow/Cyan High-Voltage Cylinder!)
+      addCylinder(dynG, 'solid', pk.x, pk.y + bob, pk.z, 0.22, 0.22, 0.68, 8, [0.98, 0.78, 0.12], 0.92);
+      addCylinder(dynG, 'solid', pk.x, pk.y + bob + 0.36, pk.z, 0.24, 0.24, 0.10, 8, [0.00, 0.95, 1.00], 1.0);
+      addCylinder(dynG, 'solid', pk.x, pk.y + bob - 0.36, pk.z, 0.24, 0.24, 0.10, 8, [0.00, 0.95, 1.00], 1.0);
+    }
     else if (pk.kind === 'gpu') addBox(dynG, 'solid', pk.x, pk.y + bob, pk.z, 0.65, 0.12, 0.48, pk.col, { rotY: now * 0.002, emissive: 1.0 });
     else if (pk.kind === 'fiber') addCylinder(dynG, 'solid', pk.x, pk.y + bob, pk.z, 0.22, 0.22, 0.55, 6, pk.col, 1.0);
     else if (pk.kind === 'cargo') {
@@ -1130,6 +1137,74 @@ function frame(now) {
         addBox(dynG, 'solid', bag.x, bag.y + 0.26, bag.z, 0.78, 0.42, 0.56, [0.22, 0.30, 0.24], { rotY: 0.4 });
         addBox(dynG, 'solid', bag.x, bag.y + 0.50, bag.z, 0.46, 0.10, 0.28, bag.hasGreenCard ? [0.16, 0.98, 0.42] : [0.22, 0.78, 1.0], { rotY: 0.4, emissive: 1.0 });
       }
+    }
+  }
+
+  // Step 38: Live 3D Rust Electricity (HQ Solar Panels, Spinning Wind Turbines, Battery Bank, Auto-Turret, HBHF & 2026 Powergrid!)
+  if (typeof PowerGridSystem !== 'undefined') {
+    const pg = PowerGridSystem;
+    const hqTier = typeof QuantHQSystem !== 'undefined' ? QuantHQSystem.getTier() : 1;
+    const roofY = hqTier === 1 ? 8.85 : (hqTier === 2 ? 26.85 : (hqTier === 3 ? 61.9 : 88.0));
+    // 1. Rooftop Large Solar Panels (20 rW each) mounted along QuantInvests HQ roof edge!
+    for (let i = 0; i < pg.solar; i++) {
+      const sx = 32.5 + i * 5.0, sz = 49.0;
+      addCylinder(dynG, 'solid', sx, roofY + 0.65, sz, 0.14, 0.18, 1.3, 6, [0.32, 0.36, 0.40]);
+      addBox(dynG, 'solid', sx, roofY + 1.45, sz, 3.8, 0.12, 2.2, [0.06, 0.22, 0.54], { emissive: activePreset === 'night' ? 0.08 : 0.42 });
+    }
+    // 2. Rooftop Spinning Wind Turbines (150 rW each) with 3 rotating blades!
+    for (let i = 0; i < pg.wind; i++) {
+      const wx = i === 0 ? 33.0 : 47.0, wz = 60.0;
+      addCylinder(dynG, 'solid', wx, roofY + 6.5, wz, 0.32, 0.58, 13.0, 8, [0.84, 0.88, 0.92]);
+      addBox(dynG, 'solid', wx, roofY + 13.2, wz, 1.2, 1.1, 2.4, [0.90, 0.92, 0.95]);
+      const hubY = roofY + 13.2, hubZ = wz - 1.35;
+      for (let b = 0; b < 3; b++) {
+        const ang = timeSec * 2.8 + i * 1.1 + (b * Math.PI * 2 / 3);
+        addLimbSegment(dynG, 'solid', [wx, hubY, hubZ], [wx + Math.cos(ang) * 6.4, hubY + Math.sin(ang) * 6.4, hubZ], 0.24, 0.08, 5, [0.94, 0.96, 0.98], 0.2);
+      }
+      addEllipsoid(dynG, 'solid', wx, hubY, hubZ, 0.36, 0.36, 0.36, 0, [0.00, 0.95, 1.00], 0.95, 7, 4);
+    }
+    // 3. Inside QuantInvests HQ: Rechargeable Battery Bank + Optional Small LGF Generator (West Wall X=28.8, Z=56.0)
+    const batCol = pg.batteryTier === 'large' ? [0.16, 0.46, 0.28] : (pg.batteryTier === 'medium' ? [0.18, 0.34, 0.52] : [0.36, 0.34, 0.24]);
+    const batH = pg.batteryTier === 'large' ? 1.55 : (pg.batteryTier === 'medium' ? 1.15 : 0.78);
+    addBox(dynG, 'solid', 28.9, 0.52 + batH * 0.5, 56.0, 1.1, batH, 1.45, batCol);
+    addBox(dynG, 'solid', 29.48, 0.52 + batH * 0.72, 56.0, 0.05, 0.26, 0.82, pg.gridPowered ? [0.00, 0.96, 0.52] : [1.0, 0.22, 0.16], { emissive: 1.0 });
+    if (pg.generatorBuilt) {
+      addBox(dynG, 'solid', 28.9, 0.98, 53.8, 0.95, 0.92, 1.15, [0.76, 0.22, 0.16]);
+      addBox(dynG, 'solid', 29.40, 1.18, 53.8, 0.05, 0.18, 0.44, pg.generatorOn ? [1.0, 0.76, 0.14] : [0.22, 0.24, 0.28], { emissive: pg.generatorOn ? 1.0 : 0 });
+    }
+    // 4. HQ Entrance Auto-Turret (10 rW at X=34.0, Z=41.4) & HBHF Sensor (1 rW above HQ door X=40.0, Z=42.6, Y=3.9)
+    if (pg.turretBuilt) {
+      const ty = 0.24;
+      addCylinder(dynG, 'solid', 34.0, ty + 0.65, 41.4, 0.32, 0.52, 1.3, 8, [0.22, 0.26, 0.30]);
+      const tYaw = pg.turretPowered ? Math.sin(timeSec * 1.4) * 1.15 : 0;
+      addBox(dynG, 'solid', 34.0, ty + 1.52, 41.4, 0.82, 0.54, 1.12, [0.18, 0.24, 0.26], { rotY: tYaw });
+      addEllipsoid(dynG, 'solid', 34.0, ty + 1.88, 41.4, 0.16, 0.16, 0.16, 0, pg.turretPowered ? [0.00, 0.96, 0.52] : [0.98, 0.38, 0.14], 1.0, 6, 4);
+    }
+    if (pg.hbhfBuilt) {
+      addBox(dynG, 'solid', 40.0, 3.92, 42.55, 0.48, 0.28, 0.18, [0.16, 0.18, 0.22]);
+      addEllipsoid(dynG, 'solid', 40.0, 3.92, 42.42, 0.09, 0.09, 0.09, 0, pg.hbhfDetected ? [0.00, 0.98, 0.50] : (pg.hbhfPowered ? [0.00, 0.85, 1.0] : [0.95, 0.22, 0.16]), 1.0, 6, 4);
+    }
+    // 5. 2026 Island Powergrid Heavy-Fuse Boxes (ConEd Substation & B2 Sewer) + Sliding Force-Field Vault Doors + Elite Crates!
+    const pgOn = pg.isIslandOnline();
+    const pgLed = pgOn ? [0.00, 0.96, 0.55] : (pg.getTotalFuses() === 1 ? [1.0, 0.78, 0.14] : [1.0, 0.22, 0.16]);
+    // ConEd Heavy-Fuse Breaker Console (X=73.5, Z=14.5, Y=0.24)
+    addBox(dynG, 'solid', 73.5, 1.24, 14.5, 1.45, 2.0, 0.85, [0.18, 0.22, 0.26]);
+    addBox(dynG, 'solid', 73.5, 1.72, 14.96, 1.05, 0.42, 0.06, pgLed, { emissive: 1.0 });
+    // B2 Sewer Wall St Heavy-Fuse Box (X=40.0, Y=-10.0, Z=31.0)
+    addBox(dynG, 'solid', 40.0, -8.85, 31.0, 1.35, 1.85, 0.75, [0.20, 0.24, 0.28]);
+    addBox(dynG, 'solid', 40.0, -8.35, 31.42, 0.95, 0.38, 0.06, pg.sewerFused || pgOn ? [0.00, 0.96, 0.55] : [1.0, 0.72, 0.14], { emissive: 1.0 });
+    // ConEd Substation High-Voltage Loot Room Sliding Door (X=79.5, Z=2.0) + Elite Powergrid Crate (X=83.8, Z=2.0)
+    if (pg.doorSlide < 0.98) {
+      addBox(dynG, 'solid', 79.5, 1.95 + pg.doorSlide * 3.1, 2.0, 0.24, 3.4, 2.55, [0.00, 0.88, 1.00], { emissive: pgOn ? 0.95 : 0.55 });
+    }
+    if (!pg.lootedConed) {
+      addBox(dynG, 'solid', 83.8, 0.95, 2.0, 1.95, 1.35, 1.35, [0.14, 0.28, 0.36]);
+      addBox(dynG, 'solid', 83.8, 1.68, 2.0, 0.65, 0.16, 0.42, pgOn ? [0.00, 0.98, 0.60] : [1.0, 0.24, 0.18], { emissive: 1.0 });
+    }
+    // Fulton Oculus North Powergrid Vault Elite Crate (X=-20.0, Z=-188.0, Y=0.22)
+    if (!pg.lootedFulton) {
+      addBox(dynG, 'solid', -20.0, 0.92, -188.0, 1.95, 1.35, 1.35, [0.16, 0.24, 0.38]);
+      addBox(dynG, 'solid', -20.0, 1.65, -188.0, 0.65, 0.16, 0.42, pgOn ? [0.00, 0.98, 0.60] : [1.0, 0.24, 0.18], { emissive: 1.0 });
     }
   }
 
@@ -1492,6 +1567,25 @@ function frame(now) {
           const d = Math.hypot(bag.x - player.x, bag.z - player.z);
           if (d > 18) continue;
           projTag(bag.x, bag.y + 0.85, bag.z, d, true, d < 3.6 && Math.abs(player.footY - bag.y) < 2.2, d < 3.6 ? bag.label : `${bag.label} • ${Math.round(d)}m`);
+        }
+      }
+      if (typeof PowerGridSystem !== 'undefined') {
+        const pg = PowerGridSystem;
+        const dCon = Math.hypot(73.5 - player.x, 14.5 - player.z);
+        if (dCon < 22 && Math.abs(player.footY - 0.24) < 3.5) {
+          projTag(73.5, 2.55, 14.5, dCon, true, dCon < 3.6, `⚡ CONED POWERGRID (${pg.getTotalFuses()}/2)`, pg.isIslandOnline() ? 'ONLINE ✓' : 'TO INSERT FUSE');
+        }
+        const dSew = Math.hypot(40.0 - player.x, 31.0 - player.z);
+        if (dSew < 20 && player.footY < -7.0) {
+          projTag(40.0, -7.6, 31.0, dSew, true, dSew < 3.6, `⚡ B2 SEWER POWERGRID (${pg.getTotalFuses()}/2)`, pg.sewerFused ? 'ONLINE ✓' : 'TO INSERT FUSE');
+        }
+        if (pg.isIslandOnline() && !pg.lootedConed) {
+          const dc = Math.hypot(83.8 - player.x, 2.0 - player.z);
+          if (dc < 24 && Math.abs(player.footY - 0.24) < 3.5) projTag(83.8, 2.15, 2.0, dc, false, dc < 3.8, '⚡ CONED POWERGRID ELITE CRATE');
+        }
+        if (pg.isIslandOnline() && !pg.lootedFulton) {
+          const df = Math.hypot(-20.0 - player.x, -188.0 - player.z);
+          if (df < 24 && Math.abs(player.footY - 0.22) < 3.5) projTag(-20.0, 2.15, -188.0, df, false, df < 3.8, '⚡ FULTON POWERGRID VAULT CRATE');
         }
       }
       if (typeof DRIVABLE_CARS !== 'undefined' && !(typeof DriveSystem !== 'undefined' && DriveSystem.activeCar)) {

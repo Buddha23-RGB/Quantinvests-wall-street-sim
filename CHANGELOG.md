@@ -5,7 +5,22 @@ For plain-English instructions on how to tweak any visual or gameplay setting ad
 
 ---
 
-## Step 37 — Authentic Rust Water & Air Vehicles + Low-Grade Fuel (`RHIB Speedboat`, `2 Minicopters` & `[R]` Refueling)
+## Step 38 — Authentic Rust Electricity (Solar `20 rW`, Wind `150 rW`, Batteries `rWm`, Auto-Turret `10 rW`, HBHF `1 rW` & Free `0 rW` Logic) + 2026 Heavy-Fuse Manhattan Powergrid Loot Rooms
+- **What changed:**
+  - **QuantInvests HQ Electricity & Rooftop Power (`PowerGridSystem` & `6. Electricity ⚡` tab in `QI HQ [B]` — `js/story.js`, `js/main.js`, `index.html`)**:
+    - Grounded in `rust-electricity-logic.md`: build up to **4 Large Solar Panels (`20 rW` each)** (scales with sun: `100%` Overcast, `65%` Golden Sunset, `0%` Blackout), up to **2 Spinning Rooftop Wind Turbines (`150 rW` each)** running day & night atop QuantInvests HQ, and a **Small LGF Generator (`40 rW`)** fueled by Low-Grade Fuel!
+    - Upgradeable **Rechargeable Batteries** inside HQ with authentic Rust `rW` output & `rWm` capacity: **Small (`15 rW / 400 rWm`) → Medium (`50 rW / 9,000 rWm`) → Large (`100 rW / 24,000 rWm`)**, storing surplus daytime/wind energy and seamlessly bridging Blackout nights!
+    - Active electrical consumers rendered live in 3D: **HQ Auto-Turret (`10 rW`)** outside the HQ entrance (rotating scanner that auto-neutralizes nearby hostile Hazmat Scientists within `34m` + `+15%` HQ Yield), **HBHF Sensor (`1 rW`, `10m` human proximity)** above the HQ doorway (`+5%` HQ Yield), and **AI Server Rack Power Boost (`25 rW` → `+30%` HQ Yield)**!
+    - Implements the **April 2024 Rust Zero-Power Logic Patch**: **Smart Switches** and the automatic **Day/Night Blocker Logic Gate** consume **`0 rW`**, automatically dispatching battery/generator backup during Blackout nights!
+  - **2026 Rust Heavy Fuses & ConEd Manhattan Island Powergrid (`js/world.js`, `js/story.js`, `js/main.js`)**:
+    - Built the enterable **ConEd Manhattan Powergrid Substation** (`X=78, Z=4`, directly across Wall St from QuantInvests HQ & FDNY Ten House — jump spot **`ConEd Powergrid Substation`**) featuring twin high-voltage step-down transformers, ceramic insulators, overhead copper busbars, a **Heavy-Fuse Breaker Console**, and an enclosed **High-Voltage Powergrid Loot Room** with a sliding electric-cyan force-field door!
+    - Added **Heavy Fuses (`heavyFuses`)** (1 starter Heavy Fuse + 2 glowing 3D Heavy Fuse pickups in ConEd Yard & B2 Wall St Sewer + buyable in `QI HQ [B] → Parts Supply` for `65 Scrap`): slot **2 Heavy Fuses** across the **ConEd Substation Console** & **B2 Wall St Sewer Powergrid Box** to energize the **Lower Manhattan Island Powergrid (`2/2`)** and unlock **2 Elite Powergrid Loot Rooms** (**ConEd Substation** & **Fulton Oculus North Vault**) with floating **`PRESS [E]`** badges!
+- **Files touched:** `js/world.js`, `js/story.js`, `js/main.js`, `index.html`, `CHANGELOG.md`, `TODO.md`, `PROJECT_STATUS.md`, `README.md`, `docs/BEGINNER_CUSTOMIZATION_GUIDE.md`.
+- **How to test:** Hard-refresh **http://127.0.0.1:8123/** (`Ctrl+Shift+R`), press **`[B]` → `6. Electricity ⚡`** to inspect live `rW / rWm` generation & battery charge and deploy Rooftop Solar Panels, Spinning Wind Turbines, HQ Auto-Turret & HBHF Sensor, then click **`ConEd Powergrid Substation`** in the Jump List, grab the Heavy Fuse in the yard, slot `2/2` Heavy Fuses into the Breaker Console, and loot the unlocked electric-cyan **High-Voltage Powergrid Loot Room**!
+
+---
+
+## Step 37 — Authentic Rust Water & Air Vehicles + Low-Grade Fuel (`RHIB Speedboat`, `2 Minicopters` & `[R]` Refueling) (`b1c8e1b`)
 - **What changed:**
   - **Drivable Rust Harbor RHIB Speedboat (`boat_harbor_rhib` in `js/movement.js`, `js/graphics.js`, `js/world.js`, `js/main.js`)**:
     - Sculpted military Rigid-Hulled Inflatable Boat (`drawSculptedRHIB()`) moored at the new floating timber launch dock off the South tip of **Battery Park Pier** (`harbor` jump spot): thick inflatable rubber pontoon tubes with orange rescue stripe, deep-V hull, center helm console with cyan GPS chartplotter, aft stainless radar arch with red/green/amber marine nav beacons, red Low-Grade Fuel jerrycan, twin black outboards, and white foaming wake ribbons at planing speed!

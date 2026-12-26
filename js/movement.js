@@ -693,7 +693,7 @@ function togglePointerLock() {
     player.yaw = wrapAngle(player.yaw + player.glanceYaw);
     player.pitch = Math.max(-1.42, Math.min(1.32, player.pitch + player.glancePitch));
     resetHeadGlance(true);
-    try { glCanvas.requestPointerLock(); } catch (_) {}
+    try { const p = glCanvas.requestPointerLock(); if (p && p.catch) p.catch(() => {}); } catch (_) {}
   }
 }
 document.addEventListener('pointerlockchange', () => {
@@ -916,7 +916,7 @@ window.addEventListener('mouseup', () => {
   }
   // Quick left-click on the 3D viewport in Walk [FPS] automatically engages Rust 360° Mouse Look!
   if (dragging && dragBtn === 0 && dragMoved < 6 && camMode === 'fps' && RUST_MOVE.clickToLock && !isModalOpen() && document.pointerLockElement !== glCanvas && glCanvas.requestPointerLock) {
-    try { glCanvas.requestPointerLock(); } catch (_) {}
+    try { const p = glCanvas.requestPointerLock(); if (p && p.catch) p.catch(() => {}); } catch (_) {}
   }
   dragging = false;
 });

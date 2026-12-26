@@ -277,6 +277,14 @@ const MONUMENTS = [
     radius: 22, rad: 0, safe: true,
     puzzleSummary: 'Open Apparatus Bay, Brass Fire Pole + Drivable FDNY Ladder Truck Out Front [E]',
     desc: 'Iconic red-brick Wall Street firehouse directly East of QuantInvests.com HQ. Walk into the twin open apparatus bays, inspect the brass fire pole, or drive the FDNY Ladder Truck!'
+  },
+  {
+    id: 'coned', name: 'ConEd Manhattan Powergrid Substation', short: 'CONED GRID',
+    tier: 'POWERGRID', tierColor: '#00f2fe', x: 78, z: 4,
+    spawnOffset: [-4, 15], orbitDist: 56, orbitY: 12,
+    radius: 20, rad: 0, safe: false,
+    puzzleSummary: 'Slot 2 Heavy Fuses (ConEd + B2 Sewer) → Unlock High-Voltage Powergrid Loot Rooms!',
+    desc: '2026 Rust Island Powergrid Substation across Wall Street from QuantInvests HQ. Insert Heavy Fuses into the High-Voltage Breaker Console to unlock Elite Powergrid Loot Rooms here & at Fulton Oculus!'
   }
 ];
 
@@ -320,6 +328,7 @@ const SPOTS = {
   fedVault:    { x: 94,   y: 0.0,  z: -97,  yaw: 0.0,     pitch: 0.06, orbit: [94, 14, -120, 0.5, 0.35, 62],  label: 'Federal Reserve Bullion Vault', mode: 'fps' },
   fultonInt:   { x: -20,  y: 0.2,  z: -172.5,yaw: 0.0,    pitch: 0.14, orbit: [-20, 12, -182, 0.5, 0.36, 48], label: 'Fulton Transit Oculus Concourse', mode: 'fps' },
   fedHall:     { x: 48,   y: 0.0,  z: 24,   yaw: 0.0,     pitch: 0.14, orbit: [48, 14, 2, 0.5, 0.3, 56],     label: 'Federal Hall National Memorial', mode: 'fps' },
+  substation:  { x: 78.0, y: 0.24, z: 18.2, yaw: 0.0,     pitch: 0.04, orbit: [78, 12, 4, 0.55, 0.34, 52],   label: 'ConEd Powergrid Substation (Heavy Fuses)', mode: 'fps' },
   bridge:      { x: 175,  y: 16.0, z: -146, yaw: -1.57,   pitch: 0.04, orbit: [240, 32, -146, 0.7, 0.35, 130],label: 'Brooklyn Bridge Walkable Deck', mode: 'fps' }
 };
 
@@ -1629,6 +1638,40 @@ function buildManhattanWorld() {
     floorZones.push({ minX: hx - 5.6, maxX: hx + 5.6, minZ: hz - 5.6, maxZ: hz + 5.6, y0: 0.34, y1: 0.34, axis: null });
   }
 
+  // --- CONED MANHATTAN POWERGRID SUBSTATION (X=78, Z=4, Y=0.24 — 2026 Rust Heavy-Fuse Island Powergrid!) ---
+  {
+    const sx = 78.0, sz = 4.0, sy = 0.24;
+    const brickD = [0.46, 0.26, 0.22], steel = [0.24, 0.28, 0.32], copper = [0.84, 0.50, 0.22], hazard = [0.95, 0.72, 0.14];
+    // Concrete substation apron slab + perimeter industrial walls (open South entry facing Wall St!)
+    addBox(baseWorld, 'solid', sx, sy + 0.06, sz, 22.0, 0.12, 26.0, [0.34, 0.36, 0.38]);
+    addBox(baseWorld, 'solid', sx, sy + 2.4, sz - 12.8, 22.0, 4.8, 0.6, brickD, { collide: true }); // North wall
+    addBox(baseWorld, 'solid', sx - 10.8, sy + 2.4, sz, 0.6, 4.8, 26.0, brickD, { collide: true }); // West wall
+    addBox(baseWorld, 'solid', sx + 10.8, sy + 2.4, sz, 0.6, 4.8, 26.0, brickD, { collide: true }); // East wall
+    addBox(baseWorld, 'solid', sx - 6.8, sy + 2.4, sz + 12.8, 8.0, 4.8, 0.6, brickD, { collide: true }); // SW wall
+    addBox(baseWorld, 'solid', sx + 6.8, sy + 2.4, sz + 12.8, 8.0, 4.8, 0.6, brickD, { collide: true }); // SE wall
+    // Twin High-Voltage Step-Down Transformers + Ceramic Insulator Stacks + Overhead Copper Busbars!
+    for (const tz of [-5.5, 4.5]) {
+      addBox(baseWorld, 'solid', 71.2, sy + 1.85, tz, 3.8, 3.6, 4.8, steel, { collide: true });
+      addBox(baseWorld, 'solid', 71.2, sy + 3.72, tz, 3.2, 0.18, 4.2, hazard);
+      for (const iz of [-1.4, 0, 1.4]) {
+        addCylinder(baseWorld, 'solid', 71.2, sy + 4.55, tz + iz, 0.22, 0.30, 1.5, 8, [0.76, 0.80, 0.84]);
+        addEllipsoid(baseWorld, 'solid', 71.2, sy + 5.38, tz + iz, 0.14, 0.14, 0.14, 0, [0.00, 0.94, 1.00], 0.95, 6, 4);
+      }
+    }
+    addLimbSegment(baseWorld, 'solid', [71.2, sy + 5.38, -6.9], [71.2, sy + 5.38, 5.9], 0.08, 0.08, 6, copper);
+    addLimbSegment(baseWorld, 'solid', [71.2, sy + 5.38,  4.5], [73.5, sy + 2.60, 14.5], 0.06, 0.06, 6, copper);
+    // Enclosed High-Voltage Powergrid Loot Room Vault (East Bay: X=79.5..88.2, Z=-3.5..7.5 — unlocked by 2/2 Heavy Fuses!)
+    addBox(baseWorld, 'solid', 83.8, sy + 2.4, -3.5, 9.0, 4.8, 0.5, steel, { collide: true });
+    addBox(baseWorld, 'solid', 83.8, sy + 2.4,  7.5, 9.0, 4.8, 0.5, steel, { collide: true });
+    addBox(baseWorld, 'solid', 83.8, sy + 4.8,  2.0, 9.2, 0.35, 11.4, steel);
+    addBox(baseWorld, 'solid', 79.5, sy + 2.4, -1.2, 0.5, 4.8, 4.6, steel, { collide: true });
+    addBox(baseWorld, 'solid', 79.5, sy + 2.4,  5.2, 0.5, 4.8, 4.6, steel, { collide: true });
+    addBox(baseWorld, 'solid', 79.5, sy + 4.1,  2.0, 0.5, 1.4, 2.6, hazard);
+    // Heavy Fuse Pickups (1 at ConEd Yard, 1 on B2 Sewer Wall St Cross-Trunk!)
+    addPickup('hfuse', 70.0, sy + 0.95, 12.2, 'HEAVY FUSE (CONED SUBSTATION YARD)');
+    addPickup('hfuse', 40.0, -9.10,     33.5, 'HEAVY FUSE (B2 WALL ST SEWER POWERGRID)');
+  }
+
   // Structured City-Block Financial District Skyscrapers (100% aligned inside city blocks with >= 4.2m sidewalks & ZERO road/intersection overlap!)
   const rng = mulberry32(202612);
   const tints = [[0.88,0.86,0.82],[0.78,0.82,0.86],[0.92,0.85,0.76],[0.70,0.76,0.82],[0.84,0.81,0.77]];
@@ -1636,6 +1679,7 @@ function buildManhattanWorld() {
     { x0: -32,  x1: 27,   z0: -26,  z1: 21   }, // NYSE & 11 Wall Complex
     { x0: 25,   x1: 35,   z0: 2,    z1: 21   }, // Wall St MTA Subway Entrance
     { x0: 33,   x1: 63,   z0: -16,  z1: 21   }, // Federal Hall (26 Wall St)
+    { x0: 65,   x1: 92,   z0: -18,  z1: 21   }, // ConEd Manhattan Powergrid Substation (Heavy Fuse Compound)
     { x0: 24,   x1: 56,   z0: 40,   z1: 68   }, // QuantInvests.com HQ
     { x0: 57,   x1: 85,   z0: 41,   z1: 68   }, // FDNY Engine 10 / Ladder 10 Firehouse
     { x0: -47,  x1: -21,  z0: 43,   z1: 68   }, // Café Bellini Mobster Lounge

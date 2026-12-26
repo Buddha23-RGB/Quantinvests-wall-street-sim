@@ -25,7 +25,7 @@ const MonumentSystem = {
   hackTimer: 15.0,
   bellCount: 0,
 
-  inv: { fuses: 0, green: false, blue: false, red: false, tech: 0, gpu: 0, fiber: 0, cargo: 0, signals: 1, lgf: 150 },
+  inv: { fuses: 0, heavyFuses: 1, green: false, blue: false, red: false, tech: 0, gpu: 0, fiber: 0, cargo: 0, signals: 1, lgf: 150 },
 
   reset() {
     this.powerTimer = 0;
@@ -33,7 +33,7 @@ const MonumentSystem = {
     this.blueOpen = false;  this.blueSlide = 0;
     this.fedCracked = false; this.fedSlide = 0;
     this.hackState = 'locked'; this.hackTimer = 15.0;
-    this.inv = { fuses: 0, green: false, blue: false, red: false, tech: 0, gpu: 0, fiber: 0, cargo: 0, signals: 1, lgf: 150 };
+    this.inv = { fuses: 0, heavyFuses: 1, green: false, blue: false, red: false, tech: 0, gpu: 0, fiber: 0, cargo: 0, signals: 1, lgf: 150 };
     pickups.forEach(p => p.taken = false);
     lootCrates.forEach(c => c.looted = false);
     if (typeof NPCSystem !== 'undefined') NPCSystem.reset();
@@ -277,6 +277,12 @@ function getInteractable() {
       }
     }
   }
+
+  // 14. 2026 Rust Island Powergrid Heavy-Fuse Boxes & Unlocked Powergrid Loot Rooms!
+  if (typeof PowerGridSystem !== 'undefined') {
+    const pgHit = PowerGridSystem.getInteractable(px, py, pz);
+    if (pgHit) return pgHit;
+  }
   return null;
 }
 
@@ -295,6 +301,7 @@ function doInteract() {
   if (t.type === 'pickup') {
     t.pk.taken = true;
     if (t.pk.kind === 'fuse') ms.inv.fuses++;
+    else if (t.pk.kind === 'hfuse') ms.inv.heavyFuses = (ms.inv.heavyFuses || 0) + 1;
     else if (t.pk.kind === 'gpu') ms.inv.gpu++;
     else if (t.pk.kind === 'fiber') ms.inv.fiber++;
     else if (t.pk.kind === 'cargo') {
@@ -484,6 +491,8 @@ function doInteract() {
     if (typeof MarketEventSystem !== 'undefined') MarketEventSystem.recordAction('loot_crate');
   } else if (t.type === 'we-airdrop' || t.type === 'we-sat' || t.type === 'we-cargo-crate' || t.type === 'we-cargo-locked') {
     if (typeof WorldEventSystem !== 'undefined') WorldEventSystem.interact(t);
+  } else if (t.type === 'pg-coned-box' || t.type === 'pg-sewer-box' || t.type === 'pg-coned-crate' || t.type === 'pg-fulton-crate') {
+    if (typeof PowerGridSystem !== 'undefined') PowerGridSystem.interact(t);
   } else if (t.type === 'sci-bag' && t.bag && !t.bag.looted) {
     t.bag.looted = true;
     player.scrap += 25; ms.inv.tech += 1; ms.inv.lgf = (ms.inv.lgf || 0) + 25;
@@ -1893,18 +1902,20 @@ const QuantHQSystem = {
     if (player.scrap < scrapCost) { showToast(`Need ${scrapCost} SCRAP (or scavenge free across Lower Manhattan monuments!)`); return; }
     player.scrap -= scrapCost;
     if (kind === 'fuse') MonumentSystem.inv.fuses++;
-    else MonumentSystem.inv[kind]++;
+    else if (kind === 'heavyFuses') MonumentSystem.inv.heavyFuses = (MonumentSystem.inv.heavyFuses || 0) + 1;
+    else MonumentSystem.inv[kind] = (MonumentSystem.inv[kind] || 0) + 1;
     MonumentSystem.syncUI();
     this.save();
     this.renderModal();
-    showToast(`PURCHASED +1 ${kind.toUpperCase()} FOR ${scrapCost} SCRAP`);
+    showToast(`PURCHASED +1 ${kind === 'heavyFuses' ? 'HEAVY FUSE' : kind.toUpperCase()} FOR ${scrapCost} SCRAP`);
     if (typeof MarketEventSystem !== 'undefined') MarketEventSystem.recordAction('hq_action');
   },
 
   tick(dt) {
     const reg = typeof MarketEventSystem !== 'undefined' ? MarketEventSystem.getActive() : { aiMult: 1, passiveMult: 1, longBias: 0.65, short: 'STEADY' };
     const suitBonus = (typeof SurvivalSystem !== 'undefined' && SurvivalSystem.gearId === 'suit') ? 1.15 : 1.0;
-    const passiveMult = (typeof MarketEventSystem !== 'undefined' ? MarketEventSystem.getPassiveMult() : (reg.passiveMult || 1)) * suitBonus;
+    const powerBonus = (typeof PowerGridSystem !== 'undefined' && PowerGridSystem.getYieldMultiplier) ? PowerGridSystem.getYieldMultiplier() : 1.0;
+    const passiveMult = (typeof MarketEventSystem !== 'undefined' ? MarketEventSystem.getPassiveMult() : (reg.passiveMult || 1)) * suitBonus * powerBonus;
     const pps = Math.round(this.getPassivePerSec() * passiveMult);
     if (pps > 0) {
       this.passiveTimer += dt;
@@ -1955,13 +1966,18 @@ const QuantHQSystem = {
 
     const hs = this.getHardwareStats();
     const hwTabBtn = document.getElementById('hq-tab-hw');
-    if (hwTabBtn) hwTabBtn.textContent = `2. Personal AI Hardware Lab (${hs.installedCount}/${hs.totalCount})`;
+    if (hwTabBtn) hwTabBtn.textContent = `2. AI Hardware Lab (${hs.installedCount}/${hs.totalCount})`;
 
-    ['build','hw','design','mna','parts'].forEach(t => {
+    ['build','hw','design','mna','parts','power'].forEach(t => {
       const el = document.getElementById('hq-tab-' + t);
       if (el) el.classList.toggle('active', this.tab === t);
     });
     const body = document.getElementById('hq-tab-content');
+
+    if (this.tab === 'power' && typeof PowerGridSystem !== 'undefined') {
+      PowerGridSystem.renderTab(body);
+      return;
+    }
 
     if (this.tab === 'design') {
       const d = this.design;
@@ -2194,6 +2210,7 @@ const QuantHQSystem = {
           <div class="qi-item"><div><b style="color:#38d9ff;">+1 Optical Fiber Relay</b><div style="font-size:10.5px;color:#9eb0c2;">Links QuantInvests HQ directly to NYSE matching engine.</div></div><button class="qi-btn hq-buy-part" data-k="fiber" data-c="75">Buy (75 Scrap)</button></div>
           <div class="qi-item"><div><b style="color:#ffd875;">+1 Electric Fuse</b><div style="font-size:10.5px;color:#9eb0c2;">Powers NYSE B1 Breaker Box &amp; HQ Co-Lo Switch.</div></div><button class="qi-btn hq-buy-part" data-k="fuse" data-c="40">Buy (40 Scrap)</button></div>
           <div class="qi-item" style="border-color:rgba(192,132,252,0.5);"><div><b style="color:#e9d5ff;">🟣 +1 Supply Signal Flare [X]</b><div style="font-size:10.5px;color:#9eb0c2;">Throw purple smoke anywhere outdoors to summon a C-130 Airdrop Supply Crate!</div></div><button class="qi-btn hq-buy-part" data-k="signals" data-c="120">Buy (120 Scrap)</button></div>
+          <div class="qi-item" style="border-color:rgba(250,204,21,0.55);"><div><b style="color:#fde047;">⚡ +1 Heavy Fuse (Powergrid)</b><div style="font-size:10.5px;color:#9eb0c2;">Slot 2 Heavy Fuses into ConEd Substation &amp; B2 Sewer to unlock 2026 Powergrid Loot Rooms!</div></div><button class="qi-btn hq-buy-part" data-k="heavyFuses" data-c="65">Buy (65 Scrap)</button></div>
         </div>
       `;
       body.querySelectorAll('.hq-buy-part').forEach(b => b.onclick = () => this.buyElectronic(b.dataset.k, parseInt(b.dataset.c, 10)));
@@ -2210,7 +2227,7 @@ function toggleHQModal(force) {
 }
 document.getElementById('btn-hq').onclick = () => toggleHQModal(true);
 document.getElementById('hq-close').onclick = () => toggleHQModal(false);
-['build','hw','design','mna','parts'].forEach(t => {
+['build','hw','design','mna','parts','power'].forEach(t => {
   const el = document.getElementById('hq-tab-' + t);
   if (el) el.onclick = () => { QuantHQSystem.tab = t; QuantHQSystem.renderModal(); };
 });
@@ -2763,6 +2780,7 @@ const SaveSystem = {
     QuantHQSystem.rebuild3D();
     if (typeof DriveSystem !== 'undefined') DriveSystem.resetCars();
     if (typeof SurvivalSystem !== 'undefined') SurvivalSystem.reset();
+    if (typeof PowerGridSystem !== 'undefined') PowerGridSystem.reset();
     MonumentSystem.reset();
     showToast('🔄 RUN RESET — Back in 40 Broad St Apartment 4B, puzzles & missions restored!');
   },
@@ -4059,6 +4077,389 @@ const waterBtn = document.getElementById('btn-water');
 if (waterBtn) waterBtn.onclick = () => SurvivalSystem.drinkWater();
 const gearBtn = document.getElementById('btn-gear');
 if (gearBtn) gearBtn.onclick = () => SurvivalSystem.cycleGear();
+
+// =========================================================================
+// 9K. RUST ELECTRICITY, ROOFTOP POWER (SOLAR/WIND/BATTERIES) & 2026 ISLAND POWERGRID
+// Grounded in rust-electricity-logic.md & rust-monuments-loot.md:
+// - Solar Panel (20 rW), Wind Turbine (150 rW), Small Generator (40 rW LGF)
+// - Small (15 rW / 400 rWm), Medium (50 rW / 9000 rWm), Large Battery (100 rW / 24000 rWm)
+// - Auto-Turret (10 rW), HBHF Sensor (1 rW), AI Rack Boost (25 rW) + Free 0 rW Logic Gates!
+// - Heavy Fuses -> ConEd Substation + B2 Sewer Powergrid -> Unlocks 2 Elite Loot Rooms!
+// =========================================================================
+const BATTERY_SPECS = {
+  small:  { name: 'Small Rechargeable Battery',  maxOut: 15,  cap: 400 },
+  medium: { name: 'Medium Rechargeable Battery', maxOut: 50,  cap: 9000 },
+  large:  { name: 'Large Rechargeable Battery',  maxOut: 100, cap: 24000 }
+};
+
+const PowerGridSystem = {
+  solar: 1,              // 0..4 Large Solar Panels (20 rW each)
+  wind: 0,               // 0..2 Rooftop Wind Turbines (150 rW each)
+  generatorBuilt: false, // Small Generator (40 rW, LGF fueled)
+  generatorOn: false,
+  batteryTier: 'small',  // 'small' | 'medium' | 'large'
+  batteryCharge: 320,    // Current rWm stored
+  turretBuilt: false,    // HQ Auto-Turret (10 rW)
+  turretOn: true,
+  hbhfBuilt: false,      // HQ Door HBHF Sensor (1 rW, 10m human radius)
+  hbhfDetected: 0,
+  hbhfAlertCd: 0,
+  rackBoostOn: true,     // Smart Switch (0 rW logic) -> AI Rack Boost (25 rW -> +30% HQ Yield!)
+  nightBlockerOn: true,  // April 2024 Free 0 rW Logic Gate -> Auto-Backup during Blackout!
+
+  // Live computed telemetry (updated every frame)
+  genRW: 20,
+  loadRW: 0,
+  netRW: 20,
+  gridPowered: true,
+  turretPowered: false,
+  hbhfPowered: false,
+  rackPowered: false,
+  turretCd: 0,
+
+  // 2026 Rust Heavy-Fuse Island Powergrid
+  conedFuses: 0,         // 0..2 Heavy Fuses slotted at ConEd Substation
+  sewerFused: false,     // Heavy Fuse slotted at B2 Sewer Wall St Box
+  lootedConed: false,
+  lootedFulton: false,
+  doorSlide: 0,
+
+  load() {
+    try {
+      const raw = localStorage.getItem('wallst3d_powergrid_v1');
+      if (!raw) return;
+      const d = JSON.parse(raw);
+      if (Number.isFinite(d.solar)) this.solar = Math.max(0, Math.min(4, d.solar));
+      if (Number.isFinite(d.wind)) this.wind = Math.max(0, Math.min(2, d.wind));
+      this.generatorBuilt = !!d.generatorBuilt;
+      this.generatorOn = !!d.generatorOn;
+      if (d.batteryTier && BATTERY_SPECS[d.batteryTier]) this.batteryTier = d.batteryTier;
+      if (Number.isFinite(d.batteryCharge)) this.batteryCharge = Math.max(0, Math.min(BATTERY_SPECS[this.batteryTier].cap, d.batteryCharge));
+      this.turretBuilt = !!d.turretBuilt;
+      if (typeof d.turretOn === 'boolean') this.turretOn = d.turretOn;
+      this.hbhfBuilt = !!d.hbhfBuilt;
+      if (typeof d.rackBoostOn === 'boolean') this.rackBoostOn = d.rackBoostOn;
+      if (typeof d.nightBlockerOn === 'boolean') this.nightBlockerOn = d.nightBlockerOn;
+      if (Number.isFinite(d.conedFuses)) this.conedFuses = Math.max(0, Math.min(2, d.conedFuses));
+      this.sewerFused = !!d.sewerFused;
+      this.lootedConed = !!d.lootedConed;
+      this.lootedFulton = !!d.lootedFulton;
+    } catch (_) {}
+  },
+  save() {
+    try {
+      localStorage.setItem('wallst3d_powergrid_v1', JSON.stringify({
+        solar: this.solar, wind: this.wind, generatorBuilt: this.generatorBuilt, generatorOn: this.generatorOn,
+        batteryTier: this.batteryTier, batteryCharge: Math.round(this.batteryCharge),
+        turretBuilt: this.turretBuilt, turretOn: this.turretOn, hbhfBuilt: this.hbhfBuilt,
+        rackBoostOn: this.rackBoostOn, nightBlockerOn: this.nightBlockerOn,
+        conedFuses: this.conedFuses, sewerFused: this.sewerFused,
+        lootedConed: this.lootedConed, lootedFulton: this.lootedFulton
+      }));
+    } catch (_) {}
+  },
+  reset() {
+    this.solar = 1; this.wind = 0; this.generatorBuilt = false; this.generatorOn = false;
+    this.batteryTier = 'small'; this.batteryCharge = 320;
+    this.turretBuilt = false; this.turretOn = true; this.hbhfBuilt = false;
+    this.rackBoostOn = true; this.nightBlockerOn = true;
+    this.conedFuses = 0; this.sewerFused = false;
+    this.lootedConed = false; this.lootedFulton = false; this.doorSlide = 0;
+    this.save();
+  },
+  getTotalFuses() { return Math.min(2, this.conedFuses + (this.sewerFused ? 1 : 0)); },
+  isIslandOnline() { return this.getTotalFuses() >= 2; },
+  getYieldMultiplier() {
+    let m = 1.0;
+    if (this.rackPowered) m += 0.30;
+    if (this.turretPowered) m += 0.15;
+    if (this.hbhfPowered) m += 0.05;
+    return m;
+  },
+  tick(dt) {
+    const tSec = performance.now() * 0.001;
+    const isNight = (typeof activePreset !== 'undefined' && activePreset === 'night');
+    const sunMult = isNight ? 0.0 : (typeof activePreset !== 'undefined' && activePreset === 'sunset' ? 0.65 : 1.0);
+    const solarRW = Math.round(this.solar * 20 * sunMult);
+    const windMult = 0.80 + 0.20 * (0.5 + 0.5 * Math.sin(tSec * 0.32));
+    const windRW = Math.round(this.wind * 150 * windMult);
+
+    // Zero-Power April 2024 Day/Night Blocker auto-engages LGF Generator during Blackout if built!
+    const genWant = this.generatorBuilt && (this.generatorOn || (this.nightBlockerOn && isNight && windRW < 25));
+    let genFuelRW = 0;
+    if (genWant && MonumentSystem.inv.lgf > 0) {
+      genFuelRW = 40;
+      if (!isModalOpen()) {
+        this._lgfAcc = (this._lgfAcc || 0) + 0.15 * dt;
+        if (this._lgfAcc >= 1.0) {
+          const burn = Math.floor(this._lgfAcc);
+          this._lgfAcc -= burn;
+          MonumentSystem.inv.lgf = Math.max(0, (MonumentSystem.inv.lgf || 0) - burn);
+          MonumentSystem.syncUI();
+        }
+      }
+    }
+    this.genRW = solarRW + windRW + genFuelRW;
+
+    // Active Electrical Loads (April 2024: Logic Gates & Switches = 0 rW!)
+    const wantLoad = (this.turretBuilt && this.turretOn ? 10 : 0) + (this.hbhfBuilt ? 1 : 0) + (this.rackBoostOn ? 25 : 0);
+    this.loadRW = wantLoad;
+    const bat = BATTERY_SPECS[this.batteryTier] || BATTERY_SPECS.small;
+    this.netRW = this.genRW - wantLoad;
+
+    // Battery Charge / Discharge in rWm (Rust Watt Minutes, scaled cleanly for real-time play!)
+    if (this.netRW >= 0) {
+      this.batteryCharge = Math.min(bat.cap, this.batteryCharge + this.netRW * dt * 1.2);
+      this.gridPowered = true;
+    } else {
+      const deficit = -this.netRW;
+      if (this.batteryCharge > 2 && deficit <= bat.maxOut) {
+        this.batteryCharge = Math.max(0, this.batteryCharge - deficit * dt * 0.6);
+        this.gridPowered = true;
+      } else {
+        this.gridPowered = (this.genRW >= wantLoad);
+      }
+    }
+
+    this.turretPowered = this.gridPowered && this.turretBuilt && this.turretOn;
+    this.hbhfPowered   = this.gridPowered && this.hbhfBuilt;
+    this.rackPowered   = this.gridPowered && this.rackBoostOn;
+
+    // Powered HQ Auto-Turret (10 rW) automatically defends QuantInvests HQ against nearby Hazmat Scientists!
+    if (this.turretCd > 0) this.turretCd = Math.max(0, this.turretCd - dt);
+    if (this.turretPowered && this.turretCd <= 0 && typeof NPCSystem !== 'undefined') {
+      for (const s of NPCSystem.scientists) {
+        if (!s.alive) continue;
+        if (Math.hypot(s.x - 34.0, s.z - 41.4) < 34.0 && Math.abs(s.y - 0.24) < 4.5) {
+          s.alive = false;
+          this.turretCd = 4.0;
+          player.scrap += 35;
+          if (typeof SoundFX !== 'undefined') SoundFX.emp();
+          NPCSystem.syncHUD();
+          showToast(`🔫 HQ AUTO-TURRET (10 rW) NEUTRALIZED ${s.name.toUpperCase()}! (+35 SCRAP)`);
+          break;
+        }
+      }
+    }
+
+    // Powered HBHF Sensor (1 rW, 10m radius above HQ entrance X=40, Z=42.6)
+    if (this.hbhfAlertCd > 0) this.hbhfAlertCd = Math.max(0, this.hbhfAlertCd - dt);
+    if (this.hbhfPowered && camMode === 'fps') {
+      const near = Math.hypot(player.x - 40.0, player.z - 42.6) < 10.0 && Math.abs(player.footY - 0.4) < 3.5;
+      const prev = this.hbhfDetected;
+      this.hbhfDetected = near ? 1 : 0;
+      if (near && !prev && this.hbhfAlertCd <= 0) {
+        this.hbhfAlertCd = 18.0;
+        if (typeof SoundFX !== 'undefined') SoundFX.pickup();
+        showToast('📡 HQ HBHF SENSOR (1 rW): Authorized Founder detected (10m radius) — Security Shield Active!');
+      }
+    } else {
+      this.hbhfDetected = 0;
+    }
+
+    // Smoothly slide open 2026 Powergrid Loot Room Doors once 2/2 Heavy Fuses are online!
+    const targetSlide = this.isIslandOnline() ? 1.0 : 0.0;
+    this.doorSlide += (targetSlide - this.doorSlide) * Math.min(1, dt * 3.5);
+  },
+  getInteractable(px, py, pz) {
+    const hf = MonumentSystem.inv.heavyFuses || 0;
+    // 1. ConEd Substation Heavy-Fuse Breaker Console (X=73.5, Z=14.5, Y=0.24)
+    if (Math.hypot(px - 73.5, pz - 14.5) < 3.6 && Math.abs(py - 0.24) < 2.2) {
+      if (this.isIslandOnline()) return { type: 'pg-coned-box', label: 'CONED POWERGRID ONLINE (2/2 HEAVY FUSES — LOOT ROOMS OPEN!)' };
+      return {
+        type: 'pg-coned-box',
+        label: hf > 0
+          ? `INSERT HEAVY FUSE INTO CONED POWERGRID (${this.getTotalFuses()}/2 → UNLOCK LOOT ROOMS)`
+          : `CONED POWERGRID (${this.getTotalFuses()}/2) — NEED HEAVY FUSE (YARD / B2 SEWER / HQ [B])`
+      };
+    }
+    // 2. B2 Sewer Wall St Cross-Trunk Powergrid Box (X=40.0, Y=-10.0, Z=31.0)
+    if (Math.hypot(px - 40.0, pz - 31.0) < 3.6 && py < -7.0) {
+      if (this.sewerFused || this.isIslandOnline()) return { type: 'pg-sewer-box', label: 'B2 SEWER POWERGRID RELAY — ONLINE ✓' };
+      return {
+        type: 'pg-sewer-box',
+        label: hf > 0
+          ? `INSERT HEAVY FUSE INTO B2 SEWER POWERGRID (${this.getTotalFuses()}/2)`
+          : 'B2 SEWER POWERGRID BOX — NEED HEAVY FUSE (LOOK BESIDE BOX OR BUY IN HQ [B])'
+      };
+    }
+    // 3. ConEd High-Voltage Loot Room Elite Crate (X=83.8, Z=2.0, Y=0.24)
+    if (this.isIslandOnline() && !this.lootedConed && Math.hypot(px - 83.8, pz - 2.0) < 3.8 && Math.abs(py - 0.24) < 2.2) {
+      return { type: 'pg-coned-crate', label: 'LOOT CONED HIGH-VOLTAGE POWERGRID ELITE CRATE' };
+    }
+    // 4. Fulton Oculus North Powergrid Vault Crate (X=-20.0, Z=-188.0, Y=0.22)
+    if (this.isIslandOnline() && !this.lootedFulton && Math.hypot(px - (-20.0), pz - (-188.0)) < 3.8 && Math.abs(py - 0.22) < 2.4) {
+      return { type: 'pg-fulton-crate', label: 'LOOT FULTON OCULUS POWERGRID TELECOM CRATE' };
+    }
+    return null;
+  },
+  interact(t) {
+    const ms = MonumentSystem;
+    if (t.type === 'pg-coned-box') {
+      if (this.isIslandOnline()) { showToast('⚡ LOWER MANHATTAN ISLAND POWERGRID ALREADY ONLINE — Loot ConEd & Fulton Powergrid Rooms!'); return; }
+      if ((ms.inv.heavyFuses || 0) <= 0) { showToast('Need a HEAVY FUSE! Grab the glowing amber Heavy Fuse right in this yard, B2 Sewer, or QI HQ [B]!'); return; }
+      ms.inv.heavyFuses--;
+      this.conedFuses = Math.min(2, this.conedFuses + 1);
+      ms.syncUI(); this.save();
+      if (typeof SoundFX !== 'undefined') SoundFX.power();
+      if (this.isIslandOnline()) {
+        showToast('⚡ ISLAND POWERGRID 2/2 ONLINE! ConEd Substation & Fulton Oculus Powergrid Loot Rooms UNLOCKED!');
+        if (typeof CompanionSystem !== 'undefined') CompanionSystem.announce('PUZZLE', '2026 Manhattan Island Powergrid Energized (2/2 Heavy Fuses)! High-Voltage Loot Rooms unlocked at ConEd Substation & Fulton Oculus!', 'cyan');
+      } else {
+        showToast('⚡ HEAVY FUSE SLOTTED (1/2) — Insert 1 more Heavy Fuse here or at B2 Wall St Sewer Box to unlock Powergrid Loot Rooms!');
+      }
+    } else if (t.type === 'pg-sewer-box') {
+      if (this.sewerFused || this.isIslandOnline()) { showToast('⚡ B2 Sewer Powergrid Relay already energized!'); return; }
+      if ((ms.inv.heavyFuses || 0) <= 0) { showToast('Need a HEAVY FUSE! Pick up the glowing Heavy Fuse right behind you on the B2 Wall St Trunk!'); return; }
+      ms.inv.heavyFuses--;
+      this.sewerFused = true;
+      ms.syncUI(); this.save();
+      if (typeof SoundFX !== 'undefined') SoundFX.power();
+      if (this.isIslandOnline()) {
+        showToast('⚡ ISLAND POWERGRID 2/2 ONLINE! ConEd Substation & Fulton Oculus Powergrid Loot Rooms UNLOCKED!');
+      } else {
+        showToast('⚡ B2 SEWER POWERGRID FUSED (1/2) — Slot 1 more Heavy Fuse at ConEd Substation (Wall St East)!');
+      }
+    } else if (t.type === 'pg-coned-crate' && !this.lootedConed) {
+      this.lootedConed = true;
+      player.scrap += 220; ms.inv.gpu += 2; ms.inv.fiber += 2; ms.inv.lgf = (ms.inv.lgf || 0) + 80; ms.inv.signals = (ms.inv.signals || 0) + 1;
+      RoadmapSystem.netWorth += 55000;
+      ms.syncUI(); RoadmapSystem.syncUI(); this.save();
+      if (typeof SoundFX !== 'undefined') SoundFX.card();
+      showToast('⚡ CONED POWERGRID ELITE CRATE: +220 SCRAP, +2 GPU, +2 FIBER, +80 LGF, +1 SIGNAL & +$55K AUM!');
+    } else if (t.type === 'pg-fulton-crate' && !this.lootedFulton) {
+      this.lootedFulton = true;
+      player.scrap += 200; ms.inv.fiber += 3; ms.inv.gpu += 2; ms.inv.heavyFuses = (ms.inv.heavyFuses || 0) + 1;
+      RoadmapSystem.netWorth += 50000;
+      ms.syncUI(); RoadmapSystem.syncUI(); this.save();
+      if (typeof SoundFX !== 'undefined') SoundFX.card();
+      showToast('⚡ FULTON POWERGRID VAULT CRATE: +200 SCRAP, +3 FIBER, +2 GPU, +1 HEAVY FUSE & +$50K AUM!');
+    }
+  },
+  buyAction(act) {
+    const inv = MonumentSystem.inv;
+    const spend = (scrap, tech = 0) => {
+      if (player.scrap < scrap || inv.tech < tech) { showToast(`Need ${scrap} Scrap${tech ? ` + ${tech} Tech` : ''}!`); return false; }
+      player.scrap -= scrap; inv.tech -= tech; return true;
+    };
+    if (act === 'solar') {
+      if (this.solar >= 4) return;
+      if (!spend(35, 0)) return;
+      this.solar++; showToast(`☀️ Mounted Large Solar Panel #${this.solar} (+20 rW) on QuantInvests HQ roof!`);
+    } else if (act === 'wind') {
+      if (this.wind >= 2) return;
+      if (!spend(110, 1)) return;
+      this.wind++; showToast(`🌬️ Erected Rooftop Wind Turbine #${this.wind} (+150 rW) on QuantInvests HQ!`);
+    } else if (act === 'gen') {
+      if (this.generatorBuilt) { this.generatorOn = !this.generatorOn; showToast(this.generatorOn ? '⛽ Small LGF Generator (40 rW): ON' : '⛽ Small LGF Generator: STANDBY'); }
+      else { if (!spend(60, 0)) return; this.generatorBuilt = true; this.generatorOn = true; showToast('⛽ Installed Small LGF Generator (+40 rW) inside HQ!'); }
+    } else if (act === 'bat_med') {
+      if (this.batteryTier !== 'small') return;
+      if (!spend(55, 1)) return;
+      this.batteryTier = 'medium'; this.batteryCharge = 7200; showToast('🔋 Upgraded to Medium Battery (50 rW / 9,000 rWm)!');
+    } else if (act === 'bat_large') {
+      if (this.batteryTier === 'large') return;
+      if (!spend(110, 2)) return;
+      this.batteryTier = 'large'; this.batteryCharge = 20000; showToast('🔋 Upgraded to Large Battery (100 rW / 24,000 rWm)!');
+    } else if (act === 'turret') {
+      if (this.turretBuilt) { this.turretOn = !this.turretOn; showToast(this.turretOn ? '🔫 HQ Auto-Turret (10 rW): ARMED' : '🔫 HQ Auto-Turret: STANDBY'); }
+      else { if (!spend(75, 1)) return; this.turretBuilt = true; this.turretOn = true; showToast('🔫 Deployed HQ Auto-Turret (10 rW) outside Wall St entrance!'); }
+    } else if (act === 'hbhf') {
+      if (this.hbhfBuilt) return;
+      if (!spend(30, 0)) return;
+      this.hbhfBuilt = true; showToast('📡 Mounted HBHF Sensor (1 rW, 10m radius) above HQ entrance!');
+    } else if (act === 'rack_sw') {
+      this.rackBoostOn = !this.rackBoostOn;
+      showToast(this.rackBoostOn ? '⚡ AI Rack Power Smart-Switch (0 rW logic): ON (+30% HQ Yield)' : '⚡ AI Rack Power Smart-Switch: OFF');
+    } else if (act === 'blocker_sw') {
+      this.nightBlockerOn = !this.nightBlockerOn;
+      showToast(this.nightBlockerOn ? '🌙 Day/Night Blocker Logic Gate (0 rW): AUTO-BACKUP ON' : '🌙 Day/Night Blocker Logic Gate: OFF');
+    } else if (act === 'pin_coned') {
+      if (typeof MissionSystem !== 'undefined') MissionSystem.setCustomDestination(73.5, 0.24, 14.5, 'CONED POWERGRID SUBSTATION', '#00f2fe');
+      toggleHQModal(false); return;
+    }
+    if (typeof SoundFX !== 'undefined') SoundFX.power();
+    MonumentSystem.syncUI(); this.save(); QuantHQSystem.renderModal();
+  },
+  renderTab(body) {
+    const bat = BATTERY_SPECS[this.batteryTier];
+    const batPct = Math.round((this.batteryCharge / bat.cap) * 100);
+    const yPct = Math.round((this.getYieldMultiplier() - 1) * 100);
+    const hf = MonumentSystem.inv.heavyFuses || 0;
+    const isOnline = this.isIslandOnline();
+    body.innerHTML = `
+      <div class="hw-telem-bar">
+        <div class="hw-kpi"><div class="hw-kpi-lbl">GENERATION</div><div class="hw-kpi-val" style="color:#00e676;">${this.genRW} rW</div></div>
+        <div class="hw-kpi"><div class="hw-kpi-lbl">ACTIVE LOAD</div><div class="hw-kpi-val" style="color:${this.gridPowered?'#00f2fe':'#ff4d5a'};">${this.loadRW} rW (${this.netRW>=0?'+':''}${this.netRW})</div></div>
+        <div class="hw-kpi"><div class="hw-kpi-lbl">${bat.name.split(' ')[0].toUpperCase()} BATTERY</div><div class="hw-kpi-val" style="color:#facc15;">${batPct}% • ${Math.round(this.batteryCharge)}/${bat.cap} rWm</div></div>
+        <div class="hw-kpi"><div class="hw-kpi-lbl">ISLAND POWERGRID</div><div class="hw-kpi-val" style="color:${isOnline?'#00e676':'#38bdf8'};">${this.getTotalFuses()}/2 HEAVY FUSES</div></div>
+      </div>
+      <div style="font-size:10.5px; color:#cbd5e1; margin-bottom:9px; padding:7px 9px; background:rgba(0,242,254,0.08); border:1px solid rgba(0,242,254,0.28); border-radius:4px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+        <span>⚡ <b>HQ Clean Power Bonus:</b> <b style="color:#00e676;">+${yPct}% HQ Yield</b> • <b>April 2024 Rust Rule:</b> Logic Gates &amp; Switches consume <b>0 rW</b>! • Heavy Fuses Held: <b style="color:#fde047;">${hf}</b></span>
+        <button class="qi-btn pg-act" data-act="pin_coned" style="padding:4px 8px;">📍 Pin ConEd Substation</button>
+      </div>
+      <div class="qi-grid">
+        <div class="qi-item ${this.solar>=4?'built':''}">
+          <div><b style="color:#fde047;">☀️ Large Solar Panel (${this.solar}/4)</b>
+            <div style="font-size:10.5px;color:#9eb0c2;margin-top:3px;">Produces <b>20 rW</b> each (scales with sun: 100% Overcast, 65% Sunset, 0% Blackout). Physically mounts on HQ roof!</div>
+          </div>
+          <div style="margin-top:8px;display:flex;justify-content:space-between;align-items:center;">
+            <span style="font-size:10px;color:#ffd875;font-family:monospace;">35 Scrap</span>
+            ${this.solar>=4?'<span style="color:#00e676;font-size:10px;font-weight:900;">MAX (80 rW)</span>':'<button class="qi-btn pg-act" data-act="solar">+ Add Solar</button>'}
+          </div>
+        </div>
+        <div class="qi-item ${this.wind>=2?'built':''}">
+          <div><b style="color:#38bdf8;">🌬️ Rooftop Wind Turbine (${this.wind}/2)</b>
+            <div style="font-size:10.5px;color:#9eb0c2;margin-top:3px;">Produces up to <b>150 rW</b> day &amp; night from Manhattan high-altitude gusts! Spinning 3-blade turbine on HQ roof.</div>
+          </div>
+          <div style="margin-top:8px;display:flex;justify-content:space-between;align-items:center;">
+            <span style="font-size:10px;color:#ffd875;font-family:monospace;">110 Scrap • 1 Tech</span>
+            ${this.wind>=2?'<span style="color:#00e676;font-size:10px;font-weight:900;">MAX (300 rW)</span>':'<button class="qi-btn pg-act" data-act="wind">+ Build Turbine</button>'}
+          </div>
+        </div>
+        <div class="qi-item ${this.generatorBuilt?'built':''}">
+          <div><b style="color:#fb923c;">⛽ Small LGF Generator (40 rW)</b>
+            <div style="font-size:10.5px;color:#9eb0c2;margin-top:3px;">Emergency Low-Grade Fuel generator (<b>40 rW</b>). Auto-starts during Blackout when Day/Night Blocker is ON!</div>
+          </div>
+          <div style="margin-top:8px;display:flex;justify-content:space-between;align-items:center;">
+            <span style="font-size:10px;color:#ffd875;font-family:monospace;">${this.generatorBuilt ? (this.generatorOn ? 'RUNNING (40 rW)' : 'STANDBY') : '60 Scrap'}</span>
+            <button class="qi-btn pg-act" data-act="gen">${this.generatorBuilt ? (this.generatorOn ? 'Switch OFF' : 'Force Start') : 'Install'}</button>
+          </div>
+        </div>
+        <div class="qi-item ${this.batteryTier==='large'?'built':''}">
+          <div><b style="color:#a3e635;">🔋 ${bat.name}</b>
+            <div style="font-size:10.5px;color:#9eb0c2;margin-top:3px;">Max Output: <b>${bat.maxOut} rW</b> • Capacity: <b>${bat.cap.toLocaleString()} rWm</b>. Keeps HQ Auto-Turret &amp; AI Racks online across Blackout nights!</div>
+          </div>
+          <div style="margin-top:8px;display:flex;justify-content:space-between;align-items:center;gap:5px;">
+            <span style="font-size:10px;color:#ffd875;font-family:monospace;">${this.batteryTier==='small'?'55 Scrap + 1 Tech':(this.batteryTier==='medium'?'110 Scrap + 2 Tech':'MAX TIER')}</span>
+            ${this.batteryTier==='small'?'<button class="qi-btn pg-act" data-act="bat_med">Upgrade Med (50 rW)</button>':(this.batteryTier==='medium'?'<button class="qi-btn pg-act" data-act="bat_large">Upgrade Large (100 rW)</button>':'<span style="color:#00e676;font-size:10px;font-weight:900;">24,000 rWm</span>')}
+          </div>
+        </div>
+        <div class="qi-item ${this.turretBuilt?'built':''}">
+          <div><b style="color:#00e676;">🔫 HQ Auto-Turret (10 rW)</b>
+            <div style="font-size:10.5px;color:#9eb0c2;margin-top:3px;">Mounts outside HQ entrance! Auto-neutralizes hostile Hazmat Scientists within 34m &amp; adds <b>+15% HQ Yield</b> when powered.</div>
+          </div>
+          <div style="margin-top:8px;display:flex;justify-content:space-between;align-items:center;">
+            <span style="font-size:10px;color:${this.turretPowered?'#00e676':'#ffd875'};font-family:monospace;">${this.turretBuilt?(this.turretPowered?'● ONLINE (10 rW)':'○ UNPOWERED/OFF'):'75 Scrap • 1 Tech'}</span>
+            <button class="qi-btn pg-act" data-act="turret">${this.turretBuilt?(this.turretOn?'Turn OFF':'Arm Turret'):'Deploy'}</button>
+          </div>
+        </div>
+        <div class="qi-item ${this.hbhfBuilt?'built':''}">
+          <div><b style="color:#c084fc;">📡 HBHF Sensor (1 rW) &amp; 0 rW Logic</b>
+            <div style="font-size:10.5px;color:#9eb0c2;margin-top:3px;">10m doorway human detector (<b>+5% Yield</b>) + free <b>0 rW Smart Switches</b> for AI Rack Power (+30% Yield) &amp; Blackout Auto-Backup!</div>
+          </div>
+          <div style="margin-top:8px;display:flex;gap:5px;flex-wrap:wrap;justify-content:flex-end;">
+            ${this.hbhfBuilt ? '<span style="color:#00e676;font-size:10px;font-weight:900;margin-right:auto;">HBHF ✓</span>' : '<button class="qi-btn pg-act" data-act="hbhf">Mount HBHF (30s)</button>'}
+            <button class="qi-btn pg-act" data-act="rack_sw">AI Racks 25rW: ${this.rackBoostOn?'ON':'OFF'}</button>
+            <button class="qi-btn pg-act" data-act="blocker_sw">Night Blocker 0rW: ${this.nightBlockerOn?'ON':'OFF'}</button>
+          </div>
+        </div>
+      </div>
+    `;
+    body.querySelectorAll('.pg-act').forEach(b => b.onclick = () => this.buyAction(b.dataset.act));
+  }
+};
+PowerGridSystem.load();
 
 
 
