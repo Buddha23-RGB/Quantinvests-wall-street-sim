@@ -1361,21 +1361,37 @@ function buildManhattanWorld() {
       }
     }
 
-    // REF #1 — LEFT (WEST) WALL: TOWERING 3-PANEL FLOOR-TO-CEILING HOLOGRAPHIC CYAN TELEMETRY WALL!
-    addBox(baseWorld, 'solid', 27.80, 4.45, 56.2, 0.14, 6.2, 12.6, qiObs);
+    // REF #1 — LEFT (WEST) WALL: 2-STORY SPLIT HOLOGRAPHIC CYAN TELEMETRY WALLS (ZERO CLIPPING WITH 2F CATWALK!)
+    // 1F Ground-Floor Wall Screens (Y: 1.32..4.18 — cleanly below the Y=4.51m underside of the 2F Catwalk!)
+    addBox(baseWorld, 'solid', 27.80, 2.75, 56.2, 0.14, 3.00, 12.6, qiObs);
     for (const pz of [52.2, 56.2, 60.2]) {
-      addBox(baseWorld, 'qiHoloChart', 27.90, 4.45, pz, 0.06, 5.7, 3.72, [1,1,1], { uvStretch: true, emissive: 0.96 });
+      addBox(baseWorld, 'qiHoloChart', 27.90, 2.75, pz, 0.06, 2.72, 3.72, [1,1,1], { uvStretch: true, emissive: 0.96 });
     }
-    addBox(baseWorld, 'solid', 27.92, 7.45, 56.2, 0.08, 0.10, 12.6, qiTeal, { emissive: 1.0 });
-    addBox(baseWorld, 'solid', 27.92, 1.42, 56.2, 0.08, 0.10, 12.6, qiTeal, { emissive: 0.90 });
+    addBox(baseWorld, 'solid', 27.92, 4.22, 56.2, 0.08, 0.08, 12.6, qiTeal, { emissive: 1.0 });
+    addBox(baseWorld, 'solid', 27.92, 1.28, 56.2, 0.08, 0.08, 12.6, qiTeal, { emissive: 0.90 });
+    // 2F Upper-Gallery Wall Screens (Y: 5.95..7.48 — cleanly above the 2F Catwalk floor & analyst desk monitors!)
+    addBox(baseWorld, 'solid', 27.80, 6.72, 56.2, 0.14, 1.66, 12.6, qiObs);
+    for (const pz of [52.2, 56.2, 60.2]) {
+      addBox(baseWorld, 'qiHoloChart', 27.90, 6.72, pz, 0.06, 1.48, 3.72, [1,1,1], { uvStretch: true, emissive: 0.96 });
+    }
+    addBox(baseWorld, 'solid', 27.92, 7.52, 56.2, 0.08, 0.08, 12.6, qiTeal, { emissive: 1.0 });
+    addBox(baseWorld, 'solid', 27.92, 5.92, 56.2, 0.08, 0.06, 12.6, qiTeal, { emissive: 0.85 });
 
-    // REF #1 — RIGHT (EAST) WALL: STACKED GLOWING AMBER LED QUOTE MATRIX + CYAN ORDER-BOOK BOARDS!
-    addBox(baseWorld, 'solid', 52.20, 4.45, 55.6, 0.14, 6.0, 12.2, qiObs);
+    // REF #1 — RIGHT (EAST) WALL: 2-STORY SPLIT AMBER LED QUOTE MATRIX + CYAN ORDER-BOOK WALLS (ZERO CLIPPING!)
+    // 1F Ground-Floor Amber & Cyan Quote Boards (Y: 1.32..4.18)
+    addBox(baseWorld, 'solid', 52.20, 2.75, 55.6, 0.14, 3.00, 12.2, qiObs);
     for (const pz of [51.8, 55.6, 59.4]) {
-      addBox(baseWorld, 'qiAmberBoard', 52.10, 4.45, pz, 0.06, 5.5, 3.60, [1,1,1], { uvStretch: true, emissive: 0.96 });
+      addBox(baseWorld, 'qiAmberBoard', 52.10, 2.75, pz, 0.06, 2.72, 3.60, [1,1,1], { uvStretch: true, emissive: 0.96 });
     }
-    addBox(baseWorld, 'solid', 52.08, 7.35, 55.6, 0.08, 0.10, 12.2, qiAmber, { emissive: 1.0 });
-    addBox(baseWorld, 'solid', 52.08, 1.52, 55.6, 0.08, 0.10, 12.2, qiTeal, { emissive: 0.90 });
+    addBox(baseWorld, 'solid', 52.08, 4.22, 55.6, 0.08, 0.08, 12.2, qiAmber, { emissive: 1.0 });
+    addBox(baseWorld, 'solid', 52.08, 1.28, 55.6, 0.08, 0.08, 12.2, qiTeal, { emissive: 0.90 });
+    // 2F Upper-Gallery Amber Quote Ribbon Boards (Y: 5.95..7.48)
+    addBox(baseWorld, 'solid', 52.20, 6.72, 55.6, 0.14, 1.66, 12.2, qiObs);
+    for (const pz of [51.8, 55.6, 59.4]) {
+      addBox(baseWorld, 'qiAmberBoard', 52.10, 6.72, pz, 0.06, 1.48, 3.60, [1,1,1], { uvStretch: true, emissive: 0.96 });
+    }
+    addBox(baseWorld, 'solid', 52.08, 7.52, 55.6, 0.08, 0.08, 12.2, qiAmber, { emissive: 1.0 });
+    addBox(baseWorld, 'solid', 52.08, 5.92, 55.6, 0.08, 0.06, 12.2, qiTeal, { emissive: 0.85 });
 
     // Corner Potted Executive Ficus Trees framing the panoramic North windows (Ref #1 greenery!)
     for (const [tx, tz] of [[33.4, 44.6], [45.0, 44.6]]) {
@@ -1428,25 +1444,30 @@ function buildManhattanWorld() {
     addBox(baseWorld, 'solid', 40.0, mezY + 1.08, 46.18, 16.6, 0.07, 0.10, qiTeal, { emissive: 0.95 });
     floorZones.push({ minX: 27.8, maxX: 52.2, minZ: 43.8, maxZ: 46.2, y0: mezY, y1: mezY, axis: null });
 
-    // 3. West & East 2F Overlook Catwalk Galleries (with translucent glass balustrades overlooking the trading pit!)
-    // West Gallery connector (X: 30.2..31.8, Z: 46.0..51.8) + South balcony (X: 27.8..31.8, Z: 51.6..62.6)
+    // 3. West & East 2F Overlook Catwalk Galleries (with translucent glass balustrades & stair-opening guard rail!)
     addBox(baseWorld, 'solid', 31.0, mezY - 0.14, 48.9, 1.6, 0.28, 5.8, [0.10, 0.14, 0.20], { bottomFace: true });
     addBox(baseWorld, 'solid', 29.8, mezY - 0.14, 57.1, 4.0, 0.28, 11.0, [0.10, 0.14, 0.20], { bottomFace: true });
+    // Sleek glass guard rail along the NW stairwell opening so there's zero awkward bare edge!
+    addBox(baseWorld, 'porticoGlass', 30.22, mezY + 0.55, 48.9, 0.06, 1.05, 5.4, [0.64, 0.90, 1.00]);
+    addBox(baseWorld, 'solid', 30.22, mezY + 1.08, 48.9, 0.08, 0.06, 5.4, qiTeal, { emissive: 0.90 });
     addBox(baseWorld, 'porticoGlass', 31.78, mezY + 0.55, 54.4, 0.08, 1.05, 16.4, [0.64, 0.90, 1.00]);
     addBox(baseWorld, 'solid', 31.78, mezY + 1.08, 54.4, 0.10, 0.07, 16.4, qiTeal, { emissive: 0.95 });
     floorZones.push({ minX: 30.2, maxX: 31.8, minZ: 46.0, maxZ: 51.8, y0: mezY, y1: mezY, axis: null });
     floorZones.push({ minX: 27.8, maxX: 31.8, minZ: 51.6, maxZ: 62.6, y0: mezY, y1: mezY, axis: null });
-    // East Gallery balcony (X: 48.2..52.2, Z: 46.0..62.6) + 2F Analyst Terminal Desks
+    // East Gallery balcony (X: 48.2..52.2, Z: 46.0..62.6) + Grounded 2F Analyst Terminal Desks!
     addBox(baseWorld, 'solid', 50.2, mezY - 0.14, 54.3, 4.0, 0.28, 16.6, [0.10, 0.14, 0.20], { bottomFace: true });
     addBox(baseWorld, 'porticoGlass', 48.22, mezY + 0.55, 54.4, 0.08, 1.05, 16.4, [0.64, 0.90, 1.00]);
     addBox(baseWorld, 'solid', 48.22, mezY + 1.08, 54.4, 0.10, 0.07, 16.4, qiTeal, { emissive: 0.95 });
     floorZones.push({ minX: 48.2, maxX: 52.2, minZ: 46.0, maxZ: 62.6, y0: mezY, y1: mezY, axis: null });
-    // Elevated 2F Quant Analyst Workstations tucked cleanly against outer East & West mezzanine rails
+    // Grounded 2F Quant Analyst Workstations (solid dark-steel legs on Y=4.65m deck, tucked cleanly below 2F wall screens!)
     for (const [dx, facing] of [[51.1, -1], [28.9, 1]]) {
       for (const dz of [53.6, 58.6]) {
         addBox(baseWorld, 'solid', dx, mezY + 0.72, dz, 0.95, 0.08, 2.2, [0.08, 0.10, 0.14]);
-        addBox(baseWorld, 'qiScreen', dx - facing * 0.25, mezY + 1.06, dz - 0.50, 0.06, 0.46, 0.74, [1,1,1], { uvStretch: true, emissive: 0.92 });
-        addBox(baseWorld, 'qiScreen', dx - facing * 0.25, mezY + 1.06, dz + 0.50, 0.06, 0.46, 0.74, [1,1,1], { uvStretch: true, emissive: 0.92 });
+        addBox(baseWorld, 'solid', dx, mezY + 0.36, dz - 0.96, 0.85, 0.68, 0.10, [0.12, 0.15, 0.20]);
+        addBox(baseWorld, 'solid', dx, mezY + 0.36, dz + 0.96, 0.85, 0.68, 0.10, [0.12, 0.15, 0.20]);
+        addBox(baseWorld, 'solid', dx + facing * 0.46, mezY + 0.66, dz, 0.04, 0.04, 2.1, qiTeal, { emissive: 0.85 });
+        addBox(baseWorld, 'qiScreen', dx - facing * 0.20, mezY + 1.02, dz - 0.50, 0.06, 0.42, 0.72, [1,1,1], { uvStretch: true, emissive: 0.92 });
+        addBox(baseWorld, 'qiScreen', dx - facing * 0.20, mezY + 1.02, dz + 0.50, 0.06, 0.42, 0.72, [1,1,1], { uvStretch: true, emissive: 0.92 });
       }
     }
 
@@ -1472,24 +1493,22 @@ function buildManhattanWorld() {
       }
     }
 
-    // 5. REF #2 & #3 — GIANT SUSPENDED CENTRAL MULTI-TIER CURVED MARKET JUMBOTRON (Y = 5.4..7.2m, visible from 1F & 2F Catwalk!)
+    // 5. REF #2 & #3 — GIANT SUSPENDED CENTRAL MULTI-TIER CURVED MARKET JUMBOTRON (Y = 5.55..7.25m, unobstructed 1F sightline!)
     {
       const jx = 40.0, jz = 55.2;
-      addCylinder(exteriorShell, 'solid', jx - 2.6, 7.35, jz, 0.07, 0.07, 1.6, 6, qiSteel);
-      addCylinder(exteriorShell, 'solid', jx + 2.6, 7.35, jz, 0.07, 0.07, 1.6, 6, qiSteel);
-      // Center main dual-tier curved screen (facing North toward Entrance & 2F Catwalk Bridge, plus rear telemetry!)
-      addBox(exteriorShell, 'solid',       jx, 6.15, jz, 4.4, 2.05, 0.28, qiObs);
-      addBox(exteriorShell, 'qiHoloChart', jx, 6.15, jz - 0.16, 4.18, 1.88, 0.04, [1,1,1], { uvStretch: true, emissive: 0.98 });
-      addBox(exteriorShell, 'qiAmberBoard',jx, 6.15, jz + 0.16, 4.18, 1.88, 0.04, [1,1,1], { uvStretch: true, emissive: 0.95 });
-      addBox(exteriorShell, 'solid',       jx, 7.20, jz, 4.5, 0.08, 0.34, qiTeal, { emissive: 1.0 });
-      addBox(exteriorShell, 'solid',       jx, 5.10, jz, 4.5, 0.08, 0.34, qiAmber, { emissive: 1.0 });
-      // Angled Left & Right Curved Jumbotron Wings
+      addCylinder(exteriorShell, 'solid', jx - 2.6, 7.45, jz, 0.07, 0.07, 1.2, 6, qiSteel);
+      addCylinder(exteriorShell, 'solid', jx + 2.6, 7.45, jz, 0.07, 0.07, 1.2, 6, qiSteel);
+      addBox(exteriorShell, 'solid',       jx, 6.42, jz, 4.4, 1.65, 0.28, qiObs);
+      addBox(exteriorShell, 'qiHoloChart', jx, 6.42, jz - 0.16, 4.18, 1.48, 0.04, [1,1,1], { uvStretch: true, emissive: 0.98 });
+      addBox(exteriorShell, 'qiAmberBoard',jx, 6.42, jz + 0.16, 4.18, 1.48, 0.04, [1,1,1], { uvStretch: true, emissive: 0.95 });
+      addBox(exteriorShell, 'solid',       jx, 7.28, jz, 4.5, 0.08, 0.34, qiTeal, { emissive: 1.0 });
+      addBox(exteriorShell, 'solid',       jx, 5.56, jz, 4.5, 0.08, 0.34, qiAmber, { emissive: 1.0 });
       for (const sgn of [-1, 1]) {
         const wx = jx + sgn * 3.55, wz = jz - 0.55, wyaw = sgn * -0.30;
-        addBox(exteriorShell, 'solid',        wx, 6.15, wz, 2.95, 1.95, 0.24, qiObs, { rotY: wyaw });
-        addBox(exteriorShell, 'qiAmberBoard', wx, 6.15, wz - 0.13, 2.76, 1.78, 0.04, [1,1,1], { rotY: wyaw, uvStretch: true, emissive: 0.96 });
-        addBox(exteriorShell, 'qiHoloChart',  wx, 6.15, wz + 0.13, 2.76, 1.78, 0.04, [1,1,1], { rotY: wyaw, uvStretch: true, emissive: 0.92 });
-        addBox(exteriorShell, 'solid',        wx, 7.15, wz, 3.05, 0.07, 0.28, qiViolet, { rotY: wyaw, emissive: 0.95 });
+        addBox(exteriorShell, 'solid',        wx, 6.42, wz, 2.95, 1.58, 0.24, qiObs, { rotY: wyaw });
+        addBox(exteriorShell, 'qiAmberBoard', wx, 6.42, wz - 0.13, 2.76, 1.42, 0.04, [1,1,1], { rotY: wyaw, uvStretch: true, emissive: 0.96 });
+        addBox(exteriorShell, 'qiHoloChart',  wx, 6.42, wz + 0.13, 2.76, 1.42, 0.04, [1,1,1], { rotY: wyaw, uvStretch: true, emissive: 0.92 });
+        addBox(exteriorShell, 'solid',        wx, 7.24, wz, 3.05, 0.07, 0.28, qiViolet, { rotY: wyaw, emissive: 0.95 });
       }
     }
 
