@@ -5,6 +5,22 @@ For plain-English instructions on how to tweak any visual or gameplay setting ad
 
 ---
 
+## Step 45 — Precision Bridge Ramp Placement, Street/Traffic Clearances, HQ 2F Screen Alignment & Bold Gold `[KEY]` Badges
+- **What changed:**
+  - **Brooklyn Bridge Approach Viaduct & Water Street / South Street Traffic Clearance (`js/world.js`, `js/movement.js`, `js/main.js`, `index.html`)**:
+    - Relocated the Brooklyn Bridge Approach Viaduct from `X = 118..168` to **`X = 143.5..186.0`**, starting flush at the **East curb of Water Street** so **Water Street (`X: 125..143`) stays 100% open North–South** (zero delivery trucks or cars clipping through the bridge entrance!).
+    - Added a matching **`SIDEWALK_CUTOUTS`** curb cut (`X: 142.8..186.5, Z: -154.4..-137.6`) at the ramp mouth for seamless street-to-ramp driving with zero curb z-fighting.
+    - Elevated `BRIDGES[0]` start to **`X = 186.0` (`Y = 16.0m`)** cleanly over South Street (`X: 186..202`), placed the Shoreline Anchorage Pier East of South Street at **`X = 206.0`** (`collide: true`), added **10-stepped solid side-parapet & under-ramp masonry colliders** (zero sideways clipping, smooth front-bumper climbing), updated **`SPOTS.bridge`** to `X = 202, Y = 16.02`, synced `DriveSystem` & `collidesAt` ramp bounds, and aligned elevated Brooklyn Bridge `TRAFFIC_LANES` (`X: 192..386`).
+    - Audited all 16 roads, 16 `TRAFFIC_LANES`, and 8 land `DRIVABLE_CAR_SPAWNS`: tucked the Broad St ConEd roadwork cones/barricade (`rx = -15.6`), shifted parked Broad St West-curb SUV & NYPD Cruiser (`X = -14.9`), and shifted the FDNY Fire Truck (`Z = 37.2`) so passing traffic never grazes curbside props or parked vehicles.
+  - **HQ 2F Glass Catwalk & Telemetry Screen Alignment (`js/world.js`)**:
+    - Split QuantInvests HQ West & East telemetry wall screens into crisp **1F (`Y: 1.28..4.22m`)** and **2F (`Y: 5.92..7.52m`)** tiers so the `Y = 4.65m` catwalk deck never slices through screens; grounded 2F analyst desks with steel pedestals, added a NW stairwell glass guardrail, and raised the central jumbotron (`Y: 5.56..7.28m`).
+  - **Bold High-Contrast Gold `[KEY]` Hotkey Badges (`styles.css`, `js/graphics.js`, `js/main.js`, `index.html`)**:
+    - Added `.hk` & `.hk-e` bright gold monospace keycap badges and `formatHotkeys()` / `setHotkeyText()` helpers so every `[E]`, `[Tab]`, `[B]`, `[C]`, `[G]`, `[P]`, `[J]`, `[K]`, `[V]`, `[F]`, `[H]`, `[U]`, `[X]`, `[Y]` prompt stands out instantly across HUD buttons, bottom prompts, floating 3D `[E]` labels, and toasts.
+- **Files touched:** `js/world.js`, `js/movement.js`, `js/main.js`, `js/graphics.js`, `styles.css`, `index.html`, `CHANGELOG.md`, `PROJECT_STATUS.md`, `TODO.md`, `README.md`, `GEMINI.md`.
+- **How to test:** Hard-refresh **http://127.0.0.1:8123/** (`Ctrl+Shift+R`), check **Fed Reserve Bullion Vault → EXTERIOR** to confirm Water Street runs 100% clear past the relocated Brooklyn Bridge ramp, click **Brooklyn Bridge Deck** or **HQ 2F Glass Catwalk** to verify clean elevated geometry, and spot the bright gold `[KEY]` badges across the HUD.
+
+---
+
 ## Step 44 — Rust Monument Compounds for QuantInvests HQ, Federal Reserve & Café Bellini Blocks
 - **What changed:**
   - Added **`buildRustHeroCompounds()`** in `js/world.js` with reusable authentic Rust monument geometry helpers (`addRustFenceSpan`, `addRustSandbags`, `addRustBarrelCluster`, `addFireBarrel`, `addRustContainer`, `addRustWatchtower`, `addJerseyBarrier`) and expanded **`HERO_EXCLUSIONS`** so all three hero blocks look like gritty, fortified Rust compounds fused with Lower Manhattan instead of flat rectangular boxes (with zero road or doorway obstruction):
