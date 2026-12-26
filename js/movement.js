@@ -565,8 +565,8 @@ const DriveSystem = {
     // Integrate vehicle world position with building & perimeter collision sliding + Brooklyn Bridge ramp height!
     const fx = Math.sin(car.yaw), fz = Math.cos(car.yaw);
     const stepX = fx * car.speed * dt, stepZ = fz * car.speed * dt;
-    const onBridge = (car.x > 114 && car.x < 316 && car.z > -156 && car.z < -136);
-    const inBounds = (nx, nz) => (nx > -255 && nx < 255 && nz > -325 && nz < 290) || (nx > 114 && nx < 312 && nz > -152.5 && nz < -139.5);
+    const onBridge = (car.x > 114 && car.x < 392 && car.z > -156 && car.z < -136);
+    const inBounds = (nx, nz) => (nx > -255 && nx < 255 && nz > -325 && nz < 290) || (nx > 114 && nx < 388 && nz > -152.5 && nz < -139.5);
 
     if (inBounds(car.x + stepX, car.z) && !this.carCollides(car.x + stepX, car.z, car.y, car.yaw)) {
       car.x += stepX;

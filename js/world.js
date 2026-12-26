@@ -42,10 +42,10 @@ const WATERFRONT_PIERS = [
   { x: 222, z: 95,   w: 50, d: 12, rotY: -0.45 }, { x: 185, z: 165,  w: 50, d: 12, rotY: -0.60 }
 ];
 
-// East River Bridges (Brooklyn Bridge + Manhattan Bridge visible on Blueprint)
+// East River Bridges (Brooklyn Bridge aligned 1:1 with walkable/drivable Z=-146 deck + Manhattan Bridge North!)
 const BRIDGES = [
-  { name: 'BROOKLYN BRIDGE',  x1: 145, z1: -195, x2: 395, z2: -85,  w: 20, deckY: 16 },
-  { name: 'MANHATTAN BRIDGE', x1: 195, z1: -285, x2: 415, z2: -225, w: 18, deckY: 16 }
+  { name: 'BROOKLYN BRIDGE',  x1: 168, z1: -146, x2: 392, z2: -146, w: 16, deckY: 16 },
+  { name: 'MANHATTAN BRIDGE', x1: 195, z1: -245, x2: 415, z2: -245, w: 16, deckY: 16 }
 ];
 
 const ROADS = [
@@ -329,7 +329,7 @@ const SPOTS = {
   fultonInt:   { x: -20,  y: 0.2,  z: -172.5,yaw: 0.0,    pitch: 0.14, orbit: [-20, 12, -182, 0.5, 0.36, 48], label: 'Fulton Transit Oculus Concourse', mode: 'fps' },
   fedHall:     { x: 48,   y: 0.0,  z: 24,   yaw: 0.0,     pitch: 0.14, orbit: [48, 14, 2, 0.5, 0.3, 56],     label: 'Federal Hall National Memorial', mode: 'fps' },
   substation:  { x: 78.0, y: 0.24, z: 18.2, yaw: 0.0,     pitch: 0.04, orbit: [78, 12, 4, 0.55, 0.34, 52],   label: 'ConEd Powergrid Substation (Heavy Fuses)', mode: 'fps' },
-  bridge:      { x: 175,  y: 16.0, z: -146, yaw: -1.57,   pitch: 0.04, orbit: [240, 32, -146, 0.7, 0.35, 130],label: 'Brooklyn Bridge Walkable Deck', mode: 'fps' }
+  bridge:      { x: 175,  y: 16.0, z: -143, yaw: -1.57,   pitch: 0.04, orbit: [240, 32, -146, 0.7, 0.35, 130],label: 'Brooklyn Bridge Deck', mode: 'fps' }
 };
 
 const getGridCoord = (x, z) => {
@@ -932,23 +932,63 @@ function buildManhattanWorld() {
   // Detailed Lower Manhattan Coastline, Granite Seawall Promenade, Railings, Rip-Rap & Finger Piers!
   buildCoastlineDetails();
 
-  // Brooklyn Bridge & Manhattan Bridge spanning the East River
+  // Brooklyn Bridge & Manhattan Bridge spanning the East River (Unified Axis-Aligned Decks, Open Twin-Arch Gothic Towers & Catenary Cables!)
   BRIDGES.forEach((b, idx) => {
-    const dx = b.x2 - b.x1, dz = b.z2 - b.z1, len = Math.hypot(dx, dz), ang = Math.atan2(dx, dz);
-    const mx = (b.x1 + b.x2) / 2, mz = (b.z1 + b.z2) / 2;
-    // Elevated bridge deck
-    addBox(baseWorld, 'asphalt', mx, b.deckY, mz, b.w, 1.4, len, [0.85,0.85,0.85], { rotY: ang, uvTile: 16 });
-    // Twin Gothic Suspension Towers at 30% & 70% span
-    for (const t of [0.30, 0.70]) {
-      const tx = b.x1 + dx * t, tz = b.z1 + dz * t;
-      const colT = idx === 0 ? [0.68, 0.63, 0.56] : [0.38, 0.48, 0.56];
-      addBox(baseWorld, 'marble', tx, 26, tz, b.w + 5, 56, 7.5, colT, { rotY: ang, uvTile: 10 });
-      addBox(baseWorld, 'solid',  tx, 54.8, tz, b.w + 6, 2.0, 8.2, [0.46, 0.44, 0.40], { rotY: ang });
+    const len = b.x2 - b.x1, mx = (b.x1 + b.x2) / 2, mz = b.z1, deckY = b.deckY;
+    const isBK = (idx === 0);
+    const towerCol = isBK ? [0.68, 0.63, 0.56] : [0.34, 0.48, 0.58];
+    const capCol   = isBK ? [0.46, 0.44, 0.40] : [0.24, 0.36, 0.46];
+    const cableCol = isBK ? [0.62, 0.64, 0.66] : [0.44, 0.54, 0.62];
+
+    // Single clean elevated asphalt roadway deck (zero duplicate/diagonal stacked roads!)
+    addBox(baseWorld, 'asphalt', mx, deckY - 0.6, mz, len, 1.2, b.w, [0.86, 0.86, 0.86], { uvTile: 14 });
+    // Continuous bridge steel truss side railings (collidable on walkable Brooklyn Bridge)
+    addBox(baseWorld, 'solid', mx, deckY + 0.8, mz - b.w / 2 + 0.25, len, 1.6, 0.5, [0.52, 0.54, 0.56], { collide: isBK });
+    addBox(baseWorld, 'solid', mx, deckY + 0.8, mz + b.w / 2 - 0.25, len, 1.6, 0.5, [0.52, 0.54, 0.56], { collide: isBK });
+    // Center yellow double divider line along the bridge deck
+    addBox(baseWorld, 'solid', mx, deckY + 0.02, mz, len - 2, 0.03, 0.28, [0.95, 0.78, 0.16]);
+
+    // Twin Open-Arch Gothic Suspension Towers at 28% & 72% span (drive & walk THROUGH the twin arches — zero solid wall blocking the road!)
+    const t1X = b.x1 + len * 0.28, t2X = b.x1 + len * 0.72, topY = 54.0;
+    for (const tx of [t1X, t2X]) {
+      // 3 Vertical Granite/Steel Piers (North outer, slim Center median, South outer) from East River water to topY
+      addBox(baseWorld, 'marble', tx, topY * 0.5 - 1.0, mz - b.w / 2 - 1.7, 6.2, topY + 2.0, 3.2, towerCol, { collide: isBK, uvTile: 10 });
+      addBox(baseWorld, 'marble', tx, topY * 0.5 - 1.0, mz,                 5.8, topY + 2.0, 1.1, towerCol, { collide: isBK, uvTile: 10 });
+      addBox(baseWorld, 'marble', tx, topY * 0.5 - 1.0, mz + b.w / 2 + 1.7, 6.2, topY + 2.0, 3.2, towerCol, { collide: isBK, uvTile: 10 });
+      // Solid lower underwater caisson base below deckY - 1.2
+      addBox(baseWorld, 'marble', tx, (deckY - 1.2) * 0.5 - 1.0, mz, 7.2, deckY + 0.8, b.w + 7.2, towerCol, { uvTile: 10 });
+      // Upper Gothic Arch Spandrel & Crown STRICTLY ABOVE Y = 30m (leaves 14m clear driving/walking headroom!)
+      addBox(baseWorld, 'marble', tx, 42.0, mz, 6.2, 24.0, b.w + 6.6, towerCol, { uvTile: 10 });
+      addBox(baseWorld, 'solid',  tx, topY + 1.0, mz, 7.0, 2.0, b.w + 7.6, capCol);
+      // Aviation warning red beacon lights atop each bridge tower
+      addEllipsoid(baseWorld, 'solid', tx, topY + 2.5, mz, 0.55, 0.55, 0.55, 0, [1.0, 0.16, 0.12], 1.0, 6, 4);
     }
-    // Main suspension cable silhouettes along both flanks
-    for (const side of [-b.w/2 + 0.8, b.w/2 - 0.8]) {
-      const sx = mx + Math.cos(ang) * side, sz = mz - Math.sin(ang) * side;
-      addBox(baseWorld, 'solid', sx, b.deckY + 14, sz, 0.5, 0.5, len * 0.92, [0.55, 0.58, 0.60], { rotY: ang });
+
+    // Authentic Swooping Parabolic Catenary Suspension Cables & Vertical Suspender Ropes along both flanks!
+    const cableYAt = (x) => {
+      if (x <= t1X) {
+        const u = Math.max(0, (x - b.x1) / (t1X - b.x1));
+        return deckY + 2.2 + (topY - deckY - 2.2) * (u * u * 0.65 + u * 0.35);
+      } else if (x <= t2X) {
+        const u = ((x - t1X) / (t2X - t1X)) * 2.0 - 1.0; // -1..+1 across main span
+        return (deckY + 5.5) + (topY - (deckY + 5.5)) * (u * u);
+      } else {
+        const u = Math.max(0, (b.x2 - x) / (b.x2 - t2X));
+        return deckY + 2.2 + (topY - deckY - 2.2) * (u * u * 0.65 + u * 0.35);
+      }
+    };
+    const steps = 18;
+    for (const side of [-b.w / 2 + 0.45, b.w / 2 - 0.45]) {
+      const cz = mz + side;
+      for (let i = 0; i < steps; i++) {
+        const xa = b.x1 + (len * i) / steps;
+        const xb = b.x1 + (len * (i + 1)) / steps;
+        const ya = cableYAt(xa), yb = cableYAt(xb);
+        addLimbSegment(baseWorld, 'solid', [xa, ya, cz], [xb, yb, cz], 0.34, 0.34, 6, cableCol);
+        if (i > 0 && i < steps && Math.abs(xa - t1X) > 4.5 && Math.abs(xa - t2X) > 4.5) {
+          addLimbSegment(baseWorld, 'solid', [xa, ya, cz], [xa, deckY + 0.8, cz], 0.09, 0.09, 4, cableCol);
+        }
+      }
     }
   });
 
@@ -982,15 +1022,12 @@ function buildManhattanWorld() {
   // Massive Shoreline Anchorage Pier supporting the Manhattan-to-East-River span transition (X=170)
   addBox(baseWorld, 'marble', 170.0, 7.6, -146.0, 7.5, 15.2, 18.2, [0.64, 0.60, 0.54], { uvTile: 10 });
   floorZones.push({ minX: 118, maxX: 168, minZ: -154, maxZ: -138, y0: 0.0, y1: 16.0, axis: 'x' });
-  addBox(baseWorld, 'asphalt', 241.5, 15.4, -146.0, 148, 1.2, 16.0, [0.85, 0.85, 0.85], { uvTile: 14 });
-  floorZones.push({ minX: 168, maxX: 315, minZ: -154, maxZ: -138, y0: 16.0, y1: 16.0, axis: null });
-  // Bridge side railings & Tier 2 Barricade Checkpoint loot
-  addBox(baseWorld, 'solid', 241.5, 16.8, -153.8, 148, 1.6, 0.5, [0.52, 0.54, 0.56], { collide: true });
-  addBox(baseWorld, 'solid', 241.5, 16.8, -138.2, 148, 1.6, 0.5, [0.52, 0.54, 0.56], { collide: true });
-  addBox(rustProps, 'solid', 238.0, 16.6, -149.0, 1.2, 1.2, 4.5, [0.56, 0.51, 0.41], { collide: true });
-  addCrate(242.0, 16.0, -146.0, 2);
-  addPickup('fiber', 246.0, 16.85, -144.0, 'BRIDGE OPTICAL FIBER RELAY');
-  addPickup('gpu',   250.0, 16.85, -148.0, 'BRIDGE TENSOR GPU CHIP');
+  floorZones.push({ minX: 168, maxX: 392, minZ: -154, maxZ: -138, y0: 16.0, y1: 16.0, axis: null });
+  // Tier 2 Barricade Checkpoint loot mid-span on Brooklyn Bridge
+  addBox(rustProps, 'solid', 252.0, 16.6, -149.2, 1.2, 1.2, 4.2, [0.56, 0.51, 0.41], { collide: true });
+  addCrate(256.0, 16.0, -149.2, 2);
+  addPickup('fiber', 260.0, 16.85, -149.0, 'BRIDGE OPTICAL FIBER RELAY');
+  addPickup('gpu',   264.0, 16.85, -149.0, 'BRIDGE TENSOR GPU CHIP');
 
   // Clean Staggered Orthogonal Asphalt Roadways (exact endpoints, zero overhang, zero z-fighting!)
   ROADS.forEach((r, idx) => {

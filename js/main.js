@@ -84,8 +84,8 @@ const TRAFFIC_LANES = [
   // Water Street (X=134, width 18)
   { x1: 130.0, z1: -240, x2: 130.0, z2: 195, y: 0.16, spd: 16.0, phase: 0.35, type: 'truck' },
   // Brooklyn Bridge Elevated Deck
-  { x1: 172,  z1: -149, x2: 312,  z2: -149, y: 16.02, spd: 17.5, phase: 0.10, type: 'cab' },
-  { x1: 312,  z1: -143, x2: 172,  z2: -143, y: 16.02, spd: 15.5, phase: 0.58, type: 'bus' }
+  { x1: 172,  z1: -149.5, x2: 386,  z2: -149.5, y: 16.02, spd: 17.5, phase: 0.10, type: 'cab' },
+  { x1: 386,  z1: -142.5, x2: 172,  z2: -142.5, y: 16.02, spd: 15.5, phase: 0.58, type: 'bus' }
 ];
 
 function drawVehicle(dynG, vx, vy, vz, rotY, type) {
