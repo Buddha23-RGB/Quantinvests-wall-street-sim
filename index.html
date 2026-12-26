@@ -74,13 +74,17 @@
       </div>
       <div class="row">
         <button id="btn-emp" class="btn btn-sm" style="background:#1c4d5e; border-color:#38d9ff;">EMP [F]</button>
-        <button id="btn-heal" class="btn btn-sm" style="background:#1f5c35; border-color:#59c97a;">Heal [H]</button>
-        <button id="btn-lock" class="btn btn-sm" title="Engage Pointer Lock mouse-look in Walk [FPS] mode">Look [L]</button>
-        <button id="btn-geojson" class="btn btn-sm" style="background:#10395c; border-color:#38bdf8;">Geo</button>
+        <button id="btn-heal" class="btn btn-sm" style="background:#1f5c35; border-color:#59c97a;">Medkit [H]</button>
+        <button id="btn-water" class="btn btn-sm" style="background:#0f3e59; border-color:#38bdf8; color:#e0f2fe;" title="Drink Water (+30 Hydration, -5 Rad, +5 HP) [U]">💧 Water [U]</button>
+        <button id="btn-gear" class="btn btn-sm" style="background:#3d2b16; border-color:#f5c841; color:#fef3c7;" title="Switch Wearable Rust Armor / Wall St Suit Preset [K]">🦺 Gear [K]</button>
       </div>
       <div class="row">
+        <button id="btn-lock" class="btn btn-sm" title="Engage Pointer Lock mouse-look in Walk [FPS] mode">Look [L]</button>
+        <button id="btn-geojson" class="btn btn-sm" style="background:#10395c; border-color:#38bdf8;">Geo</button>
         <button id="btn-companion" class="btn btn-sm" style="background:#0a2638; border-color:#00f2fe; color:#cffafe;" title="Open QuantInvests AI Companion iPad (Hints, Analysis & Live Announcements) [C / Alt+C]">AI iPad [C]</button>
         <button id="btn-body-view" class="btn btn-sm" style="background:#3a2f24; border-color:#d98b38;" title="Toggle 1st-Person FPS vs Rust 3rd-Person Body Camera [V]">1ST [V]</button>
+      </div>
+      <div class="row">
         <button id="btn-sfx" class="btn btn-sm active" style="background:#264653; border-color:#4fb3eb;" title="Toggle procedural Web Audio SFX">SFX: ON</button>
         <button id="btn-reset-hero" class="btn btn-sm">Hero 3/4</button>
         <button id="btn-reset-mon" class="btn btn-sm" title="Respawn crates, keycards, fuses, scientists and lock doors">Reset</button>
@@ -228,10 +232,26 @@
     <div class="dh-hint">W/S Gas/Brake • A/D Steer • Space Drift • Shift Boost • H Horn • V Cockpit/Chase • E Exit</div>
   </div>
 
-  <!-- Bottom-Right Rust Bars -->
+  <!-- Bottom-Right Rust Bars (Health, Stamina, Calories, Hydration, Gear/Status & Scrap) -->
+  <div id="wounded-vignette">
+    <div id="wounded-card" class="panel">
+      <div style="font-size:14px; font-weight:900; color:#ff4d5a; letter-spacing:1.2px;">💔 WOUNDED — HEARTBEAT CRITICAL</div>
+      <div id="wounded-sub" style="font-size:11px; color:#e2e8f0; margin-top:4px;">Attempting self-recovery... Press [H] to apply Medkit / Bandage!</div>
+    </div>
+  </div>
   <div id="hud-bars">
+    <div id="vital-badges">
+      <span id="vb-gear" class="vbadge gear">🦺 TACTICAL (20% PROJ • 10% RAD)</span>
+      <span id="vb-comfort" class="vbadge comfort" style="display:none;">🔥 COMFORT 100%</span>
+      <span id="vb-bleed" class="vbadge bleed" style="display:none;">🩸 BLEEDING 0</span>
+      <span id="vb-rad" class="vbadge rad" style="display:none;">☢️ RAD 0</span>
+    </div>
     <div class="sbar"><div id="bar-hp" class="sfill" style="width:100%; background:#5a8f3b;"></div><div class="slbl"><span>HEALTH</span><span id="val-hp">100</span></div></div>
     <div class="sbar"><div id="bar-stam" class="sfill" style="width:100%; background:#367da3;"></div><div class="slbl"><span>STAMINA</span><span id="val-stam">100</span></div></div>
+    <div class="sbar-row">
+      <div class="sbar mini"><div id="bar-cal" class="sfill" style="width:76%; background:#d97706;"></div><div class="slbl"><span>CAL</span><span id="val-cal">380</span></div></div>
+      <div class="sbar mini"><div id="bar-hyd" class="sfill" style="width:84%; background:#0284c7;"></div><div class="slbl"><span>H2O</span><span id="val-hyd">210</span></div></div>
+    </div>
     <div class="sbar"><div id="bar-scrap" class="sfill" style="width:0%; background:#c97e2a;"></div><div class="slbl"><span>SCRAP</span><span id="val-scrap">0</span></div></div>
   </div>
 

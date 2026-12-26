@@ -259,6 +259,16 @@ function getInteractable() {
     const evHit = WorldEventSystem.getInteractable(px, py, pz);
     if (evHit) return evHit;
   }
+
+  // 13. Dropped Hazmat Scientist Loot Bags (36.3% authentic Rust Green Keycard drop!)
+  if (typeof SurvivalSystem !== 'undefined') {
+    for (const bag of SurvivalSystem.sciLootBags) {
+      if (bag.looted) continue;
+      if (Math.hypot(px - bag.x, pz - bag.z) < 3.6 && Math.abs(py - bag.y) < 2.2) {
+        return { type: 'sci-bag', bag, label: `PICK UP ${bag.label}` };
+      }
+    }
+  }
   return null;
 }
 
@@ -461,9 +471,21 @@ function doInteract() {
     const extras = [t.crate.tech?`+${t.crate.tech} Tech`:'', t.crate.gpu?`+${t.crate.gpu} GPU`:'', t.crate.fiber?`+${t.crate.fiber} Fiber`:''].filter(Boolean).join(', ');
     const bonusTag = scrapMult > 1.01 ? ` [${Math.round((scrapMult - 1) * 100)}% BONUS]` : '';
     showToast(`LOOTED ${t.crate.label}: +${scrapGain} SCRAP${bonusTag}${extras ? ` (${extras})` : ''}`);
+    if (typeof SurvivalSystem !== 'undefined') { SurvivalSystem.water += 1; SurvivalSystem.syncHUD(); }
     if (typeof MarketEventSystem !== 'undefined') MarketEventSystem.recordAction('loot_crate');
   } else if (t.type === 'we-airdrop' || t.type === 'we-sat' || t.type === 'we-cargo-crate' || t.type === 'we-cargo-locked') {
     if (typeof WorldEventSystem !== 'undefined') WorldEventSystem.interact(t);
+  } else if (t.type === 'sci-bag' && t.bag && !t.bag.looted) {
+    t.bag.looted = true;
+    player.scrap += 25; ms.inv.tech += 1;
+    if (t.bag.hasGreenCard) ms.inv.green = true;
+    if (typeof SurvivalSystem !== 'undefined') {
+      SurvivalSystem.water += 1; SurvivalSystem.medkits += 1; SurvivalSystem.syncHUD();
+    }
+    ms.syncUI(); SoundFX.pickup();
+    showToast(t.bag.hasGreenCard
+      ? '🟢 SCIENTIST LOOT BAG (36.3% DROP!): +1 GREEN KEYCARD, +25 SCRAP, +1 TECH, +1 WATER & +1 MEDKIT!'
+      : '🎒 SCIENTIST LOOT BAG: +25 SCRAP, +1 TECH, +1 WATER & +1 MEDKIT!');
   }
   RoadmapSystem.evaluateWorldProgress();
   if (typeof SaveSystem !== 'undefined') SaveSystem.save();
@@ -1872,7 +1894,8 @@ const QuantHQSystem = {
 
   tick(dt) {
     const reg = typeof MarketEventSystem !== 'undefined' ? MarketEventSystem.getActive() : { aiMult: 1, passiveMult: 1, longBias: 0.65, short: 'STEADY' };
-    const passiveMult = typeof MarketEventSystem !== 'undefined' ? MarketEventSystem.getPassiveMult() : (reg.passiveMult || 1);
+    const suitBonus = (typeof SurvivalSystem !== 'undefined' && SurvivalSystem.gearId === 'suit') ? 1.15 : 1.0;
+    const passiveMult = (typeof MarketEventSystem !== 'undefined' ? MarketEventSystem.getPassiveMult() : (reg.passiveMult || 1)) * suitBonus;
     const pps = Math.round(this.getPassivePerSec() * passiveMult);
     if (pps > 0) {
       this.passiveTimer += dt;
@@ -2223,6 +2246,16 @@ const NPCSystem = {
         player.scrap += crashBonus ? 60 : 40;
         MonumentSystem.inv.tech += 1;
         MonumentSystem.inv.gpu += crashBonus ? 2 : 1;
+        // Authentic Rust 36.3% Scientist Green Keycard Loot Bag drop!
+        if (typeof SurvivalSystem !== 'undefined') {
+          const rolledGreen = Math.random() < 0.363;
+          SurvivalSystem.sciLootBags.push({
+            id: 'bag-' + s.id + '-' + Date.now(),
+            x: s.x, y: s.y, z: s.z, looted: false,
+            hasGreenCard: rolledGreen,
+            label: rolledGreen ? 'SCIENTIST LOOT BAG (GREEN KEYCARD!)' : 'SCIENTIST LOOT BAG (MEDKIT + WATER)'
+          });
+        }
         hits++;
       }
     }
@@ -2239,6 +2272,7 @@ const NPCSystem = {
     }
   },
   useMedkit() {
+    if (typeof SurvivalSystem !== 'undefined') { SurvivalSystem.useMedkit(); return; }
     if (player.hp >= 99) { showToast('Health already full (100 HP).'); return; }
     if (player.scrap < 15) { showToast('Need 15 SCRAP to craft a Medkit Syringe (or heal free in Safe Zones).'); return; }
     player.scrap -= 15;
@@ -2262,7 +2296,8 @@ const NPCSystem = {
         const d = Math.hypot(s.x - player.x, s.z - player.z);
         const detectR = (player.crouchAmt > 0.5) ? 7.5 : 12.0; // Rust stealth crouch shrinks Hazmat detection!
         if (d < detectR && Math.abs(s.y - player.footY) < 3.0) {
-          player.hp = Math.max(10, player.hp - 5.5 * dt);
+          if (typeof SurvivalSystem !== 'undefined') SurvivalSystem.applyCombatDamage(6.5 * dt, 'proj', 6.0 * dt);
+          else player.hp = Math.max(10, player.hp - 5.5 * dt);
         }
       }
     }
@@ -2718,6 +2753,7 @@ const SaveSystem = {
     QuantHQSystem.save();
     QuantHQSystem.rebuild3D();
     if (typeof DriveSystem !== 'undefined') DriveSystem.resetCars();
+    if (typeof SurvivalSystem !== 'undefined') SurvivalSystem.reset();
     MonumentSystem.reset();
     showToast('🔄 RUN RESET — Back in 40 Broad St Apartment 4B, puzzles & missions restored!');
   },
@@ -2942,8 +2978,15 @@ const StoryDialogue = {
           this.espressosDrunk++;
           player.hp = Math.min(100, player.hp + 35);
           player.stamina = 100;
+          if (typeof SurvivalSystem !== 'undefined') {
+            SurvivalSystem.calories = Math.min(500, SurvivalSystem.calories + 120);
+            SurvivalSystem.hydration = Math.min(250, SurvivalSystem.hydration + 40);
+            SurvivalSystem.bleeding = Math.max(0, SurvivalSystem.bleeding - 50);
+            SurvivalSystem.water += 1;
+            SurvivalSystem.syncHUD();
+          }
           SoundFX.heal();
-          showToast('☕ DOUBLE WALL STREET ESPRESSO: +35 HP & 100% STAMINA!');
+          showToast('☕ DOUBLE ESPRESSO & CANNOLI: +35 HP, +120 CAL, +40 H2O, +1 WATER & 100% STAMINA!');
           if (typeof MarketEventSystem !== 'undefined') MarketEventSystem.recordAction('cafe_espresso');
           if (typeof CompanionSystem !== 'undefined') CompanionSystem.announce('STORY', 'Marco poured a Double Espresso at Café Bellini (+35 HP & full stamina). Don Sal awaits in the back room.', 'emerald');
           this.close();
@@ -3670,7 +3713,8 @@ const WorldEventSystem = {
         const spotDist = Math.hypot(player.x - hl.spotX, player.z - hl.spotZ);
         hl.lockedOnPlayer = !inCover && spotDist < 28;
         if (hl.lockedOnPlayer) {
-          player.hp = Math.max(15, player.hp - 5.0 * dt);
+          if (typeof SurvivalSystem !== 'undefined') SurvivalSystem.applyCombatDamage(5.5 * dt, 'proj', 4.0 * dt);
+          else player.hp = Math.max(15, player.hp - 5.0 * dt);
           hl.warnCd -= dt;
           if (hl.warnCd <= 0) {
             hl.warnCd = 2.6;
@@ -3758,6 +3802,254 @@ const weFlareBtn = document.getElementById('btn-we-flare');
 if (weFlareBtn) weFlareBtn.onclick = () => WorldEventSystem.throwSupplySignal();
 const weNextBtn = document.getElementById('btn-we-next');
 if (weNextBtn) weNextBtn.onclick = () => WorldEventSystem.triggerNext();
+
+// =========================================================================
+// 9J. RUST SURVIVAL VITALS, BLEEDING / WOUNDED, ARMOR PRESETS & SCIENTIST DROPS (Step 36!)
+// Grounded in Facepunch Rust specs (rust-game-mechanics-foundation.md, rust-clothing-armour.md):
+// - Calories (0..500), Hydration (0..250, <25 dehydrated), Radiation (0..100), Comfort (0..100%)
+// - Nov 2026 Printed & Polished: Sprinting burns +10% extra food & hydration; Heartbeat SFX when Wounded
+// - Water: +30 Hydration, -5 Radiation, +5 HP | Large Medkit: -100 Bleeding + Guaranteed Wounded recovery
+// - 4 Wearable Rust/Wall-St Gear Presets ([K]) rendered live on your 3D survivor!
+// =========================================================================
+const GEAR_PRESETS = [
+  {
+    id: 'tactical', name: 'Tactical Survivor', short: '🦺 TACTICAL (20% PROJ • 10% RAD)',
+    proj: 0.20, rad: 0.10, cold: 0.34,
+    isHazmat: false, isMobster: false,
+    jacketCol: [0.22, 0.26, 0.20], vestCol: [0.16, 0.20, 0.17], pantCol: [0.16, 0.18, 0.21], accentCol: [0.00, 0.95, 0.76]
+  },
+  {
+    id: 'hazmat', name: 'Hazmat Quant Suit', short: '☣️ HAZMAT (50% RAD • 30% PROJ)',
+    proj: 0.30, rad: 0.50, cold: 0.50,
+    isHazmat: true, isMobster: false,
+    jacketCol: [0.88, 0.70, 0.14], vestCol: [0.16, 0.36, 0.64], pantCol: [0.84, 0.66, 0.12], accentCol: [0.98, 0.84, 0.18]
+  },
+  {
+    id: 'metal', name: 'Metal Facemask & Plate', short: '🛡️ METAL PLATE (55% PROJ • -16% COLD)',
+    proj: 0.55, rad: 0.15, cold: -0.16,
+    isHazmat: false, isMobster: false,
+    jacketCol: [0.24, 0.27, 0.32], vestCol: [0.46, 0.50, 0.56], pantCol: [0.20, 0.22, 0.26], accentCol: [0.38, 0.85, 1.00]
+  },
+  {
+    id: 'suit', name: 'Wall St Executive Suit', short: '👔 EXEC SUIT (+15% HQ YIELD • +35% CMFT)',
+    proj: 0.10, rad: 0.05, cold: 0.22,
+    isHazmat: false, isMobster: true,
+    jacketCol: [0.09, 0.13, 0.24], vestCol: [0.09, 0.13, 0.24], pantCol: [0.08, 0.11, 0.20],
+    tieCol: [0.82, 0.14, 0.18], fedoraCol: [0.10, 0.12, 0.18], accentCol: [0.96, 0.78, 0.22]
+  }
+];
+
+const SurvivalSystem = {
+  calories: 380,
+  hydration: 210,
+  radiation: 0,
+  bleeding: 0,
+  comfort: 0,
+  water: 3,
+  medkits: 2,
+  gearId: 'tactical',
+  wounded: false,
+  woundedTimer: 0,
+  hbTimer: 0,
+  sciLootBags: [],
+
+  load() {
+    try {
+      const raw = localStorage.getItem('wallst3d_vitals_v1');
+      if (!raw) return;
+      const d = JSON.parse(raw);
+      if (Number.isFinite(d.calories)) this.calories = d.calories;
+      if (Number.isFinite(d.hydration)) this.hydration = d.hydration;
+      if (Number.isFinite(d.water)) this.water = d.water;
+      if (Number.isFinite(d.medkits)) this.medkits = d.medkits;
+      if (d.gearId && GEAR_PRESETS.some(g => g.id === d.gearId)) this.gearId = d.gearId;
+    } catch (_) {}
+  },
+  save() {
+    try {
+      localStorage.setItem('wallst3d_vitals_v1', JSON.stringify({
+        calories: Math.round(this.calories), hydration: Math.round(this.hydration),
+        water: this.water, medkits: this.medkits, gearId: this.gearId
+      }));
+    } catch (_) {}
+  },
+  reset() {
+    this.calories = 380; this.hydration = 210; this.radiation = 0; this.bleeding = 0;
+    this.comfort = 0; this.water = 3; this.medkits = 2; this.wounded = false;
+    this.sciLootBags = [];
+    this.save(); this.syncHUD();
+  },
+  getGear() {
+    return GEAR_PRESETS.find(g => g.id === this.gearId) || GEAR_PRESETS[0];
+  },
+  cycleGear() {
+    const idx = GEAR_PRESETS.findIndex(g => g.id === this.gearId);
+    const next = GEAR_PRESETS[(idx + 1) % GEAR_PRESETS.length];
+    this.gearId = next.id;
+    this.save(); this.syncHUD();
+    if (typeof SoundFX !== 'undefined') SoundFX.pickup();
+    showToast(`🦺 EQUIPPED: ${next.name.toUpperCase()} — ${next.short} (Press [V] to inspect 3D outfit!)`);
+  },
+  drinkWater() {
+    if (this.water <= 0) {
+      if (player.scrap >= 10) { player.scrap -= 10; this.water++; }
+      else { showToast('💧 No Water Bottles left — loot crates, visit Café Bellini, or carry 10 Scrap!'); return; }
+    }
+    this.water--;
+    this.hydration = Math.min(250, this.hydration + 30);
+    this.radiation = Math.max(0, this.radiation - 5);
+    player.hp = Math.min(100, player.hp + 5);
+    if (typeof SoundFX !== 'undefined' && SoundFX.drink) SoundFX.drink();
+    this.save(); this.syncHUD();
+    showToast(`💧 DRANK PURE WATER: +30 H2O, -5 RAD, +5 HP (${this.water} bottles left)`);
+  },
+  useMedkit() {
+    if (!this.wounded && this.bleeding <= 0 && player.hp >= 99) {
+      showToast('Health already full (100 HP) & zero bleeding.');
+      return;
+    }
+    let usedFree = false;
+    if (this.medkits > 0) { this.medkits--; usedFree = true; }
+    else if (player.scrap >= 15) { player.scrap -= 15; }
+    else { showToast('Need a Medkit or 15 SCRAP (or heal free in Safe Zones / Café Bellini!).'); return; }
+    this.bleeding = 0;
+    if (this.wounded) {
+      this.wounded = false;
+      player.hp = Math.max(45, player.hp + 40);
+      SoundFX.heal();
+      showToast(`💉 LARGE MEDKIT SELF-RECOVERY! Bleeding cleared & stabilized at ${Math.round(player.hp)} HP!`);
+    } else {
+      player.hp = Math.min(100, player.hp + 45);
+      SoundFX.heal();
+      showToast(`💉 MEDKIT APPLIED: +45 HP & BLEEDING STOPPED (${usedFree ? `${this.medkits} medkits left` : '-15 SCRAP'})`);
+    }
+    this.save(); this.syncHUD();
+  },
+  applyCombatDamage(rawAmt, dmgType = 'proj', addBleed = 0) {
+    const g = this.getGear();
+    const prot = dmgType === 'rad' ? g.rad : g.proj;
+    const dmg = rawAmt * (1.0 - prot);
+    player.hp = Math.max(0, player.hp - dmg);
+    if (addBleed > 0) this.bleeding = Math.min(100, this.bleeding + addBleed * (1.0 - prot * 0.5));
+    if (player.hp <= 10 && !this.wounded) {
+      // Authentic Rust Wounded State! If carrying a Large Medkit in toolbar, auto-triggers guaranteed recovery!
+      if (this.medkits > 0) {
+        this.medkits--;
+        this.bleeding = 0;
+        player.hp = 45;
+        SoundFX.heal();
+        showToast('💉 LARGE MEDKIT AUTO-REVIVE! Saved you from Wounded state (-1 Medkit, +45 HP)!');
+      } else {
+        this.wounded = true;
+        this.woundedTimer = 6.0;
+        this.hbTimer = 0;
+        showToast('💔 WOUNDED! Heartbeat critical — press [H] Medkit or survive 6s recovery roll!');
+      }
+    }
+  },
+  tick(dt, activeMon) {
+    if (isModalOpen() || camMode !== 'fps') { this.syncHUD(); return; }
+    const g = this.getGear();
+    const sprinting = !!(keys['ShiftLeft'] || keys['ShiftRight']) && Math.hypot(player.vx || 0, player.vz || 0) > 7.5;
+    const sprintMult = sprinting ? 1.10 : 1.0; // Authentic Rust Nov 2026 Printed & Polished +10% sprint drain!
+
+    // 1. Gentle Calories & Hydration drain (slow enough to feel immersive, never tedious!)
+    this.calories = Math.max(0, this.calories - 0.16 * sprintMult * dt);
+    this.hydration = Math.max(0, this.hydration - 0.12 * sprintMult * dt);
+
+    // 2. Comfort Calculation (Safe Zones, Apt 4B, Café Bellini, QuantInvests HQ, Zuccotti Campfire!)
+    const inSafe = !!(activeMon && activeMon.safe);
+    const inApt = player.x > 4.5 && player.x < 23.5 && player.z > 75.5 && player.z < 96.5 && player.footY >= 12.0;
+    const nearFire = Math.hypot(player.x - (-115), player.z - (-72)) < 16;
+    let targetComfort = (inSafe || inApt) ? 100 : (nearFire ? 65 : 0);
+    if (g.id === 'suit') targetComfort = Math.min(100, targetComfort + 35);
+    this.comfort += (targetComfort - this.comfort) * Math.min(1, dt * 2.5);
+    if (this.comfort >= 40 && this.calories > 50 && this.hydration > 25 && !this.wounded && this.bleeding <= 0) {
+      player.hp = Math.min(100, player.hp + 2.2 * (this.comfort / 100) * dt);
+    }
+
+    // 3. Monument Radiation (Mitigated by Hazmat Suit's 50% Rad protection!)
+    const inRadZone = !!(activeMon && activeMon.rad > 0 && showRustProps && player.footY >= -2.5);
+    if (inRadZone) {
+      const radGain = activeMon.rad * 3.8 * (1.0 - g.rad);
+      this.radiation = Math.min(100, this.radiation + radGain * dt);
+    } else {
+      this.radiation = Math.max(0, this.radiation - (inSafe ? 12.0 : 4.5) * dt);
+    }
+    if (this.radiation > 8 && !this.wounded) {
+      player.hp = Math.max(12, player.hp - (this.radiation * 0.045) * dt);
+    }
+
+    // 4. Bleeding & Wounded Heartbeat Loop
+    if (this.bleeding > 0) {
+      player.hp = Math.max(8, player.hp - (0.35 + this.bleeding * 0.025) * dt);
+      this.bleeding = Math.max(0, this.bleeding - (inSafe ? 12.0 : 1.8) * dt);
+    }
+    if (this.wounded) {
+      this.hbTimer -= dt;
+      if (this.hbTimer <= 0) {
+        this.hbTimer = 0.85;
+        if (typeof SoundFX !== 'undefined' && SoundFX.heartbeat) SoundFX.heartbeat();
+      }
+      this.woundedTimer -= dt;
+      if (this.woundedTimer <= 0) {
+        const maxed = this.calories > 300 && this.hydration > 150;
+        this.wounded = false;
+        this.bleeding = 0;
+        player.hp = maxed ? 42 : 28;
+        SoundFX.heal();
+        showToast(maxed
+          ? '💚 WOUNDED RECOVERY SUCCEEDED (45% MAX-VITAL BONUS!) — Back on your feet at 42 HP!'
+          : '💚 STABILIZED FROM WOUNDED — Head to a Safe Zone or Café Bellini to heal!');
+      }
+    }
+
+    this.syncHUD();
+  },
+  syncHUD() {
+    const g = this.getGear();
+    const calBar = document.getElementById('bar-cal'), calVal = document.getElementById('val-cal');
+    const hydBar = document.getElementById('bar-hyd'), hydVal = document.getElementById('val-hyd');
+    if (calBar) calBar.style.width = `${Math.min(100, this.calories / 5)}%`;
+    if (calVal) calVal.textContent = Math.round(this.calories);
+    if (hydBar) hydBar.style.width = `${Math.min(100, this.hydration / 2.5)}%`;
+    if (hydVal) hydVal.textContent = Math.round(this.hydration);
+
+    const vbGear = document.getElementById('vb-gear');
+    if (vbGear) vbGear.textContent = g.short;
+    const vbComf = document.getElementById('vb-comfort');
+    if (vbComf) {
+      vbComf.style.display = this.comfort >= 35 ? 'inline-block' : 'none';
+      vbComf.textContent = `🔥 COMFORT ${Math.round(this.comfort)}%`;
+    }
+    const vbBleed = document.getElementById('vb-bleed');
+    if (vbBleed) {
+      vbBleed.style.display = this.bleeding >= 1 ? 'inline-block' : 'none';
+      vbBleed.textContent = `🩸 BLEED ${Math.round(this.bleeding)}`;
+    }
+    const vbRad = document.getElementById('vb-rad');
+    if (vbRad) {
+      vbRad.style.display = this.radiation >= 2 ? 'inline-block' : 'none';
+      vbRad.textContent = `☢️ RAD ${Math.round(this.radiation)}`;
+    }
+    const wBtn = document.getElementById('btn-water');
+    if (wBtn) wBtn.textContent = `💧 H2O (${this.water}) [U]`;
+    const hBtn = document.getElementById('btn-heal');
+    if (hBtn) hBtn.textContent = `Medkit (${this.medkits}) [H]`;
+    const wv = document.getElementById('wounded-vignette');
+    if (wv) {
+      wv.classList.toggle('show', this.wounded);
+      const ws = document.getElementById('wounded-sub');
+      if (ws && this.wounded) ws.textContent = `Recovering in ${Math.max(1, Math.ceil(this.woundedTimer))}s — Press [H] Medkit to revive immediately!`;
+    }
+  }
+};
+SurvivalSystem.load();
+SurvivalSystem.syncHUD();
+const waterBtn = document.getElementById('btn-water');
+if (waterBtn) waterBtn.onclick = () => SurvivalSystem.drinkWater();
+const gearBtn = document.getElementById('btn-gear');
+if (gearBtn) gearBtn.onclick = () => SurvivalSystem.cycleGear();
 
 
 

@@ -7,37 +7,32 @@ See [PROJECT_STATUS.md](PROJECT_STATUS.md) for current health & resume notes, [C
 
 ## Priority Queue
 
-### 1. Rust Survival Vitals, Bleeding/Wounded, Armor & Scientist Loot Drops
-- [ ] **Calories, Hydration & Comfort System**: Add Hunger/Thirst gauges (`+10%` sprint drain), Water (`-5` Radiation), and Comfort regen near campfires / Café Bellini espresso & cannoli.
-- [ ] **Bleeding & Wounded Crawl State + Heartbeat Audio**: Hazmat hits/falls can cause Bleeding (Bandage/Medkit) and Rust's Wounded recovery state with pulsing heartbeat audio (`SoundFX.heartbeat()`).
-- [ ] **Damage-Type Armor Presets & Scientist Keycard Drops**: Switchable gear (`Hazmat Suit` 30% rad/proj, `Metal Facemask` 50% proj, `Wall St Suit` comfort/yield) + downed Scientists drop **Green Keycards (`36.3%`)** & loot bags!
-
-### 3. Water & Air Vehicles + Low-Grade Fuel (`rust-vehicles.md`)
+### 1. Water & Air Vehicles + Low-Grade Fuel (`rust-vehicles.md`)
 - [ ] **Drivable Harbor Speedboat / RHIB**: Moored at Battery Park Pier for full Hudson & East River navigation across all 15 finger piers & boarding the Cargo Ship.
 - [ ] **Rooftop Minicopter**: Parked on the 16F 11 Wall Roof Terrace / HQ Spire for full Land + Water + Air Lower Manhattan traversal, with Low-Grade Fuel gauge & refueling.
 
-### 4. Rust Electricity, Rooftop Power & Island Powergrid (`rust-electricity-logic.md`, `rust-monuments-loot.md`)
+### 2. Rust Electricity, Rooftop Power & Island Powergrid (`rust-electricity-logic.md`, `rust-monuments-loot.md`)
 - [ ] **HQ Solar Panels (`20 rW`), Wind Turbines (`150 rW`) & Rechargeable Batteries (`rWm`)**: Power Auto-Turrets (`10 rW`), HBHF Sensors (`1 rW`) & AI Racks cleanly across Blackout nights with free zero-power logic gates/timers/switches.
 - [ ] **Heavy Fuses & Manhattan Powergrid Loot Rooms (2026 Rust mechanic)**: Slot Heavy Fuses into ConEd Substation / B2 Sewer Powergrid boxes to unlock bonus high-tier loot rooms across monuments.
 
-### 5. Waterfront Fishing Mini-Game (`rust-fishing.md`)
+### 3. Waterfront Fishing Mini-Game (`rust-fishing.md`)
 - [ ] **Handmade Fishing Rod, Bait & Overfishing Zones**: Cast from Battery Park Harbor or any of the 15 Hudson/East River finger piers, reel in fish or sunken Wall St salvage, rotate spots to avoid overfishing, and sell catches for Scrap & Calories.
 
-### 6. Safe-House Respawn Bags & Syndicate/HQ Auth (`rust-teams-clans.md`)
+### 4. Safe-House Respawn Bags & Syndicate/HQ Auth (`rust-teams-clans.md`)
 - [ ] **Placeable Respawn Points & Cooldowns**: Set custom respawn points (Apt 4B, Café Bellini, QuantInvests HQ) with Rust-style respawn timers.
 - [ ] **HQ / Auto-Turret Authorization**: Authorize QuantInvests / Bellini Syndicate allies on turrets, doors & shared map markers.
 
-### 7. AI Companion iPad OS — Iteration 2 ([docs/AI_COMPANION_IPAD.md](docs/AI_COMPANION_IPAD.md))
+### 5. AI Companion iPad OS — Iteration 2 ([docs/AI_COMPANION_IPAD.md](docs/AI_COMPANION_IPAD.md))
 - [ ] **Announcements History Filter Drawer**: Filterable log inside the iPad (`ALL` | `CATALYSTS` | `GPU/LOOT` | `PUZZLES` | `HQ`) with 1-click "Clear Unread" and optional Auto-Speak toggle for market catalysts.
 - [ ] **OS Voice Persona Dropdown**: Populate real browser `speechSynthesis.getVoices()` options in `≋ Voice HUD`.
 - [ ] **NVDA GPU Overclock & Radar Widget**: Live per-GPU bonus status and 1-click compass waypoint pings for every uncollected NVDA Tensor GPU & Optical Fiber relay.
 - [ ] **3D Companion iPad Desk Dock inside QuantInvests HQ**: Glowing angled tablet stand on the Founder's Desk (`[E]` to open iPad physically inside HQ).
 
-### 8. Interactive Manual Trading Desk inside QuantInvests HQ (`[B]`)
+### 6. Interactive Manual Trading Desk inside QuantInvests HQ (`[B]`)
 - [ ] Add a **`4. Live Trade Desk`** tab inside the **`QI HQ [B]`** terminal.
 - [ ] Let the player open timed **LONG** or **SHORT** positions (`$10K`, `$100K`, `25% AUM`, `50% AUM`) that react live to active **Market Catalysts** (`AI Tech Earnings Breakout`, `FOMC 25bps Rate Cut`, `VIX 44 Flash Crash`, `Wall St Gamma Squeeze`) with real-time unrealized P&L and 1-click **Close Position** to accelerate toward `$1B AUM`.
 
-### 9. Map, World & Audio Polish
+### 7. Map, World & Audio Polish
 - [ ] **Official NYC Planning Drafting Style for `G`-Key 2D Blueprint Map**: Add tax block numbers, mapped street widths in feet, diagonal parkland hatching (Battery Park & Zuccotti), north arrow, scale bar, and topographical title block.
 - [ ] **Expanded Offline Financial District GeoJSON**: Bundle a richer local Financial District street & landmark GeoJSON preset with 1-click toggle.
 - [ ] **Interactive B1 Subway Destination Picker**: Choose a specific stop (Trinity, Fulton, Battery Harbor, or QuantInvests HQ) when boarding the `4/5` Express train.
@@ -45,7 +40,7 @@ See [PROJECT_STATUS.md](PROJECT_STATUS.md) for current health & resume notes, [C
 
 ---
 
-## Completed Milestones (`Steps 1–35`)
+## Completed Milestones (`Steps 1–36`)
 - [x] **Step 1 (`8c31239`)** — Isolated standalone Git baseline & `.gitignore`
 - [x] **Step 2 (`572ee9c`)** — Playtest audit polish (modal exclusivity, safe FPS spawn, horizon fog, two-row compass, sticky headers)
 - [x] **Step 3 (`cae0443`)** — Procedural sky dome, animated shimmering river water, streetlamps, night glow & NYC traffic
@@ -80,4 +75,5 @@ See [PROJECT_STATUS.md](PROJECT_STATUS.md) for current health & resume notes, [C
 - [x] **Step 32 (`477b27b`)** — **Lower Manhattan B2 Brick-Arched Sewer System & Cross-District Act V Mission Network (`js/world.js`, `js/graphics.js`, `js/movement.js`, `js/story.js`, `js/main.js`, `index.html`)** — Continuous `622m` brick-vaulted B2 sewer network (`Y = -10.0m`) with flowing animated storm-water channel, elevated concrete catwalks, barrel-vault arch ribs, amber/moss lamps, rising steam vents, 9 interactive cross-district access points (Battery Park Harbor Outfall, Café Bellini Cellar Trapdoor, B1 Subway Bypass, 3 Street ConEd Manholes, HQ Fiber Vault, NYSE Sub-Cellar & Fed Reserve Vault Drainage Infiltration Grate), 3 Act V Missions (`11–13`), 5-Act Noir Chronicle, and toggleable amber B2 Sewer layer on the `G`-Key 2D Map!
 - [x] **Step 33 (`aa87865`)** — **Interactive 3D Hover/Click Hardware Inspector & Specialty Port/B2 Sewer Hardware Drops (`js/story.js`, `js/main.js`, `js/world.js`, `js/graphics.js`, `js/movement.js`, `index.html`, `styles.css`)** — Live 3D raycast crosshair inspector across all 18 mounted Personal AI Hardware components on the HQ ESD Workbench & 42U Rack (glowing 3D highlight box + inline `#hw-inspector` spec/telemetry tooltip + click/`[E]` jump to that tier) + physical sculpted collectible **`ECC RAM`**, **`NVMe Gen5`**, and **`240V Breaker`** drops across Battery Park Harbor & B2 Sewers that grant 100% free field-salvage installs!
 - [x] **Step 34 (`dd8f49e`)** — **Structured Orthogonal Manhattan City-Block Grid, Full Block Sidewalks, 44 Intersections & Zero-Overlap Urban Planning (`js/world.js`, `js/main.js`, `js/movement.js`)** — Rebuilt Lower Manhattan on a straight **16-road orthogonal street grid** with **44 automatic intersection pads & zebra crosswalks**, curb-to-curb raised granite sidewalks on every city block (with automatic subway/landmark cutouts), structured zero-jitter parcelled skyscrapers with `3.2m–4.2m` sidewalk setbacks & 1F granite plinths (`0` road/intersection overlaps!), and curbed streetlamps, trees, traffic lanes & drivable cars!
-- [x] **Step 35** — **Authentic Rust Dynamic World Events (`WorldEventSystem` in `js/story.js`, `js/main.js`, `js/world.js`, `js/movement.js`, `js/graphics.js`, `index.html`, `styles.css`)** — Live **C-130 Airdrops & Throwable Purple Smoke Supply Signal (`[X]`)**, **52m Harbor Cargo Ship** docking at Battery Park Pier with walkable boarding gangplank, 3 timed loot rounds & 12s Hackable Locked Crate, **Patrol Helicopter Sweep** (indoor/sewer cover + `[F]` EMP Jam!), **2026 Orbital Quant Satellite Crash**, `#world-event-panel` HUD, and live `G`-Key 2D Map event icons!
+- [x] **Step 35 (`8ccb091`)** — **Authentic Rust Dynamic World Events (`WorldEventSystem` in `js/story.js`, `js/main.js`, `js/world.js`, `js/movement.js`, `js/graphics.js`, `index.html`, `styles.css`)** — Live **C-130 Airdrops & Throwable Purple Smoke Supply Signal (`[X]`)**, **52m Harbor Cargo Ship** docking at Battery Park Pier with walkable boarding gangplank, 3 timed loot rounds & 12s Hackable Locked Crate, **Patrol Helicopter Sweep** (indoor/sewer cover + `[F]` EMP Jam!), **2026 Orbital Quant Satellite Crash**, `#world-event-panel` HUD, and live `G`-Key 2D Map event icons!
+- [x] **Step 36** — **Rust Survival Vitals, Bleeding/Wounded + Heartbeat Audio, Wearable Gear Presets & 36.3% Scientist Green Keycard Drops (`SurvivalSystem`, `GEAR_PRESETS` in `js/story.js`, `js/main.js`, `js/graphics.js`, `index.html`, `styles.css`)** — Live **Calories (`0–500`) & Hydration (`0–250`)** gauges (`+10%` sprint drain), **Water `[U]` (`+30 H2O, -5 Rad, +5 HP`)**, **Comfort (`0–100%`)** healing near campfires/Apt 4B/Café Bellini, **Bleeding & Wounded Crawl State** with procedural `SoundFX.heartbeat()` & Large Medkit `[H]` guaranteed self-revive, **4 live 3D switchable Gear/Armor Presets `[K]`** (`Tactical`, `Hazmat Suit` 50% rad/30% proj, `Metal Plate` 55% proj, `Wall St Exec Suit` +15% HQ yield), and physical 3D **Scientist Loot Bags** with **`36.3%` Green Keycard** drop rate!

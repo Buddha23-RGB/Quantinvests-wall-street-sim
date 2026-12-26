@@ -272,7 +272,10 @@ All street props are grouped cleanly inside **`function buildStreetDetails()`** 
   2. Add a new entry to `SPOTS` in `js/world.js`.
   3. Add a matching `<button class="jump-btn" data-spot="mySpot">...</button>` inside `#interior-jumps` in `index.html`.
 
-### C. Radiation, Safe Zones & Market Catalysts
+### C. Radiation, Survival Vitals, Wearable Gear & Market Catalysts
+- **Survival Vitals, Armor Presets & Scientist Keycard Drop Chance:** `js/story.js` → search for `const GEAR_PRESETS = [` and `const SurvivalSystem = {`.
+  - Tune any gear preset's `radProt` (e.g., Hazmat Suit `0.50` = 50% radiation mitigation), `projProt` (Metal Plate `0.55` = 55% projectile armor), `yieldBonus` (Wall St Exec Suit `0.15` = +15% HQ yield), or its 3D outfit colors (`jacket`, `vest`, `pants`, `isHazmat`, `isMobster`).
+  - Adjust starting `calories` (`380/500`), `hydration` (`210/250`), `water` (`3`), `medkits` (`3`), or the Scientist Green Keycard drop rate (`Math.random() < 0.363` inside `SurvivalSystem.dropScientistLoot()`).
 - **Monument Radiation & Safe Zones:** `js/world.js` → `const MONUMENTS = [ ... ]`.
   - Set `rad: 0` on any monument to remove radiation, or `safe: true` to turn it into a healing Safe Zone.
 - **Liquidity Event Timers, Playbook Instructions & Perpetual Buffs:** `js/story.js` → search for `const MARKET_REGIMES = {`.

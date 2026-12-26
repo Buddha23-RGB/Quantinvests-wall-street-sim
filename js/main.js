@@ -34,6 +34,8 @@ document.addEventListener('keydown', e => {
   if (e.code === 'KeyV') { e.preventDefault(); toggleBodyView(); return; }
   if (e.code === 'KeyN') { e.preventDefault(); MarketEventSystem.triggerNext(); return; }
   if (e.code === 'KeyX') { e.preventDefault(); if (typeof WorldEventSystem !== 'undefined') WorldEventSystem.throwSupplySignal(); return; }
+  if (e.code === 'KeyU') { e.preventDefault(); if (typeof SurvivalSystem !== 'undefined') SurvivalSystem.drinkWater(); return; }
+  if (e.code === 'KeyK') { e.preventDefault(); if (typeof SurvivalSystem !== 'undefined') SurvivalSystem.cycleGear(); return; }
   if (e.code === 'KeyE') { player.actionKick = 0.65; doInteract(); return; }
   if (camMode === 'fps' && (e.code === 'AltLeft' || e.code === 'AltRight' || e.code === 'ArrowLeft' || e.code === 'ArrowRight' || e.code === 'ArrowUp' || e.code === 'ArrowDown' || e.code === 'Space')) {
     e.preventDefault();
@@ -706,9 +708,10 @@ function frame(now) {
     const bz = player.z + Math.cos(player.bodyYaw) * backOff;
     const userHeadYaw = camMode === 'fps' ? wrapAngle(activeYaw - player.bodyYaw + player.turnLeadYaw) : 0;
     const userHeadPitch = camMode === 'fps' ? (viewPitch * 0.45) : 0;
+    const activeGear = (typeof SurvivalSystem !== 'undefined' && SurvivalSystem.getGear) ? SurvivalSystem.getGear() : null;
     drawRustHumanoid(dynG, bx, player.footY, bz, userRotY, {
       stride: userStride,
-      crouch: player.crouchAmt,
+      crouch: (typeof SurvivalSystem !== 'undefined' && SurvivalSystem.wounded) ? 1.0 : player.crouchAmt,
       lean: player.leanAmt,
       landDip: player.landDip,
       inAir: !player.onGround,
@@ -716,8 +719,15 @@ function frame(now) {
       headPitch: userHeadPitch,
       hideHead: isFirstPerson,
       hideArms: isFirstPerson,
+      isHazmat: activeGear ? activeGear.isHazmat : false,
+      isMobster: activeGear ? activeGear.isMobster : false,
+      jacketCol: activeGear ? activeGear.jacketCol : undefined,
+      vestCol: activeGear ? activeGear.vestCol : undefined,
+      pantCol: activeGear ? activeGear.pantCol : undefined,
+      tieCol: activeGear ? activeGear.tieCol : undefined,
+      fedoraCol: activeGear ? activeGear.fedoraCol : undefined,
       heldColor: heldCol,
-      accentCol: [0.00, 0.95, 0.76],
+      accentCol: activeGear ? activeGear.accentCol : [0.00, 0.95, 0.76],
       accentGlow: 0.85
     });
   }
@@ -1040,6 +1050,14 @@ function frame(now) {
       addBox(dynG, 'solid', c.x, c.y + 1.12, c.z, 1.56, 0.08, 1.10, [c.col[0]*0.78, c.col[1]*0.78, c.col[2]*0.78], { rotY: rot });
       addBox(dynG, 'solid', c.x, c.y + 1.17, c.z, 0.42, 0.06, 0.22, latchCol, { rotY: rot, emissive: 0.95 });
     }
+    // Dropped Hazmat Scientist Loot Bags (36.3% Green Keycard glow!)
+    if (typeof SurvivalSystem !== 'undefined') {
+      for (const bag of SurvivalSystem.sciLootBags) {
+        if (bag.looted) continue;
+        addBox(dynG, 'solid', bag.x, bag.y + 0.26, bag.z, 0.78, 0.42, 0.56, [0.22, 0.30, 0.24], { rotY: 0.4 });
+        addBox(dynG, 'solid', bag.x, bag.y + 0.50, bag.z, 0.46, 0.10, 0.28, bag.hasGreenCard ? [0.16, 0.98, 0.42] : [0.22, 0.78, 1.0], { rotY: 0.4, emissive: 1.0 });
+      }
+    }
   }
 
   if (dyn.length) {
@@ -1245,14 +1263,15 @@ function frame(now) {
   document.getElementById('zone-readout').textContent = roomName || (activeMon ? `${activeMon.name} • ${activeMon.tier}` : 'Financial District • Lower Manhattan');
 
   const modalPaused = isModalOpen();
+  if (typeof SurvivalSystem !== 'undefined') SurvivalSystem.tick(dt, activeMon);
   const healMult = typeof MarketEventSystem.getHealMult === 'function' ? MarketEventSystem.getHealMult() : (MarketEventSystem.getActive().healMult || 1.0);
   if (camMode === 'fps' && activeMon && activeMon.safe) {
     zoneAlert.className = 'safe'; zoneAlert.textContent = healMult > 1.05 ? `SAFE ZONE • ${healMult.toFixed(1)}X HEAL` : 'SAFE ZONE • HEALING';
     if (!modalPaused) player.hp = Math.min(100, player.hp + 8 * healMult * dt);
   } else if (camMode === 'fps' && activeMon && activeMon.rad > 0 && showRustProps && player.footY >= -2.5) {
+    const radProt = typeof SurvivalSystem !== 'undefined' ? Math.round(SurvivalSystem.getGear().rad * 100) : 0;
     zoneAlert.className = 'rad';
-    zoneAlert.textContent = modalPaused ? 'RADIATION • PAUSED (MODAL)' : `RADIATION • ${activeMon.rad * 12} RAD/S`;
-    if (!modalPaused) player.hp = Math.max(15, player.hp - activeMon.rad * 1.1 * dt);
+    zoneAlert.textContent = modalPaused ? 'RADIATION • PAUSED (MODAL)' : `RADIATION • ${activeMon.rad * 12} RAD/S (${radProt}% PROT)`;
   } else { zoneAlert.className = ''; }
 
   const inter = getInteractable();
@@ -1391,6 +1410,15 @@ function frame(now) {
               projTag(wx, 4.3, wz, d, true, d < 4.0 && Math.abs(player.footY - 2.4) < 2.4, d < 4.0 ? lbl : `${lbl} • ${Math.round(d)}m`);
             }
           }
+        }
+      }
+      if (typeof SurvivalSystem !== 'undefined') {
+        for (const bag of SurvivalSystem.sciLootBags) {
+          if (bag.looted) continue;
+          if (Math.abs(bag.y - player.footY) > 3.8) continue;
+          const d = Math.hypot(bag.x - player.x, bag.z - player.z);
+          if (d > 18) continue;
+          projTag(bag.x, bag.y + 0.85, bag.z, d, true, d < 3.6 && Math.abs(player.footY - bag.y) < 2.2, d < 3.6 ? bag.label : `${bag.label} • ${Math.round(d)}m`);
         }
       }
       tags.sort((a, b) => a.dist - b.dist);

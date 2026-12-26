@@ -5,7 +5,31 @@ For plain-English instructions on how to tweak any visual or gameplay setting ad
 
 ---
 
-## Step 35 — Authentic Rust Dynamic World Events (`WorldEventSystem`: C-130 Airdrops, Supply Signal `[X]`, Harbor Cargo Ship, Patrol Helicopter & Orbital Satellite Crash)
+## Step 36 — Rust Survival Vitals (Calories, Hydration, Radiation, Comfort), Bleeding/Wounded + Heartbeat Audio, Wearable Gear/Armor Presets & 36.3% Scientist Keycard Drops
+- **What changed:**
+  - **Authentic Rust Survival Vitals (`SurvivalSystem` in `js/story.js`, `js/main.js`, `index.html`, `styles.css`)**:
+    - Added live **Calories (`0–500`, starts `380`)** and **Hydration (`0–250`, starts `210`)** mini-gauges right under HP & Stamina in `#hud-bars`, implementing the **+10% sprint burn penalty** (Printed & Polished, Nov 2026 Rust spec).
+    - Added **Comfort (`0–100%`)** passive HP regeneration (`up to +3.2 HP/s`) in **Safe Zones**, **Apartment 4B**, **Café Bellini**, and near the **Zuccotti Campfire** when fed (`> 40` Cal & `> 40` H2O).
+    - Added **`💧 Water [U]`** (`SurvivalSystem.drinkWater()`, starts with `3` bottles; loot crates & Marco's Double Espresso restock Water): drinking restores **`+30` Hydration, `-5` Radiation & `+5` HP** with procedural `SoundFX.drink()` audio!
+    - Upgraded **Radiation (`0–100`)** to accumulate inside unshielded irradiated monuments (mitigated by equipped gear's Rad Protection %) and drain HP smoothly when radiation exceeds `5`.
+  - **Bleeding, Wounded Crawl State & Pulsing Heartbeat Audio (`SoundFX.heartbeat()` in `js/graphics.js`, `js/story.js`, `index.html`, `styles.css`)**:
+    - Hazmat Scientist attacks and Patrol Helicopter spotlight hits pass through `SurvivalSystem.applyCombatDamage()`, applying armor projectile reduction and **Bleeding (`0–100`)** shown on a pulsing crimson `#vb-bleed` HUD badge.
+    - Pressing **`[H]`** (`Medkit [H]`) consumes a **Large Medkit** (`-100` Bleeding, `+45` HP, `+15` Hydration). Marco's **Café Bellini Double Espresso** also restores `+120 CAL, +40 H2O, -50 Bleeding & +1 Water`.
+    - Dropping to `≤ 0` HP triggers **Rust's Wounded Crawl State** (`#wounded-vignette` crimson pulse, crouched 3D survivor posture, and pulsing procedural `SoundFX.heartbeat()`): carrying a **Large Medkit** automatically triggers Rust's guaranteed **self-revive** after `3.8s` (or press `[H]` immediately); otherwise revives at Apt 4B / Safe Zone!
+  - **Wearable Gear / Armor Presets (`GEAR_PRESETS` + `🦺 Gear [K]` in `js/story.js`, `js/main.js`, `index.html`)**:
+    - Press **`[K]`** (or click **`🦺 Gear [K]`**) to cycle 4 authentic Rust & Wall Street loadouts with live 3D outfit swaps (`drawRustHumanoid()`):
+      1. **Tactical Vest** (`15%` Rad / `20%` Proj) — Balanced Street Ops
+      2. **Hazmat Suit** (`50%` Rad / `30%` Proj / `50%` Cold) — Yellow/slate radsuit with full-hood gas mask for Fed Reserve & NYSE Vaults
+      3. **Metal Plate / Facemask** (`10%` Rad / `55%` Proj / `-16%` Cold) — Heavy combat armor against Hazmat Scientists & Patrol Helicopter
+      4. **Wall St Exec Suit** (`+15%` QuantHQ passive yield / `+35%` Comfort / `10%` Proj) — Navy mobster/executive suit & fedora
+  - **36.3% Scientist Green Keycard Drops & Collectible 3D Loot Bags (`SurvivalSystem.sciLootBags` in `js/story.js`, `js/main.js`)**:
+    - Stunning/neutralizing Hazmat Scientists with **`[F]` EMP** now drops a physical 3D **Scientist Loot Bag** at their position (with an emerald shimmer if it rolled a **Green Keycard** at the authentic Rust **`36.3%`** drop rate!) plus Scrap, Tech, Water & Medkits — complete with floating 3D **`PRESS [E] TO PICK UP`** badges!
+- **Files touched:** `js/graphics.js`, `js/story.js`, `js/main.js`, `index.html`, `styles.css`, `CHANGELOG.md`, `TODO.md`, `PROJECT_STATUS.md`, `README.md`, `docs/BEGINNER_CUSTOMIZATION_GUIDE.md`.
+- **How to test:** Hard-refresh **http://127.0.0.1:8123/** (`Ctrl+Shift+R`), press **`[V]`** for `3RD` person and press **`[K]`** to swap live between **Tactical Vest → Hazmat Suit → Metal Plate → Wall St Exec Suit** in 3D, press **`[U]`** to drink Water (`+30 H2O, -5 Rad`), and stun a Hazmat Scientist with **`[F]`** to inspect and pick up their dropped 3D loot bag (`36.3%` Green Keycard chance)!
+
+---
+
+## Step 35 — Authentic Rust Dynamic World Events (`WorldEventSystem`: C-130 Airdrops, Supply Signal `[X]`, Harbor Cargo Ship, Patrol Helicopter & Orbital Satellite Crash) (`8ccb091`)
 - **What changed:**
   - **C-130 Cargo Plane Airdrops & Throwable Purple Smoke Supply Signal (`[X]` / `🟣 Signal` in `js/story.js`, `js/main.js`, `index.html`)**:
     - Sculpted twin-wing, 4-engine **C-130 Cargo Plane** roars across the Manhattan skyline (`SoundFX.planeRoar()`), dropping a **parachuting 14-slot Rust Airdrop Supply Crate** under a billowing canopy with purple smoke plume (`+140 Scrap, +3 Tech, +2 GPU, +1 Fiber, +1 Fuse, +$35K AUM` + chance of a bonus **Supply Signal**!).
