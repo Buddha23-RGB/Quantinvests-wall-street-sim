@@ -86,6 +86,7 @@
       </div>
       <div class="row">
         <button id="btn-sfx" class="btn btn-sm active" style="background:#264653; border-color:#4fb3eb;" title="Toggle procedural Web Audio SFX">SFX: ON</button>
+        <button id="btn-briefcase" class="btn btn-sm" style="background:#4f350d; border-color:#f5c841; color:#fef3c7;" title="Open Rust-Style Wall Street Briefcase Inventory [Tab / I]">💼 Bag [Tab]</button>
         <button id="btn-fish" class="btn btn-sm" style="background:#0c4a6e; border-color:#38bdf8; color:#e0f2fe;" title="Cast Handmade Fishing Rod near Battery Harbor, piers, or RHIB [Y]">🎣 Fish [Y]</button>
         <button id="btn-reset-hero" class="btn btn-sm">Hero 3/4</button>
         <button id="btn-reset-mon" class="btn btn-sm" title="Respawn crates, keycards, fuses, scientists and lock doors">Reset</button>
@@ -164,6 +165,7 @@
       <div class="section-lbl" style="padding-bottom:4px; border-bottom:1px solid rgba(255,255,255,0.1);">Jump To Monument Zones</div>
       <button class="jump-btn" data-spot="apartment" style="border-color:rgba(245,200,65,0.55); background:rgba(245,200,65,0.12);"><span style="color:#fef3c7;">My Apartment (40 Broad 4B)</span><span class="jump-tag" style="background:#f5c841;color:#070b14;">HOME</span></button>
       <button class="jump-btn" data-spot="qiHQ" style="border-color:rgba(0,242,254,0.45); background:rgba(0,242,254,0.09);"><span style="color:#cffafe;">QuantInvests.com HQ</span><span class="jump-tag" style="background:#00f2fe;color:#070b14;">MY FUND</span></button>
+      <button class="jump-btn" data-spot="qiHQ2F" style="border-color:rgba(245,200,65,0.48); background:rgba(245,200,65,0.09);"><span style="color:#fef3c7;">HQ 2F Glass Catwalk</span><span class="jump-tag" style="background:#f5c841;color:#070b14;">2F FLOOR</span></button>
       <button class="jump-btn" data-spot="hwLab" style="border-color:rgba(0,230,118,0.52); background:rgba(0,230,118,0.10);"><span style="color:#d1fae5;">AI Hardware Workbench</span><span class="jump-tag" style="background:#00e676;color:#070b14;">LAB [E]</span></button>
       <button class="jump-btn" data-spot="pipelineWall" style="border-color:rgba(168,85,247,0.5); background:rgba(168,85,247,0.12);"><span style="color:#e9d5ff;">HQ Pipeline Wall Screen</span><span class="jump-tag" style="background:#a855f7;color:#fff;">2D/3D [P]</span></button>
       <button class="jump-btn" data-spot="cafe" style="border-color:rgba(255,77,90,0.55); background:rgba(122,24,34,0.28);"><span style="color:#ffe4e6;">Café Bellini (Mobsters)</span><span class="jump-tag" style="background:#e63946;color:#fff;">STORY</span></button>
@@ -191,17 +193,18 @@
     </div>
   </div>
 
-  <!-- Rust Keycard, Electronics & Component Hotbar -->
+  <!-- Rust Keycard, Electronics & Component Hotbar (click any slot to open Briefcase [Tab]!) -->
   <div id="inv-strip">
-    <div id="slot-fuse" class="inv-slot">Fuse: 0</div>
-    <div id="slot-green" class="inv-slot">Green Card</div>
-    <div id="slot-blue" class="inv-slot">Blue Card</div>
-    <div id="slot-red" class="inv-slot">Red Card</div>
-    <div id="slot-comp" class="inv-slot">Tech: 0</div>
-    <div id="slot-gpu" class="inv-slot">GPU: 0</div>
-    <div id="slot-fiber" class="inv-slot">Fiber: 0</div>
-    <div id="slot-signal" class="inv-slot signal">Signal: 1</div>
-    <div id="slot-lgf" class="inv-slot lgf">LGF: 150</div>
+    <div id="slot-briefcase" class="inv-slot briefcase-btn" title="Open Wall Street Briefcase Inventory [Tab / I]">💼 Bag [Tab]</div>
+    <div id="slot-fuse" class="inv-slot" data-item="fuse" title="Click to inspect in Briefcase [Tab]">Fuse: 0</div>
+    <div id="slot-green" class="inv-slot" data-item="green" title="Click to inspect in Briefcase [Tab]">Green Card</div>
+    <div id="slot-blue" class="inv-slot" data-item="blue" title="Click to inspect in Briefcase [Tab]">Blue Card</div>
+    <div id="slot-red" class="inv-slot" data-item="red" title="Click to inspect in Briefcase [Tab]">Red Card</div>
+    <div id="slot-comp" class="inv-slot" data-item="tech" title="Click to inspect in Briefcase [Tab]">Tech: 0</div>
+    <div id="slot-gpu" class="inv-slot" data-item="gpu" title="Click to inspect in Briefcase [Tab]">GPU: 0</div>
+    <div id="slot-fiber" class="inv-slot" data-item="fiber" title="Click to inspect in Briefcase [Tab]">Fiber: 0</div>
+    <div id="slot-signal" class="inv-slot signal" data-item="signals" title="Click to inspect in Briefcase [Tab]">Signal: 1</div>
+    <div id="slot-lgf" class="inv-slot lgf" data-item="lgf" title="Click to inspect in Briefcase [Tab]">LGF: 150</div>
   </div>
 
   <div id="crosshair"></div>
@@ -352,7 +355,51 @@
         <button id="hq-tab-team" class="btn" style="border-color:#4ade80;">7. Team &amp; Bags 🏕️</button>
       </div>
 
+      <div id="hq-feedback" aria-live="polite"></div>
+
       <div id="hq-tab-content"></div>
+    </div>
+  </div>
+
+  <!-- Rust-Style Executive Wall Street Briefcase Inventory Modal ([Tab] / [I]) -->
+  <div id="briefcase-modal">
+    <div id="briefcase-card">
+      <div class="bc-hdr">
+        <div>
+          <div class="bc-title">💼 Wall Street Executive Briefcase <span style="font-size:10px; font-family:monospace; color:#00f2fe; background:rgba(0,242,254,0.12); border:1px solid rgba(0,242,254,0.35); padding:2px 6px; border-radius:3px;">[TAB / I]</span></div>
+          <div id="bc-sub" class="bc-sub">TITANIUM CARRY CASE • 0 / 24 SLOTS USED • CLICK ANY ITEM TO USE, MOUNT, OR PIN</div>
+        </div>
+        <div style="display:flex; gap:6px; align-items:center; flex-wrap:wrap;">
+          <button id="bc-open-hq" class="btn btn-sm" style="background:#082f42; border-color:#00f2fe; color:#cffafe;">🔧 HQ Workbench [B]</button>
+          <button id="bc-close" class="btn btn-sm">CLOSE [ESC / TAB]</button>
+        </div>
+      </div>
+
+      <div class="bc-body">
+        <!-- Left: Equipped Rust Attire & Vitals -->
+        <div class="bc-panel">
+          <div class="bc-sec-lbl"><span>🦺 Equipped Gear</span><span id="bc-prot-lbl" style="color:#00e676;">20% PROJ</span></div>
+          <div id="bc-gear-list" style="display:flex; flex-direction:column; gap:5px;"></div>
+          <div class="bc-sec-lbl" style="margin-top:4px;"><span>❤️ Live Vitals</span></div>
+          <div id="bc-vitals" style="font-family:monospace; font-size:10.5px; color:#cbd5e1; display:flex; flex-direction:column; gap:4px;"></div>
+        </div>
+
+        <!-- Center: 24-Slot Rust Briefcase Grid + Mounted 3D Rig Strip -->
+        <div class="bc-panel">
+          <div class="bc-sec-lbl"><span>💼 Briefcase Storage (24 Slots)</span><span id="bc-slot-cnt" style="color:#94a3b8;">0 / 24</span></div>
+          <div id="bc-grid" class="bc-grid"></div>
+          <div id="bc-rig-strip" style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; padding:7px 9px; background:rgba(0,230,118,0.08); border:1px solid rgba(0,230,118,0.28); border-radius:4px; font-size:10.5px;"></div>
+        </div>
+
+        <!-- Right: Selected Item Inspector & Quick-Use / Placement Actions -->
+        <div class="bc-panel" id="bc-inspector"></div>
+      </div>
+
+      <!-- Bottom: Rust 6-Slot Quick Action Belt -->
+      <div>
+        <div class="bc-sec-lbl" style="margin-bottom:5px;"><span>⚡ Quick-Access Tactical Belt (Click or Press Hotkey)</span></div>
+        <div id="bc-belt" class="bc-belt"></div>
+      </div>
     </div>
   </div>
 
@@ -931,13 +978,13 @@ out body; >; out skel qt;</textarea>
   </div>
 
   <!-- Modular Zero-CDN Standalone 3D Game Scripts (works on file:// and http://) -->
-  <script src="js/graphics.js?v=46"></script>
-  <script src="js/world.js?v=46"></script>
-  <script src="js/movement.js?v=46"></script>
-  <script src="js/curriculum.js?v=46"></script>
-  <script src="js/story.js?v=46"></script>
-  <script src="js/pipeline.js?v=46"></script>
-  <script src="js/companion.js?v=46"></script>
-  <script src="js/main.js?v=46"></script>
+  <script src="js/graphics.js?v=48"></script>
+  <script src="js/world.js?v=48"></script>
+  <script src="js/movement.js?v=48"></script>
+  <script src="js/curriculum.js?v=48"></script>
+  <script src="js/story.js?v=48"></script>
+  <script src="js/pipeline.js?v=48"></script>
+  <script src="js/companion.js?v=48"></script>
+  <script src="js/main.js?v=48"></script>
 </body>
 </html>

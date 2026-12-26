@@ -306,6 +306,7 @@ const TRAFFIC_SIGNALS = [
 const SPOTS = {
   apartment:   { x: 14.2, y: 14.0, z: 84.5, yaw: -0.34,   pitch: -0.04, orbit: [14, 16, 86, 0.72, 0.28, 48],  label: 'My Apartment (40 Broad 4B)', mode: 'fps' },
   qiHQ:        { x: 40,   y: 0.5,  z: 46,   yaw: Math.PI, pitch: 0.02, orbit: [40, 22, 55, 0.72, 0.30, 82],  label: 'QuantInvests.com HQ Interior', mode: 'fps' },
+  qiHQ2F:      { x: 40,   y: 4.65, z: 45.1, yaw: Math.PI, pitch: -0.22,orbit: [40, 12, 55, 0.52, 0.42, 34],  label: 'QuantInvests HQ — 2F Glass Catwalk', mode: 'fps' },
   hwLab:       { x: 46.2, y: 0.5,  z: 49.6, yaw: 0.0,     pitch: -0.22,orbit: [46.2, 2.2, 47.0, 0.5, 0.48, 8], label: 'HQ Personal AI Hardware Workbench', mode: 'fps' },
   pipelineWall:{ x: 40,   y: 0.5,  z: 57.8, yaw: Math.PI, pitch: 0.04, orbit: [40, 6, 62, 0.25, 0.22, 24],   label: 'QuantInvests Pipeline Wall Screen', mode: 'fps' },
   cafe:        { x: -19.2,y: 0.24, z: 56.0, yaw: Math.PI/2,pitch: 0.04, orbit: [-34, 9, 56, 1.15, 0.32, 46],  label: 'Café Bellini (Mobster Lounge)', mode: 'fps' },
@@ -1271,30 +1272,43 @@ function buildManhattanWorld() {
   addCylinder(baseWorld, 'solid', fhX, 4.4, fhZ + 14.2, 0.45, 0.55, 2.6, 8, [0.28, 0.36, 0.30]);
   addCrate(fhX + 12, 0, fhZ + 14, 2);
 
-  // --- QUANTINVESTS.COM BRICK-AND-MORTAR HQ SHELL & DAY-1 SEED LOFT INTERIOR (X: 27..53, Z: 43..67, Y=0.5m) ---
+  // --- QUANTINVESTS.COM EXECUTIVE TRADING FLOOR & 2F GLASS CATWALK ATRIUM (X: 27..53, Z: 43..67, Y=0.5m & 2F Y=4.65m) ---
   {
-    const qiTeal = [0.00, 0.95, 1.00], qiObs = [0.05, 0.07, 0.12], qiSteel = [0.18, 0.22, 0.30], brick = [0.64, 0.38, 0.30];
-    // Floor slab + walkable interior floor zone + entry stairs
-    addBox(baseWorld, 'floorTile', 40, 0.25, 55, 26, 0.5, 24, [0.24, 0.28, 0.35], { uvTile: 4 });
+    const qiTeal = [0.00, 0.95, 1.00], qiAmber = [1.00, 0.72, 0.20], qiViolet = [0.66, 0.36, 0.98];
+    const qiObs = [0.05, 0.07, 0.12], qiSteel = [0.16, 0.20, 0.28], brick = [0.64, 0.38, 0.30];
+    const leather = [0.11, 0.12, 0.14], woodBaffle = [0.58, 0.36, 0.18];
+
+    // 1F Dark Polished Slate Floor Slab + Walkable Floor Zone + Broad Entry Steps
+    addBox(baseWorld, 'floorTile', 40, 0.25, 55, 26, 0.5, 24, [0.18, 0.22, 0.28], { uvTile: 5 });
     floorZones.push({ minX: 27.2, maxX: 52.8, minZ: 43.2, maxZ: 66.8, y0: 0.5, y1: 0.5, axis: null });
     addStairs(baseWorld, 'marble', 35.5, 44.5, 40.0, 43.2, 0.0, 0.5, 3, [0.76, 0.78, 0.80]);
-    // Outer brick perimeter walls + sleek glass/steel entrance vestibule
-    addBox(baseWorld, 'marble', 31.2, 4.2, 43.2, 8.8,  7.8, 1.0, brick, { collide: true, uvTile: 8 });
-    addBox(baseWorld, 'marble', 48.8, 4.2, 43.2, 8.8,  7.8, 1.0, brick, { collide: true, uvTile: 8 });
-    addBox(baseWorld, 'marble', 40.0, 6.8, 43.2, 9.2,  2.6, 1.1, [0.09, 0.12, 0.18]);
+
+    // Outer Architectural Brick + Panoramic Upper Skyline Glass Curtain Wall & Exposed Steel Atrium Columns
+    addBox(baseWorld, 'marble', 31.2, 2.7, 43.2, 8.8,  4.8, 1.0, brick, { collide: true, uvTile: 8 });
+    addBox(baseWorld, 'marble', 48.8, 2.7, 43.2, 8.8,  4.8, 1.0, brick, { collide: true, uvTile: 8 });
+    // Panoramic dark-tinted upper glass windows overlooking Wall St & NYSE (Ref #1 skyline window wall!)
+    addBox(baseWorld, 'porticoGlass', 31.2, 6.6, 43.2, 8.6, 3.0, 0.45, [0.58, 0.84, 0.96], { uvTile: 6 });
+    addBox(baseWorld, 'porticoGlass', 48.8, 6.6, 43.2, 8.6, 3.0, 0.45, [0.58, 0.84, 0.96], { uvTile: 6 });
+    addBox(baseWorld, 'solid',  40.0, 6.9, 43.2, 9.2,  2.8, 1.1, [0.07, 0.10, 0.16]);
     addBox(baseWorld, 'solid',  35.6, 3.0, 43.2, 0.28, 5.0, 1.15, qiSteel);
     addBox(baseWorld, 'solid',  44.4, 3.0, 43.2, 0.28, 5.0, 1.15, qiSteel);
     addBox(baseWorld, 'solid',  40.0, 5.45, 43.2, 9.0, 0.16, 1.18, qiTeal, { emissive: 0.95 });
-    addBox(baseWorld, 'marble', 27.2, 4.2, 55.0, 1.0,  7.8, 24.4, brick, { collide: true, uvTile: 8 });
-    addBox(baseWorld, 'marble', 52.8, 4.2, 55.0, 1.0,  7.8, 24.4, brick, { collide: true, uvTile: 8 });
-    addBox(baseWorld, 'marble', 40.0, 4.2, 66.8, 26.4, 7.8, 1.0, brick, { collide: true, uvTile: 8 });
-    addBox(baseWorld, 'qiBrand', 40.0, 6.8, 42.5, 14.5, 2.4, 0.2, [1,1,1], { uvStretch: true, emissive: 0.65 });
+    addBox(baseWorld, 'marble', 27.2, 4.4, 55.0, 1.0,  8.2, 24.4, brick, { collide: true, uvTile: 8 });
+    addBox(baseWorld, 'marble', 52.8, 4.4, 55.0, 1.0,  8.2, 24.4, brick, { collide: true, uvTile: 8 });
+    addBox(baseWorld, 'marble', 40.0, 4.4, 66.8, 26.4, 8.2, 1.0, brick, { collide: true, uvTile: 8 });
+    addBox(baseWorld, 'qiBrand', 40.0, 6.9, 42.5, 14.5, 2.4, 0.2, [1,1,1], { uvStretch: true, emissive: 0.72 });
+
+    // Exposed Dark-Steel Structural Atrium Columns & Subtle Cyan Edge Strips (Ref #2 Cyber-Wall Street frame!)
+    for (const [cx, cz] of [[32.0, 46.2],[48.0, 46.2],[32.0, 55.5],[48.0, 55.5],[32.0, 62.6],[48.0, 62.6]]) {
+      addBox(baseWorld, 'solid', cx, 4.35, cz, 0.34, 7.8, 0.34, [0.09, 0.12, 0.18]);
+      addBox(baseWorld, 'solid', cx, 4.35, cz + (cz < 55 ? 0.18 : -0.18), 0.08, 7.6, 0.04, qiTeal, { emissive: 0.55 });
+    }
 
     // GIANT INTERACTIVE PIPELINE MAP CINEMA WALL SCREEN (South Hero Wall X=40, Z=65.85 — Walk up & Press [E] or [P]!)
-    addBox(baseWorld, 'solid',        40.0, 4.15, 66.05, 16.4, 5.7, 0.36, qiObs);
-    addBox(baseWorld, 'solid',        40.0, 7.05, 65.98, 16.5, 0.14, 0.42, qiTeal, { emissive: 1.0 });
-    addBox(baseWorld, 'solid',        40.0, 1.25, 65.98, 16.5, 0.14, 0.42, [0.66, 0.33, 0.97], { emissive: 0.95 });
-    addBox(baseWorld, 'pipelineWall', 40.0, 4.15, 65.82, 15.6, 5.2, 0.08, [1,1,1], { uvStretch: true, emissive: 0.92 });
+    addBox(baseWorld, 'solid',        40.0, 4.25, 66.05, 16.4, 5.8, 0.36, qiObs);
+    addBox(baseWorld, 'solid',        40.0, 7.20, 65.98, 16.5, 0.14, 0.42, qiTeal, { emissive: 1.0 });
+    addBox(baseWorld, 'solid',        40.0, 1.25, 65.98, 16.5, 0.14, 0.42, qiViolet, { emissive: 0.95 });
+    addBox(baseWorld, 'pipelineWall', 40.0, 4.25, 65.82, 15.6, 5.3, 0.08, [1,1,1], { uvStretch: true, emissive: 0.92 });
     // Glowing Interactive Entry Pedestal right in front of the Giant Pipeline Wall Screen (X=40, Z=61.4)
     addBox(baseWorld, 'solid',    40.0, 0.56, 61.4, 3.8, 0.10, 1.6, qiObs);
     addBox(baseWorld, 'solid',    40.0, 0.62, 61.4, 3.6, 0.04, 1.4, qiTeal, { emissive: 0.95 });
@@ -1313,64 +1327,181 @@ function buildManhattanWorld() {
     addBox(baseWorld, 'marble',   40.0, 1.84, 48.5, 4.78, 0.10, 1.38, [0.88, 0.90, 0.92]);
     addBox(baseWorld, 'solid',    40.0, 0.62, 47.86, 4.5, 0.12, 0.06, qiTeal, { emissive: 1.0 });
     addBox(baseWorld, 'solid',    40.0, 1.72, 47.86, 4.5, 0.08, 0.06, qiTeal, { emissive: 0.95 });
-    // Triple Angled Live Quant Terminal Screens on Reception Desk
     addBox(baseWorld, 'qiScreen', 40.0, 2.38, 48.5, 1.75, 0.92, 0.08, [1,1,1], { uvStretch: true, emissive: 0.88 });
     addBox(baseWorld, 'qiScreen', 38.4, 2.32, 48.65, 1.20, 0.78, 0.08, [1,1,1], { rotY:  0.26, uvStretch: true, emissive: 0.82 });
     addBox(baseWorld, 'qiScreen', 41.6, 2.32, 48.65, 1.20, 0.78, 0.08, [1,1,1], { rotY: -0.26, uvStretch: true, emissive: 0.82 });
 
-    // North-West Executive Client Lounge (Charcoal Rug, Leather L-Sofa, Walnut Coffee Table & Indoor Tree)
-    addBox(baseWorld, 'solid', 31.4, 0.52, 47.2, 5.6, 0.04, 5.2, [0.16, 0.20, 0.25]);
-    addBox(baseWorld, 'solid', 29.0, 0.95, 47.2, 1.05, 0.88, 3.6, [0.18, 0.16, 0.16], { collide: true }); // Sofa back
-    addBox(baseWorld, 'solid', 29.55, 0.76, 47.2, 1.25, 0.44, 3.4, [0.24, 0.22, 0.21]); // Sofa cushions
-    addBox(baseWorld, 'woodPanel', 31.6, 0.80, 47.2, 1.35, 0.52, 2.1, [0.92, 0.88, 0.84]); // Walnut coffee table
-    addBox(baseWorld, 'solid', 31.6, 1.08, 47.2, 1.22, 0.05, 1.96, qiTeal, { emissive: 0.45 });
-    // Sleek Indoor Potted Ficus Tree in Corner Planter
-    addBox(baseWorld, 'solid', 29.2, 0.95, 44.6, 0.95, 0.90, 0.95, qiSteel);
-    addCylinder(baseWorld, 'solid', 29.2, 2.0, 44.6, 0.10, 0.14, 1.6, 6, [0.36, 0.24, 0.16]);
-    addCylinder(baseWorld, 'solid', 29.2, 3.1, 44.6, 0.55, 0.95, 1.3, 8, [0.16, 0.42, 0.24]);
-
-    // Wall-Mounted Live Institutional Displays & Warm Walnut Acoustic Wall Slats
-    addBox(baseWorld, 'qiBrand',   27.85, 3.6, 47.4, 0.14, 2.8, 5.6, [1,1,1], { uvStretch: true, emissive: 0.78 });
-    addBox(baseWorld, 'solid',     52.18, 3.6, 47.4, 0.16, 3.2, 6.2, qiObs);
-    addBox(baseWorld, 'nyseBoard', 52.08, 3.6, 47.4, 0.08, 2.8, 5.8, [1,1,1], { uvStretch: true, emissive: 0.82 });
-    for (const wz of [52.0, 56.5, 61.0]) {
-      addBox(baseWorld, 'woodPanel', 27.82, 4.1, wz, 0.22, 6.8, 1.4, [0.86, 0.82, 0.76]);
-      addBox(baseWorld, 'woodPanel', 52.18, 4.1, wz, 0.22, 6.8, 1.4, [0.86, 0.82, 0.76]);
+    // REF #1 — TWIN CONTINUOUS OBSIDIAN QUANT TRADING BENCHES WITH GLOWING LAPTOPS, MONITORS & LEATHER SWIVEL CHAIRS!
+    for (const benchX of [34.4, 45.6]) {
+      const innerSign = benchX < 40 ? 1 : -1;
+      // Sleek matte-obsidian continuous bench desk (7.2m long, 1.6m wide) + glowing recessed cyan desk spine
+      addBox(baseWorld, 'solid', benchX, 1.22, 55.6, 1.62, 0.10, 7.2, [0.06, 0.08, 0.11], { collide: true });
+      addBox(baseWorld, 'solid', benchX, 0.86, 52.3, 1.48, 0.68, 0.16, [0.10, 0.12, 0.16]);
+      addBox(baseWorld, 'solid', benchX, 0.86, 55.6, 1.48, 0.68, 0.16, [0.10, 0.12, 0.16]);
+      addBox(baseWorld, 'solid', benchX, 0.86, 58.9, 1.48, 0.68, 0.16, [0.10, 0.12, 0.16]);
+      addBox(baseWorld, 'solid', benchX, 1.28, 55.6, 0.08, 0.03, 7.0, qiTeal, { emissive: 0.95 });
+      addBox(baseWorld, 'solid', benchX + innerSign * 0.80, 1.15, 55.6, 0.04, 0.05, 7.1, qiAmber, { emissive: 0.65 });
+      // 4 Double-Sided Trading Stations along each bench (angled laptops + cyan monitors + black leather executive swivel chairs!)
+      for (const tz of [52.9, 54.7, 56.5, 58.3]) {
+        // Angled cyan-glowing laptops & monitors facing both West and East traders
+        addBox(baseWorld, 'solid',    benchX - 0.34, 1.30, tz, 0.44, 0.03, 0.34, [0.12, 0.14, 0.18]);
+        addBox(baseWorld, 'qiScreen', benchX - 0.14, 1.54, tz, 0.05, 0.42, 0.56, [1,1,1], { uvStretch: true, emissive: 0.92 });
+        addBox(baseWorld, 'solid',    benchX + 0.34, 1.30, tz, 0.44, 0.03, 0.34, [0.12, 0.14, 0.18]);
+        addBox(baseWorld, 'qiScreen', benchX + 0.14, 1.54, tz, 0.05, 0.42, 0.56, [1,1,1], { uvStretch: true, emissive: 0.92 });
+        // Warm amber executive espresso mug accent on desk
+        addCylinder(baseWorld, 'solid', benchX - innerSign * 0.54, 1.33, tz + 0.36, 0.045, 0.04, 0.11, 6, qiAmber, 0.35);
+        // Sculpted Black Leather Executive Swivel Chair on the outer trader side
+        const chX = benchX - innerSign * 1.18;
+        addCylinder(baseWorld, 'solid', chX, 0.58, tz, 0.34, 0.38, 0.06, 6, qiSteel); // 5-star caster base
+        addCylinder(baseWorld, 'solid', chX, 0.78, tz, 0.045, 0.045, 0.36, 6, [0.55, 0.58, 0.62]); // Chrome pneumatic stalk
+        addBox(baseWorld, 'solid', chX, 0.98, tz, 0.62, 0.12, 0.60, leather); // Cushioned seat
+        addBox(baseWorld, 'solid', chX - innerSign * 0.28, 1.44, tz, 0.12, 0.84, 0.56, leather); // Tall leather backrest
+        addBox(baseWorld, 'solid', chX - innerSign * 0.26, 1.92, tz, 0.11, 0.18, 0.36, [0.15, 0.17, 0.20]); // Sculpted headrest
+      }
     }
-    // South-West Founder's Seed Desk & Chair (always present at Tier 1!)
-    addBox(baseWorld, 'woodPanel', 30.8, 0.96, 64.2, 3.2, 0.90, 1.4, [0.94, 0.88, 0.82], { collide: true });
-    addBox(baseWorld, 'qiScreen',  30.8, 1.76, 64.4, 1.45, 0.68, 0.08, [1,1,1], { uvStretch: true, emissive: 0.82 });
-    addBox(baseWorld, 'solid',     30.8, 0.96, 62.7, 0.78, 0.16, 0.78, qiObs);
-    addBox(baseWorld, 'solid',     30.8, 1.48, 62.35, 0.76, 0.96, 0.16, qiObs);
+
+    // REF #1 — LEFT (WEST) WALL: TOWERING 3-PANEL FLOOR-TO-CEILING HOLOGRAPHIC CYAN TELEMETRY WALL!
+    addBox(baseWorld, 'solid', 27.80, 4.45, 56.2, 0.14, 6.2, 12.6, qiObs);
+    for (const pz of [52.2, 56.2, 60.2]) {
+      addBox(baseWorld, 'qiHoloChart', 27.90, 4.45, pz, 0.06, 5.7, 3.72, [1,1,1], { uvStretch: true, emissive: 0.96 });
+    }
+    addBox(baseWorld, 'solid', 27.92, 7.45, 56.2, 0.08, 0.10, 12.6, qiTeal, { emissive: 1.0 });
+    addBox(baseWorld, 'solid', 27.92, 1.42, 56.2, 0.08, 0.10, 12.6, qiTeal, { emissive: 0.90 });
+
+    // REF #1 — RIGHT (EAST) WALL: STACKED GLOWING AMBER LED QUOTE MATRIX + CYAN ORDER-BOOK BOARDS!
+    addBox(baseWorld, 'solid', 52.20, 4.45, 55.6, 0.14, 6.0, 12.2, qiObs);
+    for (const pz of [51.8, 55.6, 59.4]) {
+      addBox(baseWorld, 'qiAmberBoard', 52.10, 4.45, pz, 0.06, 5.5, 3.60, [1,1,1], { uvStretch: true, emissive: 0.96 });
+    }
+    addBox(baseWorld, 'solid', 52.08, 7.35, 55.6, 0.08, 0.10, 12.2, qiAmber, { emissive: 1.0 });
+    addBox(baseWorld, 'solid', 52.08, 1.52, 55.6, 0.08, 0.10, 12.2, qiTeal, { emissive: 0.90 });
+
+    // Corner Potted Executive Ficus Trees framing the panoramic North windows (Ref #1 greenery!)
+    for (const [tx, tz] of [[33.4, 44.6], [45.0, 44.6]]) {
+      addBox(baseWorld, 'solid', tx, 0.92, tz, 0.85, 0.84, 0.85, qiSteel);
+      addCylinder(baseWorld, 'solid', tx, 1.95, tz, 0.09, 0.13, 1.5, 6, [0.36, 0.24, 0.16]);
+      addEllipsoid(baseWorld, 'solid', tx, 2.95, tz, 0.72, 0.78, 0.72, 0, [0.14, 0.42, 0.24], 0, 8, 5);
+    }
+
+    // Wall-Mounted North-Bay Brand Sign + South-West Founder's Seed Desk
+    addBox(baseWorld, 'qiBrand',   27.85, 3.2, 46.6, 0.14, 2.2, 4.4, [1,1,1], { uvStretch: true, emissive: 0.78 });
+    addBox(baseWorld, 'woodPanel', 31.2, 0.96, 64.2, 3.0, 0.90, 1.4, [0.94, 0.88, 0.82], { collide: true });
+    addBox(baseWorld, 'qiScreen',  31.2, 1.76, 64.4, 1.45, 0.68, 0.08, [1,1,1], { uvStretch: true, emissive: 0.82 });
+    addBox(baseWorld, 'solid',     31.2, 0.96, 62.7, 0.78, 0.16, 0.78, qiObs);
+    addBox(baseWorld, 'solid',     31.2, 1.48, 62.35, 0.76, 0.96, 0.16, qiObs);
 
     // North-East PERSONAL AI HARDWARE ASSEMBLY WORKBENCH (X=46.2, Z=47.0 — Interactive [E]!)
-    // As you install Motherboard, CPU, RAM, NVMe, GPUs & Liquid Cooling in the AI Hardware Lab, every 3D part physically builds on top!
     {
       const bx = 46.2, bz = 47.0;
       addBox(baseWorld, 'solid', bx, 0.52, bz, 3.8, 0.04, 2.4, [0.08, 0.14, 0.20]);
-      addBox(baseWorld, 'solid', bx, 0.53, bz + 1.15, 3.6, 0.04, 0.08, qiTeal, { emissive: 0.95 }); // Floor approach LED strip
-      // Heavy industrial ESD workbench frame & slate tabletop (top surface at Y = 1.48m)
+      addBox(baseWorld, 'solid', bx, 0.53, bz + 1.15, 3.6, 0.04, 0.08, qiTeal, { emissive: 0.95 });
       addBox(baseWorld, 'solid', bx, 1.42, bz, 3.35, 0.12, 1.55, [0.16, 0.19, 0.24], { collide: true });
       for (const lx of [-1.52, 1.52]) for (const lz of [-0.66, 0.66]) {
         addBox(baseWorld, 'solid', bx + lx, 0.94, bz + lz, 0.12, 0.88, 0.12, qiSteel);
       }
-      addBox(baseWorld, 'solid', bx, 0.82, bz, 3.1, 0.08, 1.25, qiObs); // Lower hardware parts shelf
-      // Anti-static ESD assembly mat on tabletop + glowing cyan front apron strip
+      addBox(baseWorld, 'solid', bx, 0.82, bz, 3.1, 0.08, 1.25, qiObs);
       addBox(baseWorld, 'solid', bx + 0.18, 1.49, bz, 2.15, 0.03, 1.18, [0.06, 0.22, 0.30]);
       addBox(baseWorld, 'solid', bx, 1.38, bz + 0.78, 3.25, 0.07, 0.04, qiTeal, { emissive: 0.95 });
-      // Overhead steel gantry + bright white/cyan LED electronics task light bar
       for (const lx of [-1.52, 1.52]) addBox(baseWorld, 'solid', bx + lx, 2.12, bz - 0.68, 0.10, 1.42, 0.10, qiSteel);
       addBox(baseWorld, 'solid', bx, 2.82, bz - 0.36, 3.20, 0.10, 0.72, qiObs);
       addBox(baseWorld, 'solid', bx, 2.75, bz - 0.18, 2.95, 0.06, 0.18, [0.92, 0.99, 1.0], { emissive: 1.0 });
-      // Magnetic precision tool tray & live diagnostic oscilloscope screen on back-left of bench
       addBox(baseWorld, 'solid',    bx - 1.18, 1.72, bz - 0.42, 0.72, 0.48, 0.22, qiObs);
       addBox(baseWorld, 'qiScreen', bx - 1.18, 1.72, bz - 0.29, 0.62, 0.38, 0.04, [1,1,1], { uvStretch: true, emissive: 0.92 });
-      addBox(baseWorld, 'solid',    bx + 1.38, 1.51, bz + 0.35, 0.38, 0.05, 0.28, [0.76, 0.80, 0.84]); // Magnetic screw tray
+      addBox(baseWorld, 'solid',    bx + 1.38, 1.51, bz + 0.35, 0.38, 0.05, 0.28, [0.76, 0.80, 0.84]);
     }
 
-    // Overhead Linear Architectural LED Ceiling Light Strips (hidden cleanly in Int Cutaway!)
-    for (const lx of [34.0, 40.0, 46.0]) {
-      addBox(exteriorShell, 'solid', lx, 7.65, 55.0, 0.28, 0.12, 18.5, [0.85, 0.98, 0.96], { emissive: 0.92, bottomFace: true });
+    // =========================================================================
+    // REF #2 — WALKABLE 2F GLASS-RAILED QUANT CATWALK MEZZANINE (Y = 4.65m)
+    // Steel-and-Glass Staircase + U-Shaped Glass Balcony + Floating Holo Charts!
+    // =========================================================================
+    const mezY = 4.65;
+    // 1. Walkable Steel-and-Glass Staircase ascending North along West Wall (X: 28.0..30.2, Z: 51.6 -> 45.4)
+    addStairs(baseWorld, 'solid', 28.0, 30.2, 51.6, 45.4, 0.50, mezY, 14, [0.16, 0.20, 0.26]);
+    // Cyan glowing stair nosing light bar + sleek steel stringer & glass handrail
+    addLimbSegment(baseWorld, 'solid', [30.25, 0.55, 51.6], [30.25, mezY + 0.05, 45.4], 0.07, 0.07, 6, qiSteel);
+    addLimbSegment(baseWorld, 'solid', [30.25, 1.48, 51.6], [30.25, mezY + 0.98, 45.4], 0.05, 0.05, 6, qiTeal, 0.92);
+    // 2. North 2F Glass Catwalk Bridge spanning directly above main entrance (X: 27.8..52.2, Z: 43.8..46.2)
+    addBox(baseWorld, 'solid', 40.0, mezY - 0.14, 45.0, 24.4, 0.28, 2.4, [0.10, 0.14, 0.20], { bottomFace: true });
+    addBox(baseWorld, 'solid', 40.0, mezY - 0.01, 46.16, 24.4, 0.06, 0.08, qiTeal, { emissive: 0.95 });
+    addBox(baseWorld, 'porticoGlass', 40.0, mezY + 0.55, 46.18, 16.4, 1.05, 0.08, [0.64, 0.90, 1.00]);
+    addBox(baseWorld, 'solid', 40.0, mezY + 1.08, 46.18, 16.6, 0.07, 0.10, qiTeal, { emissive: 0.95 });
+    floorZones.push({ minX: 27.8, maxX: 52.2, minZ: 43.8, maxZ: 46.2, y0: mezY, y1: mezY, axis: null });
+
+    // 3. West & East 2F Overlook Catwalk Galleries (with translucent glass balustrades overlooking the trading pit!)
+    // West Gallery connector (X: 30.2..31.8, Z: 46.0..51.8) + South balcony (X: 27.8..31.8, Z: 51.6..62.6)
+    addBox(baseWorld, 'solid', 31.0, mezY - 0.14, 48.9, 1.6, 0.28, 5.8, [0.10, 0.14, 0.20], { bottomFace: true });
+    addBox(baseWorld, 'solid', 29.8, mezY - 0.14, 57.1, 4.0, 0.28, 11.0, [0.10, 0.14, 0.20], { bottomFace: true });
+    addBox(baseWorld, 'porticoGlass', 31.78, mezY + 0.55, 54.4, 0.08, 1.05, 16.4, [0.64, 0.90, 1.00]);
+    addBox(baseWorld, 'solid', 31.78, mezY + 1.08, 54.4, 0.10, 0.07, 16.4, qiTeal, { emissive: 0.95 });
+    floorZones.push({ minX: 30.2, maxX: 31.8, minZ: 46.0, maxZ: 51.8, y0: mezY, y1: mezY, axis: null });
+    floorZones.push({ minX: 27.8, maxX: 31.8, minZ: 51.6, maxZ: 62.6, y0: mezY, y1: mezY, axis: null });
+    // East Gallery balcony (X: 48.2..52.2, Z: 46.0..62.6) + 2F Analyst Terminal Desks
+    addBox(baseWorld, 'solid', 50.2, mezY - 0.14, 54.3, 4.0, 0.28, 16.6, [0.10, 0.14, 0.20], { bottomFace: true });
+    addBox(baseWorld, 'porticoGlass', 48.22, mezY + 0.55, 54.4, 0.08, 1.05, 16.4, [0.64, 0.90, 1.00]);
+    addBox(baseWorld, 'solid', 48.22, mezY + 1.08, 54.4, 0.10, 0.07, 16.4, qiTeal, { emissive: 0.95 });
+    floorZones.push({ minX: 48.2, maxX: 52.2, minZ: 46.0, maxZ: 62.6, y0: mezY, y1: mezY, axis: null });
+    // Elevated 2F Quant Analyst Workstations tucked cleanly against outer East & West mezzanine rails
+    for (const [dx, facing] of [[51.1, -1], [28.9, 1]]) {
+      for (const dz of [53.6, 58.6]) {
+        addBox(baseWorld, 'solid', dx, mezY + 0.72, dz, 0.95, 0.08, 2.2, [0.08, 0.10, 0.14]);
+        addBox(baseWorld, 'qiScreen', dx - facing * 0.25, mezY + 1.06, dz - 0.50, 0.06, 0.46, 0.74, [1,1,1], { uvStretch: true, emissive: 0.92 });
+        addBox(baseWorld, 'qiScreen', dx - facing * 0.25, mezY + 1.06, dz + 0.50, 0.06, 0.46, 0.74, [1,1,1], { uvStretch: true, emissive: 0.92 });
+      }
+    }
+
+    // 4. REF #3 — TWIN SUSPENDED 360° OCTAGONAL OVERHEAD TICKER RING HALOS OVER THE TRADING PODS (Y = 3.55m)!
+    for (const podX of [34.4, 45.6]) {
+      const podZ = 55.6, ringY = 3.55, rad = 2.05;
+      // Twin slender steel suspension rods up to the atrium roof beams
+      addCylinder(exteriorShell, 'solid', podX - 0.9, 5.75, podZ, 0.04, 0.04, 4.0, 5, qiSteel);
+      addCylinder(exteriorShell, 'solid', podX + 0.9, 5.75, podZ, 0.04, 0.04, 4.0, 5, qiSteel);
+      // 8 angled octagonal display fascia panels + glowing electric-cyan top/bottom halo rings!
+      for (let s = 0; s < 8; s++) {
+        const ang = (s / 8) * Math.PI * 2;
+        const fx = podX + Math.sin(ang) * rad, fz = podZ + Math.cos(ang) * rad;
+        const tex = (s % 2 === 0) ? 'qiAmberBoard' : 'qiScreen';
+        addBox(baseWorld, 'solid', fx, ringY, fz, 1.56, 0.74, 0.12, qiObs, { rotY: ang });
+        addBox(baseWorld, tex, fx + Math.sin(ang) * 0.07, ringY, fz + Math.cos(ang) * 0.07, 1.44, 0.58, 0.04, [1,1,1], { rotY: ang, uvStretch: true, emissive: 0.95 });
+        addBox(baseWorld, 'solid', fx + Math.sin(ang) * 0.06, ringY + 0.39, fz + Math.cos(ang) * 0.06, 1.62, 0.06, 0.08, qiTeal, { rotY: ang, emissive: 1.0 });
+        addBox(baseWorld, 'solid', fx + Math.sin(ang) * 0.06, ringY - 0.39, fz + Math.cos(ang) * 0.06, 1.62, 0.06, 0.08, s % 2 === 0 ? qiAmber : qiTeal, { rotY: ang, emissive: 0.95 });
+      }
+      // Subtle glowing capital-reserve gold coin stacks flanking the center of each trading bench (Ref #2!)
+      for (const [cx, cz, ch] of [[podX - 0.65, 51.85, 0.24], [podX + 0.65, 51.85, 0.34]]) {
+        addCylinder(baseWorld, 'solid', cx, 1.27 + ch * 0.5, cz, 0.11, 0.11, ch, 8, [0.98, 0.78, 0.16], 0.55);
+      }
+    }
+
+    // 5. REF #2 & #3 — GIANT SUSPENDED CENTRAL MULTI-TIER CURVED MARKET JUMBOTRON (Y = 5.4..7.2m, visible from 1F & 2F Catwalk!)
+    {
+      const jx = 40.0, jz = 55.2;
+      addCylinder(exteriorShell, 'solid', jx - 2.6, 7.35, jz, 0.07, 0.07, 1.6, 6, qiSteel);
+      addCylinder(exteriorShell, 'solid', jx + 2.6, 7.35, jz, 0.07, 0.07, 1.6, 6, qiSteel);
+      // Center main dual-tier curved screen (facing North toward Entrance & 2F Catwalk Bridge, plus rear telemetry!)
+      addBox(exteriorShell, 'solid',       jx, 6.15, jz, 4.4, 2.05, 0.28, qiObs);
+      addBox(exteriorShell, 'qiHoloChart', jx, 6.15, jz - 0.16, 4.18, 1.88, 0.04, [1,1,1], { uvStretch: true, emissive: 0.98 });
+      addBox(exteriorShell, 'qiAmberBoard',jx, 6.15, jz + 0.16, 4.18, 1.88, 0.04, [1,1,1], { uvStretch: true, emissive: 0.95 });
+      addBox(exteriorShell, 'solid',       jx, 7.20, jz, 4.5, 0.08, 0.34, qiTeal, { emissive: 1.0 });
+      addBox(exteriorShell, 'solid',       jx, 5.10, jz, 4.5, 0.08, 0.34, qiAmber, { emissive: 1.0 });
+      // Angled Left & Right Curved Jumbotron Wings
+      for (const sgn of [-1, 1]) {
+        const wx = jx + sgn * 3.55, wz = jz - 0.55, wyaw = sgn * -0.30;
+        addBox(exteriorShell, 'solid',        wx, 6.15, wz, 2.95, 1.95, 0.24, qiObs, { rotY: wyaw });
+        addBox(exteriorShell, 'qiAmberBoard', wx, 6.15, wz - 0.13, 2.76, 1.78, 0.04, [1,1,1], { rotY: wyaw, uvStretch: true, emissive: 0.96 });
+        addBox(exteriorShell, 'qiHoloChart',  wx, 6.15, wz + 0.13, 2.76, 1.78, 0.04, [1,1,1], { rotY: wyaw, uvStretch: true, emissive: 0.92 });
+        addBox(exteriorShell, 'solid',        wx, 7.15, wz, 3.05, 0.07, 0.28, qiViolet, { rotY: wyaw, emissive: 0.95 });
+      }
+    }
+
+    // REF #1 — ARCHITECTURAL WARM TIMBER-SLAT CEILING LOUVERS + GOLDEN LINEAR LED CHANNELS (hidden cleanly in Int Cutaway!)
+    for (let cx = 28.8; cx <= 51.4; cx += 1.6) {
+      addBox(exteriorShell, 'woodPanel', cx, 8.02, 55.0, 0.34, 0.46, 22.4, woodBaffle, { bottomFace: true });
+    }
+    for (let cx = 29.6; cx <= 50.6; cx += 3.2) {
+      addBox(exteriorShell, 'solid', cx, 7.82, 55.0, 0.12, 0.08, 21.6, qiAmber, { emissive: 1.0, bottomFace: true });
+    }
+    // Exposed Dark-Steel Structural Ceiling Cross-Beams
+    for (const bz of [47.2, 55.0, 62.6]) {
+      addBox(exteriorShell, 'solid', 40.0, 7.62, bz, 24.4, 0.24, 0.32, [0.08, 0.10, 0.14], { bottomFace: true });
     }
   }
 
@@ -2889,6 +3020,7 @@ function isModalOpen() {
     (typeof mapOpen !== 'undefined' && mapOpen) ||
     (typeof roadmapModal !== 'undefined' && roadmapModal && roadmapModal.classList.contains('open')) ||
     (typeof hqModal !== 'undefined' && hqModal && hqModal.classList.contains('open')) ||
+    (typeof briefcaseModal !== 'undefined' && briefcaseModal && briefcaseModal.classList.contains('open')) ||
     (typeof geoModal !== 'undefined' && geoModal && geoModal.classList.contains('open')) ||
     (typeof pipelineModal !== 'undefined' && pipelineModal && pipelineModal.classList.contains('open')) ||
     (typeof CompanionSystem !== 'undefined' && CompanionSystem.mode === 'ipad') ||
@@ -2899,6 +3031,7 @@ function closeAllModals(except) {
   if (except !== 'map' && typeof mapOpen !== 'undefined' && mapOpen) toggleMap(false);
   if (except !== 'roadmap' && typeof roadmapModal !== 'undefined' && roadmapModal && roadmapModal.classList.contains('open')) toggleRoadmap(false);
   if (except !== 'hq' && typeof hqModal !== 'undefined' && hqModal && hqModal.classList.contains('open')) toggleHQModal(false);
+  if (except !== 'briefcase' && typeof briefcaseModal !== 'undefined' && briefcaseModal && briefcaseModal.classList.contains('open')) toggleBriefcaseModal(false);
   if (except !== 'geo' && typeof geoModal !== 'undefined' && geoModal && geoModal.classList.contains('open')) geoModal.classList.remove('open');
   if (except !== 'pipeline' && typeof pipelineModal !== 'undefined' && pipelineModal && pipelineModal.classList.contains('open')) togglePipelineModal(false);
   if (except !== 'companion' && typeof CompanionSystem !== 'undefined' && CompanionSystem.mode === 'ipad') CompanionSystem.setMode('minimized');

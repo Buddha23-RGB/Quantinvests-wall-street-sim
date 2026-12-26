@@ -5,6 +5,24 @@ For plain-English instructions on how to tweak any visual or gameplay setting ad
 
 ---
 
+## Steps 42 & 43 — Rust-Style Wall Street Executive Briefcase (`[Tab]` / `[I]`), HQ Purchase Verification & Redesigned 2-Story QuantInvests.com HQ Trading Floor
+- **What changed:**
+  - **Step 42 — Rust-Style Executive Wall Street Briefcase Inventory (`[Tab]` / `[I]`) + HQ Purchase & Mounting Feedback (`js/story.js`, `js/world.js`, `js/main.js`, `index.html`, `styles.css`)**:
+    - Built **`BriefcaseSystem`** (`#briefcase-modal`, registered in `isModalOpen()` / `closeAllModals()`): press **`[Tab]`** or **`[I]`** (or click **`💼 Bag [Tab]`** or ANY bottom hotbar slot!) to open a full Rust-style 3-column inventory screen:
+      - **Left:** Equipped Attire / Gear switcher (1-click swap between all 4 Rust outfits with live Rad/Proj protection %) + live Health/Stamina/Calories/H2O/Radiation/Comfort vitals.
+      - **Center:** **24-Slot Titanium Briefcase Grid** storing every owned item in one place (**Scrap**, **Tensor GPU Chips**, **Tech Trash**, **Optical Fiber Relays**, **Electric Fuses**, **Heavy Fuses**, **Green/Blue/Red Keycards**, **Low-Grade Fuel**, **Supply Signals**, **Large Medkits**, **Pure Water Bottles**, **Smuggled Harbor Cargo**, **Bait Worms**, **Caught Fish Cooler**, **Salvaged FREE 3D Hardware Parts**, and **Field Sleeping Bag**) + **Mounted 3D HQ Rig** summary strip.
+      - **Right:** **Item Inspector** showing exact slot number, storage/placement guidance, and 1-click actions (`Mount in AI Lab`, `Install in HQ Tiers`, `Use Now`, `Pin Target`, `Eat / Gut / Sell`, `Deploy Here`).
+      - **Bottom:** **6-Slot Rust Quick-Access Tactical Belt** (`AI iPad [C]`, `EMP [F]`, `Medkit [H]`, `Water [U]`, `Signal [X]`, `Fishing Rod [Y]`).
+    - Fixed invisible purchase confirmations by raising `#toast` to `z-index: 120` above all modals, adding a live emerald/amber **`#hq-feedback`** confirmation banner inside `#hq-modal` with 1-click **`🔧 Use / Mount →`** and **`💼 Inspect Briefcase [Tab]`** buttons, and making locked `Need Parts` buttons display exact missing resources (`Missing: 1 Tech Trash`, etc.) + a 1-click jump to `5. Parts Supply`.
+  - **Step 43 — QuantInvests.com HQ 2-Story Cyber-Wall Street Trading Floor & Walkable 2F Glass Catwalk (`js/graphics.js`, `js/world.js`, `js/story.js`, `js/main.js`, `index.html`)**:
+    - Added two new `512×512` power-of-two procedural textures: **`TEX.qiHoloChart`** (glowing cyan/violet candlestick & alpha-flow holographic wall) and **`TEX.qiAmberBoard`** (warm amber/gold macro quote matrix stacked over a cyan order-book depth display).
+    - Rebuilt **QuantInvests.com HQ** (`X: 27..53, Z: 43..67`) with twin obsidian continuous quant trading benches + black-leather executive swivel chairs, **twin suspended 360° octagonal overhead ticker ring halos**, a **giant suspended 3-wing central curved market jumbotron**, towering West cyan & East amber telemetry walls, warm architectural **timber-slat ceiling louvers with recessed golden LED strips**, panoramic upper skyline windows, corner Ficus trees, and a **walkable 2F Glass-Railed Catwalk Mezzanine (`Y = 4.65m`)** reached via a sleek steel-and-glass NW staircase (or **`HQ 2F Glass Catwalk`** Jump List button!).
+    - Populated HQ with **4 live 3D QuantInvests.com Analysts** (2 operating the 1F trading benches + 2 patrolling the elevated 2F glass catwalk gallery) and aligned `offices`/`workstations` HQ upgrades cleanly with zero overlap.
+- **Files touched:** `js/graphics.js`, `js/world.js`, `js/story.js`, `js/main.js`, `index.html`, `styles.css`, `CHANGELOG.md`, `PROJECT_STATUS.md`.
+- **How to test:** Hard-refresh **http://127.0.0.1:8123/** (`Ctrl+Shift+R`), press **`[Tab]`** (or **`[I]`**) to inspect your 24-slot **Wall Street Executive Briefcase** and click **Tensor GPU Chip** to jump straight to mounting; open **`QI HQ [B]` → `5. Parts Supply`** to see instant green Briefcase storage confirmations; and click **`QuantInvests.com HQ`** or **`HQ 2F Glass Catwalk`** to explore the redesigned 2-story trading floor!
+
+---
+
 ## Step 41 — Core Gameplay Mechanics, Vehicle Steering & Fluidity Overhaul
 - **What changed:**
   - **Fixed Inverted Car & RHIB Steering Wheels + Live 3D Front Wheels & Body Roll (`js/main.js`, `js/graphics.js`, `js/movement.js`)**:

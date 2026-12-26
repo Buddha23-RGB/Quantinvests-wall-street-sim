@@ -112,7 +112,7 @@ canvas#gl { display: block; width: 100vw; height: 100vh; }
 .jump-btn:hover { background: rgba(205,65,43,0.32); border-color: #cd412b; }
 .jump-tag { font-size: 9px; font-weight: 800; padding: 1px 4px; border-radius: 2px; text-transform: uppercase; }
 
-/* Rust Keycard & Component Hotbar */
+/* Rust Keycard & Component Hotbar (clickable — opens Wall St Briefcase [Tab]!) */
 #inv-strip {
   position: fixed; bottom: 12px; left: 50%; transform: translateX(-50%);
   display: flex; gap: 5px; z-index: 20; pointer-events: none; flex-wrap: wrap; justify-content: center;
@@ -121,7 +121,10 @@ canvas#gl { display: block; width: 100vw; height: 100vh; }
   min-width: 82px; padding: 6px 8px; text-align: center;
   background: rgba(16,19,23,0.88); border: 1px solid rgba(255,255,255,0.14);
   font-size: 10px; font-weight: 800; letter-spacing: 0.4px; text-transform: uppercase; color: #7e858c;
+  pointer-events: auto; cursor: pointer; transition: transform 0.1s, border-color 0.12s, background 0.12s;
 }
+.inv-slot:hover { transform: translateY(-2px); border-color: #f5c841; color: #fff; }
+.inv-slot.briefcase-btn { border-color: #f5c841; color: #fef3c7; background: rgba(72,48,14,0.92); }
 .inv-slot.fuse { border-color: #ffc83d; color: #fff2c2; background: rgba(112,82,18,0.86); }
 .inv-slot.green { border-color: #4cd964; color: #cbffd5; background: rgba(25,88,48,0.88); }
 .inv-slot.blue { border-color: #4aa8ff; color: #d6ecff; background: rgba(22,68,118,0.88); }
@@ -132,7 +135,7 @@ canvas#gl { display: block; width: 100vw; height: 100vh; }
 /* Crosshair & Interact Prompt */
 #crosshair { display: none; position: fixed; top: 50%; left: 50%; transform: translate(-50%,-50%); width: 6px; height: 6px; border-radius: 50%; background: rgba(255,255,255,0.88); box-shadow: 0 0 4px #000; pointer-events: none; z-index: 15; }
 #interact-prompt { display: none; position: fixed; top: 55%; left: 50%; transform: translateX(-50%); padding: 7px 14px; font-size: 12px; font-weight: 800; letter-spacing: 0.7px; text-transform: uppercase; pointer-events: none; z-index: 22; border-left: 3px solid #ffc83d; }
-#toast { position: fixed; bottom: 64px; left: 50%; transform: translateX(-50%); padding: 8px 14px; font-size: 12px; font-weight: 700; border-left: 4px solid #e0a832; opacity: 0; transition: opacity 0.22s; pointer-events: none; z-index: 30; text-align: center; }
+#toast { position: fixed; bottom: 64px; left: 50%; transform: translateX(-50%); padding: 8px 16px; font-size: 12px; font-weight: 800; border-left: 4px solid #00e676; background: rgba(9, 14, 22, 0.96); box-shadow: 0 8px 28px rgba(0,0,0,0.65); opacity: 0; transition: opacity 0.22s; pointer-events: none; z-index: 120; text-align: center; max-width: min(640px, 92vw); }
 
 /* Live Drivable Vehicle Digital Dashboard HUD */
 #drive-hud {
@@ -988,3 +991,90 @@ canvas#gl { display: block; width: 100vw; height: 100vh; }
 .hwi-why { font-size: 10.5px; color: #cbd5e1; line-height: 1.38; margin-top: 2px; }
 .hwi-metrics { font-family: monospace; font-size: 10px; font-weight: 800; color: #6ce88b; margin-top: 2px; }
 .hwi-foot { font-family: monospace; font-size: 9px; color: #94a3b8; border-top: 1px solid rgba(255,255,255,0.10); padding-top: 4px; margin-top: 2px; }
+
+/* Inline HQ Verification / Missing-Parts Feedback Banner */
+#hq-feedback {
+  display: none; padding: 8px 12px; border-radius: 4px; font-size: 11px; font-weight: 700;
+  align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+}
+#hq-feedback.show { display: flex; }
+#hq-feedback.ok { background: rgba(0, 230, 118, 0.14); border: 1px solid #00e676; color: #d1fae5; }
+#hq-feedback.warn { background: rgba(245, 200, 65, 0.14); border: 1px solid #f5c841; color: #fef3c7; }
+.qi-btn.needs-parts { background: rgba(148,163,184,0.10); border-color: rgba(245,200,65,0.45); color: #fcd34d; }
+.qi-btn.needs-parts:hover { background: rgba(245,200,65,0.20); border-color: #f5c841; color: #fff; }
+.hq-miss-tag { font-family: monospace; font-size: 9.5px; color: #fca5a5; margin-top: 3px; font-weight: 700; }
+
+/* Rust-Style Executive Wall Street Briefcase Inventory Modal ([Tab] / [I]) */
+#briefcase-modal {
+  position: fixed; inset: 0; background: rgba(6, 10, 16, 0.84); backdrop-filter: blur(8px);
+  display: none; align-items: center; justify-content: center; z-index: 56; padding: 14px;
+}
+#briefcase-modal.open { display: flex; }
+#briefcase-card {
+  width: min(1060px, 96vw); max-height: 92vh; overflow-y: auto;
+  background: linear-gradient(180deg, rgba(16, 21, 29, 0.98), rgba(10, 14, 20, 0.99));
+  border: 1px solid rgba(245, 200, 65, 0.42); border-top: 3px solid #f5c841;
+  box-shadow: 0 22px 64px rgba(0, 0, 0, 0.78);
+  padding: 14px 16px; display: flex; flex-direction: column; gap: 11px; border-radius: 6px;
+}
+.bc-hdr {
+  display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap;
+  border-bottom: 1px solid rgba(255,255,255,0.12); padding-bottom: 9px;
+}
+.bc-title { font-size: 15px; font-weight: 900; letter-spacing: 1.2px; text-transform: uppercase; color: #fef3c7; display: flex; align-items: center; gap: 8px; }
+.bc-sub { font-size: 10.5px; color: #94a3b8; font-family: monospace; margin-top: 2px; }
+.bc-body { display: grid; grid-template-columns: 230px 1fr 278px; gap: 12px; align-items: start; }
+@media (max-width: 900px) { .bc-body { grid-template-columns: 1fr; } }
+.bc-panel {
+  background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.10);
+  border-radius: 5px; padding: 10px; display: flex; flex-direction: column; gap: 8px;
+}
+.bc-sec-lbl {
+  font-family: monospace; font-size: 10px; font-weight: 900; letter-spacing: 0.9px;
+  text-transform: uppercase; color: #f5c841; display: flex; justify-content: space-between; align-items: center;
+}
+.bc-grid {
+  display: grid; grid-template-columns: repeat(6, 1fr); gap: 6px;
+}
+@media (max-width: 640px) { .bc-grid { grid-template-columns: repeat(4, 1fr); } }
+.bc-slot {
+  aspect-ratio: 1 / 1; background: rgba(7, 11, 18, 0.85);
+  border: 1px solid rgba(255,255,255,0.10); border-radius: 4px;
+  padding: 5px 4px; display: flex; flex-direction: column; align-items: center; justify-content: space-between;
+  position: relative; cursor: pointer; transition: border-color 0.12s, transform 0.1s, background 0.12s;
+  color: #e2e8f0; text-align: center; overflow: hidden;
+}
+.bc-slot.empty { cursor: default; opacity: 0.42; background: rgba(5, 8, 13, 0.65); }
+.bc-slot:not(.empty):hover { border-color: #f5c841; background: rgba(245, 200, 65, 0.12); transform: translateY(-1px); }
+.bc-slot.selected { border-color: #00f2fe !important; box-shadow: 0 0 0 1px #00f2fe inset, 0 0 12px rgba(0,242,254,0.28); background: rgba(0,242,254,0.12); }
+.bc-slot-ico { font-size: 21px; line-height: 1.1; margin-top: 2px; }
+.bc-slot-name { font-size: 8.5px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.2px; line-height: 1.15; color: #cbd5e1; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.bc-slot-qty {
+  position: absolute; top: 3px; right: 4px; font-family: monospace; font-size: 9.5px; font-weight: 900;
+  color: #fff; background: rgba(0,0,0,0.68); padding: 0 4px; border-radius: 3px;
+}
+.bc-slot-tag {
+  position: absolute; top: 3px; left: 3px; width: 6px; height: 6px; border-radius: 50%;
+}
+.bc-gear-btn {
+  width: 100%; text-align: left; padding: 6px 8px; border-radius: 4px;
+  background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.12);
+  color: #e2e8f0; font-size: 10.5px; font-weight: 700; cursor: pointer;
+  display: flex; flex-direction: column; gap: 2px;
+}
+.bc-gear-btn:hover { border-color: #f5c841; background: rgba(245,200,65,0.10); }
+.bc-gear-btn.active { border-color: #00e676; background: rgba(0,230,118,0.14); color: #fff; }
+.bc-belt {
+  display: grid; grid-template-columns: repeat(6, 1fr); gap: 6px;
+  padding-top: 6px; border-top: 1px solid rgba(255,255,255,0.10);
+}
+.bc-belt-slot {
+  background: rgba(12, 18, 28, 0.92); border: 1px solid rgba(56,189,248,0.28); border-radius: 4px;
+  padding: 6px 8px; cursor: pointer; display: flex; align-items: center; gap: 7px;
+  color: #e2e8f0; font-size: 10px; font-weight: 800; text-align: left;
+}
+.bc-belt-slot:hover { border-color: #00f2fe; background: rgba(0,242,254,0.14); }
+.bc-belt-key { font-family: monospace; font-size: 9px; color: #00f2fe; background: rgba(0,242,254,0.14); padding: 1px 4px; border-radius: 3px; }
+.bc-insp-ico { font-size: 32px; line-height: 1; }
+.bc-insp-actions { display: flex; flex-direction: column; gap: 6px; margin-top: 4px; }
+.bc-insp-actions .btn { width: 100%; text-align: center; padding: 7px 8px; font-size: 10.5px; }

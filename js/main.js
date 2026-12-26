@@ -24,6 +24,7 @@ document.addEventListener('keydown', e => {
     if (typeof CompanionSystem !== 'undefined') CompanionSystem.toggle();
     return;
   }
+  if (e.code === 'Tab' || e.code === 'KeyI') { e.preventDefault(); if (typeof toggleBriefcaseModal === 'function') toggleBriefcaseModal(); return; }
   if (e.code === 'KeyG' || e.code === 'KeyM') { e.preventDefault(); toggleMap(); return; }
   if (e.code === 'KeyT') { e.preventDefault(); toggleRoadmap(); return; }
   if (e.code === 'KeyB') { e.preventDefault(); toggleHQModal(); return; }
@@ -881,6 +882,24 @@ function frame(now) {
       });
     }
   }
+  // QuantInvests.com HQ Quantitative Analysts & 2F Glass Catwalk Operators (Ref #1 & #2!)
+  if (NPCSystem.hqTraders) {
+    for (const q of NPCSystem.hqTraders) {
+      const rotQ = q.patrol ? (Math.atan2(q.bx - q.ax, q.bz - q.az) + (q.dir < 0 ? Math.PI : 0)) : q.rotY;
+      drawRustHumanoid(dynG, q.x, q.y, q.z, rotQ, {
+        stride: q.patrol ? Math.sin(timeSec * 5.4 + q.x) * 0.60 : 0,
+        headYaw: Math.sin(timeSec * 0.95 + q.z) * 0.30,
+        jacketCol: q.suit,
+        vestCol: q.suit,
+        pantCol: [0.08, 0.10, 0.14],
+        bootCol: [0.06, 0.07, 0.09],
+        gloveCol: [0.76, 0.60, 0.48],
+        heldColor: q.patrol ? q.accent : null,
+        accentCol: q.accent,
+        accentGlow: 0.92
+      });
+    }
+  }
 
   // 16F Roof Timed Hackable Chinook Crate (Visible when not in cutaway)
   if (camMode !== 'cutaway' && ms.hackState !== 'looted') {
@@ -1434,7 +1453,9 @@ function frame(now) {
       roomName = '40 BROAD ST — MY APARTMENT (LOFT 4B) • OVERLOOKING HQ & FED RESERVE';
     }
     else if (rx > 27 && rx < 53 && rz > 43 && rz < 67 && player.footY >= 0 && player.footY < 10) {
-      roomName = `QUANTINVESTS.COM HQ — ${QuantHQSystem.built.aiCore ? 'AI AUTONOMOUS CORE ONLINE' : 'INTERIOR OFFICE FLOOR'}`;
+      roomName = player.footY >= 3.5
+        ? 'QUANTINVESTS.COM HQ — 2F GLASS CATWALK & TRADING GALLERY'
+        : `QUANTINVESTS.COM HQ — ${QuantHQSystem.built.aiCore ? 'AI AUTONOMOUS CORE ONLINE' : '1F EXECUTIVE TRADING FLOOR'}`;
       if (typeof MissionSystem !== 'undefined') MissionSystem.markFlag('visitedHQ');
     }
     else if (rx > -44.5 && rx < -23.5 && rz > 45.5 && rz < 66.5 && player.footY >= 0 && player.footY < 6) {

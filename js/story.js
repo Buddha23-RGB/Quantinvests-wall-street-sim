@@ -1385,9 +1385,63 @@ const QuantHQSystem = {
     const c = part.cost, inv = MonumentSystem.inv;
     return player.scrap >= c.scrap && inv.tech >= c.tech && inv.gpu >= c.gpu && inv.fiber >= c.fiber && inv.fuses >= c.fuse;
   },
+  getMissingHw(part) {
+    const miss = [];
+    if (this.hw[part.id]) return miss;
+    if (this.salvaged && this.salvaged[part.id]) return miss;
+    if (part.req) {
+      part.req.forEach(r => {
+        if (!this.hw[r]) {
+          const rp = AI_HW_PARTS.find(x => x.id === r);
+          miss.push(`Install "${rp ? rp.name.split('(')[0].trim() : r}" first`);
+        }
+      });
+    }
+    const c = part.cost, inv = MonumentSystem.inv;
+    if (player.scrap < c.scrap) miss.push(`${c.scrap - player.scrap} more Scrap`);
+    if (inv.tech < c.tech)      miss.push(`${c.tech - inv.tech} Tech Trash`);
+    if (inv.gpu < c.gpu)        miss.push(`${c.gpu - inv.gpu} GPU`);
+    if (inv.fiber < c.fiber)    miss.push(`${c.fiber - inv.fiber} Fiber`);
+    if (inv.fuses < c.fuse)     miss.push(`${c.fuse - inv.fuses} Electric Fuse`);
+    return miss;
+  },
+  setFeedback(kind, html) {
+    this._feedback = { kind, html };
+    const el = document.getElementById('hq-feedback');
+    if (!el) return;
+    if (!html) { el.className = ''; el.innerHTML = ''; return; }
+    el.className = `show ${kind}`;
+    el.innerHTML = html;
+    el.querySelectorAll('[data-hq-go]').forEach(b => {
+      b.onclick = () => {
+        const dst = b.dataset.hqGo;
+        if (dst === 'briefcase') { toggleBriefcaseModal(true, b.dataset.item || null); return; }
+        if (dst === 'close-inspect') {
+          toggleHQModal(false);
+          if (SPOTS && SPOTS.hwLab) {
+            const s = SPOTS.hwLab;
+            player.x = s.x; player.footY = s.y; player.smoothFootY = s.y; player.z = s.z;
+            if (typeof snapPlayerHeading === 'function') snapPlayerHeading(s.yaw, s.pitch);
+            setMode('fps');
+          }
+          return;
+        }
+        this.tab = dst;
+        if (b.dataset.tier) this.hwTierFilter = parseInt(b.dataset.tier, 10) || 'all';
+        this.renderModal();
+      };
+    });
+  },
   buyHardware(id) {
     const part = AI_HW_PARTS.find(p => p.id === id);
-    if (!part || !this.canAffordHw(part)) { showToast('Install prerequisites or gather required Scrap/Electronics first!'); return; }
+    if (!part || this.hw[id]) return;
+    if (!this.canAffordHw(part)) {
+      const miss = this.getMissingHw(part);
+      const msg = `Cannot install ${part.name} yet — Missing: ${miss.join(', ')}.`;
+      this.setFeedback('warn', `<span>⚠️ <b>Missing Parts for ${part.name}:</b> ${miss.join(' • ')}</span><span style="display:flex;gap:5px;"><button class="btn btn-sm" data-hq-go="parts" style="border-color:#f5c841;color:#fef3c7;">Buy in 5. Parts Supply →</button><button class="btn btn-sm" data-hq-go="briefcase">💼 Briefcase [Tab]</button></span>`);
+      showToast(`⚠️ ${msg}`);
+      return;
+    }
     const isFreeSalvage = !!(this.salvaged && this.salvaged[id]);
     if (isFreeSalvage) {
       delete this.salvaged[id];
@@ -1402,7 +1456,9 @@ const QuantHQSystem = {
     this.renderModal();
     if (typeof SoundFX !== 'undefined') SoundFX.pickup();
     const st = this.getHardwareStats();
-    showToast(`${isFreeSalvage ? '🎁 SALVAGE MOUNTED FREE' : '🖥️ INSTALLED'} [${st.installedCount}/${st.totalCount}]: ${part.name.toUpperCase()} (${st.vramGB}GB VRAM • ${st.tokPerSec} tok/s • +$${st.hwYield.toLocaleString()}/s)`);
+    const loc = part.tier <= 2 ? 'your HQ ESD Workbench' : 'your 42U Server Rack (SE corner of HQ)';
+    this.setFeedback('ok', `<span>✅ <b>${isFreeSalvage ? 'SALVAGE MOUNTED FREE' : 'MOUNTED IN 3D'}:</b> ${part.name} physically installed on <b>${loc}</b>! (${st.installedCount}/${st.totalCount} • ${st.vramGB}GB VRAM • ${st.tokPerSec} tok/s)</span><button class="btn btn-sm" data-hq-go="close-inspect" style="border-color:#00e676;color:#d1fae5;">👁️ View on 3D Workbench</button>`);
+    showToast(`${isFreeSalvage ? '🎁 SALVAGE MOUNTED FREE' : '🖥️ MOUNTED IN 3D'} [${st.installedCount}/${st.totalCount}]: ${part.name.toUpperCase()} (${st.vramGB}GB VRAM • ${st.tokPerSec} tok/s)`);
     if (typeof MarketEventSystem !== 'undefined') MarketEventSystem.recordAction('hq_action');
     if (typeof CompanionSystem !== 'undefined') {
       CompanionSystem.announce('HQ', `Hardware Lab [${st.installedCount}/${st.totalCount}]: ${isFreeSalvage ? 'Free Salvage Mounted' : 'Installed'} ${part.name} (${part.spec}). Personal AI Rig now at ${st.vramGB}GB VRAM & ${st.tokPerSec} tok/s!`, 'emerald');
@@ -1628,45 +1684,33 @@ const QuantHQSystem = {
     }
 
     if (this.built.offices) {
-      // Flanking Brushed-Steel Columns around the Giant South Pipeline Cinema Wall Screen
-      addBox(gInt, 'solid', 31.5, 4.2, 65.85, 0.48, 6.6, 0.48, dark);
-      addBox(gInt, 'solid', 48.5, 4.2, 65.85, 0.48, 6.6, 0.48, dark);
-      // Executive Glass Conference Room (West Wing X: 28..34.8, Z: 51..61.5)
-      addBox(gInt, 'porticoGlass', 34.8, 2.6, 56.2, 0.16, 4.2, 10.6, [0.70, 0.98, 0.92]);
-      addBox(gInt, 'solid', 34.8, 4.75, 56.2, 0.26, 0.14, 10.8, teal, { emissive: 0.95 });
-      addBox(gInt, 'solid', 34.8, 0.62, 56.2, 0.24, 0.20, 10.8, dark);
-      // Long Walnut Boardroom Table + 6 Leather Conference Chairs + Presentation Screen
-      addBox(gInt, 'woodPanel', 31.2, 1.16, 56.2, 2.1, 0.14, 6.8, [0.95, 0.90, 0.84]);
-      addBox(gInt, 'solid',     31.2, 0.82, 54.0, 1.2, 0.64, 0.4, dark);
-      addBox(gInt, 'solid',     31.2, 0.82, 58.4, 1.2, 0.64, 0.4, dark);
-      addBox(gInt, 'solid',     31.2, 1.25, 56.2, 0.35, 0.04, 5.6, teal, { emissive: 0.65 });
-      for (const cz of [53.8, 56.2, 58.6]) {
-        for (const [cx, bx] of [[29.6, 29.25], [32.8, 33.15]]) {
-          addBox(gInt, 'solid', cx, 0.94, cz, 0.68, 0.14, 0.68, [0.16, 0.19, 0.23]);
-          addBox(gInt, 'solid', bx, 1.38, cz, 0.14, 0.84, 0.66, [0.18, 0.21, 0.26]);
-        }
-      }
-      addBox(gInt, 'nyseBoard', 27.95, 3.2, 56.2, 0.10, 2.4, 4.8, [1,1,1], { uvStretch: true, emissive: 0.82 });
+      // Flanking Brushed-Steel Cinema Columns + Glowing Cyan Atrium Accent Pillars + South-West Executive Glass Suite
+      addBox(gInt, 'solid', 31.5, 4.2, 65.85, 0.48, 6.8, 0.48, dark);
+      addBox(gInt, 'solid', 48.5, 4.2, 65.85, 0.48, 6.8, 0.48, dark);
+      addBox(gInt, 'solid', 31.5, 4.2, 65.58, 0.12, 6.4, 0.06, teal, { emissive: 0.95 });
+      addBox(gInt, 'solid', 48.5, 4.2, 65.58, 0.12, 6.4, 0.06, teal, { emissive: 0.95 });
+      // Glass-enclosed Founder's Executive Office Partition (South-West corner X=34.4, Z: 61.5..66.2 — clears West Trading Bench!)
+      addBox(gInt, 'porticoGlass', 34.4, 2.35, 63.8, 0.14, 3.6, 4.6, [0.70, 0.98, 0.92]);
+      addBox(gInt, 'solid', 34.4, 4.20, 63.8, 0.22, 0.12, 4.8, teal, { emissive: 0.95 });
+      addBox(gInt, 'solid', 34.4, 0.62, 63.8, 0.22, 0.20, 4.8, dark);
+      addBox(gInt, 'qiHoloChart', 27.95, 2.55, 63.8, 0.08, 1.9, 3.6, [1,1,1], { uvStretch: true, emissive: 0.92 });
     }
 
     if (this.built.workstations) {
-      // 4 Ergonomic 6-Monitor Quant Trading Workstations + Desktop PCs + Leather Chairs
-      [[36.6, 52.8], [43.4, 52.8], [36.6, 58.4], [43.4, 58.4]].forEach(([wx, wz]) => {
-        addBox(gInt, 'solid', wx, 1.26, wz, 3.4, 0.12, 1.35, slate);
-        addBox(gInt, 'solid', wx - 1.5, 0.88, wz, 0.16, 0.76, 1.2, dark);
-        addBox(gInt, 'solid', wx + 1.5, 0.88, wz, 0.16, 0.76, 1.2, dark);
-        // 3 Lower + 3 Upper Curved Quant Monitors (6-Monitor Trading Desk!)
-        for (const dx of [-0.95, 0, 0.95]) {
-          addBox(gInt, 'qiScreen', wx + dx, 1.72, wz - 0.15, 0.86, 0.56, 0.07, [1,1,1], { uvStretch: true, emissive: 0.85 });
-          addBox(gInt, 'qiScreen', wx + dx, 2.34, wz - 0.18, 0.86, 0.50, 0.07, [1,1,1], { uvStretch: true, emissive: 0.80 });
+      // Upgrades BOTH 1F Obsidian Trading Benches with a 2nd Upper Tier of Curved Quant Monitors (Full 6-Monitor Rigs!) + Glowing Tower PCs!
+      for (const benchX of [34.4, 45.6]) {
+        for (const tz of [52.9, 54.7, 56.5, 58.3]) {
+          addBox(gInt, 'qiHoloChart', benchX - 0.14, 2.04, tz, 0.05, 0.42, 0.58, [1,1,1], { uvStretch: true, emissive: 0.95 });
+          addBox(gInt, 'qiHoloChart', benchX + 0.14, 2.04, tz, 0.05, 0.42, 0.58, [1,1,1], { uvStretch: true, emissive: 0.95 });
+          addBox(gInt, 'solid', benchX, 0.88, tz, 0.34, 0.66, 0.56, dark);
+          addBox(gInt, 'solid', benchX, 0.88, tz + 0.29, 0.22, 0.48, 0.04, teal, { emissive: 0.95 });
         }
-        // Under-desk #00F2C3 LED strip + Glowing Quant Tower PC + Ergonomic Chair
-        addBox(gInt, 'solid', wx, 1.18, wz + 0.66, 3.2, 0.07, 0.07, teal, { emissive: 0.95 });
-        addBox(gInt, 'solid', wx + 1.22, 0.88, wz + 0.1, 0.36, 0.70, 0.62, dark);
-        addBox(gInt, 'solid', wx + 1.22, 0.88, wz + 0.42, 0.24, 0.52, 0.05, teal, { emissive: 0.9 });
-        addBox(gInt, 'solid', wx, 0.96, wz + 1.15, 0.74, 0.14, 0.74, dark);
-        addBox(gInt, 'solid', wx, 1.48, wz + 1.48, 0.72, 0.96, 0.14, [0.16, 0.20, 0.25]);
-      });
+      }
+      // Bonus 2F Catwalk Bridge Oversight Terminal (North Balcony Y=4.65m)
+      addBox(gInt, 'solid', 40.0, 5.25, 44.3, 3.2, 0.10, 0.85, slate);
+      for (const ox of [-0.95, 0, 0.95]) {
+        addBox(gInt, 'qiScreen', 40.0 + ox, 5.66, 44.2, 0.82, 0.52, 0.06, [1,1,1], { uvStretch: true, emissive: 0.92 });
+      }
     }
 
     if (this.built.fiber) {
@@ -1884,7 +1928,20 @@ const QuantHQSystem = {
 
   buyBuild(id) {
     const item = HQ_BUILDS.find(b => b.id === id);
-    if (!item || !this.canAffordBuild(item)) { showToast('Missing required electronics, scrap, or M&A tier!'); return; }
+    if (!item || this.built[id]) return;
+    if (!this.canAffordBuild(item)) {
+      const c = item.cost, inv = MonumentSystem.inv, miss = [];
+      if (item.reqBuilds && item.reqBuilds.some(k => !this.built[k])) miss.push('Earlier HQ builds');
+      if (item.reqMnaCount && this.getMnaCount() < item.reqMnaCount) miss.push(`${item.reqMnaCount - this.getMnaCount()} M&A Deal(s)`);
+      if (player.scrap < c.scrap) miss.push(`${c.scrap - player.scrap} more Scrap`);
+      if (inv.tech < c.tech) miss.push(`${c.tech - inv.tech} Tech Trash`);
+      if (inv.gpu < c.gpu) miss.push(`${c.gpu - inv.gpu} GPU`);
+      if (inv.fiber < c.fiber) miss.push(`${c.fiber - inv.fiber} Fiber`);
+      if (inv.fuses < c.fuse) miss.push(`${c.fuse - inv.fuses} Electric Fuse`);
+      this.setFeedback('warn', `<span>⚠️ <b>Cannot build ${item.name} yet:</b> Missing ${miss.join(' • ')}</span><button class="btn btn-sm" data-hq-go="parts" style="border-color:#f5c841;color:#fef3c7;">Buy Parts in Tab 5 →</button>`);
+      showToast(`⚠️ Missing for ${item.name}: ${miss.join(', ')}`);
+      return;
+    }
     const c = item.cost, inv = MonumentSystem.inv;
     player.scrap -= c.scrap; inv.tech -= c.tech; inv.gpu -= c.gpu; inv.fiber -= c.fiber; inv.fuses -= c.fuse;
     this.built[id] = true;
@@ -1892,6 +1949,8 @@ const QuantHQSystem = {
     MonumentSystem.syncUI();
     this.save();
     this.renderModal();
+    if (typeof SoundFX !== 'undefined') SoundFX.pickup();
+    this.setFeedback('ok', `<span>✅ <b>BUILT IN 3D INSIDE QUANTINVESTS HQ:</b> ${item.name}! Close modal [ESC] to walk through your upgraded floor.</span>`);
     if (id === 'aiCore') {
       document.getElementById('ai-live-panel').classList.add('active');
       showToast('🤖 AUTONOMOUS QUANTINVESTS AI CORE ONLINE — "WHERE THE QUANT INVESTS FOR YOU"!');
@@ -1925,15 +1984,31 @@ const QuantHQSystem = {
   },
 
   buyElectronic(kind, scrapCost) {
-    if (player.scrap < scrapCost) { showToast(`Need ${scrapCost} SCRAP (or scavenge free across Lower Manhattan monuments!)`); return; }
+    if (player.scrap < scrapCost) {
+      this.setFeedback('warn', `<span>⚠️ <b>Need ${scrapCost} Scrap</b> (you have ${player.scrap} Scrap) — loot crates or recycle Tech Trash!</span>`);
+      showToast(`Need ${scrapCost} SCRAP (or scavenge free across Lower Manhattan monuments!)`);
+      return;
+    }
     player.scrap -= scrapCost;
     if (kind === 'fuse') MonumentSystem.inv.fuses++;
     else if (kind === 'heavyFuses') MonumentSystem.inv.heavyFuses = (MonumentSystem.inv.heavyFuses || 0) + 1;
     else MonumentSystem.inv[kind] = (MonumentSystem.inv[kind] || 0) + 1;
     MonumentSystem.syncUI();
     this.save();
+    if (typeof SoundFX !== 'undefined') SoundFX.pickup();
+    const inv = MonumentSystem.inv;
+    const meta = {
+      tech:       { name: 'Tech Trash',           qty: inv.tech,       item: 'tech',       where: 'Use in Tab 2 (AI Hardware Lab) or Tab 1 (HQ Builds)', goTab: 'hw',    tier: 2 },
+      gpu:        { name: 'Tensor GPU Chip',      qty: inv.gpu,        item: 'gpu',        where: 'Mount in Tab 2 (AI Hardware Lab → Tier 2 Multi-GPU) or Tab 1 (HQ GPU Cluster)', goTab: 'hw', tier: 2 },
+      fiber:      { name: 'Optical Fiber Relay',  qty: inv.fiber,      item: 'fiber',      where: 'Mount in Tab 2 (NVLink / 100GbE) or Tab 1 (Co-Lo Fiber)', goTab: 'hw', tier: 2 },
+      fuse:       { name: 'Electric Fuse',        qty: inv.fuses,      item: 'fuse',       where: 'Insert in B1 Subway Breaker Box [E] or Tab 2 (2400W PSU)', goTab: 'hw', tier: 2 },
+      signals:    { name: 'Supply Signal Flare',  qty: inv.signals,    item: 'signals',    where: 'Press [X] outdoors to summon a C-130 Airdrop Crate!', goTab: null },
+      heavyFuses: { name: 'Heavy Fuse (Powergrid)',qty: inv.heavyFuses,item: 'heavyFuses', where: 'Slot 2/2 at ConEd Substation & B2 Sewer to unlock Powergrid Loot Rooms!', goTab: 'power' }
+    }[kind] || { name: kind.toUpperCase(), qty: 1, item: kind, where: 'Stored in your Wall Street Briefcase [Tab]', goTab: null };
     this.renderModal();
-    showToast(`PURCHASED +1 ${kind === 'heavyFuses' ? 'HEAVY FUSE' : kind.toUpperCase()} FOR ${scrapCost} SCRAP`);
+    const mountBtn = meta.goTab ? `<button class="btn btn-sm" data-hq-go="${meta.goTab}" ${meta.tier ? `data-tier="${meta.tier}"` : ''} style="border-color:#00e676;color:#d1fae5;">🔧 Use / Mount →</button>` : '';
+    this.setFeedback('ok', `<span>✅ <b>STORED IN BRIEFCASE:</b> +1 ${meta.name} (Now: <b>${meta.qty}</b>) — ${meta.where}</span><span style="display:flex;gap:5px;">${mountBtn}<button class="btn btn-sm" data-hq-go="briefcase" data-item="${meta.item}" style="border-color:#f5c841;color:#fef3c7;">💼 Inspect Briefcase [Tab]</button></span>`);
+    showToast(`✅ STORED IN BRIEFCASE: +1 ${meta.name.toUpperCase()} (Now: ${meta.qty}) — Press [Tab] to inspect or mount in AI Lab!`);
     if (typeof MarketEventSystem !== 'undefined') MarketEventSystem.recordAction('hq_action');
   },
 
@@ -2143,6 +2218,7 @@ const QuantHQSystem = {
           const done = !!this.hw[part.id];
           const isSalvaged = !!(this.salvaged && this.salvaged[part.id] && !done);
           const ok = this.canAffordHw(part);
+          const miss = (!done && !ok) ? this.getMissingHw(part) : [];
           const c = part.cost;
           const costStr = isSalvaged
             ? '🎁 FIELD SALVAGE — FREE (0 SCRAP!)'
@@ -2154,6 +2230,7 @@ const QuantHQSystem = {
             const rp = AI_HW_PARTS.find(x => x.id === r);
             return rp ? rp.name.split('(')[0].trim() : r;
           });
+          const missingRes = miss.filter(m => !m.startsWith('Install "'));
           const perkStr = [
             part.vramGB ? `+${part.vramGB}GB VRAM` : '',
             part.tokPerSec ? `+${part.tokPerSec} tok/s` : '',
@@ -2170,10 +2247,11 @@ const QuantHQSystem = {
                 <div style="font-size:10.5px;color:#b8c7d6;margin-top:5px;line-height:1.4;"><b style="color:#7dd3fc;">Why AI needs it:</b> ${part.why}</div>
                 <div style="font-size:10px;color:#6ce88b;margin-top:5px;font-weight:700;">${perkStr}</div>
                 ${missingReq.length && !done ? `<div style="font-size:9.5px;color:#f5c841;margin-top:3px;">Requires first: ${missingReq.join(', ')}</div>` : ''}
+                ${!missingReq.length && missingRes.length && !done ? `<div class="hq-miss-tag">Missing: ${missingRes.join(' • ')}</div>` : ''}
               </div>
               <div style="margin-top:8px;display:flex;justify-content:space-between;align-items:center;gap:6px;">
                 <span style="font-size:10px;color:${isSalvaged ? '#00e676' : '#ffd875'};font-family:monospace;font-weight:${isSalvaged ? '900' : '400'};">${costStr}</span>
-                ${done ? '<span style="font-size:10px;font-weight:900;color:#00e676;">MOUNTED IN 3D</span>' : `<button class="qi-btn hq-do-hw" data-id="${part.id}" ${ok ? '' : 'disabled'}>${isSalvaged ? 'Mount Free' : 'Install'}</button>`}
+                ${done ? '<span style="font-size:10px;font-weight:900;color:#00e676;">MOUNTED IN 3D</span>' : `<button class="qi-btn hq-do-hw ${ok ? '' : 'needs-parts'}" data-id="${part.id}">${isSalvaged ? 'Mount Free' : (ok ? 'Install in 3D' : 'Need Parts')}</button>`}
               </div>
             </div>
           `;
@@ -2204,7 +2282,7 @@ const QuantHQSystem = {
             </div>
             <div style="margin-top:8px;display:flex;justify-content:space-between;align-items:center;gap:6px;">
               <span style="font-size:10px;color:#ffd875;font-family:monospace;">${costStr}</span>
-              ${done ? '<span style="font-size:10px;font-weight:800;color:#00f2c3;">INSTALLED</span>' : `<button class="qi-btn hq-do-build" data-id="${item.id}" ${ok ? '' : 'disabled'}>Build</button>`}
+              ${done ? '<span style="font-size:10px;font-weight:800;color:#00f2c3;">INSTALLED</span>' : `<button class="qi-btn hq-do-build ${ok ? '' : 'needs-parts'}" data-id="${item.id}">${ok ? 'Build' : 'Need Parts'}</button>`}
             </div>
           </div>
         `;
@@ -2252,7 +2330,7 @@ const QuantHQSystem = {
 const hqModal = document.getElementById('hq-modal');
 function toggleHQModal(force) {
   const open = typeof force === 'boolean' ? force : !hqModal.classList.contains('open');
-  if (open) { closeAllModals('hq'); clearHeldKeys(); }
+  if (open) { closeAllModals('hq'); clearHeldKeys(); QuantHQSystem.setFeedback('', ''); }
   hqModal.classList.toggle('open', open);
   if (open) QuantHQSystem.renderModal();
 }
@@ -2264,6 +2342,399 @@ document.getElementById('hq-close').onclick = () => toggleHQModal(false);
 });
 QuantHQSystem.load();
 QuantHQSystem.rebuild3D();
+
+// =========================================================================
+// 9C-2. RUST-STYLE WALL STREET EXECUTIVE BRIEFCASE INVENTORY ([Tab] / [I])
+// Centralizes ALL player items in a 24-slot Titanium Briefcase grid +
+// Equipped Attire panel + Item Inspector with 1-click Use / Mount / Pin!
+// =========================================================================
+const briefcaseModal = document.getElementById('briefcase-modal');
+
+const BriefcaseSystem = {
+  selectedId: null,
+
+  getItems() {
+    const inv = MonumentSystem.inv;
+    const surv = (typeof SurvivalSystem !== 'undefined') ? SurvivalSystem : null;
+    const fish = (typeof FishingSystem !== 'undefined') ? FishingSystem : null;
+    const sh = (typeof SafehouseSystem !== 'undefined') ? SafehouseSystem : null;
+    const items = [];
+    const push = (it) => items.push(it);
+
+    if (player.scrap > 0) push({
+      id: 'scrap', name: 'Wall St Scrap', short: 'Scrap', icon: '⚙️', qty: player.scrap,
+      cat: 'Currency / Crafting', color: '#f5c841',
+      desc: 'Universal Rust salvage currency earned from crates, recycling Tech Trash, fishing, and missions. Spend Scrap in QuantInvests HQ to buy electronics, mount 3D AI hardware, build HQ upgrades, or install rooftop power.',
+      where: 'Stored in Briefcase • Spend in QI HQ [B] → Tabs 1, 2, 3, 5, 6, 7',
+      actions: [
+        { lbl: '🛒 Buy Electronics (Parts Supply)', style: 'border-color:#f5c841;color:#fef3c7;', fn: () => { toggleBriefcaseModal(false); QuantHQSystem.tab = 'parts'; toggleHQModal(true); } },
+        { lbl: '🔧 Open AI Hardware Lab [B]', style: 'border-color:#00e676;color:#d1fae5;', fn: () => { toggleBriefcaseModal(false); QuantHQSystem.tab = 'hw'; toggleHQModal(true); } }
+      ]
+    });
+
+    if (inv.gpu > 0) {
+      const nextGpuPart = AI_HW_PARTS.find(p => !QuantHQSystem.hw[p.id] && p.cost.gpu > 0);
+      const missStr = nextGpuPart ? QuantHQSystem.getMissingHw(nextGpuPart).join(', ') : '';
+      push({
+        id: 'gpu', name: 'Tensor GPU Chip', short: 'Tensor GPU', icon: '🧠', qty: inv.gpu,
+        cat: 'AI Compute Hardware', color: '#00f2fe',
+        desc: `High-VRAM Tensor compute accelerator used to physically mount Multi-GPU nodes on your 3D HQ ESD Workbench and build the HQ GPU Supercluster & Autonomous AI Core.${nextGpuPart ? ` Next GPU build: "${nextGpuPart.name}" (${missStr ? `Needs: ${missStr}` : 'READY TO MOUNT NOW!'})` : ' All GPU rig tiers mounted!'}`,
+        where: 'Stored in Briefcase • Mount physically in 3D via QI HQ [B] → Tab 2 (AI Hardware Lab) or Tab 1 (HQ Tiers)',
+        actions: [
+          { lbl: '🖥️ Mount in AI Hardware Lab (Tab 2)', style: 'background:#0a3b2c;border-color:#00e676;color:#d1fae5;', fn: () => { toggleBriefcaseModal(false); QuantHQSystem.tab = 'hw'; QuantHQSystem.hwTierFilter = 2; toggleHQModal(true); } },
+          { lbl: '🏢 Install in HQ Tiers & Core (Tab 1)', style: 'border-color:#00f2fe;color:#cffafe;', fn: () => { toggleBriefcaseModal(false); QuantHQSystem.tab = 'build'; toggleHQModal(true); } },
+          { lbl: '📍 Pin 3D HQ Workbench', fn: () => { activeWaypoint = { x: 46.2, y: 0.5, z: 47.0, name: 'HQ AI WORKBENCH', color: '#00e676' }; toggleBriefcaseModal(false); showToast('📍 Pinned QuantInvests HQ ESD Workbench!'); } }
+        ]
+      });
+    }
+
+    if (inv.tech > 0) push({
+      id: 'tech', name: 'Tech Trash', short: 'Tech Trash', icon: '🔌', qty: inv.tech,
+      cat: 'Electronics Component', color: '#fb923c',
+      desc: 'Precision server circuit boards required for nearly every 3D AI Hardware Lab part (including Dual Tensor GPUs!), HQ trading desks, Wind Turbines, and Auto-Turrets — or recycle for +40 Scrap each!',
+      where: 'Stored in Briefcase • Use in QI HQ [B] or Recycle at B1 Subway / Trinity Safe Zone',
+      actions: [
+        { lbl: '🔧 Use in AI Hardware Lab (Tab 2)', style: 'border-color:#00e676;color:#d1fae5;', fn: () => { toggleBriefcaseModal(false); QuantHQSystem.tab = 'hw'; toggleHQModal(true); } },
+        { lbl: '♻️ Pin Trinity Recycler (+40 Scrap ea)', fn: () => { activeWaypoint = { x: -96.0, y: 0.24, z: 24.0, name: 'TRINITY RECYCLER', color: '#fb923c' }; toggleBriefcaseModal(false); showToast('📍 Pinned Trinity Safe Zone Recycler!'); } }
+      ]
+    });
+
+    if (inv.fiber > 0) push({
+      id: 'fiber', name: 'Optical Fiber Relay', short: 'Fiber', icon: '📡', qty: inv.fiber,
+      cat: 'Low-Latency Networking', color: '#38bdf8',
+      desc: 'Ultra-low-latency fiber optics used for NVLink/100GbE networking in the AI Hardware Lab and linking QuantInvests HQ directly to the NYSE matching engine.',
+      where: 'Stored in Briefcase • Mount in QI HQ [B] → Tab 2 (AI Lab) or Tab 1 (HQ Core)',
+      actions: [
+        { lbl: '🔧 Mount in AI Hardware Lab', style: 'border-color:#38bdf8;color:#e0f2fe;', fn: () => { toggleBriefcaseModal(false); QuantHQSystem.tab = 'hw'; QuantHQSystem.hwTierFilter = 2; toggleHQModal(true); } },
+        { lbl: '🏢 Build in HQ Tiers (Tab 1)', fn: () => { toggleBriefcaseModal(false); QuantHQSystem.tab = 'build'; toggleHQModal(true); } }
+      ]
+    });
+
+    if (inv.fuses > 0) push({
+      id: 'fuse', name: 'Electric Fuse', short: 'Fuse', icon: '⚡', qty: inv.fuses,
+      cat: 'Monument Puzzle Power', color: '#ffc83d',
+      desc: 'Standard Rust Electric Fuse. Insert it into the B1 Wall St Subway Breaker Box [E] to energize NYSE Card Readers and the 11 Wall St Service Elevator for 120 seconds, or craft your 2400W PSU in HQ.',
+      where: 'Stored in Briefcase • Insert at B1 Wall St Subway Breaker Box (Y = -5.8m)',
+      actions: [
+        { lbl: '📍 Pin B1 NYSE Fuse Breaker', style: 'border-color:#ffc83d;color:#fef3c7;', fn: () => { activeWaypoint = { x: -6.0, y: -5.8, z: -17.3, name: 'B1 FUSE BREAKER', color: '#ffc83d' }; toggleBriefcaseModal(false); showToast('📍 Pinned B1 Wall St Subway Fuse Breaker (1 floor underground)!'); } },
+        { lbl: '🚇 Jump to B1 Subway Breaker', fn: () => { toggleBriefcaseModal(false); const s = SPOTS.subway; if (s) { player.x = s.x; player.footY = s.y; player.smoothFootY = s.y; player.z = s.z; snapPlayerHeading(s.yaw, s.pitch); setMode('fps'); showToast('🚇 Arrived at B1 Wall St Subway — face Breaker Box & press [E]!'); } } }
+      ]
+    });
+
+    if ((inv.heavyFuses || 0) > 0) push({
+      id: 'heavyFuses', name: 'Heavy Fuse (Powergrid)', short: 'Heavy Fuse', icon: '🔋', qty: inv.heavyFuses,
+      cat: '2026 Island Powergrid', color: '#fde047',
+      desc: 'High-voltage 2026 Heavy Fuse! Slot 2/2 Heavy Fuses into the ConEd Manhattan Substation Console & B2 Wall St Sewer Powergrid Box to unlock both High-Voltage Powergrid Elite Loot Rooms.',
+      where: 'Stored in Briefcase • Insert at ConEd Substation (Wall St East) or B2 Wall St Sewer',
+      actions: [
+        { lbl: '📍 Pin ConEd Substation Console', style: 'border-color:#00f2fe;color:#cffafe;', fn: () => { activeWaypoint = { x: 73.5, y: 0.24, z: 14.5, name: 'CONED POWERGRID', color: '#00f2fe' }; toggleBriefcaseModal(false); showToast('📍 Pinned ConEd Powergrid Substation!'); } },
+        { lbl: '⚡ Open HQ Electricity Tab', fn: () => { toggleBriefcaseModal(false); QuantHQSystem.tab = 'power'; toggleHQModal(true); } }
+      ]
+    });
+
+    if (inv.green) push({
+      id: 'green', name: 'Green Security Keycard', short: 'Green Card', icon: '🟩', qty: 'HELD',
+      cat: 'NYSE Tier-1 Keycard', color: '#4cd964',
+      desc: 'Unlocks the 2F NYSE Mezzanine Security Office (West end of Opening Bell balcony) once B1 Subway Power is ON. Contains the Blue Keycard inside!',
+      where: 'Stored in Briefcase • Swipe at NYSE 2F Green Reader (Y = 7.2m)',
+      actions: [
+        { lbl: '📍 Pin 2F Green Card Reader', style: 'border-color:#4cd964;color:#dcfce7;', fn: () => { activeWaypoint = { x: -17.2, y: 7.2, z: -16.8, name: '2F GREEN READER', color: '#4cd964' }; toggleBriefcaseModal(false); showToast('📍 Pinned NYSE 2F Green Keycard Reader!'); } }
+      ]
+    });
+
+    if (inv.blue) push({
+      id: 'blue', name: 'Blue Vault Keycard', short: 'Blue Card', icon: '🟦', qty: 'HELD',
+      cat: 'NYSE Tier-2 Keycard', color: '#4aa8ff',
+      desc: 'Unlocks the armored 1F NYSE Gold Vault in the 11 Wall Security Lobby once B1 Subway Power is ON. Contains the Red Keycard, Tensor GPU & Elite Crate!',
+      where: 'Stored in Briefcase • Swipe at NYSE 1F Blue Reader (Y = 1.2m)',
+      actions: [
+        { lbl: '📍 Pin 1F Gold Vault Reader', style: 'border-color:#4aa8ff;color:#dbeafe;', fn: () => { activeWaypoint = { x: 11.2, y: 1.2, z: -9.8, name: '1F GOLD VAULT', color: '#4aa8ff' }; toggleBriefcaseModal(false); showToast('📍 Pinned NYSE 1F Gold Vault Blue Reader!'); } }
+      ]
+    });
+
+    if (inv.red) push({
+      id: 'red', name: 'Red Reserve Keycard', short: 'Red Card', icon: '🟥', qty: 'HELD',
+      cat: 'Tier-3 Master Keycard', color: '#ff5442',
+      desc: 'Top-tier security card. Starts the 15s Chinook Crate Hack on the 16F 11 Wall Roof Terrace AND cracks the armored Federal Reserve Bullion Vault (33 Liberty St)!',
+      where: 'Stored in Briefcase • Swipe at 16F Roof Crate OR Fed Reserve Vault',
+      actions: [
+        { lbl: '📍 Pin 16F Roof Chinook Crate', style: 'border-color:#ff5442;color:#fee2e2;', fn: () => { activeWaypoint = { x: 14.0, y: 62.5, z: 8.5, name: '16F CHINOOK CRATE', color: '#ff5442' }; toggleBriefcaseModal(false); showToast('📍 Pinned 16F Roof Chinook Crate!'); } },
+        { lbl: '📍 Pin Fed Reserve Red Vault', fn: () => { activeWaypoint = { x: 94.0, y: 0.2, z: -104.0, name: 'FED RESERVE VAULT', color: '#ff5442' }; toggleBriefcaseModal(false); showToast('📍 Pinned Federal Reserve Bullion Vault!'); } }
+      ]
+    });
+
+    if ((inv.lgf || 0) > 0) push({
+      id: 'lgf', name: 'Low-Grade Fuel (LGF)', short: 'Fuel (LGF)', icon: '⛽', qty: inv.lgf,
+      cat: 'Vehicle & Generator Fuel', color: '#fb923c',
+      desc: 'Powers all 8 NYC land vehicles, the Harbor RHIB Speedboat, both Rust Minicopters, and your HQ Small LGF Backup Generator (40 rW). Press [R] inside any vehicle to refuel.',
+      where: 'Stored in Briefcase • Press [R] inside any Car, RHIB Boat, or Minicopter',
+      actions: [
+        { lbl: '⛽ Refuel Active Vehicle [R]', style: 'border-color:#fb923c;color:#ffedd5;', fn: () => { if (typeof DriveSystem !== 'undefined') DriveSystem.refuel(); this.render(); } },
+        { lbl: '⚡ HQ Electricity / Generator', fn: () => { toggleBriefcaseModal(false); QuantHQSystem.tab = 'power'; toggleHQModal(true); } }
+      ]
+    });
+
+    if ((inv.signals || 0) > 0) push({
+      id: 'signals', name: 'Supply Signal Flare', short: 'Signal', icon: '🟣', qty: inv.signals,
+      cat: 'Airdrop Smoke Canister', color: '#c084fc',
+      desc: 'Throw outdoors to pop purple smoke and summon a C-130 Cargo Plane that parachutes a high-tier Airdrop Supply Crate right to your position!',
+      where: 'Stored in Briefcase • Press [X] outdoors to deploy',
+      actions: [
+        { lbl: '🟣 Throw Supply Signal Here [X]', style: 'background:#3b1254;border-color:#c084fc;color:#f3e8ff;', fn: () => { toggleBriefcaseModal(false); if (typeof WorldEventSystem !== 'undefined') WorldEventSystem.throwSupplySignal(); } }
+      ]
+    });
+
+    if (surv && surv.medkits > 0) push({
+      id: 'medkit', name: 'Large Medkit', short: 'Medkit', icon: '💉', qty: surv.medkits,
+      cat: 'Medical / Self-Revive', color: '#4ade80',
+      desc: 'Restores +45 HP instantly, clears all Bleeding, and automatically revives you if knocked into the Wounded state!',
+      where: 'Stored in Briefcase & Belt Slot 3 • Press [H] anytime',
+      actions: [
+        { lbl: '💉 Apply Medkit Now (+45 HP)', style: 'background:#1b4332;border-color:#4ade80;color:#dcfce7;', fn: () => { surv.useMedkit(); this.render(); } }
+      ]
+    });
+
+    if (surv && surv.water > 0) push({
+      id: 'water', name: 'Pure Water Bottle', short: 'Water H2O', icon: '💧', qty: surv.water,
+      cat: 'Hydration & Anti-Rad', color: '#38bdf8',
+      desc: 'Restores +30 Hydration, flushes -5 Radiation, and heals +5 HP on the move.',
+      where: 'Stored in Briefcase & Belt Slot 4 • Press [U] anytime',
+      actions: [
+        { lbl: '💧 Drink Water Now (+30 H2O)', style: 'background:#0c4a6e;border-color:#38bdf8;color:#e0f2fe;', fn: () => { surv.drinkWater(); this.render(); } }
+      ]
+    });
+
+    if ((inv.cargo || 0) > 0) push({
+      id: 'cargo', name: 'Smuggled Harbor GPU Cargo', short: 'GPU Cargo', icon: '📦', qty: inv.cargo,
+      cat: 'Act V Contraband', color: '#f59e0b',
+      desc: 'High-value smuggled Tensor crate retrieved from the B2 Battery Park Harbor Outfall. Deliver to Don Sal\'s Café Bellini B2 Bootlegger Cellar Drop for +150 Scrap, +2 GPU & +2 Fiber!',
+      where: 'Stored in Briefcase • Deliver at Café Bellini B2 Cellar (X=-37.2, Y=-10.0, Z=53.6)',
+      actions: [
+        { lbl: '📍 Pin Bellini B2 Cellar Drop', style: 'border-color:#f59e0b;color:#fef3c7;', fn: () => { activeWaypoint = { x: -37.2, y: -10.0, z: 53.6, name: 'BELLINI B2 DROP', color: '#f59e0b' }; toggleBriefcaseModal(false); showToast('📍 Pinned Café Bellini B2 Cellar Drop!'); } }
+      ]
+    });
+
+    if (fish && fish.bait > 0) push({
+      id: 'bait', name: 'Fishing Bait Worms', short: 'Bait Worms', icon: '🪱', qty: fish.bait,
+      cat: 'Harbor Fishing Tackle', color: '#a3e635',
+      desc: 'Live bait for your Handmade Fishing Rod [Y] along Battery Park Pier, any of the 15 Hudson/East River finger piers, or aboard the RHIB Speedboat.',
+      where: 'Stored in Briefcase • Press [Y] near water to fish',
+      actions: [
+        { lbl: '🎣 Equip Fishing Rod [Y]', style: 'border-color:#38bdf8;color:#e0f2fe;', fn: () => { toggleBriefcaseModal(false); fish.toggle(true); } }
+      ]
+    });
+
+    if (fish && fish.bag.length > 0) {
+      const latest = fish.bag[fish.bag.length - 1];
+      const totalVal = fish.bag.reduce((s, f) => s + f.scrap, 0);
+      push({
+        id: 'fish_bag', name: `Caught Harbor Fish (${latest.name})`, short: 'Fish Cooler', icon: '🐟', qty: fish.bag.length,
+        cat: 'Fresh Catch / Gut Loot', color: '#38bdf8',
+        desc: `Fresh catch cooler (${fish.bag.map(f => f.name).slice(-4).join(', ')}). Eat for Calories/H2O/HP, Gut stomach for LGF/Tech/GPU/Heavy Fuses, or Sell all for +${totalVal} Scrap!`,
+        where: 'Stored in Briefcase Cooler • Eat, Gut, or Sell right here!',
+        actions: [
+          { lbl: `🍽️ Eat ${latest.name} (+${latest.cal} CAL)`, style: 'border-color:#4ade80;color:#dcfce7;', fn: () => { fish.eatCatch(); this.render(); } },
+          { lbl: `🔪 Gut ${latest.name} (+Stomach Loot)`, style: 'border-color:#c084fc;color:#f3e8ff;', fn: () => { fish.gutCatch(); this.render(); } },
+          { lbl: `💰 Sell All ${fish.bag.length} Fish (+${totalVal} Scrap)`, style: 'border-color:#facc15;color:#fef9c3;', fn: () => { fish.sellAll(); this.render(); } }
+        ]
+      });
+    }
+
+    // Field-Salvaged 3D Hardware Parts (FREE 0-Scrap 3D mounting!)
+    Object.keys(QuantHQSystem.salvaged || {}).forEach(pid => {
+      if (!QuantHQSystem.salvaged[pid] || QuantHQSystem.hw[pid]) return;
+      const part = AI_HW_PARTS.find(x => x.id === pid);
+      if (!part) return;
+      push({
+        id: 'salv_' + pid, name: `Salvage: ${part.name}`, short: part.name.split(' ')[0], icon: '🎁', qty: 'FREE',
+        cat: 'Field Hardware Salvage', color: '#00e676',
+        desc: `Recovered field hardware salvage (${part.spec}). Mounts directly onto your 3D HQ Workbench / 42U Rack for 0 Scrap!`,
+        where: 'Stored in Briefcase • Click below to mount FREE in 3D!',
+        actions: [
+          { lbl: '🔧 Mount FREE in 3D Now (0 Scrap!)', style: 'background:#0a3b2c;border-color:#00e676;color:#d1fae5;', fn: () => { QuantHQSystem.buyHardware(pid); this.render(); } }
+        ]
+      });
+    });
+
+    if (sh) push({
+      id: 'sleep_bag', name: 'Field Sleeping Bag Kit', short: 'Sleep Bag', icon: '🏕️', qty: sh.customBag ? 'PLACED' : '1',
+      cat: 'Safe-House Respawn', color: '#4ade80',
+      desc: sh.customBag ? `Currently deployed in 3D at ${sh.customBag.name}. You can relocate it to your current spot or manage all Safe-House Respawn Bags & Code Lock PIN in Tab 7.` : 'Deploy a 3D Field Sleeping Bag anywhere in Lower Manhattan (25 Scrap) to unlock an extra Rust respawn point!',
+      where: sh.customBag ? `Deployed at ${sh.customBag.name}` : 'Ready in Briefcase • Deploy anywhere on foot',
+      actions: [
+        { lbl: sh.customBag ? '🏕️ Relocate Bag Here' : '🏕️ Deploy Bag Here (25 Scrap)', style: 'border-color:#4ade80;color:#dcfce7;', fn: () => { sh.placeCustomBag(); this.render(); } },
+        { lbl: '🛏️ Open Team & Bags Tab', fn: () => { toggleBriefcaseModal(false); QuantHQSystem.tab = 'team'; toggleHQModal(true); } }
+      ]
+    });
+
+    return items;
+  },
+
+  render() {
+    if (!briefcaseModal || !briefcaseModal.classList.contains('open')) return;
+    const items = this.getItems();
+    const totalSlots = 24;
+    if (!this.selectedId || !items.some(i => i.id === this.selectedId)) {
+      this.selectedId = items.length ? items[0].id : null;
+    }
+
+    const sub = document.getElementById('bc-sub');
+    if (sub) sub.textContent = `TITANIUM CARRY CASE • ${items.length} / ${totalSlots} SLOTS USED • FUND AUM: $${RoadmapSystem.netWorth.toLocaleString()} • CLICK ANY ITEM TO USE, MOUNT, OR PIN`;
+    const cnt = document.getElementById('bc-slot-cnt');
+    if (cnt) cnt.textContent = `${items.length} / ${totalSlots} SLOTS`;
+
+    // 1. Left Column: Equipped Attire & Vitals
+    const surv = typeof SurvivalSystem !== 'undefined' ? SurvivalSystem : null;
+    const g = surv ? surv.getGear() : GEAR_PRESETS[0];
+    const protLbl = document.getElementById('bc-prot-lbl');
+    if (protLbl) protLbl.textContent = `${Math.round(g.rad * 100)}% RAD • ${Math.round(g.proj * 100)}% PROJ`;
+    const gearList = document.getElementById('bc-gear-list');
+    if (gearList && surv) {
+      gearList.innerHTML = GEAR_PRESETS.map(p => `
+        <button class="bc-gear-btn ${surv.gearId === p.id ? 'active' : ''}" data-gid="${p.id}">
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <span>${p.name}</span>
+            ${surv.gearId === p.id ? '<span style="font-size:9px;color:#00e676;font-family:monospace;">EQUIPPED</span>' : ''}
+          </div>
+          <span style="font-size:9px;font-family:monospace;color:#94a3b8;">${p.short}</span>
+        </button>
+      `).join('');
+      gearList.querySelectorAll('.bc-gear-btn').forEach(b => {
+        b.onclick = () => {
+          surv.gearId = b.dataset.gid; surv.save(); surv.syncHUD();
+          if (typeof SoundFX !== 'undefined') SoundFX.pickup();
+          this.render();
+          showToast(`🦺 EQUIPPED: ${surv.getGear().name.toUpperCase()}`);
+        };
+      });
+    }
+    const vitals = document.getElementById('bc-vitals');
+    if (vitals && surv) {
+      vitals.innerHTML = `
+        <div>❤️ Health: <b style="color:#4ade80;">${Math.round(player.hp)}/100</b> &nbsp;•&nbsp; ⚡ Stam: <b style="color:#38bdf8;">${Math.round(player.stamina)}</b></div>
+        <div>🍗 Calories: <b style="color:#fbbf24;">${Math.round(surv.calories)}/500</b> &nbsp;•&nbsp; 💧 H2O: <b style="color:#38bdf8;">${Math.round(surv.hydration)}/250</b></div>
+        <div>☢️ Radiation: <b style="color:${surv.radiation > 5 ? '#ff4d5a' : '#4ade80'};">${Math.round(surv.radiation)}</b> &nbsp;•&nbsp; 🔥 Comfort: <b style="color:#f5c841;">${Math.round(surv.comfort)}%</b></div>
+      `;
+    }
+
+    // 2. Center Column: 24-Slot Rust Briefcase Grid + Mounted 3D Rig Strip
+    const grid = document.getElementById('bc-grid');
+    if (grid) {
+      let html = '';
+      for (let i = 0; i < totalSlots; i++) {
+        const it = items[i];
+        if (it) {
+          html += `
+            <button class="bc-slot ${this.selectedId === it.id ? 'selected' : ''}" data-id="${it.id}" style="border-top:2px solid ${it.color};" title="${it.name} (${it.qty})">
+              <span class="bc-slot-tag" style="background:${it.color};"></span>
+              <span class="bc-slot-qty">${typeof it.qty === 'number' ? 'x' + it.qty : it.qty}</span>
+              <span class="bc-slot-ico">${it.icon}</span>
+              <span class="bc-slot-name">${it.short}</span>
+            </button>
+          `;
+        } else {
+          html += `<div class="bc-slot empty" aria-hidden="true"></div>`;
+        }
+      }
+      grid.innerHTML = html;
+      grid.querySelectorAll('.bc-slot[data-id]').forEach(b => {
+        b.onclick = () => { this.selectedId = b.dataset.id; this.render(); };
+      });
+    }
+
+    const rigStrip = document.getElementById('bc-rig-strip');
+    if (rigStrip) {
+      const hs = QuantHQSystem.getHardwareStats();
+      rigStrip.innerHTML = `
+        <span>🖥️ <b>Mounted in 3D at QuantInvests HQ:</b> <b style="color:#00e676;">${hs.installedCount}/${hs.totalCount} AI Parts</b> • ${hs.vramGB}GB VRAM • ${hs.tokPerSec} tok/s • +$${hs.hwYield.toLocaleString()}/s</span>
+        <button id="bc-rig-go" class="btn btn-sm" style="border-color:#00e676;color:#d1fae5;">Open AI Lab →</button>
+      `;
+      const rg = document.getElementById('bc-rig-go');
+      if (rg) rg.onclick = () => { toggleBriefcaseModal(false); QuantHQSystem.tab = 'hw'; toggleHQModal(true); };
+    }
+
+    // 3. Right Column: Selected Item Inspector & Quick Actions
+    const insp = document.getElementById('bc-inspector');
+    if (insp) {
+      const sel = items.find(i => i.id === this.selectedId);
+      if (!sel) {
+        insp.innerHTML = `<div class="bc-sec-lbl"><span>Item Inspector</span></div><div style="font-size:11px;color:#94a3b8;">Your Wall Street Briefcase is empty — loot crates across Lower Manhattan!</div>`;
+      } else {
+        const slotIdx = items.indexOf(sel) + 1;
+        insp.innerHTML = `
+          <div class="bc-sec-lbl"><span>Item Inspector</span><span style="color:${sel.color};">SLOT #${slotIdx}</span></div>
+          <div style="display:flex;align-items:center;gap:10px;padding:6px 0;border-bottom:1px solid rgba(255,255,255,0.08);">
+            <span class="bc-insp-ico">${sel.icon}</span>
+            <div>
+              <div style="font-size:13px;font-weight:900;color:#fff;">${sel.name}</div>
+              <div style="font-family:monospace;font-size:10px;color:${sel.color};">${sel.cat} • QTY: ${sel.qty}</div>
+            </div>
+          </div>
+          <div style="font-size:11px;line-height:1.45;color:#cbd5e1;">${sel.desc}</div>
+          <div style="font-family:monospace;font-size:9.5px;color:#93c5fd;background:rgba(56,189,248,0.08);border:1px solid rgba(56,189,248,0.25);padding:6px 8px;border-radius:4px;line-height:1.35;">
+            <b>STORAGE &amp; PLACEMENT:</b><br/>${sel.where}
+          </div>
+          <div class="bc-insp-actions">
+            ${(sel.actions || []).map((a, idx) => `<button class="btn bc-act-btn" data-idx="${idx}" ${a.style ? `style="${a.style}"` : ''}>${a.lbl}</button>`).join('')}
+          </div>
+        `;
+        insp.querySelectorAll('.bc-act-btn').forEach(b => {
+          const act = sel.actions[parseInt(b.dataset.idx, 10)];
+          if (act) b.onclick = () => act.fn();
+        });
+      }
+    }
+
+    // 4. Bottom 6-Slot Rust Tactical Action Belt
+    const belt = document.getElementById('bc-belt');
+    if (belt) {
+      const beltItems = [
+        { k: 'C', ico: '📱', lbl: 'AI iPad', fn: () => { toggleBriefcaseModal(false); if (typeof CompanionSystem !== 'undefined') CompanionSystem.toggle(); } },
+        { k: 'F', ico: '⚡', lbl: 'EMP Pulse', fn: () => { toggleBriefcaseModal(false); NPCSystem.fireEMP(); } },
+        { k: 'H', ico: '💉', lbl: `Medkit (${surv ? surv.medkits : 0})`, fn: () => { if (surv) surv.useMedkit(); this.render(); } },
+        { k: 'U', ico: '💧', lbl: `Water (${surv ? surv.water : 0})`, fn: () => { if (surv) surv.drinkWater(); this.render(); } },
+        { k: 'X', ico: '🟣', lbl: `Signal (${MonumentSystem.inv.signals || 0})`, fn: () => { toggleBriefcaseModal(false); if (typeof WorldEventSystem !== 'undefined') WorldEventSystem.throwSupplySignal(); } },
+        { k: 'Y', ico: '🎣', lbl: 'Fishing Rod', fn: () => { toggleBriefcaseModal(false); if (typeof FishingSystem !== 'undefined') FishingSystem.toggle(true); } }
+      ];
+      belt.innerHTML = beltItems.map((b, i) => `
+        <button class="bc-belt-slot" data-bidx="${i}">
+          <span style="font-size:16px;">${b.ico}</span>
+          <div style="display:flex;flex-direction:column;gap:1px;">
+            <span>${b.lbl}</span>
+            <span class="bc-belt-key">[${b.k}]</span>
+          </div>
+        </button>
+      `).join('');
+      belt.querySelectorAll('.bc-belt-slot').forEach(b => {
+        const it = beltItems[parseInt(b.dataset.bidx, 10)];
+        if (it) b.onclick = () => it.fn();
+      });
+    }
+  }
+};
+
+function toggleBriefcaseModal(force, focusItemId) {
+  if (!briefcaseModal) return;
+  const open = typeof force === 'boolean' ? force : !briefcaseModal.classList.contains('open');
+  if (open) {
+    closeAllModals('briefcase');
+    clearHeldKeys();
+    if (focusItemId) BriefcaseSystem.selectedId = focusItemId;
+  }
+  briefcaseModal.classList.toggle('open', open);
+  if (open) BriefcaseSystem.render();
+}
+const bcBtn = document.getElementById('btn-briefcase');
+if (bcBtn) bcBtn.onclick = () => toggleBriefcaseModal();
+const bcClose = document.getElementById('bc-close');
+if (bcClose) bcClose.onclick = () => toggleBriefcaseModal(false);
+const bcOpenHq = document.getElementById('bc-open-hq');
+if (bcOpenHq) bcOpenHq.onclick = () => { toggleBriefcaseModal(false); QuantHQSystem.tab = 'hw'; toggleHQModal(true); };
+const slotBc = document.getElementById('slot-briefcase');
+if (slotBc) slotBc.onclick = () => toggleBriefcaseModal();
+document.querySelectorAll('#inv-strip .inv-slot[data-item]').forEach(slot => {
+  slot.onclick = () => toggleBriefcaseModal(true, slot.dataset.item);
+});
 
 // =========================================================================
 // 9D. PATROLLING HAZMAT SCIENTISTS, SAFE-ZONE TURRET, EMP [F] & MEDKIT [H]
@@ -2279,6 +2750,13 @@ const NPCSystem = {
     { id: 'mob_don',   name: 'Don Salvatore Bellini', role: 'Syndicate Boss',   x: -41.5, y: 0.40, z: 56.0, rotY:  Math.PI / 2, patrol: false, suit: [0.11, 0.12, 0.15], tie: [0.78, 0.12, 0.16], fedora: [0.14, 0.13, 0.14] },
     { id: 'mob_marco', name: 'Marco Conti',           role: 'Espresso Enforcer',x: -32.1, y: 0.40, z: 53.0, rotY:  Math.PI / 2, patrol: false, suit: [0.16, 0.15, 0.15], tie: [0.85, 0.68, 0.22], fedora: [0.18, 0.15, 0.13] },
     { id: 'mob_vinny', name: 'Vinny "Two-Ticks"',     role: 'Sidewalk Lookout', x: -20.6, y: 0.24, z: 51.0, ax: -20.6, az: 48.0, bx: -20.6, bz: 63.5, t: 0.2, dir: 1, spd: 0.09, patrol: true, suit: [0.14, 0.15, 0.19], tie: [0.74, 0.14, 0.18], fedora: [0.12, 0.12, 0.14] }
+  ],
+  // Live 3D QuantInvests.com Trading Floor Analysts (1F Trading Benches + 2F Glass Catwalk Mezzanine!)
+  hqTraders: [
+    { id: 'qt_1f_w', name: 'Elena Vance (Quant PM)',   x: 33.1, y: 0.50, z: 54.7, rotY:  Math.PI / 2, patrol: false, suit: [0.10, 0.14, 0.22], accent: [0.00, 0.95, 1.00] },
+    { id: 'qt_1f_e', name: 'Marcus Chen (Execution)',  x: 46.9, y: 0.50, z: 56.5, rotY: -Math.PI / 2, patrol: false, suit: [0.12, 0.13, 0.18], accent: [1.00, 0.74, 0.18] },
+    { id: 'qt_2f_n', name: 'Aria Patel (2F Risk Lead)',x: 38.0, y: 4.65, z: 45.0, ax: 33.0, az: 45.0, bx: 47.0, bz: 45.0, t: 0.3, dir: 1, spd: 0.11, patrol: true, suit: [0.09, 0.15, 0.24], accent: [0.00, 0.96, 0.62] },
+    { id: 'qt_2f_e', name: 'Devon Park (2F AI Ops)',   x: 49.6, y: 4.65, z: 54.0, ax: 49.6, az: 48.0, bx: 49.6, bz: 60.5, t: 0.5, dir: 1, spd: 0.10, patrol: true, suit: [0.13, 0.12, 0.20], accent: [0.66, 0.38, 0.98] }
   ],
   reset() {
     this.scientists.forEach(s => { s.alive = true; s.t = 0; });
@@ -2365,6 +2843,16 @@ const NPCSystem = {
       if (m.t <= 0) { m.t = 0; m.dir = 1; }
       m.x = m.ax + (m.bx - m.ax) * m.t;
       m.z = m.az + (m.bz - m.az) * m.t;
+    }
+    if (this.hqTraders) {
+      for (const q of this.hqTraders) {
+        if (!q.patrol) continue;
+        q.t += q.dir * q.spd * dt;
+        if (q.t >= 1) { q.t = 1; q.dir = -1; }
+        if (q.t <= 0) { q.t = 0; q.dir = 1; }
+        q.x = q.ax + (q.bx - q.ax) * q.t;
+        q.z = q.az + (q.bz - q.az) * q.t;
+      }
     }
   }
 };

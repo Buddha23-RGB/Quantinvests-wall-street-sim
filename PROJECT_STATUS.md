@@ -2,7 +2,7 @@
 
 **Last Updated:** 2026-12-26  
 **Repository:** `quantinvests-wall-street-3d` *(MIT Open-Source — zero external CDNs, zero backend dependencies, 100% fictional mock telemetry)*  
-**Current Milestone:** **Step 41 Complete — Core Gameplay Mechanics, Vehicle Steering & Fluidity Overhaul!** (Fixed inverted Car & RHIB steering wheels, added turning 3D front wheels + suspension body roll, substepped wall-sliding driving, smooth stair/curb eye interpolation, Coyote Time + Jump Buffer, doorway corner-sliding, crosshair-aware `[E]` targeting, locked vault badge occlusion, Hazmat `100%` radiation immunity & cached 60 FPS HUD loop!)  
+**Current Milestone:** **Steps 42 & 43 Complete — Rust-Style Wall Street Executive Briefcase (`[Tab]`/`[I]`) + HQ Purchase/Mount Verification + Redesigned 2-Story QuantInvests.com HQ Trading Floor & Walkable 2F Glass Catwalk!**  
 **Runtime & Security Verification:**
 - All `8` classic JS modules (`graphics.js`, `world.js`, `movement.js`, `curriculum.js`, `story.js`, `pipeline.js`, `companion.js`, `main.js`) pass `node -c` with zero errors.
 - Full IP, secret, and external-CDN audit passed (`0` API keys, `0` credentials, `0` private endpoints, `0` proprietary trading algorithms).

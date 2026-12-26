@@ -597,6 +597,90 @@ function buildTextures() {
     x.stroke();
     out.qiScreen=makeTex(c, true);
   }
+  // QuantInvests HQ Towering Cyan & Violet Holographic Candlestick/Bar Telemetry Wall (512x512 — matches Ref #1 & #2!)
+  {
+    const c=document.createElement('canvas'); c.width=512; c.height=512; const x=c.getContext('2d');
+    const bg=x.createLinearGradient(0,0,0,512); bg.addColorStop(0,'#04101f'); bg.addColorStop(0.55,'#071b30'); bg.addColorStop(1,'#050a16');
+    x.fillStyle=bg; x.fillRect(0,0,512,512);
+    // Fine holographic coordinate grid
+    x.strokeStyle='rgba(0,242,254,0.13)'; x.lineWidth=1;
+    for (let g=0;g<512;g+=32) {
+      x.beginPath(); x.moveTo(g,0); x.lineTo(g,512); x.stroke();
+      x.beginPath(); x.moveTo(0,g); x.lineTo(512,g); x.stroke();
+    }
+    // Luminous vertical volume / momentum spectrum bars
+    for (let i=0;i<24;i++) {
+      const h = 80 + Math.round(Math.abs(Math.sin(i*0.42 + 0.6)) * 220 + (i * 5));
+      const gr = x.createLinearGradient(0, 480 - h, 0, 480);
+      gr.addColorStop(0, i % 5 === 0 ? 'rgba(168,85,247,0.92)' : 'rgba(0,242,254,0.92)');
+      gr.addColorStop(1, 'rgba(0,110,190,0.08)');
+      x.fillStyle = gr;
+      x.fillRect(16 + i * 20, 480 - h, 13, h);
+    }
+    // Rising glowing candlestick series + dual cyan/amber moving-average ribbons
+    for (let i=0;i<18;i++) {
+      const cx = 26 + i * 26, base = 330 - i * 9 + Math.sin(i * 0.7) * 38;
+      const up = (i * 5 + 1) % 3 !== 0;
+      const bh = 22 + ((i * 19) % 44);
+      x.strokeStyle = up ? '#00f2fe' : '#ff4d6d'; x.lineWidth = 2;
+      x.beginPath(); x.moveTo(cx, base - bh - 16); x.lineTo(cx, base + 14); x.stroke();
+      x.fillStyle = up ? '#00e676' : '#ff2e63';
+      x.fillRect(cx - 6, base - bh, 12, bh);
+    }
+    x.strokeStyle='#00f2fe'; x.lineWidth=4; x.beginPath();
+    for (let i=0;i<20;i++) { const px=14+i*25, py=310-i*8+Math.sin(i*0.55)*34; if(i===0)x.moveTo(px,py); else x.lineTo(px,py); }
+    x.stroke();
+    x.strokeStyle='#f5c841'; x.lineWidth=2.5; x.beginPath();
+    for (let i=0;i<20;i++) { const px=14+i*25, py=350-i*7+Math.cos(i*0.45)*26; if(i===0)x.moveTo(px,py); else x.lineTo(px,py); }
+    x.stroke();
+    // Header bar + glowing border
+    x.fillStyle='rgba(4,12,24,0.84)'; x.fillRect(0,0,512,48);
+    x.fillStyle='#00f2fe'; x.font='900 22px monospace'; x.fillText('QUANTINVESTS // ALPHA FLOW', 18, 32);
+    x.fillStyle='#00e676'; x.font='800 18px monospace'; x.fillText('+2.84% LIVE', 376, 32);
+    x.strokeStyle='#00f2fe'; x.lineWidth=4; x.strokeRect(2,2,508,508);
+    out.qiHoloChart=makeTex(c, true);
+  }
+  // QuantInvests HQ Stacked Warm Amber LED Quote Matrix + Cyan Order-Book Wall (512x512 — matches Ref #1 right wall!)
+  {
+    const c=document.createElement('canvas'); c.width=512; c.height=512; const x=c.getContext('2d');
+    x.fillStyle='#060911'; x.fillRect(0,0,512,512);
+    // Top Half: Warm Amber/Gold Institutional LED Quote Matrix Panels
+    x.fillStyle='#0d0a06'; x.fillRect(10,12,492,232);
+    x.strokeStyle='#f59e0b'; x.lineWidth=3; x.strokeRect(10,12,492,232);
+    x.fillStyle='#fbbf24'; x.font='900 18px monospace'; x.fillText('GLOBAL EQUITIES & MACRO TAPE  •  NYC / LDN / TYO', 22, 38);
+    const quotes = [
+      ['NVDA', '142.85', '+4.22%', '48.2M'],
+      ['SPX ', '5984.4', '+1.14%', '1.84B'],
+      ['QQQ ', '524.60', '+1.86%', '62.9M'],
+      ['MSFT', '456.12', '+1.48%', '24.1M'],
+      ['BTC ', '96,420', '+3.45%', '31.7B'],
+      ['VIX ', '13.88 ', '-4.90%', 'LOW  ']
+    ];
+    quotes.forEach((q, i) => {
+      const ry = 68 + i * 29;
+      x.fillStyle = i % 2 ? 'rgba(245,158,11,0.08)' : 'rgba(245,158,11,0.03)';
+      x.fillRect(16, ry - 18, 480, 24);
+      x.fillStyle = '#fde68a'; x.font='900 19px monospace'; x.fillText(q[0], 26, ry);
+      x.fillStyle = '#fbbf24'; x.fillText(q[1], 130, ry);
+      x.fillStyle = q[2].startsWith('+') ? '#4ade80' : '#fb7185'; x.fillText(q[2], 266, ry);
+      x.fillStyle = '#f59e0b'; x.fillText(q[3], 396, ry);
+    });
+    // Bottom Half: Cool Electric Cyan Order-Book Depth & AI Signal Heatmap
+    x.fillStyle='#05111e'; x.fillRect(10,260,492,240);
+    x.strokeStyle='#00f2fe'; x.lineWidth=3; x.strokeRect(10,260,492,240);
+    x.fillStyle='#00f2fe'; x.font='900 17px monospace'; x.fillText('QUANTINVESTS ORDER BOOK // AI EXECUTION ENGINE', 22, 286);
+    for (let r=0;r<7;r++) {
+      const y = 304 + r * 26;
+      const bw = 70 + ((r * 37 + 45) % 145);
+      const aw = 65 + ((r * 53 + 30) % 140);
+      x.fillStyle='rgba(0,230,118,0.34)'; x.fillRect(240 - bw, y, bw, 18);
+      x.fillStyle='rgba(0,242,254,0.36)'; x.fillRect(268, y, aw, 18);
+      x.fillStyle='#e2e8f0'; x.font='700 13px monospace';
+      x.fillText(`BID ${(142.8 - r*0.05).toFixed(2)}`, 24, y + 14);
+      x.fillText(`ASK ${(142.85 + r*0.05).toFixed(2)}`, 392, y + 14);
+    }
+    out.qiAmberBoard=makeTex(c, true);
+  }
   // Futuristic QuantInvests Obsidian Glass & Electric Cyan Data-Fins Facade (#070B14 + #00F2FE)
   {
     const c=document.createElement('canvas'); c.width=256; c.height=256; const x=c.getContext('2d');
