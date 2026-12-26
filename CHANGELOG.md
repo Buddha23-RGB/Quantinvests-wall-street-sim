@@ -5,7 +5,21 @@ For plain-English instructions on how to tweak any visual or gameplay setting ad
 
 ---
 
-## Step 28 — Interactive 3D Personal AI Hardware Workbench & 18-Part Assembly Lab inside QuantInvests HQ *(current)*
+## Step 29 — Interactive 3D Office & Datacenter Interior Designer Studio inside QuantInvests HQ *(current)*
+- **What changed:**
+  - **Live Architectural Material, Theme & Lighting Customizer (`DESIGN_THEMES`, `DESIGN_FLOORS`, `DESIGN_ACCENTS`, `DESIGN_LIGHTS` in `js/story.js`)**:
+    - Added **`3. Interior Designer 🎨`** tab inside **`QI HQ [B]`** with **4 one-click interior themes** (*Cyberpunk Quant*, *Wall St Mahogany*, *Clean-Room AI Lab*, *Noir Crimson Lounge*) plus independent mix-and-match controls for **4 Floor Finishes** (*Obsidian Slate*, *Italian Marble*, *Warm Walnut Hardwood*, *Datacenter Perf-Tile*), **6 LED Accent Colors** (Cyan, Emerald, Gold, Violet, Crimson, Arctic White), and **4 Ceiling Lighting Moods** (*Bright Studio*, *Tactical Cyan*, *Warm Executive*, *Moody Cold-Aisle*) — updating the 3D HQ floor overlay, perimeter LED baseboards, overhead light bars & themed props instantaneously!
+  - **Interactive 8×7 HQ Floorplan Grid & 12-Piece 3D Office + Datacenter Catalog (`DESIGN_CATALOG` in `js/story.js`, `index.html`, `styles.css`)**:
+    - Click any of the 46 open floorplan tiles (with doors, reception, AI workbench, 42U rack & Pipeline Wall cleanly reserved) to place or remove (**100% Scrap refund!**) rotatable (`0° / 90° / 180° / 270°`) 3D props:
+      - **6 Office Pieces:** *Executive Glass Desk & Dual Monitors*, *Wall St Leather Lounge & Table*, *Illuminated Indoor Ficus Planter*, *Espresso & Cold-Brew Break Bar*, *Frosted Glass Office Divider Wall*, *Gold Bullion & Holo Pedestal*.
+      - **6 Datacenter Pieces:** *42U Liquid-Cooled GPU Server Rack*, *Cold-Aisle Glass Containment Pod*, *Overhead Optical Fiber Cable Tray*, *Datacenter CRAC Thermal Chiller*, *Online UPS Battery Bank Cabinet*, *NOC 3-Screen Telemetry Pillar*.
+    - Added **2 one-click layout templates** (*✨ Boutique Quant Office* & *❄️ Hyperscale AI Datacenter*) + `Clear (Refund)`, live passive yield bonuses (`+$15–$110/s` per placed piece), and full `localStorage` persistence!
+- **Files touched:** `js/story.js`, `index.html`, `styles.css`, `CHANGELOG.md`, `TODO.md`, `PROJECT_STATUS.md`, `README.md`, `docs/BEGINNER_CUSTOMIZATION_GUIDE.md`.
+- **How to test:** Hard-refresh **http://127.0.0.1:8123/** (`Ctrl+Shift+R`), step inside **QuantInvests.com HQ** and press **`[B]`** → click **`3. Interior Designer 🎨`**, swap themes/floors/LED accents, click tiles on the 8×7 floorplan grid (or click **✨ Boutique Quant Office** / **❄️ Hyperscale AI Datacenter**), close `[B]`, and walk around your custom-designed 3D Office or Datacenter!
+
+---
+
+## Step 28 — Interactive 3D Personal AI Hardware Workbench & 18-Part Assembly Lab inside QuantInvests HQ (`8ff7c98`)
 - **What changed:**
   - **Physical 3D ESD Hardware Assembly Workbench inside QuantInvests.com HQ (`js/world.js`, `js/story.js`)**:
     - Built an industrial ESD-safe electronics workbench (`X = 46.2, Z = 47.0, Y = 0.5m`) inside QuantInvests HQ featuring a tubular steel frame, anti-static ESD mat, overhead bright LED electronics task-light gantry, diagnostic oscilloscope screen, magnetic parts tray, direct **`[E]`** interaction, and a 1-click **`AI Hardware Workbench (LAB [E])`** jump button!

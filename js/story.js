@@ -943,10 +943,64 @@ const AI_HW_PARTS = [
   }
 ];
 
+const DESIGN_THEMES = {
+  cyber:    { id: 'cyber',    name: 'Cyberpunk Quant',      floor: 'slate',   accent: 'cyan',    light: 'tactical', hex: '#00f2fe' },
+  mahogany: { id: 'mahogany', name: 'Wall St Mahogany',     floor: 'walnut',  accent: 'gold',    light: 'warm',     hex: '#f5c841' },
+  cleanlab: { id: 'cleanlab', name: 'Clean-Room AI Lab',    floor: 'raised',  accent: 'arctic',  light: 'studio',   hex: '#38bdf8' },
+  crimson:  { id: 'crimson',  name: 'Noir Crimson Lounge',  floor: 'marble',  accent: 'crimson', light: 'moody',    hex: '#ff4d5a' }
+};
+const DESIGN_FLOORS = {
+  slate:  { name: 'Obsidian Slate',        mat: 'floorTile', col: [0.22, 0.27, 0.34], tile: 5 },
+  marble: { name: 'Italian Marble',        mat: 'marble',    col: [0.84, 0.82, 0.78], tile: 5 },
+  walnut: { name: 'Warm Walnut Hardwood',  mat: 'woodPanel', col: [0.86, 0.74, 0.60], tile: 6 },
+  raised: { name: 'Datacenter Perf-Tile',  mat: 'grate',     col: [0.58, 0.68, 0.76], tile: 9 }
+};
+const DESIGN_ACCENTS = {
+  cyan:    { name: 'Electric Cyan', hex: '#00f2fe', rgb: [0.00, 0.95, 1.00] },
+  emerald: { name: 'Emerald Alpha', hex: '#00e676', rgb: [0.00, 0.92, 0.48] },
+  gold:    { name: 'Bullion Gold',  hex: '#f5c841', rgb: [0.96, 0.78, 0.25] },
+  violet:  { name: 'Hyper Violet',  hex: '#a855f7', rgb: [0.66, 0.33, 0.97] },
+  crimson: { name: 'Noir Crimson',  hex: '#ff4d5a', rgb: [1.00, 0.30, 0.35] },
+  arctic:  { name: 'Arctic White',  hex: '#e2f4ff', rgb: [0.86, 0.95, 1.00] }
+};
+const DESIGN_LIGHTS = {
+  studio:   { name: 'Bright Studio',   col: [0.96, 0.98, 1.00], em: 1.00 },
+  tactical: { name: 'Tactical Cyan',   col: [0.76, 0.96, 1.00], em: 0.92 },
+  warm:     { name: 'Warm Executive',  col: [1.00, 0.88, 0.66], em: 0.90 },
+  moody:    { name: 'Moody Cold-Aisle',col: [0.42, 0.74, 1.00], em: 0.82 }
+};
+const DESIGN_CATALOG = [
+  // OFFICE INTERIOR PIECES (6)
+  { id: 'exec_desk',  cat: 'office', icon: '🖥️', short: 'DESK',   name: 'Executive Glass Desk & Dual Monitors', cost: 25, yieldPerSec: 45,  desc: 'Walnut/steel executive workstation with glowing twin live screens & leather chair.' },
+  { id: 'lounge',     cat: 'office', icon: '🛋️', short: 'SOFA',   name: 'Wall St Leather Lounge & Table',       cost: 20, yieldPerSec: 30,  desc: 'Client lounge sofa, accent rug & glass coffee table for investor meetings.' },
+  { id: 'planter',    cat: 'office', icon: '🌿', short: 'TREE',   name: 'Illuminated Indoor Ficus Planter',     cost: 15, yieldPerSec: 20,  desc: 'Architectural stone planter with organic multi-cluster foliage & LED collar.' },
+  { id: 'espresso',   cat: 'office', icon: '☕', short: 'CAFE',   name: 'Espresso & Cold-Brew Break Bar',       cost: 30, yieldPerSec: 50,  desc: 'Marble counter, brushed-steel espresso machine & mugs for late-night quant sprints.' },
+  { id: 'glass_wall', cat: 'office', icon: '🪟', short: 'GLASS',  name: 'Frosted Glass Office Divider Wall',    cost: 15, yieldPerSec: 15,  desc: 'Build custom glass conference rooms, private partner offices & hallways!' },
+  { id: 'trophy',     cat: 'office', icon: '🏆', short: 'GOLD',   name: 'Gold Bullion & Holo Pedestal',         cost: 35, yieldPerSec: 60,  desc: 'Museum-lit obsidian display pedestal showcasing a 999.9 AU ingot & holo beacon.' },
+  // DATACENTER INTERIOR PIECES (6)
+  { id: 'gpu_rack',   cat: 'dc',     icon: '🗄️', short: 'RACK',   name: '42U Liquid-Cooled GPU Server Rack',    cost: 45, yieldPerSec: 110, desc: 'Full-height obsidian 42U rack populated with glowing Tensor GPU blades & exhaust.' },
+  { id: 'cold_aisle', cat: 'dc',     icon: '❄️', short: 'AISLE',  name: 'Cold-Aisle Glass Containment Pod',     cost: 25, yieldPerSec: 55,  desc: 'Clean-room containment barrier with arctic-blue airflow LED header strip.' },
+  { id: 'fiber_tray', cat: 'dc',     icon: '🔌', short: 'FIBER',  name: 'Overhead Optical Fiber Cable Tray',    cost: 20, yieldPerSec: 40,  desc: 'Overhead yellow/cyan optical fiber ladder gantry spanning above your racks.' },
+  { id: 'crac_unit',  cat: 'dc',     icon: '🌬️', short: 'CRAC',   name: 'Datacenter CRAC Thermal Chiller',      cost: 40, yieldPerSec: 95,  desc: 'High-capacity air/liquid cooling handler with chilled intake louvers & status panel.' },
+  { id: 'ups_bank',   cat: 'dc',     icon: '🔋', short: 'UPS',    name: 'Online UPS Battery Bank Cabinet',      cost: 35, yieldPerSec: 80,  desc: 'Armored lithium-ion battery backup cabinet with glowing emerald 100% status bar.' },
+  { id: 'noc_kiosk',  cat: 'dc',     icon: '📡', short: 'NOC',    name: 'NOC 3-Screen Telemetry Pillar',        cost: 40, yieldPerSec: 90,  desc: 'Freestanding Network Operations Center monitoring kiosk with live screens.' }
+];
+const HQ_GRID_RESERVED = {
+  '3,0': '🚪 DOOR', '4,0': '🚪 DOOR',
+  '3,1': '🖥️ DESK', '4,1': '🖥️ DESK',
+  '5,0': '🔧 LAB',  '6,0': '🔧 LAB',
+  '3,6': '📺 WALL', '4,6': '📺 WALL',
+  '7,6': '🗄️ 42U',  '0,6': '💼 SEED'
+};
+
 const QuantHQSystem = {
   built: {},
   acquired: {},
   hw: {},
+  design: { floor: 'slate', accent: 'cyan', light: 'tactical', items: [] }, // items: [{ c, r, id, rot }]
+  selectedCatalogId: 'exec_desk',
+  placeRot: 0,
+  designCatFilter: 'all',
   hwTierFilter: 'all',
   tab: 'build',
   drawsInt: [],
@@ -963,6 +1017,14 @@ const QuantHQSystem = {
       if (d.built) this.built = d.built;
       if (d.acquired) this.acquired = d.acquired;
       if (d.hw) this.hw = d.hw;
+      if (d.design) {
+        this.design = {
+          floor: DESIGN_FLOORS[d.design.floor] ? d.design.floor : 'slate',
+          accent: DESIGN_ACCENTS[d.design.accent] ? d.design.accent : 'cyan',
+          light: DESIGN_LIGHTS[d.design.light] ? d.design.light : 'tactical',
+          items: Array.isArray(d.design.items) ? d.design.items : []
+        };
+      }
       if (d.inv) Object.assign(MonumentSystem.inv, d.inv);
       if (typeof d.scrap === 'number') player.scrap = Math.max(player.scrap, d.scrap);
     } catch (_) {}
@@ -970,9 +1032,109 @@ const QuantHQSystem = {
   save() {
     try {
       localStorage.setItem('nyse_rust_qihq_v1', JSON.stringify({
-        built: this.built, acquired: this.acquired, hw: this.hw, inv: MonumentSystem.inv, scrap: player.scrap
+        built: this.built, acquired: this.acquired, hw: this.hw, design: this.design,
+        inv: MonumentSystem.inv, scrap: player.scrap
       }));
     } catch (_) {}
+  },
+  getDesignYield() {
+    let y = 0;
+    for (const it of (this.design.items || [])) {
+      const cat = DESIGN_CATALOG.find(x => x.id === it.id);
+      if (cat) y += cat.yieldPerSec;
+    }
+    return y;
+  },
+  applyDesignTheme(themeId) {
+    const th = DESIGN_THEMES[themeId];
+    if (!th) return;
+    this.design.floor = th.floor;
+    this.design.accent = th.accent;
+    this.design.light = th.light;
+    this.rebuild3D();
+    this.save();
+    this.renderModal();
+    if (typeof SoundFX !== 'undefined') SoundFX.pickup();
+    showToast(`🎨 HQ INTERIOR THEME APPLIED: ${th.name.toUpperCase()}!`);
+  },
+  setDesignStyle(key, val) {
+    this.design[key] = val;
+    this.rebuild3D();
+    this.save();
+    this.renderModal();
+  },
+  clickDesignCell(c, r) {
+    const key = `${c},${r}`;
+    if (HQ_GRID_RESERVED[key]) { showToast('Reserved architectural doorway / workbench zone!'); return; }
+    const idx = this.design.items.findIndex(x => x.c === c && x.r === r);
+    if (idx >= 0) {
+      const removed = this.design.items.splice(idx, 1)[0];
+      const cat = DESIGN_CATALOG.find(x => x.id === removed.id);
+      if (cat) player.scrap += cat.cost; // 100% Scrap refund when redesigning!
+      this.rebuild3D();
+      this.save();
+      this.renderModal();
+      showToast(`♻️ REMOVED ${cat ? cat.name.toUpperCase() : 'ITEM'} (+${cat ? cat.cost : 0} SCRAP REFUNDED)`);
+      return;
+    }
+    const cat = DESIGN_CATALOG.find(x => x.id === this.selectedCatalogId);
+    if (!cat) return;
+    if (player.scrap < cat.cost) { showToast(`Need ${cat.cost} SCRAP to place ${cat.name} (loot crates or recycle Tech Trash!).`); return; }
+    player.scrap -= cat.cost;
+    this.design.items.push({ c, r, id: cat.id, rot: this.placeRot });
+    this.rebuild3D();
+    this.save();
+    this.renderModal();
+    if (typeof SoundFX !== 'undefined') SoundFX.pickup();
+    if (typeof MarketEventSystem !== 'undefined') MarketEventSystem.recordAction('hq_action');
+    showToast(`🎨 PLACED ${cat.name.toUpperCase()} IN HQ (+$${cat.yieldPerSec}/s)`);
+  },
+  applyLayoutTemplate(kind) {
+    // Refund existing custom items first so swapping templates is always fair & zero-loss!
+    for (const it of this.design.items) {
+      const cat = DESIGN_CATALOG.find(x => x.id === it.id);
+      if (cat) player.scrap += cat.cost;
+    }
+    this.design.items = [];
+    if (kind === 'clear') {
+      this.rebuild3D(); this.save(); this.renderModal();
+      showToast('🧹 CLEARED ALL CUSTOM HQ PIECES (100% SCRAP REFUNDED)');
+      return;
+    }
+    const tpl = kind === 'office'
+      ? {
+          theme: 'mahogany',
+          list: [
+            { c: 1, r: 2, id: 'exec_desk', rot: 0 }, { c: 1, r: 4, id: 'exec_desk', rot: 0 },
+            { c: 2, r: 3, id: 'glass_wall', rot: 1 }, { c: 5, r: 2, id: 'lounge', rot: 3 },
+            { c: 6, r: 4, id: 'espresso', rot: 3 }, { c: 0, r: 1, id: 'planter', rot: 0 },
+            { c: 7, r: 1, id: 'planter', rot: 0 }, { c: 5, r: 5, id: 'trophy', rot: 0 }
+          ]
+        }
+      : {
+          theme: 'cleanlab',
+          list: [
+            { c: 1, r: 2, id: 'gpu_rack', rot: 1 }, { c: 1, r: 3, id: 'gpu_rack', rot: 1 }, { c: 1, r: 4, id: 'gpu_rack', rot: 1 },
+            { c: 5, r: 2, id: 'gpu_rack', rot: 3 }, { c: 5, r: 3, id: 'gpu_rack', rot: 3 }, { c: 5, r: 4, id: 'gpu_rack', rot: 3 },
+            { c: 2, r: 3, id: 'cold_aisle', rot: 1 }, { c: 3, r: 3, id: 'fiber_tray', rot: 0 },
+            { c: 6, r: 5, id: 'crac_unit', rot: 3 }, { c: 7, r: 4, id: 'ups_bank', rot: 3 },
+            { c: 4, r: 4, id: 'noc_kiosk', rot: 0 }
+          ]
+        };
+    this.applyDesignTheme(tpl.theme);
+    let placed = 0;
+    for (const p of tpl.list) {
+      const cat = DESIGN_CATALOG.find(x => x.id === p.id);
+      if (cat && player.scrap >= cat.cost) {
+        player.scrap -= cat.cost;
+        this.design.items.push({ ...p });
+        placed++;
+      }
+    }
+    this.rebuild3D(); this.save(); this.renderModal();
+    showToast(placed
+      ? `✨ APPLIED ${kind === 'office' ? 'BOUTIQUE QUANT OFFICE' : 'HYPERSCALE AI DATACENTER'} TEMPLATE (${placed}/${tpl.list.length} PIECES PLACED)!`
+      : `🎨 Applied theme! Gather Scrap to place template pieces (or click tiles to design piece-by-piece).`);
   },
   getHardwareStats() {
     let installedCount = 0, vramGB = 0, tokPerSec = 0, hwYield = 0;
@@ -1044,7 +1206,7 @@ const QuantHQSystem = {
     if (this.built.fiber) rate *= 1.5;
     MNA_DEALS.forEach(d => { if (this.acquired[d.id]) rate += d.yieldPerSec; });
     const hs = this.getHardwareStats();
-    rate += hs.hwYield;
+    rate += hs.hwYield + this.getDesignYield();
     if (this.built.aiCore) rate += this.acquired.mna_bank ? 28000 : 6500;
     // Online UPS Bonus: +25% extra HQ yield stability during a VIX 44 Liquidity Flash Crash!
     const reg = typeof MarketEventSystem !== 'undefined' ? MarketEventSystem.getActive() : null;
@@ -1057,7 +1219,108 @@ const QuantHQSystem = {
     this.drawsTop.forEach(d => gl.deleteBuffer(d.buf));
     const gInt = mkGroup(), gTop = mkGroup();
     const tier = this.getTier();
-    const teal = [0.00, 0.95, 1.00], dark = [0.06, 0.08, 0.13], slate = [0.16, 0.20, 0.27];
+    const accObj = DESIGN_ACCENTS[(this.design && this.design.accent) || 'cyan'] || DESIGN_ACCENTS.cyan;
+    const flObj  = DESIGN_FLOORS[(this.design && this.design.floor) || 'slate'] || DESIGN_FLOORS.slate;
+    const ltObj  = DESIGN_LIGHTS[(this.design && this.design.light) || 'tactical'] || DESIGN_LIGHTS.tactical;
+    const teal = accObj.rgb, dark = [0.06, 0.08, 0.13], slate = [0.16, 0.20, 0.27];
+
+    // Custom Interior Designer Floor Finish Overlay + Themed Wall Accent Strips + Mood Ceiling Light Bars!
+    addBox(gInt, flObj.mat, 40.0, 0.506, 55.0, 24.4, 0.014, 22.4, flObj.col, { uvTile: flObj.tile });
+    // Glowing perimeter baseboard LED accent trim along all 4 interior walls
+    addBox(gInt, 'solid', 27.78, 0.62, 55.0, 0.08, 0.10, 22.4, teal, { emissive: 0.92 });
+    addBox(gInt, 'solid', 52.22, 0.62, 55.0, 0.08, 0.10, 22.4, teal, { emissive: 0.92 });
+    addBox(gInt, 'solid', 40.0,  0.62, 66.22, 24.4, 0.10, 0.08, teal, { emissive: 0.92 });
+    // Overhead architectural lighting bars reflecting the chosen Interior Lighting Mood
+    for (const lx of [31.5, 40.0, 48.5]) {
+      addBox(gInt, 'solid', lx, 7.42, 55.0, 0.22, 0.09, 17.8, ltObj.col, { emissive: ltObj.em, bottomFace: true });
+    }
+
+    // Custom Placed 3D Office & Datacenter Furniture from the Interior Designer 8×7 Floorplan Grid!
+    for (const it of ((this.design && this.design.items) || [])) {
+      const px = 29.5 + it.c * 3.0, pz = 45.5 + it.r * 3.0, py = 0.52;
+      const rotY = ((it.rot || 0) % 4) * (Math.PI * 0.5);
+      const ca = Math.cos(rotY), sa = Math.sin(rotY);
+      const wp = (lx, lz) => [px + lx * ca + lz * sa, pz - lx * sa + lz * ca];
+      if (it.id === 'exec_desk') {
+        addBox(gInt, 'woodPanel', px, py + 0.72, pz, 2.25, 0.10, 1.15, [0.88, 0.78, 0.66], { rotY });
+        for (const sx of [-1.0, 1.0]) {
+          const [lx, lz] = wp(sx, 0);
+          addBox(gInt, 'solid', lx, py + 0.36, lz, 0.12, 0.72, 1.02, dark, { rotY });
+        }
+        for (const mx of [-0.46, 0.46]) {
+          const [mxW, mzW] = wp(mx, -0.20);
+          addBox(gInt, 'qiScreen', mxW, py + 1.12, mzW, 0.80, 0.48, 0.06, [1,1,1], { rotY, uvStretch: true, emissive: 0.86 });
+        }
+        const [cx, cz] = wp(0, 0.82), [bx, bz] = wp(0, 1.08);
+        addBox(gInt, 'solid', cx, py + 0.44, cz, 0.66, 0.12, 0.66, [0.16, 0.18, 0.22], { rotY });
+        addBox(gInt, 'solid', bx, py + 0.90, bz, 0.64, 0.86, 0.12, [0.18, 0.20, 0.25], { rotY });
+      } else if (it.id === 'lounge') {
+        addBox(gInt, 'solid', px, py + 0.02, pz, 2.55, 0.03, 2.55, [0.18, 0.22, 0.28], { rotY });
+        const [sbx, sbz] = wp(0, -0.78), [scx, scz] = wp(0, -0.45), [tx, tz] = wp(0, 0.58);
+        addBox(gInt, 'solid', sbx, py + 0.46, sbz, 2.25, 0.82, 0.42, [0.22, 0.16, 0.14], { rotY });
+        addBox(gInt, 'solid', scx, py + 0.26, scz, 2.20, 0.42, 0.88, [0.28, 0.21, 0.18], { rotY });
+        addBox(gInt, 'woodPanel', tx, py + 0.28, tz, 1.35, 0.36, 0.78, [0.88, 0.80, 0.72], { rotY });
+        addBox(gInt, 'solid', tx, py + 0.48, tz, 1.24, 0.04, 0.68, teal, { rotY, emissive: 0.45 });
+      } else if (it.id === 'planter') {
+        addBox(gInt, 'marble', px, py + 0.42, pz, 1.05, 0.84, 1.05, [0.76, 0.76, 0.74], { rotY });
+        addBox(gInt, 'solid',  px, py + 0.85, pz, 1.08, 0.06, 1.08, teal, { rotY, emissive: 0.75 });
+        addCylinder(gInt, 'solid', px, py + 1.45, pz, 0.09, 0.13, 1.35, 6, [0.36, 0.24, 0.16]);
+        addEllipsoid(gInt, 'solid', px, py + 2.35, pz, 0.82, 0.78, 0.82, 0, [0.16, 0.44, 0.24], 0, 8, 5);
+        addEllipsoid(gInt, 'solid', px + 0.32, py + 2.68, pz - 0.22, 0.52, 0.50, 0.52, 0, [0.22, 0.52, 0.28], 0, 7, 4);
+      } else if (it.id === 'espresso') {
+        addBox(gInt, 'woodPanel', px, py + 0.48, pz, 2.25, 0.96, 0.95, [0.68, 0.46, 0.30], { rotY });
+        addBox(gInt, 'marble',    px, py + 0.98, pz, 2.35, 0.09, 1.04, [0.92, 0.91, 0.88], { rotY });
+        const [ex, ez] = wp(-0.42, -0.10), [mx, mz] = wp(0.55, 0.05);
+        addBox(gInt, 'solid', ex, py + 1.28, ez, 0.76, 0.52, 0.48, [0.76, 0.80, 0.84], { rotY });
+        addBox(gInt, 'solid', ex, py + 1.34, ez, 0.62, 0.10, 0.50, [0.98, 0.72, 0.16], { rotY, emissive: 0.85 });
+        addCylinder(gInt, 'solid', mx, py + 1.12, mz, 0.08, 0.07, 0.18, 6, [0.95, 0.94, 0.90]);
+      } else if (it.id === 'glass_wall') {
+        addBox(gInt, 'porticoGlass', px, py + 1.75, pz, 2.88, 3.40, 0.14, [0.76, 0.94, 0.98], { rotY });
+        addBox(gInt, 'solid', px, py + 0.12, pz, 2.92, 0.24, 0.22, dark, { rotY });
+        addBox(gInt, 'solid', px, py + 3.48, pz, 2.92, 0.12, 0.22, teal, { rotY, emissive: 0.95 });
+      } else if (it.id === 'trophy') {
+        addBox(gInt, 'solid', px, py + 0.56, pz, 0.92, 1.12, 0.92, dark, { rotY });
+        addBox(gInt, 'solid', px, py + 1.14, pz, 0.96, 0.06, 0.96, teal, { rotY, emissive: 0.92 });
+        addBox(gInt, 'fedGold', px, py + 1.34, pz, 0.46, 0.24, 0.26, [1, 0.92, 0.62], { rotY: rotY + 0.4, uvStretch: true, emissive: 0.55 });
+        addBox(gInt, 'porticoGlass', px, py + 1.56, pz, 0.74, 0.78, 0.74, [0.80, 0.96, 1.0], { rotY });
+      } else if (it.id === 'gpu_rack') {
+        addBox(gInt, 'solid', px, py + 1.78, pz, 1.25, 3.55, 1.55, [0.06, 0.09, 0.13], { rotY });
+        const [fx, fz] = wp(0, 0.79);
+        addBox(gInt, 'solid', fx, py + 2.85, fz, 0.96, 0.36, 0.06, teal, { rotY, emissive: 0.96 });
+        addBox(gInt, 'solid', fx, py + 2.05, fz, 0.96, 0.42, 0.06, [0.00, 0.92, 0.52], { rotY, emissive: 0.90 });
+        addBox(gInt, 'solid', fx, py + 1.22, fz, 0.96, 0.42, 0.06, [0.22, 0.72, 1.00], { rotY, emissive: 0.88 });
+        addBox(gInt, 'solid', px, py + 3.60, pz, 1.12, 0.12, 1.38, teal, { rotY, emissive: 0.75 });
+      } else if (it.id === 'cold_aisle') {
+        addBox(gInt, 'porticoGlass', px, py + 1.80, pz, 2.85, 3.50, 0.14, [0.64, 0.88, 1.00], { rotY });
+        addBox(gInt, 'solid', px, py + 3.60, pz, 2.90, 0.16, 0.26, [0.18, 0.76, 1.00], { rotY, emissive: 1.0 });
+        addBox(gInt, 'solid', px, py + 0.10, pz, 2.90, 0.18, 0.24, [0.14, 0.18, 0.24], { rotY });
+      } else if (it.id === 'fiber_tray') {
+        for (const sx of [-1.25, 1.25]) {
+          const [lx, lz] = wp(sx, 0);
+          addCylinder(gInt, 'solid', lx, py + 1.95, lz, 0.06, 0.07, 3.9, 6, [0.24, 0.28, 0.34]);
+        }
+        addBox(gInt, 'solid', px, py + 3.88, pz, 2.75, 0.14, 0.62, [0.95, 0.76, 0.14], { rotY, emissive: 0.65 });
+        addBox(gInt, 'solid', px, py + 4.00, pz, 2.72, 0.08, 0.28, teal, { rotY, emissive: 0.96 });
+      } else if (it.id === 'crac_unit') {
+        addBox(gInt, 'solid', px, py + 1.65, pz, 1.65, 3.30, 1.25, [0.80, 0.84, 0.88], { rotY });
+        const [fx, fz] = wp(0, 0.65);
+        addBox(gInt, 'solid', fx, py + 2.55, fz, 1.32, 0.92, 0.06, [0.16, 0.22, 0.30], { rotY });
+        addBox(gInt, 'solid', fx, py + 1.55, fz, 1.18, 0.24, 0.06, [0.18, 0.84, 1.00], { rotY, emissive: 0.95 });
+        addBox(gInt, 'solid', fx, py + 0.78, fz, 1.32, 0.86, 0.06, [0.14, 0.18, 0.24], { rotY });
+      } else if (it.id === 'ups_bank') {
+        addBox(gInt, 'solid', px, py + 1.25, pz, 1.35, 2.50, 1.15, [0.10, 0.12, 0.16], { rotY });
+        const [fx, fz] = wp(0, 0.60);
+        addBox(gInt, 'solid', fx, py + 1.98, fz, 0.82, 0.36, 0.06, [0.00, 0.94, 0.48], { rotY, emissive: 1.0 });
+        addBox(gInt, 'solid', fx, py + 0.95, fz, 1.02, 1.22, 0.05, [0.18, 0.21, 0.26], { rotY });
+      } else if (it.id === 'noc_kiosk') {
+        addCylinder(gInt, 'solid', px, py + 1.15, pz, 0.22, 0.32, 2.30, 8, dark);
+        for (const [ox, angOff] of [[0, 0], [-0.72, 0.32], [0.72, -0.32]]) {
+          const [sx, sz] = wp(ox, 0.25);
+          addBox(gInt, 'qiScreen', sx, py + 1.88, sz, 0.74, 0.56, 0.06, [1,1,1], { rotY: rotY + angOff, uvStretch: true, emissive: 0.92 });
+        }
+        addEllipsoid(gInt, 'solid', px, py + 2.42, pz, 0.16, 0.16, 0.16, 0, teal, 1.0, 7, 4);
+      }
+    }
 
     if (this.built.offices) {
       // Flanking Brushed-Steel Columns around the Giant South Pipeline Cinema Wall Screen
@@ -1423,13 +1686,109 @@ const QuantHQSystem = {
     const hwTabBtn = document.getElementById('hq-tab-hw');
     if (hwTabBtn) hwTabBtn.textContent = `2. Personal AI Hardware Lab (${hs.installedCount}/${hs.totalCount})`;
 
-    ['build','hw','mna','parts'].forEach(t => {
+    ['build','hw','design','mna','parts'].forEach(t => {
       const el = document.getElementById('hq-tab-' + t);
       if (el) el.classList.toggle('active', this.tab === t);
     });
     const body = document.getElementById('hq-tab-content');
 
-    if (this.tab === 'hw') {
+    if (this.tab === 'design') {
+      const d = this.design;
+      const placedCount = (d.items || []).length;
+      const dYield = this.getDesignYield();
+      const rotLabels = ['0° N', '90° E', '180° S', '270° W'];
+      const catList = this.designCatFilter === 'all' ? DESIGN_CATALOG : DESIGN_CATALOG.filter(x => x.cat === this.designCatFilter);
+      const cellMap = {};
+      (d.items || []).forEach(it => { cellMap[`${it.c},${it.r}`] = it; });
+
+      let gridHtml = '';
+      for (let r = 0; r < 7; r++) {
+        for (let c = 0; c < 8; c++) {
+          const key = `${c},${r}`;
+          const res = HQ_GRID_RESERVED[key];
+          if (res) {
+            gridHtml += `<div class="dsg-cell locked" title="Fixed HQ Landmark">${res}</div>`;
+          } else if (cellMap[key]) {
+            const it = cellMap[key];
+            const cat = DESIGN_CATALOG.find(x => x.id === it.id);
+            gridHtml += `<button class="dsg-cell ${cat ? cat.cat : ''}" data-c="${c}" data-r="${r}" title="Click to Remove (${cat ? cat.cost : 0} Scrap refund)">
+              <span>${cat ? cat.icon : '■'}</span><span>${cat ? cat.short : ''} ${['↑','→','↓','←'][it.rot % 4]}</span>
+            </button>`;
+          } else {
+            gridHtml += `<button class="dsg-cell" data-c="${c}" data-r="${r}" title="Click to place selected Office/Datacenter item here">+</button>`;
+          }
+        }
+      }
+
+      body.innerHTML = `
+        <div class="dsg-top">
+          <div class="dsg-panel">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;">
+              <span class="dsg-lbl">1. 1-CLICK OFFICE &amp; DATACENTER THEMES</span>
+              <span style="font-family:monospace;font-size:10px;color:#00e676;font-weight:800;">${placedCount} PIECES • +$${dYield.toLocaleString()}/s</span>
+            </div>
+            <div class="dsg-swatches">
+              ${Object.values(DESIGN_THEMES).map(th => `<button class="dsg-chip dsg-theme-btn" data-th="${th.id}"><span class="dsg-dot" style="background:${th.hex};"></span>${th.name}</button>`).join('')}
+            </div>
+            <div class="dsg-lbl" style="margin-top:2px;">FLOOR FINISH</div>
+            <div class="dsg-swatches">
+              ${Object.entries(DESIGN_FLOORS).map(([k, f]) => `<button class="dsg-chip dsg-style-btn ${d.floor===k?'active':''}" data-k="floor" data-v="${k}">${f.name}</button>`).join('')}
+            </div>
+            <div class="dsg-lbl" style="margin-top:2px;">LED ACCENT &amp; CEILING MOOD</div>
+            <div class="dsg-swatches">
+              ${Object.entries(DESIGN_ACCENTS).map(([k, a]) => `<button class="dsg-chip dsg-style-btn ${d.accent===k?'active':''}" data-k="accent" data-v="${k}"><span class="dsg-dot" style="background:${a.hex};"></span>${a.name}</button>`).join('')}
+            </div>
+            <div class="dsg-swatches">
+              ${Object.entries(DESIGN_LIGHTS).map(([k, l]) => `<button class="dsg-chip dsg-style-btn ${d.light===k?'active':''}" data-k="light" data-v="${k}">💡 ${l.name}</button>`).join('')}
+            </div>
+            <div class="dsg-lbl" style="margin-top:4px;">2. INTERACTIVE HQ FLOORPLAN (CLICK TILE TO PLACE / REMOVE)</div>
+            <div class="dsg-grid">${gridHtml}</div>
+            <div style="display:flex;gap:5px;flex-wrap:wrap;margin-top:2px;">
+              <button class="btn btn-sm dsg-tpl-btn" data-tpl="office" style="border-color:#f5c841;color:#fef3c7;">✨ Boutique Quant Office</button>
+              <button class="btn btn-sm dsg-tpl-btn" data-tpl="datacenter" style="border-color:#00f2fe;color:#cffafe;">❄️ Hyperscale AI Datacenter</button>
+              <button class="btn btn-sm dsg-tpl-btn" data-tpl="clear" style="margin-left:auto;">Clear (Refund)</button>
+            </div>
+          </div>
+
+          <div class="dsg-panel">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;">
+              <span class="dsg-lbl">3. OFFICE &amp; DATACENTER CATALOG (12)</span>
+              <button id="dsg-rot-btn" class="btn btn-sm" style="border-color:#00f2fe;">↻ Facing: ${rotLabels[this.placeRot % 4]}</button>
+            </div>
+            <div class="dsg-swatches">
+              <button class="dsg-chip dsg-cat-btn ${this.designCatFilter==='all'?'active':''}" data-cat="all">All (12)</button>
+              <button class="dsg-chip dsg-cat-btn ${this.designCatFilter==='office'?'active':''}" data-cat="office">🏢 Offices (6)</button>
+              <button class="dsg-chip dsg-cat-btn ${this.designCatFilter==='dc'?'active':''}" data-cat="dc">❄️ Datacenter (6)</button>
+            </div>
+            <div class="dsg-catalog">
+              ${catList.map(item => `
+                <button class="dsg-item ${this.selectedCatalogId===item.id?'selected':''}" data-cid="${item.id}">
+                  <div style="display:flex;justify-content:space-between;align-items:center;gap:4px;">
+                    <span style="font-size:11px;font-weight:800;color:#fff;">${item.icon} ${item.name}</span>
+                  </div>
+                  <div style="font-size:9.5px;color:#94a3b8;line-height:1.3;">${item.desc}</div>
+                  <div style="display:flex;justify-content:space-between;margin-top:2px;font-family:monospace;font-size:9.5px;">
+                    <span style="color:#f5c841;">${item.cost} Scrap</span>
+                    <span style="color:#00e676;">+$${item.yieldPerSec}/s</span>
+                  </div>
+                </button>
+              `).join('')}
+            </div>
+            <div style="font-size:10px;color:#94a3b8;line-height:1.35;">
+              Tip: Select any Office Desk, Glass Divider, 42U GPU Rack, Cold-Aisle Pod, or CRAC Chiller above, pick rotation, and click any <b>+</b> floor tile to build live in 3D. Clicking a placed tile refunds <b>100% Scrap</b>!
+            </div>
+          </div>
+        </div>
+      `;
+      body.querySelectorAll('.dsg-theme-btn').forEach(b => b.onclick = () => this.applyDesignTheme(b.dataset.th));
+      body.querySelectorAll('.dsg-style-btn').forEach(b => b.onclick = () => this.setDesignStyle(b.dataset.k, b.dataset.v));
+      body.querySelectorAll('.dsg-cat-btn').forEach(b => b.onclick = () => { this.designCatFilter = b.dataset.cat; this.renderModal(); });
+      body.querySelectorAll('.dsg-item').forEach(b => b.onclick = () => { this.selectedCatalogId = b.dataset.cid; this.renderModal(); });
+      body.querySelectorAll('.dsg-cell:not(.locked)').forEach(b => b.onclick = () => this.clickDesignCell(parseInt(b.dataset.c, 10), parseInt(b.dataset.r, 10)));
+      body.querySelectorAll('.dsg-tpl-btn').forEach(b => b.onclick = () => this.applyLayoutTemplate(b.dataset.tpl));
+      const rotBtn = document.getElementById('dsg-rot-btn');
+      if (rotBtn) rotBtn.onclick = () => { this.placeRot = (this.placeRot + 1) % 4; this.renderModal(); };
+    } else if (this.tab === 'hw') {
       const tiers = [
         { t: 1, name: '1. Motherboard', max: 6 },
         { t: 2, name: '2. AI Node', max: 4 },
@@ -1576,7 +1935,7 @@ function toggleHQModal(force) {
 }
 document.getElementById('btn-hq').onclick = () => toggleHQModal(true);
 document.getElementById('hq-close').onclick = () => toggleHQModal(false);
-['build','hw','mna','parts'].forEach(t => {
+['build','hw','design','mna','parts'].forEach(t => {
   const el = document.getElementById('hq-tab-' + t);
   if (el) el.onclick = () => { QuantHQSystem.tab = t; QuantHQSystem.renderModal(); };
 });
@@ -2108,6 +2467,7 @@ const SaveSystem = {
     QuantHQSystem.hw = {};
     QuantHQSystem.built = {};
     QuantHQSystem.acquired = {};
+    QuantHQSystem.design = { floor: 'slate', accent: 'cyan', light: 'tactical', items: [] };
     QuantHQSystem.save();
     QuantHQSystem.rebuild3D();
     MonumentSystem.reset();

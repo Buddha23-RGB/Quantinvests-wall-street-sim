@@ -176,6 +176,7 @@ All street props are grouped cleanly inside **`function buildStreetDetails()`** 
 - **Unlockable HQ Build Interiors (`offices`, `workstations`, `fiber`, `servers`, `gpuCluster`, `aiCore`):** `js/story.js` → search for `rebuild3D() {`.
   - Each `if (this.built.<name>)` block builds the matching 3D room/furniture dynamically the moment you buy it in the **`QI HQ [B]`** terminal.
   - **Personal AI Hardware Lab (18 Real-World Parts):** `js/story.js` → search for `const AI_HW_PARTS = [` (customize costs, VRAM/tok/s stats, specs & `"why"` educational blurbs for all 18 Motherboard/Server/Datacenter items!) and `PHYSICAL 3D PERSONAL AI HARDWARE ASSEMBLY` inside `rebuild3D()` to tweak the 3D parts on the HQ ESD Workbench (`X=46.2, Z=47.0`) and 42U Rack (`X=50.6, Z=63.6`).
+  - **Interactive 3D Office & Datacenter Interior Designer:** `js/story.js` → search for `const DESIGN_THEMES = {` and `const DESIGN_CATALOG = [` to add new floor finishes, LED accent colors, 1-click starter layout templates, or custom placeable 3D Office/Datacenter furniture & server rack props!
   - Want to preview every build unlocked right away? In `js/story.js` search for `built: { offices: false,` and temporarily change `false` to `true` (then clear `localStorage` or click `Reset Run` twice)!
 
 ### K. Official QuantInvests.com Branding & Interactive 2D/3D Pipeline Map

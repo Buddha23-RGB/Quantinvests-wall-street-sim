@@ -2,7 +2,7 @@
 
 **Last Updated:** 2026-12-26  
 **Repository:** `quantinvests-wall-street-3d` *(MIT Open-Source — zero external CDNs, zero backend dependencies, 100% fictional mock telemetry)*  
-**Current Milestone:** **Step 28 Complete — Interactive 3D Personal AI Hardware Workbench & 18-Part Assembly Lab inside QuantInvests HQ!**  
+**Current Milestone:** **Step 29 Complete — Interactive 3D Office & Datacenter Interior Designer Studio inside QuantInvests HQ!**  
 **Runtime & Security Verification:**
 - All `8` classic JS modules (`graphics.js`, `world.js`, `movement.js`, `curriculum.js`, `story.js`, `pipeline.js`, `companion.js`, `main.js`) pass `node -c` with zero errors.
 - Full IP, secret, and external-CDN audit passed (`0` API keys, `0` credentials, `0` private endpoints, `0` proprietary trading algorithms).
@@ -21,7 +21,7 @@
 | **Voiced Noir Storytelling & Dialogue (`[J]` / `[E]`)** | Complete | `js/story.js` — Character voice acting (`VOICE_CAST` / `VoiceActors` Web Speech TTS for Don Sal, Marco, Vinny & 4-Act Narrator with `Voice: ON/OFF` & `Replay`), Double Espresso HP/Stamina buff, Syndicate Intel Deal & 4-Act Wall Street Chronicle |
 | **2D / 3D Pipeline Map (`[P]`)** | Complete | `js/pipeline.js` — Giant `15.6m × 5.2m` HQ Cinema Wall Screen, `2D Studio Flow`, `3D Brain Space` (`CONVEYOR`/`SPHERE`, `60s Tour`, `War Room`), `Safety Net HUD`, Shock Sandbox & Time-Travel DVR |
 | **AI Companion iPad OS (`[C] / Alt+C`)** | Complete | `js/companion.js`, [docs/AI_COMPANION_IPAD.md](docs/AI_COMPANION_IPAD.md) — Enlarged live 3D held tablet (`TEX.ipadScreen`), 7-layer 60 FPS `AgentFace`, `HoloMessageCard` hints/announcements, `MIND` force-directed constellation, `VOICE` 32-bar/oscilloscope HUD & 7-Persona Roster |
-| **Personal AI Hardware Lab & Plug-and-Play Curriculum (`[E]` / `[B]` / `[T]`)** | Complete | `js/story.js`, `js/world.js`, `js/curriculum.js`, [docs/PERSONAL_AI_HARDWARE_BLUEPRINT.md](docs/PERSONAL_AI_HARDWARE_BLUEPRINT.md) — **Interactive 3D ESD Hardware Workbench** inside HQ assembling **18 real-world Motherboard, Multi-GPU Node, 4U Server & Datacenter parts live in 3D** (`VRAM`, `tok/s`, Online UPS shield) + **3 built-in playable Curriculum tracks** + zero-code Subject Builder |
+| **Personal AI Hardware Lab, Interior Designer & Curriculum (`[E]` / `[B]` / `[T]`)** | Complete | `js/story.js`, `js/world.js`, `js/curriculum.js`, [docs/PERSONAL_AI_HARDWARE_BLUEPRINT.md](docs/PERSONAL_AI_HARDWARE_BLUEPRINT.md) — **3D ESD Hardware Workbench** (18 real-world Motherboard/Server/Datacenter parts live in 3D), **Interactive 3D Office & Datacenter Interior Designer** (4 themes, 4 floors, 6 LED accents, 8×7 floorplan grid, 12 rotatable 3D pieces & 2 templates), plus **3 built-in playable Curriculum tracks** & zero-code Subject Builder |
 | **Open-Source Community Toolkit** | Complete | [LICENSE](LICENSE) (MIT), [README.md](README.md), [CONTRIBUTING.md](CONTRIBUTING.md), [docs/ADD_CURRICULUM_SUBJECT.md](docs/ADD_CURRICULUM_SUBJECT.md), `.github/` PR & Issue templates, [docs/BEGINNER_CUSTOMIZATION_GUIDE.md](docs/BEGINNER_CUSTOMIZATION_GUIDE.md) |
 
 ---
