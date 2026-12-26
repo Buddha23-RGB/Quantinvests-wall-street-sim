@@ -89,9 +89,9 @@ const TRAFFIC_LANES = [
   { x1:  185, z1: -97.5, x2: -195,z2: -97.5, y: 0.16, spd: 12.5, phase: 0.72, type: 'sedan' },
   // Water Street (X=134, width 18)
   { x1: 130.0, z1: -240, x2: 130.0, z2: 195, y: 0.16, spd: 16.0, phase: 0.35, type: 'truck' },
-  // Brooklyn Bridge Elevated Deck
-  { x1: 172,  z1: -149.5, x2: 386,  z2: -149.5, y: 16.02, spd: 17.5, phase: 0.10, type: 'cab' },
-  { x1: 386,  z1: -142.5, x2: 172,  z2: -142.5, y: 16.02, spd: 15.5, phase: 0.58, type: 'bus' }
+  // Brooklyn Bridge Elevated Deck (cleanly on flat Y=16.02 span East of the approach ramp!)
+  { x1: 192,  z1: -149.5, x2: 386,  z2: -149.5, y: 16.02, spd: 17.5, phase: 0.10, type: 'cab' },
+  { x1: 386,  z1: -142.5, x2: 192,  z2: -142.5, y: 16.02, spd: 15.5, phase: 0.58, type: 'bus' }
 ];
 
 function drawVehicle(dynG, vx, vy, vz, rotY, type) {

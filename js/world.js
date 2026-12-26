@@ -42,9 +42,9 @@ const WATERFRONT_PIERS = [
   { x: 222, z: 95,   w: 50, d: 12, rotY: -0.45 }, { x: 185, z: 165,  w: 50, d: 12, rotY: -0.60 }
 ];
 
-// East River Bridges (Brooklyn Bridge aligned 1:1 with walkable/drivable Z=-146 deck + Manhattan Bridge North!)
+// East River Bridges (Brooklyn Bridge starts cleanly East of Water St at X=186 elevated above South St!)
 const BRIDGES = [
-  { name: 'BROOKLYN BRIDGE',  x1: 168, z1: -146, x2: 392, z2: -146, w: 16, deckY: 16 },
+  { name: 'BROOKLYN BRIDGE',  x1: 186, z1: -146, x2: 392, z2: -146, w: 16, deckY: 16 },
   { name: 'MANHATTAN BRIDGE', x1: 195, z1: -245, x2: 415, z2: -245, w: 16, deckY: 16 }
 ];
 
@@ -330,7 +330,7 @@ const SPOTS = {
   fultonInt:   { x: -20,  y: 0.2,  z: -172.5,yaw: 0.0,    pitch: 0.14, orbit: [-20, 12, -182, 0.5, 0.36, 48], label: 'Fulton Transit Oculus Concourse', mode: 'fps' },
   fedHall:     { x: 48,   y: 0.0,  z: 24,   yaw: 0.0,     pitch: 0.14, orbit: [48, 14, 2, 0.5, 0.3, 56],     label: 'Federal Hall National Memorial', mode: 'fps' },
   substation:  { x: 78.0, y: 0.24, z: 18.2, yaw: 0.0,     pitch: 0.04, orbit: [78, 12, 4, 0.55, 0.34, 52],   label: 'ConEd Powergrid Substation (Heavy Fuses)', mode: 'fps' },
-  bridge:      { x: 175,  y: 16.0, z: -143, yaw: -1.57,   pitch: 0.04, orbit: [240, 32, -146, 0.7, 0.35, 130],label: 'Brooklyn Bridge Deck', mode: 'fps' }
+  bridge:      { x: 202,  y: 16.02,z: -143, yaw: -1.57,   pitch: 0.04, orbit: [240, 32, -146, 0.7, 0.35, 130],label: 'Brooklyn Bridge Deck', mode: 'fps' }
 };
 
 const getGridCoord = (x, z) => {
@@ -1007,37 +1007,48 @@ function buildManhattanWorld() {
     }
   });
 
-  // Walkable Brooklyn Bridge Approach Viaduct (Smooth Continuous Sloped Roadway, Solid Granite Masonry & Parapets!)
+  // Walkable & Drivable Brooklyn Bridge Approach Viaduct (Starts cleanly at East Curb of Water St X=143.5 -> X=186.0 so Water St & South St stay 100% open!)
   {
-    const x0 = 118.0, x1 = 168.0, y0 = 0.08, y1 = 16.02, zN = -153.8, zS = -138.2;
+    const x0 = 143.5, x1 = 186.0, y0 = 0.16, y1 = 16.02, zN = -153.8, zS = -138.2;
     const stone = [0.66, 0.62, 0.56], rail = [0.74, 0.70, 0.63];
-    // Smooth sloped asphalt roadway surface (u: 0..1 across width, v: 0..3.2 lengthwise up ramp — lanes run straight up!)
-    pushQ(baseWorld.asphalt, [x0, y0, zS], [x1, y1, zS], [x1, y1, zN], [x0, y0, zN], [-0.30, 0.95, 0], [0,0],[0,3.2],[1,3.2],[1,0], [0.88,0.88,0.88]);
+    // Smooth sloped asphalt roadway surface (u: 0..1 across width, v: 0..3.0 lengthwise up ramp — lanes run straight up!)
+    pushQ(baseWorld.asphalt, [x0, y0, zS], [x1, y1, zS], [x1, y1, zN], [x0, y0, zN], [-0.35, 0.94, 0], [0,0],[0,3.0],[1,3.0],[1,0], [0.88,0.88,0.88]);
     // Smooth sloped granite outer masonry walls grounded cleanly to Y=0
     pushQ(baseWorld.marble, [x0, 0, zN], [x1, 0, zN], [x1, y1 + 1.0, zN], [x0, y0 + 1.0, zN], [0, 0, -1], [0,0],[5,0],[5,1.6],[0,0.1], stone);
     pushQ(baseWorld.marble, [x1, 0, zS], [x0, 0, zS], [x0, y0 + 1.0, zS], [x1, y1 + 1.0, zS], [0, 0,  1], [0,0],[5,0],[5,0.1],[0,1.6], stone);
     // Smooth sloped inner parapet walls & top granite copings along both sides of the ramp
     pushQ(baseWorld.marble, [x1, y1, zN + 0.55], [x0, y0, zN + 0.55], [x0, y0 + 1.0, zN + 0.55], [x1, y1 + 1.0, zN + 0.55], [0, 0,  1], [0,0],[5,0],[5,0.2],[0,0.2], rail);
     pushQ(baseWorld.marble, [x0, y0, zS - 0.55], [x1, y1, zS - 0.55], [x1, y1 + 1.0, zS - 0.55], [x0, y0 + 1.0, zS - 0.55], [0, 0, -1], [0,0],[5,0],[5,0.2],[0,0.2], rail);
-    pushQ(baseWorld.marble, [x0, y0 + 1.0, zN + 0.55], [x1, y1 + 1.0, zN + 0.55], [x1, y1 + 1.0, zN], [x0, y0 + 1.0, zN], [-0.30, 0.95, 0], [0,0],[5,0],[5,0.1],[0,0.1], rail);
-    pushQ(baseWorld.marble, [x0, y0 + 1.0, zS], [x1, y1 + 1.0, zS], [x1, y1 + 1.0, zS - 0.55], [x0, y0 + 1.0, zS - 0.55], [-0.30, 0.95, 0], [0,0],[5,0],[5,0.1],[0,0.1], rail);
+    pushQ(baseWorld.marble, [x0, y0 + 1.0, zN + 0.55], [x1, y1 + 1.0, zN + 0.55], [x1, y1 + 1.0, zN], [x0, y0 + 1.0, zN], [-0.35, 0.94, 0], [0,0],[5,0],[5,0.1],[0,0.1], rail);
+    pushQ(baseWorld.marble, [x0, y0 + 1.0, zS], [x1, y1 + 1.0, zS], [x1, y1 + 1.0, zS - 0.55], [x0, y0 + 1.0, zS - 0.55], [-0.35, 0.94, 0], [0,0],[5,0],[5,0.1],[0,0.1], rail);
+    // Solid side parapet & 10-stepped under-ramp masonry colliders (blocks sideways/ground clipping while keeping front-bumper ramp driving 100% smooth!)
+    for (let si = 0; si < 10; si++) {
+      const sx0 = x0 + (x1 - x0) * (si / 10), sx1 = x0 + (x1 - x0) * ((si + 1) / 10);
+      const yLow  = y0 + (y1 - y0) * (si / 10);
+      const yHigh = y0 + (y1 - y0) * ((si + 1) / 10);
+      // North & South parapet walls (solid from ground up to parapet top)
+      colliders.push({ minX: sx0, maxX: sx1, minZ: zN - 0.2, maxZ: zN + 0.65, minY: 0, maxY: yHigh + 1.4 });
+      colliders.push({ minX: sx0, maxX: sx1, minZ: zS - 0.65, maxZ: zS + 0.2, minY: 0, maxY: yHigh + 1.4 });
+      // Solid interior masonry core strictly >= 1.25m BELOW the west-edge deck height (zero front-bumper snagging while climbing!)
+      if (yLow > 2.2) colliders.push({ minX: sx0, maxX: sx1, minZ: zN + 0.6, maxZ: zS - 0.6, minY: 0, maxY: yLow - 1.25 });
+    }
   }
-  // Romanesque Granite Viaduct Buttress Piers & Recessed Arch Panels along both flanks
-  for (let px = 124; px <= 166; px += 10.5) {
-    const pierH = Math.max(2.0, ((px - 118) / 50) * 16.0);
+  // Romanesque Granite Viaduct Buttress Piers & Recessed Arch Panels along both flanks (X: 148..184)
+  for (let px = 148; px <= 184; px += 9.0) {
+    const pierH = Math.max(2.0, ((px - 143.5) / 42.5) * 16.0);
     for (const pz of [-154.0, -138.0]) {
       addBox(baseWorld, 'marble', px, pierH / 2, pz, 2.2, pierH, 1.3, [0.58, 0.54, 0.48], { uvTile: 8 });
     }
-    if (px <= 156 && pierH > 4.2) {
+    if (px <= 176 && pierH > 4.2) {
       for (const pz of [-153.85, -138.15]) {
-        addBox(baseWorld, 'solid', px + 5.25, (pierH - 2.2) / 2, pz, 5.8, pierH - 2.2, 0.3, [0.16, 0.16, 0.18]);
+        addBox(baseWorld, 'solid', px + 4.5, (pierH - 2.2) / 2, pz, 5.2, pierH - 2.2, 0.3, [0.16, 0.16, 0.18]);
       }
     }
   }
-  // Massive Shoreline Anchorage Pier supporting the Manhattan-to-East-River span transition (X=170)
-  addBox(baseWorld, 'marble', 170.0, 7.6, -146.0, 7.5, 15.2, 18.2, [0.64, 0.60, 0.54], { uvTile: 10 });
-  floorZones.push({ minX: 118, maxX: 168, minZ: -154, maxZ: -138, y0: 0.0, y1: 16.0, axis: 'x' });
-  floorZones.push({ minX: 168, maxX: 392, minZ: -154, maxZ: -138, y0: 16.0, y1: 16.0, axis: null });
+  // Massive Shoreline Anchorage Pier placed cleanly EAST of South Street (X=206.0) so South St passes underneath the 16m overpass cleanly!
+  addBox(baseWorld, 'marble', 206.0, 7.6, -146.0, 7.5, 15.2, 18.2, [0.64, 0.60, 0.54], { collide: true, uvTile: 10 });
+  floorZones.push({ minX: 143.5, maxX: 186.0, minZ: -154, maxZ: -138, y0: 0.16, y1: 16.0, axis: 'x' });
+  floorZones.push({ minX: 186.0, maxX: 392, minZ: -154, maxZ: -138, y0: 16.0, y1: 16.0, axis: null });
   // Tier 2 Brooklyn Bridge Loot tucked neatly along the North pedestrian railing (keeping both driving lanes 100% clear!)
   addCrate(256.0, 16.0, -152.6, 2);
   addPickup('fiber', 260.0, 16.85, -152.6, 'BRIDGE OPTICAL FIBER RELAY');
@@ -1110,7 +1121,8 @@ function buildManhattanWorld() {
     { x0: -33.6,x1: -6.4, z0: -194.6, z1: -169.4 }, // Fulton Transit Hub Oculus Concourse Floor (Y=0.22m)
     { x0: 71.5, x1: 116.5,z0: -135.5, z1: -104.5 }, // Federal Reserve Bullion Vault Floor (Y=0.22m)
     { x0: -28.0,x1: 24.5, z0: -24.0,  z1: 18.0 },   // NYSE & 11 Wall Raised 1F Floor (Y=1.2m)
-    { x0: 34.5, x1: 61.5, z0: -13.0,  z1: 17.5 }    // Federal Hall Marble Plinth (Y=1.2m)
+    { x0: 34.5, x1: 61.5, z0: -13.0,  z1: 17.5 },   // Federal Hall Marble Plinth (Y=1.2m)
+    { x0: 142.8,x1: 186.5,z0: -154.4, z1: -137.6 }  // Brooklyn Bridge Approach Viaduct Curb Cut & Ramp Footprint (zero curb z-fighting!)
   ];
   // Subtract cutouts cleanly from any block rectangle and emit exact sidewalk sub-rectangles
   const addBlockSidewalk = (bx0, bx1, bz0, bz1) => {
@@ -1892,7 +1904,7 @@ function buildManhattanWorld() {
     { x0: -131, x1: -100, z0: -85,  z1: -59  }, // Zuccotti Bandit Camp
     { x0: -194, x1: -151, z0: -162, z1: -118 }, // One WTC Spire Plaza
     { x0: -57,  x1: -34,  z0: 126,  z1: 150  }, // Charging Bull Bowling Green Plaza
-    { x0: 114,  x1: 205,  z0: -160, z1: -132 }  // Brooklyn Bridge Approach Viaduct
+    { x0: 143,  x1: 215,  z0: -160, z1: -132 }  // Brooklyn Bridge Approach Viaduct & East Anchorage Pier
   ];
   const overlapsBox = (ax0, ax1, az0, az1, b) => !(ax1 <= b.x0 || ax0 >= b.x1 || az1 <= b.z0 || az0 >= b.z1);
 
@@ -2318,15 +2330,15 @@ function buildStreetDetails() {
     addBox(baseWorld, 'solid', kx, 1.68, kz, 0.56, 1.38, 0.40, [0.00, 0.92, 0.96], { rotY, emissive: 0.78 });
   }
 
-  // 1D. Authentic NYC ConEd Roadwork Utility Barricade & Orange Traffic Cones (Broad St steam stack!)
+  // 1D. Authentic NYC ConEd Roadwork Utility Barricade & Orange Traffic Cones (tucked cleanly against West Broad St curb, clearing X=-12 traffic lane!)
   {
-    const rx = -14.8, rz = 65.5;
-    for (const [bx, bz, ang] of [[rx, rz - 1.9, 0], [rx, rz + 1.9, 0], [rx + 1.8, rz, Math.PI/2]]) {
-      addBox(baseWorld, 'solid', bx, 0.92, bz, 1.85, 0.36, 0.10, [0.96, 0.42, 0.10], { rotY: ang });
-      addBox(baseWorld, 'solid', bx, 0.92, bz, 0.55, 0.38, 0.11, [0.95, 0.95, 0.95], { rotY: ang });
-      addBox(baseWorld, 'solid', bx, 0.46, bz, 1.65, 0.72, 0.08, [0.22, 0.24, 0.26], { rotY: ang });
+    const rx = -15.6, rz = 65.5;
+    for (const [bx, bz, ang] of [[rx, rz - 1.7, 0], [rx, rz + 1.7, 0], [rx + 1.25, rz, Math.PI/2]]) {
+      addBox(baseWorld, 'solid', bx, 0.92, bz, 1.55, 0.36, 0.10, [0.96, 0.42, 0.10], { rotY: ang });
+      addBox(baseWorld, 'solid', bx, 0.92, bz, 0.48, 0.38, 0.11, [0.95, 0.95, 0.95], { rotY: ang });
+      addBox(baseWorld, 'solid', bx, 0.46, bz, 1.40, 0.72, 0.08, [0.22, 0.24, 0.26], { rotY: ang });
     }
-    for (const [cx, cz] of [[rx - 1.4, rz - 2.1], [rx + 1.7, rz - 2.1], [rx + 1.7, rz + 2.1], [rx - 1.4, rz + 2.1]]) {
+    for (const [cx, cz] of [[rx - 1.0, rz - 1.9], [rx + 1.15, rz - 1.9], [rx + 1.15, rz + 1.9], [rx - 1.0, rz + 1.9]]) {
       addBox(baseWorld, 'solid', cx, 0.22, cz, 0.42, 0.06, 0.42, [0.14, 0.14, 0.16]);
       addCylinder(baseWorld, 'solid', cx, 0.56, cz, 0.04, 0.18, 0.64, 7, [0.98, 0.38, 0.08]);
       addCylinder(baseWorld, 'solid', cx, 0.62, cz, 0.09, 0.12, 0.14, 7, [0.96, 0.96, 0.96]); // Reflective collar

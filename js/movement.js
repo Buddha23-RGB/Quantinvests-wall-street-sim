@@ -82,7 +82,7 @@ const DRIVABLE_CAR_SPAWNS = [
   { id: 'car_wall_navy',    name: 'Navy Wall St Sedan',         category: 'land',  type: 'sedan',      bodyCol: [0.12, 0.15, 0.22], x:  74.0, y: 0.16,  z: 23.4,  yaw: Math.PI/2,  maxSpd: 32, accel: 16.5, seatH: 1.18, fuelBurn: 0.40 },
   { id: 'car_wall_cab',     name: 'East Wall St Yellow Cab',    category: 'land',  type: 'cab',        bodyCol: [0.96, 0.74, 0.10], x:  86.0, y: 0.16,  z: 23.4,  yaw: Math.PI/2,  maxSpd: 29, accel: 15.0, seatH: 1.18, fuelBurn: 0.40 },
   { id: 'car_nypd_cruiser', name: 'NYPD 1st Precinct Cruiser',  category: 'land',  type: 'police',     bodyCol: [0.94, 0.96, 0.98], x: -14.2, y: 0.16,  z: 88.0,  yaw: Math.PI,    maxSpd: 38, accel: 21.0, seatH: 1.20, fuelBurn: 0.45 },
-  { id: 'car_fdny_truck',   name: 'FDNY Ladder 10 Fire Truck',  category: 'land',  type: 'fire',       bodyCol: [0.84, 0.11, 0.12], x:  71.0, y: 0.16,  z: 36.6,  yaw: -Math.PI/2, maxSpd: 26, accel: 13.5, seatH: 1.88, fuelBurn: 0.55 },
+  { id: 'car_fdny_truck',   name: 'FDNY Ladder 10 Fire Truck',  category: 'land',  type: 'fire',       bodyCol: [0.84, 0.11, 0.12], x:  71.0, y: 0.16,  z: 37.2,  yaw: -Math.PI/2, maxSpd: 26, accel: 13.5, seatH: 1.88, fuelBurn: 0.55 },
   // Step 37 — Authentic Rust Water & Air Vehicles (Low-Grade Fuel!)
   { id: 'boat_harbor_rhib', name: 'Rust Harbor RHIB Speedboat', category: 'water', type: 'rhib',       bodyCol: [0.22, 0.24, 0.26], x: -35.0, y: -0.34, z: 334.2, yaw: 0.0,        maxSpd: 26, accel: 15.0, seatH: 1.92, fuelBurn: 1.05 },
   { id: 'heli_harbor_mini', name: 'Waterfront Rust Minicopter', category: 'air',   type: 'minicopter', bodyCol: [0.42, 0.32, 0.24], x: -10.0, y: 0.36,  z: 258.0, yaw: Math.PI,    maxSpd: 34, accel: 18.0, seatH: 1.52, fuelBurn: 1.30 },
@@ -573,8 +573,8 @@ const DriveSystem = {
     const prevSpeed = car.speed;
     const fx = Math.sin(car.yaw), fz = Math.cos(car.yaw);
     const stepX = fx * car.speed * dt, stepZ = fz * car.speed * dt;
-    const onBridge = (car.x > 114 && car.x < 392 && car.z > -156 && car.z < -136);
-    const inBounds = (nx, nz) => (nx > -255 && nx < 255 && nz > -325 && nz < 290) || (nx > 114 && nx < 388 && nz > -152.5 && nz < -139.5);
+    const onBridge = (car.x > 142 && car.x < 392 && car.z > -156 && car.z < -136);
+    const inBounds = (nx, nz) => (nx > -255 && nx < 255 && nz > -325 && nz < 290) || (nx > 142 && nx < 388 && nz > -152.5 && nz < -139.5);
     const carStuck = this.carCollides(car.x, car.z, car.y, car.yaw);
     const sub = Math.max(1, Math.ceil(Math.max(Math.abs(stepX), Math.abs(stepZ)) / 0.45));
     const sx = stepX / sub, sz = stepZ / sub;
@@ -850,7 +850,7 @@ function collidesAt(nx, nz, footY) {
     const onPier = Math.abs(nx + 35) < 11.5 && nz > 250 && nz < 330;
     const onCargoShip = typeof WorldEventSystem !== 'undefined' && WorldEventSystem.cargo && WorldEventSystem.cargo.state === 'docked'
       && nx >= -61.5 && nx <= -45.0 && nz >= 272.0 && nz <= 320.0;
-    const onBridgeRamp = nx >= 116 && nx <= 170 && nz >= -155 && nz <= -137;
+    const onBridgeRamp = nx >= 143 && nx <= 188 && nz >= -155 && nz <= -137;
     if (!onPier && !onCargoShip && !onBridgeRamp && !pointInPoly(nx, nz, MANHATTAN_POLY)) return true;
   }
   return false;
