@@ -1477,14 +1477,19 @@ function frame(now) {
   if (activeWaypoint) {
     const dx = activeWaypoint.x - camPos[0], dz = activeWaypoint.z - camPos[2];
     const distM = Math.round(Math.hypot(dx, dz));
+    const wpY = Number.isFinite(activeWaypoint.y) ? activeWaypoint.y : 0.4;
+    const dyWp = wpY - player.footY;
+    const floorHint = wpY < -7.5 ? 'B2 SEWER' : wpY < -2.5 ? 'B1 SUBWAY' : wpY > 55 ? '16F ROOF' : wpY > 11 ? 'APT 4B' : wpY > 5 ? '2F' : 'STREET';
+    const vertTag = dyWp <= -2.5 ? ` • ↓ ${Math.round(-dyWp)}m BELOW (${floorHint})` : (dyWp >= 2.5 ? ` • ↑ ${Math.round(dyWp)}m ABOVE (${floorHint})` : '');
+    const distLabel = `${distM}m${vertTag}`;
     const diff = (((Math.atan2(dx,-dz)*180/Math.PI + 360) % 360) - heading + 540) % 360 - 180;
-    if (Math.abs(diff) <= 65) html += `<div class="c-mark" style="left:${mid + diff*pxDeg}px; background:${activeWaypoint.color}">◆ ${activeWaypoint.name} ${distM}m</div>`;
+    if (Math.abs(diff) <= 65) html += `<div class="c-mark" style="left:${mid + diff*pxDeg}px; background:${activeWaypoint.color}">◆ ${activeWaypoint.name} ${distLabel}</div>`;
 
     // Rotate Top-Center Mission Directional Arrow (➤ points right by default, so -90° = straight ahead!)
     const arrowEl = document.getElementById('mission-arrow');
     const distEl = document.getElementById('mh-dist');
     if (arrowEl) arrowEl.style.transform = `rotate(${(diff - 90).toFixed(1)}deg)`;
-    if (distEl) distEl.textContent = `${distM}m`;
+    if (distEl) distEl.textContent = dyWp <= -2.5 ? `${distM}m ↓${floorHint}` : (dyWp >= 2.5 ? `${distM}m ↑${floorHint}` : `${distM}m`);
 
     // Project 3D Destination Marker onto Screen (or clamp cleanly to viewport edge with directional arrow!)
     const dm = document.getElementById('dest-marker');
@@ -1492,7 +1497,7 @@ function frame(now) {
       if (isModalOpen()) {
         dm.style.display = 'none';
       } else {
-        const wy = (Number.isFinite(activeWaypoint.y) ? activeWaypoint.y : 0.4) + 2.0;
+        const wy = wpY + 2.0;
         const wx = activeWaypoint.x, wz = activeWaypoint.z;
         const cx = vp[0]*wx + vp[4]*wy + vp[8]*wz + vp[12];
         const cy = vp[1]*wx + vp[5]*wy + vp[9]*wz + vp[13];
@@ -1519,10 +1524,10 @@ function frame(now) {
         const dirEl = document.getElementById('dest-dir');
         if (dirEl) {
           dirEl.style.color = activeWaypoint.color || '#00f2fe';
-          dirEl.textContent = !offScreen ? '◆' : (diff < -25 ? '◀' : diff > 25 ? '▶' : (sy < 122 ? '▲' : '▼'));
+          dirEl.textContent = dyWp <= -2.5 ? '▼' : (dyWp >= 2.5 ? '▲' : (!offScreen ? '◆' : (diff < -25 ? '◀' : diff > 25 ? '▶' : (sy < 122 ? '▲' : '▼'))));
         }
         document.getElementById('dest-label').textContent = activeWaypoint.name || 'DESTINATION';
-        document.getElementById('dest-dist').textContent = `${distM}m`;
+        document.getElementById('dest-dist').textContent = distLabel;
       }
     }
   }
@@ -1601,6 +1606,12 @@ function frame(now) {
           const d = Math.hypot(bag.x - player.x, bag.z - player.z);
           if (d > 18) continue;
           projTag(bag.x, bag.y + 0.85, bag.z, d, true, d < 3.6 && Math.abs(player.footY - bag.y) < 2.2, d < 3.6 ? bag.label : `${bag.label} • ${Math.round(d)}m`);
+        }
+      }
+      if (player.footY < -3.0 && player.footY > -7.5) {
+        const dBrk = Math.hypot(-6.0 - player.x, -16.6 - player.z);
+        if (dBrk < 24) {
+          projTag(-6.0, -4.1, -17.3, dBrk, true, dBrk < 3.2, ms.powerTimer > 0 ? `⚡ NYSE POWER ONLINE (${Math.ceil(ms.powerTimer)}s)` : '⚡ B1 NYSE FUSE BREAKER BOX', ms.powerTimer > 0 ? 'TO EXTEND' : 'TO INSERT FUSE');
         }
       }
       if (typeof PowerGridSystem !== 'undefined') {

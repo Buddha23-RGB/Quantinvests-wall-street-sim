@@ -3113,8 +3113,8 @@ const StoryDialogue = {
       quote = `"Keep your voice low, pal. Right now the Wall St tape is running '${reg.name}' (${reg.aiMult.toFixed(1)}× AI multiplier), and I count ${aliveSci} Hazmat Scientists still patrolling NYSE and the Fed. If you're smart, grab the Syndicate Optical Fiber inside Don Sal's back room before you hit the Exchange."`;
       choices = [
         { lbl: '📍 Pin Waypoint: B1 Subway Fuse Breaker', col: '#f5c841', fn: () => {
-          activeWaypoint = { x: -6, z: -17, name: 'B1 FUSE BREAKER', color: '#f5c841' };
-          showToast('📍 VINNY PINNED: B1 SUBWAY FUSE BREAKER');
+          activeWaypoint = { x: -6, y: -5.8, z: -17, name: 'B1 FUSE BREAKER', color: '#f5c841' };
+          showToast('📍 VINNY PINNED: B1 SUBWAY FUSE BREAKER (1 Floor Underground — Jump "B1 Subway" or take MTA Stairs!)');
           this.close();
         }},
         { lbl: '📍 Pin Waypoint: QuantInvests.com HQ', col: '#00f2fe', fn: () => {
