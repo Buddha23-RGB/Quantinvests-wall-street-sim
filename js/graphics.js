@@ -428,13 +428,38 @@ function buildTextures() {
     for (let r=0;r<8;r++) for (let col=0;col<8;col++) { x.fillStyle=(r+col)%2===0?'#cfc5b2':'#9c927f'; x.fillRect(col*32,r*32,32,32); x.strokeStyle='rgba(45,40,32,0.25)'; x.strokeRect(col*32,r*32,32,32); }
     out.floorTile=makeTex(c);
   }
+  // High-Detail Historic NYC Subway White Ceramic Brick & Mosaic Tile Wall (512x512)
   {
-    const c=document.createElement('canvas'); c.width=256; c.height=256; const x=c.getContext('2d');
-    x.fillStyle='#c9cec7'; x.fillRect(0,0,256,256);
-    for (let y=0;y<256;y+=16) { x.fillStyle='rgba(50,55,52,0.22)'; x.fillRect(0,y,256,1); for (let px=0;px<256;px+=32) x.fillRect(px+(y%32?16:0),y,1,16); }
-    x.fillStyle='#1f5e3b'; x.fillRect(0,62,256,30); x.fillStyle='#d4b459'; x.fillRect(0,60,256,3); x.fillRect(0,91,256,3);
-    x.fillStyle='#f2efe6'; x.font='800 18px sans-serif'; x.textAlign='center'; x.fillText('WALL ST • SUBWAY',128,83);
-    const g=x.createLinearGradient(0,175,0,256); g.addColorStop(0,'rgba(30,28,24,0)'); g.addColorStop(1,'rgba(30,28,24,0.48)'); x.fillStyle=g; x.fillRect(0,175,256,81);
+    const c=document.createElement('canvas'); c.width=512; c.height=512; const x=c.getContext('2d');
+    x.fillStyle='#cfd4cd'; x.fillRect(0,0,512,512);
+    const rng=mulberry32(616);
+    // Individual glossy beveled ceramic subway tiles with subtle shade variation
+    for (let y=0;y<512;y+=24) {
+      for (let px=0;px<512;px+=56) {
+        const ox = (px + ((y/24)%2 ? 28 : 0)) % 512;
+        const v = 200 + Math.floor((rng()-0.5)*16);
+        x.fillStyle=`rgb(${v},${v+3},${v-2})`;
+        x.fillRect(ox+1, y+1, 54, 22);
+        x.fillStyle='rgba(255,255,255,0.18)'; x.fillRect(ox+2, y+2, 52, 3);
+      }
+      x.fillStyle='rgba(44,48,46,0.28)'; x.fillRect(0,y,512,2);
+    }
+    // Historic NYC IRT Emerald-Green & Gold Terra-Cotta Mosaic Name Frieze
+    x.fillStyle='#165232'; x.fillRect(0,118,512,68);
+    x.fillStyle='#d4b252'; x.fillRect(0,112,512,6); x.fillRect(0,186,512,6);
+    x.fillStyle='#0d3822'; x.fillRect(0,124,512,56);
+    // Decorative mosaic geometric diamonds flanking "WALL ST"
+    for (let dx=20; dx<512; dx+=64) {
+      x.fillStyle='#e2c76e';
+      x.fillRect(dx, 128, 6, 6); x.fillRect(dx, 170, 6, 6);
+    }
+    x.fillStyle='#f6f3ea'; x.font='900 32px sans-serif'; x.textAlign='center'; x.textBaseline='middle';
+    x.fillText('WALL ST  •  4  5', 256, 152);
+    // Realistic lower concrete splash-zone grime & upper tunnel soot
+    const gBot=x.createLinearGradient(0,350,0,512); gBot.addColorStop(0,'rgba(24,22,20,0)'); gBot.addColorStop(1,'rgba(22,20,18,0.58)');
+    x.fillStyle=gBot; x.fillRect(0,350,512,162);
+    const gTop=x.createLinearGradient(0,0,0,70); gTop.addColorStop(0,'rgba(18,20,22,0.38)'); gTop.addColorStop(1,'rgba(18,20,22,0)');
+    x.fillStyle=gTop; x.fillRect(0,0,512,70);
     out.subwayTile=makeTex(c);
   }
   {

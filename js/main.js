@@ -636,22 +636,24 @@ function frame(now) {
     else addBox(dynG, 'solid', pk.x, pk.y + bob, pk.z, 0.55, 0.08, 0.36, pk.col, { rotY: now * 0.0016, emissive: 0.95 });
   }
 
-  // Animated 3-Car NYC MTA Subway Train (4/5 Express on B1 Wall St Track!)
+  // Animated 3-Car Sculpted R142 NYC MTA Subway Train (4/5 Express on B1 Wall St Track!)
+  // Features round bogie wheels, accordion gangways, physically sliding doors & live track signals!
   {
     const cyc = timeSec % 20.0;
     let trainX = -2.0;
     let atPlatform = false;
+    let doorOpen = 0.0;
     if (cyc < 6.0) {
-      // Decelerating smoothly from East tunnel (X=+62) to platform center (X=-2)
       const u = cyc / 6.0;
       const ease = 1.0 - Math.pow(1.0 - u, 2.5);
       trainX = 62.0 + (-2.0 - 62.0) * ease;
     } else if (cyc < 10.5) {
-      // Boarding stop at Wall St B1 Platform!
       trainX = -2.0;
       atPlatform = true;
+      // Smoothly slide passenger doors open after stopping & close right before departure!
+      const stopT = cyc - 6.0;
+      doorOpen = stopT < 0.7 ? (stopT / 0.7) : (stopT > 3.8 ? Math.max(0, (4.5 - stopT) / 0.7) : 1.0);
     } else if (cyc < 16.5) {
-      // Accelerating smoothly west into tunnel (X=-2 -> X=-68)
       const u = (cyc - 10.5) / 6.0;
       trainX = -2.0 + (-68.0 - (-2.0)) * Math.pow(u, 2.2);
     } else {
@@ -661,26 +663,50 @@ function frame(now) {
     lastSubwayStop = atPlatform;
     window.subwayTrainState = { x: trainX, atPlatform };
 
+    // Live 3-Aspect Track Signal Bulbs at West & East Tunnel Mouths (Green=Clear, Yellow=Approaching/Boarding, Red=Departing!)
+    const sigCol = (cyc >= 10.5 && cyc < 16.5) ? [1.0, 0.16, 0.12] : (cyc < 10.5 ? [1.0, 0.80, 0.14] : [0.14, 0.98, 0.45]);
+    const sigY   = (cyc >= 10.5 && cyc < 16.5) ? -2.85 : (cyc < 10.5 ? -3.20 : -3.55);
+    addEllipsoid(dynG, 'solid', -27.18, sigY, 6.3, 0.14, 0.14, 0.14, 0, sigCol, 1.0, 6, 4);
+    addEllipsoid(dynG, 'solid',  23.18, sigY, 6.3, 0.14, 0.14, 0.14, 0, sigCol, 1.0, 6, 4);
+
     if (trainX > -62 && trainX < 58) {
       for (let car = -1; car <= 1; car++) {
         const cx = trainX + car * 13.8;
         if (cx < -54 || cx > 50) continue;
-        // Brushed stainless-steel R142 car body + MTA blue stripe + dark roof
-        addBox(dynG, 'solid', cx, -4.95, 10.1, 13.2, 3.25, 3.05, [0.68, 0.72, 0.76]);
-        addBox(dynG, 'solid', cx, -5.85, 8.54, 13.2, 0.32, 0.08, [0.06, 0.36, 0.72]);
-        addBox(dynG, 'solid', cx, -3.28, 10.1, 13.0, 0.24, 2.85, [0.34, 0.37, 0.40]);
-        // Warm illuminated passenger windows facing platform
-        for (let wi = -2; wi <= 2; wi++) {
-          addBox(dynG, 'solid', cx + wi * 2.35, -4.55, 8.54, 1.55, 0.95, 0.08, [1.0, 0.93, 0.72], { emissive: atPlatform ? 0.95 : 0.72 });
+        // Brushed stainless-steel R142 car body, MTA blue lower stripe, curved dark roof & rooftop HVAC pods!
+        addBox(dynG, 'solid', cx, -4.95, 10.1, 13.2, 3.15, 3.05, [0.70, 0.74, 0.78]);
+        addBox(dynG, 'solid', cx, -5.85, 8.54, 13.2, 0.30, 0.08, [0.06, 0.36, 0.72]);
+        addBox(dynG, 'solid', cx, -3.32, 10.1, 13.0, 0.26, 2.75, [0.34, 0.37, 0.40]);
+        for (const hz of [-3.4, 3.4]) addBox(dynG, 'solid', cx + hz, -3.14, 10.1, 2.4, 0.24, 1.75, [0.46, 0.50, 0.54]);
+        // True round cylindrical steel bogie wheelsets riding on the rails!
+        for (const wx of [-4.6, -3.2, 3.2, 4.6]) {
+          addLimbSegment(dynG, 'solid', [cx + wx, -6.58, 8.75], [cx + wx, -6.58, 11.45], 0.38, 0.38, 8, [0.20, 0.22, 0.25]);
         }
-        // Green MTA 4/5 route LED indicator + doors
-        addBox(dynG, 'solid', cx, -3.72, 8.53, 0.95, 0.28, 0.08, [0.05, 0.85, 0.38], { emissive: 0.95 });
+        // Flexible dark rubber accordion gangway connector between cars
+        if (car < 1) addBox(dynG, 'solid', cx + 6.9, -4.95, 10.1, 0.72, 2.65, 2.15, [0.14, 0.15, 0.17]);
+        // Warm illuminated passenger windows + 2 sets of PHYSICALLY SLIDING stainless doors facing the platform!
+        for (const wi of [-5.0, 0.0, 5.0]) {
+          addBox(dynG, 'solid', cx + wi, -4.55, 8.54, 1.95, 0.96, 0.08, [1.0, 0.93, 0.74], { emissive: atPlatform ? 0.95 : 0.72 });
+        }
+        for (const dx of [-2.5, 2.5]) {
+          // Warm lit cabin interior doorway revealed as sliding doors open!
+          addBox(dynG, 'solid', cx + dx, -4.95, 8.56, 1.55, 2.18, 0.06, [1.0, 0.91, 0.68], { emissive: 0.78 });
+          const slide = doorOpen * 0.66;
+          addBox(dynG, 'solid', cx + dx - 0.38 - slide, -4.95, 8.51, 0.74, 2.16, 0.08, [0.60, 0.64, 0.68]);
+          addBox(dynG, 'solid', cx + dx + 0.38 + slide, -4.95, 8.51, 0.74, 2.16, 0.08, [0.60, 0.64, 0.68]);
+          addBox(dynG, 'solid', cx + dx - 0.38 - slide, -4.52, 8.48, 0.42, 0.88, 0.05, [0.14, 0.20, 0.26]);
+          addBox(dynG, 'solid', cx + dx + 0.38 + slide, -4.52, 8.48, 0.42, 0.88, 0.05, [0.14, 0.20, 0.26]);
+        }
+        // Glowing Green MTA 4/5 Route LED Indicator above center window
+        addBox(dynG, 'solid', cx, -3.72, 8.53, 1.05, 0.28, 0.08, [0.05, 0.88, 0.38], { emissive: 0.95 });
       }
-      // Lead car white headlights (West-facing front) & rear red tail lights (East end)
-      addBox(dynG, 'solid', trainX - 20.45, -5.1, 9.35, 0.14, 0.36, 0.42, [1.0, 0.98, 0.86], { emissive: 1.0 });
-      addBox(dynG, 'solid', trainX - 20.45, -5.1, 10.85, 0.14, 0.36, 0.42, [1.0, 0.98, 0.86], { emissive: 1.0 });
-      addBox(dynG, 'solid', trainX + 20.45, -5.1, 9.35, 0.14, 0.34, 0.40, [1.0, 0.18, 0.14], { emissive: 1.0 });
-      addBox(dynG, 'solid', trainX + 20.45, -5.1, 10.85, 0.14, 0.34, 0.40, [1.0, 0.18, 0.14], { emissive: 1.0 });
+      // Lead car operator windshield, green route circle, round glowing headlights (West front) & red tail-lights (East rear)
+      addBox(dynG, 'solid', trainX - 20.42, -4.45, 10.1, 0.14, 1.15, 2.45, [0.10, 0.15, 0.22]);
+      addEllipsoid(dynG, 'solid', trainX - 20.46, -3.72, 10.1, 0.08, 0.26, 0.26, 0, [0.05, 0.92, 0.42], 1.0, 8, 5);
+      addEllipsoid(dynG, 'solid', trainX - 20.48, -5.22, 9.32, 0.14, 0.22, 0.22, 0, [1.0, 0.98, 0.86], 1.0, 7, 4);
+      addEllipsoid(dynG, 'solid', trainX - 20.48, -5.22, 10.88, 0.14, 0.22, 0.22, 0, [1.0, 0.98, 0.86], 1.0, 7, 4);
+      addEllipsoid(dynG, 'solid', trainX + 20.48, -5.22, 9.32, 0.14, 0.20, 0.20, 0, [1.0, 0.16, 0.12], 1.0, 7, 4);
+      addEllipsoid(dynG, 'solid', trainX + 20.48, -5.22, 10.88, 0.14, 0.20, 0.20, 0, [1.0, 0.16, 0.12], 1.0, 7, 4);
     }
   }
 

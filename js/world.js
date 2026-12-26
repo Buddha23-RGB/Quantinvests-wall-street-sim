@@ -490,27 +490,34 @@ function buildNYSEComplex() {
   addStairs(baseWorld, 'marble', 17.6, 22.0, 6.0, -8.0, 1.2, -5.8, 18, [0.58,0.59,0.56]);
   addBox(baseWorld, 'solid', 17.4, 2.1, -1.0, 0.18, 1.6, 14.0, [0.85,0.64,0.18], { collide: true });
 
-  // Platform
+  // Platform + Signature NYC Yellow Tactile Safety Edge & Stand-Back Line
   addBox(baseWorld, 'floorTile', -2.0, -6.2, -6.0, 52, 0.8, 24, [0.55,0.56,0.54], { uvTile: 5 });
   floorZones.push({ minX: -27.5, maxX: 23.5, minZ: -17.5, maxZ: 5.5, y0: -5.8, y1: -5.8, axis: null });
-  addBox(baseWorld, 'solid', -2.0, -5.77, 5.2, 52, 0.06, 0.75, [0.92,0.76,0.16]);
-  // Tracks, Steel Rails, Crossties & Tunnel Portals (Animated 4/5 Subway Train drawn in main.js!)
-  addBox(baseWorld, 'solid', -2.0, -7.2, 10.5, 118, 0.4, 9.5, [0.14,0.15,0.16]);
-  // Twin steel running rails + third rail
-  addBox(baseWorld, 'solid', -2.0, -6.92, 8.85, 118, 0.14, 0.16, [0.68,0.72,0.76]);
-  addBox(baseWorld, 'solid', -2.0, -6.92, 11.35, 118, 0.14, 0.16, [0.68,0.72,0.76]);
-  addBox(baseWorld, 'solid', -2.0, -6.88, 12.15, 118, 0.16, 0.12, [0.76,0.58,0.22]);
-  for (let rx = -56; rx <= 54; rx += 2.4) {
-    addBox(baseWorld, 'solid', rx, -6.98, 10.1, 0.36, 0.10, 3.2, [0.24,0.20,0.16]);
+  addBox(baseWorld, 'solid', -2.0, -5.76, 5.18, 52, 0.06, 0.72, [0.95,0.78,0.12]); // Yellow tactile warning strip
+  addBox(baseWorld, 'solid', -2.0, -5.77, 4.62, 52, 0.04, 0.14, [0.90,0.90,0.88]); // Crisp white stand-back line
+  // Trackbed Gravel Ballast, Twin Steel Running Rails, Electrified Third Rail + Timber Protection Board & Crossties!
+  addBox(baseWorld, 'solid', -2.0, -7.2, 10.5, 118, 0.4, 9.5, [0.13,0.14,0.15]);
+  addBox(baseWorld, 'solid', -2.0, -6.92, 8.85, 118, 0.14, 0.16, [0.72,0.76,0.80]);  // North steel rail
+  addBox(baseWorld, 'solid', -2.0, -6.92, 11.35, 118, 0.14, 0.16, [0.72,0.76,0.80]); // South steel rail
+  addBox(baseWorld, 'solid', -2.0, -6.86, 12.18, 118, 0.14, 0.12, [0.82,0.62,0.22]); // 600V Third Rail
+  addBox(baseWorld, 'solid', -2.0, -6.66, 12.22, 118, 0.07, 0.28, [0.42,0.30,0.18]); // Wooden third-rail safety board
+  for (let rx = -56; rx <= 54; rx += 2.2) {
+    addBox(baseWorld, 'solid', rx, -6.98, 10.1, 0.36, 0.10, 3.3, [0.24,0.19,0.15]);  // Timber crosstie
+    if (Math.abs(rx) % 6 < 2.2) addBox(baseWorld, 'solid', rx, -6.82, 12.22, 0.12, 0.34, 0.12, [0.22,0.24,0.26]); // Third-rail bracket
   }
-  // Dark tunnel sleeves extending West & East of the platform tracks
-  addBox(baseWorld, 'solid', -44.0, -3.6, 10.5, 32, 6.2, 9.6, [0.06,0.07,0.08], { bottomFace: true });
-  addBox(baseWorld, 'solid',  41.0, -3.6, 10.5, 34, 6.2, 9.6, [0.06,0.07,0.08], { bottomFace: true });
-  // Glowing track signal lights at tunnel mouths
-  addBox(baseWorld, 'solid', -27.4, -3.4, 6.4, 0.35, 0.9, 0.35, [0.14,0.16,0.18]);
-  addBox(baseWorld, 'solid', -27.2, -3.2, 6.4, 0.15, 0.24, 0.24, [0.18,0.98,0.45], { emissive: 1.0 });
-  addBox(baseWorld, 'solid',  23.4, -3.4, 6.4, 0.35, 0.9, 0.35, [0.14,0.16,0.18]);
-  addBox(baseWorld, 'solid',  23.2, -3.2, 6.4, 0.15, 0.24, 0.24, [0.18,0.98,0.45], { emissive: 1.0 });
+  // Far Track Wall Backlit Subway Ad Lightboxes & Tile Alcoves (South Wall Z = 14.7)
+  for (const ax of [-18.0, -2.0, 14.0]) {
+    addBox(baseWorld, 'solid', ax, -3.5, 14.72, 4.4, 2.2, 0.14, [0.10, 0.12, 0.15]);
+    addBox(baseWorld, ax === -2.0 ? 'qiBrand' : 'cafeSign', ax, -3.5, 14.62, 4.1, 1.95, 0.06, [1,1,1], { uvStretch: true, emissive: 0.72 });
+  }
+  // Deep Concrete Track Tunnel Portals with Steel Arch Ribbing extending West & East of the Platform!
+  addBox(baseWorld, 'solid', -44.0, -3.6, 10.5, 32, 6.2, 9.6, [0.05,0.06,0.07], { bottomFace: true });
+  addBox(baseWorld, 'solid',  41.0, -3.6, 10.5, 34, 6.2, 9.6, [0.05,0.06,0.07], { bottomFace: true });
+  // Track Mouth 3-Aspect Signal Housings (Live Red/Yellow/Green bulbs drawn dynamically in js/main.js!)
+  for (const sx of [-27.4, 23.4]) {
+    addCylinder(baseWorld, 'solid', sx, -4.9, 6.3, 0.08, 0.10, 3.8, 6, [0.20,0.22,0.25]);
+    addBox(baseWorld, 'solid', sx, -3.2, 6.3, 0.40, 1.18, 0.38, [0.12,0.14,0.16]);
+  }
 
   // Subway Walls WITH OPENINGS for West Tunnel (X=-28, Z:-4..+4), North Tunnel (Z=-18, X:-14..-6) & East Wall St Street Stairs (X=24, Z:-1.6..+3.6)
   addBox(baseWorld, 'subwayTile', -21.0, -3.2, -18.0, 14, 5.4, 0.8, [1,1,1], { collide: true, uvTile: 6 }); // North-West wall
@@ -524,22 +531,54 @@ function buildNYSEComplex() {
   addBox(baseWorld, 'subwayTile', -28.0, -3.2,  10.0, 0.8, 5.4, 12, [1,1,1], { collide: true, uvTile: 6 }); // West-South wall
   addBox(baseWorld, 'subwayTile', -28.0, -1.1,   0.0, 0.9, 1.2, 8.2, [0.25,0.45,0.32]); // West tunnel portal header
 
-  // Walkable Street-Level Subway Stairwell (Wall St & Broad St Sidewalk -> B1 Platform)
+  // Walkable Street-Level Subway Stairwell (Wall St & Broad St Sidewalk -> B1 Platform) + Brushed-Steel Handrails!
   addBox(baseWorld, 'floorTile', 28.0, -6.2, 1.0, 9.0, 0.8, 5.4, [0.52,0.54,0.52], { uvTile: 4 });
   floorZones.push({ minX: 23.2, maxX: 32.2, minZ: -1.6, maxZ: 3.8, y0: -5.8, y1: -5.8, axis: null });
   addBox(baseWorld, 'subwayTile', 28.2, -3.2, -1.8, 8.6, 5.4, 0.6, [0.92,0.94,0.92], { collide: true, uvTile: 6 });
   addBox(baseWorld, 'subwayTile', 32.3, -3.2,  8.2, 0.6, 5.4, 20.6, [0.92,0.94,0.92], { collide: true, uvTile: 6 });
   addBox(baseWorld, 'subwayTile', 26.7, -3.2, 11.0, 0.6, 5.4, 15.0, [0.92,0.94,0.92], { collide: true, uvTile: 6 });
   addStairs(baseWorld, 'marble', 27.0, 32.0, 18.2, 3.6, 0.24, -5.8, 18, [0.60,0.61,0.58]);
+  // Continuous brushed-steel tubular stair handrails along both walls + center divider rail!
+  for (const hx of [27.25, 29.50, 31.75]) {
+    addLimbSegment(baseWorld, 'solid', [hx, 1.18, 17.8], [hx, -4.85, 3.8], 0.045, 0.045, 6, [0.76,0.80,0.84]);
+  }
   addBox(baseWorld, 'solid', 29.5, -1.4, 9.5, 2.2, 0.16, 0.4, [0.85,0.96,1.0], { emissive: 0.95 });
+  addBox(baseWorld, 'solid', 29.5, -2.6, 3.5, 2.2, 0.16, 0.4, [0.85,0.96,1.0], { emissive: 0.95 });
 
+  // Riveted Cast-Iron Station I-Beam Columns (Granite Plinths, Flared Capitals, WALL ST Plaques & Overhead Conduits!)
   for (let bx = -22; bx <= 14; bx += 9) {
-    addBox(baseWorld, 'solid', bx, -3.2, 1.5, 0.55, 5.4, 0.55, [0.14,0.28,0.20], { collide: true });
-    // Classic NYC MTA Green Tile "WALL ST" Column Plaque
-    addBox(baseWorld, 'solid', bx, -2.5, 1.80, 0.58, 0.44, 0.08, [0.00, 0.58, 0.24], { emissive: 0.35 });
-    // Riveted dark-steel subway ceiling cross-beam
+    addBox(baseWorld, 'solid', bx, -5.55, 1.5, 0.82, 0.48, 0.82, [0.46,0.48,0.46]); // Granite plinth base
+    addBox(baseWorld, 'solid', bx, -3.2,  1.5, 0.50, 5.2,  0.50, [0.12,0.28,0.19], { collide: true });
+    addBox(baseWorld, 'solid', bx, -0.78, 1.5, 0.86, 0.34, 0.86, [0.15,0.32,0.22]); // Riveted capital
+    // Classic NYC MTA Green Enameled "WALL ST" Column Plaques (both sides!)
+    addBox(baseWorld, 'solid', bx, -2.5, 1.79, 0.56, 0.44, 0.06, [0.00, 0.58, 0.24], { emissive: 0.38 });
+    addBox(baseWorld, 'solid', bx, -2.5, 1.21, 0.56, 0.44, 0.06, [0.00, 0.58, 0.24], { emissive: 0.38 });
+    // Riveted dark-steel subway ceiling cross-beam + caged twin fluorescent light hood
     addBox(baseWorld, 'solid', bx, -0.58, -6.0, 0.48, 0.38, 24.0, [0.16, 0.19, 0.22], { bottomFace: true });
-    addBox(baseWorld, 'solid', bx, -0.8, -5.0, 3.6, 0.18, 0.4, [0.85,0.96,1.0], { emissive: 0.95 });
+    addBox(baseWorld, 'solid', bx, -0.76, -5.0, 3.8, 0.12, 0.55, [0.22,0.25,0.28]);
+    addBox(baseWorld, 'solid', bx, -0.84, -5.0, 3.5, 0.12, 0.34, [0.85,0.96,1.0], { emissive: 0.95 });
+  }
+  // Overhead Station Utility Pipes & Glowing Cyan P2P Quant Fiber Conduit running E-W under ceiling beams!
+  addLimbSegment(baseWorld, 'solid', [-27.5, -0.92, -15.8], [23.5, -0.92, -15.8], 0.12, 0.12, 6, [0.28,0.31,0.34]);
+  addLimbSegment(baseWorld, 'solid', [-27.5, -0.92, -15.3], [23.5, -0.92, -15.3], 0.09, 0.09, 6, [0.92,0.72,0.16]);
+  addLimbSegment(baseWorld, 'solid', [-27.5, -0.92, -14.9], [23.5, -0.92, -14.9], 0.06, 0.06, 6, [0.00,0.94,0.98], 0.92);
+
+  // Classic NYC MTA Station Agent / Token Booth (Armored Glass Kiosk with Green Steel Base & Glowing Header!)
+  {
+    const tx = 11.2, tz = -15.2;
+    addBox(baseWorld, 'solid', tx, -5.08, tz, 4.2, 1.44, 2.5, [0.12, 0.30, 0.20], { collide: true });
+    addBox(baseWorld, 'porticoGlass', tx, -3.55, tz, 4.0, 1.65, 2.3, [0.76, 0.88, 0.94], { uvStretch: true });
+    addBox(baseWorld, 'solid', tx, -2.56, tz, 4.35, 0.36, 2.65, [0.10, 0.24, 0.17]);
+    addBox(baseWorld, 'solid', tx, -4.34, tz + 1.28, 1.4, 0.08, 0.34, [0.78, 0.82, 0.86]); // Stainless deal tray
+    addBox(baseWorld, 'solid', tx, -2.56, tz + 1.35, 2.6, 0.24, 0.06, [0.00, 0.95, 1.00], { emissive: 0.92 }); // MTA INFO / OMNY sign
+    addBox(baseWorld, 'solid', tx, -3.95, tz, 1.4, 0.16, 0.85, [0.42, 0.30, 0.20]);        // Interior clerk desk
+    addBox(baseWorld, 'solid', tx + 0.5, -3.72, tz, 0.34, 0.26, 0.24, [1.0, 0.92, 0.62], { emissive: 0.92 }); // Warm desk lamp
+  }
+  // MetroCard & OMNY Touch-Screen Vending Machines flush along East Tiled Wall (X = 23.2)
+  for (const vz of [-6.8, -4.4]) {
+    addBox(baseWorld, 'solid', 23.25, -4.62, vz, 0.65, 2.32, 1.42, [0.10, 0.24, 0.44], { collide: true });
+    addBox(baseWorld, 'solid', 22.90, -4.38, vz, 0.06, 0.78, 0.95, [0.00, 0.88, 1.00], { emissive: 0.88 });
+    addBox(baseWorld, 'solid', 22.90, -3.65, vz, 0.08, 0.22, 1.25, [0.95, 0.78, 0.16], { emissive: 0.65 });
   }
 
   // Classic NYC Wooden & Cast-Iron Subway Platform Benches + Stainless-Steel Platform Trash Bins
@@ -586,28 +625,81 @@ function buildNYSEComplex() {
   addBox(baseWorld, 'solid', 6.0, -4.5, -12.0, 1.6, 2.6, 0.9, [0.22,0.25,0.28], { collide: true });
   addBox(baseWorld, 'solid', 6.0, -4.1, -11.5, 1.1, 0.9, 0.1, [0.22,0.78,0.95], { emissive: 0.95 });
 
-  // --- PHYSICAL WALKABLE UNDERGROUND TUNNEL 1: WEST → TRINITY CHURCH ---
+  // --- PHYSICAL WALKABLE UNDERGROUND TUNNEL 1: WEST → TRINITY CHURCH (Structural Steel Ribs, Conduits & Blue Emergency Phones!) ---
   addBox(baseWorld, 'floorTile', -60.0, -6.2, 0.0, 66, 0.8, 8.6, [0.48,0.50,0.48], { uvTile: 5 });
   floorZones.push({ minX: -93, maxX: -27.5, minZ: -4.1, maxZ: 4.1, y0: -5.8, y1: -5.8, axis: null });
   addBox(baseWorld, 'subwayTile', -60.0, -3.2, -4.5, 66, 5.4, 0.6, [0.9,0.92,0.9], { collide: true, uvTile: 6 });
   addBox(baseWorld, 'subwayTile', -57.0, -3.2,  4.5, 59, 5.4, 0.6, [0.9,0.92,0.9], { collide: true, uvTile: 6 });
   addBox(baseWorld, 'subwayTile', -93.0, -3.2,  0.0, 0.6, 5.4, 9.2, [0.9,0.92,0.9], { collide: true, uvTile: 6 });
-  addBox(baseWorld, 'solid',      -60.0, -0.6,  0.0, 66, 0.5, 9.2, [0.22,0.24,0.25], { bottomFace: true });
-  for (let tx = -36; tx >= -84; tx -= 16) addBox(baseWorld, 'solid', tx, -0.95, 0.0, 2.2, 0.16, 0.35, [0.85,0.95,1.0], { emissive: 0.9 });
+  addBox(baseWorld, 'solid',      -60.0, -0.6,  0.0, 66, 0.5, 9.2, [0.20,0.22,0.24], { bottomFace: true });
+  // Concrete side curbs + flush center drainage grate trench along West Tunnel floor
+  addBox(baseWorld, 'solid', -60.0, -5.72, -3.95, 64, 0.16, 0.55, [0.40,0.42,0.41]);
+  addBox(baseWorld, 'solid', -57.0, -5.72,  3.95, 58, 0.16, 0.55, [0.40,0.42,0.41]);
+  addBox(baseWorld, 'grate', -60.0, -5.79,  0.0,  62, 0.02, 0.90, [0.68,0.72,0.74], { uvTile: 16 });
+  // Continuous wall-mounted industrial pipes, yellow HV power line & glowing cyan P2P fiber relay along North wall
+  addLimbSegment(baseWorld, 'solid', [-28.5, -2.05, -4.08], [-91.5, -2.05, -4.08], 0.12, 0.12, 6, [0.26,0.29,0.32]);
+  addLimbSegment(baseWorld, 'solid', [-28.5, -2.42, -4.08], [-91.5, -2.42, -4.08], 0.08, 0.08, 6, [0.92,0.72,0.16]);
+  addLimbSegment(baseWorld, 'solid', [-28.5, -2.72, -4.08], [-91.5, -2.72, -4.08], 0.055, 0.055, 6, [0.00,0.94,0.98], 0.92);
+  // Structural Steel Tunnel Arch Ribs every 8m + Caged Fluorescent Lights + NYC Blue-Light Emergency Call Boxes!
+  for (let tx = -32; tx >= -88; tx -= 8) {
+    addBox(baseWorld, 'solid', tx, -3.3, -4.06, 0.34, 5.0, 0.34, [0.18,0.21,0.24]); // North upright I-beam
+    if (tx >= -84) addBox(baseWorld, 'solid', tx, -3.3,  4.06, 0.34, 5.0, 0.34, [0.18,0.21,0.24]); // South upright I-beam
+    addBox(baseWorld, 'solid', tx, -0.96, 0.0,  0.34, 0.32, 8.4, [0.18,0.21,0.24]); // Overhead ceiling girder
+    // Angled steel arch haunch struts in upper tunnel corners!
+    addLimbSegment(baseWorld, 'solid', [tx, -2.0, -4.02], [tx, -1.0, -2.6], 0.11, 0.11, 5, [0.22,0.25,0.28]);
+    addLimbSegment(baseWorld, 'solid', [tx, -2.0,  4.02], [tx, -1.0,  2.6], 0.11, 0.11, 5, [0.22,0.25,0.28]);
+    if (Math.abs(tx) % 16 === 0) {
+      addBox(baseWorld, 'solid', tx, -1.16, 0.0, 2.2, 0.12, 0.44, [0.22,0.24,0.26]);
+      addBox(baseWorld, 'solid', tx, -1.24, 0.0, 2.0, 0.12, 0.28, [0.82,0.96,1.0], { emissive: 0.92 });
+    }
+    if (tx === -48 || tx === -72) {
+      // Iconic NYC Subway Blue-Light Emergency Phone & Red Fire-Alarm Station!
+      addBox(baseWorld, 'solid', tx + 2.2, -4.1, -4.08, 0.56, 0.92, 0.28, [0.78,0.14,0.12]);
+      addEllipsoid(baseWorld, 'solid', tx + 2.2, -3.25, -4.02, 0.18, 0.24, 0.18, 0, [0.12,0.58,1.0], 1.0, 7, 4); // Glowing NYC emergency blue light
+      // Overhead glowing green EXIT -> TRINITY wayfinding plaque
+      addBox(baseWorld, 'solid', tx + 2.2, -1.45, 0.0, 0.14, 0.44, 2.4, [0.06,0.58,0.28], { emissive: 0.85 });
+    }
+  }
   addCrate(-56, -5.8, -2.8, 1);
-  // Exit stairs rising onto Trinity Outpost Courtyard (X: -92..-86, Z: 4 -> 18, Y: -5.8 -> 0)
+  // Exit stairs rising onto Trinity Outpost Courtyard (X: -92..-86, Z: 4 -> 18, Y: -5.8 -> 0) + Brushed-Steel Handrails
   addStairs(baseWorld, 'marble', -92.0, -86.0, 4.0, 18.0, -5.8, 0.0, 16, [0.58,0.58,0.55]);
+  for (const hx of [-91.6, -86.4]) addLimbSegment(baseWorld, 'solid', [hx, -4.85, 4.2], [hx, 0.95, 17.8], 0.045, 0.045, 6, [0.76,0.80,0.84]);
 
-  // --- PHYSICAL WALKABLE UNDERGROUND TUNNEL 2: NORTH → FULTON TRANSIT HUB ---
+  // --- PHYSICAL WALKABLE UNDERGROUND TUNNEL 2: NORTH → FULTON TRANSIT HUB (Steel Arch Ribs, Amber Industrial Lamps & Fiber Relays!) ---
   addBox(baseWorld, 'floorTile', -10.0, -6.2, -85.0, 8.6, 0.8, 136, [0.48,0.50,0.48], { uvTile: 5 });
   floorZones.push({ minX: -14.1, maxX: -5.9, minZ: -153, maxZ: -17.5, y0: -5.8, y1: -5.8, axis: null });
   addBox(baseWorld, 'subwayTile', -14.5, -3.2, -85.0, 0.6, 5.4, 136, [0.9,0.92,0.9], { collide: true, uvTile: 6 });
   addBox(baseWorld, 'subwayTile',  -5.5, -3.2, -85.0, 0.6, 5.4, 136, [0.9,0.92,0.9], { collide: true, uvTile: 6 });
-  addBox(baseWorld, 'solid',      -10.0, -0.6, -85.0, 9.2, 0.5, 136, [0.22,0.24,0.25], { bottomFace: true });
-  for (let tz = -32; tz >= -144; tz -= 22) addBox(baseWorld, 'solid', -10.0, -0.95, tz, 0.35, 0.16, 2.4, [1.0,0.68,0.32], { emissive: 0.9 });
+  addBox(baseWorld, 'solid',      -10.0, -0.6, -85.0, 9.2, 0.5, 136, [0.20,0.22,0.24], { bottomFace: true });
+  // Concrete side curbs + flush center drainage trench grates along North Tunnel
+  addBox(baseWorld, 'solid', -13.95, -5.72, -85.0, 0.55, 0.16, 134, [0.40,0.42,0.41]);
+  addBox(baseWorld, 'solid',  -6.05, -5.72, -85.0, 0.55, 0.16, 134, [0.40,0.42,0.41]);
+  addBox(baseWorld, 'grate', -10.0,  -5.79, -85.0, 0.90, 0.02, 132, [0.68,0.72,0.74], { uvTile: 28 });
+  // Continuous industrial conduits + glowing cyan P2P fiber link along West Tunnel Wall
+  addLimbSegment(baseWorld, 'solid', [-14.08, -2.05, -18.5], [-14.08, -2.05, -151.5], 0.12, 0.12, 6, [0.26,0.29,0.32]);
+  addLimbSegment(baseWorld, 'solid', [-14.08, -2.42, -18.5], [-14.08, -2.42, -151.5], 0.08, 0.08, 6, [0.92,0.72,0.16]);
+  addLimbSegment(baseWorld, 'solid', [-14.08, -2.72, -18.5], [-14.08, -2.72, -151.5], 0.055, 0.055, 6, [0.00,0.94,0.98], 0.92);
+  // Structural Steel Arch Ribs every 10m + Warm Amber Industrial Cage Lights + Blue Emergency Call Stations!
+  for (let tz = -24; tz >= -146; tz -= 10) {
+    addBox(baseWorld, 'solid', -14.06, -3.3, tz, 0.34, 5.0, 0.34, [0.18,0.21,0.24]);
+    addBox(baseWorld, 'solid',  -5.94, -3.3, tz, 0.34, 5.0, 0.34, [0.18,0.21,0.24]);
+    addBox(baseWorld, 'solid', -10.0,  -0.96, tz, 8.4, 0.32, 0.34, [0.18,0.21,0.24]);
+    addLimbSegment(baseWorld, 'solid', [-14.02, -2.0, tz], [-12.6, -1.0, tz], 0.11, 0.11, 5, [0.22,0.25,0.28]);
+    addLimbSegment(baseWorld, 'solid', [ -5.98, -2.0, tz], [ -7.4, -1.0, tz], 0.11, 0.11, 5, [0.22,0.25,0.28]);
+    if (Math.abs(tz) % 20 === 4) {
+      addBox(baseWorld, 'solid', -10.0, -1.16, tz, 0.44, 0.12, 2.4, [0.22,0.24,0.26]);
+      addBox(baseWorld, 'solid', -10.0, -1.24, tz, 0.28, 0.12, 2.2, [1.0,0.72,0.34], { emissive: 0.92 });
+    }
+    if (tz === -44 || tz === -84 || tz === -124) {
+      addBox(baseWorld, 'solid', -6.06, -4.1, tz - 3.0, 0.28, 0.92, 0.56, [0.78,0.14,0.12]);
+      addEllipsoid(baseWorld, 'solid', -6.12, -3.25, tz - 3.0, 0.18, 0.24, 0.18, 0, [0.12,0.58,1.0], 1.0, 7, 4);
+      addBox(baseWorld, 'solid', -10.0, -1.45, tz - 3.0, 2.4, 0.44, 0.14, [0.06,0.58,0.28], { emissive: 0.85 });
+    }
+  }
   addCrate(-12.5, -5.8, -82.0, 2);
-  // Exit stairs rising straight into Fulton Transit Hub Plaza (Z: -152 -> -166, Y: -5.8 -> 0)
+  // Exit stairs rising straight into Fulton Transit Hub Plaza (Z: -152 -> -166, Y: -5.8 -> 0) + Handrails
   addStairs(baseWorld, 'marble', -13.6, -6.4, -152.0, -166.0, -5.8, 0.0, 16, [0.58,0.58,0.55]);
+  for (const hx of [-13.3, -6.7]) addLimbSegment(baseWorld, 'solid', [hx, -4.85, -152.2], [hx, 0.95, -165.8], 0.045, 0.045, 6, [0.76,0.80,0.84]);
 
   // --- F. UPPER EXTERIOR SHELL + WALKABLE 16F ROOF SETBACK TERRACE ---
   addBox(exteriorShell, 'marble', -27.5, 19.0, -6.4, 1.4, 12.0, 35.4, marble, { uvTile: 10 });
@@ -819,30 +911,59 @@ function buildManhattanWorld() {
   buildMobsterCafe();
   buildPlayerApartment();
 
-  // Iconic NYC MTA Green Wrought-Iron Subway Street Entrances (Glowing Green Globes + Signboard!)
+  // Iconic NYC MTA Green Wrought-Iron Subway Street Entrances (Granite Curb, Open Balustrade, Spherical Green Globes & Canopy!)
   const addSubwayKiosk = (cx, cz, width, depth, rotY = 0) => {
-    const mtaGreen = [0.09, 0.29, 0.19];
+    const mtaGreen = [0.08, 0.28, 0.18], mtaTrim = [0.15, 0.36, 0.24], granite = [0.74, 0.73, 0.69];
     const ca = Math.cos(rotY), sa = Math.sin(rotY);
     const wp = (lx, lz) => [cx + lx * ca + lz * sa, cz - lx * sa + lz * ca];
     const hw = width / 2, hd = depth / 2;
-    // Left, Right & Rear dark-green MTA parapet railings + top rails
+
+    // 1. Raised Manhattan Granite Foundation Curb + Classic Open Cast-Iron Balustrade Railings (Left, Right & Rear)
     for (const side of [-hw, hw]) {
       const [rx, rz] = wp(side, 0);
-      addBox(baseWorld, 'solid', rx, 0.72, rz, 0.24, 1.25, depth, mtaGreen, { rotY, collide: true });
-      addBox(baseWorld, 'solid', rx, 1.38, rz, 0.34, 0.14, depth + 0.2, [0.16, 0.36, 0.25], { rotY });
+      addBox(baseWorld, 'solid', rx, 0.34, rz, 0.36, 0.38, depth + 0.2, granite, { rotY, collide: true });
+      addBox(baseWorld, 'solid', rx, 1.38, rz, 0.26, 0.12, depth + 0.15, mtaTrim, { rotY });
+      addBox(baseWorld, 'solid', rx, 0.62, rz, 0.18, 0.08, depth, mtaGreen, { rotY });
+      // Vertical wrought-iron balusters every 0.95m (authentic open NYC subway fence!)
+      const bCount = Math.max(4, Math.floor(depth / 0.95));
+      for (let i = 0; i <= bCount; i++) {
+        const lz = -hd + (i / bCount) * depth;
+        const [bx, bz] = wp(side, lz);
+        const isPost = (i === 0 || i === bCount || i === Math.floor(bCount / 2));
+        addCylinder(baseWorld, 'solid', bx, 0.98, bz, isPost ? 0.075 : 0.032, isPost ? 0.085 : 0.032, 0.84, 6, mtaGreen);
+      }
     }
     const [bx, bz] = wp(0, -hd);
-    addBox(baseWorld, 'solid', bx, 0.72, bz, width + 0.24, 1.25, 0.24, mtaGreen, { rotY, collide: true });
-    // Front entry corner lamp posts + iconic glowing MTA Green Globes!
+    addBox(baseWorld, 'solid', bx, 0.34, bz, width + 0.36, 0.38, 0.36, granite, { rotY, collide: true });
+    addBox(baseWorld, 'solid', bx, 1.38, bz, width + 0.26, 0.12, 0.26, mtaTrim, { rotY });
+    addBox(baseWorld, 'solid', bx, 0.62, bz, width, 0.08, 0.18, mtaGreen, { rotY });
+    for (let lx = -hw + 0.8; lx < hw - 0.5; lx += 0.9) {
+      const [px, pz] = wp(lx, -hd);
+      addCylinder(baseWorld, 'solid', px, 0.98, pz, 0.032, 0.032, 0.84, 6, mtaGreen);
+    }
+
+    // 2. Fluted Cast-Iron Entry Lamp Posts + Iconic Spherical Glowing Emerald-Green MTA Globes (with white lower collar!)
     for (const side of [-hw, hw]) {
       const [px, pz] = wp(side, hd);
-      addCylinder(baseWorld, 'solid', px, 1.85, pz, 0.12, 0.16, 3.5, 6, mtaGreen);
-      addCylinder(baseWorld, 'solid', px, 3.82, pz, 0.30, 0.30, 0.42, 8, [0.18, 0.98, 0.48], 1.0);
+      addCylinder(baseWorld, 'solid', px, 0.45, pz, 0.20, 0.24, 0.65, 8, mtaGreen);
+      addCylinder(baseWorld, 'solid', px, 2.05, pz, 0.11, 0.15, 2.85, 8, mtaGreen);
+      addCylinder(baseWorld, 'solid', px, 3.55, pz, 0.22, 0.14, 0.18, 8, mtaTrim);
+      addEllipsoid(baseWorld, 'solid', px, 3.74, pz, 0.22, 0.11, 0.22, 0, [0.95, 0.97, 0.95], 0.85, 8, 4); // White glass lower ring
+      addEllipsoid(baseWorld, 'solid', px, 3.96, pz, 0.30, 0.28, 0.30, 0, [0.10, 0.96, 0.44], 1.0, 10, 6); // Iconic Green MTA Globe!
     }
-    // Overhead MTA Subway Signboard Beam (TEX.mtaSign)
+
+    // 3. Overhead Cast-Iron Archway Frame, Sheltering Weather Canopy & Double-Sided Illuminated MTA Signboard!
     const [ax, az] = wp(0, hd);
-    addBox(baseWorld, 'solid', ax, 3.35, az, width + 0.4, 0.24, 0.34, mtaGreen, { rotY });
-    addBox(baseWorld, 'mtaSign', ax, 3.10, az, width - 0.1, 0.95, 0.22, [1,1,1], { rotY, uvStretch: true, emissive: 0.45 });
+    addBox(baseWorld, 'solid', ax, 3.56, az, width + 0.55, 0.20, 0.42, mtaGreen, { rotY });
+    addBox(baseWorld, 'solid', ax, 2.52, az, width + 0.30, 0.12, 0.28, mtaTrim, { rotY });
+    addBox(baseWorld, 'mtaSign', ax, 3.04, az, width - 0.10, 0.94, 0.24, [1,1,1], { rotY, uvStretch: true, emissive: 0.58 });
+    // Sheltering dark-green weather canopy hood extending back over top steps + bright warm under-canopy entry strip
+    const [cxC, czC] = wp(0, hd - 2.2);
+    addBox(baseWorld, 'solid', cxC, 3.66, czC, width + 0.45, 0.16, 4.6, [0.10, 0.24, 0.17], { rotY, bottomFace: true });
+    addBox(baseWorld, 'solid', cxC, 3.54, czC, width - 1.2, 0.08, 0.38, [1.0, 0.95, 0.80], { rotY, emissive: 0.92 });
+    // Yellow ADA tactile entry warning pad right on sidewalk threshold in front of stairs
+    const [tx, tz] = wp(0, hd + 0.65);
+    addBox(baseWorld, 'solid', tx, 0.252, tz, width - 0.6, 0.025, 0.72, [0.95, 0.78, 0.12], { rotY });
   };
   // 1. Wall St & Broad St Hero Street Entrance (walkable straight down to B1 Wall St Station!)
   addSubwayKiosk(29.5, 11.2, 5.4, 14.2, 0);

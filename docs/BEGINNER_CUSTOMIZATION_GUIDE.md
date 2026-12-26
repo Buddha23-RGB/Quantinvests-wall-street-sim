@@ -194,9 +194,12 @@ All street props are grouped cleanly inside **`function buildStreetDetails()`** 
 - **Pipeline Modal Colors & Glassmorphism:** `styles.css` → search for `QUANTINVESTS.COM CYBERPUNK TACTICAL PIPELINE`.
 
 ### L. 11 Wall Street Art-Deco Lobby, B1 Subway Station & Interactive `4/5` Boarding
-- **MTA Platform Clock & Subway Route Map Artwork:** `js/graphics.js` → search for `out.mtaClock =` and `out.mtaMap =`. Edit destination text or colored subway lines right on those canvases!
+- **MTA Ceramic Mosaic Tiles, Platform Clock & Subway Route Map Artwork:** `js/graphics.js` → search for `out.subwayTile=`, `out.mtaClock =`, and `out.mtaMap =`. Edit destination text, station mosaic name (`WALL ST • 4 5`), or colored subway lines right on those canvases!
 - **11 Wall Art-Deco Lobby Props:** `js/world.js` → search for `Powered 11 Wall St Art-Deco Brass Service Elevator Portal` and `11 Wall Art-Deco Security Reception Desk`. Adjust `decoBrass` or add/move speed-gates, sconces, benches, and potted palms.
-- **B1 Subway Platform Benches, Clocks, Maps & OMNY Turnstiles:** `js/world.js` → search for `Classic NYC Wooden & Cast-Iron Subway Platform Benches`.
+- **NYC Subway Street Entrances, B1 Station Token Booth, Steel-Ribbed Tunnels & Sliding-Door `4/5` Train:**
+  - Street entrances (granite curb, open cast-iron balusters, spherical green MTA globes & weather canopies): `js/world.js` → search for `const addSubwayKiosk =`.
+  - B1 Station Token Booth, OMNY vending machines, third-rail board & steel arch-ribbed West/North walkable tunnels: `js/world.js` → search for `Classic NYC MTA Station Agent / Token Booth` and `PHYSICAL WALKABLE UNDERGROUND TUNNEL`.
+  - Round-wheeled R142 `4/5` train, sliding door timing & live 3-aspect track signals: `js/main.js` → search for `Animated 3-Car Sculpted R142 NYC MTA Subway Train`.
 - **Interactive `4/5` Train Route Stops:** `js/story.js` → search for `t.type === 'board-train'`. Edit `const stops = ['trinity', 'fulton', 'battery', 'qihq'];` to customize which Manhattan monuments the `4/5` Express train cycles through when you press `[E]` on the platform!
 
 ### M. QuantInvests AI Companion iPad OS (`[C] / Alt+C`) & Enlarged 3D Held Tablet

@@ -5,7 +5,23 @@ For plain-English instructions on how to tweak any visual or gameplay setting ad
 
 ---
 
-## Step 25 — Detailed Lower Manhattan Coastline, High-Detail Roads & Sidewalks + Sculpted 3D NYC Vehicles *(current)*
+## Step 26 — Authentic NYC MTA Subway Entrances, B1 Wall St Station, Industrial Underground Tunnels & Upgraded R142 `4/5` Train *(current)*
+- **What changed:**
+  - **Authentic NYC MTA Street Subway Entrances (`addSubwayKiosk()` in `js/world.js`)**:
+    - Rebuilt all 3 Manhattan subway entrances (**Wall St & Broad**, **Trinity / Broadway**, **Fulton Hub**) with **raised granite foundation curbs**, **open dark-green cast-iron balustrade railings** (vertical balusters & newel posts), **fluted lamp posts** crowned by **true spherical glowing emerald-green MTA globes** (`addEllipsoid` + white lower glass collar), **sheltering weather canopy hoods**, illuminated double-sided `SUBWAY • WALL ST 4 5 / J Z` archways, yellow ADA curb threshold pads, and **continuous brushed-steel stair handrails**!
+  - **Upgraded B1 Wall St Subway Station (`js/graphics.js`, `js/world.js`, `js/story.js`)**:
+    - Upgraded `TEX.subwayTile` to crisp **`512×512` glossy white beveled ceramic subway bricks** with the historic IRT emerald-green & gold terra-cotta `"WALL ST • 4 5"` mosaic frieze and lower grime gradient.
+    - Added the classic **interactive NYC MTA Station Agent / Token Booth** (armored glass kiosk, green steel base, stainless deal tray, glowing `MTA INFO • OMNY` header & interior desk lamp), **MetroCard/OMNY touch vending machines**, backlit **QuantInvests & Café Bellini** track-wall ad lightboxes, riveted I-beam columns with granite plinths & flared capitals, white stand-back platform edge striping, a **wooden 600V third-rail protection board**, and overhead utility + glowing cyan P2P fiber conduits!
+  - **Atmospheric Walkable Underground Tunnels (`West → Trinity` & `North → Fulton` in `js/world.js`)**:
+    - Upgraded both walkable tunnels with **structural dark-steel I-beam arch ribs & angled corner haunch struts** (`addLimbSegment`), **wall-mounted industrial pipes, yellow HV power & glowing cyan P2P fiber conduits**, **concrete side curbs + flush center drainage grate trenches**, **caged ceiling lamps**, **glowing green overhead EXIT wayfinding signs**, and iconic **NYC Subway Blue-Light Emergency Phone & Red Fire-Alarm stations**!
+  - **Sculpted 3-Car R142 `4/5` Express Subway Train & Live Track Signals (`js/main.js`, `js/story.js`)**:
+    - Added **true round cylindrical steel bogie wheels**, **dark rubber accordion gangways** linking cars, **physically sliding stainless passenger doors** that glide open at the platform (revealing glowing warm interiors) and close before departing, rooftop HVAC pods, front operator windshield + round glowing headlights/green `4` route badge, **live 3-aspect Red/Yellow/Green track signals** at both tunnel mouths, and live next-destination display in the `[E]` boarding prompt!
+- **Files touched:** `js/graphics.js`, `js/world.js`, `js/main.js`, `js/story.js`, `CHANGELOG.md`, `TODO.md`, `PROJECT_STATUS.md`, `README.md`, `docs/BEGINNER_CUSTOMIZATION_GUIDE.md`.
+- **How to test:** Hard-refresh **http://127.0.0.1:8123/** (`Ctrl+Shift+R`), click **`Wall St MTA Subway Entrance`** to walk down the new cast-iron balustraded entrance with spherical green globes and brushed-steel stair rails into B1 Wall St Station, watch the R142 `4/5` train pull in with round bogie wheels and sliding doors, and walk down either the **West → Trinity** or **North → Fulton** steel-ribbed tunnels!
+
+---
+
+## Step 25 — Detailed Lower Manhattan Coastline, High-Detail Roads & Sidewalks + Sculpted 3D NYC Vehicles (`9c34411`)
 - **What changed:**
   - **Sculpted 3D NYC Vehicles — Zero Matchboxes (`drawSculptedVehicle()` in `js/graphics.js`, `js/main.js`, `js/world.js`)**:
     - Replaced boxy matchbox cars and square wheels across **both** live traffic (`js/main.js`) and curbside parked cars (`js/world.js`) with a shared sculpted 3D vehicle engine (`cab`, `suv`, `sedan`, `bus`, `truck`).

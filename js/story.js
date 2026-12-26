@@ -177,17 +177,19 @@ function getInteractable() {
     return { type: 'apt-up', label: 'RIDE APARTMENT ELEVATOR UP → MY LOFT (APT 4B)' };
   }
 
-  // 11. Subway Fast-Travel Kiosk (B1)
-  if (Math.hypot(px - 6.0, pz - (-11.0)) < 3.4 && py < -3.0) {
-    return { type: 'subway', label: 'OPEN SUBWAY FAST-TRAVEL MAP' };
+  // 11. Subway Fast-Travel Kiosk & MTA Station Agent Token Booth (B1)
+  if ((Math.hypot(px - 6.0, pz - (-11.0)) < 3.4 || Math.hypot(px - 11.2, pz - (-13.2)) < 3.4) && py < -3.0) {
+    return { type: 'subway', label: 'OPEN MTA SUBWAY TRANSIT & DESTINATION MAP' };
   }
 
   // 11B. Interactive B1 4/5 Express Subway Train Boarding along Platform Edge (Z: 1.5..5.8)
   if (py < -3.5 && pz >= 1.5 && pz <= 5.8 && px >= -24 && px <= 22) {
     const tr = window.subwayTrainState || { atPlatform: false };
+    const stopNames = ['TRINITY SAFE ZONE', 'FULTON OCULUS HUB', 'BATTERY PARK HARBOR', 'QUANTINVESTS HQ'];
+    const nextStop = stopNames[((window._trainStopIdx || 0)) % stopNames.length];
     return tr.atPlatform
-      ? { type: 'board-train', label: 'BOARD 4/5 EXPRESS SUBWAY TRAIN (RIDE TO NEXT STATION)' }
-      : { type: 'board-train-wait', label: '4/5 EXPRESS APPROACHING — WAIT TO BOARD OR OPEN TRANSIT MAP' };
+      ? { type: 'board-train', label: `BOARD 4/5 EXPRESS DOORS OPEN → ${nextStop}` }
+      : { type: 'board-train-wait', label: `4/5 EXPRESS APPROACHING (${nextStop}) — WAIT OR OPEN TRANSIT MAP` };
   }
 
   // 11. Loot Crates
