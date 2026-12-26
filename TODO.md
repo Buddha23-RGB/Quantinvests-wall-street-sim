@@ -7,47 +7,33 @@ See [PROJECT_STATUS.md](PROJECT_STATUS.md) for current health & resume notes, [C
 
 ## Priority Queue
 
-### 1. Lower Manhattan Sewer System & Cross-District Mission Network *(NEW!)*
-- [ ] **Walkable B2 Brick-Arched Sewer Network (`Y ≈ -9.5m`)**: Brick-vaulted drainage tunnels, central flowing storm-water channel, elevated concrete catwalk ledges, rusted iron service ladders, steam vents, and atmospheric green/amber tunnel lamps connecting all 5 core districts underground.
-- [ ] **5 Cross-District Access Points (`[E]` Manholes, Grates & Cellars)**:
-  - **Port / Battery Park Harbor Outfall**: River-edge barred sewer discharge culvert near the moored NY Harbor Ferry & finger piers for waterfront smuggling runs.
-  - **Café Bellini Mobster Cellar Hatch**: Secret basement trapdoor behind Don Salvatore Bellini's poker room connecting straight into the Broad St main sewer trunk.
-  - **B1 Subway Maintenance Bypass**: Locked steel service hatch off the B1 Wall St Subway tunnel allowing stealth bypasses around Hazmat patrols.
-  - **Manhattan Street ConEd Manhole Drop-Ins**: Interactive cast-iron manholes along Broad St & Wall St (paired with the ConEd roadwork zone) to drop in/pop out anywhere on the street.
-  - **Building Sub-Basements**: Underground utility crawlways tying into the **NYSE Vault / 11 Wall sub-cellar**, **QuantInvests.com HQ basement fiber vault**, and **Federal Reserve drainage culvert**.
-- [ ] **Sewer-Linked Story & Progression Missions (`MissionSystem` Act V+)**:
-  - **Harbor-to-Bellini Smuggling Run**: Pick up high-grade Tensor GPUs/Co-Lo Fiber off the Battery Park Port outfall, move them unseen through the B2 sewer trunk to Don Sal's cellar, and route them up into QuantInvests HQ.
-  - **Subway-to-Street Stealth Bypass**: Route through the sewer maintenance tunnel when Hazmat Scientists lock down Wall St during a Liquidity Flash Crash.
-  - **Vault Drainage Infiltration**: Alternate stealth route beneath NYSE & the Federal Reserve for high-tier endgame missions & perpetual progression loops!
-- [ ] **2D Blueprint Map Sewer Layer (`G`-Key)**: Add toggleable/dashed amber B2 Sewer Trunk lines and manhole markers to the NYC Blueprint Map.
-
-### 2. Personal AI Hardware Workbench — Iteration 2 ([docs/PERSONAL_AI_HARDWARE_BLUEPRINT.md](docs/PERSONAL_AI_HARDWARE_BLUEPRINT.md))
+### 1. Personal AI Hardware Workbench — Iteration 2 ([docs/PERSONAL_AI_HARDWARE_BLUEPRINT.md](docs/PERSONAL_AI_HARDWARE_BLUEPRINT.md))
 - [x] **Tiers 1–4 Interactive 18-Part Assembly Workbench inside QuantInvests HQ** *(Completed in Step 28!)*
 - [ ] **Interactive 3D Hover/Click Hardware Inspector inside HQ**: Point your crosshair directly at any mounted motherboard/server/rack component on the ESD bench in 3D to pop up an inline spec tooltip without opening `[B]`.
-- [ ] **3D Collectible Specialty Part Drops across Port & B2 Sewers**: Add physical collectible `ECC RAM`, `NVMe Gen5`, and `240V Breaker` pickups inside the upcoming B2 Sewer & Harbor missions.
+- [ ] **3D Collectible Specialty Part Drops across Port & B2 Sewers**: Add physical collectible `ECC RAM`, `NVMe Gen5`, and `240V Breaker` pickups inside the B2 Sewer & Harbor missions.
 
-### 3. AI Companion iPad OS — Iteration 2 ([docs/AI_COMPANION_IPAD.md](docs/AI_COMPANION_IPAD.md))
+### 2. AI Companion iPad OS — Iteration 2 ([docs/AI_COMPANION_IPAD.md](docs/AI_COMPANION_IPAD.md))
 - [ ] **Announcements History Filter Drawer**: Filterable log inside the iPad (`ALL` | `CATALYSTS` | `GPU/LOOT` | `PUZZLES` | `HQ`) with 1-click "Clear Unread" and optional Auto-Speak toggle for market catalysts.
 - [ ] **OS Voice Persona Dropdown**: Populate real browser `speechSynthesis.getVoices()` options in `≋ Voice HUD`.
 - [ ] **NVDA GPU Overclock & Radar Widget**: Live per-GPU bonus status and 1-click compass waypoint pings for every uncollected NVDA Tensor GPU & Optical Fiber relay.
 - [ ] **3D Companion iPad Desk Dock inside QuantInvests HQ**: Glowing angled tablet stand on the Founder's Desk (`[E]` to open iPad physically inside HQ).
 
-### 4. Interactive Manual Trading Desk inside QuantInvests HQ (`[B]`)
+### 3. Interactive Manual Trading Desk inside QuantInvests HQ (`[B]`)
 - [ ] Add a **`4. Live Trade Desk`** tab inside the **`QI HQ [B]`** terminal.
 - [ ] Let the player open timed **LONG** or **SHORT** positions (`$10K`, `$100K`, `25% AUM`, `50% AUM`) that react live to active **Market Catalysts** (`AI Tech Earnings Breakout`, `FOMC 25bps Rate Cut`, `VIX 44 Flash Crash`, `Wall St Gamma Squeeze`) with real-time unrealized P&L and 1-click **Close Position** to accelerate toward `$1B AUM`.
 
-### 5. Map & World Enhancements
+### 4. Map & World Enhancements
 - [ ] **Official NYC Planning Drafting Style for `G`-Key 2D Blueprint Map**: Add tax block numbers, mapped street widths in feet, diagonal parkland hatching (Battery Park & Zuccotti), north arrow, scale bar, and topographical title block.
 - [ ] **Expanded Offline Financial District GeoJSON**: Bundle a richer local Financial District street & landmark GeoJSON preset with 1-click toggle.
 
-### 6. Movement, Character & Gameplay Polish
+### 5. Movement, Character & Gameplay Polish
 - [ ] **Interactive B1 Subway Destination Picker**: Choose a specific stop (Trinity, Fulton, Battery Harbor, or QuantInvests HQ) when boarding the `4/5` Express train.
 - [ ] **Custom Outfit Selector**: Switch character preset in HUD/HQ (`Rust Tactical Survivor`, `Wall Street Navy Suit`, `Hazmat Quant Engineer`) using `drawRustHumanoid()` presets.
-- [ ] **Optional Ambient City Soundscape Toggle**: Subtle distant Wall Street traffic hum + underground subway rumble when on B1.
+- [ ] **Optional Ambient City Soundscape Toggle**: Subtle distant Wall Street traffic hum + underground subway rumble + dripping B2 sewer ambience.
 
 ---
 
-## Completed Milestones (`Steps 1–31`)
+## Completed Milestones (`Steps 1–32`)
 - [x] **Step 1 (`8c31239`)** — Isolated standalone Git baseline & `.gitignore`
 - [x] **Step 2 (`572ee9c`)** — Playtest audit polish (modal exclusivity, safe FPS spawn, horizon fog, two-row compass, sticky headers)
 - [x] **Step 3 (`cae0443`)** — Procedural sky dome, animated shimmering river water, streetlamps, night glow & NYC traffic
@@ -79,3 +65,4 @@ See [PROJECT_STATUS.md](PROJECT_STATUS.md) for current health & resume notes, [C
 - [x] **Step 29 (`147e0db`)** — **Interactive 3D Office & Datacenter Interior Designer Studio (`3. Interior Designer 🎨` in `QI HQ [B]`)** — 4 curated interior themes, 4 floor finishes (including Raised Datacenter Perf-Tile), 6 LED accent colors, 4 ceiling lighting moods, interactive 8×7 HQ floorplan grid, 12 rotatable 3D Office & Datacenter pieces (desks, glass walls, espresso bars, 42U GPU racks, Cold-Aisle pods, fiber trays, CRAC chillers, UPS banks, NOC kiosks) with 100% Scrap refund on removal, 2 one-click starter templates & `localStorage` persistence!
 - [x] **Step 30 (`cc63119`)** — **Drivable NYC Vehicles, Realistic Driving Physics & Detailed 3D Vehicle Cockpit Interiors (`DRIVABLE_CARS` / `DriveSystem` in `js/movement.js`, `drawVehicleInterior()` in `js/main.js`, `#drive-hud`)** — Enter/exit any of 6 Broad St & Wall St Yellow Cabs, Black SUVs & Executive Sedans with `[E]`; throttle/brake/reverse/drift/boost/horn `[H]`, Brooklyn Bridge driveability, full 3D cockpit interior (painted hood, turning steering wheel + gloved 9-and-3 hands, live RPM cluster, Nav screen, TLC taxi meter, gear shifter, A-pillars, rearview & side mirrors, passenger seat) + `3RD [V]` chase camera!
 - [x] **Step 31 (`77caf0b`)** — **NYPD 1st Precinct Police Station & FDNY Engine 10 / Ladder 10 Firehouse + Drivable Police Cruiser & Ladder Fire Truck (`js/world.js`, `js/graphics.js`, `js/movement.js`, `js/main.js`, `index.html`)** — Enterable Beaux-Arts NYPD 1st Precinct across Broad St from Apt 4B (emerald precinct globes, Desk Sergeant counter, dispatch screens) + enterable red-brick FDNY Ten House next to QuantInvests HQ (twin open bays, brass fire pole, turnout gear rack) + live flashing-lightbar **NYPD Interceptor Cruiser** & **FDNY Ladder Truck** with siren/air-horn `[H]`!
+- [x] **Step 32** — **Lower Manhattan B2 Brick-Arched Sewer System & Cross-District Act V Mission Network (`js/world.js`, `js/graphics.js`, `js/movement.js`, `js/story.js`, `js/main.js`, `index.html`)** — Continuous `622m` brick-vaulted B2 sewer network (`Y = -10.0m`) with flowing animated storm-water channel, elevated concrete catwalks, barrel-vault arch ribs, amber/moss lamps, rising steam vents, 9 interactive cross-district access points (Battery Park Harbor Outfall, Café Bellini Cellar Trapdoor, B1 Subway Bypass, 3 Street ConEd Manholes, HQ Fiber Vault, NYSE Sub-Cellar & Fed Reserve Vault Drainage Infiltration Grate), 3 Act V Missions (`11–13`), 5-Act Noir Chronicle, and toggleable amber B2 Sewer layer on the `G`-Key 2D Map!

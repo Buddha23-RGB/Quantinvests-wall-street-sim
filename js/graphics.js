@@ -91,9 +91,23 @@ const SoundFX = {
     osc.connect(g); g.connect(ctx.destination);
     osc.start(t0); osc.stop(t0 + dur + 0.02);
   },
-  step(isSubway) {
+  step(isSubway, isSewer) {
+    if (isSewer) {
+      this.tone(92 + Math.random() * 22, 44, 0.085, 'triangle', 0.052);
+      this.tone(185 + Math.random() * 35, 95, 0.07, 'sine', 0.026, 0.03);
+      return;
+    }
     const base = isSubway ? 115 : 155;
     this.tone(base + Math.random() * 25, 58, 0.065, isSubway ? 'triangle' : 'sine', 0.045);
+  },
+  sewerSplash() {
+    this.tone(240 + Math.random() * 60, 110, 0.08, 'sine', 0.038);
+    this.tone(420 + Math.random() * 140, 180, 0.09, 'triangle', 0.025, 0.025);
+  },
+  sewerHatch() {
+    this.tone(165, 62, 0.16, 'sawtooth', 0.065);
+    this.tone(310, 118, 0.18, 'triangle', 0.06, 0.07);
+    this.tone(95, 48, 0.22, 'sine', 0.07, 0.16);
   },
   jump() { this.tone(160, 290, 0.09, 'sine', 0.055); },
   land() { this.tone(125, 48, 0.09, 'triangle', 0.06); },
@@ -143,8 +157,11 @@ const FS_SRC = `
     vec3 n = normalize(vNorm);
 
     float inSubwayArea = step(-115.0, vWorldPos.x) * step(vWorldPos.x, 32.0) * step(-190.0, vWorldPos.z) * step(vWorldPos.z, 22.0);
-    float isSubway = smoothstep(-0.7, -2.4, vWorldPos.y) * inSubwayArea;
-    float isWater = (1.0 - inSubwayArea) * step(vWorldPos.y, -1.5) * step(0.9, n.y);
+    float isSewer = 1.0 - smoothstep(-7.15, -6.45, vWorldPos.y);
+    float isSubway = (1.0 - smoothstep(-2.4, -0.7, vWorldPos.y)) * inSubwayArea * (1.0 - isSewer);
+    float isUnderground = max(isSubway, isSewer);
+    float isSewerWater = isSewer * step(vWorldPos.y, -10.20) * step(0.9, n.y);
+    float isWater = (1.0 - inSubwayArea) * (1.0 - isSewer) * step(vWorldPos.y, -1.5) * step(-3.2, vWorldPos.y) * step(0.9, n.y);
     float inNYSE = step(-29.0, vWorldPos.x) * step(vWorldPos.x, 25.0) * step(-25.0, vWorldPos.z) * step(vWorldPos.z, 15.0) * step(vWorldPos.y, 23.0);
     float inQIHQ = step(26.0, vWorldPos.x) * step(vWorldPos.x, 54.0) * step(42.0, vWorldPos.z) * step(vWorldPos.z, 68.0) * step(vWorldPos.y, 12.0);
     float inCafe = step(-45.5, vWorldPos.x) * step(vWorldPos.x, -22.5) * step(44.5, vWorldPos.z) * step(vWorldPos.z, 67.5) * step(vWorldPos.y, 10.5);
@@ -168,32 +185,47 @@ const FS_SRC = `
       vec3 waterBase = uWaterCol * rippleTint * (uGroundCol * 0.8 + uSkyCol * 0.75 + uSunCol * ndlW * 0.55);
       vec3 skyRefl = mix(uFogCol, uSkyCol, 0.35);
       lit = mix(waterBase, skyRefl, clamp(0.18 + fresnel * 0.65, 0.0, 0.85)) + uSunCol * specW;
+    } else if (isSewerWater > 0.5) {
+      // Flowing subterranean storm-water channel ripples moving South toward NY Harbor
+      float sw1 = sin(vWorldPos.z * 0.75 - uTime * 2.6 + vWorldPos.x * 0.35);
+      float sw2 = cos(vWorldPos.x * 0.85 + uTime * 1.9 - vWorldPos.z * 0.40);
+      float sw3 = sin((vWorldPos.x + vWorldPos.z) * 1.2 - uTime * 3.2);
+      vec3 swn = normalize(vec3(sw1 * 0.08 + sw3 * 0.04, 1.0, sw2 * 0.08 - sw3 * 0.04));
+      float sFres = pow(1.0 - max(dot(swn, viewDir), 0.0), 2.6);
+      float lampWave = 0.45 + 0.55 * max(cos(vWorldPos.z * 0.38), cos(vWorldPos.x * 0.38));
+      vec3 murkyCol = vec3(0.05, 0.14, 0.12) * (0.85 + 0.22 * sw1 * sw2);
+      vec3 lampRefl = mix(vec3(0.18, 0.42, 0.28), vec3(0.68, 0.44, 0.16), lampWave);
+      float shimmer = pow(max(0.0, sw1 * 0.5 + sw3 * 0.5), 4.0) * 0.32;
+      lit = murkyCol + lampRefl * (0.24 + sFres * 0.58) + vec3(0.55, 0.78, 0.58) * shimmer;
     } else {
       float ndl = max(dot(n, uSunDir), 0.0);
       float hemi = n.y * 0.5 + 0.5;
       // Soft height-based contact AO so street-level walls, curbs & columns feel grounded
       float wallMask = 1.0 - abs(n.y);
-      float contactAO = mix(1.0, mix(0.76, 1.0, smoothstep(0.0, 2.4, max(0.0, vWorldPos.y))), wallMask * (1.0 - isSubway));
+      float contactAO = mix(1.0, mix(0.76, 1.0, smoothstep(0.0, 2.4, max(0.0, vWorldPos.y))), wallMask * (1.0 - isUnderground));
       vec3 ambient = mix(uGroundCol, uSkyCol, hemi) * contactAO;
-      vec3 intFill = vec3(0.42, 0.37, 0.30) * inNYSE * (1.0 - isSubway)
-                   + vec3(0.24, 0.44, 0.42) * inQIHQ
-                   + vec3(0.48, 0.28, 0.15) * inCafe
-                   + vec3(0.44, 0.35, 0.20) * inFed
-                   + vec3(0.36, 0.44, 0.50) * inFul
+      vec3 intFill = vec3(0.42, 0.37, 0.30) * inNYSE * (1.0 - isUnderground)
+                   + vec3(0.24, 0.44, 0.42) * inQIHQ * (1.0 - isUnderground)
+                   + vec3(0.48, 0.28, 0.15) * inCafe * (1.0 - isUnderground)
+                   + vec3(0.44, 0.35, 0.20) * inFed * (1.0 - isUnderground)
+                   + vec3(0.36, 0.44, 0.50) * inFul * (1.0 - isUnderground)
                    + vec3(0.44, 0.36, 0.26) * inApt;
       vec3 subFill = vec3(0.26, 0.34, 0.36) * isSubway;
+      // Subterranean B2 Brick Sewer ambient + alternating warm amber & mossy emerald tunnel lamp pools
+      float sewLamp = 0.45 + 0.55 * max(cos(vWorldPos.z * 0.39), cos(vWorldPos.x * 0.39));
+      vec3 sewerFill = mix(vec3(0.18, 0.30, 0.24), vec3(0.56, 0.38, 0.20), sewLamp) * isSewer;
 
       vec3 halfV = normalize(uSunDir + viewDir);
       float spec = pow(max(dot(n, halfV), 0.0), 26.0) * 0.17;
       // Subtle architectural & character Fresnel rim highlight for richer 3D silhouette depth
-      float rim = pow(1.0 - max(dot(n, viewDir), 0.0), 3.2) * (1.0 - isSubway) * (0.10 + uNightFactor * 0.08);
+      float rim = pow(1.0 - max(dot(n, viewDir), 0.0), 3.2) * (1.0 - isUnderground) * (0.10 + uNightFactor * 0.08);
 
       // Warm lit office windows & QuantInvests teal glass glow at dusk/night
-      float warmGlow = smoothstep(0.48, 0.82, tex.r - tex.b * 0.45) * (0.12 + uNightFactor * 0.88);
-      float tealGlow = smoothstep(0.45, 0.85, tex.g + tex.b * 0.7 - tex.r * 1.6) * (0.18 + uNightFactor * 0.95);
+      float warmGlow = smoothstep(0.48, 0.82, tex.r - tex.b * 0.45) * (0.12 + uNightFactor * 0.88) * (1.0 - isSewer);
+      float tealGlow = smoothstep(0.45, 0.85, tex.g + tex.b * 0.7 - tex.r * 1.6) * (0.18 + uNightFactor * 0.95) * (1.0 - isSewer);
 
       // Warm streetlamp ground pools along Wall St, Broad St & Broadway at dusk/night
-      float duskAmt = smoothstep(0.12, 0.85, uNightFactor) * (1.0 - isSubway) * step(vWorldPos.y, 9.0);
+      float duskAmt = smoothstep(0.12, 0.85, uNightFactor) * (1.0 - isUnderground) * step(vWorldPos.y, 9.0);
       float onWall = exp(-pow((vWorldPos.z - 31.0) * 0.065, 2.0)) * step(-115.0, vWorldPos.x) * step(vWorldPos.x, 120.0);
       float onBroad = exp(-pow((vWorldPos.x + 6.0) * 0.055, 2.0)) * step(12.0, vWorldPos.z) * step(vWorldPos.z, 130.0);
       float lampPulse = 0.55 + 0.45 * cos(vWorldPos.x * 0.175) * cos(vWorldPos.z * 0.175);
@@ -201,15 +233,15 @@ const FS_SRC = `
 
       // Soft QuantInvests #00F2FE Electric Cyan plaza neon rim wash at dusk/night
       float qiDist = length(vWorldPos.xz - vec2(40.0, 46.0));
-      vec3 qiGlow = vec3(0.0, 0.38, 0.45) * exp(-qiDist * 0.055) * (0.22 + uNightFactor * 0.82) * (1.0 - isSubway);
+      vec3 qiGlow = vec3(0.0, 0.38, 0.45) * exp(-qiDist * 0.055) * (0.22 + uNightFactor * 0.82) * (1.0 - isUnderground);
 
       // Warm crimson-amber neon & patio spill outside Café Bellini (SW corner of Broad & Wall)
       float cafeDist = length(vWorldPos.xz - vec2(-23.0, 56.0));
-      vec3 cafeGlow = vec3(0.48, 0.22, 0.10) * exp(-cafeDist * 0.065) * (0.28 + uNightFactor * 0.78) * (1.0 - isSubway);
+      vec3 cafeGlow = vec3(0.48, 0.22, 0.10) * exp(-cafeDist * 0.065) * (0.28 + uNightFactor * 0.78) * (1.0 - isUnderground);
 
-      vec3 sunTerm = uSunCol * ndl * (1.0 - isSubway * 0.88);
-      lit = base * (ambient * (1.0 - isSubway * 0.55) + sunTerm + intFill + subFill + lampPool + qiGlow + cafeGlow)
-          + uSunCol * spec * (1.0 - isSubway)
+      vec3 sunTerm = uSunCol * ndl * (1.0 - isUnderground * 0.90);
+      lit = base * (ambient * (1.0 - isUnderground * 0.62) + sunTerm + intFill + subFill + sewerFill + lampPool + qiGlow + cafeGlow)
+          + uSunCol * spec * (1.0 - isUnderground)
           + mix(uSkyCol, uSunCol, 0.35) * rim * 0.45
           + base * (vEmissive * (1.0 + uNightFactor * 0.35) + warmGlow + tealGlow);
       // Gentle filmic highlight rolloff for richer contrast while preserving vibrant emissive signs
@@ -217,8 +249,8 @@ const FS_SRC = `
     }
 
     float dist = length(uCamPos - vWorldPos);
-    float fDens = mix(uFogDensity, 0.008, isSubway);
-    vec3 fCol = mix(uFogCol, vec3(0.05, 0.07, 0.09), isSubway);
+    float fDens = mix(mix(uFogDensity, 0.008, isSubway), 0.014, isSewer);
+    vec3 fCol = mix(mix(uFogCol, vec3(0.05, 0.07, 0.09), isSubway), vec3(0.03, 0.055, 0.048), isSewer);
     float fogF = 1.0 - exp(-pow(dist * fDens, 1.6));
     gl_FragColor = vec4(mix(lit, fCol, clamp(fogF, 0.0, 1.0)), uAlpha);
   }
@@ -948,6 +980,48 @@ function buildTextures() {
     x.fillText('WALL ST TEN HOUSE • EMERGENCY APPARATUS BAY', 256, 106);
     out.fdnySign = makeTex(c, true);
   }
+  // 19th-Century Lower Manhattan Damp Brick-Arched Sewer Masonry (256x256 with mortar, grime & moss patina!)
+  {
+    const c = document.createElement('canvas'); c.width = 256; c.height = 256; const x = c.getContext('2d');
+    x.fillStyle = '#25211d'; x.fillRect(0, 0, 256, 256);
+    for (let row = 0; row < 16; row++) {
+      const y = row * 16, off = (row % 2) * 16;
+      const damp = row >= 11 ? (row - 10) * 0.14 : 0;
+      for (let col = -1; col < 9; col++) {
+        const h = ((row * 37 + col * 53) & 31) - 15;
+        const r = Math.max(24, Math.min(140, Math.round(96 + h - damp * 28)));
+        const g = Math.max(24, Math.min(120, Math.round(54 + h * 0.55 + damp * 18)));
+        const b = Math.max(20, Math.min(95,  Math.round(42 + h * 0.40 - damp * 6)));
+        x.fillStyle = `rgb(${r},${g},${b})`;
+        x.fillRect(col * 32 + off + 2, y + 2, 28, 12);
+        // Subtle aged brick highlight & mortar pitting
+        x.fillStyle = 'rgba(255,220,185,0.06)';
+        x.fillRect(col * 32 + off + 2, y + 2, 28, 2);
+      }
+      x.fillStyle = 'rgba(18,16,14,0.48)'; x.fillRect(0, y, 256, 2);
+    }
+    // Lower damp moss & mineral seepage streaks near catwalk water-line
+    const mg = x.createLinearGradient(0, 168, 0, 256);
+    mg.addColorStop(0, 'rgba(22,52,32,0)');
+    mg.addColorStop(0.55, 'rgba(22,56,34,0.38)');
+    mg.addColorStop(1, 'rgba(14,42,26,0.72)');
+    x.fillStyle = mg; x.fillRect(0, 168, 256, 88);
+    out.sewerBrick = makeTex(c);
+  }
+  // NYC DEP / ConEd Industrial Stenciled B2 Sewer Trunk Junction Plaque (512x128)
+  {
+    const c = document.createElement('canvas'); c.width = 512; c.height = 128; const x = c.getContext('2d');
+    x.fillStyle = '#141715'; x.fillRect(0, 0, 512, 128);
+    x.strokeStyle = '#d97706'; x.lineWidth = 5; x.strokeRect(6, 6, 500, 116);
+    x.fillStyle = '#292218'; x.fillRect(10, 10, 492, 24);
+    x.fillStyle = '#f59e0b'; x.font = '900 13px monospace'; x.textAlign = 'center'; x.textBaseline = 'middle';
+    x.fillText('NYC DEP • LOWER MANHATTAN B2 STORM & UTILITY TRUNK', 256, 23);
+    x.fillStyle = '#fef3c7'; x.font = '900 32px monospace';
+    x.fillText('B2 SEWER • BROAD & WALL', 256, 66);
+    x.fillStyle = '#4ade80'; x.font = '800 14px monospace';
+    x.fillText('PORT OUTFALL • BELLINI CELLAR • B1 SUBWAY • HQ • FED VAULT', 256, 104);
+    out.sewerSign = makeTex(c, true);
+  }
   return out;
 }
 let tickerCanvas = null;
@@ -1175,7 +1249,8 @@ function addPickup(kind, x, y, z, label) {
     blue:  [0.24, 0.68, 1.00],
     red:   [1.00, 0.26, 0.20],
     gpu:   [0.00, 0.95, 0.76],
-    fiber: [0.22, 0.85, 1.00]
+    fiber: [0.22, 0.85, 1.00],
+    cargo: [1.00, 0.62, 0.14]
   };
   pickups.push({ id: `pk-${pickups.length}`, kind, x, y, z, taken: false, label, col: cols[kind] });
 }

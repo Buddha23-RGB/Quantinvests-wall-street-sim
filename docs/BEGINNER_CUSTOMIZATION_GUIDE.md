@@ -239,6 +239,11 @@ All street props are grouped cleanly inside **`function buildStreetDetails()`** 
   - Edit or add drivable cars (including `car_nypd_cruiser` & `car_fdny_truck`), paint colors, `maxSpd` (`m/s`), `accel`, or `seatH`: `js/movement.js` → search for `const DRIVABLE_CAR_SPAWNS = [` and `const DriveSystem = {`.
   - Customize the 1st-person 3D dashboard, steering wheel, Nav screen, taxi meter & passenger cabin: `js/main.js` → search for `function drawVehicleInterior(`.
 
+### R. Lower Manhattan B2 Brick-Arched Sewer Network & Act V Missions
+- **Sewer Brick Texture, Plaque & Flowing Storm-Water Shader:** `js/graphics.js` → search for `out.sewerBrick`, `out.sewerSign`, and `else if (isSewerWater > 0.5)` inside `FS_SRC` (adjust water ripple speed, moss/amber lamp colors, or subterranean fog density `0.014`).
+- **B2 Tunnel Network, Chambers & Cross-District Access Hatches:** `js/world.js` → edit `SEWER_LINKS` (amber lines on the `G`-Key 2D Map), `SEWER_ACCESS` (all 9 interactive manholes, grates, cellar trapdoor & sub-basement ladders), and `function buildSewerSystem()` (adjust `flY = -10.0`, `watY = -10.26`, or add new side chambers/crates).
+- **Act V Smuggling, Stealth Bypass & Vault Drainage Missions:** `js/story.js` → search for `m11_smuggle`, `m12_bypass`, `m13_vault_drain`, and `t.type === 'sewer-drop'` to tweak contraband cargo rewards or add new underground quests!
+
 ---
 
 ## 3. Gameplay, Movement & Audio Customization Recipes

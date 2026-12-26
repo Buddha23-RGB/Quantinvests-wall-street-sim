@@ -570,7 +570,7 @@ function frame(now) {
     const px = camMode === 'fps' ? player.x : orbit.targetX;
     const py = camMode === 'fps' ? player.footY : orbit.targetY;
     const pz = camMode === 'fps' ? player.z : orbit.targetZ;
-    const flr = camMode !== 'fps' ? camMode.toUpperCase() : (py < -2.5 ? 'B1 SUBWAY' : py > 55 ? '16F ROOF' : py > 12 ? 'BRIDGE' : py > 5 ? '2F' : py > 0.8 ? '1F' : 'STREET');
+    const flr = camMode !== 'fps' ? camMode.toUpperCase() : (py < -7.2 ? 'B2 SEWER' : py < -2.5 ? 'B1 SUBWAY' : py > 55 ? '16F ROOF' : py > 12 ? 'BRIDGE' : py > 5 ? '2F' : py > 0.8 ? '1F' : 'STREET');
     document.getElementById('perf-badge').textContent = `XYZ (${Math.round(px)}, ${py.toFixed(1)}, ${Math.round(pz)}) ${flr} • LOD: ${(totalTris/1000).toFixed(1)}k tris • ${Math.round(fpsF/fpsT)} FPS`;
     fpsF = 0; fpsT = 0;
   }
@@ -615,8 +615,9 @@ function frame(now) {
   // Render WebGL
   const p = PRESETS[activePreset];
   const timeSec = now * 0.001;
+  const bgSewer = camMode === 'fps' && player.footY < -6.8;
   const bgSub = camMode === 'fps' && player.footY < -2.5;
-  gl.clearColor(bgSub ? 0.05 : p.fogCol[0], bgSub ? 0.07 : p.fogCol[1], bgSub ? 0.09 : p.fogCol[2], 1.0);
+  gl.clearColor(bgSewer ? 0.03 : (bgSub ? 0.05 : p.fogCol[0]), bgSewer ? 0.055 : (bgSub ? 0.07 : p.fogCol[1]), bgSewer ? 0.048 : (bgSub ? 0.09 : p.fogCol[2]), 1.0);
   gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
   if (!bgSub) drawSkyDome(camPos, camTgt, p, timeSec);
   gl.useProgram(prog);
@@ -779,6 +780,10 @@ function frame(now) {
     if (pk.kind === 'fuse') addCylinder(dynG, 'solid', pk.x, pk.y + bob, pk.z, 0.14, 0.14, 0.48, 8, pk.col, 0.9);
     else if (pk.kind === 'gpu') addBox(dynG, 'solid', pk.x, pk.y + bob, pk.z, 0.65, 0.12, 0.48, pk.col, { rotY: now * 0.002, emissive: 1.0 });
     else if (pk.kind === 'fiber') addCylinder(dynG, 'solid', pk.x, pk.y + bob, pk.z, 0.22, 0.22, 0.55, 6, pk.col, 1.0);
+    else if (pk.kind === 'cargo') {
+      addBox(dynG, 'solid', pk.x, pk.y + bob, pk.z, 0.78, 0.42, 0.52, pk.col, { rotY: now * 0.0014, emissive: 0.95 });
+      addBox(dynG, 'solid', pk.x, pk.y + bob + 0.24, pk.z, 0.52, 0.08, 0.24, [0.00, 0.95, 1.00], { rotY: now * 0.0014, emissive: 1.0 });
+    }
     else addBox(dynG, 'solid', pk.x, pk.y + bob, pk.z, 0.55, 0.08, 0.36, pk.col, { rotY: now * 0.0016, emissive: 0.95 });
   }
 
@@ -937,37 +942,43 @@ function frame(now) {
     }
   }
 
-  // Waypoint Light Beam + Pulsing 3D Destination Target Ring + Soft Translucent ConEd Street Steam
-  if (camMode !== 'cutaway' && !(camMode === 'fps' && player.footY < -2.0)) {
+  // Waypoint Light Beam + Pulsing 3D Destination Target Ring + Soft Translucent ConEd Street & B2 Sewer Steam
+  if (camMode !== 'cutaway' && !(camMode === 'fps' && player.footY < -2.0 && player.footY >= -6.8)) {
     gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA); gl.depthMask(false);
+    const inSewerNow = camMode === 'fps' && player.footY < -6.8;
     if (activeWaypoint) {
       const bv = [], hex = (activeWaypoint.color || '#00f2fe').replace('#','');
       const bc = [parseInt(hex.slice(0,2),16)/255, parseInt(hex.slice(2,4),16)/255, parseInt(hex.slice(4,6),16)/255];
       const wy = Number.isFinite(activeWaypoint.y) ? activeWaypoint.y : 0.2;
-      addCylinder({ solid: bv }, 'solid', activeWaypoint.x, wy + 120, activeWaypoint.z, 0.85, 0.85, 240, 8, bc, 0.95);
-      // Pulsing 3D glowing chevron/ring right at the exact destination height (works indoors too!)
+      if (!inSewerNow) addCylinder({ solid: bv }, 'solid', activeWaypoint.x, wy + 120, activeWaypoint.z, 0.85, 0.85, 240, 8, bc, 0.95);
+      // Pulsing 3D glowing chevron/ring right at the exact destination height (works indoors & in B2 Sewers!)
       const pulseR = 1.05 + Math.sin(timeSec * 4.5) * 0.22;
       addCylinder({ solid: bv }, 'solid', activeWaypoint.x, wy + 0.18, activeWaypoint.z, pulseR, pulseR, 0.14, 14, bc, 1.0);
-      addBox({ solid: bv }, 'solid', activeWaypoint.x, wy + 2.2 + Math.sin(timeSec * 3.8) * 0.28, activeWaypoint.z, 0.45, 0.45, 0.45, bc, { rotY: timeSec * 2.2, emissive: 1.0 });
+      addBox({ solid: bv }, 'solid', activeWaypoint.x, wy + 2.0 + Math.sin(timeSec * 3.8) * 0.24, activeWaypoint.z, 0.45, 0.45, 0.45, bc, { rotY: timeSec * 2.2, emissive: 1.0 });
       gl.bindBuffer(gl.ARRAY_BUFFER, dynBuf);
       gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(bv), gl.DYNAMIC_DRAW);
       bindDraw(dynBuf, TEX.solid, bv.length / 12, 0.28);
     }
     const sv = [], svG = { solid: sv };
-    for (const [sx, sz, seed] of [[-14.5, 34.5, 0.0], [18.5, 26.5, 2.1], [-58.0, 31.0, 4.2]]) {
+    const steamVents = inSewerNow
+      ? [[-8.0, 31.0, 0.3], [-8.0, 56.0, 1.7], [-39.0, 56.0, 2.8], [-8.0, -14.0, 3.6], [40.0, 31.0, 4.9], [94.0, -118.0, 5.4], [-35.0, 252.0, 6.2]]
+      : [[-14.5, 34.5, 0.0], [18.5, 26.5, 2.1], [-58.0, 31.0, 4.2]];
+    for (const [sx, sz, seed] of steamVents) {
+      if (inSewerNow && Math.hypot(player.x - sx, player.z - sz) > 55) continue;
       for (let wi = 0; wi < 4; wi++) {
         const age = ((timeSec * 0.42 + seed + wi * 0.25) % 1.0);
-        const wy = 0.35 + age * 4.4;
-        const driftX = Math.sin(timeSec * 0.75 + wi + seed) * age * 0.95;
-        const driftZ = Math.cos(timeSec * 0.65 + wi + seed) * age * 0.65;
-        const szW = 0.34 + age * 1.05;
-        addBox(svG, 'solid', sx + driftX, wy, sz + driftZ, szW, szW * 0.72, szW, [0.90, 0.94, 0.98], { rotY: timeSec * 0.35 + wi, emissive: 0.22 });
+        const wy = (inSewerNow ? -9.85 : 0.35) + age * (inSewerNow ? 2.4 : 4.4);
+        const driftX = Math.sin(timeSec * 0.75 + wi + seed) * age * (inSewerNow ? 0.55 : 0.95);
+        const driftZ = Math.cos(timeSec * 0.65 + wi + seed) * age * (inSewerNow ? 0.55 : 0.65);
+        const szW = (inSewerNow ? 0.28 : 0.34) + age * (inSewerNow ? 0.72 : 1.05);
+        const sCol = inSewerNow ? [0.76, 0.88, 0.80] : [0.90, 0.94, 0.98];
+        addBox(svG, 'solid', sx + driftX, wy, sz + driftZ, szW, szW * 0.72, szW, sCol, { rotY: timeSec * 0.35 + wi, emissive: 0.22 });
       }
     }
     if (sv.length) {
       gl.bindBuffer(gl.ARRAY_BUFFER, dynBuf);
       gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(sv), gl.DYNAMIC_DRAW);
-      bindDraw(dynBuf, TEX.solid, sv.length / 12, 0.22);
+      bindDraw(dynBuf, TEX.solid, sv.length / 12, inSewerNow ? 0.18 : 0.22);
     }
     gl.depthMask(true); gl.disable(gl.BLEND);
   }
@@ -1010,6 +1021,18 @@ function frame(now) {
       roomName = player.footY > 3.0 ? 'FULTON OCULUS — UPPER VIEWING MEZZANINE' : 'FULTON TRANSIT HUB — OCULUS CONCOURSE (2·3 4·5 A·C J·Z)';
     }
     else if (player.footY > 55.0) roomName = '16F 11 WALL ROOF TERRACE (CHINOOK CRATE)';
+    else if (player.footY < -7.2) {
+      if (rz > 244) roomName = rx < -24 ? 'B2 SEWER — BATTERY PARK HARBOR OUTFALL CULVERT' : 'B2 SEWER — HARBOR OUTFALL SPUR';
+      else if (rx < -24 && rz > 48 && rz < 64) roomName = 'B2 SEWER — CAFÉ BELLINI BOOTLEGGER CELLAR';
+      else if (rx > 32 && rx < 48 && rz > 46) roomName = 'B2 SEWER — QUANTINVESTS HQ BASEMENT FIBER VAULT';
+      else if (rx > 86 && rz < -105) roomName = 'B2 SEWER — FEDERAL RESERVE DRAINAGE CULVERT';
+      else if (rx > 86) roomName = 'B2 SEWER — LIBERTY DRAINAGE CULVERT → FED VAULT';
+      else if (rx > 6 && rz < -6) roomName = 'B2 SEWER — NYSE 11 WALL VAULT SUB-CELLAR';
+      else if (rz < -6) roomName = 'B2 SEWER — B1 SUBWAY MAINTENANCE BYPASS HUB';
+      else if (rx > 2) roomName = 'B2 SEWER — WALL ST CROSS-TRUNK';
+      else if (Math.hypot(rx - (-8), rz - 31) < 9) roomName = 'B2 SEWER — BROAD & WALL CENTRAL CISTERN ROTUNDA';
+      else roomName = 'B2 SEWER — BROAD ST BRICK-ARCHED MAIN TRUNK';
+    }
     else if (player.footY < -2.5) {
       if (rx < -29) { roomName = 'B1 WEST SUBWAY TUNNEL → TRINITY'; RoadmapSystem.markEvent('walkedTunnel'); }
       else if (rz < -19) { roomName = 'B1 NORTH SUBWAY TUNNEL → FULTON'; RoadmapSystem.markEvent('walkedTunnel'); }

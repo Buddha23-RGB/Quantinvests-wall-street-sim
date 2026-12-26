@@ -159,6 +159,8 @@
       <button class="jump-btn" data-spot="subway"><span>B1 Subway &amp; Fuse Breaker</span><span class="jump-tag" style="background:#6e5220;color:#ffe6b5;">POWER</span></button>
       <button class="jump-btn" data-spot="tunnelWest"><span>Subway Tunnel → Trinity</span><span class="jump-tag" style="background:#266b3f;color:#caffdb;">SAFE</span></button>
       <button class="jump-btn" data-spot="tunnelNorth"><span>Subway Tunnel → Fulton</span><span class="jump-tag" style="background:#7a5a26;color:#fff0cc;">TIER 2</span></button>
+      <button class="jump-btn" data-spot="sewerHub" style="border-color:rgba(245,158,11,0.55); background:rgba(120,62,12,0.28);"><span style="color:#fef3c7;">B2 Sewer Hub (Broad &amp; Wall)</span><span class="jump-tag" style="background:#d97706;color:#090b0e;">B2 SEWER</span></button>
+      <button class="jump-btn" data-spot="sewerHarbor" style="border-color:rgba(74,222,128,0.52); background:rgba(16,84,44,0.28);"><span style="color:#dcfce7;">B2 Harbor Sewer Outfall</span><span class="jump-tag" style="background:#22c55e;color:#090b0e;">ACT V</span></button>
       <button class="jump-btn" data-spot="fedVault"><span>Fed Reserve Bullion Vault</span><span class="jump-tag" style="background:#9c2b23;color:#ffe0dd;">INT RED</span></button>
       <button class="jump-btn" data-spot="fultonInt"><span>Fulton Oculus Concourse</span><span class="jump-tag" style="background:#7a5a26;color:#fff0cc;">INT T2</span></button>
       <button class="jump-btn" data-spot="fedHall"><span>Federal Hall (26 Wall St)</span><span class="jump-tag" style="background:#4a6375;color:#fff;">HIST</span></button>
@@ -214,7 +216,8 @@
       <div id="map-legend" class="panel">
         <span>Left-Click: Select Monument</span>
         <span>Right-Click: Waypoint Pin</span>
-        <span>Dashed Cyan: Walkable B1 Subway Tunnels</span>
+        <span>Dashed Cyan: B1 Subway Tunnels</span>
+        <span style="color:#fbbf24;">Dashed Amber: B2 Brick Sewers &amp; Manholes</span>
       </div>
     </div>
     <div id="map-sidebar">
@@ -223,6 +226,9 @@
         <button id="map-style-bp" class="btn btn-sm active">NYC Blueprint</button>
         <button id="map-style-rust" class="btn btn-sm">Rust Map</button>
         <button id="map-style-nyse" class="btn btn-sm">NYSE Plan</button>
+      </div>
+      <div class="row" style="margin-top:4px;">
+        <button id="map-toggle-sewer" class="btn btn-sm active" style="border-color:#f59e0b; background:#452707; color:#fde68a;">B2 Sewers: ON</button>
       </div>
       <div id="selected-card"></div>
       <div id="monument-list"></div>

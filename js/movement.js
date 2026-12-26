@@ -474,6 +474,28 @@ function rideElevator(nx, ny, nz, nyaw, title) {
   setTimeout(() => fade.classList.remove('show'), 560);
 }
 
+function useSewerAccess(acc, goingDown) {
+  if (!acc) return;
+  if (typeof DriveSystem !== 'undefined' && DriveSystem.activeCar) DriveSystem.exit(true);
+  if (typeof SoundFX !== 'undefined' && SoundFX.sewerHatch) SoundFX.sewerHatch();
+  const dst = goingDown ? acc.below : acc.above;
+  const fade = document.getElementById('travel-fade');
+  document.getElementById('travel-title').textContent = goingDown
+    ? 'B2 LOWER MANHATTAN SEWER SYSTEM'
+    : `SURFACING • ${acc.short}`;
+  document.getElementById('travel-sub').textContent = goingDown
+    ? `DESCENDING VIA ${acc.name.toUpperCase()} (Y = -10.0M)`
+    : `EMERGING AT ${acc.name.toUpperCase()}`;
+  fade.classList.add('show');
+  setTimeout(() => {
+    player.x = dst.x; player.footY = dst.y; player.z = dst.z;
+    player.vy = 0;
+    snapPlayerHeading(dst.yaw || 0, goingDown ? -0.04 : 0.04);
+    setMode('fps');
+  }, 210);
+  setTimeout(() => fade.classList.remove('show'), 520);
+}
+
 // Helper to apply mouse look delta cleanly (supports both normal 360° turn & Rust Alt Free-Look!)
 function applyFPSLookDelta(dx, dy, sens) {
   if (typeof DriveSystem !== 'undefined' && DriveSystem.activeCar) {
@@ -716,7 +738,10 @@ function updatePlayerMovement(dt) {
     const s = Math.sin(player.bobPhase);
     if (s < -0.82 && player.stepSign > 0) {
       player.stepSign = -1;
-      if (player.crouchAmt < 0.65) SoundFX.step(player.footY < -2.5);
+      if (player.crouchAmt < 0.65) {
+        if (player.footY < -10.12 && SoundFX.sewerSplash) SoundFX.sewerSplash();
+        else SoundFX.step(player.footY < -2.5 && player.footY >= -7.2, player.footY < -7.2);
+      }
     } else if (s > 0.2) {
       player.stepSign = 1;
     }

@@ -5,6 +5,26 @@ For plain-English instructions on how to tweak any visual or gameplay setting ad
 
 ---
 
+## Step 32 — Lower Manhattan B2 Brick-Arched Sewer System & Cross-District Act V Mission Network
+- **What changed:**
+  - **Walkable 622m B2 Brick-Arched Lower Manhattan Sewer Network (`buildSewerSystem()` in `js/world.js`, `TEX.sewerBrick` & `TEX.sewerSign` in `js/graphics.js`)**:
+    - Built a continuous `622m` underground brick-vaulted drainage grid at **`Y = -10.0m`** (cleanly below B1 Subway at `-5.8m`) spanning **6 vaulted junction chambers**, **5 destination terminal chambers**, and **10 straight barrel-vaulted brick corridors**.
+    - Features damp mossy 19th-century Manhattan brickwork (`TEX.sewerBrick`), angled barrel-vault arch ribs every `8m`, **dual elevated concrete catwalk ledges**, a **central animated flowing storm-water channel** (`isSewerWater` shader ripple flow moving south toward NY Harbor + `SoundFX.sewerSplash()` water footsteps!), crossover grate footbridges, overhead cast-iron pipes & glowing cyan fiber conduits, alternating **warm amber & mossy-emerald caged tunnel lamps**, rising **subterranean steam vents** (`js/main.js`), and resonant subterranean footsteps (`SoundFX.step()` / `SoundFX.sewerHatch()`).
+  - **9 Interactive Cross-District Access Points (`SEWER_ACCESS` in `js/world.js`, `useSewerAccess()` in `js/movement.js`, `getInteractable()` in `js/story.js`)**:
+    - **Port / Battery Park Harbor Outfall Culvert** (`X=-35, Z=263` ↔ B2 Outfall Culvert with barred iron discharge grille & smuggled Tensor GPU cargo).
+    - **Café Bellini Mobster Cellar Trapdoor** (`X=-41.4, Z=52.2` behind Don Sal's back-room poker table ↔ B2 Bellini Bootlegger Cellar with oak casks & Contraband Drop Table).
+    - **B1 Subway Maintenance Bypass Hatch** (`X=-25.5, Y=-5.8, Z=-3.0` off the B1 West Tunnel mouth ↔ B2 North Maintenance Hub).
+    - **3 Interactive Manhattan Street ConEd Manholes** (`Broad & Wall`, `Broad St ConEd Roadwork Barricade`, and `Wall St outside QuantInvests HQ`) highlighted with glowing amber DEP rim collars.
+    - **3 Building Sub-Basements**: **QuantInvests.com HQ Basement Fiber Vault** (glowing cyan floor hatch at `X=34.2, Z=51.5`), **NYSE / 11 Wall Vault Sub-Cellar** (`11 Wall Lobby` utility grate), and **Federal Reserve Bullion Vault Drainage Culvert** (stealth floor infiltration grate emerging straight inside the Sovereign Gold Vault!).
+  - **Act V Underground Story Missions & 5-Act Noir Chronicle (`STORY_MISSIONS` 11–13 & `StoryDialogue` in `js/story.js`)**:
+    - Added **Mission 11 (*Harbor-to-Bellini B2 Sewer Smuggling Run*)**, **Mission 12 (*Subway-to-Street B2 Stealth Sewer Bypass*)**, and **Mission 13 (*Vault Drainage Infiltration Beneath NYSE & Fed Reserve*)**, plus **ACT V** in the Noir Chronicle (`[J]`), voiced Don Sal B2 trapdoor dialogue, and 2 quick-jump buttons (`B2 Sewer Hub` & `B2 Harbor Sewer Outfall`) in `#interior-jumps`.
+  - **`G`-Key 2D Blueprint Map B2 Sewer Layer (`drawRustMap()` in `js/world.js`, `index.html`)**:
+    - Added toggleable **`B2 Sewers: ON/OFF`** button (`#map-toggle-sewer`), dashed **amber B2 Sewer Trunk lines**, and color-coded circular manhole/grate/cellar/outfall markers across the NYC Blueprint & Rust Map!
+- **Files touched:** `js/graphics.js`, `js/world.js`, `js/movement.js`, `js/story.js`, `js/main.js`, `index.html`, `CHANGELOG.md`, `TODO.md`, `PROJECT_STATUS.md`, `README.md`, `docs/BEGINNER_CUSTOMIZATION_GUIDE.md`.
+- **How to test:** Hard-refresh **http://127.0.0.1:8123/** (`Ctrl+Shift+R`), press **`[G]`** to inspect the amber **B2 Sewer Trunk** overlay & manhole markers, then click **`B2 Sewer Hub (Broad & Wall)`** or **`B2 Harbor Sewer Outfall`** in the Jump List (or pry open any glowing amber ConEd Manhole / Don Sal's back-room cellar trapdoor with **`[E]`**) to explore the brick-arched tunnels and run the Act V Harbor-to-Bellini Smuggling Run & Fed Vault Drainage Infiltration!
+
+---
+
 ## Step 31 — NYPD 1st Precinct Police Station & FDNY Engine 10 / Ladder 10 Firehouse + Drivable Police Cruiser & Ladder Fire Truck (`77caf0b`)
 - **What changed:**
   - **NYPD 1st Precinct Station House (`buildEmergencyStations()` in `js/world.js`, `TEX.nypdSign` in `js/graphics.js`)**:

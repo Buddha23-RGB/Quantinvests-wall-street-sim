@@ -65,6 +65,96 @@ const SUBWAY_LINKS = [
   { from: [-10, -18],to: [-10, -154], label: 'NORTH LINE → FULTON' }
 ];
 
+// Walkable B2 Brick-Arched Lower Manhattan Sewer Network (Y = -10.0m, drawn in amber on G-Map AND built in 3D!)
+const SEWER_LINKS = [
+  { from: [-8, -14],  to: [-8, 31],   label: 'BROAD ST NORTH TRUNK (NYSE / B1)' },
+  { from: [-8, 31],   to: [-8, 56],   label: 'BROAD ST MID TRUNK' },
+  { from: [-8, 56],   to: [-8, 252],  label: 'BROAD ST SOUTH TRUNK → HARBOR' },
+  { from: [-8, 56],   to: [-39, 56],  label: 'CAFÉ BELLINI CELLAR SPUR' },
+  { from: [-8, -14],  to: [14, -14],  label: 'NYSE 11 WALL SUB-CELLAR SPUR' },
+  { from: [-8, 31],   to: [40, 31],   label: 'WALL ST WEST CROSS-TRUNK' },
+  { from: [40, 31],   to: [40, 56],   label: 'QUANTINVESTS HQ FIBER SPUR' },
+  { from: [40, 31],   to: [94, 31],   label: 'WALL ST EAST CROSS-TRUNK' },
+  { from: [94, 31],   to: [94, -118], label: 'LIBERTY / FED RESERVE CULVERT' },
+  { from: [-8, 252],  to: [-35, 252], label: 'BATTERY PARK HARBOR OUTFALL SPUR' }
+];
+
+// 9 Cross-District B2 Sewer Access Points ([E] Manholes, Grates, Cellar Trapdoor & Sub-Basements!)
+const SEWER_ACCESS = [
+  {
+    id: 'manhole_broad_wall', cat: 'manhole', short: 'BROAD & WALL',
+    name: 'Broad & Wall ConEd Manhole',
+    above: { x: -12.0, y: 0.20, z: 28.0, yaw: 0.0 },
+    below: { x: -11.2, y: -10.0, z: 31.0, yaw: -Math.PI / 2 },
+    downLabel: 'PRY OPEN CONED MANHOLE → DESCEND TO B2 SEWER ROTUNDA',
+    upLabel: 'CLIMB IRON LADDER → SURFACE AT BROAD & WALL ST'
+  },
+  {
+    id: 'manhole_roadwork', cat: 'manhole', short: 'CONED WORK',
+    name: 'Broad St ConEd Roadwork Manhole',
+    above: { x: -14.8, y: 0.20, z: 65.5, yaw: 0.0 },
+    below: { x: -10.0, y: -10.0, z: 65.5, yaw: -Math.PI / 2 },
+    downLabel: 'DROP INTO CONED ROADWORK MANHOLE → B2 BROAD ST SEWER',
+    upLabel: 'CLIMB IRON LADDER → SURFACE AT BROAD ST ROADWORK ZONE'
+  },
+  {
+    id: 'manhole_wall_hq', cat: 'manhole', short: 'WALL ST MH',
+    name: 'Wall St East ConEd Manhole',
+    above: { x: 28.0, y: 0.20, z: 30.0, yaw: Math.PI },
+    below: { x: 28.0, y: -10.0, z: 28.8, yaw: Math.PI },
+    downLabel: 'DROP INTO WALL ST CONED MANHOLE → B2 WALL ST CROSS-TRUNK',
+    upLabel: 'CLIMB IRON LADDER → SURFACE ON WALL ST (QUANTINVESTS HQ)'
+  },
+  {
+    id: 'cellar_bellini', cat: 'cellar', short: 'BELLINI CELLAR',
+    name: 'Café Bellini Mobster Cellar Hatch',
+    above: { x: -41.4, y: 0.40, z: 52.2, yaw: -Math.PI / 2 },
+    below: { x: -41.8, y: -10.0, z: 56.0, yaw: -Math.PI / 2 },
+    downLabel: 'OPEN DON SAL\'S SECRET CELLAR TRAPDOOR → B2 BELLINI SEWER',
+    upLabel: 'CLIMB CELLAR LADDER → CAFÉ BELLINI BACK-ROOM POKER LOUNGE'
+  },
+  {
+    id: 'bypass_subway', cat: 'subway', short: 'B1 BYPASS',
+    name: 'B1 Subway Maintenance Bypass Hatch',
+    above: { x: -25.5, y: -5.80, z: -3.0, yaw: -Math.PI / 2 },
+    below: { x: -8.0, y: -10.0, z: -17.4, yaw: Math.PI },
+    downLabel: 'OPEN B1 SUBWAY MAINTENANCE HATCH → B2 STEALTH SEWER BYPASS',
+    upLabel: 'CLIMB MAINTENANCE SHAFT → B1 WALL ST SUBWAY STATION'
+  },
+  {
+    id: 'outfall_harbor', cat: 'port', short: 'HARBOR OUTFALL',
+    name: 'Battery Park Harbor Outfall Culvert',
+    above: { x: -35.0, y: 0.20, z: 263.0, yaw: Math.PI },
+    below: { x: -35.0, y: -10.0, z: 255.2, yaw: 0.0 },
+    downLabel: 'SLIP THROUGH HARBOR OUTFALL GRATE → B2 SMUGGLER CULVERT',
+    upLabel: 'CLIMB OUTFALL GRATE → BATTERY PARK HARBOR & NY FERRY PIER'
+  },
+  {
+    id: 'sub_qihq', cat: 'basement', short: 'HQ FIBER VAULT',
+    name: 'QuantInvests HQ Basement Fiber Vault',
+    above: { x: 34.2, y: 0.50, z: 51.5, yaw: 0.0 },
+    below: { x: 40.0, y: -10.0, z: 59.2, yaw: 0.0 },
+    downLabel: 'OPEN HQ FLOOR FIBER HATCH → B2 QUANTINVESTS FIBER VAULT',
+    upLabel: 'CLIMB FIBER SHAFT → QUANTINVESTS.COM HQ MAIN FLOOR'
+  },
+  {
+    id: 'sub_nyse', cat: 'basement', short: 'NYSE SUB-CELLAR',
+    name: 'NYSE / 11 Wall Vault Sub-Cellar',
+    above: { x: 18.6, y: 1.20, z: 10.6, yaw: 0.0 },
+    below: { x: 17.4, y: -10.0, z: -14.0, yaw: Math.PI / 2 },
+    downLabel: 'OPEN 11 WALL UTILITY GRATE → B2 NYSE VAULT SUB-CELLAR',
+    upLabel: 'CLIMB UTILITY SHAFT → 11 WALL ST LOBBY ALCOVE'
+  },
+  {
+    id: 'sub_fed', cat: 'basement', short: 'FED CULVERT',
+    name: 'Federal Reserve Bullion Vault Drainage Culvert',
+    above: { x: 94.0, y: 0.22, z: -119.5, yaw: Math.PI },
+    below: { x: 94.0, y: -10.0, z: -121.4, yaw: Math.PI },
+    downLabel: 'OPEN VAULT FLOOR DRAINAGE GRATE → B2 FED RESERVE CULVERT',
+    upLabel: 'INFILTRATE DRAINAGE GRATE → FEDERAL RESERVE SOVEREIGN GOLD VAULT'
+  }
+];
+
 const MONUMENTS = [
   {
     id: 'nyse', name: 'NYSE (18 Broad & 11 Wall)', short: 'NYSE',
@@ -213,6 +303,8 @@ const SPOTS = {
   subway:      { x: -8.0, y: -5.8, z: -9.5, yaw: 2.85,    pitch: -0.02, orbit: [-4, -3, -6, 0.7, 0.42, 48],   label: 'B1 Subway & Fuse Breaker', mode: 'fps' },
   tunnelWest:  { x: -34,  y: -5.8, z: 0.0,  yaw: Math.PI/2, pitch: 0.0,orbit: [-55, -2, 0, 0.4, 0.5, 50],    label: 'B1 West Subway Tunnel → Trinity', mode: 'fps' },
   tunnelNorth: { x: -10,  y: -5.8, z: -26,  yaw: 0.0,     pitch: 0.0,  orbit: [-10, -2, -55, 0.6, 0.5, 55],  label: 'B1 North Subway Tunnel → Fulton', mode: 'fps' },
+  sewerHub:    { x: -8.0, y: -10.0,z: 31.0, yaw: Math.PI, pitch: -0.02,orbit: [-8, -8, 31, 0.65, 0.42, 42],   label: 'B2 Sewer Central Junction (Broad & Wall)', mode: 'fps' },
+  sewerHarbor: { x: -35.0,y: -10.0,z: 252.0,yaw: 0.0,     pitch: -0.02,orbit: [-35, -8, 252, 0.65, 0.42, 42], label: 'B2 Harbor Outfall Smuggler Culvert', mode: 'fps' },
   fedVault:    { x: 94,   y: 0.0,  z: -97,  yaw: 0.0,     pitch: 0.06, orbit: [94, 14, -120, 0.5, 0.35, 62],  label: 'Federal Reserve Bullion Vault', mode: 'fps' },
   fultonInt:   { x: -20,  y: 0.2,  z: -172.5,yaw: 0.0,    pitch: 0.14, orbit: [-20, 12, -182, 0.5, 0.36, 48], label: 'Fulton Transit Oculus Concourse', mode: 'fps' },
   fedHall:     { x: 48,   y: 0.0,  z: 24,   yaw: 0.0,     pitch: 0.14, orbit: [48, 14, 2, 0.5, 0.3, 56],     label: 'Federal Hall National Memorial', mode: 'fps' },
@@ -930,6 +1022,7 @@ function buildManhattanWorld() {
   buildMobsterCafe();
   buildPlayerApartment();
   buildEmergencyStations();
+  buildSewerSystem();
 
   // Iconic NYC MTA Green Wrought-Iron Subway Street Entrances (Granite Curb, Open Balustrade, Spherical Green Globes & Canopy!)
   const addSubwayKiosk = (cx, cz, width, depth, rotY = 0) => {
@@ -2039,6 +2132,296 @@ function buildEmergencyStations() {
   }
 }
 
+// =========================================================================
+// 6A-3. LOWER MANHATTAN B2 BRICK-ARCHED SEWER SYSTEM (Y = -10.0m)
+// 550m+ continuous brick-vaulted subterranean drainage network linking:
+//   1. Battery Park Harbor Outfall Culvert (Smuggling Run)
+//   2. Café Bellini Mobster Bootlegger Cellar Hatch
+//   3. B1 Wall St Subway Maintenance Bypass Hatch
+//   4. 3x Interactive Manhattan Street ConEd Manholes
+//   5. Building Sub-Basements (NYSE Sub-Cellar, QuantInvests HQ Fiber Vault & Fed Reserve Culvert)
+// =========================================================================
+function buildSewerSystem() {
+  const flY = -10.0;       // Elevated concrete catwalk & chamber floor
+  const watY = -10.26;     // Central flowing storm-water channel surface (walkable shallow channel!)
+  const wallH = 2.15;      // Vertical damp brick side wall height (-10.4 -> -8.25)
+  const ceilY = -6.92;     // Vaulted brick barrel crown (safely below B1 Subway slab bottom -6.6m!)
+  const brickTint = [0.92, 0.88, 0.84];
+  const concCol   = [0.46, 0.47, 0.44];
+  const ironCol   = [0.24, 0.21, 0.19];
+  const rustCol   = [0.44, 0.24, 0.14];
+  const amberLamp = [1.00, 0.72, 0.28];
+  const mossLamp  = [0.32, 0.94, 0.56];
+  const cyanFiber = [0.00, 0.95, 1.00];
+
+  // Helper: Rusted Iron Vertical Service Ladder climbing from B2 floor up into ceiling manhole/hatch!
+  const addSewerLadder = (lx, lz, faceAxis, sign, glowCol = amberLamp) => {
+    const railOff = 0.28;
+    const h = 3.25;
+    for (const r of [-railOff, railOff]) {
+      const rx = faceAxis === 'z' ? lx + r : lx;
+      const rz = faceAxis === 'x' ? lz + r : lz;
+      addCylinder(baseWorld, 'solid', rx, flY + h * 0.5, rz, 0.04, 0.04, h, 6, rustCol);
+    }
+    for (let y = flY + 0.35; y <= flY + h - 0.15; y += 0.36) {
+      if (faceAxis === 'z') addBox(baseWorld, 'solid', lx, y, lz + sign * 0.04, 0.62, 0.05, 0.05, rustCol);
+      else addBox(baseWorld, 'solid', lx + sign * 0.04, y, lz, 0.05, 0.05, 0.62, rustCol);
+    }
+    addCylinder(baseWorld, 'solid', lx, ceilY - 0.04, lz, 0.78, 0.78, 0.22, 10, ironCol);
+    addCylinder(baseWorld, 'solid', lx, ceilY - 0.16, lz, 0.68, 0.68, 0.06, 10, glowCol, 0.95);
+    addBox(baseWorld, 'solid', lx + (faceAxis === 'x' ? sign * 0.65 : 0), flY + 0.02, lz + (faceAxis === 'z' ? sign * 0.65 : 0), 1.0, 0.04, 1.0, glowCol, { emissive: 0.55 });
+  };
+
+  // Helper: Brick-Arched Vaulted Tunnel Corridor Segment (along 'z' or 'x', interior width 6.8m: ±3.4m)
+  const addSewerTunnel = (axis, fixedCoord, c0, c1, opts = {}) => {
+    const start = Math.min(c0, c1), end = Math.max(c0, c1), len = end - start;
+    if (len < 1) return;
+    const mid = (start + end) * 0.5;
+    const isZ = (axis === 'z');
+    const halfW = 3.4;
+    const wallT = 0.55;
+    const chanHalf = 1.05;
+    const catW = halfW - chanHalf;
+    const catOff = chanHalf + catW * 0.5;
+
+    // 1. Walkable floorZones (overlapped by 0.8m at ends so player never hits a floor seam!)
+    if (isZ) {
+      floorZones.push({ minX: fixedCoord - halfW, maxX: fixedCoord - chanHalf, minZ: start - 0.8, maxZ: end + 0.8, y0: flY, y1: flY, axis: null });
+      floorZones.push({ minX: fixedCoord + chanHalf, maxX: fixedCoord + halfW, minZ: start - 0.8, maxZ: end + 0.8, y0: flY, y1: flY, axis: null });
+      floorZones.push({ minX: fixedCoord - chanHalf - 0.15, maxX: fixedCoord + chanHalf + 0.15, minZ: start - 0.8, maxZ: end + 0.8, y0: watY, y1: watY, axis: null });
+    } else {
+      floorZones.push({ minX: start - 0.8, maxX: end + 0.8, minZ: fixedCoord - halfW, maxZ: fixedCoord - chanHalf, y0: flY, y1: flY, axis: null });
+      floorZones.push({ minX: start - 0.8, maxX: end + 0.8, minZ: fixedCoord + chanHalf, maxZ: fixedCoord + halfW, y0: flY, y1: flY, axis: null });
+      floorZones.push({ minX: start - 0.8, maxX: end + 0.8, minZ: fixedCoord - chanHalf - 0.15, maxZ: fixedCoord + chanHalf + 0.15, y0: watY, y1: watY, axis: null });
+    }
+
+    // 2. Elevated Concrete Catwalk Ledges + Dark Flowing Storm-Water Channel Slab
+    for (const side of [-1, 1]) {
+      const cx = isZ ? fixedCoord + side * catOff : mid;
+      const cz = isZ ? mid : fixedCoord + side * catOff;
+      addBox(baseWorld, 'sidewalk', cx, flY - 0.22, cz, isZ ? catW : len, 0.44, isZ ? len : catW, concCol, { uvTile: 4 });
+      const ex = isZ ? fixedCoord + side * (chanHalf + 0.14) : mid;
+      const ez = isZ ? mid : fixedCoord + side * (chanHalf + 0.14);
+      addBox(baseWorld, 'solid', ex, flY + 0.03, ez, isZ ? 0.24 : len, 0.08, isZ ? len : 0.24, [0.58, 0.56, 0.50]);
+    }
+    addBox(baseWorld, 'solid', isZ ? fixedCoord : mid, watY - 0.06, isZ ? mid : fixedCoord, isZ ? chanHalf * 2 + 0.1 : len, 0.12, isZ ? len : chanHalf * 2 + 0.1, [0.10, 0.22, 0.18]);
+
+    // 3. Lower Vertical Brick Walls + Stepped Brick Barrel-Vault Haunches + Crown Ceiling!
+    const wCenterY = flY - 0.2 + wallH * 0.5;
+    for (const side of [-1, 1]) {
+      const wx = isZ ? fixedCoord + side * (halfW + wallT * 0.5) : mid;
+      const wz = isZ ? mid : fixedCoord + side * (halfW + wallT * 0.5);
+      addBox(baseWorld, 'sewerBrick', wx, wCenterY, wz, isZ ? wallT : len, wallH + 0.4, isZ ? len : wallT, brickTint, { collide: true, uvTile: 4.5 });
+      const hx = isZ ? fixedCoord + side * (halfW - 0.55) : mid;
+      const hz = isZ ? mid : fixedCoord + side * (halfW - 0.55);
+      addBox(baseWorld, 'sewerBrick', hx, ceilY - 0.55, hz, isZ ? 1.25 : len, 0.85, isZ ? len : 1.25, [0.78, 0.74, 0.70], { uvTile: 4, bottomFace: true });
+    }
+    addBox(baseWorld, 'sewerBrick', isZ ? fixedCoord : mid, ceilY + 0.18, isZ ? mid : fixedCoord, isZ ? (halfW * 2 + 0.8) : len, 0.42, isZ ? len : (halfW * 2 + 0.8), [0.68, 0.64, 0.60], { uvTile: 4.5, bottomFace: true });
+
+    // 4. Continuous Overhead Rusted Cast-Iron Utility Pipes + Optional Cyan Fiber Conduit
+    const pipeSide = opts.pipeSide || -1;
+    const pOff = pipeSide * (halfW - 0.26);
+    if (isZ) {
+      addLimbSegment(baseWorld, 'solid', [fixedCoord + pOff, flY + 1.95, start + 0.4], [fixedCoord + pOff, flY + 1.95, end - 0.4], 0.15, 0.15, 6, ironCol);
+      addLimbSegment(baseWorld, 'solid', [fixedCoord + pOff, flY + 1.55, start + 0.4], [fixedCoord + pOff, flY + 1.55, end - 0.4], 0.09, 0.09, 6, rustCol);
+      if (opts.fiber) addLimbSegment(baseWorld, 'solid', [fixedCoord - pOff, flY + 2.05, start + 0.4], [fixedCoord - pOff, flY + 2.05, end - 0.4], 0.06, 0.06, 6, cyanFiber, 0.92);
+    } else {
+      addLimbSegment(baseWorld, 'solid', [start + 0.4, flY + 1.95, fixedCoord + pOff], [end - 0.4, flY + 1.95, fixedCoord + pOff], 0.15, 0.15, 6, ironCol);
+      addLimbSegment(baseWorld, 'solid', [start + 0.4, flY + 1.55, fixedCoord + pOff], [end - 0.4, flY + 1.55, fixedCoord + pOff], 0.09, 0.09, 6, rustCol);
+      if (opts.fiber) addLimbSegment(baseWorld, 'solid', [start + 0.4, flY + 2.05, fixedCoord - pOff], [end - 0.4, flY + 2.05, fixedCoord - pOff], 0.06, 0.06, 6, cyanFiber, 0.92);
+    }
+
+    // 5. Brick/Iron Arch Ribs every 8m + Alternating Warm Amber & Moss-Green Caged Tunnel Lamps + Footbridges!
+    const step = 8.0;
+    let ribIdx = 0;
+    for (let c = start + 4.0; c <= end - 3.5; c += step) {
+      ribIdx++;
+      const a0 = -halfW + 0.08, a1 = -halfW + 1.05, a2 = halfW - 1.05, a3 = halfW - 0.08;
+      const yLow = flY + 1.65, yMid = ceilY - 0.35, yTop = ceilY - 0.08;
+      if (isZ) {
+        addLimbSegment(baseWorld, 'solid', [fixedCoord + a0, flY, c], [fixedCoord + a0, yLow, c], 0.14, 0.14, 5, ironCol);
+        addLimbSegment(baseWorld, 'solid', [fixedCoord + a3, flY, c], [fixedCoord + a3, yLow, c], 0.14, 0.14, 5, ironCol);
+        addLimbSegment(baseWorld, 'solid', [fixedCoord + a0, yLow, c], [fixedCoord + a1, yMid, c], 0.15, 0.15, 5, [0.34, 0.22, 0.17]);
+        addLimbSegment(baseWorld, 'solid', [fixedCoord + a1, yMid, c], [fixedCoord + a2, yTop, c], 0.15, 0.15, 5, [0.34, 0.22, 0.17]);
+        addLimbSegment(baseWorld, 'solid', [fixedCoord + a2, yTop, c], [fixedCoord + a3, yLow, c], 0.15, 0.15, 5, [0.34, 0.22, 0.17]);
+      } else {
+        addLimbSegment(baseWorld, 'solid', [c, flY, fixedCoord + a0], [c, yLow, fixedCoord + a0], 0.14, 0.14, 5, ironCol);
+        addLimbSegment(baseWorld, 'solid', [c, flY, fixedCoord + a3], [c, yLow, fixedCoord + a3], 0.14, 0.14, 5, ironCol);
+        addLimbSegment(baseWorld, 'solid', [c, yLow, fixedCoord + a0], [c, yMid, fixedCoord + a1], 0.15, 0.15, 5, [0.34, 0.22, 0.17]);
+        addLimbSegment(baseWorld, 'solid', [c, yMid, fixedCoord + a1], [c, yTop, fixedCoord + a2], 0.15, 0.15, 5, [0.34, 0.22, 0.17]);
+        addLimbSegment(baseWorld, 'solid', [c, yTop, fixedCoord + a2], [c, yLow, fixedCoord + a3], 0.15, 0.15, 5, [0.34, 0.22, 0.17]);
+      }
+      if (ribIdx % 2 === 1) {
+        const lCol = (ribIdx % 4 === 1) ? amberLamp : mossLamp;
+        const lx = isZ ? fixedCoord : c, lz = isZ ? c : fixedCoord;
+        addBox(baseWorld, 'solid', lx, ceilY - 0.14, lz, 0.34, 0.12, 0.34, ironCol);
+        addEllipsoid(baseWorld, 'solid', lx, ceilY - 0.32, lz, 0.22, 0.20, 0.22, 0, lCol, 0.98, 7, 4);
+      }
+      if (ribIdx % 4 === 2) {
+        const bx = isZ ? fixedCoord : c, bz = isZ ? c : fixedCoord;
+        addBox(baseWorld, 'grate', bx, flY + 0.02, bz, isZ ? 2.4 : 1.6, 0.08, isZ ? 1.6 : 2.4, [0.58, 0.56, 0.52], { uvTile: 1.5 });
+      }
+    }
+  };
+
+  // Helper: Vaulted Brick Junction or Terminal Chamber (10m x 10m centered at cx, cz, open on specified sides!)
+  const addSewerChamber = (cx, cz, openSides = {}, opts = {}) => {
+    const hw = opts.hw || 5.0, hd = opts.hd || 5.0;
+    const wallT = 0.58;
+    const doorHalf = 3.4;
+    floorZones.push({ minX: cx - hw - 0.4, maxX: cx + hw + 0.4, minZ: cz - hd - 0.4, maxZ: cz + hd + 0.4, y0: flY, y1: flY, axis: null });
+    addBox(baseWorld, 'sidewalk', cx, flY - 0.22, cz, hw * 2 + 0.6, 0.44, hd * 2 + 0.6, concCol, { uvTile: 4 });
+    addBox(baseWorld, 'grate', cx, flY + 0.015, cz, 2.6, 0.04, 2.6, [0.46, 0.52, 0.48], { uvTile: 2.0 });
+    addBox(baseWorld, 'sewerBrick', cx, ceilY + 0.22, cz, hw * 2 + 0.8, 0.44, hd * 2 + 0.8, [0.66, 0.62, 0.58], { uvTile: 4, bottomFace: true });
+    addBox(baseWorld, 'solid', cx, ceilY - 0.14, cz, 0.65, 0.16, 0.65, ironCol);
+    addEllipsoid(baseWorld, 'solid', cx, ceilY - 0.36, cz, 0.36, 0.26, 0.36, 0, opts.lampCol || amberLamp, 1.0, 8, 5);
+
+    const wY = flY + 1.55, wH = 3.35;
+    const buildWallNS = (zPos, isOpen) => {
+      if (!isOpen) {
+        addBox(baseWorld, 'sewerBrick', cx, wY, zPos, hw * 2 + wallT, wH, wallT, brickTint, { collide: true, uvTile: 4.5 });
+      } else {
+        const stub = hw - doorHalf;
+        if (stub > 0.2) {
+          addBox(baseWorld, 'sewerBrick', cx - doorHalf - stub * 0.5, wY, zPos, stub + 0.3, wH, wallT, brickTint, { collide: true, uvTile: 2 });
+          addBox(baseWorld, 'sewerBrick', cx + doorHalf + stub * 0.5, wY, zPos, stub + 0.3, wH, wallT, brickTint, { collide: true, uvTile: 2 });
+        }
+        addBox(baseWorld, 'sewerBrick', cx, ceilY - 0.18, zPos, doorHalf * 2 + 0.4, 0.62, wallT + 0.12, [0.74, 0.68, 0.62], { uvTile: 3, bottomFace: true });
+      }
+    };
+    const buildWallEW = (xPos, isOpen) => {
+      if (!isOpen) {
+        addBox(baseWorld, 'sewerBrick', xPos, wY, cz, wallT, wH, hd * 2 + wallT, brickTint, { collide: true, uvTile: 4.5 });
+      } else {
+        const stub = hd - doorHalf;
+        if (stub > 0.2) {
+          addBox(baseWorld, 'sewerBrick', xPos, wY, cz - doorHalf - stub * 0.5, wallT, wH, stub + 0.3, brickTint, { collide: true, uvTile: 2 });
+          addBox(baseWorld, 'sewerBrick', xPos, wY, cz + doorHalf + stub * 0.5, wallT, wH, stub + 0.3, brickTint, { collide: true, uvTile: 2 });
+        }
+        addBox(baseWorld, 'sewerBrick', xPos, ceilY - 0.18, cz, wallT + 0.12, 0.62, doorHalf * 2 + 0.4, [0.74, 0.68, 0.62], { uvTile: 3, bottomFace: true });
+      }
+    };
+    buildWallNS(cz - hd, !!openSides.n);
+    buildWallNS(cz + hd, !!openSides.s);
+    buildWallEW(cx + hw, !!openSides.e);
+    buildWallEW(cx - hw, !!openSides.w);
+
+    for (const sx of [-1, 1]) for (const sz of [-1, 1]) {
+      addBox(baseWorld, 'sewerBrick', cx + sx * (hw - 0.35), wY, cz + sz * (hd - 0.35), 0.72, wH, 0.72, [0.78, 0.74, 0.68]);
+    }
+  };
+
+  // --- 1. BUILD ALL 6 JUNCTION CHAMBERS ---
+  addSewerChamber(-8, 31, { n: true, s: true, e: true }, { lampCol: amberLamp });
+  addBox(baseWorld, 'sewerSign', -12.62, flY + 1.95, 31.0, 0.12, 1.15, 4.4, [1, 1, 1], { uvStretch: true, emissive: 0.85 });
+  addSewerLadder(-12.35, 31.0, 'x', 1, amberLamp);
+
+  addSewerChamber(-8, 56, { n: true, s: true, w: true }, { lampCol: mossLamp });
+  addBox(baseWorld, 'solid', -3.38, flY + 1.85, 56.0, 0.10, 0.48, 2.4, [0.92, 0.22, 0.26], { emissive: 0.90 });
+
+  addSewerChamber(-8, -14, { s: true, e: true }, { lampCol: [0.35, 0.85, 1.0] });
+  addSewerLadder(-8.0, -18.55, 'z', 1, [0.35, 0.85, 1.0]);
+  addBox(baseWorld, 'solid', -12.55, flY + 1.5, -14.0, 0.22, 1.35, 2.2, [0.22, 0.26, 0.30]);
+  addBox(baseWorld, 'solid', -12.40, flY + 1.8, -14.0, 0.08, 0.36, 0.95, [0.16, 0.96, 0.52], { emissive: 0.95 });
+
+  addSewerChamber(40, 31, { w: true, e: true, s: true }, { lampCol: cyanFiber });
+  addSewerChamber(94, 31, { w: true, n: true }, { lampCol: amberLamp });
+  addCrate(96.8, flY, 33.8, 2);
+  addSewerChamber(-8, 252, { n: true, w: true }, { lampCol: mossLamp });
+
+  // --- 2. BUILD ALL 5 TERMINAL DESTINATION CHAMBERS ---
+  // T1: Café Bellini Mobster Bootlegger Cellar (-39, 56)
+  addSewerChamber(-39, 56, { e: true }, { lampCol: [1.0, 0.62, 0.24] });
+  addSewerLadder(-43.45, 56.0, 'x', 1, [1.0, 0.32, 0.36]);
+  for (const [bx, bz] of [[-41.5, 52.4], [-39.8, 52.4], [-38.1, 52.4], [-41.5, 59.6], [-39.8, 59.6]]) {
+    addCylinder(baseWorld, 'woodPanel', bx, flY + 0.62, bz, 0.52, 0.46, 1.24, 9, [0.76, 0.64, 0.52], 0);
+    addCylinder(baseWorld, 'solid', bx, flY + 0.95, bz, 0.53, 0.53, 0.08, 9, ironCol);
+    addCylinder(baseWorld, 'solid', bx, flY + 0.32, bz, 0.50, 0.50, 0.08, 9, ironCol);
+  }
+  addBox(baseWorld, 'woodPanel', -37.2, flY + 0.42, 53.6, 2.2, 0.84, 1.3, [0.85, 0.72, 0.58], { collide: true });
+  addBox(baseWorld, 'solid', -37.2, flY + 0.88, 53.6, 1.8, 0.06, 1.0, [1.0, 0.68, 0.16], { emissive: 0.92 });
+  addCrate(-36.5, flY, 59.4, 2);
+
+  // T2: NYSE / 11 Wall Vault Sub-Cellar (14, -14)
+  addSewerChamber(14, -14, { w: true }, { lampCol: [0.35, 0.82, 1.0] });
+  addSewerLadder(18.45, -14.0, 'x', -1, [0.35, 0.82, 1.0]);
+  addBox(baseWorld, 'solid', 14.0, flY + 1.2, -18.4, 4.6, 2.4, 0.6, [0.16, 0.19, 0.24]);
+  addBox(baseWorld, 'solid', 14.0, flY + 1.8, -18.05, 3.8, 0.12, 0.12, cyanFiber, { emissive: 0.95 });
+  addCrate(12.2, flY, -10.8, 3);
+
+  // T3: QuantInvests.com HQ Basement Fiber Vault (40, 56)
+  addSewerChamber(40, 56, { n: true }, { lampCol: cyanFiber });
+  addSewerLadder(40.0, 60.45, 'z', -1, cyanFiber);
+  for (const fx of [35.8, 44.2]) {
+    addBox(baseWorld, 'solid', fx, flY + 1.3, 56.0, 1.1, 2.6, 4.2, [0.08, 0.12, 0.18], { collide: true });
+    addBox(baseWorld, 'solid', fx + (fx < 40 ? 0.58 : -0.58), flY + 1.5, 56.0, 0.06, 2.0, 3.4, cyanFiber, { emissive: 0.95 });
+  }
+  addPickup('fiber', 40.0, flY + 0.95, 56.0, 'B2 BASEMENT CO-LO FIBER');
+
+  // T4: Federal Reserve Bullion Vault Drainage Culvert (94, -118)
+  addSewerChamber(94, -118, { s: true }, { lampCol: [1.0, 0.78, 0.24] });
+  addSewerLadder(94.0, -122.45, 'z', 1, [1.0, 0.78, 0.24]);
+  addBox(baseWorld, 'marble', 90.0, flY + 1.5, -121.0, 1.4, 3.0, 1.4, [0.76, 0.72, 0.65]);
+  addBox(baseWorld, 'marble', 98.0, flY + 1.5, -121.0, 1.4, 3.0, 1.4, [0.76, 0.72, 0.65]);
+  addBox(baseWorld, 'fedSign', 94.0, flY + 2.25, -122.62, 4.8, 1.1, 0.10, [1, 1, 1], { uvStretch: true, emissive: 0.82 });
+  addCrate(91.5, flY, -116.2, 3);
+  addPickup('gpu', 96.5, flY + 0.95, -116.2, 'FED CULVERT SPEC-OPS GPU');
+
+  // T5: Battery Park Harbor Outfall Smuggler Culvert (-35, 252)
+  addSewerChamber(-35, 252, { e: true }, { hw: 5.0, hd: 5.0, lampCol: mossLamp });
+  addSewerLadder(-35.0, 256.35, 'z', -1, mossLamp);
+  for (let bx = -38.4; bx <= -31.6; bx += 0.85) {
+    addCylinder(baseWorld, 'solid', bx, flY + 1.5, 256.65, 0.06, 0.06, 3.1, 6, ironCol);
+  }
+  addBox(baseWorld, 'solid', -35.0, flY + 0.12, 255.8, 6.2, 0.16, 1.4, [0.10, 0.26, 0.24]);
+  addPickup('cargo', -35.0, flY + 0.92, 253.2, 'SMUGGLED HARBOR TENSOR GPU & CO-LO CARGO');
+  addCrate(-38.0, flY, 249.2, 2);
+
+  // --- 3. BUILD ALL 10 STRAIGHT BRICK-ARCHED TUNNEL SEGMENTS ---
+  addSewerTunnel('z',  -8,   -9,   26, { pipeSide: -1, fiber: true });
+  addSewerTunnel('z',  -8,   36,   51, { pipeSide: -1 });
+  addSewerTunnel('z',  -8,   61,  247, { pipeSide: -1 });
+  addSewerTunnel('x',  56,  -34,  -13, { pipeSide: -1 });
+  addSewerTunnel('x', -14,   -3,    9, { pipeSide:  1, fiber: true });
+  addSewerTunnel('x',  31,   -3,   35, { pipeSide: -1, fiber: true });
+  addSewerTunnel('z',  40,   36,   51, { pipeSide:  1, fiber: true });
+  addSewerTunnel('x',  31,   45,   89, { pipeSide: -1 });
+  addSewerTunnel('z',  94, -113,   26, { pipeSide:  1 });
+  addSewerTunnel('x', 252,  -30,  -13, { pipeSide:  1 });
+
+  // Mid-tunnel ConEd Access Ladders + Mid-Broad St Bowling Green Loot Alcove!
+  addSewerLadder(-11.15, 65.5, 'x', 1, amberLamp);
+  addSewerLadder(28.0, 27.85, 'z', 1, amberLamp);
+  addCrate(-10.1, flY, 140.0, 2);
+  addPickup('fuse', -6.0, flY + 0.88, 140.0, 'SEWER SUMP ELECTRIC FUSE');
+
+  // --- 4. PHYSICAL 3D SURFACE / INTERIOR ACCESS HATCHES & MANHOLE COLLARS ---
+  for (const [mx, mz] of [[-12.0, 28.0], [-14.8, 65.5], [28.0, 30.0]]) {
+    addCylinder(baseWorld, 'solid', mx, 0.21, mz, 0.72, 0.74, 0.04, 12, [0.95, 0.62, 0.14], 0.75);
+    addCylinder(baseWorld, 'solid', mx, 0.22, mz, 0.56, 0.56, 0.03, 12, [0.22, 0.24, 0.27]);
+  }
+  addBox(baseWorld, 'woodPanel', -42.2, 0.43, 52.2, 1.55, 0.06, 1.55, [0.58, 0.34, 0.20]);
+  addBox(baseWorld, 'solid', -42.2, 0.46, 52.2, 1.66, 0.04, 1.66, [0.90, 0.68, 0.24], { emissive: 0.55 });
+  addCylinder(baseWorld, 'solid', -41.7, 0.49, 52.2, 0.12, 0.12, 0.05, 8, [0.95, 0.78, 0.26], 0.75);
+
+  addBox(baseWorld, 'solid', -25.5, -5.76, -3.0, 1.75, 0.08, 1.75, [0.24, 0.28, 0.32]);
+  addBox(baseWorld, 'solid', -25.5, -5.72, -3.0, 1.88, 0.04, 1.88, [0.96, 0.66, 0.14], { emissive: 0.85 });
+  addBox(baseWorld, 'solid', -25.5, -5.70, -3.0, 1.40, 0.04, 0.18, [0.96, 0.78, 0.18], { emissive: 0.75 });
+
+  addBox(baseWorld, 'sewerBrick', -35.0, 0.72, 263.0, 3.2, 1.15, 2.2, [0.76, 0.72, 0.68]);
+  addBox(baseWorld, 'grate', -35.0, 1.32, 263.0, 2.4, 0.08, 1.6, [0.58, 0.64, 0.60], { uvTile: 1.5 });
+  addBox(baseWorld, 'solid', -35.0, 1.36, 263.0, 2.6, 0.05, 1.8, mossLamp, { emissive: 0.85 });
+
+  addBox(baseWorld, 'solid', 34.2, 0.53, 51.5, 1.65, 0.06, 1.65, [0.08, 0.14, 0.20]);
+  addBox(baseWorld, 'solid', 34.2, 0.55, 51.5, 1.78, 0.03, 1.78, cyanFiber, { emissive: 0.92 });
+
+  addBox(baseWorld, 'grate', 18.6, 1.23, 10.6, 1.65, 0.06, 1.65, [0.64, 0.68, 0.72], { uvTile: 1.4 });
+  addBox(baseWorld, 'solid', 18.6, 1.25, 10.6, 1.78, 0.03, 1.78, [0.35, 0.82, 1.0], { emissive: 0.80 });
+
+  addBox(baseWorld, 'grate', 94.0, 0.25, -119.5, 2.1, 0.06, 2.1, [0.54, 0.56, 0.58], { uvTile: 1.8 });
+  addBox(baseWorld, 'solid', 94.0, 0.27, -119.5, 2.25, 0.03, 2.25, [0.96, 0.76, 0.22], { emissive: 0.85 });
+}
+
 buildManhattanWorld();
 
 
@@ -2331,6 +2714,7 @@ const mapOverlay = document.getElementById('map-overlay');
 const mapCanvas = document.getElementById('map-canvas');
 const mapCtx = mapCanvas.getContext('2d');
 let mapStyle = 'blueprint'; // 'blueprint' | 'rust' | 'nyse'
+let showSewerLayer = true;
 let mapScale = 0.78, mapPanX = 10, mapPanZ = -20, mDrag = false, mDist = 0, mLX = 0, mLY = 0;
 
 function setMapStyle(style) {
@@ -2343,6 +2727,15 @@ function setMapStyle(style) {
 document.getElementById('map-style-bp').onclick = () => setMapStyle('blueprint');
 document.getElementById('map-style-rust').onclick = () => setMapStyle('rust');
 document.getElementById('map-style-nyse').onclick = () => setMapStyle('nyse');
+const sewerLayerBtn = document.getElementById('map-toggle-sewer');
+if (sewerLayerBtn) {
+  sewerLayerBtn.onclick = () => {
+    showSewerLayer = !showSewerLayer;
+    sewerLayerBtn.classList.toggle('active', showSewerLayer);
+    sewerLayerBtn.textContent = showSewerLayer ? 'B2 Sewers: ON' : 'B2 Sewers: OFF';
+    drawRustMap();
+  };
+}
 
 function toggleMap(force) {
   const next = typeof force === 'boolean' ? force : !mapOpen;
@@ -2550,6 +2943,32 @@ function drawRustMap() {
     ctx.save(); ctx.beginPath(); ctx.moveTo(x1,y1); ctx.lineTo(x2,y2);
     ctx.setLineDash([6, 5]); ctx.strokeStyle = '#38d9ff'; ctx.lineWidth = 3; ctx.stroke(); ctx.restore();
   });
+
+  // Walkable B2 Brick-Arched Sewer Network & Cross-District Manhole / Grate Markers (Dashed Amber!)
+  if (showSewerLayer) {
+    SEWER_LINKS.forEach(link => {
+      const [x1,y1] = w2m(link.from[0], link.from[1]), [x2,y2] = w2m(link.to[0], link.to[1]);
+      ctx.save(); ctx.beginPath(); ctx.moveTo(x1,y1); ctx.lineTo(x2,y2);
+      ctx.strokeStyle = 'rgba(20, 12, 4, 0.55)'; ctx.lineWidth = 5.2; ctx.stroke();
+      ctx.setLineDash([7, 4]); ctx.strokeStyle = '#f59e0b'; ctx.lineWidth = 2.8; ctx.stroke(); ctx.restore();
+    });
+    SEWER_ACCESS.forEach(acc => {
+      const [ax, ay] = w2m(acc.above.x, acc.above.z);
+      ctx.save();
+      ctx.beginPath(); ctx.arc(ax, ay, 4.8, 0, Math.PI * 2);
+      ctx.fillStyle = '#1c1408'; ctx.fill();
+      ctx.lineWidth = 2; ctx.strokeStyle = '#fbbf24'; ctx.stroke();
+      ctx.beginPath(); ctx.arc(ax, ay, 2.0, 0, Math.PI * 2);
+      ctx.fillStyle = acc.cat === 'port' ? '#4ade80' : acc.cat === 'cellar' ? '#f87171' : acc.cat === 'subway' ? '#38bdf8' : '#fbbf24';
+      ctx.fill();
+      if (mapScale >= 0.72) {
+        ctx.font = '800 8.5px monospace'; ctx.textAlign = 'center';
+        ctx.fillStyle = '#090b0e'; ctx.fillText(acc.short, ax + 1, ay + 13);
+        ctx.fillStyle = '#fde68a'; ctx.fillText(acc.short, ax, ay + 12);
+      }
+      ctx.restore();
+    });
+  }
 
   // A1-H8 Rust Grid
   ctx.strokeStyle = isBP ? 'rgba(190, 232, 255, 0.28)' : 'rgba(18,22,26,0.34)'; ctx.lineWidth = 1;

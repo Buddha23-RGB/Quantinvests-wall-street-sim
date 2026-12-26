@@ -25,7 +25,7 @@ const MonumentSystem = {
   hackTimer: 15.0,
   bellCount: 0,
 
-  inv: { fuses: 0, green: false, blue: false, red: false, tech: 0, gpu: 0, fiber: 0 },
+  inv: { fuses: 0, green: false, blue: false, red: false, tech: 0, gpu: 0, fiber: 0, cargo: 0 },
 
   reset() {
     this.powerTimer = 0;
@@ -33,7 +33,7 @@ const MonumentSystem = {
     this.blueOpen = false;  this.blueSlide = 0;
     this.fedCracked = false; this.fedSlide = 0;
     this.hackState = 'locked'; this.hackTimer = 15.0;
-    this.inv = { fuses: 0, green: false, blue: false, red: false, tech: 0, gpu: 0, fiber: 0 };
+    this.inv = { fuses: 0, green: false, blue: false, red: false, tech: 0, gpu: 0, fiber: 0, cargo: 0 };
     pickups.forEach(p => p.taken = false);
     lootCrates.forEach(c => c.looted = false);
     if (typeof NPCSystem !== 'undefined') NPCSystem.reset();
@@ -195,6 +195,29 @@ function getInteractable() {
     return { type: 'apt-up', label: 'RIDE APARTMENT ELEVATOR UP → MY LOFT (APT 4B)' };
   }
 
+  // 10E. Lower Manhattan B2 Sewer Network — 9 Cross-District Manholes, Cellar Hatch, Subway Bypass & Sub-Basements!
+  if (typeof SEWER_ACCESS !== 'undefined') {
+    for (const acc of SEWER_ACCESS) {
+      if (Math.hypot(px - acc.above.x, pz - acc.above.z) < 2.8 && Math.abs(py - acc.above.y) < 1.9) {
+        return { type: 'sewer-down', acc, label: acc.downLabel };
+      }
+      if (py < -7.2 && Math.hypot(px - acc.below.x, pz - acc.below.z) < 3.2) {
+        return { type: 'sewer-up', acc, label: acc.upLabel };
+      }
+    }
+  }
+
+  // 10F. Café Bellini B2 Bootlegger Cellar Contraband Smuggling Drop Table (X=-37.2, Z=53.6, Y=-10.0m)
+  if (py < -7.2 && Math.hypot(px - (-37.2), pz - 53.6) < 3.4) {
+    const done = typeof MissionSystem !== 'undefined' && MissionSystem.flags.smuggleDone;
+    if (ms.inv.cargo > 0) {
+      return { type: 'sewer-drop', label: 'DELIVER SMUGGLED HARBOR GPU CARGO → DON SAL & QUANTINVESTS HQ (+150 SCRAP, +2 GPU, +2 FIBER)' };
+    }
+    if (!done) {
+      return { type: 'sewer-drop', label: 'BELLINI SMUGGLER DROP (RETRIEVE CARGO FROM B2 BATTERY PARK HARBOR OUTFALL FIRST)' };
+    }
+  }
+
   // 11. Subway Fast-Travel Kiosk & MTA Station Agent Token Booth (B1)
   if ((Math.hypot(px - 6.0, pz - (-11.0)) < 3.4 || Math.hypot(px - 11.2, pz - (-13.2)) < 3.4) && py < -3.0) {
     return { type: 'subway', label: 'OPEN MTA SUBWAY TRANSIT & DESTINATION MAP' };
@@ -237,6 +260,16 @@ function doInteract() {
     if (t.pk.kind === 'fuse') ms.inv.fuses++;
     else if (t.pk.kind === 'gpu') ms.inv.gpu++;
     else if (t.pk.kind === 'fiber') ms.inv.fiber++;
+    else if (t.pk.kind === 'cargo') {
+      ms.inv.cargo = (ms.inv.cargo || 0) + 1;
+      if (typeof MissionSystem !== 'undefined') {
+        MissionSystem.markFlag('pickedHarborCargo');
+        MissionSystem.setCustomDestination(-37.2, -10.0, 53.6, 'BELLINI B2 CELLAR DROP', '#f59e0b');
+      }
+      if (typeof CompanionSystem !== 'undefined') {
+        CompanionSystem.announce('STORY', 'Harbor Smuggling Cargo secured in B2 Outfall! Move North through the Broad St Brick Sewer Trunk to Don Sal\'s Café Bellini Cellar Drop.', 'gold');
+      }
+    }
     else ms.inv[t.pk.kind] = true;
     ms.syncUI();
     SoundFX.pickup();
@@ -325,6 +358,48 @@ function doInteract() {
     rideElevator(3.2, 0.24, 86.0, 0.35, '40 BROAD ST — GROUND FLOOR LOBBY');
   } else if (t.type === 'apt-up') {
     rideElevator(11.5, 14.0, 91.0, -0.34, '40 BROAD ST — APARTMENT 4B LOFT');
+  } else if (t.type === 'sewer-down' || t.type === 'sewer-up') {
+    const goingDown = t.type === 'sewer-down';
+    if (typeof useSewerAccess === 'function') useSewerAccess(t.acc, goingDown);
+    if (typeof MissionSystem !== 'undefined') {
+      if (t.acc.id === 'bypass_subway') {
+        MissionSystem.markFlag('usedSubwayBypass');
+        showToast('🕳️ B1 SUBWAY MAINTENANCE BYPASS ENGAGED — Slip unseen to any ConEd Manhole or HQ Fiber Hatch!');
+      } else if (!goingDown && (t.acc.cat === 'manhole' || t.acc.id === 'sub_qihq') && MissionSystem.flags.usedSubwayBypass && !MissionSystem.flags.subwayBypassDone) {
+        MissionSystem.markFlag('subwayBypassDone');
+        player.scrap += 90; RoadmapSystem.netWorth += 18000; RoadmapSystem.syncUI();
+        showToast('✅ SUBWAY-TO-STREET STEALTH BYPASS COMPLETE! (+90 SCRAP, +$18,000 AUM)');
+      } else if (!goingDown && t.acc.id === 'sub_fed') {
+        if (!MissionSystem.flags.vaultDrainDone) {
+          MissionSystem.markFlag('vaultDrainDone');
+          player.scrap += 150; RoadmapSystem.netWorth += 35000; RoadmapSystem.syncUI();
+          showToast('🏛️ STEALTH DRAINAGE INFILTRATION — Breached Federal Reserve Gold Vault from B2! (+150 SCRAP, +$35,000 AUM)');
+          if (typeof CompanionSystem !== 'undefined') {
+            CompanionSystem.announce('STORY', 'Vault Drainage Infiltration Complete! You emerged inside the Federal Reserve Sovereign Gold Vault from the B2 Liberty Culvert!', 'emerald');
+          }
+        } else {
+          showToast('🏛️ EMERGED INSIDE FEDERAL RESERVE GOLD VAULT VIA B2 DRAINAGE GRATE!');
+        }
+      }
+    }
+  } else if (t.type === 'sewer-drop') {
+    if ((ms.inv.cargo || 0) <= 0) {
+      showToast('📦 NEED HARBOR CARGO — Descend into the Battery Park Harbor Outfall (South B2 Sewer) to grab the smuggled Tensor GPU shipment!');
+      if (typeof MissionSystem !== 'undefined') MissionSystem.setCustomDestination(-35.0, -10.0, 253.2, 'HARBOR OUTFALL CARGO (B2)', '#4ade80');
+      return;
+    }
+    ms.inv.cargo--;
+    player.scrap += 150; ms.inv.gpu += 2; ms.inv.fiber += 2;
+    RoadmapSystem.netWorth += 40000;
+    ms.syncUI(); RoadmapSystem.syncUI(); SoundFX.card();
+    if (typeof MissionSystem !== 'undefined') MissionSystem.markFlag('smuggleDone');
+    showToast('📦 HARBOR-TO-BELLINI SMUGGLING RUN COMPLETE! +150 SCRAP, +2 GPU, +2 FIBER & +$40,000 AUM!');
+    if (typeof CompanionSystem !== 'undefined') {
+      CompanionSystem.announce('STORY', 'Harbor-to-Bellini Smuggling Run delivered! Don Sal\'s runners routed +2 Tensor GPUs & +2 Co-Lo Fiber straight up into QuantInvests HQ!', 'gold');
+    }
+    if (typeof VoiceActors !== 'undefined') {
+      VoiceActors.speak('don', 'Clean run through the brick tunnels, kid. Those Tensor GPUs are already wired straight up into your HQ.');
+    }
   } else if (t.type === 'subway' || t.type === 'board-train-wait') {
     toggleMap(true);
   } else if (t.type === 'board-train') {
@@ -2632,6 +2707,11 @@ const StoryDialogue = {
         num: 'ACT IV', title: 'Sovereign Quant Empire', loc: 'QuantInvests.com HQ (Wall & Broad)',
         done: !!hq.built.aiCore,
         story: 'Old Wall Street ran on back-room whispers; the new Wall Street runs on transparent telemetry. Build your 6-monitor desks, optical fiber relays, liquid-cooled servers, Tensor GPU supercluster, and Autonomous AI Core inside HQ to scale from seed loft to $1B AUM.'
+      },
+      {
+        num: 'ACT V', title: 'Lower Manhattan Underground', loc: 'B2 Brick Sewers (Port → Bellini → Fed)',
+        done: typeof MissionSystem !== 'undefined' && !!(MissionSystem.flags.smuggleDone && MissionSystem.flags.vaultDrainDone),
+        story: 'Beneath the subway tracks lies Lower Manhattan\'s 19th-century brick-arched B2 sewer network. Run smuggled Tensor GPUs up from the Battery Park Harbor Outfall to Don Sal\'s cellar, bypass Hazmat street lockdowns via B1 Subway maintenance hatches, and infiltrate the Federal Reserve Bullion Vault from below.'
       }
     ];
   },
@@ -2658,7 +2738,7 @@ const StoryDialogue = {
       body.innerHTML = `
         <div class="st-banner">
           <div>
-            <div style="font-size:10px; font-family:monospace; color:#f5c841; letter-spacing:1.1px;">WALL STREET NOIR CHRONICLE • ${doneCnt}/4 ACTS COMPLETE</div>
+            <div style="font-size:10px; font-family:monospace; color:#f5c841; letter-spacing:1.1px;">WALL STREET NOIR CHRONICLE • ${doneCnt}/${acts.length} ACTS COMPLETE</div>
             <div style="font-size:14px; font-weight:900; color:#fff5e6; margin-top:2px;">From Café Bellini Back Rooms to a $1B Autonomous Quant Empire</div>
           </div>
           <button id="st-jump-cafe" class="btn btn-sm" style="background:#7a1822; border-color:#ff4d5a; color:#ffe6e8;">Visit Café Bellini</button>
@@ -2746,11 +2826,17 @@ const StoryDialogue = {
         : `"Sit down. Pour yourself an espresso. Every decade some hotshot walks onto Broad Street thinking they can beat the Exchange. In 1929 it was tape runners. Today it's kids like you with glowing AI iPads and NVDA Tensor GPUs. Tell me straight — why should the Bellini Syndicate cut you in on the B1 Substation secret?"`;
       choices = this.donDealDone
         ? [
+            { lbl: '🕳️ Ask About Secret B2 Sewer Trapdoor & Harbor Smuggling Run', col: '#f59e0b', fn: () => {
+              this.close();
+              if (typeof MissionSystem !== 'undefined') MissionSystem.setCustomDestination(-35.0, -10.0, 253.2, 'HARBOR OUTFALL CARGO (B2)', '#4ade80');
+              showToast('🕳️ DON SAL: "Use the brass cellar trapdoor behind my poker table — grab the Harbor Outfall Tensor Cargo & bring it back down here!"');
+              VoiceActors.speak('don', 'Lift the brass cellar trapdoor right behind my poker table. Follow the brick sewer south to the Battery Park Harbor outfall, grab the GPU shipment, and drop it in my cellar.');
+            }},
             { lbl: '📡 Sync Syndicate Intel to AI Companion iPad [C]', col: '#00f2fe', fn: () => {
               this.close();
               if (typeof CompanionSystem !== 'undefined') { CompanionSystem.setMode('ipad'); CompanionSystem.askPrompt('market'); }
             }},
-            { lbl: '📖 Review 4-Act Story Chronicle', col: '#f5c841', fn: () => { this.mode = 'journal'; this.render(); } },
+            { lbl: '📖 Review 5-Act Story Chronicle', col: '#f5c841', fn: () => { this.mode = 'journal'; this.render(); } },
             { lbl: 'Leave Table', col: '#94a3b8', fn: () => this.close() }
           ]
         : [
@@ -2921,11 +3007,35 @@ const STORY_MISSIONS = [
     dest: { x: 40.0, y: 0.5, z: 55.5, name: 'QUANTINVESTS AI CORE', color: '#00e676' },
     spot: 'qiHQ', rewardScrap: 500, rewardCash: 100000,
     check: () => !!QuantHQSystem.built.aiCore
+  },
+  {
+    id: 'm11_smuggle', step: 11, act: 'ACT V • B2 HARBOR SMUGGLING',
+    title: 'Harbor-to-Bellini B2 Sewer Smuggling Run',
+    instruction: 'Enter the B2 Sewer via the Battery Park Harbor Outfall (or Don Sal\'s back-room trapdoor), grab the Smuggled Tensor GPU Cargo in the Harbor Outfall Culvert, and drop it at Café Bellini\'s B2 Bootlegger Cellar [E].',
+    dest: { x: -35.0, y: -10.0, z: 253.2, name: 'B2 HARBOR OUTFALL CARGO', color: '#4ade80' },
+    spot: 'sewerHarbor', rewardScrap: 200, rewardCash: 50000,
+    check: (fl) => !!fl.smuggleDone
+  },
+  {
+    id: 'm12_bypass', step: 12, act: 'ACT V • STEALTH BYPASS',
+    title: 'Subway-to-Street B2 Stealth Sewer Bypass',
+    instruction: 'Slip through the B1 Wall St Subway Maintenance Bypass Hatch (X=-25.5, Z=-3.0) down into the B2 Brick Sewers, then surface cleanly via any Wall/Broad ConEd Manhole or QuantInvests HQ Fiber Vault Hatch [E].',
+    dest: { x: -25.5, y: -5.8, z: -3.0, name: 'B1 SUBWAY BYPASS HATCH', color: '#38bdf8' },
+    spot: 'subway', rewardScrap: 150, rewardCash: 35000,
+    check: (fl) => !!fl.subwayBypassDone
+  },
+  {
+    id: 'm13_vault_drain', step: 13, act: 'ACT V • VAULT DRAINAGE',
+    title: 'Vault Drainage Infiltration Beneath NYSE & Fed Reserve',
+    instruction: 'Follow the B2 Wall St Cross-Trunk East and turn North up the Liberty Drainage Culvert (X=94) beneath the Federal Reserve, then climb the Drainage Infiltration Grate [E] straight into the Gold Vault!',
+    dest: { x: 94.0, y: -10.0, z: -121.4, name: 'FED VAULT B2 CULVERT GRATE', color: '#f59e0b' },
+    spot: 'sewerHub', rewardScrap: 300, rewardCash: 75000,
+    check: (fl) => !!fl.vaultDrainDone
   }
 ];
 
 const MissionSystem = {
-  flags: { leftApt: false, talkedVinny: false, visitedHQ: false },
+  flags: { leftApt: false, talkedVinny: false, visitedHQ: false, pickedHarborCargo: false, smuggleDone: false, usedSubwayBypass: false, subwayBypassDone: false, vaultDrainDone: false },
   completed: {},
   customPinned: false,
   lastSyncedMissionId: null,
@@ -2943,7 +3053,7 @@ const MissionSystem = {
     try { localStorage.setItem('wallst3d_missions_v1', JSON.stringify({ flags: this.flags, completed: this.completed })); } catch (_) {}
   },
   reset() {
-    this.flags = { leftApt: false, talkedVinny: false, visitedHQ: false };
+    this.flags = { leftApt: false, talkedVinny: false, visitedHQ: false, pickedHarborCargo: false, smuggleDone: false, usedSubwayBypass: false, subwayBypassDone: false, vaultDrainDone: false };
     this.completed = {};
     this.customPinned = false;
     this.lastSyncedMissionId = null;
@@ -2988,10 +3098,10 @@ const MissionSystem = {
       const next = this.getCurrent();
       showToast(next
         ? `✅ MISSION ${cur.step} COMPLETE (+${cur.rewardScrap} SCRAP, +$${cur.rewardCash.toLocaleString()}) → NEXT: ${next.title.toUpperCase()}`
-        : `🏆 ALL 10 WALL STREET MISSIONS COMPLETE! YOU RULE LOWER MANHATTAN!`
+        : `🏆 ALL ${STORY_MISSIONS.length} WALL STREET MISSIONS COMPLETE! YOU RULE LOWER MANHATTAN ABOVE & BELOW!`
       );
       if (typeof CompanionSystem !== 'undefined') {
-        CompanionSystem.announce('STORY', `Mission ${cur.step} Complete: "${cur.title}"! ${next ? 'Next Objective: ' + next.title : 'All 10 Campaign Missions Mastered!'}`, 'emerald');
+        CompanionSystem.announce('STORY', `Mission ${cur.step} Complete: "${cur.title}"! ${next ? 'Next Objective: ' + next.title : `All ${STORY_MISSIONS.length} Campaign Missions Mastered!`}`, 'emerald');
       }
       this.customPinned = false;
       if (next) this.pinActiveMission(true);
@@ -3007,7 +3117,7 @@ const MissionSystem = {
     const descEl = document.getElementById('mh-desc');
     if (!stepEl || !titleEl || !descEl) return;
     if (!cur) {
-      stepEl.textContent = 'CAMPAIGN COMPLETE • 10/10';
+      stepEl.textContent = `CAMPAIGN COMPLETE • ${STORY_MISSIONS.length}/${STORY_MISSIONS.length}`;
       titleEl.textContent = 'Wall Street Sovereign Empire Online';
       descEl.textContent = 'Free-roam Lower Manhattan, add custom Curriculum Subjects [T], or right-click the Map [G] to pin any destination.';
       return;
