@@ -893,6 +893,23 @@ canvas#gl { display: block; width: 100vw; height: 100vh; }
 }
 .item-e-tag.in-range .ekey { background: #00e676; color: #05170e; }
 
+/* Authentic Rust Dynamic World Events HUD Tracker (Airdrop, Cargo Ship, Patrol Heli, Satellite Crash) */
+#world-event-panel {
+  padding: 7px 9px; display: flex; flex-direction: column; gap: 4px;
+  border-left: 4px solid #38bdf8;
+  background: rgba(10, 15, 24, 0.88);
+}
+#world-event-panel.ev-airdrop { border-left-color: #c084fc; box-shadow: 0 0 14px rgba(192, 132, 252, 0.25); }
+#world-event-panel.ev-cargo   { border-left-color: #00f2fe; box-shadow: 0 0 14px rgba(0, 242, 254, 0.25); }
+#world-event-panel.ev-heli    { border-left-color: #ff4d5a; box-shadow: 0 0 16px rgba(255, 77, 90, 0.34); }
+#world-event-panel.ev-sat     { border-left-color: #f59e0b; box-shadow: 0 0 14px rgba(245, 158, 11, 0.28); }
+.we-hdr { display: flex; justify-content: space-between; align-items: center; gap: 6px; font-family: monospace; font-size: 10px; font-weight: 900; color: #e2e8f0; }
+#we-timer { color: #f5c841; font-weight: 900; }
+.we-sub { font-size: 10px; color: #cbd5e1; line-height: 1.32; }
+.we-foot { display: flex; gap: 4px; margin-top: 2px; }
+.we-foot .btn { flex: 1; padding: 3px 5px; font-size: 9.5px; }
+.inv-slot.signal { border-color: rgba(192, 132, 252, 0.65); color: #e9d5ff; background: rgba(74, 22, 108, 0.42); }
+
 /* Inline 3D Crosshair Personal AI Hardware Inspector Tooltip inside QuantInvests HQ */
 #hw-inspector {
   position: fixed; left: calc(50% + 26px); top: 50%; transform: translateY(-50%);

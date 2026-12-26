@@ -245,6 +245,7 @@ All street props are grouped cleanly inside **`function buildStreetDetails()`** 
 - **Act V Smuggling, Stealth Bypass & Vault Drainage Missions:** `js/story.js` → search for `m11_smuggle`, `m12_bypass`, `m13_vault_drain`, and `t.type === 'sewer-drop'` to tweak contraband cargo rewards or add new underground quests!
 - **3D Crosshair Hardware Inspector & Specialty Port/Sewer Salvage Drops:** `js/story.js` → edit `HW_3D_HITBOXES` or `QuantHQSystem.raycastHardware()` to tune inline 3D inspection ranges/priorities; `js/world.js` → search for `hw_ram`, `hw_nvme`, and `hw_240v` to reposition or add new free-install field hardware drops!
 - **Orthogonal 16-Road City-Block Grid, Intersections & Block Sidewalks:** `js/world.js` → edit `ROADS` (straight N–S / E–W street definitions), `SIDEWALK_CUTOUTS` (stairwell/low-floor cutouts), `zBands` (`STRUCTURED_BLOCKS`), and `HERO_EXCLUSIONS` (guaranteed clearance boxes so procedural skyscrapers never overlap roads, intersections, or hero landmarks).
+- **Rust Dynamic World Events (Airdrops, Cargo Ship, Patrol Helicopter & Satellite Crash):** `js/story.js` → search for `const WorldEventSystem = {` to adjust drop zones (`AIRDROP_ZONES`, `SAT_ZONES`), Cargo Ship round timers (`roundTimer = 45`), Patrol Heli damage/EMP jam range, or airdrop loot rewards; `js/main.js` → search for `3D Sculpted Rust Dynamic World Events` to restyle the C-130, Cargo Ship containers, Patrol Helicopter, or Satellite Wreck!
 
 ---
 

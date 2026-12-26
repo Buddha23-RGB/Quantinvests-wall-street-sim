@@ -438,6 +438,20 @@ function getFloorHeight(x, z, footY) {
     else if (f.axis === 'x') fy = f.y0 + ((x - f.minX) / Math.max(0.01, f.maxX - f.minX)) * (f.y1 - f.y0);
     if (fy <= footY + 1.35 && fy >= footY - 4.2 && fy > best) best = fy;
   }
+  // Walkable Battery Park Harbor Pier & Docked Cargo Ship Deck + Gangplank!
+  if (x >= -46.2 && x <= -23.8 && z >= 265 && z <= 327 && footY >= -0.2 && footY <= 3.5) {
+    best = Math.max(best, 1.2);
+  }
+  if (typeof WorldEventSystem !== 'undefined' && WorldEventSystem.cargo && WorldEventSystem.cargo.state === 'docked') {
+    // Boarding gangplank connecting Pier West Edge (X=-45.6, Y=1.2) -> Cargo Ship Main Deck (X=-48.8, Y=2.4)
+    if (x >= -49.2 && x <= -45.2 && z >= 292.0 && z <= 300.0 && footY >= 0.2 && footY <= 4.0) {
+      const t = Math.max(0, Math.min(1, (-45.2 - x) / 3.6));
+      best = Math.max(best, 1.2 + t * 1.2);
+    }
+    if (x >= -61.5 && x <= -47.5 && z >= 272.0 && z <= 320.0 && footY >= 1.0 && footY <= 5.0) {
+      best = Math.max(best, 2.4);
+    }
+  }
   return best > -900 ? best : 0.0;
 }
 
@@ -461,9 +475,11 @@ function collidesAt(nx, nz, footY) {
     }
   }
   if (footY > -1.0 && footY < 12.0) {
-    const onPier = Math.abs(nx + 35) < 11 && nz > 250 && nz < 330;
+    const onPier = Math.abs(nx + 35) < 11.5 && nz > 250 && nz < 330;
+    const onCargoShip = typeof WorldEventSystem !== 'undefined' && WorldEventSystem.cargo && WorldEventSystem.cargo.state === 'docked'
+      && nx >= -61.5 && nx <= -45.0 && nz >= 272.0 && nz <= 320.0;
     const onBridgeRamp = nx >= 116 && nx <= 170 && nz >= -155 && nz <= -137;
-    if (!onPier && !onBridgeRamp && !pointInPoly(nx, nz, MANHATTAN_POLY)) return true;
+    if (!onPier && !onCargoShip && !onBridgeRamp && !pointInPoly(nx, nz, MANHATTAN_POLY)) return true;
   }
   return false;
 }

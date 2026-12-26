@@ -25,7 +25,7 @@ const MonumentSystem = {
   hackTimer: 15.0,
   bellCount: 0,
 
-  inv: { fuses: 0, green: false, blue: false, red: false, tech: 0, gpu: 0, fiber: 0, cargo: 0 },
+  inv: { fuses: 0, green: false, blue: false, red: false, tech: 0, gpu: 0, fiber: 0, cargo: 0, signals: 1 },
 
   reset() {
     this.powerTimer = 0;
@@ -33,7 +33,7 @@ const MonumentSystem = {
     this.blueOpen = false;  this.blueSlide = 0;
     this.fedCracked = false; this.fedSlide = 0;
     this.hackState = 'locked'; this.hackTimer = 15.0;
-    this.inv = { fuses: 0, green: false, blue: false, red: false, tech: 0, gpu: 0, fiber: 0, cargo: 0 };
+    this.inv = { fuses: 0, green: false, blue: false, red: false, tech: 0, gpu: 0, fiber: 0, cargo: 0, signals: 1 };
     pickups.forEach(p => p.taken = false);
     lootCrates.forEach(c => c.looted = false);
     if (typeof NPCSystem !== 'undefined') NPCSystem.reset();
@@ -56,6 +56,11 @@ const MonumentSystem = {
     setSlot('slot-comp',  `Tech: ${this.inv.tech}`, this.inv.tech > 0 ? 'comp' : '');
     setSlot('slot-gpu',   `GPU: ${this.inv.gpu}`, this.inv.gpu > 0 ? 'gpu' : '');
     setSlot('slot-fiber', `Fiber: ${this.inv.fiber}`, this.inv.fiber > 0 ? 'fiber' : '');
+    const sigCnt = Number.isFinite(this.inv.signals) ? this.inv.signals : 0;
+    const sigSlot = document.getElementById('slot-signal');
+    if (sigSlot) { sigSlot.textContent = `Signal: ${sigCnt}`; sigSlot.className = 'inv-slot' + (sigCnt > 0 ? ' signal' : ''); }
+    const flareBtn = document.getElementById('btn-we-flare');
+    if (flareBtn) flareBtn.textContent = `🟣 Signal (${sigCnt}) [X]`;
 
     const s1 = this.powerTimer > 0 || this.greenOpen || this.blueOpen;
     const s2 = this.greenOpen;
@@ -247,6 +252,12 @@ function getInteractable() {
     if (Math.hypot(px - c.x, pz - c.z) < 3.8 && Math.abs(py - c.y) < 2.2) {
       return { type: 'crate', crate: c, label: `PICK UP ${c.label}` };
     }
+  }
+
+  // 12. Dynamic Rust World Event Crates (Landed Airdrops, Cargo Ship Deck Crates & Locked Crate, Orbital Satellite Wreck!)
+  if (typeof WorldEventSystem !== 'undefined') {
+    const evHit = WorldEventSystem.getInteractable(px, py, pz);
+    if (evHit) return evHit;
   }
   return null;
 }
@@ -451,6 +462,8 @@ function doInteract() {
     const bonusTag = scrapMult > 1.01 ? ` [${Math.round((scrapMult - 1) * 100)}% BONUS]` : '';
     showToast(`LOOTED ${t.crate.label}: +${scrapGain} SCRAP${bonusTag}${extras ? ` (${extras})` : ''}`);
     if (typeof MarketEventSystem !== 'undefined') MarketEventSystem.recordAction('loot_crate');
+  } else if (t.type === 'we-airdrop' || t.type === 'we-sat' || t.type === 'we-cargo-crate' || t.type === 'we-cargo-locked') {
+    if (typeof WorldEventSystem !== 'undefined') WorldEventSystem.interact(t);
   }
   RoadmapSystem.evaluateWorldProgress();
   if (typeof SaveSystem !== 'undefined') SaveSystem.save();
@@ -2148,6 +2161,7 @@ const QuantHQSystem = {
           <div class="qi-item"><div><b class="qi-teal">+1 Tensor GPU Chip</b><div style="font-size:10.5px;color:#9eb0c2;">Powers quant workstations, GPU supercluster &amp; AI Core.</div></div><button class="qi-btn hq-buy-part" data-k="gpu" data-c="90">Buy (90 Scrap)</button></div>
           <div class="qi-item"><div><b style="color:#38d9ff;">+1 Optical Fiber Relay</b><div style="font-size:10.5px;color:#9eb0c2;">Links QuantInvests HQ directly to NYSE matching engine.</div></div><button class="qi-btn hq-buy-part" data-k="fiber" data-c="75">Buy (75 Scrap)</button></div>
           <div class="qi-item"><div><b style="color:#ffd875;">+1 Electric Fuse</b><div style="font-size:10.5px;color:#9eb0c2;">Powers NYSE B1 Breaker Box &amp; HQ Co-Lo Switch.</div></div><button class="qi-btn hq-buy-part" data-k="fuse" data-c="40">Buy (40 Scrap)</button></div>
+          <div class="qi-item" style="border-color:rgba(192,132,252,0.5);"><div><b style="color:#e9d5ff;">🟣 +1 Supply Signal Flare [X]</b><div style="font-size:10.5px;color:#9eb0c2;">Throw purple smoke anywhere outdoors to summon a C-130 Airdrop Supply Crate!</div></div><button class="qi-btn hq-buy-part" data-k="signals" data-c="120">Buy (120 Scrap)</button></div>
         </div>
       `;
       body.querySelectorAll('.hq-buy-part').forEach(b => b.onclick = () => this.buyElectronic(b.dataset.k, parseInt(b.dataset.c, 10)));
@@ -2211,6 +2225,9 @@ const NPCSystem = {
         MonumentSystem.inv.gpu += crashBonus ? 2 : 1;
         hits++;
       }
+    }
+    if (typeof WorldEventSystem !== 'undefined' && WorldEventSystem.tryEmpJamHeli && WorldEventSystem.tryEmpJamHeli()) {
+      return;
     }
     if (hits > 0) {
       MonumentSystem.syncUI();
@@ -3267,6 +3284,480 @@ const mhPinBtn = document.getElementById('mh-pin-btn');
 if (mhPinBtn) mhPinBtn.onclick = () => MissionSystem.pinActiveMission(false);
 const mhStoryBtn = document.getElementById('mh-story-btn');
 if (mhStoryBtn) mhStoryBtn.onclick = () => StoryDialogue.toggleJournal(true);
+
+// =========================================================================
+// 9I. AUTHENTIC RUST DYNAMIC WORLD EVENTS ENGINE (Step 35!)
+// - C-130 Cargo Plane Airdrops & Throwable Purple Smoke Supply Signal ([X])
+// - Harbor Cargo Ship Event (Sails into Battery Park, Docks w/ Gangplank & 3 Loot Rounds!)
+// - Patrol Helicopter Sweep (Spotlight Lock, Indoor/Sewer Cover & [F] EMP Jam!)
+// - 2026 Rust Orbital Quant Satellite Crash Event (Re-Entry Streak + Rare GPU/Fiber Wreck!)
+// =========================================================================
+const AIRDROP_ZONES = [
+  { x: -8.0,  z: 44.0,  name: 'Broad & Wall Plaza' },
+  { x: 48.0,  z: 20.0,  name: 'Federal Hall Plaza' },
+  { x: -46.0, z: 124.0, name: 'Charging Bull Plaza' },
+  { x: -35.0, z: 256.0, name: 'Battery Park Harbor Esplanade' },
+  { x: -76.0, z: -94.0, name: 'Liberty & Broadway Crossing' }
+];
+const SAT_ZONES = [
+  { x: -46.0, z: 120.0, name: 'Bowling Green Plaza' },
+  { x: -35.0, z: 248.0, name: 'Battery Park Waterfront' },
+  { x: 94.0,  z: -94.0, name: 'Liberty St (Fed Reserve)' },
+  { x: 102.0, z: 30.0,  name: 'East Wall Street' }
+];
+
+const WorldEventSystem = {
+  cycleOrder: ['airdrop', 'cargo', 'heli', 'satellite'],
+  cycleIdx: 0,
+  autoCooldown: 75,
+  planes: [],
+  flares: [],
+  airdrops: [],
+  cargo: {
+    active: false, state: 'idle',
+    x: -175, y: 0, z: 365, yaw: 0.72,
+    round: 1, maxRounds: 3, roundTimer: 0, dockTimer: 0,
+    crates: [],
+    locked: { state: 'locked', timer: 12.0, lx: 0.0, lz: -15.0 }
+  },
+  heli: {
+    active: false, x: -240, y: 46, z: -180, yaw: 0, angle: 0,
+    timer: 0, spotX: -8, spotZ: 30, lockedOnPlayer: false, warnCd: 0, jammed: false
+  },
+  satellite: {
+    active: false, falling: false, looted: false,
+    x: 0, y: 180, z: 0, targetX: 0, targetY: 0.2, targetZ: 0,
+    name: '', ttl: 0
+  },
+
+  isPlayerIndoors() {
+    if (player.footY < -2.2) return true;
+    const x = player.x, z = player.z, y = player.footY;
+    if (x > 4.5 && x < 23.5 && z > 75.5 && z < 96.5 && y >= 12.0) return true;
+    if (x > 26.8 && x < 53.2 && z > 42.8 && z < 67.2 && y < 10) return true;
+    if (x > -44.5 && x < -23.5 && z > 45.5 && z < 66.5 && y < 6) return true;
+    if (x > -44.5 && x < -23.5 && z > 77.5 && z < 98.5 && y < 6) return true;
+    if (x > 59.5 && x < 82.5 && z > 43.5 && z < 66.5 && y < 6) return true;
+    if (x > -28 && x < 24 && z > -24 && z < 15 && y < 24) return true;
+    if (x > 72 && x < 116 && z > -135 && z < -105 && y < 14) return true;
+    if (x > -33 && x < -7 && z > -194 && z < -170 && y < 14) return true;
+    return false;
+  },
+
+  throwSupplySignal() {
+    const ms = MonumentSystem;
+    if ((ms.inv.signals || 0) <= 0) {
+      showToast('🟣 NO SUPPLY SIGNALS — Buy one in QI HQ [B] → Electronics (120 Scrap) or loot Airdrops!');
+      return;
+    }
+    if (player.footY < -2.0) {
+      showToast('🟣 STEP OUTDOORS TO THROW SUPPLY SIGNAL — C-130 needs open Manhattan sky!');
+      return;
+    }
+    ms.inv.signals--;
+    ms.syncUI();
+    if (typeof SoundFX !== 'undefined' && SoundFX.airdropFlare) SoundFX.airdropFlare();
+    const tx = player.x - Math.sin(player.yaw) * 4.0;
+    const tz = player.z - Math.cos(player.yaw) * 4.0;
+    const gy = Math.max(0.18, getFloorHeight(tx, tz, player.footY));
+    this.flares.push({ x: tx, y: gy, z: tz, ttl: 26 });
+    this.launchAirdrop(tx, tz, 'SUPPLY SIGNAL DROP', true);
+    showToast('🟣 PURPLE SMOKE SUPPLY SIGNAL THROWN! — C-130 Airdrop inbound to your position!');
+    if (typeof CompanionSystem !== 'undefined') {
+      CompanionSystem.announce('CATALYST', 'Purple Smoke Supply Signal active! C-130 Cargo Plane inbound with a 14-slot Airdrop Supply Crate.', 'cyan');
+    }
+  },
+
+  launchAirdrop(tx, tz, locName, isSignal = false) {
+    if (tx === undefined) {
+      const z = AIRDROP_ZONES[Math.floor(Math.random() * AIRDROP_ZONES.length)];
+      tx = z.x; tz = z.z; locName = z.name;
+    }
+    this.planes.push({ x: -340, y: 126, z: tz, targetX: tx, targetZ: tz, locName, dropped: false, isSignal });
+    if (typeof SoundFX !== 'undefined' && SoundFX.planeRoar) SoundFX.planeRoar();
+    if (!isSignal) {
+      showToast(`✈️ C-130 AIRDROP INBOUND OVER ${locName.toUpperCase()} — Watch the sky & purple smoke!`);
+      if (typeof CompanionSystem !== 'undefined') {
+        CompanionSystem.announce('CATALYST', `Rust World Event: C-130 Cargo Plane inbound over ${locName}! Follow the parachute to claim the Supply Crate.`, 'gold');
+      }
+    }
+    this.syncHUD();
+  },
+
+  spawnCargoShip() {
+    const cg = this.cargo;
+    cg.active = true;
+    cg.state = 'approaching';
+    cg.x = -175; cg.y = 0; cg.z = 365; cg.yaw = 0.72;
+    cg.round = 1; cg.roundTimer = 45; cg.dockTimer = 140;
+    this.refreshCargoLoot(1);
+    if (typeof SoundFX !== 'undefined' && SoundFX.shipHorn) SoundFX.shipHorn();
+    showToast('🚢 CARGO SHIP ENTERING NY HARBOR — Docking at Battery Park Pier with 3 Loot Rounds & Locked Crate!');
+    if (typeof CompanionSystem !== 'undefined') {
+      CompanionSystem.announce('CATALYST', 'Harbor Cargo Ship inbound! Head to Battery Park Harbor Pier to board via the gangplank across 3 timed loot rounds.', 'cyan');
+    }
+    this.syncHUD();
+  },
+
+  refreshCargoLoot(roundNum) {
+    const cg = this.cargo;
+    cg.round = roundNum;
+    cg.crates = [
+      { id: `cg-c1-r${roundNum}`, lx: -3.2, lz: 10.5, looted: false, label: `CARGO SHIP MILITARY CRATE (R${roundNum}/3)` },
+      { id: `cg-c2-r${roundNum}`, lx:  3.0, lz: -5.5, looted: false, label: `CARGO SHIP ELITE CRATE (R${roundNum}/3)` }
+    ];
+    if (roundNum === 1 || cg.locked.state === 'looted') {
+      cg.locked = { state: 'locked', timer: 12.0, lx: 0.0, lz: -15.0 };
+    }
+  },
+
+  spawnPatrolHeli() {
+    const hl = this.heli;
+    hl.active = true; hl.jammed = false; hl.timer = 68;
+    hl.angle = 0.4; hl.x = -140; hl.y = 46; hl.z = -120;
+    hl.lockedOnPlayer = false; hl.warnCd = 0;
+    if (typeof SoundFX !== 'undefined' && SoundFX.heliWarning) SoundFX.heliWarning();
+    showToast('🚁 PATROL HELICOPTER SWEEP OVER LOWER MANHATTAN — Duck indoors / B2 Sewers or press [F] EMP to jam!');
+    if (typeof CompanionSystem !== 'undefined') {
+      CompanionSystem.announce('CATALYST', 'ALERT: Patrol Helicopter sweeping Wall St! Take cover inside buildings, B1 Subway, or B2 Sewers — or jam it with [F] EMP!', 'red');
+    }
+    this.syncHUD();
+  },
+
+  tryEmpJamHeli() {
+    const hl = this.heli;
+    if (!hl.active || hl.jammed) return false;
+    if (Math.hypot(hl.x - player.x, hl.z - player.z) > 85) return false;
+    hl.jammed = true;
+    hl.timer = Math.min(hl.timer, 5.0);
+    hl.lockedOnPlayer = false;
+    player.scrap += 120; MonumentSystem.inv.tech += 2; MonumentSystem.inv.gpu += 1;
+    RoadmapSystem.netWorth += 30000;
+    MonumentSystem.syncUI(); RoadmapSystem.syncUI();
+    showToast('⚡ PATROL HELICOPTER EMP-JAMMED! +120 SCRAP, +2 TECH, +1 GPU & +$30,000 AUM!');
+    if (typeof CompanionSystem !== 'undefined') {
+      CompanionSystem.announce('CATALYST', 'Direct EMP Jam on Patrol Helicopter! Avionics fried — retreating over the East River (+120 Scrap, +1 GPU, +$30K AUM).', 'emerald');
+    }
+    return true;
+  },
+
+  spawnSatelliteCrash() {
+    const zone = SAT_ZONES[Math.floor(Math.random() * SAT_ZONES.length)];
+    const gy = Math.max(0.18, getFloorHeight(zone.x, zone.z, 0.5));
+    this.satellite = {
+      active: true, falling: true, looted: false,
+      x: zone.x - 140, y: 175, z: zone.z - 90,
+      targetX: zone.x, targetY: gy, targetZ: zone.z,
+      name: zone.name, ttl: 150
+    };
+    if (typeof SoundFX !== 'undefined' && SoundFX.satCrash) SoundFX.satCrash();
+    showToast(`🛰️ ORBITAL QUANT SATELLITE RE-ENTRY OVER ${zone.name.toUpperCase()} — Race to salvage rare GPU wreckage!`);
+    if (typeof CompanionSystem !== 'undefined') {
+      CompanionSystem.announce('CATALYST', `2026 Rust Event: Orbital Quant Satellite crashing at ${zone.name}! Salvage the smoking wreckage [E] for rare GPUs & Fiber.`, 'gold');
+    }
+    this.syncHUD();
+  },
+
+  triggerNext() {
+    const kind = this.cycleOrder[this.cycleIdx % this.cycleOrder.length];
+    this.cycleIdx++;
+    this.autoCooldown = 110;
+    if (kind === 'airdrop') this.launchAirdrop();
+    else if (kind === 'cargo') this.spawnCargoShip();
+    else if (kind === 'heli') this.spawnPatrolHeli();
+    else this.spawnSatelliteCrash();
+  },
+
+  pinActiveEvent() {
+    const activeDrop = this.airdrops.find(a => !a.looted);
+    if (activeDrop) {
+      MissionSystem.setCustomDestination(activeDrop.x, activeDrop.groundY, activeDrop.z, 'AIRDROP SUPPLY CRATE', '#c084fc');
+      return;
+    }
+    if (this.satellite.active && !this.satellite.looted) {
+      MissionSystem.setCustomDestination(this.satellite.targetX, this.satellite.targetY, this.satellite.targetZ, 'SATELLITE CRASH WRECK', '#f59e0b');
+      return;
+    }
+    if (this.cargo.active) {
+      MissionSystem.setCustomDestination(-46.0, 1.2, 296.0, 'HARBOR CARGO SHIP PIER', '#00f2fe');
+      return;
+    }
+    if (this.heli.active) {
+      MissionSystem.setCustomDestination(this.heli.x, 0.5, this.heli.z, 'PATROL HELICOPTER', '#ff4d5a');
+      return;
+    }
+    showToast('🌐 No active World Event — press ⚡ Event or [X] Supply Signal to launch one!');
+  },
+
+  getInteractable(px, py, pz) {
+    for (const ad of this.airdrops) {
+      if (ad.looted || !ad.landed) continue;
+      if (Math.hypot(px - ad.x, pz - ad.z) < 4.0 && Math.abs(py - ad.groundY) < 2.5) {
+        return { type: 'we-airdrop', ad, label: `PICK UP ${ad.label}` };
+      }
+    }
+    const sat = this.satellite;
+    if (sat.active && !sat.falling && !sat.looted) {
+      if (Math.hypot(px - sat.x, pz - sat.z) < 4.5 && Math.abs(py - sat.targetY) < 2.6) {
+        return { type: 'we-sat', label: 'PICK UP ORBITAL QUANT SATELLITE SALVAGE (+180 SCRAP, +2 GPU, +2 FIBER)' };
+      }
+    }
+    const cg = this.cargo;
+    if (cg.active && cg.state === 'docked') {
+      for (const cr of cg.crates) {
+        if (cr.looted) continue;
+        const wx = cg.x + cr.lx, wz = cg.z + cr.lz;
+        if (Math.hypot(px - wx, pz - wz) < 3.8 && Math.abs(py - 2.4) < 2.4) {
+          return { type: 'we-cargo-crate', cr, label: `PICK UP ${cr.label}` };
+        }
+      }
+      const lk = cg.locked;
+      if (lk && lk.state !== 'looted') {
+        const wx = cg.x + lk.lx, wz = cg.z + lk.lz;
+        if (Math.hypot(px - wx, pz - wz) < 4.0 && Math.abs(py - 2.4) < 2.4) {
+          if (lk.state === 'locked') return { type: 'we-cargo-locked', label: 'START 12s HACK — CARGO SHIP LOCKED CRATE' };
+          if (lk.state === 'hacking') return { type: 'we-cargo-locked', label: `HACKING CARGO LOCKED CRATE (${Math.ceil(lk.timer)}s)...` };
+          if (lk.state === 'ready') return { type: 'we-cargo-locked', label: 'PICK UP HACKED CARGO SHIP LOCKED CRATE (+260 SCRAP, +3 GPU, +2 FIBER)' };
+        }
+      }
+    }
+    return null;
+  },
+
+  interact(t) {
+    const ms = MonumentSystem;
+    if (t.type === 'we-airdrop' && t.ad && !t.ad.looted) {
+      t.ad.looted = true;
+      const bonusSig = Math.random() < 0.45 ? 1 : 0;
+      player.scrap += 140; ms.inv.tech += 3; ms.inv.gpu += 2; ms.inv.fiber += 1; ms.inv.fuses += 1;
+      if (bonusSig) ms.inv.signals = (ms.inv.signals || 0) + 1;
+      RoadmapSystem.netWorth += 35000;
+      ms.syncUI(); RoadmapSystem.syncUI(); SoundFX.card();
+      showToast(`🪂 CLAIMED AIRDROP SUPPLY CRATE: +140 SCRAP, +3 TECH, +2 GPU, +1 FIBER, +1 FUSE, +$35K${bonusSig ? ' +1 SUPPLY SIGNAL!' : '!'}`);
+      if (typeof MarketEventSystem !== 'undefined') MarketEventSystem.recordAction('loot_crate');
+    } else if (t.type === 'we-sat' && !this.satellite.looted) {
+      this.satellite.looted = true;
+      const bonusSig = Math.random() < 0.50 ? 1 : 0;
+      player.scrap += 180; ms.inv.tech += 2; ms.inv.gpu += 2; ms.inv.fiber += 2;
+      if (bonusSig) ms.inv.signals = (ms.inv.signals || 0) + 1;
+      RoadmapSystem.netWorth += 45000;
+      ms.syncUI(); RoadmapSystem.syncUI(); SoundFX.card();
+      showToast(`🛰️ SALVAGED ORBITAL QUANT SATELLITE: +180 SCRAP, +2 GPU, +2 FIBER, +2 TECH & +$45K${bonusSig ? ' +1 SIGNAL!' : '!'}`);
+    } else if (t.type === 'we-cargo-crate' && t.cr && !t.cr.looted) {
+      t.cr.looted = true;
+      player.scrap += 85; ms.inv.tech += 2; ms.inv.gpu += 1; ms.inv.fiber += 1;
+      RoadmapSystem.netWorth += 20000;
+      ms.syncUI(); RoadmapSystem.syncUI(); SoundFX.pickup();
+      showToast(`🚢 PICKED UP ${t.cr.label}: +85 SCRAP, +2 TECH, +1 GPU, +1 FIBER & +$20K!`);
+    } else if (t.type === 'we-cargo-locked') {
+      const lk = this.cargo.locked;
+      if (lk.state === 'locked') {
+        lk.state = 'hacking'; lk.timer = 12.0; SoundFX.card();
+        showToast('🔓 HACKING CARGO SHIP LOCKED CRATE (12s) — Hold the foredeck!');
+      } else if (lk.state === 'ready') {
+        lk.state = 'looted';
+        player.scrap += 260; ms.inv.tech += 4; ms.inv.gpu += 3; ms.inv.fiber += 2;
+        ms.inv.signals = (ms.inv.signals || 0) + 1;
+        RoadmapSystem.netWorth += 65000;
+        ms.syncUI(); RoadmapSystem.syncUI(); SoundFX.card();
+        showToast('🏆 CLAIMED CARGO SHIP LOCKED CRATE: +260 SCRAP, +3 GPU, +2 FIBER, +1 SUPPLY SIGNAL & +$65K!');
+      }
+    }
+    this.syncHUD();
+  },
+
+  tick(dt, timeSec) {
+    const anyActive = this.planes.length > 0 || this.airdrops.some(a => !a.looted) || this.cargo.active || this.heli.active || (this.satellite.active && !this.satellite.looted);
+    if (!anyActive && !isModalOpen()) {
+      this.autoCooldown -= dt;
+      if (this.autoCooldown <= 0) this.triggerNext();
+    }
+
+    for (let i = this.flares.length - 1; i >= 0; i--) {
+      this.flares[i].ttl -= dt;
+      if (this.flares[i].ttl <= 0) this.flares.splice(i, 1);
+    }
+
+    for (let i = this.planes.length - 1; i >= 0; i--) {
+      const pl = this.planes[i];
+      pl.x += 58 * dt;
+      if (!pl.dropped && pl.x >= pl.targetX) {
+        pl.dropped = true;
+        const gy = Math.max(0.18, getFloorHeight(pl.targetX, pl.targetZ, 0.5));
+        this.airdrops.push({
+          id: 'ad-' + Date.now() + '-' + i,
+          x: pl.targetX, y: pl.y - 4, z: pl.targetZ, groundY: gy,
+          landed: false, looted: false, ttl: 240,
+          label: pl.isSignal ? 'SUPPLY SIGNAL AIRDROP CRATE' : `AIRDROP CRATE (${pl.locName.toUpperCase()})`
+        });
+        showToast(`🪂 AIRDROP CRATE RELEASED OVER ${pl.locName.toUpperCase()} — Watch the parachute!`);
+      }
+      if (pl.x > 360) this.planes.splice(i, 1);
+    }
+
+    for (let i = this.airdrops.length - 1; i >= 0; i--) {
+      const ad = this.airdrops[i];
+      if (!ad.landed) {
+        ad.y -= 9.5 * dt;
+        if (ad.y <= ad.groundY) {
+          ad.y = ad.groundY; ad.landed = true;
+          if (typeof SoundFX !== 'undefined') SoundFX.land();
+          showToast(`📦 ${ad.label} LANDED! Press [E] to pick up 14-slot Rust loot!`);
+        }
+      } else {
+        ad.ttl -= dt;
+        if (ad.ttl <= 0 || ad.looted) this.airdrops.splice(i, 1);
+      }
+    }
+
+    const cg = this.cargo;
+    if (cg.active) {
+      if (cg.state === 'approaching') {
+        const dx = -54.5 - cg.x, dz = 296.0 - cg.z, d = Math.hypot(dx, dz);
+        if (d < 1.2) {
+          cg.x = -54.5; cg.z = 296.0; cg.yaw = 0.0;
+          cg.state = 'docked'; cg.round = 1; cg.roundTimer = 45;
+          if (typeof SoundFX !== 'undefined' && SoundFX.shipHorn) SoundFX.shipHorn();
+          showToast('🚢 CARGO SHIP DOCKED AT BATTERY PARK PIER! Board via gangplank — Round 1/3 crates live!');
+        } else {
+          const spd = Math.min(18, d * 0.65 + 6);
+          cg.x += (dx / d) * spd * dt;
+          cg.z += (dz / d) * spd * dt;
+          cg.yaw = Math.atan2(dx, dz) * Math.min(1, d / 35);
+        }
+      } else if (cg.state === 'docked') {
+        if (cg.locked && cg.locked.state === 'hacking') {
+          cg.locked.timer -= dt;
+          if (cg.locked.timer <= 0) {
+            cg.locked.state = 'ready';
+            if (typeof SoundFX !== 'undefined') SoundFX.pickup();
+            showToast('🟢 CARGO SHIP LOCKED CRATE UNLOCKED — Press [E] on the foredeck to claim!');
+          }
+        }
+        cg.roundTimer -= dt;
+        if (cg.roundTimer <= 0) {
+          if (cg.round < cg.maxRounds) {
+            this.refreshCargoLoot(cg.round + 1);
+            cg.roundTimer = 45;
+            if (typeof SoundFX !== 'undefined' && SoundFX.shipHorn) SoundFX.shipHorn();
+            showToast(`🚢 CARGO SHIP LOOT REFRESH — ROUND ${cg.round}/${cg.maxRounds} CRATES RESPAWNED ON DECK!`);
+          } else {
+            cg.state = 'departing';
+            if (typeof SoundFX !== 'undefined' && SoundFX.shipHorn) SoundFX.shipHorn();
+            showToast('🚢 CARGO SHIP SOUNDING HORN & DEPARTING BATTERY PARK HARBOR!');
+          }
+        }
+      } else if (cg.state === 'departing') {
+        cg.z += 15 * dt; cg.x += 6 * dt; cg.yaw = 0.38;
+        if (cg.z > 440) { cg.active = false; cg.state = 'idle'; }
+      }
+    }
+
+    const hl = this.heli;
+    if (hl.active) {
+      hl.timer -= dt;
+      if (hl.jammed) {
+        hl.x += 48 * dt; hl.y += 6 * dt; hl.yaw = Math.PI * 0.5;
+      } else {
+        hl.angle += dt * 0.24;
+        const nx = Math.cos(hl.angle) * 120 + 10;
+        const nz = Math.sin(hl.angle * 1.3) * 115 - 10;
+        hl.yaw = Math.atan2(nx - hl.x, nz - hl.z);
+        hl.x = nx; hl.z = nz;
+        hl.spotX = hl.x + Math.sin(hl.yaw) * 18;
+        hl.spotZ = hl.z + Math.cos(hl.yaw) * 18;
+        const inCover = this.isPlayerIndoors() || isModalOpen() || camMode !== 'fps';
+        const spotDist = Math.hypot(player.x - hl.spotX, player.z - hl.spotZ);
+        hl.lockedOnPlayer = !inCover && spotDist < 28;
+        if (hl.lockedOnPlayer) {
+          player.hp = Math.max(15, player.hp - 5.0 * dt);
+          hl.warnCd -= dt;
+          if (hl.warnCd <= 0) {
+            hl.warnCd = 2.6;
+            if (typeof SoundFX !== 'undefined' && SoundFX.heliWarning) SoundFX.heliWarning();
+            showToast('🚁 PATROL HELI LOCK! Duck indoors / B2 Sewers or press [F] EMP to jam!');
+          }
+        }
+      }
+      if (hl.timer <= 0) { hl.active = false; hl.lockedOnPlayer = false; }
+    }
+
+    const sat = this.satellite;
+    if (sat.active) {
+      if (sat.falling) {
+        const dx = sat.targetX - sat.x, dy = sat.targetY - sat.y, dz = sat.targetZ - sat.z;
+        const d = Math.hypot(dx, dy, dz);
+        const step = 115 * dt;
+        if (d <= step + 0.5) {
+          sat.x = sat.targetX; sat.y = sat.targetY; sat.z = sat.targetZ; sat.falling = false;
+          if (typeof SoundFX !== 'undefined' && SoundFX.satCrash) SoundFX.satCrash();
+          showToast(`💥 SATELLITE IMPACT AT ${sat.name.toUpperCase()} — Press [E] on the smoking wreckage to salvage!`);
+        } else {
+          sat.x += (dx / d) * step; sat.y += (dy / d) * step; sat.z += (dz / d) * step;
+        }
+      } else {
+        sat.ttl -= dt;
+        if (sat.ttl <= 0 || sat.looted) sat.active = false;
+      }
+    }
+
+    this.syncHUD();
+  },
+
+  syncHUD() {
+    const panel = document.getElementById('world-event-panel');
+    const titleEl = document.getElementById('we-title');
+    const timerEl = document.getElementById('we-timer');
+    const subEl = document.getElementById('we-sub');
+    if (!panel || !titleEl || !timerEl || !subEl) return;
+    panel.className = 'panel';
+    const activeDrop = this.airdrops.find(a => !a.looted);
+    if (this.heli.active) {
+      panel.classList.add('ev-heli');
+      titleEl.textContent = this.heli.jammed ? '⚡ PATROL HELI JAMMED' : '🚁 PATROL HELI SWEEP';
+      timerEl.textContent = `${Math.ceil(this.heli.timer)}s`;
+      subEl.textContent = this.heli.lockedOnPlayer
+        ? '⚠️ SPOTLIGHT LOCK! Duck indoors/B2 Sewers or press [F] EMP!'
+        : (this.isPlayerIndoors() ? '✓ COVERED INDOORS • Safe from Heli spotlight (or [F] EMP)' : 'Scanning Lower Manhattan — take cover indoors or jam w/ [F] EMP!');
+    } else if (activeDrop) {
+      panel.classList.add('ev-airdrop');
+      titleEl.textContent = activeDrop.landed ? '🪂 AIRDROP CRATE LANDED' : '✈️ C-130 AIRDROP DROPPING';
+      timerEl.textContent = activeDrop.landed ? `${Math.ceil(activeDrop.ttl)}s` : `${Math.round(activeDrop.y)}m ALT`;
+      subEl.textContent = activeDrop.landed
+        ? `${activeDrop.label} — Follow purple smoke & press [E] to pick up!`
+        : `Descending toward ${activeDrop.label} — Press 📍 Pin to track!`;
+    } else if (this.planes.length > 0) {
+      panel.classList.add('ev-airdrop');
+      titleEl.textContent = '✈️ C-130 CARGO PLANE';
+      timerEl.textContent = 'INBOUND';
+      subEl.textContent = `Flying over ${this.planes[0].locName} — Parachute release imminent!`;
+    } else if (this.cargo.active) {
+      panel.classList.add('ev-cargo');
+      titleEl.textContent = this.cargo.state === 'docked'
+        ? `🚢 CARGO SHIP DOCKED (R${this.cargo.round}/3)`
+        : (this.cargo.state === 'approaching' ? '🚢 CARGO SHIP APPROACHING' : '🚢 CARGO SHIP DEPARTING');
+      timerEl.textContent = this.cargo.state === 'docked' ? `${Math.ceil(this.cargo.roundTimer)}s` : 'HARBOR';
+      subEl.textContent = this.cargo.state === 'docked'
+        ? 'Board via Battery Park Pier gangplank — 2 Deck Crates + 12s Locked Crate!'
+        : 'Sailing into Battery Park Harbor Pier — Jump to PORT to greet it!';
+    } else if (this.satellite.active && !this.satellite.looted) {
+      panel.classList.add('ev-sat');
+      titleEl.textContent = this.satellite.falling ? '☄️ SATELLITE RE-ENTRY' : '🛰️ SATELLITE CRASH WRECK';
+      timerEl.textContent = this.satellite.falling ? 'IMPACT!' : `${Math.ceil(this.satellite.ttl)}s`;
+      subEl.textContent = `${this.satellite.name} — Salvage golden wreckage [E] for +2 GPU & +2 Fiber!`;
+    } else {
+      titleEl.textContent = '🌐 RUST WORLD EVENTS';
+      timerEl.textContent = `NEXT ${Math.max(0, Math.ceil(this.autoCooldown))}s`;
+      subEl.textContent = 'Press ⚡ Event to launch Airdrop / Cargo Ship / Heli / Satellite, or [X] Signal!';
+    }
+  }
+};
+const wePinBtn = document.getElementById('btn-we-pin');
+if (wePinBtn) wePinBtn.onclick = () => WorldEventSystem.pinActiveEvent();
+const weFlareBtn = document.getElementById('btn-we-flare');
+if (weFlareBtn) weFlareBtn.onclick = () => WorldEventSystem.throwSupplySignal();
+const weNextBtn = document.getElementById('btn-we-next');
+if (weNextBtn) weNextBtn.onclick = () => WorldEventSystem.triggerNext();
 
 
 

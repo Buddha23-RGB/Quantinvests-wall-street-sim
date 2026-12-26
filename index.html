@@ -134,6 +134,18 @@
         <button id="btn-mkt-next" class="btn btn-sm" title="Trigger next Wall Street liquidity catalyst [N]">Next [N]</button>
       </div>
     </div>
+    <div id="world-event-panel" class="panel">
+      <div class="we-hdr">
+        <span id="we-title">🌐 RUST WORLD EVENTS</span>
+        <span id="we-timer">READY</span>
+      </div>
+      <div id="we-sub" class="we-sub">Next cycle: C-130 Airdrop • Cargo Ship • Patrol Heli • Satellite Crash</div>
+      <div class="we-foot">
+        <button id="btn-we-pin" class="btn btn-sm" title="Pin 3D Destination Marker to active World Event">📍 Pin</button>
+        <button id="btn-we-flare" class="btn btn-sm" style="background:#3b1254; border-color:#c084fc; color:#f3e8ff;" title="Throw Purple Smoke Supply Signal at your position [X]">🟣 Signal (1) [X]</button>
+        <button id="btn-we-next" class="btn btn-sm" style="background:#1c3144; border-color:#38bdf8; color:#e0f2fe;" title="Launch next Rust World Event immediately">⚡ Event</button>
+      </div>
+    </div>
     <div id="hack-banner">LOCKED CRATE HACKING: 15s</div>
     <div id="ai-live-panel">
       <div style="display:flex; justify-content:space-between; font-size:10px; font-weight:800; color:#00f2c3;">
@@ -164,6 +176,7 @@
       <button class="jump-btn" data-spot="tunnelNorth"><span>Subway Tunnel → Fulton</span><span class="jump-tag" style="background:#7a5a26;color:#fff0cc;">TIER 2</span></button>
       <button class="jump-btn" data-spot="sewerHub" style="border-color:rgba(245,158,11,0.55); background:rgba(120,62,12,0.28);"><span style="color:#fef3c7;">B2 Sewer Hub (Broad &amp; Wall)</span><span class="jump-tag" style="background:#d97706;color:#090b0e;">B2 SEWER</span></button>
       <button class="jump-btn" data-spot="sewerHarbor" style="border-color:rgba(74,222,128,0.52); background:rgba(16,84,44,0.28);"><span style="color:#dcfce7;">B2 Harbor Sewer Outfall</span><span class="jump-tag" style="background:#22c55e;color:#090b0e;">ACT V</span></button>
+      <button class="jump-btn" data-spot="harbor" style="border-color:rgba(56,189,248,0.52); background:rgba(12,54,84,0.28);"><span style="color:#e0f2fe;">Battery Harbor &amp; Cargo Ship</span><span class="jump-tag" style="background:#0284c7;color:#fff;">PORT</span></button>
       <button class="jump-btn" data-spot="fedVault"><span>Fed Reserve Bullion Vault</span><span class="jump-tag" style="background:#9c2b23;color:#ffe0dd;">INT RED</span></button>
       <button class="jump-btn" data-spot="fultonInt"><span>Fulton Oculus Concourse</span><span class="jump-tag" style="background:#7a5a26;color:#fff0cc;">INT T2</span></button>
       <button class="jump-btn" data-spot="fedHall"><span>Federal Hall (26 Wall St)</span><span class="jump-tag" style="background:#4a6375;color:#fff;">HIST</span></button>
@@ -180,6 +193,7 @@
     <div id="slot-comp" class="inv-slot">Tech: 0</div>
     <div id="slot-gpu" class="inv-slot">GPU: 0</div>
     <div id="slot-fiber" class="inv-slot">Fiber: 0</div>
+    <div id="slot-signal" class="inv-slot signal">Signal: 1</div>
   </div>
 
   <div id="crosshair"></div>

@@ -315,6 +315,7 @@ const SPOTS = {
   tunnelNorth: { x: -10,  y: -5.8, z: -26,  yaw: 0.0,     pitch: 0.0,  orbit: [-10, -2, -55, 0.6, 0.5, 55],  label: 'B1 North Subway Tunnel → Fulton', mode: 'fps' },
   sewerHub:    { x: -8.0, y: -10.0,z: 31.0, yaw: Math.PI, pitch: -0.02,orbit: [-8, -8, 31, 0.65, 0.42, 42],   label: 'B2 Sewer Central Junction (Broad & Wall)', mode: 'fps' },
   sewerHarbor: { x: -35.0,y: -10.0,z: 252.0,yaw: 0.0,     pitch: -0.02,orbit: [-35, -8, 252, 0.65, 0.42, 42], label: 'B2 Harbor Outfall Smuggler Culvert', mode: 'fps' },
+  harbor:      { x: -35.0,y: 1.2,  z: 280.0,yaw: 0.85,    pitch: 0.02, orbit: [-46, 14, 296, 0.88, 0.34, 86], label: 'Battery Park Harbor & Cargo Ship', mode: 'fps' },
   fedVault:    { x: 94,   y: 0.0,  z: -97,  yaw: 0.0,     pitch: 0.06, orbit: [94, 14, -120, 0.5, 0.35, 62],  label: 'Federal Reserve Bullion Vault', mode: 'fps' },
   fultonInt:   { x: -20,  y: 0.2,  z: -172.5,yaw: 0.0,    pitch: 0.14, orbit: [-20, 12, -182, 0.5, 0.36, 48], label: 'Fulton Transit Oculus Concourse', mode: 'fps' },
   fedHall:     { x: 48,   y: 0.0,  z: 24,   yaw: 0.0,     pitch: 0.14, orbit: [48, 14, 2, 0.5, 0.3, 56],     label: 'Federal Hall National Memorial', mode: 'fps' },
@@ -3126,6 +3127,59 @@ function drawRustMap() {
     ctx.font = '800 11px sans-serif'; ctx.textAlign = 'center';
     ctx.fillStyle = '#071a2b'; ctx.fillText(m.short,mx+1,my-10); ctx.fillStyle = '#ffffff'; ctx.fillText(m.short,mx,my-11);
   });
+
+  // Live Rust Dynamic World Events on 2D Blueprint Map (Cargo Ship, Airdrops, Patrol Heli, Satellite Crash!)
+  if (typeof WorldEventSystem !== 'undefined') {
+    const cg = WorldEventSystem.cargo;
+    if (cg && cg.active) {
+      const [cx, cy] = w2m(cg.x, cg.z);
+      ctx.save(); ctx.translate(cx, cy); ctx.rotate(-(cg.yaw || 0));
+      ctx.fillStyle = '#0ea5e9'; ctx.strokeStyle = '#e0f2fe'; ctx.lineWidth = 1.6;
+      ctx.fillRect(-7 * mapScale, -24 * mapScale, 14 * mapScale, 48 * mapScale);
+      ctx.strokeRect(-7 * mapScale, -24 * mapScale, 14 * mapScale, 48 * mapScale);
+      ctx.restore();
+      ctx.font = '900 10px monospace'; ctx.textAlign = 'center';
+      ctx.fillStyle = '#071a2b'; ctx.fillText(`🚢 CARGO SHIP R${cg.round}/3`, cx + 1, cy - 16);
+      ctx.fillStyle = '#38bdf8'; ctx.fillText(`🚢 CARGO SHIP R${cg.round}/3`, cx, cy - 17);
+    }
+    for (const ad of (WorldEventSystem.airdrops || [])) {
+      if (ad.looted) continue;
+      const [ax, ay] = w2m(ad.x, ad.z);
+      ctx.save();
+      ctx.beginPath(); ctx.arc(ax, ay, 7.5, 0, Math.PI * 2);
+      ctx.fillStyle = 'rgba(192,132,252,0.32)'; ctx.fill();
+      ctx.strokeStyle = '#c084fc'; ctx.lineWidth = 2; ctx.stroke();
+      ctx.font = '900 9.5px monospace'; ctx.textAlign = 'center';
+      ctx.fillStyle = '#090b0e'; ctx.fillText(ad.landed ? '🪂 AIRDROP' : '🪂 DROPPING', ax + 1, ay - 10);
+      ctx.fillStyle = '#e9d5ff'; ctx.fillText(ad.landed ? '🪂 AIRDROP' : '🪂 DROPPING', ax, ay - 11);
+      ctx.restore();
+    }
+    const hl = WorldEventSystem.heli;
+    if (hl && hl.active) {
+      const [hx, hy] = w2m(hl.x, hl.z);
+      ctx.save();
+      ctx.beginPath(); ctx.arc(hx, hy, 12, 0, Math.PI * 2);
+      ctx.fillStyle = 'rgba(255,77,90,0.22)'; ctx.fill();
+      ctx.setLineDash([4, 3]); ctx.strokeStyle = '#ff4d5a'; ctx.lineWidth = 2; ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.font = '900 9.5px monospace'; ctx.textAlign = 'center';
+      ctx.fillStyle = '#090b0e'; ctx.fillText('🚁 PATROL HELI', hx + 1, hy - 14);
+      ctx.fillStyle = '#ff6b78'; ctx.fillText('🚁 PATROL HELI', hx, hy - 15);
+      ctx.restore();
+    }
+    const sat = WorldEventSystem.satellite;
+    if (sat && sat.active && !sat.looted) {
+      const [sx, sy] = w2m(sat.x, sat.z);
+      ctx.save();
+      ctx.beginPath(); ctx.arc(sx, sy, 8, 0, Math.PI * 2);
+      ctx.fillStyle = 'rgba(245,158,11,0.30)'; ctx.fill();
+      ctx.strokeStyle = '#f59e0b'; ctx.lineWidth = 2; ctx.stroke();
+      ctx.font = '900 9.5px monospace'; ctx.textAlign = 'center';
+      ctx.fillStyle = '#090b0e'; ctx.fillText('🛰️ SAT CRASH', sx + 1, sy - 11);
+      ctx.fillStyle = '#fde68a'; ctx.fillText('🛰️ SAT CRASH', sx, sy - 12);
+      ctx.restore();
+    }
+  }
 
   const [px,py] = w2m(player.x,player.z);
   ctx.save(); ctx.translate(px,py); ctx.rotate(-player.yaw);

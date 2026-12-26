@@ -123,7 +123,12 @@ const SoundFX = {
   engineStart() { this.tone(68, 128, 0.26, 'sawtooth', 0.055); this.tone(95, 76, 0.34, 'triangle', 0.05, 0.22); },
   carHorn() { this.tone(392, 390, 0.28, 'sawtooth', 0.055); this.tone(494, 492, 0.28, 'sawtooth', 0.050); },
   sirenPolice() { this.tone(660, 1240, 0.24, 'sawtooth', 0.055); this.tone(1240, 660, 0.24, 'sawtooth', 0.055, 0.24); },
-  sirenFire() { this.tone(196, 194, 0.42, 'sawtooth', 0.068); this.tone(246, 244, 0.42, 'sawtooth', 0.060); }
+  sirenFire() { this.tone(196, 194, 0.42, 'sawtooth', 0.068); this.tone(246, 244, 0.42, 'sawtooth', 0.060); },
+  airdropFlare() { this.tone(240, 820, 0.16, 'triangle', 0.065); this.tone(920, 460, 0.34, 'sawtooth', 0.042, 0.10); },
+  planeRoar() { this.tone(72, 58, 0.75, 'sawtooth', 0.055); this.tone(108, 86, 0.72, 'triangle', 0.045, 0.08); },
+  shipHorn() { this.tone(98, 95, 0.65, 'sawtooth', 0.072); this.tone(124, 120, 0.65, 'sawtooth', 0.062); this.tone(98, 94, 0.52, 'sawtooth', 0.065, 0.78); },
+  satCrash() { this.tone(860, 120, 0.46, 'sawtooth', 0.072); this.tone(95, 36, 0.55, 'triangle', 0.085, 0.38); },
+  heliWarning() { this.tone(880, 880, 0.09, 'square', 0.045); this.tone(1175, 1175, 0.11, 'square', 0.048, 0.11); }
 };
 
 

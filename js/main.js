@@ -33,6 +33,7 @@ document.addEventListener('keydown', e => {
   if (e.code === 'KeyL') { e.preventDefault(); togglePointerLock(); return; }
   if (e.code === 'KeyV') { e.preventDefault(); toggleBodyView(); return; }
   if (e.code === 'KeyN') { e.preventDefault(); MarketEventSystem.triggerNext(); return; }
+  if (e.code === 'KeyX') { e.preventDefault(); if (typeof WorldEventSystem !== 'undefined') WorldEventSystem.throwSupplySignal(); return; }
   if (e.code === 'KeyE') { player.actionKick = 0.65; doInteract(); return; }
   if (camMode === 'fps' && (e.code === 'AltLeft' || e.code === 'AltRight' || e.code === 'ArrowLeft' || e.code === 'ArrowRight' || e.code === 'ArrowUp' || e.code === 'ArrowDown' || e.code === 'Space')) {
     e.preventDefault();
@@ -923,6 +924,112 @@ function frame(now) {
     }
   }
 
+  // 3D Sculpted Rust Dynamic World Events (C-130 Plane, Parachuting Airdrops, Cargo Ship, Patrol Heli, Satellite Wreck!)
+  if (typeof WorldEventSystem !== 'undefined') {
+    // 1. C-130 Cargo Planes flying overhead across Lower Manhattan!
+    for (const pl of WorldEventSystem.planes) {
+      addBox(dynG, 'solid', pl.x, pl.y, pl.z, 22.0, 3.2, 3.6, [0.46, 0.50, 0.48]);
+      addBox(dynG, 'solid', pl.x - 1.5, pl.y + 1.1, pl.z, 4.8, 0.45, 28.0, [0.40, 0.44, 0.42]); // High wings
+      addBox(dynG, 'solid', pl.x - 10.2, pl.y + 3.2, pl.z, 3.8, 5.2, 0.5, [0.38, 0.42, 0.40]); // Tail fin
+      addBox(dynG, 'solid', pl.x - 10.2, pl.y + 1.4, pl.z, 2.8, 0.4, 9.6, [0.40, 0.44, 0.42]); // Stabilizer
+      for (const ez of [-9.0, -4.5, 4.5, 9.0]) {
+        addCylinder(dynG, 'solid', pl.x + 1.2, pl.y + 0.4, pl.z + ez, 0.55, 0.55, 2.2, 6, [0.22, 0.24, 0.26]);
+      }
+      addBox(dynG, 'solid', pl.x - 1.5, pl.y + 1.1, pl.z - 14.1, 0.6, 0.6, 0.6, [1.0, 0.16, 0.14], { emissive: 1.0 });
+      addBox(dynG, 'solid', pl.x - 1.5, pl.y + 1.1, pl.z + 14.1, 0.6, 0.6, 0.6, [0.16, 1.0, 0.36], { emissive: 1.0 });
+    }
+    // 2. Parachuting & Landed Airdrop Supply Crates
+    for (const ad of WorldEventSystem.airdrops) {
+      if (ad.looted) continue;
+      const sway = ad.landed ? 0 : Math.sin(timeSec * 2.4 + ad.x) * 0.14;
+      addBox(dynG, 'solid', ad.x, ad.y + 0.72, ad.z, 1.85, 1.44, 1.55, [0.24, 0.36, 0.22], { rotY: sway });
+      addBox(dynG, 'solid', ad.x, ad.y + 1.46, ad.z, 1.92, 0.10, 1.62, [0.68, 0.32, 0.92], { rotY: sway, emissive: 0.75 });
+      addBox(dynG, 'solid', ad.x, ad.y + 1.58, ad.z, 0.44, 0.16, 0.44, [0.85, 0.42, 1.00], { rotY: sway, emissive: 1.0 });
+      if (!ad.landed) {
+        addEllipsoid(dynG, 'solid', ad.x, ad.y + 7.2, ad.z, 4.4, 2.1, 4.4, sway, [0.92, 0.90, 0.96], 0.25, 10, 5);
+        addEllipsoid(dynG, 'solid', ad.x, ad.y + 7.6, ad.z, 2.2, 1.4, 2.2, sway, [0.72, 0.32, 0.96], 0.45, 8, 4);
+        for (const [ox, oz] of [[-0.8,-0.6],[0.8,-0.6],[-0.8,0.6],[0.8,0.6]]) {
+          addLimbSegment(dynG, 'solid', [ad.x + ox, ad.y + 1.44, ad.z + oz], [ad.x + ox * 4.0, ad.y + 6.4, ad.z + oz * 4.0], 0.03, 0.03, 4, [0.82, 0.82, 0.86]);
+        }
+      }
+    }
+    // 3. Purple Smoke Supply Signal Canisters
+    for (const fl of WorldEventSystem.flares) {
+      addCylinder(dynG, 'solid', fl.x, fl.y + 0.16, fl.z, 0.10, 0.12, 0.32, 8, [0.76, 0.30, 0.98], 1.0);
+    }
+    // 4. Harbor Cargo Ship (52m Container Ship + Stacked Containers + Bridge + Onboard Crates + Gangplank!)
+    const cg = WorldEventSystem.cargo;
+    if (cg.active) {
+      const ca = Math.cos(cg.yaw), sa = Math.sin(cg.yaw);
+      const wp = (lx, lz) => [cg.x + lx * ca + lz * sa, cg.z - lx * sa + lz * ca];
+      addBox(dynG, 'solid', cg.x, -0.4, cg.z, 13.6, 2.8, 46.0, [0.56, 0.16, 0.14], { rotY: cg.yaw }); // Rust-red lower hull
+      addBox(dynG, 'solid', cg.x, 1.5, cg.z, 14.0, 1.8, 48.0, [0.12, 0.18, 0.28], { rotY: cg.yaw });  // Navy steel freeboard
+      addBox(dynG, 'solid', cg.x, 2.38, cg.z, 13.4, 0.18, 46.8, [0.34, 0.38, 0.42], { rotY: cg.yaw }); // Walkable main deck!
+      const [bx, bz] = wp(0, -25.0);
+      addEllipsoid(dynG, 'solid', bx, 0.8, bz, 6.8, 1.8, 5.2, cg.yaw, [0.12, 0.18, 0.28], 0, 10, 5); // Pointed ship bow
+      // Towering Aft Bridge Superstructure (Z+17)
+      const [sx, sz] = wp(0, 17.5);
+      addBox(dynG, 'solid', sx, 5.8, sz, 11.4, 6.8, 9.2, [0.92, 0.94, 0.96], { rotY: cg.yaw });
+      addBox(dynG, 'solid', sx, 8.2, sz, 11.7, 1.4, 9.5, [0.00, 0.88, 1.00], { rotY: cg.yaw, emissive: 0.72 }); // Lit bridge glass
+      addCylinder(dynG, 'solid', sx, 11.5, sz, 0.22, 0.30, 4.6, 6, [0.85, 0.88, 0.90]); // Radar mast
+      addBox(dynG, 'solid', sx, 13.6, sz, 4.4, 0.25, 0.35, [0.95, 0.80, 0.22], { rotY: timeSec * 2.4, emissive: 0.85 }); // Spinning radar bar
+      // Stacked Cargo Shipping Containers on Mid-Deck
+      for (const [clx, cly, clz, col] of [
+        [-4.2, 3.8, 3.0, [0.68,0.18,0.16]], [4.2, 3.8, 3.0, [0.14,0.36,0.58]],
+        [-4.2, 6.6, 3.0, [0.12,0.48,0.42]], [4.2, 3.8, -11.5, [0.76,0.54,0.14]]
+      ]) {
+        const [kx, kz] = wp(clx, clz);
+        addBox(dynG, 'solid', kx, cly, kz, 3.2, 2.7, 8.2, col, { rotY: cg.yaw });
+      }
+      // Onboard Round-Refresh Military Crates & Foredeck Hackable Locked Crate
+      for (const cr of cg.crates) {
+        if (cr.looted) continue;
+        const [cx, cz] = wp(cr.lx, cr.lz);
+        addBox(dynG, 'solid', cx, 2.95, cz, 1.5, 1.1, 1.05, [0.24, 0.42, 0.22], { rotY: cg.yaw });
+        addBox(dynG, 'solid', cx, 3.55, cz, 0.48, 0.08, 0.26, [0.00, 0.96, 0.62], { rotY: cg.yaw, emissive: 1.0 });
+      }
+      if (cg.locked && cg.locked.state !== 'looted') {
+        const [lx, lz] = wp(cg.locked.lx, cg.locked.lz);
+        const lCol = cg.locked.state === 'ready' ? [0.18,0.98,0.42] : (cg.locked.state === 'hacking' ? (blink ? [1.0,0.78,0.16] : [0.35,0.22,0.05]) : [0.98,0.22,0.18]);
+        addBox(dynG, 'solid', lx, 3.15, lz, 2.4, 1.5, 1.7, [0.20, 0.26, 0.22], { rotY: cg.yaw });
+        addBox(dynG, 'solid', lx, 4.02, lz, 0.55, 0.32, 0.55, lCol, { rotY: cg.yaw, emissive: 1.0 });
+      }
+      // Walkable Wooden Boarding Gangplank connecting Battery Park Pier to Docked Cargo Ship!
+      if (cg.state === 'docked') {
+        addLimbSegment(dynG, 'solid', [-45.4, 1.25, 296.0], [-48.6, 2.42, 296.0], 1.6, 1.6, 4, [0.58, 0.42, 0.24]);
+        addLimbSegment(dynG, 'solid', [-45.4, 2.15, 294.4], [-48.6, 3.30, 294.4], 0.06, 0.06, 4, [0.00, 0.95, 1.00], 0.95);
+        addLimbSegment(dynG, 'solid', [-45.4, 2.15, 297.6], [-48.6, 3.30, 297.6], 0.06, 0.06, 4, [0.00, 0.95, 1.00], 0.95);
+      }
+    }
+    // 5. Patrol Helicopter (Spinning Rotors + Cockpit + Navigation Lights!)
+    const hl = WorldEventSystem.heli;
+    if (hl.active) {
+      const ca = Math.cos(hl.yaw), sa = Math.sin(hl.yaw);
+      const wp = (lx, lz) => [hl.x + lx * ca + lz * sa, hl.z - lx * sa + lz * ca];
+      addBox(dynG, 'solid', hl.x, hl.y, hl.z, 3.2, 2.4, 9.2, [0.18, 0.22, 0.18], { rotY: hl.yaw });
+      const [gx, gz] = wp(0, 3.6);
+      addBox(dynG, 'solid', gx, hl.y + 0.1, gz, 2.6, 1.5, 2.6, [0.10, 0.26, 0.36], { rotY: hl.yaw, emissive: 0.45 });
+      const [tx, tz] = wp(0, -7.8);
+      addBox(dynG, 'solid', tx, hl.y + 0.4, tz, 0.8, 0.9, 7.6, [0.16, 0.20, 0.16], { rotY: hl.yaw });
+      addBox(dynG, 'solid', hl.x, hl.y + 1.85, hl.z, 15.5, 0.12, 0.48, [0.10, 0.12, 0.14], { rotY: timeSec * 18.0 });
+      addBox(dynG, 'solid', hl.x, hl.y + 1.85, hl.z, 0.48, 0.12, 15.5, [0.10, 0.12, 0.14], { rotY: timeSec * 18.0 });
+      addBox(dynG, 'solid', hl.x, hl.y - 1.25, hl.z, 0.65, 0.45, 0.65, hl.lockedOnPlayer ? [1.0, 0.12, 0.14] : [1.0, 0.78, 0.24], { emissive: 1.0 });
+    }
+    // 6. Orbital Quant Satellite Crash Wreckage (Golden Foil Bus + Solar Wings + Amber Distress Beacon!)
+    const sat = WorldEventSystem.satellite;
+    if (sat.active && !sat.looted) {
+      if (sat.falling) {
+        addEllipsoid(dynG, 'solid', sat.x, sat.y, sat.z, 2.2, 2.2, 2.2, 0, [1.0, 0.68, 0.16], 1.0, 8, 5);
+        addLimbSegment(dynG, 'solid', [sat.x, sat.y, sat.z], [sat.x - 16, sat.y + 22, sat.z - 10], 1.4, 0.2, 6, [1.0, 0.42, 0.10], 1.0);
+      } else {
+        addCylinder(dynG, 'solid', sat.x, sat.y + 0.95, sat.z, 1.25, 1.35, 1.7, 8, [0.92, 0.74, 0.22], 0.35);
+        addBox(dynG, 'solid', sat.x - 2.9, sat.y + 1.05, sat.z + 0.2, 3.4, 0.12, 1.5, [0.10, 0.34, 0.78], { rotY: 0.25, emissive: 0.35 });
+        addBox(dynG, 'solid', sat.x + 2.8, sat.y + 0.85, sat.z - 0.3, 3.2, 0.12, 1.5, [0.10, 0.34, 0.78], { rotY: -0.32, emissive: 0.35 });
+        addEllipsoid(dynG, 'solid', sat.x, sat.y + 2.05, sat.z, 0.28, 0.28, 0.28, 0, [1.0, 0.72, 0.14], 1.0, 7, 4);
+      }
+    }
+  }
+
   // Loot Crates (sculpted lid rim + glowing amber/emerald status latch so item boxes pop cleanly in 3D!)
   if (showRustProps) {
     for (const c of lootCrates) {
@@ -1006,6 +1113,41 @@ function frame(now) {
       gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(sv), gl.DYNAMIC_DRAW);
       bindDraw(dynBuf, TEX.solid, sv.length / 12, inSewerNow ? 0.18 : 0.22);
     }
+    // Translucent World Event Smoke Plumes (Purple Supply Signals / Airdrops, Satellite Wreck Smoke & Patrol Heli Spotlight!)
+    if (!inSewerNow && typeof WorldEventSystem !== 'undefined') {
+      const evV = [], evG = { solid: evV };
+      for (const fl of WorldEventSystem.flares) {
+        for (let wi = 0; wi < 6; wi++) {
+          const age = ((timeSec * 0.55 + wi / 6) % 1.0);
+          addBox(evG, 'solid', fl.x + Math.sin(timeSec + wi) * age * 1.4, fl.y + 0.4 + age * 14.0, fl.z + Math.cos(timeSec + wi) * age * 1.4, 0.45 + age * 1.6, 0.55 + age * 1.4, 0.45 + age * 1.6, [0.76, 0.32, 1.00], { rotY: timeSec * 0.5 + wi, emissive: 0.85 });
+        }
+      }
+      for (const ad of WorldEventSystem.airdrops) {
+        if (ad.looted || !ad.landed) continue;
+        for (let wi = 0; wi < 4; wi++) {
+          const age = ((timeSec * 0.48 + wi * 0.25) % 1.0);
+          addBox(evG, 'solid', ad.x + Math.sin(timeSec + wi) * age * 1.1, ad.y + 1.6 + age * 10.0, ad.z + Math.cos(timeSec + wi) * age * 1.1, 0.42 + age * 1.3, 0.5 + age * 1.1, 0.42 + age * 1.3, [0.78, 0.38, 1.00], { rotY: timeSec * 0.4 + wi, emissive: 0.78 });
+        }
+      }
+      if (WorldEventSystem.satellite.active && !WorldEventSystem.satellite.falling && !WorldEventSystem.satellite.looted) {
+        const sat = WorldEventSystem.satellite;
+        for (let wi = 0; wi < 5; wi++) {
+          const age = ((timeSec * 0.45 + wi * 0.2) % 1.0);
+          addBox(evG, 'solid', sat.x + Math.sin(timeSec + wi) * age * 1.5, sat.y + 1.8 + age * 11.0, sat.z + Math.cos(timeSec + wi) * age * 1.5, 0.55 + age * 1.8, 0.55 + age * 1.4, 0.55 + age * 1.8, [0.95, 0.56, 0.16], { rotY: timeSec * 0.4 + wi, emissive: 0.65 });
+        }
+      }
+      if (WorldEventSystem.heli.active && !WorldEventSystem.heli.jammed) {
+        const hl = WorldEventSystem.heli;
+        const beamCol = hl.lockedOnPlayer ? [1.0, 0.14, 0.16] : [1.0, 0.74, 0.22];
+        addLimbSegment(evG, 'solid', [hl.x, hl.y - 1.2, hl.z], [hl.spotX, 0.2, hl.spotZ], 0.6, 12.0, 10, beamCol, 1.0);
+        addCylinder(evG, 'solid', hl.spotX, 0.28, hl.spotZ, 12.0, 12.0, 0.12, 14, beamCol, 1.0);
+      }
+      if (evV.length) {
+        gl.bindBuffer(gl.ARRAY_BUFFER, dynBuf);
+        gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(evV), gl.DYNAMIC_DRAW);
+        bindDraw(dynBuf, TEX.solid, evV.length / 12, 0.24);
+      }
+    }
     gl.depthMask(true); gl.disable(gl.BLEND);
   }
 
@@ -1036,8 +1178,9 @@ function frame(now) {
     }
   }
 
-  // Tick QuantInvests HQ Passive Yield, Autonomous AI Engine, Market Catalysts, Story Missions, AI Companion iPad & Auto-Save
+  // Tick QuantInvests HQ Passive Yield, Autonomous AI Engine, Market Catalysts, Rust World Events, Story Missions, AI Companion iPad & Auto-Save
   MarketEventSystem.tick(dt);
+  if (typeof WorldEventSystem !== 'undefined') WorldEventSystem.tick(dt, timeSec);
   QuantHQSystem.tick(dt);
   if (typeof MissionSystem !== 'undefined') MissionSystem.tick();
   if (typeof CompanionSystem !== 'undefined') CompanionSystem.tick(dt, timeSec);
@@ -1217,6 +1360,38 @@ function frame(now) {
         if (d > 16) continue;
         const inRange = d < 3.0 && Math.abs(player.footY - (pk.y - 1.0)) < 2.2;
         projTag(pk.x, pk.y + 0.62, pk.z, d, true, inRange, inRange ? `${pk.label}` : `${pk.label} • ${Math.round(d)}m`);
+      }
+      if (typeof WorldEventSystem !== 'undefined') {
+        for (const ad of WorldEventSystem.airdrops) {
+          if (ad.looted || !ad.landed) continue;
+          const d = Math.hypot(ad.x - player.x, ad.z - player.z);
+          if (d > 28) continue;
+          const inRange = d < 4.0 && Math.abs(player.footY - ad.groundY) < 2.5;
+          projTag(ad.x, ad.y + 1.85, ad.z, d, true, inRange, inRange ? ad.label : `${ad.label} • ${Math.round(d)}m`);
+        }
+        const sat = WorldEventSystem.satellite;
+        if (sat.active && !sat.falling && !sat.looted) {
+          const d = Math.hypot(sat.x - player.x, sat.z - player.z);
+          if (d <= 28) {
+            const inRange = d < 4.5 && Math.abs(player.footY - sat.targetY) < 2.6;
+            projTag(sat.x, sat.y + 2.4, sat.z, d, false, inRange, inRange ? 'ORBITAL SATELLITE SALVAGE' : `SATELLITE WRECK • ${Math.round(d)}m`);
+          }
+        }
+        const cg = WorldEventSystem.cargo;
+        if (cg.active && cg.state === 'docked') {
+          for (const cr of cg.crates) {
+            if (cr.looted) continue;
+            const wx = cg.x + cr.lx, wz = cg.z + cr.lz, d = Math.hypot(wx - player.x, wz - player.z);
+            if (d <= 24) projTag(wx, 3.8, wz, d, false, d < 3.8 && Math.abs(player.footY - 2.4) < 2.4, d < 3.8 ? cr.label : `${cr.label} • ${Math.round(d)}m`);
+          }
+          if (cg.locked && cg.locked.state !== 'looted') {
+            const wx = cg.x + cg.locked.lx, wz = cg.z + cg.locked.lz, d = Math.hypot(wx - player.x, wz - player.z);
+            if (d <= 26) {
+              const lbl = cg.locked.state === 'ready' ? 'CARGO LOCKED CRATE' : (cg.locked.state === 'hacking' ? `HACKING (${Math.ceil(cg.locked.timer)}s)` : 'LOCKED CRATE (12s HACK)');
+              projTag(wx, 4.3, wz, d, true, d < 4.0 && Math.abs(player.footY - 2.4) < 2.4, d < 4.0 ? lbl : `${lbl} • ${Math.round(d)}m`);
+            }
+          }
+        }
       }
       tags.sort((a, b) => a.dist - b.dist);
       const shown = tags.slice(0, 6);

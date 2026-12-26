@@ -5,6 +5,25 @@ For plain-English instructions on how to tweak any visual or gameplay setting ad
 
 ---
 
+## Step 35 — Authentic Rust Dynamic World Events (`WorldEventSystem`: C-130 Airdrops, Supply Signal `[X]`, Harbor Cargo Ship, Patrol Helicopter & Orbital Satellite Crash)
+- **What changed:**
+  - **C-130 Cargo Plane Airdrops & Throwable Purple Smoke Supply Signal (`[X]` / `🟣 Signal` in `js/story.js`, `js/main.js`, `index.html`)**:
+    - Sculpted twin-wing, 4-engine **C-130 Cargo Plane** roars across the Manhattan skyline (`SoundFX.planeRoar()`), dropping a **parachuting 14-slot Rust Airdrop Supply Crate** under a billowing canopy with purple smoke plume (`+140 Scrap, +3 Tech, +2 GPU, +1 Fiber, +1 Fuse, +$35K AUM` + chance of a bonus **Supply Signal**!).
+    - Players start with `1` **Purple Smoke Supply Signal** (`#slot-signal`, buyable for `120 Scrap` in `QI HQ [B]` → Electronics); pressing **`[X]`** throws a glowing violet smoke flare right at your street to summon a custom C-130 Airdrop!
+  - **Harbor Cargo Ship Event (`WorldEventSystem.cargo` in `js/story.js`, `js/movement.js`, `js/main.js`, `js/world.js`)**:
+    - Massive `52m` sculpted **Container Cargo Ship** sails around Battery Park, sounds its deep maritime foghorn (`SoundFX.shipHorn()`), and **docks flush alongside Battery Park Harbor Pier** (`harbor` jump spot) with a **walkable cyan-railed wooden boarding gangplank**!
+    - Runs **3 authentic Rust timed loot-refresh rounds** (`45s` each) refreshing **2 onboard military deck crates** + **1 timed 12s Hackable Locked Crate** (`+260 Scrap, +3 GPU, +2 Fiber, +1 Supply Signal & +$65K AUM`) before departing!
+  - **Patrol Helicopter Sweep (`WorldEventSystem.heli` in `js/story.js`, `js/main.js`)**:
+    - Animated twin-rotor **Patrol Helicopter** orbits Lower Manhattan with a sweeping crimson/amber searchlight cone. Being spotted outdoors triggers a radar lock warning (`SoundFX.heliWarning()`) — duck inside ANY building, B1 Subway, or B2 Sewer to immediately break lock, or fire **`[F]` EMP Pulse** to jam its avionics for **`+120 Scrap, +2 Tech, +1 GPU & +$30K AUM`**!
+  - **2026 Rust Orbital Quant Satellite Crash Event (`WorldEventSystem.satellite`)**:
+    - Blazing orbital satellite streaks across the skyline and crashes into an open Manhattan plaza (`SoundFX.satCrash()`), leaving smoking golden solar-winged wreckage with floating **`PRESS [E] TO PICK UP`** salvage (`+180 Scrap, +2 GPU, +2 Fiber, +2 Tech & +$45K AUM`).
+  - **Live `#world-event-panel` HUD, `G`-Key 2D Map Event Icons & Floating `[E] TO PICK UP` Badges**:
+    - Added live event tracker (`📍 Pin`, `🟣 Signal [X]`, `⚡ Event`), live `G`-Key 2D Map icons (`🪂`, `🚢`, `🚁`, `🛰️`), and floating 3D **`PRESS [E] TO PICK UP`** badges over every world-event crate & wreck!
+- **Files touched:** `js/graphics.js`, `js/world.js`, `js/movement.js`, `js/story.js`, `js/main.js`, `index.html`, `styles.css`, `CHANGELOG.md`, `TODO.md`, `PROJECT_STATUS.md`, `README.md`, `docs/BEGINNER_CUSTOMIZATION_GUIDE.md`.
+- **How to test:** Hard-refresh **http://127.0.0.1:8123/** (`Ctrl+Shift+R`), press **`[X]`** outdoors to throw a **Purple Smoke Supply Signal** and watch the C-130 drop a parachuting crate straight onto your street, or click **`⚡ Event`** in the right-hand Rust World Events panel to cycle through **Airdrop → Harbor Cargo Ship → Patrol Helicopter → Satellite Crash** (and press **`[G]`** to see all active event icons live on the NYC Blueprint Map)!
+
+---
+
 ## Step 34 — Structured Orthogonal Manhattan City-Block Grid, Full Block Sidewalks, 44 Intersections & Zero-Overlap Urban Planning (`dd8f49e`)
 - **What changed:**
   - **Orthogonal 16-Road Lower Manhattan Street Grid (`ROADS` in `js/world.js`)**:

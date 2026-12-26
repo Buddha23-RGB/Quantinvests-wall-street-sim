@@ -31,6 +31,7 @@ local_settings.*
 *.tmp
 *.tmp.*
 *.log
+*.zip
 logs/
 tmp/
 temp/
