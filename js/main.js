@@ -923,11 +923,15 @@ function frame(now) {
     }
   }
 
-  // Loot Crates
+  // Loot Crates (sculpted lid rim + glowing amber/emerald status latch so item boxes pop cleanly in 3D!)
   if (showRustProps) {
     for (const c of lootCrates) {
       if (c.looted) continue;
-      addBox(dynG, 'solid', c.x, c.y + 0.55, c.z, 1.5, 1.1, 1.05, c.col, { rotY: (c.x + c.z) * 0.2 });
+      const rot = (c.x + c.z) * 0.2;
+      const latchCol = c.tier === 3 ? [0.18, 0.96, 0.52] : (c.tier === 2 ? [1.00, 0.78, 0.20] : [0.95, 0.62, 0.22]);
+      addBox(dynG, 'solid', c.x, c.y + 0.55, c.z, 1.5, 1.1, 1.05, c.col, { rotY: rot });
+      addBox(dynG, 'solid', c.x, c.y + 1.12, c.z, 1.56, 0.08, 1.10, [c.col[0]*0.78, c.col[1]*0.78, c.col[2]*0.78], { rotY: rot });
+      addBox(dynG, 'solid', c.x, c.y + 1.17, c.z, 0.42, 0.06, 0.22, latchCol, { rotY: rot, emissive: 0.95 });
     }
   }
 
@@ -1178,6 +1182,50 @@ function frame(now) {
       }
     }
   }
+  // 3D-Projected Floating "PRESS [E]" Badges Directly Over Nearby Item Boxes (Loot Crates & Pickups!)
+  const itemELayer = document.getElementById('item-e-layer');
+  if (itemELayer) {
+    if (isModalOpen() || camMode === 'orbit') {
+      if (itemELayer.childElementCount) itemELayer.innerHTML = '';
+    } else {
+      const W = window.innerWidth, H = window.innerHeight;
+      const tags = [];
+      const projTag = (wx, wy, wz, dist, isPickup, inRange, text) => {
+        const cx = vp[0]*wx + vp[4]*wy + vp[8]*wz + vp[12];
+        const cy = vp[1]*wx + vp[5]*wy + vp[9]*wz + vp[13];
+        const cw = vp[3]*wx + vp[7]*wy + vp[11]*wz + vp[15];
+        if (cw <= 0.15) return;
+        const sx = (cx / cw * 0.5 + 0.5) * W;
+        const sy = (-cy / cw * 0.5 + 0.5) * H;
+        if (sx < 40 || sx > W - 40 || sy < 72 || sy > H - 48) return;
+        tags.push({ sx, sy, dist, isPickup, inRange, text });
+      };
+      if (showRustProps) {
+        for (const c of lootCrates) {
+          if (c.looted) continue;
+          if (Math.abs(c.y - player.footY) > 3.8) continue;
+          const d = Math.hypot(c.x - player.x, c.z - player.z);
+          if (d > 18) continue;
+          const inRange = d < 3.8 && Math.abs(player.footY - c.y) < 2.2;
+          projTag(c.x, c.y + 1.42, c.z, d, false, inRange, inRange ? `${c.label}` : `${c.label} • ${Math.round(d)}m`);
+        }
+      }
+      for (const pk of pickups) {
+        if (pk.taken) continue;
+        if (Math.abs((pk.y - 0.85) - player.footY) > 3.8) continue;
+        const d = Math.hypot(pk.x - player.x, pk.z - player.z);
+        if (d > 16) continue;
+        const inRange = d < 3.0 && Math.abs(player.footY - (pk.y - 1.0)) < 2.2;
+        projTag(pk.x, pk.y + 0.62, pk.z, d, true, inRange, inRange ? `${pk.label}` : `${pk.label} • ${Math.round(d)}m`);
+      }
+      tags.sort((a, b) => a.dist - b.dist);
+      const shown = tags.slice(0, 6);
+      itemELayer.innerHTML = shown.map(t =>
+        `<div class="item-e-tag ${t.isPickup ? 'pickup' : ''} ${t.inRange ? 'in-range' : ''}" style="left:${t.sx.toFixed(0)}px;top:${t.sy.toFixed(0)}px;"><span class="ekey">${t.inRange ? 'PRESS [E] TO PICK UP' : '[E] TO PICK UP'}</span><span>${t.text}</span></div>`
+      ).join('');
+    }
+  }
+
   compassStrip.innerHTML = html;
   if (mapOpen) drawRustMap();
 }

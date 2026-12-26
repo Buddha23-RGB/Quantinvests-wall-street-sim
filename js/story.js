@@ -241,11 +241,11 @@ function getInteractable() {
       : { type: 'board-train-wait', label: `4/5 EXPRESS APPROACHING (${nextStop}) — WAIT OR OPEN TRANSIT MAP` };
   }
 
-  // 11. Loot Crates
+  // 11. Loot Crates (generous 3.8m pickup radius so item boxes on sidewalks/floors are always easy to loot!)
   for (const c of lootCrates) {
     if (c.looted) continue;
-    if (Math.hypot(px - c.x, pz - c.z) < 3.2 && Math.abs(py - c.y) < 1.8) {
-      return { type: 'crate', crate: c, label: `LOOT ${c.label}` };
+    if (Math.hypot(px - c.x, pz - c.z) < 3.8 && Math.abs(py - c.y) < 2.2) {
+      return { type: 'crate', crate: c, label: `PICK UP ${c.label}` };
     }
   }
   return null;

@@ -866,6 +866,33 @@ canvas#gl { display: block; width: 100vw; height: 100vh; }
 #dest-dir { color: #00f2fe; font-size: 12px; }
 #dest-dist { color: #f5c841; }
 
+/* Floating 3D-Projected "PRESS [E]" Badges Directly On Nearby Item Boxes & Pickups */
+#item-e-layer {
+  position: fixed; inset: 0; pointer-events: none; z-index: 17; overflow: hidden;
+}
+.item-e-tag {
+  position: absolute; transform: translate(-50%, -100%);
+  display: inline-flex; align-items: center; gap: 5px;
+  padding: 3px 8px; border-radius: 5px; white-space: nowrap;
+  background: rgba(10, 14, 22, 0.86); border: 1px solid rgba(245, 200, 65, 0.65);
+  color: #fef3c7; font-family: monospace; font-size: 10px; font-weight: 800;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.55);
+  letter-spacing: 0.3px;
+}
+.item-e-tag .ekey {
+  display: inline-flex; align-items: center; justify-content: center;
+  padding: 1px 5px; border-radius: 3px; font-size: 10px; font-weight: 900;
+  background: #f5c841; color: #0b0f17;
+}
+.item-e-tag.pickup { border-color: rgba(0, 242, 254, 0.72); color: #cffafe; }
+.item-e-tag.pickup .ekey { background: #00f2fe; color: #070b14; }
+.item-e-tag.in-range {
+  padding: 4px 10px; font-size: 11px;
+  background: rgba(7, 24, 18, 0.94); border: 1.5px solid #00e676; color: #d1fae5;
+  box-shadow: 0 0 18px rgba(0, 230, 118, 0.55), 0 6px 18px rgba(0, 0, 0, 0.65);
+}
+.item-e-tag.in-range .ekey { background: #00e676; color: #05170e; }
+
 /* Inline 3D Crosshair Personal AI Hardware Inspector Tooltip inside QuantInvests HQ */
 #hw-inspector {
   position: fixed; left: calc(50% + 26px); top: 50%; transform: translateY(-50%);
