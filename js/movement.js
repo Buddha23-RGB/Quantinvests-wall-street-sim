@@ -65,6 +65,213 @@ let selectedMonument = MONUMENTS[0], mapOpen = false;
 const keys = {};
 let dragging = false, dragBtn = 0, lastMX = 0, lastMY = 0, dragMoved = 0;
 
+// =========================================================================
+// LIVE DRIVABLE NYC VEHICLES & ARCADE-SIM DRIVING ENGINE (DriveSystem)
+// Walk up to any curbside Wall St / Broad St car and press [E] to drive!
+// =========================================================================
+const DRIVABLE_CAR_SPAWNS = [
+  { id: 'car_hq_sedan',   name: 'Black Wall St Town Car',  type: 'sedan', bodyCol: [0.10, 0.12, 0.16], x:  6.6,  y: 0.16, z: 64.0, yaw: 0.0,       maxSpd: 32, accel: 16.5, seatH: 1.18 },
+  { id: 'car_apt_cab',    name: 'NYC Yellow Medallion Cab',type: 'cab',   bodyCol: [0.96, 0.74, 0.10], x:  6.8,  y: 0.16, z: 74.0, yaw: 0.0,       maxSpd: 29, accel: 15.0, seatH: 1.18 },
+  { id: 'car_apt_sport',  name: 'Silver Executive Sport',  type: 'sedan', bodyCol: [0.34, 0.38, 0.44], x:  7.0,  y: 0.16, z: 86.0, yaw: 0.0,       maxSpd: 36, accel: 19.0, seatH: 1.16 },
+  { id: 'car_cafe_suv',   name: 'Black Executive SUV',     type: 'suv',   bodyCol: [0.11, 0.13, 0.17], x: -18.2, y: 0.16, z: 72.0, yaw: Math.PI,   maxSpd: 28, accel: 14.5, seatH: 1.38 },
+  { id: 'car_wall_navy',  name: 'Navy Wall St Sedan',      type: 'sedan', bodyCol: [0.12, 0.15, 0.22], x:  74.0, y: 0.16, z: 23.2, yaw: Math.PI/2, maxSpd: 32, accel: 16.5, seatH: 1.18 },
+  { id: 'car_wall_cab',   name: 'East Wall St Yellow Cab', type: 'cab',   bodyCol: [0.96, 0.74, 0.10], x:  86.0, y: 0.16, z: 23.4, yaw: Math.PI/2, maxSpd: 29, accel: 15.0, seatH: 1.18 }
+];
+const DRIVABLE_CARS = DRIVABLE_CAR_SPAWNS.map(c => ({ ...c, speed: 0, steer: 0, braking: false, boost: false }));
+
+const DriveSystem = {
+  activeCar: null,
+  lookYaw: 0,
+  lookPitch: -0.05,
+  chaseYaw: 0,
+  hornCooldown: 0,
+
+  resetCars() {
+    if (this.activeCar) this.exit(true);
+    DRIVABLE_CAR_SPAWNS.forEach((sp, i) => {
+      Object.assign(DRIVABLE_CARS[i], { ...sp, speed: 0, steer: 0, braking: false, boost: false });
+    });
+  },
+  enter(car) {
+    if (!car) return;
+    if (camMode !== 'fps') setMode('fps');
+    this.activeCar = car;
+    this.lookYaw = 0;
+    this.lookPitch = -0.05;
+    this.chaseYaw = car.yaw;
+    player.vx = 0; player.vy = 0; player.vz = 0;
+    player.x = car.x; player.z = car.z; player.footY = car.y;
+    player.yaw = wrapAngle(car.yaw + Math.PI);
+    player.bodyYaw = player.yaw;
+    resetHeadGlance(true);
+    if (typeof SoundFX !== 'undefined' && SoundFX.engineStart) SoundFX.engineStart();
+    const hud = document.getElementById('drive-hud');
+    if (hud) hud.classList.add('active');
+    const nm = document.getElementById('dh-car-name');
+    if (nm) nm.textContent = car.name.toUpperCase();
+    this.syncViewTag();
+    showToast(`🚗 ENTERED ${car.name.toUpperCase()} — W/S Gas/Brake • A/D Steer • Space Drift • H Horn • V Cockpit/Chase • E Exit`);
+  },
+  exit(silent = false) {
+    const car = this.activeCar;
+    if (!car) return;
+    car.speed *= 0.25;
+    car.braking = false;
+    car.boost = false;
+    const ca = Math.cos(car.yaw), sa = Math.sin(car.yaw);
+    // Try driver-side (left = +2.05 local X), then passenger-side (-2.05), then rear (-3.0 local Z)
+    const candidates = [
+      [car.x + 2.05 * ca, car.z - 2.05 * sa],
+      [car.x - 2.05 * ca, car.z + 2.05 * sa],
+      [car.x - 3.1 * sa,  car.z - 3.1 * ca]
+    ];
+    let ex = car.x, ez = car.z;
+    for (const [tx, tz] of candidates) {
+      if (!collidesAt(tx, tz, car.y)) { ex = tx; ez = tz; break; }
+    }
+    this.activeCar = null;
+    player.x = ex; player.z = ez;
+    player.footY = getFloorHeight(ex, ez, car.y);
+    snapPlayerHeading(wrapAngle(car.yaw + Math.PI), -0.02);
+    const hud = document.getElementById('drive-hud');
+    if (hud) hud.classList.remove('active');
+    if (!silent) showToast(`🚶 EXITED ${car.name.toUpperCase()} — Car parked safely at ${getGridCoord(car.x, car.z)}`);
+  },
+  syncViewTag() {
+    const vt = document.getElementById('dh-view-tag');
+    if (vt) vt.textContent = player.thirdPerson ? '3RD CHASE [V]' : '1ST COCKPIT [V]';
+  },
+  honk() {
+    if (!this.activeCar || this.hornCooldown > 0) return;
+    this.hornCooldown = 0.35;
+    if (typeof SoundFX !== 'undefined' && SoundFX.carHorn) SoundFX.carHorn();
+    showToast('📯 BEEP BEEP! — Wall Street Horn');
+  },
+  carCollides(nx, nz, ny, yaw) {
+    const ca = Math.cos(yaw), sa = Math.sin(yaw);
+    const checks = [
+      [nx, nz],
+      [nx + 1.85 * sa + 0.72 * ca, nz + 1.85 * ca - 0.72 * sa],
+      [nx + 1.85 * sa - 0.72 * ca, nz + 1.85 * ca + 0.72 * sa],
+      [nx - 1.85 * sa + 0.72 * ca, nz - 1.85 * ca - 0.72 * sa],
+      [nx - 1.85 * sa - 0.72 * ca, nz - 1.85 * ca + 0.72 * sa]
+    ];
+    for (const [cx, cz] of checks) {
+      if (collidesAt(cx, cz, ny + 0.25)) return true;
+    }
+    return false;
+  },
+  update(dt) {
+    if (this.hornCooldown > 0) this.hornCooldown = Math.max(0, this.hornCooldown - dt);
+    const car = this.activeCar;
+    if (!car) return;
+    if (camMode !== 'fps' || isModalOpen()) return;
+
+    const gas = (keys['KeyW'] || keys['ArrowUp']) ? 1 : 0;
+    const rev = (keys['KeyS'] || keys['ArrowDown']) ? 1 : 0;
+    const left = (keys['KeyA'] || keys['ArrowLeft']) ? 1 : 0;
+    const right = (keys['KeyD'] || keys['ArrowRight']) ? 1 : 0;
+    const drift = !!keys['Space'];
+    const boost = !!(keys['ShiftLeft'] || keys['ShiftRight']) && gas > 0;
+    car.boost = boost;
+    car.braking = (rev > 0 && car.speed > 0.8) || drift;
+
+    // Smooth steering input (-1 right .. +1 left)
+    const targetSteer = left - right;
+    const steerRate = targetSteer !== 0 ? 5.6 : 7.2;
+    car.steer += (targetSteer - car.steer) * Math.min(1, dt * steerRate);
+
+    // Realistic Acceleration, Braking, Reverse & Rolling Drag
+    const topSpd = car.maxSpd * (boost ? 1.28 : 1.0);
+    const revMax = -10.5;
+    if (gas > 0) {
+      const torque = car.accel * (boost ? 1.45 : 1.0) * (1.0 - Math.max(0, car.speed / (topSpd * 1.25)) * 0.55);
+      car.speed = Math.min(topSpd, car.speed + torque * dt);
+    } else if (rev > 0) {
+      if (car.speed > 0.6) car.speed = Math.max(0, car.speed - 28.0 * dt); // Strong disc brakes
+      else car.speed = Math.max(revMax, car.speed - 11.0 * dt);           // Reverse gear
+    } else {
+      // Natural rolling resistance
+      const drag = Math.sign(car.speed) * Math.min(Math.abs(car.speed), 5.8 * dt);
+      car.speed -= drag;
+    }
+    if (drift) {
+      const hdrag = Math.sign(car.speed) * Math.min(Math.abs(car.speed), 14.5 * dt);
+      car.speed -= hdrag;
+    }
+
+    // Speed-sensitive steering yaw (never spins in place like a tank!)
+    const absSpd = Math.abs(car.speed);
+    if (absSpd > 0.25 && Math.abs(car.steer) > 0.01) {
+      const spdFactor = Math.min(1.0, absSpd / 5.5) * (1.0 / (1.0 + absSpd * 0.022));
+      const driftBoost = drift ? 1.48 : 1.0;
+      const dirSign = car.speed >= 0 ? 1 : -1;
+      car.yaw = wrapAngle(car.yaw + car.steer * 2.15 * spdFactor * driftBoost * dirSign * dt);
+    }
+
+    // Integrate vehicle world position with building & perimeter collision sliding + Brooklyn Bridge ramp height!
+    const fx = Math.sin(car.yaw), fz = Math.cos(car.yaw);
+    const stepX = fx * car.speed * dt, stepZ = fz * car.speed * dt;
+    const onBridge = (car.x > 114 && car.x < 316 && car.z > -156 && car.z < -136);
+    const inBounds = (nx, nz) => (nx > -255 && nx < 255 && nz > -325 && nz < 290) || (nx > 114 && nx < 312 && nz > -152.5 && nz < -139.5);
+
+    let moved = false;
+    if (inBounds(car.x + stepX, car.z) && !this.carCollides(car.x + stepX, car.z, car.y, car.yaw)) {
+      car.x += stepX; moved = true;
+    } else if (Math.abs(stepX) > 0.001) {
+      car.speed *= 0.32;
+    }
+    if (inBounds(car.x, car.z + stepZ) && !this.carCollides(car.x, car.z + stepZ, car.y, car.yaw)) {
+      car.z += stepZ; moved = true;
+    } else if (Math.abs(stepZ) > 0.001) {
+      car.speed *= 0.32;
+    }
+    const targetY = Math.max(0.0, getFloorHeight(car.x, car.z, car.y + 0.5)) + (onBridge ? 0.02 : 0.14);
+    car.y += (targetY - car.y) * Math.min(1, dt * 14.0);
+
+    // Keep player synced to car so zone alerts, compass, missions & radiation track smoothly!
+    player.x = car.x;
+    player.z = car.z;
+    player.footY = car.y;
+    player.yaw = wrapAngle(car.yaw + Math.PI);
+    player.bodyYaw = player.yaw;
+
+    // Gentle camera auto-center while driving forward unless holding Alt
+    const freeLookHeld = !!(keys['AltLeft'] || keys['AltRight']);
+    if (!freeLookHeld && absSpd > 2.0 && !dragging) {
+      this.lookYaw += (0 - this.lookYaw) * Math.min(1, dt * 3.2);
+      this.lookPitch += (-0.05 - this.lookPitch) * Math.min(1, dt * 2.5);
+    }
+    const dChase = wrapAngle(car.yaw - this.chaseYaw);
+    this.chaseYaw = wrapAngle(this.chaseYaw + dChase * Math.min(1, dt * 6.5));
+
+    // Update live Digital Speedometer & Gear HUD (#drive-hud)
+    const mph = Math.round(absSpd * 2.237);
+    const mphEl = document.getElementById('dh-mph');
+    const gearEl = document.getElementById('dh-gear');
+    const rpmBar = document.getElementById('dh-rpm-bar');
+    const boostEl = document.getElementById('dh-boost-lbl');
+    let gear = 'P', rpmPct = 10;
+    if (car.speed < -0.4) { gear = 'R'; rpmPct = Math.min(95, 22 + (absSpd / 10.5) * 70); }
+    else if (absSpd < 0.4) { gear = gas ? '1' : 'P'; rpmPct = 12; }
+    else if (mph < 16) { gear = '1'; rpmPct = 25 + (mph / 16) * 70; }
+    else if (mph < 32) { gear = '2'; rpmPct = 30 + ((mph - 16) / 16) * 65; }
+    else if (mph < 48) { gear = '3'; rpmPct = 34 + ((mph - 32) / 16) * 62; }
+    else if (mph < 64) { gear = '4'; rpmPct = 38 + ((mph - 48) / 16) * 58; }
+    else { gear = '5'; rpmPct = Math.min(100, 46 + ((mph - 64) / 28) * 54); }
+    if (mphEl) mphEl.textContent = String(mph);
+    if (gearEl) {
+      gearEl.textContent = gear;
+      gearEl.style.background = gear === 'R' ? '#ff4d5a' : (boost ? '#00f2fe' : '#00e676');
+    }
+    if (rpmBar) rpmBar.style.width = `${Math.round(rpmPct)}%`;
+    if (boostEl) {
+      boostEl.textContent = drift ? 'DRIFTING' : (boost ? 'TURBO BOOST!' : (car.braking ? 'BRAKING' : 'DRIVE'));
+      boostEl.style.color = boost ? '#00f2fe' : (drift ? '#f5c841' : '#94a3b8');
+    }
+  }
+};
+
 function resetHeadGlance(snap = false) {
   player.targetGlanceYaw = 0;
   player.targetGlancePitch = 0;
@@ -108,6 +315,12 @@ function toggleBodyView() {
   if (btn) {
     btn.classList.toggle('active', player.thirdPerson);
     btn.textContent = player.thirdPerson ? '3RD [V]' : '1ST [V]';
+  }
+  if (typeof DriveSystem !== 'undefined' && DriveSystem.activeCar) {
+    DriveSystem.syncViewTag();
+    document.getElementById('mode-pill').textContent = player.thirdPerson ? '3RD CHASE' : '1ST COCKPIT';
+    showToast(player.thirdPerson ? '🚗 3RD-PERSON CHASE CAMERA — Cruise Lower Manhattan & Brooklyn Bridge!' : '🚗 1ST-PERSON INTERIOR COCKPIT — Look around the cabin & watch the steering wheel turn!');
+    return;
   }
   document.getElementById('mode-pill').textContent = player.thirdPerson ? '3RD RUST' : 'FPS WALK';
   showToast(player.thirdPerson ? 'RUST 3RD-PERSON BODY — Click screen to turn 360°, hold [Alt] to Free-Look, [Ctrl] to Crouch' : '1ST-PERSON RUST FPS — Click screen for 360° look, [Alt] Free-Look, [Ctrl] Crouch');
@@ -253,6 +466,12 @@ function rideElevator(nx, ny, nz, nyaw, title) {
 
 // Helper to apply mouse look delta cleanly (supports both normal 360° turn & Rust Alt Free-Look!)
 function applyFPSLookDelta(dx, dy, sens) {
+  if (typeof DriveSystem !== 'undefined' && DriveSystem.activeCar) {
+    const maxY = player.thirdPerson ? Math.PI : 1.58;
+    DriveSystem.lookYaw = Math.max(-maxY, Math.min(maxY, DriveSystem.lookYaw - dx * sens));
+    DriveSystem.lookPitch = Math.max(-0.52, Math.min(0.48, DriveSystem.lookPitch - dy * sens));
+    return;
+  }
   const freeLook = !!(keys['AltLeft'] || keys['AltRight']);
   if (freeLook) {
     player.freeLookYaw = Math.max(-RUST_MOVE.freeLookMax, Math.min(RUST_MOVE.freeLookMax, player.freeLookYaw - dx * sens));
@@ -332,6 +551,7 @@ glCanvas.addEventListener('wheel', e => {
 }, { passive: false });
 
 function travelToMonument(mon) {
+  if (typeof DriveSystem !== 'undefined' && DriveSystem.activeCar) DriveSystem.exit(true);
   const fade = document.getElementById('travel-fade');
   document.getElementById('travel-title').textContent = `SUBWAY TRANSIT → ${mon.short}`;
   document.getElementById('travel-sub').textContent = `${mon.name} (${getGridCoord(mon.x, mon.z)})`;
@@ -372,6 +592,12 @@ function updatePlayerMovement(dt) {
     player.glanceVelY += (((player.glancePitch - prevGP) * invDt) - player.glanceVelY) * Math.min(1, dt * 10);
   }
   if (camMode !== 'fps' || isModalOpen()) return;
+
+  // If currently driving a NYC vehicle, run arcade-sim driving physics instead of on-foot movement!
+  if (typeof DriveSystem !== 'undefined' && DriveSystem.activeCar) {
+    DriveSystem.update(dt);
+    return;
+  }
 
   // 2. Smooth Keyboard Body Turning (← / → arrows rotate body while A/D strafe!)
   if (keys['ArrowLeft'])  player.yaw = wrapAngle(player.yaw + RUST_MOVE.turnKeySpeed * dt);
@@ -501,6 +727,34 @@ function computeCamera() {
     const camTgt = [orbit.targetX, orbit.targetY, orbit.targetZ];
     const activeYaw = Math.atan2(-(camTgt[0] - camPos[0]), -(camTgt[2] - camPos[2]));
     return { camPos, camTgt, activeYaw, viewPitch: orbit.pitch };
+  }
+
+  if (typeof DriveSystem !== 'undefined' && DriveSystem.activeCar) {
+    const car = DriveSystem.activeCar;
+    const ca = Math.cos(car.yaw), sa = Math.sin(car.yaw);
+    if (player.thirdPerson) {
+      // Smooth 3rd-Person Chase Camera trailing behind the moving vehicle
+      const chaseViewYaw = wrapAngle(DriveSystem.chaseYaw + Math.PI + DriveSystem.lookYaw);
+      const chasePitch = Math.max(-0.55, Math.min(0.45, -0.18 + DriveSystem.lookPitch));
+      const cp = Math.cos(chasePitch), sp = Math.sin(chasePitch);
+      const fx = -Math.sin(chaseViewYaw) * cp, fy = sp, fz = -Math.cos(chaseViewYaw) * cp;
+      let camDist = 6.6;
+      for (let st = 1.2; st <= 6.6; st += 0.45) {
+        if (collidesAt(car.x - fx * st, car.z - fz * st, car.y + 1.4)) { camDist = Math.max(2.2, st - 0.5); break; }
+      }
+      const camPos = [car.x - fx * camDist, Math.max(car.y + 1.1, car.y + 2.45 - fy * camDist * 0.55), car.z - fz * camDist];
+      const camTgt = [car.x + fx * 10.0, car.y + 1.25 + fy * 4.0, car.z + fz * 10.0];
+      return { camPos, camTgt, activeYaw: chaseViewYaw, viewPitch: chasePitch };
+    }
+    // 1st-Person US Left-Side Driver Seat Cockpit Camera (lx = +0.42, lz = -0.16 inside cabin!)
+    const seatX = car.x + 0.42 * ca - 0.16 * sa;
+    const seatZ = car.z - 0.42 * sa - 0.16 * ca;
+    const seatY = car.y + (car.seatH || 1.18) + Math.sin(performance.now() * 0.018) * Math.min(0.012, Math.abs(car.speed) * 0.0006);
+    const cockYaw = wrapAngle(car.yaw + Math.PI + DriveSystem.lookYaw + player.glanceYaw * 0.5);
+    const cockPitch = Math.max(-0.55, Math.min(0.50, DriveSystem.lookPitch + player.glancePitch * 0.5));
+    const cp = Math.cos(cockPitch), sp = Math.sin(cockPitch);
+    const fx = -Math.sin(cockYaw) * cp, fy = sp, fz = -Math.cos(cockYaw) * cp;
+    return { camPos: [seatX, seatY, seatZ], camTgt: [seatX + fx * 10, seatY + fy * 10, seatZ + fz * 10], activeYaw: cockYaw, viewPitch: cockPitch };
   }
 
   const baseEyeH = 1.82 - player.crouchAmt * 0.62 - player.landDip;

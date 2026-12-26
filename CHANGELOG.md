@@ -5,7 +5,22 @@ For plain-English instructions on how to tweak any visual or gameplay setting ad
 
 ---
 
-## Step 29 — Interactive 3D Office & Datacenter Interior Designer Studio inside QuantInvests HQ *(current)*
+## Step 30 — Drivable NYC Vehicles, Arcade-Sim Driving Physics & Detailed 3D Vehicle Cockpit Interiors *(current)*
+- **What changed:**
+  - **6 Live Drivable NYC Vehicles across Broad St & Wall St (`DRIVABLE_CARS` & `DriveSystem` in `js/movement.js`, `js/world.js`, `js/story.js`)**:
+    - Converted all 6 curbside Wall Street & Broad Street vehicles (*Black Wall St Town Car*, *NYC Yellow Medallion Cab*, *Silver Executive Sport Sedan*, *Black Executive SUV* outside Café Bellini, *Navy Wall St Sedan*, and *East Wall St Yellow Cab*) into **live drivable 3D vehicles** you can walk up to and enter/exit anytime with **`[E]`**!
+    - Implemented smooth arcade-sim driving physics: torque-curved **`W/S`** throttle/braking/reverse, speed-sensitive **`A/D`** steering (never spins in place), **`Space`** handbrake drift, **`Shift`** Turbo Sport Boost, **`H`** dual-tone NYC Car Horn (`SoundFX.carHorn()` + `SoundFX.engineStart()`), multi-point bumper building collision sliding, and full elevation tracking up the **Brooklyn Bridge Viaduct (`0m → 16m`)**!
+  - **Detailed 3D Vehicle Cockpit Interior (`drawVehicleInterior()` in `js/main.js`) & Smooth Chase Camera (`[V]`)**:
+    - **`1ST [V]` Interior Cockpit View:** Sits in the US left-side driver seat with your car's painted sloped **hood** visible ahead, sculpted **leather dashboard cowl**, glowing live **digital RPM/speed instrument cluster**, **QuantInvests Nav infotainment screen** (`TEX.qiScreen`), glowing **NYC TLC Taxi Fare Meter** (in Yellow Cabs!), **animated 12-segment 3D steering wheel** with **gloved hands gripping 9-and-3 and rotating smoothly as you steer**, animated **gear shifter stalk**, angled **A-pillars**, roof headliner, **rearview mirror**, side door panels + **wing mirrors**, and **leather passenger seat** when you look around!
+    - **`3RD [V]` Smooth Follow Chase Camera:** Trails smoothly behind your sculpted 3D car with mouse-look orbit and live glowing headlights/taillights.
+  - **Live Digital Vehicle Speedometer & Gear HUD (`#drive-hud` in `index.html`, `styles.css`)**:
+    - Displays live **`MPH`**, automatic **`GEAR` (`P / R / 1–5`)**, glowing **`RPM` rev bar**, `DRIFTING / TURBO BOOST / BRAKING` indicator, and cockpit/chase mode pill!
+- **Files touched:** `js/graphics.js`, `js/world.js`, `js/movement.js`, `js/story.js`, `js/main.js`, `index.html`, `styles.css`, `CHANGELOG.md`, `TODO.md`, `PROJECT_STATUS.md`, `README.md`, `docs/BEGINNER_CUSTOMIZATION_GUIDE.md`.
+- **How to test:** Hard-refresh **http://127.0.0.1:8123/** (`Ctrl+Shift+R`), head down to Broad Street (outside Apt 4B, Café Bellini, or QuantInvests HQ), walk up to any parked **Yellow Cab**, **Black SUV**, or **Executive Sedan** and press **`[E]`** to hop into the 3D cockpit — press **`W/S/A/D`** to drive, **`Space`** to drift, **`Shift`** to boost, **`H`** to honk, **`[V]`** to toggle **1st-Person Cockpit ↔ 3rd-Person Chase**, and **`[E]`** to park and step out!
+
+---
+
+## Step 29 — Interactive 3D Office & Datacenter Interior Designer Studio inside QuantInvests HQ (`147e0db`)
 - **What changed:**
   - **Live Architectural Material, Theme & Lighting Customizer (`DESIGN_THEMES`, `DESIGN_FLOORS`, `DESIGN_ACCENTS`, `DESIGN_LIGHTS` in `js/story.js`)**:
     - Added **`3. Interior Designer 🎨`** tab inside **`QI HQ [B]`** with **4 one-click interior themes** (*Cyberpunk Quant*, *Wall St Mahogany*, *Clean-Room AI Lab*, *Noir Crimson Lounge*) plus independent mix-and-match controls for **4 Floor Finishes** (*Obsidian Slate*, *Italian Marble*, *Warm Walnut Hardwood*, *Datacenter Perf-Tile*), **6 LED Accent Colors** (Cyan, Emerald, Gold, Violet, Crimson, Arctic White), and **4 Ceiling Lighting Moods** (*Bright Studio*, *Tactical Cyan*, *Warm Executive*, *Moody Cold-Aisle*) — updating the 3D HQ floor overlay, perimeter LED baseboards, overhead light bars & themed props instantaneously!

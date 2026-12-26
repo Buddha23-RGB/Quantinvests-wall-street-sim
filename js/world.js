@@ -1911,16 +1911,7 @@ function buildStreetDetails() {
     addEllipsoid(baseWorld, 'solid', tx - 0.60, 4.45, tz + 0.55, 1.10, 0.95, 1.10, 0, [0.16, 0.31, 0.17], 0, 8, 5);
   }
 
-  // 7. Sculpted Curbside Parked Wall Street Vehicles (True Cylindrical Wheels & Aerodynamic Hulls!)
-  const addParkedCar = (cx, cz, rotY, bodyCol, type = 'sedan') => {
-    drawSculptedVehicle(baseWorld, cx, 0.16, cz, rotY, type, { bodyCol, parked: true });
-  };
-  addParkedCar( 6.6,  64.0,  0.0,        [0.10, 0.12, 0.16], 'sedan'); // Black Wall St Town Car on Broad St
-  addParkedCar( 6.8,  74.0,  0.0,        [0.96, 0.74, 0.10], 'cab');   // Parked Yellow Medallion Cab on Broad St
-  addParkedCar( 7.0,  86.0,  0.0,        [0.34, 0.38, 0.44], 'sedan'); // Silver Executive Sedan
-  addParkedCar(-18.2, 72.0,  Math.PI,    [0.11, 0.13, 0.17], 'suv');   // Black Executive SUV on West Broad St
-  addParkedCar( 74.0, 23.2,  Math.PI/2,  [0.12, 0.15, 0.22], 'sedan'); // Navy Wall St Sedan on Wall St East
-  addParkedCar( 86.0, 23.4,  Math.PI/2,  [0.96, 0.74, 0.10], 'cab');   // Yellow Medallion Cab on Wall St East
+  // 7. Curbside Wall Street Vehicles are now LIVE DRIVABLE VEHICLES managed by DriveSystem (js/movement.js) & drawn dynamically in js/main.js!
 }
 
 buildManhattanWorld();

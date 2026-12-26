@@ -26,7 +26,10 @@ document.addEventListener('keydown', e => {
   if (e.code === 'KeyJ') { e.preventDefault(); if (typeof StoryDialogue !== 'undefined') StoryDialogue.toggleJournal(); return; }
   if (isModalOpen()) return;
   if (e.code === 'KeyF') { player.actionKick = 1.0; NPCSystem.fireEMP(); return; }
-  if (e.code === 'KeyH') { player.actionKick = 0.85; NPCSystem.useMedkit(); return; }
+  if (e.code === 'KeyH') {
+    if (typeof DriveSystem !== 'undefined' && DriveSystem.activeCar) { DriveSystem.honk(); return; }
+    player.actionKick = 0.85; NPCSystem.useMedkit(); return;
+  }
   if (e.code === 'KeyL') { e.preventDefault(); togglePointerLock(); return; }
   if (e.code === 'KeyV') { e.preventDefault(); toggleBodyView(); return; }
   if (e.code === 'KeyN') { e.preventDefault(); MarketEventSystem.triggerNext(); return; }
@@ -275,6 +278,146 @@ function drawRustHumanoid(dynG, x, y, z, rotY, cfg) {
   }
 }
 
+// Detailed 3D Vehicle Interior Cockpit Renderer (1st-Person Driving View!)
+// Draws painted exterior hood, leather dashboard, glowing digital gauges, QuantInvests Nav screen,
+// animated 12-segment steering wheel + gloved 9-and-3 hands, gear shifter, A-pillars, rearview mirror & passenger seat!
+function drawVehicleInterior(car, timeSec) {
+  const cab = [], cabG = { solid: cab };
+  const scr = [];
+  const ca = Math.cos(car.yaw), sa = Math.sin(car.yaw);
+  const wp3 = (lx, ly, lz) => [car.x + lx * ca + lz * sa, car.y + ly, car.z - lx * sa + lz * ca];
+  const isSuv = car.type === 'suv';
+  const isCab = car.type === 'cab';
+  const baseY = isSuv ? 0.18 : 0.0;
+
+  const leather = [0.11, 0.12, 0.14];
+  const dashTop = [0.08, 0.09, 0.11];
+  const trimCol = [0.22, 0.25, 0.29];
+  const chrome  = [0.74, 0.78, 0.82];
+  const accent  = isCab ? [0.98, 0.78, 0.14] : [0.00, 0.95, 1.00];
+  const glove   = [0.14, 0.13, 0.13];
+  const skin    = [0.78, 0.61, 0.49];
+
+  // 1. Visible Painted Sloped Hood extending out beyond the windshield (in exact car paint color!)
+  const hY = 0.90 + baseY;
+  const hBL = wp3(-0.78, hY, 0.76), hBR = wp3(0.78, hY, 0.76);
+  const hFL = wp3(-0.70, hY - 0.12, 2.15), hFR = wp3(0.70, hY - 0.12, 2.15);
+  pushQ(cab, hBL, hBR, hFR, hFL, [0, 0.98, 0.15], [0,0],[1,0],[1,1],[0,1], car.bodyCol, 0);
+  // Subtle raised hood contour lines + chrome nose ornament
+  addLimbSegment(cabG, 'solid', wp3(-0.42, hY + 0.015, 0.82), wp3(-0.38, hY - 0.10, 2.08), 0.025, 0.020, 5, [car.bodyCol[0]*1.15, car.bodyCol[1]*1.15, car.bodyCol[2]*1.15]);
+  addLimbSegment(cabG, 'solid', wp3( 0.42, hY + 0.015, 0.82), wp3( 0.38, hY - 0.10, 2.08), 0.025, 0.020, 5, [car.bodyCol[0]*1.15, car.bodyCol[1]*1.15, car.bodyCol[2]*1.15]);
+
+  // 2. Sculpted Leather Dashboard Cowl, Hooded Digital Instrument Cluster & Center Infotainment Console
+  const [dx, dy, dz] = wp3(0, 0.82 + baseY, 0.56);
+  addBox(cabG, 'solid', dx, dy, dz, 1.54, 0.30, 0.46, dashTop, { rotY: car.yaw });
+  const [tx, ty, tz] = wp3(0, 0.84 + baseY, 0.34);
+  addBox(cabG, 'solid', tx, ty, tz, 1.50, 0.035, 0.04, accent, { rotY: car.yaw, emissive: 0.85 }); // Ambient cabin LED strip
+  // Hooded Driver Instrument Cluster Binnacle (directly in front of steering wheel at lx = +0.42!)
+  const [gx, gy, gz] = wp3(0.42, 0.99 + baseY, 0.50);
+  addBox(cabG, 'solid', gx, gy, gz, 0.44, 0.16, 0.24, leather, { rotY: car.yaw });
+  const [gsx, gsy, gsz] = wp3(0.42, 0.97 + baseY, 0.38);
+  addBox(cabG, 'solid', gsx, gsy, gsz, 0.38, 0.11, 0.03, [0.04, 0.08, 0.14], { rotY: car.yaw });
+  // Live Speed & RPM Glowing Bars inside the 3D Instrument Cluster!
+  const rpmFrac = Math.min(1.0, Math.abs(car.speed) / Math.max(1, car.maxSpd));
+  const [rsx, rsy, rsz] = wp3(0.42, 0.99 + baseY, 0.36);
+  addBox(cabG, 'solid', rsx, rsy, rsz, 0.32 * Math.max(0.15, rpmFrac), 0.035, 0.02, car.boost ? [0.00, 0.96, 1.00] : [0.00, 0.92, 0.50], { rotY: car.yaw, emissive: 1.0 });
+
+  // Center Infotainment Navigation Display (TEX.qiScreen) + Yellow TLC Taxi Meter if Yellow Cab!
+  const [nx, ny, nz] = wp3(-0.02, 0.94 + baseY, 0.44);
+  addBox(cabG, 'solid', nx, ny, nz, 0.36, 0.23, 0.06, trimCol, { rotY: car.yaw });
+  // Screen quad facing back toward driver (-Z in car space!)
+  const sw = 0.16, sh = 0.095;
+  const sBL = wp3(-0.02 + sw, 0.94 + baseY - sh, 0.405), sBR = wp3(-0.02 - sw, 0.94 + baseY - sh, 0.405);
+  const sTL = wp3(-0.02 + sw, 0.94 + baseY + sh, 0.405), sTR = wp3(-0.02 - sw, 0.94 + baseY + sh, 0.405);
+  pushQ(scr, sBL, sBR, sTR, sTL, [-sa, 0, -ca], [0,1],[1,1],[1,0],[0,0], [1,1,1], 0.92);
+  if (isCab) {
+    const [mx, my, mz] = wp3(-0.02, 1.11 + baseY, 0.48);
+    addBox(cabG, 'solid', mx, my, mz, 0.24, 0.10, 0.12, [0.14, 0.14, 0.16], { rotY: car.yaw });
+    addBox(cabG, 'solid', mx - sa * 0.06, my, mz - ca * 0.06, 0.19, 0.05, 0.02, [1.0, 0.82, 0.14], { rotY: car.yaw, emissive: 1.0 });
+  }
+
+  // 3. Center Console, Cupholders & Animated Automatic Gear Shifter Stalk (tilts with R / P / D!)
+  const [ccx, ccy, ccz] = wp3(0.0, 0.62 + baseY, 0.08);
+  addBox(cabG, 'solid', ccx, ccy, ccz, 0.30, 0.22, 0.92, leather, { rotY: car.yaw });
+  const shiftTilt = car.speed < -0.4 ? 0.06 : (car.speed > 0.4 ? -0.05 : 0.0);
+  const shBase = wp3(0.02, 0.72 + baseY, 0.22);
+  const shTop  = wp3(0.02, 0.87 + baseY, 0.22 + shiftTilt);
+  addLimbSegment(cabG, 'solid', shBase, shTop, 0.016, 0.014, 6, chrome);
+  addEllipsoid(cabG, 'solid', shTop[0], shTop[1], shTop[2], 0.036, 0.028, 0.042, car.yaw, leather, 0, 7, 4);
+
+  // 4. ANIMATED 12-SEGMENT 3D STEERING WHEEL + DRIVER'S GLOVED HANDS GRIPPING 9-AND-3!
+  {
+    const swX = 0.42, swY = 0.92 + baseY, swZ = 0.20;
+    const swRad = 0.175;
+    const wheelAngle = car.steer * 1.95; // Smoothly turns up to ~112° left/right!
+    const tiltCos = Math.cos(0.32), tiltSin = Math.sin(0.32); // Authentic 18° driver steering column tilt
+    const swPt = (ang, r = swRad) => {
+      const lx = Math.cos(ang) * r;
+      const ly = Math.sin(ang) * r;
+      return wp3(swX + lx, swY + ly * tiltCos, swZ + ly * tiltSin);
+    };
+    // Steering column shaft + center horn boss + cyan QuantInvests badge
+    addLimbSegment(cabG, 'solid', wp3(swX, swY + 0.02, swZ + 0.26), wp3(swX, swY, swZ + 0.02), 0.038, 0.044, 8, trimCol);
+    const hubC = wp3(swX, swY, swZ);
+    addEllipsoid(cabG, 'solid', hubC[0], hubC[1], hubC[2], 0.058, 0.058, 0.035, car.yaw, leather, 0, 8, 5);
+    addEllipsoid(cabG, 'solid', hubC[0] - sa * 0.03, hubC[1], hubC[2] - ca * 0.03, 0.022, 0.022, 0.012, car.yaw, accent, 0.95, 6, 4);
+    // 12-segment circular steering wheel rim
+    for (let i = 0; i < 12; i++) {
+      const a0 = wheelAngle + (i / 12) * Math.PI * 2;
+      const a1 = wheelAngle + ((i + 1) / 12) * Math.PI * 2;
+      addLimbSegment(cabG, 'solid', swPt(a0), swPt(a1), 0.019, 0.019, 6, (i === 2 || i === 3) ? accent : leather, (i === 2 || i === 3) ? 0.35 : 0);
+    }
+    // 3 Sport Spokes rotating with steering wheel
+    for (const spAng of [0, Math.PI, -Math.PI / 2]) {
+      addLimbSegment(cabG, 'solid', hubC, swPt(wheelAngle + spAng, swRad - 0.01), 0.016, 0.014, 6, chrome);
+    }
+    // Driver's Left & Right Gloved Hands & Forearms physically gripping the wheel at 9-and-3!
+    const lGrip = swPt(wheelAngle + 0.10, swRad);         // Left side (+lx)
+    const rGrip = swPt(wheelAngle + Math.PI - 0.10, swRad); // Right side (-lx)
+    addLimbSegment(cabG, 'solid', wp3(swX + 0.34, swY - 0.26, swZ - 0.24), lGrip, 0.042, 0.032, 7, [0.24, 0.28, 0.23]);
+    addLimbSegment(cabG, 'solid', wp3(swX - 0.34, swY - 0.26, swZ - 0.24), rGrip, 0.042, 0.032, 7, [0.24, 0.28, 0.23]);
+    addEllipsoid(cabG, 'solid', lGrip[0], lGrip[1], lGrip[2], 0.036, 0.034, 0.040, car.yaw, glove, 0, 7, 4);
+    addEllipsoid(cabG, 'solid', rGrip[0], rGrip[1], rGrip[2], 0.036, 0.034, 0.040, car.yaw, glove, 0, 7, 4);
+    addEllipsoid(cabG, 'solid', lGrip[0], lGrip[1] + 0.015, lGrip[2], 0.022, 0.018, 0.022, car.yaw, skin, 0, 6, 3);
+    addEllipsoid(cabG, 'solid', rGrip[0], rGrip[1] + 0.015, rGrip[2], 0.022, 0.018, 0.022, car.yaw, skin, 0, 6, 3);
+  }
+
+  // 5. Angled A-Pillars, Roof Headliner, Suspended Rearview Mirror, Side Doors, Wing Mirrors & Passenger Seat!
+  const roofY = (isSuv ? 1.68 : 1.42) + (isSuv ? 0 : 0);
+  for (const sgn of [-1, 1]) {
+    // Angled A-pillars framing the windshield
+    addLimbSegment(cabG, 'solid', wp3(sgn * 0.78, 0.90 + baseY, 0.74), wp3(sgn * 0.68, roofY, 0.14), 0.048, 0.042, 6, dashTop);
+    // Interior door panels & armrests on left & right sides
+    const [dpx, dpy, dpz] = wp3(sgn * 0.84, 0.74 + baseY, -0.05);
+    addBox(cabG, 'solid', dpx, dpy, dpz, 0.10, 0.44, 1.38, leather, { rotY: car.yaw });
+    // Exterior side wing mirrors visible right outside both front windows!
+    const mP = wp3(sgn * 1.02, 0.96 + baseY, 0.56);
+    addLimbSegment(cabG, 'solid', wp3(sgn * 0.84, 0.92 + baseY, 0.58), mP, 0.022, 0.022, 5, trimCol);
+    addEllipsoid(cabG, 'solid', mP[0], mP[1], mP[2], 0.09, 0.06, 0.06, car.yaw, car.bodyCol, 0, 7, 4);
+  }
+  // Roof headliner visor strip & suspended center rearview mirror
+  const [rfx, rfy, rfz] = wp3(0, roofY + 0.02, -0.22);
+  addBox(cabG, 'solid', rfx, rfy, rfz, 1.42, 0.06, 0.92, [0.16, 0.17, 0.19], { rotY: car.yaw });
+  const [rmx, rmy, rmz] = wp3(0, roofY - 0.12, 0.24);
+  addLimbSegment(cabG, 'solid', wp3(0, roofY, 0.20), [rmx, rmy + 0.04, rmz], 0.015, 0.015, 5, trimCol);
+  addBox(cabG, 'solid', rmx, rmy, rmz, 0.26, 0.075, 0.04, [0.09, 0.13, 0.18], { rotY: car.yaw });
+  // Leather Passenger Seat & Headrest on the right side (lx = -0.42) when you glance right!
+  const [psx, psy, psz] = wp3(-0.42, 0.86 + baseY, -0.34);
+  addBox(cabG, 'solid', psx, psy, psz, 0.48, 0.62, 0.16, leather, { rotY: car.yaw });
+  addEllipsoid(cabG, 'solid', psx, psy + 0.40, psz, 0.15, 0.12, 0.08, car.yaw, leather, 0, 7, 4);
+
+  if (cab.length) {
+    gl.bindBuffer(gl.ARRAY_BUFFER, dynBuf);
+    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(cab), gl.DYNAMIC_DRAW);
+    bindDraw(dynBuf, TEX.solid, cab.length / 12, 1.0);
+  }
+  if (scr.length) {
+    gl.bindBuffer(gl.ARRAY_BUFFER, dynBuf);
+    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(scr), gl.DYNAMIC_DRAW);
+    bindDraw(dynBuf, TEX.qiScreen, scr.length / 12, 1.0);
+  }
+}
+
 // Sculpted Anatomical First-Person Forearms, Fingered Gloved Hands & Live QuantInvests AI iPad!
 // Uses true angled tapered sleeves (addLimbSegment) & sculpted palms/knuckles/fingers (ZERO blocky hands!)
 function drawFPSViewmodel(camPos, activeYaw, pitch, timeSec, ms) {
@@ -477,7 +620,8 @@ function frame(now) {
   gl.useProgram(prog);
   gl.enable(gl.DEPTH_TEST); gl.disable(gl.CULL_FACE);
 
-  const proj = mat4Perspective(62 * Math.PI/180, glCanvas.width/glCanvas.height, 0.25, 1400);
+  const nearClip = (typeof DriveSystem !== 'undefined' && DriveSystem.activeCar && !player.thirdPerson) ? 0.12 : 0.25;
+  const proj = mat4Perspective(62 * Math.PI/180, glCanvas.width/glCanvas.height, nearClip, 1400);
   const vp = mat4Mul(proj, mat4LookAt(camPos, camTgt, [0,1,0]));
   gl.uniformMatrix4fv(loc.uVP, false, vp);
   gl.uniform3fv(loc.uCamPos, camPos);
@@ -544,8 +688,8 @@ function frame(now) {
   addBox(dynG, 'solid', -99.0, 2.75, 19.0, 1.1, 0.7, 1.5, [0.22, 0.34, 0.28], { rotY: Math.sin(now * 0.0014) * 1.1 });
   addBox(dynG, 'solid', -99.0, 3.15, 19.0, 0.28, 0.22, 0.28, [0.20, 1.0, 0.45], { emissive: 1.0 });
 
-  // User's Articulated Rust-Style Survivor Body (Independent bodyYaw hip-follow + Alt Free-Look head + Crouch + Sprint Lean!)
-  {
+  // User's Articulated Rust-Style Survivor Body (hidden when seated inside a drivable NYC vehicle!)
+  if (!(typeof DriveSystem !== 'undefined' && DriveSystem.activeCar)) {
     const userRotY = player.bodyYaw + Math.PI;
     const userStride = Math.sin(player.bobPhase) * player.strideAmt;
     const heldCol = ms.inv.red ? [1.0, 0.24, 0.18] : ms.inv.blue ? [0.22, 0.66, 1.0] : ms.inv.green ? [0.22, 0.95, 0.42] : [0.00, 0.95, 0.76];
@@ -736,6 +880,19 @@ function frame(now) {
     drawVehicle(dynG, vx, tr.y, vz, rotY, tr.type);
   }
 
+  // Live Drivable NYC Vehicles (All 6 Broad St & Wall St cars — Press [E] to enter & drive!)
+  if (typeof DRIVABLE_CARS !== 'undefined') {
+    const activeCar = (typeof DriveSystem !== 'undefined') ? DriveSystem.activeCar : null;
+    for (const car of DRIVABLE_CARS) {
+      const isCockpit = (car === activeCar && camMode === 'fps' && !player.thirdPerson);
+      if (isCockpit) continue; // Rendered with detailed 3D interior cockpit instead of opaque exterior windshield!
+      drawSculptedVehicle(dynG, car.x, car.y, car.z, car.yaw, car.type, {
+        bodyCol: car.bodyCol,
+        parked: car !== activeCar
+      });
+    }
+  }
+
   // Loot Crates
   if (showRustProps) {
     for (const c of lootCrates) {
@@ -812,9 +969,13 @@ function frame(now) {
     gl.depthMask(true); gl.disable(gl.BLEND);
   }
 
-  // Rust-Style 1st-Person Gloved Arms & Held Tool Viewmodel (rendered last with fresh depth buffer!)
+  // 1st-Person Vehicle Interior Cockpit OR Rust-Style Gloved Arms & AI iPad Viewmodel!
   if (camMode === 'fps' && !player.thirdPerson) {
-    drawFPSViewmodel(camPos, activeYaw, viewPitch, timeSec, ms);
+    if (typeof DriveSystem !== 'undefined' && DriveSystem.activeCar) {
+      drawVehicleInterior(DriveSystem.activeCar, timeSec);
+    } else {
+      drawFPSViewmodel(camPos, activeYaw, viewPitch, timeSec, ms);
+    }
   }
 
   // Tick QuantInvests HQ Passive Yield, Autonomous AI Engine, Market Catalysts, Story Missions, AI Companion iPad & Auto-Save

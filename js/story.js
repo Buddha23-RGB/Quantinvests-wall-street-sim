@@ -78,8 +78,20 @@ const MonumentSystem = {
 // =========================================================================
 function getInteractable() {
   if (camMode !== 'fps' || mapOpen) return null;
+  if (typeof DriveSystem !== 'undefined' && DriveSystem.activeCar) {
+    return { type: 'exit-car', label: `EXIT ${DriveSystem.activeCar.name.toUpperCase()}` };
+  }
   const px = player.x, py = player.footY, pz = player.z;
   const ms = MonumentSystem;
+
+  // 0. Drivable NYC Vehicles (Walk up to any curbside Wall St / Broad St car & press [E] to drive!)
+  if (typeof DRIVABLE_CARS !== 'undefined') {
+    for (const car of DRIVABLE_CARS) {
+      if (Math.hypot(px - car.x, pz - car.z) < 3.8 && Math.abs(py - car.y) < 2.2) {
+        return { type: 'enter-car', car, label: `DRIVE ${car.name.toUpperCase()} (COCKPIT & CHASE VIEW)` };
+      }
+    }
+  }
 
   // 1. Collectible Pickups (Fuses & Keycards)
   for (const pk of pickups) {
@@ -211,6 +223,14 @@ function getInteractable() {
 function doInteract() {
   const t = getInteractable(); if (!t) return;
   const ms = MonumentSystem;
+
+  if (t.type === 'enter-car') {
+    if (typeof DriveSystem !== 'undefined') DriveSystem.enter(t.car);
+    return;
+  } else if (t.type === 'exit-car') {
+    if (typeof DriveSystem !== 'undefined') DriveSystem.exit(false);
+    return;
+  }
 
   if (t.type === 'pickup') {
     t.pk.taken = true;
@@ -2470,6 +2490,7 @@ const SaveSystem = {
     QuantHQSystem.design = { floor: 'slate', accent: 'cyan', light: 'tactical', items: [] };
     QuantHQSystem.save();
     QuantHQSystem.rebuild3D();
+    if (typeof DriveSystem !== 'undefined') DriveSystem.resetCars();
     MonumentSystem.reset();
     showToast('🔄 RUN RESET — Back in 40 Broad St Apartment 4B, puzzles & missions restored!');
   },

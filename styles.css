@@ -133,6 +133,30 @@ canvas#gl { display: block; width: 100vw; height: 100vh; }
 #interact-prompt { display: none; position: fixed; top: 55%; left: 50%; transform: translateX(-50%); padding: 7px 14px; font-size: 12px; font-weight: 800; letter-spacing: 0.7px; text-transform: uppercase; pointer-events: none; z-index: 22; border-left: 3px solid #ffc83d; }
 #toast { position: fixed; bottom: 64px; left: 50%; transform: translateX(-50%); padding: 8px 14px; font-size: 12px; font-weight: 700; border-left: 4px solid #e0a832; opacity: 0; transition: opacity 0.22s; pointer-events: none; z-index: 30; text-align: center; }
 
+/* Live Drivable Vehicle Digital Dashboard HUD */
+#drive-hud {
+  display: none; position: fixed; bottom: 58px; left: 50%; transform: translateX(-50%);
+  width: min(410px, 90vw); padding: 8px 12px; z-index: 24;
+  border-top: 2px solid #00f2fe; border-radius: 6px;
+  background: rgba(7, 11, 20, 0.90); backdrop-filter: blur(8px);
+  flex-direction: column; gap: 5px; pointer-events: none;
+}
+#drive-hud.active { display: flex; }
+.dh-top { display: flex; justify-content: space-between; align-items: center; font-family: monospace; font-size: 10px; font-weight: 900; color: #00f2fe; letter-spacing: 0.8px; }
+#dh-view-tag { color: #f5c841; }
+.dh-mid { display: flex; align-items: center; gap: 12px; }
+.dh-speed { font-family: monospace; font-size: 26px; font-weight: 900; color: #f8fafc; line-height: 1; min-width: 82px; }
+.dh-speed small { font-size: 10px; color: #94a3b8; margin-left: 4px; }
+.dh-gear {
+  width: 30px; height: 30px; border-radius: 4px; display: flex; align-items: center; justify-content: center;
+  font-family: monospace; font-size: 15px; font-weight: 900; color: #070b14; background: #00e676;
+}
+.dh-rpm-wrap { flex: 1; display: flex; flex-direction: column; gap: 4px; }
+.dh-rpm-lbl { display: flex; justify-content: space-between; font-family: monospace; font-size: 9px; font-weight: 800; color: #94a3b8; }
+.dh-rpm-track { height: 7px; background: rgba(255,255,255,0.12); border-radius: 3px; overflow: hidden; }
+#dh-rpm-bar { height: 100%; width: 12%; background: linear-gradient(90deg, #00e676, #f5c841, #ff4d5a); transition: width 0.08s linear; }
+.dh-hint { font-size: 9.5px; color: #94a3b8; text-align: center; letter-spacing: 0.2px; }
+
 /* Bottom-Right Rust Bars */
 #hud-bars { position: fixed; bottom: 12px; right: 12px; width: 196px; display: flex; flex-direction: column; gap: 5px; z-index: 20; pointer-events: none; }
 .sbar { height: 20px; background: rgba(17,20,23,0.88); border: 1px solid rgba(255,255,255,0.1); position: relative; overflow: hidden; }

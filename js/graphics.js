@@ -105,7 +105,9 @@ const SoundFX = {
   trade() { this.tone(880, 1175, 0.07, 'sine', 0.032); },
   subwayChime() { this.tone(587, 587, 0.14, 'sine', 0.045); this.tone(440, 440, 0.18, 'sine', 0.045, 0.14); },
   marketBull() { this.tone(523, 523, 0.11, 'triangle', 0.06); this.tone(659, 659, 0.11, 'triangle', 0.06, 0.09); this.tone(784, 1046, 0.18, 'sine', 0.065, 0.18); },
-  marketCrash() { this.tone(440, 293, 0.16, 'sawtooth', 0.065); this.tone(330, 185, 0.24, 'sawtooth', 0.07, 0.14); }
+  marketCrash() { this.tone(440, 293, 0.16, 'sawtooth', 0.065); this.tone(330, 185, 0.24, 'sawtooth', 0.07, 0.14); },
+  engineStart() { this.tone(68, 128, 0.26, 'sawtooth', 0.055); this.tone(95, 76, 0.34, 'triangle', 0.05, 0.22); },
+  carHorn() { this.tone(392, 390, 0.28, 'sawtooth', 0.055); this.tone(494, 492, 0.28, 'sawtooth', 0.050); }
 };
 
 

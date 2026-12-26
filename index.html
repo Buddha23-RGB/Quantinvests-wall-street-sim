@@ -179,6 +179,23 @@
   <div id="interact-prompt" class="panel">PRESS [E]</div>
   <div id="toast" class="panel"></div>
 
+  <!-- Live Vehicle Cockpit / Chase Driving HUD (Digital Speedometer, Gear & Controls) -->
+  <div id="drive-hud" class="panel">
+    <div class="dh-top">
+      <span id="dh-car-name">NYC YELLOW CAB</span>
+      <span id="dh-view-tag">1ST COCKPIT [V]</span>
+    </div>
+    <div class="dh-mid">
+      <div class="dh-speed"><span id="dh-mph">0</span><small>MPH</small></div>
+      <div class="dh-gear" id="dh-gear">P</div>
+      <div class="dh-rpm-wrap">
+        <div class="dh-rpm-lbl"><span>RPM</span><span id="dh-boost-lbl">READY</span></div>
+        <div class="dh-rpm-track"><div id="dh-rpm-bar"></div></div>
+      </div>
+    </div>
+    <div class="dh-hint">W/S Gas/Brake • A/D Steer • Space Drift • Shift Boost • H Horn • V Cockpit/Chase • E Exit</div>
+  </div>
+
   <!-- Bottom-Right Rust Bars -->
   <div id="hud-bars">
     <div class="sbar"><div id="bar-hp" class="sfill" style="width:100%; background:#5a8f3b;"></div><div class="slbl"><span>HEALTH</span><span id="val-hp">100</span></div></div>
