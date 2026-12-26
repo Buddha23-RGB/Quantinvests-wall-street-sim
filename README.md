@@ -38,8 +38,8 @@ Open **`http://127.0.0.1:8123/`** in your browser.
 
 ## Learn & Teach ANY Subject (Plug-and-Play Curriculum Engine!)
 Want to learn about **Python, Real Estate, US History, Biology, Medicine, Spanish, Law, or Exam Prep** while exploring 3D Lower Manhattan?
-- **Zero-Code In-Game Builder:** Press **`T`** (`Roadmap [T]`), switch between built-in subjects (*Wall Street & Quantitative Finance* or *Coding, WebGL & AI Engineering*), or click **`+ Add / Import Subject`** to create/paste your own lessons & quizzes right inside the browser (with 1-click **`Export JSON`** to share!).
-- **Full Step-by-Step Guide:** Read **[docs/ADD_CURRICULUM_SUBJECT.md](docs/ADD_CURRICULUM_SUBJECT.md)** for the complete schema, 15 zero-code 3D triggers, and a 30-second AI prompt to generate any new subject pack!
+- **Zero-Code In-Game Builder:** Press **`T`** (`Roadmap [T]`), switch between **3 built-in subjects** (*Wall Street & Quantitative Finance*, *Coding, WebGL & AI Engineering*, or ***Personal AI: Motherboards, Servers & Datacenters***), or click **`+ Add / Import Subject`** to create/paste your own lessons & quizzes right inside the browser (with 1-click **`Export JSON`** to share!).
+- **Full Step-by-Step Guides:** Read **[docs/ADD_CURRICULUM_SUBJECT.md](docs/ADD_CURRICULUM_SUBJECT.md)** for the curriculum schema & AI generator prompt, and **[docs/PERSONAL_AI_HARDWARE_BLUEPRINT.md](docs/PERSONAL_AI_HARDWARE_BLUEPRINT.md)** for the complete 26-item Motherboard, Server & Personal AI Datacenter parts blueprint!
 
 ---
 
@@ -74,7 +74,8 @@ We wrote detailed guides so anyone can understand, customize, and expand this ga
 - **[CONTRIBUTING.md](CONTRIBUTING.md)** — **Start here to build mods or open a PR!** Exact 8-module architecture, 5 WebGL1 golden rules, and copy-paste step-by-step recipes to add new enterable buildings, procedural textures, 3D mobster/NPC characters, dialogue choices, and AI Companion hints.
 - **[docs/BEGINNER_CUSTOMIZATION_GUIDE.md](docs/BEGINNER_CUSTOMIZATION_GUIDE.md)** — Plain-English cookbook showing exact file names & settings to tweak sky colors, traffic, interiors, `HEAD_GLANCE` feel, outfits, market catalysts, audio, and HUD colors.
 - **[docs/AI_COMPANION_IPAD.md](docs/AI_COMPANION_IPAD.md)** — Deep dive into the AI Companion iPad (`AgentFace`, `MIND` constellation, `VOICE` HUD, live announcements, and held 3D tablet).
-- **[PROJECT_STATUS.md](PROJECT_STATUS.md)** • **[CHANGELOG.md](CHANGELOG.md)** • **[TODO.md](TODO.md)** — Full step-by-step history (`Steps 1–26`), current status, and open community ideas.
+- **[docs/PERSONAL_AI_HARDWARE_BLUEPRINT.md](docs/PERSONAL_AI_HARDWARE_BLUEPRINT.md)** — **Build your own Personal AI!** Complete 4-tier real-world parts list covering Motherboards, VRMs, GPUs, 4U Rack Servers, 100GbE Fiber, UPS Power & Datacenter Cooling.
+- **[PROJECT_STATUS.md](PROJECT_STATUS.md)** • **[CHANGELOG.md](CHANGELOG.md)** • **[TODO.md](TODO.md)** — Full step-by-step history (`Steps 1–27`), current status, and open community ideas.
 - **[docs/NYSE_MOCKUP_SPEC.md](docs/NYSE_MOCKUP_SPEC.md)** • **[docs/USER_EVOLUTION_ROADMAP.md](docs/USER_EVOLUTION_ROADMAP.md)** — Architectural dimensions & 6-rank evolution design docs.
 
 ---

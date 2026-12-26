@@ -521,4 +521,196 @@ registerCurriculumSubject({
   ]
 });
 
+// =========================================================================
+// BUILT-IN SUBJECT 3: PERSONAL AI HARDWARE — MOTHERBOARDS, SERVERS & DATACENTERS (10 LESSONS)
+// Full real-world hardware reference & crafting blueprint: docs/PERSONAL_AI_HARDWARE_BLUEPRINT.md
+// =========================================================================
+registerCurriculumSubject({
+  id: 'personal_ai_hardware',
+  name: 'Personal AI: Motherboards, Servers & Datacenters',
+  icon: '🖥️',
+  tagline: 'Learn every real-world component needed to build a Motherboard, Multi-GPU AI Server & Private Personal AI Datacenter (10 Lessons)',
+  author: 'Core Hardware Curriculum',
+  ranks: [
+    { id: 1, short: '1. Tinkerer',     title: 'Rank 1: Bare-Metal Hardware Tinkerer',      minDone: 0,  era: 'PCB & Silicon' },
+    { id: 2, short: '2. PC Builder',   title: 'Rank 2: Multi-GPU Workstation Builder',     minDone: 2,  era: 'Local Node' },
+    { id: 3, short: '3. SysAdmin',     title: 'Rank 3: Linux & Storage Systems Engineer',  minDone: 4,  era: '4U Rack Server' },
+    { id: 4, short: '4. GPU Engineer', title: 'Rank 4: Tensor Cluster & Cooling Engineer', minDone: 6,  era: 'Liquid Cluster' },
+    { id: 5, short: '5. Net Architect',title: 'Rank 5: 100GbE Fiber & Power Architect',    minDone: 8,  era: 'Private Co-Lo' },
+    { id: 6, short: '6. AI Founder',   title: 'Rank 6: Sovereign Personal AI Founder',     minDone: 10, era: '24/7 AI DC' }
+  ],
+  tasks: [
+    {
+      id: 'aihw1', stage: 1, lesson: 'Lesson 1: Motherboard PCB, Chipset & VRM Power Phases',
+      spot: 'bull', monument: 'Charging Bull Plaza (Starter Tech)',
+      worldGoal: 'Collect starter hardware/scrap or inspect the Motherboard blueprint in docs/PERSONAL_AI_HARDWARE_BLUEPRINT.md',
+      worldTrigger: 'always_ready',
+      rewardScrap: 60, rewardCash: 2500, badge: 'Motherboard Engineer',
+      quiz: {
+        q: 'What is the job of the VRM (Voltage Regulator Module — MOSFETs, chokes & capacitors) on an AI motherboard?',
+        opts: [
+          'It steps 12V PSU power down into ultra-clean ~1.0–1.3V at high current so the CPU stays stable under heavy AI loads',
+          'It stores AI model weights permanently when the power is turned off',
+          'It connects the monitor cable directly to the internet router'
+        ],
+        ans: 0,
+        why: 'Strong, well-cooled VRM phases deliver clean, ripple-free voltage so high-wattage CPUs never throttle or crash.'
+      }
+    },
+    {
+      id: 'aihw2', stage: 2, lesson: 'Lesson 2: Host CPU & PCIe Gen5 Lanes (The Data Highway)',
+      spot: 'cafe', monument: 'Café Bellini (Broad St Tech Drop)',
+      worldGoal: 'Explore Café Bellini or review why server CPUs (EPYC/Threadripper/Xeon) matter for multi-GPU AI rigs',
+      worldTrigger: 'always_ready',
+      rewardScrap: 70, rewardCash: 3500, badge: 'PCIe Lane Architect',
+      quiz: {
+        q: 'Why do multi-GPU AI servers prefer server/workstation CPUs (64–128 PCIe lanes) over consumer desktop CPUs (20–24 lanes)?',
+        opts: [
+          'More PCIe lanes let 4–8 GPUs, NVMe SSDs, and 100GbE NICs run at full bandwidth simultaneously without bottlenecking',
+          'Consumer CPUs cannot run Linux or Python',
+          'Server CPUs do not require electricity or cooling'
+        ],
+        ans: 0,
+        why: 'Each GPU wants x8 or x16 PCIe lanes; workstation/server CPUs prevent lane starvation across GPUs, NVMe storage, and networking.'
+      }
+    },
+    {
+      id: 'aihw3', stage: 3, lesson: 'Lesson 3: GPU VRAM Capacity & Memory Bandwidth (#1 AI Factor)',
+      spot: 'qiHQ', monument: 'QuantInvests.com HQ',
+      worldGoal: 'Inspect your HQ compute space or collect an NVDA Tensor GPU pickup in Lower Manhattan',
+      worldTrigger: 'always_ready',
+      rewardScrap: 85, rewardCash: 5000, badge: 'Tensor GPU Specialist',
+      quiz: {
+        q: 'When running a local Large Language Model (LLM) on your own GPU, what primarily determines maximum model size and generation speed (tokens/sec)?',
+        opts: [
+          'VRAM capacity determines how large a model fits in GPU memory; VRAM memory bandwidth determines token generation speed',
+          'Only the RGB lighting color and fan size on the graphics card',
+          'The refresh rate of your desktop monitor'
+        ],
+        ans: 0,
+        why: 'LLM token generation is memory-bandwidth bound: weights must fit in VRAM, and faster VRAM bandwidth directly yields higher tokens/sec.'
+      }
+    },
+    {
+      id: 'aihw4', stage: 4, lesson: 'Lesson 4: ECC DDR5 System RAM & Multi-Channel Memory',
+      spot: 'lobby', monument: '11 Wall St Tech Lobby',
+      worldGoal: 'Walk into 11 Wall St Lobby and learn why 24/7 AI servers rely on ECC memory',
+      worldTrigger: 'always_ready',
+      rewardScrap: 90, rewardCash: 6000, badge: 'Memory Integrity Pro',
+      quiz: {
+        q: 'Why do production AI servers use ECC (Error-Correcting Code) DDR5 RAM instead of standard desktop RAM?',
+        opts: [
+          'ECC automatically detects and corrects single-bit memory flips, preventing silent data corruption and crashes during 24/7 AI runs',
+          'ECC RAM makes Wi-Fi signals travel through concrete walls',
+          'Standard RAM cannot store numbers larger than 100'
+        ],
+        ans: 0,
+        why: 'On large 128GB–1TB+ server memory pools running 24/7, ECC catches cosmic-ray/electrical bit flips before they corrupt models or crash the OS.'
+      }
+    },
+    {
+      id: 'aihw5', stage: 5, lesson: 'Lesson 5: NVMe Gen5 SSDs, RAID/ZFS & Fast Model Loading',
+      spot: 'fultonInt', monument: 'Fulton Transit Hub Concourse',
+      worldGoal: 'Visit Fulton Oculus or learn how enterprise NVMe storage feeds 70B+ parameter weights & vector databases',
+      worldTrigger: 'always_ready',
+      rewardScrap: 100, rewardCash: 7500, badge: 'NVMe Storage Builder',
+      quiz: {
+        q: 'Why are enterprise NVMe M.2 / U.2 SSDs with Power-Loss Protection (PLP) critical for a Personal AI server?',
+        opts: [
+          'They load 40–400GB AI checkpoints in seconds (7–14 GB/s) and protect databases from corruption if power cuts out',
+          'They replace the GPU so you never need VRAM',
+          'They are slower than spinning hard drives to save heat'
+        ],
+        ans: 0,
+        why: 'Fast NVMe arrays eliminate cold-start delays when swapping LLMs, while PLP capacitors safely flush in-flight writes during blackouts.'
+      }
+    },
+    {
+      id: 'aihw6', stage: 6, lesson: 'Lesson 6: 80+ Titanium PSUs, 240V Circuits & Electrical Fuses',
+      spot: 'subway', monument: 'B1 Subway Power Substation',
+      worldGoal: 'Visit the B1 Subway Fuse Breaker Box [E] to see why clean power & circuit sizing make or break an AI rig',
+      worldTrigger: 'power_on',
+      rewardScrap: 120, rewardCash: 9000, badge: 'Power Systems Engineer',
+      quiz: {
+        q: 'Why do high-wattage multi-GPU AI racks run on 208V/240V circuits with 80+ Titanium PSUs instead of a single standard 120V bedroom outlet?',
+        opts: [
+          'A standard 120V/15A circuit safely delivers only ~1,440W continuous, whereas 240V doubles power capacity at lower current and higher PSU efficiency',
+          'Because GPUs only work when plugged into subway third rails',
+          'Because 120V outlets cannot power cooling fans'
+        ],
+        ans: 0,
+        why: 'Following the 80% continuous electrical load rule, a single 120V/15A breaker trips easily with 2+ GPUs; 240V circuits deliver clean, efficient headroom.'
+      }
+    },
+    {
+      id: 'aihw7', stage: 7, lesson: 'Lesson 7: Thermal Engineering — Airflow, Liquid Loops & BTUs',
+      spot: 'battery', monument: 'Battery Park Harbor Waterfront',
+      worldGoal: 'Visit Battery Park Harbor and master how datacenters remove kilowatts of sustained GPU heat',
+      worldTrigger: 'always_ready',
+      rewardScrap: 130, rewardCash: 10000, badge: 'Thermal & Liquid Pro',
+      quiz: {
+        q: 'If your Personal AI server rack draws 2,000 Watts continuously under load, roughly how much heat must your room or liquid cooling loop remove?',
+        opts: [
+          'Virtually all 2,000 Watts (~6,824 BTU/hr) turns directly into heat that must be exhausted or chilled',
+          'Zero heat — electricity turns entirely into text tokens',
+          'Only about 10 Watts, equal to one LED bulb'
+        ],
+        ans: 0,
+        why: 'By conservation of energy, ~100% of electrical power consumed by silicon becomes heat (~3.412 BTU/hr per Watt), making airflow/cooling essential.'
+      }
+    },
+    {
+      id: 'aihw8', stage: 8, lesson: 'Lesson 8: 4U Rackmount Chassis, BMC/IPMI & Hot-Swap Redundancy',
+      spot: 'trading', monument: 'NYSE Server & Trading Complex',
+      worldGoal: 'Explore the NYSE complex and learn how 4U rackmount servers stay online 24/7 without a monitor attached',
+      worldTrigger: 'always_ready',
+      rewardScrap: 145, rewardCash: 12500, badge: '4U Rack SysAdmin',
+      quiz: {
+        q: 'What does an out-of-band BMC / IPMI management chip on a server motherboard allow you to do?',
+        opts: [
+          'Power-cycle the server, view BIOS screens, mount ISO installers, and monitor fan/temp sensors remotely even if the OS is frozen',
+          'Double the physical size of the server rack automatically',
+          'Mine gold bullion from the Federal Reserve vault'
+        ],
+        ans: 0,
+        why: 'BMC/IPMI is a tiny independent computer inside the motherboard that lets you recover and manage headless rack servers from anywhere.'
+      }
+    },
+    {
+      id: 'aihw9', stage: 9, lesson: 'Lesson 9: 100GbE SmartNICs, Optical Fiber & Top-of-Rack Switches',
+      spot: 'bridge', monument: 'Brooklyn Bridge Optical Relay',
+      worldGoal: 'Walk the Brooklyn Bridge (or collect Co-Lo Optical Fiber) to learn how multi-node AI clusters move data at light speed',
+      worldTrigger: 'always_ready',
+      rewardScrap: 160, rewardCash: 15000, badge: 'Optical Fiber Architect',
+      quiz: {
+        q: 'Why do multi-node AI clusters connect servers with 100GbE / InfiniBand NICs and optical fiber transceivers (QSFP28) instead of 1GbE copper?',
+        opts: [
+          'Distributed inference, RDMA memory sharing, and syncing 100GB+ weights would stall 100× slower on 1GbE copper',
+          'Optical fiber cables also carry 240V AC power to the GPUs',
+          '1GbE cables cannot carry JSON text'
+        ],
+        ans: 0,
+        why: 'High-throughput, low-latency optical switching with RDMA lets multiple servers act like a single unified AI supercomputer.'
+      }
+    },
+    {
+      id: 'aihw10', stage: 10, lesson: 'Lesson 10: UPS Battery Backup, Zero-Trust Security & Your Local AI Stack',
+      spot: 'fedVault', monument: 'Federal Reserve / Sovereign Vault',
+      worldGoal: 'Combine Online UPS backup, private Zero-Trust access & local inference (vLLM / llama.cpp) to complete your Sovereign Personal AI Datacenter!',
+      worldTrigger: 'visit_hq',
+      rewardScrap: 250, rewardCash: 30000, badge: 'Sovereign AI Founder',
+      quiz: {
+        q: 'What is the main advantage of running your own Private Personal AI stack (Online UPS + Local LLM Inference + Vector DB + Zero-Trust VPN/P2P)?',
+        opts: [
+          '100% data privacy, zero per-token API lock-in, full model customization, and resilient 24/7 uptime even during cloud outages',
+          'It guarantees you never need to update software ever again',
+          'It eliminates the need for a motherboard or power supply'
+        ],
+        ans: 0,
+        why: 'Owning your bare-metal AI stack gives complete sovereignty over your private knowledge, agents, costs, and reliability.'
+      }
+    }
+  ]
+});
+
 CurriculumRegistry.loadCustomSubjects();

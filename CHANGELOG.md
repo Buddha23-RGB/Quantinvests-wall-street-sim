@@ -5,7 +5,24 @@ For plain-English instructions on how to tweak any visual or gameplay setting ad
 
 ---
 
-## Step 26 — Authentic NYC MTA Subway Entrances, B1 Wall St Station, Industrial Underground Tunnels & Upgraded R142 `4/5` Train *(current)*
+## Step 27 — Personal AI Hardware Parts Blueprint & Built-In 10-Lesson Curriculum (`Motherboards, Servers & Datacenters`) *(current)*
+- **What changed:**
+  - **Complete Real-World Personal AI Hardware Parts Reference ([docs/PERSONAL_AI_HARDWARE_BLUEPRINT.md](docs/PERSONAL_AI_HARDWARE_BLUEPRINT.md))**:
+    - Documented **26 real-world hardware & infrastructure items** across 4 progressive tiers so players can learn exactly how to build their own Personal AI from bare silicon to a 24/7 private datacenter:
+      1. **Tier 1 — Motherboard & Bare-Metal Core** (`PCB & Chipset`, `VRM Power Phases`, `High-Lane Server CPU`, `PCIe Gen5 Lanes`, `ECC DDR5 RAM`, `NVMe Gen5 SSDs`, `BIOS/UEFI + BMC/IPMI`, `PTM7950 Thermal Interface`).
+      2. **Tier 2 — Multi-GPU AI Compute Node** (`High-VRAM Tensor GPUs`, `Shielded Gen5 Risers`, `NVLink / PCIe / RDMA Fabric`, `80+ Titanium PSUs`, `Liquid Cooling Loops`, `High-Static-Pressure Airflow`).
+      3. **Tier 3 — 4U Rackmount Server & Cluster** (`4U/8U Chassis & Rails`, `Dual-Socket & Hot-Swap N+1 PSUs`, `100GbE/400GbE SmartNICs`, `QSFP28 Optical Fiber`, `Top-of-Rack Switch`, `42U Cabinet & Metered PDUs`, `Shared ZFS/NVMe Vector Storage Array`).
+      4. **Tier 4 — Private Personal AI Datacenter** (`240V/3-Phase Sub-Panel & Breakers`, `Online Double-Conversion UPS & ATS`, `Hot/Cold-Aisle Liquid CDU Chiller`, `Dual-ISP Zero-Trust Overlay`, `Local Inference Stack: vLLM / llama.cpp / Vector DB / Agents`).
+  - **Built-In Playable 3rd Curriculum Subject (`js/curriculum.js`)**:
+    - Added **`🖥️ Personal AI: Motherboards, Servers & Datacenters`** (`personal_ai_hardware`) with **6 Hardware Ranks** (`Tinkerer` → `AI Founder`) and **10 interactive lessons + knowledge checks** playable immediately inside **`Roadmap [T]`**.
+  - **Crafting Roadmap Queued in `TODO.md`**:
+    - Added the **Personal AI Hardware Workbench & Craftable Motherboard/Server/Datacenter Parts** milestone to `TODO.md` alongside the **Lower Manhattan Sewer System**.
+- **Files touched:** `docs/PERSONAL_AI_HARDWARE_BLUEPRINT.md`, `js/curriculum.js`, `TODO.md`, `CHANGELOG.md`, `PROJECT_STATUS.md`, `README.md`.
+- **How to test:** Hard-refresh **http://127.0.0.1:8123/** (`Ctrl+Shift+R`), press **`[T]`** (`Roadmap [T]`), and switch the subject dropdown to **`🖥️ Personal AI: Motherboards, Servers & Datacenters`** to explore all 10 hardware lessons & quizzes!
+
+---
+
+## Step 26 — Authentic NYC MTA Subway Entrances, B1 Wall St Station, Industrial Underground Tunnels & Upgraded R142 `4/5` Train (`13527cf`)
 - **What changed:**
   - **Authentic NYC MTA Street Subway Entrances (`addSubwayKiosk()` in `js/world.js`)**:
     - Rebuilt all 3 Manhattan subway entrances (**Wall St & Broad**, **Trinity / Broadway**, **Fulton Hub**) with **raised granite foundation curbs**, **open dark-green cast-iron balustrade railings** (vertical balusters & newel posts), **fluted lamp posts** crowned by **true spherical glowing emerald-green MTA globes** (`addEllipsoid` + white lower glass collar), **sheltering weather canopy hoods**, illuminated double-sided `SUBWAY • WALL ST 4 5 / J Z` archways, yellow ADA curb threshold pads, and **continuous brushed-steel stair handrails**!

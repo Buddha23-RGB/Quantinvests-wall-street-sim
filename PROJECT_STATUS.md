@@ -2,7 +2,7 @@
 
 **Last Updated:** 2026-12-26  
 **Repository:** `quantinvests-wall-street-3d` *(MIT Open-Source — zero external CDNs, zero backend dependencies, 100% fictional mock telemetry)*  
-**Current Milestone:** **Step 26 Complete — Authentic NYC MTA Subway Entrances, Steel-Ribbed Tunnels & Sliding-Door R142 `4/5` Train!**  
+**Current Milestone:** **Step 27 Complete — Personal AI Hardware Blueprint & Built-In 10-Lesson Motherboard/Server/Datacenter Curriculum!**  
 **Runtime & Security Verification:**
 - All `8` classic JS modules (`graphics.js`, `world.js`, `movement.js`, `curriculum.js`, `story.js`, `pipeline.js`, `companion.js`, `main.js`) pass `node -c` with zero errors.
 - Full IP, secret, and external-CDN audit passed (`0` API keys, `0` credentials, `0` private endpoints, `0` proprietary trading algorithms).
@@ -21,7 +21,7 @@
 | **Voiced Noir Storytelling & Dialogue (`[J]` / `[E]`)** | Complete | `js/story.js` — Character voice acting (`VOICE_CAST` / `VoiceActors` Web Speech TTS for Don Sal, Marco, Vinny & 4-Act Narrator with `Voice: ON/OFF` & `Replay`), Double Espresso HP/Stamina buff, Syndicate Intel Deal & 4-Act Wall Street Chronicle |
 | **2D / 3D Pipeline Map (`[P]`)** | Complete | `js/pipeline.js` — Giant `15.6m × 5.2m` HQ Cinema Wall Screen, `2D Studio Flow`, `3D Brain Space` (`CONVEYOR`/`SPHERE`, `60s Tour`, `War Room`), `Safety Net HUD`, Shock Sandbox & Time-Travel DVR |
 | **AI Companion iPad OS (`[C] / Alt+C`)** | Complete | `js/companion.js`, [docs/AI_COMPANION_IPAD.md](docs/AI_COMPANION_IPAD.md) — Enlarged live 3D held tablet (`TEX.ipadScreen`), 7-layer 60 FPS `AgentFace`, `HoloMessageCard` hints/announcements, `MIND` force-directed constellation, `VOICE` 32-bar/oscilloscope HUD & 7-Persona Roster |
-| **Plug-and-Play Curriculum Subjects (`[T]`)** | Complete | `js/curriculum.js`, [docs/ADD_CURRICULUM_SUBJECT.md](docs/ADD_CURRICULUM_SUBJECT.md) — Switch between built-in Finance & Coding/AI tracks, or add ANY topic via the zero-code in-game builder / JSON importer / `registerCurriculumSubject()` |
+| **Plug-and-Play Curriculum Subjects (`[T]`)** | Complete | `js/curriculum.js`, [docs/ADD_CURRICULUM_SUBJECT.md](docs/ADD_CURRICULUM_SUBJECT.md), [docs/PERSONAL_AI_HARDWARE_BLUEPRINT.md](docs/PERSONAL_AI_HARDWARE_BLUEPRINT.md) — Switch between **3 built-in tracks** (*Wall Street Finance*, *Coding/WebGL/AI*, and ***Personal AI: Motherboards, Servers & Datacenters***), or add ANY topic via the zero-code in-game builder / JSON importer |
 | **Open-Source Community Toolkit** | Complete | [LICENSE](LICENSE) (MIT), [README.md](README.md), [CONTRIBUTING.md](CONTRIBUTING.md), [docs/ADD_CURRICULUM_SUBJECT.md](docs/ADD_CURRICULUM_SUBJECT.md), `.github/` PR & Issue templates, [docs/BEGINNER_CUSTOMIZATION_GUIDE.md](docs/BEGINNER_CUSTOMIZATION_GUIDE.md) |
 
 ---
