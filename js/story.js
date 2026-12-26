@@ -114,8 +114,8 @@ function getInteractable() {
     }
   }
 
-  // 2. B1 Subway Electric Fuse Breaker Box (X=-6, Z=-17.3, Y=-5.8)
-  if (Math.hypot(px - (-6.0), pz - (-16.6)) < 3.2 && py < -3.0) {
+  // 2. B1 Subway Electric Fuse Breaker Box (X=-6, Z=-17.3, Y=-5.8 ONLY — never triggers from B2 Sewer!)
+  if (Math.hypot(px - (-6.0), pz - (-16.6)) < 3.2 && py < -3.0 && py > -7.5) {
     return {
       type: 'breaker',
       label: ms.powerTimer > 0
@@ -159,7 +159,7 @@ function getInteractable() {
   }
 
   // 8. Recyclers (B1 Subway X=-23.5, Z=-13.5 OR Trinity Safe Zone X=-96, Z=24)
-  const nearSubRec = Math.hypot(px - (-23.5), pz - (-13.5)) < 3.4 && py < -3.0;
+  const nearSubRec = Math.hypot(px - (-23.5), pz - (-13.5)) < 3.4 && py < -3.0 && py > -7.5;
   const nearTriRec = Math.hypot(px - (-96.0), pz - 24.0) < 3.8 && Math.abs(py) < 2.0;
   if (nearSubRec || nearTriRec) {
     return { type: 'recycler', label: ms.inv.tech > 0 ? `RECYCLE ${ms.inv.tech} TECH TRASH → +${ms.inv.tech * 40} SCRAP` : 'RECYCLER (LOOT CRATES FOR TECH TRASH FIRST)' };
@@ -212,7 +212,7 @@ function getInteractable() {
   if (Math.hypot(px - 7.8, pz - 94.4) < 3.6 && py > 11.5 && py < 17.0) {
     return { type: 'apt-down', label: 'TAKE APARTMENT ELEVATOR DOWN → BROAD ST (CAFÉ & HQ)' };
   }
-  if (Math.hypot(px - 4.2, pz - 86.0) < 3.6 && py < 2.2) {
+  if (Math.hypot(px - 4.2, pz - 86.0) < 3.6 && Math.abs(py - 0.24) < 2.0) {
     return { type: 'apt-up', label: 'RIDE APARTMENT ELEVATOR UP → MY LOFT (APT 4B)' };
   }
 
@@ -239,27 +239,27 @@ function getInteractable() {
     }
   }
 
-  // 11. Subway Fast-Travel Kiosk & MTA Station Agent Token Booth (B1)
-  if ((Math.hypot(px - 6.0, pz - (-11.0)) < 3.4 || Math.hypot(px - 11.2, pz - (-13.2)) < 3.4) && py < -3.0) {
+  // 11. Loot Crates (checked BEFORE passive transit kiosks so item boxes right in front of you ALWAYS pick up cleanly!)
+  for (const c of lootCrates) {
+    if (c.looted) continue;
+    if (Math.hypot(px - c.x, pz - c.z) < 3.8 && Math.abs(py - c.y) < 2.2) {
+      return { type: 'crate', crate: c, label: `PICK UP ${c.label}` };
+    }
+  }
+
+  // 11B. Subway Fast-Travel Kiosk & MTA Station Agent Token Booth (B1 ONLY: Y = -5.8!)
+  if ((Math.hypot(px - 6.0, pz - (-11.0)) < 3.4 || Math.hypot(px - 11.2, pz - (-13.2)) < 3.4) && py < -3.0 && py > -7.5) {
     return { type: 'subway', label: 'OPEN MTA SUBWAY TRANSIT & DESTINATION MAP' };
   }
 
-  // 11B. Interactive B1 4/5 Express Subway Train Boarding along Platform Edge (Z: 1.5..5.8)
-  if (py < -3.5 && pz >= 1.5 && pz <= 5.8 && px >= -24 && px <= 22) {
+  // 11C. Interactive B1 4/5 Express Subway Train Boarding along Platform Edge (B1 ONLY: Y = -5.8!)
+  if (py < -3.5 && py > -7.5 && pz >= 1.5 && pz <= 5.8 && px >= -24 && px <= 22) {
     const tr = window.subwayTrainState || { atPlatform: false };
     const stopNames = ['TRINITY SAFE ZONE', 'FULTON OCULUS HUB', 'BATTERY PARK HARBOR', 'QUANTINVESTS HQ'];
     const nextStop = stopNames[((window._trainStopIdx || 0)) % stopNames.length];
     return tr.atPlatform
       ? { type: 'board-train', label: `BOARD 4/5 EXPRESS DOORS OPEN → ${nextStop}` }
       : { type: 'board-train-wait', label: `4/5 EXPRESS APPROACHING (${nextStop}) — WAIT OR OPEN TRANSIT MAP` };
-  }
-
-  // 11. Loot Crates (generous 3.8m pickup radius so item boxes on sidewalks/floors are always easy to loot!)
-  for (const c of lootCrates) {
-    if (c.looted) continue;
-    if (Math.hypot(px - c.x, pz - c.z) < 3.8 && Math.abs(py - c.y) < 2.2) {
-      return { type: 'crate', crate: c, label: `PICK UP ${c.label}` };
-    }
   }
 
   // 12. Dynamic Rust World Event Crates (Landed Airdrops, Cargo Ship Deck Crates & Locked Crate, Orbital Satellite Wreck!)
