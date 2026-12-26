@@ -5,7 +5,24 @@ For plain-English instructions on how to tweak any visual or gameplay setting ad
 
 ---
 
-## Step 33 — Interactive 3D Hardware Inspector inside HQ & Specialty Field Hardware Drops (`ECC RAM`, `NVMe Gen5`, `240V Breaker`)
+## Step 34 — Structured Orthogonal Manhattan City-Block Grid, Full Block Sidewalks, 44 Intersections & Zero-Overlap Urban Planning
+- **What changed:**
+  - **Orthogonal 16-Road Lower Manhattan Street Grid (`ROADS` in `js/world.js`)**:
+    - Replaced the old slightly-slanted roads with a razor-sharp, axis-aligned **16-road Lower Manhattan network** (**9 East–West Streets**: *Beekman, Fulton, Liberty, Pine, Wall, Exchange Place, Beaver, Stone, Battery Loop* + **7 North–South Avenues**: *West, Church, Broadway, Broad, William, Water, South*) with exact curb endpoints and zero overhang stubs!
+    - Wall Street now terminates authentically at **Broadway & Trinity Church**; **Exchange Place** runs cleanly between Café Bellini/QuantInvests HQ/FDNY Ten House and NYPD 1st Precinct/Apt 4B; **Broad Street** runs dead-center over the B2 Broad St Sewer Trunk!
+  - **Automatic 44-Intersection Junction Pads & NYC Zebra Crosswalks (`buildManhattanWorld()` in `js/world.js`)**:
+    - Automatically computes every valid `(N–S, E–W)` road crossing inside Manhattan and lays down a flush dark-asphalt intersection pad plus crisp white NYC zebra crosswalks & stop bars on every outgoing arm!
+  - **Full City-Block Raised Manhattan Granite Sidewalks & Curbs (`STRUCTURED_BLOCKS` & `addBlockSidewalk()` in `js/world.js`)**:
+    - Every single city block across Lower Manhattan now sits on a continuous **walkable `Y = 0.24m` granite flagstone sidewalk** with pale granite curbstones strictly on road-facing edges — zero sidewalks ever cross a street or intersection, and automatic rectangular cutouts keep all 3 sunken B1 subway stairwells and the Federal Reserve / Fulton Oculus interiors 100% unobstructed!
+  - **Zero-Overlap Structured City-Block Skyscrapers & Aligned Street Furniture (`js/world.js`, `js/main.js`, `js/movement.js`)**:
+    - Replaced random jittered skyscraper scattering with clean architectural lot subdivision inside every city block (`3.2m`–`4.2m` pedestrian sidewalk setback on all 4 street edges, `2.6m` light-well alleys, 1F dark-granite retail/lobby plinths, `0` road/intersection overlaps verified mathematically!).
+    - Realigned all `TRAFFIC_SIGNALS`, `STREETLAMPS`, `STREET_TREES`, LinkNYC kiosks, bus shelters, hydrants, ADA tactile curb mats, `TRAFFIC_LANES` (added Liberty St traffic too!), and all 8 `DRIVABLE_CAR_SPAWNS` flush to the exact straight curbs!
+- **Files touched:** `js/world.js`, `js/main.js`, `js/movement.js`, `CHANGELOG.md`, `TODO.md`, `PROJECT_STATUS.md`, `README.md`.
+- **How to test:** Hard-refresh **http://127.0.0.1:8123/** (`Ctrl+Shift+R`), press **`[G]`** to inspect the structured orthogonal 16-road Blueprint grid, then switch to **`Exterior`** or **`Walk [FPS]`** to walk or drive down Broad St, Wall St, Exchange Place, Pine St, Liberty St, and Broadway — every building sits cleanly on a curbed granite sidewalk with zero road/intersection overlap!
+
+---
+
+## Step 33 — Interactive 3D Hardware Inspector inside HQ & Specialty Field Hardware Drops (`ECC RAM`, `NVMe Gen5`, `240V Breaker`) (`aa87865`)
 - **What changed:**
   - **Interactive 3D Crosshair Hover/Click Personal AI Hardware Inspector (`HW_3D_HITBOXES`, `QuantHQSystem.raycastHardware()` in `js/story.js`, `#hw-inspector` in `index.html`/`styles.css`, `js/main.js`, `js/movement.js`)**:
     - Aiming your crosshair directly at any of the **18 mounted 3D Personal AI Hardware components** on the HQ ESD Workbench (E-ATX PCB, VRM, CPU, ECC RAM, NVMe SSDs, BMC/IPMI, Dual Tensor GPUs, NVLink, 2400W PSU, 480mm Liquid Loop) OR the SE 42U Datacenter Rack (4U Chassis, 100GbE QSFP28 Fiber, 400GbE ToR Switch, 24-Bay ZFS Array, 240V Sub-Panel, Online UPS, Liquid CDU Chiller, Sovereign Local AI Beacon) highlights that exact 3D component with a pulsing translucent cyan box and pops up a live inline **`#hw-inspector`** spec tooltip — zero modal needed!

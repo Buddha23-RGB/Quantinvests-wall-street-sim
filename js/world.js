@@ -49,14 +49,24 @@ const BRIDGES = [
 ];
 
 const ROADS = [
-  { name: 'Wall Street',    x1: -120, z1: 28,   x2: 225,  z2: 34,   width: 18 },
-  { name: 'Broad Street',   x1: -10,  z1: 28,   x2: 4,    z2: 245,  width: 18 },
-  { name: 'Broadway',       x1: -92,  z1: -320, x2: -46,  z2: 245,  width: 22 },
-  { name: 'Nassau Street',  x1: -16,  z1: -310, x2: -10,  z2: -36,  width: 14 },
-  { name: 'Fulton Street',  x1: -230, z1: -185, x2: 225,  z2: -170, width: 18 },
-  { name: 'Water Street',   x1: 165,  z1: -290, x2: 120,  z2: 215,  width: 16 },
-  { name: 'Liberty Street', x1: -225, z1: -98,  x2: 175,  z2: -90,  width: 15 },
-  { name: 'Battery Loop',   x1: -165, z1: 218,  x2: 125,  z2: 242,  width: 18 }
+  // East–West Streets (straight, axis-aligned Manhattan grid — zero slant, zero clipping!)
+  { name: 'Wall Street',    x1: -86,  z1: 30,    x2: 210,  z2: 30,    width: 18 },
+  { name: 'Exchange Place', x1: -142, z1: 71.5,  x2: 194,  z2: 71.5,  width: 7.5 },
+  { name: 'Beaver Street',  x1: -142, z1: 112,   x2: 194,  z2: 112,   width: 15 },
+  { name: 'Stone Street',   x1: -142, z1: 172,   x2: 134,  z2: 172,   width: 15 },
+  { name: 'Battery Loop',   x1: -142, z1: 228,   x2: 125,  z2: 228,   width: 18 },
+  { name: 'Pine Street',    x1: -206, z1: -34,   x2: 194,  z2: -34,   width: 14 },
+  { name: 'Liberty Street', x1: -206, z1: -94,   x2: 194,  z2: -94,   width: 16 },
+  { name: 'Fulton Street',  x1: -206, z1: -205,  x2: 194,  z2: -205,  width: 16 },
+  { name: 'Beekman Street', x1: -206, z1: -255,  x2: 194,  z2: -255,  width: 15 },
+  // North–South Avenues (straight, axis-aligned Manhattan grid!)
+  { name: 'Broad Street',   x1: -8,   z1: 30,    x2: -8,   z2: 228,   width: 18 },
+  { name: 'Broadway',       x1: -76,  z1: -315,  x2: -76,  z2: 228,   width: 20 },
+  { name: 'Church Street',  x1: -142, z1: -310,  x2: -142, z2: 172,   width: 15 },
+  { name: 'West Street',    x1: -206, z1: -305,  x2: -206, z2: 125,   width: 16 },
+  { name: 'William Street', x1: 56,   z1: -315,  x2: 56,   z2: -34,   width: 14 },
+  { name: 'Water Street',   x1: 134,  z1: -310,  x2: 134,  z2: 210,   width: 18 },
+  { name: 'South Street',   x1: 194,  z1: -300,  x2: 194,  z2: 112,   width: 16 }
 ];
 
 // Walkable Underground Subway Tunnel Network (drawn on G-Map AND built in 3D!)
@@ -270,19 +280,19 @@ const MONUMENTS = [
   }
 ];
 
-// Live NYC Traffic Signal Definitions (rendered dynamically in js/main.js!)
+// Live NYC Traffic Signal Definitions (aligned cleanly to exact curb corners, rendered in js/main.js!)
 const TRAFFIC_SIGNALS = [
-  // Broad & Wall St 4-way hero intersection (axis: 'ew' = Wall St flow, 'ns' = Broad St flow)
-  { x: -19.5, z: 21.5, armDx:  4.6, armDz:  0.0, axis: 'ns' },
-  { x:   4.2, z: 21.5, armDx:  0.0, armDz:  4.4, axis: 'ew' },
-  { x: -19.5, z: 39.8, armDx:  0.0, armDz: -4.4, axis: 'ew' },
-  { x:   4.2, z: 39.8, armDx: -4.6, armDz:  0.0, axis: 'ns' },
-  // Wall St & Broadway (Trinity)
-  { x: -64.0, z: 20.5, armDx:  0.0, armDz:  4.4, axis: 'ew' },
-  { x: -64.0, z: 39.5, armDx: -4.6, armDz:  0.0, axis: 'ns' },
+  // Broad & Wall St 4-way hero intersection (curbs: X=-17/+1, Z=21/39)
+  { x: -18.2, z: 20.2, armDx:  4.6, armDz:  0.0, axis: 'ns' },
+  { x:   2.2, z: 20.2, armDx:  0.0, armDz:  4.4, axis: 'ew' },
+  { x: -18.2, z: 40.2, armDx:  0.0, armDz: -4.4, axis: 'ew' },
+  { x:   2.2, z: 40.2, armDx: -4.6, armDz:  0.0, axis: 'ns' },
+  // Wall St & Broadway (Trinity T-junction curbs: X=-66, Z=21/39)
+  { x: -64.8, z: 20.2, armDx:  0.0, armDz:  4.4, axis: 'ew' },
+  { x: -64.8, z: 40.2, armDx: -4.6, armDz:  0.0, axis: 'ns' },
   // Wall St & QuantInvests HQ Crossing
-  { x:  33.0, z: 39.5, armDx:  0.0, armDz: -4.2, axis: 'ew' },
-  { x:  49.0, z: 21.5, armDx:  0.0, armDz:  4.2, axis: 'ew' }
+  { x:  33.0, z: 40.2, armDx:  0.0, armDz: -4.2, axis: 'ew' },
+  { x:  49.0, z: 20.2, armDx:  0.0, armDz:  4.2, axis: 'ew' }
 ];
 
 const SPOTS = {
@@ -960,61 +970,125 @@ function buildManhattanWorld() {
   addPickup('fiber', 246.0, 16.85, -144.0, 'BRIDGE OPTICAL FIBER RELAY');
   addPickup('gpu',   250.0, 16.85, -148.0, 'BRIDGE TENSOR GPU CHIP');
 
-  // Clean Staggered Asphalt Roadways (zero intersection z-fighting!)
+  // Clean Staggered Orthogonal Asphalt Roadways (exact endpoints, zero overhang, zero z-fighting!)
   ROADS.forEach((r, idx) => {
-    const dx=r.x2-r.x1, dz=r.z2-r.z1, len=Math.hypot(dx,dz), angle=Math.atan2(dx,dz);
-    addBox(baseWorld, 'asphalt', (r.x1+r.x2)/2, 0.08 + idx * 0.005, (r.z1+r.z2)/2, r.width, 0.14, len+10, [1,1,1], { rotY: angle, uvTile: 16 });
+    const dx = r.x2 - r.x1, dz = r.z2 - r.z1, len = Math.hypot(dx, dz), angle = Math.atan2(dx, dz);
+    addBox(baseWorld, 'asphalt', (r.x1 + r.x2) / 2, 0.08 + idx * 0.003, (r.z1 + r.z2) / 2, r.width, 0.14, len, [1, 1, 1], { rotY: angle, uvTile: 16 });
   });
 
-  // Clean Asphalt Intersection Junction Pads, White Stop Bars & Crisp White NYC Zebra Crosswalks
+  // Automatic Intersection Junction Pads, White Stop Bars & Crisp White NYC Zebra Crosswalks at EVERY Road Crossing!
   const addCrosswalk = (cx, cz, horizontal, width, stopSide = 0) => {
     const count = Math.max(4, Math.floor(width / 2.2));
     for (let i = 0; i < count; i++) {
       const off = (i - (count - 1) / 2) * 2.1;
       const sx = horizontal ? cx + off : cx, sz = horizontal ? cz : cz + off;
-      addBox(baseWorld, 'solid', sx, 0.195, sz, horizontal ? 0.95 : 3.2, 0.03, horizontal ? 3.2 : 0.95, [0.92, 0.91, 0.87]);
+      addBox(baseWorld, 'solid', sx, 0.195, sz, horizontal ? 0.95 : 3.0, 0.03, horizontal ? 3.0 : 0.95, [0.92, 0.91, 0.87]);
     }
     if (stopSide !== 0) {
-      const bx = horizontal ? cx : cx + stopSide * 2.55;
-      const bz = horizontal ? cz + stopSide * 2.55 : cz;
-      addBox(baseWorld, 'solid', bx, 0.196, bz, horizontal ? width * 0.88 : 0.55, 0.03, horizontal ? 0.55 : width * 0.88, [0.94, 0.93, 0.90]);
+      const bx = horizontal ? cx : cx + stopSide * 2.45;
+      const bz = horizontal ? cz + stopSide * 2.45 : cz;
+      addBox(baseWorld, 'solid', bx, 0.196, bz, horizontal ? width * 0.88 : 0.52, 0.03, horizontal ? 0.52 : width * 0.88, [0.94, 0.93, 0.90]);
     }
   };
-  [
-    [-8, 30, 22, 22], [-78, 29, 24, 22], [148, 33, 20, 20], [-64, -178, 24, 22], [-68, -94, 24, 20]
-  ].forEach(([ix, iz, iw, id]) => {
-    addBox(baseWorld, 'solid', ix, 0.165, iz, iw, 0.04, id, [0.19, 0.20, 0.22]);
-  });
-  // Broad & Wall St 4-way crosswalks + white stop bars (NYSE / Federal Hall / QuantInvests HQ)
-  addCrosswalk(-8.5, 20.5, true, 16, -1);
-  addCrosswalk(-7.0, 40.5, true, 16,  1);
-  addCrosswalk(-19.5, 30.0, false, 15, -1);
-  addCrosswalk(4.5, 30.5, false, 15,  1);
-  // Wall St & Broadway (Trinity), QuantInvests HQ crossing, Fulton & Broadway
-  addCrosswalk(-64.0, 29.0, false, 15,  1);
-  addCrosswalk(-78.0, 18.0, true, 18, -1);
-  addCrosswalk(40.0, 32.0, false, 14,  0);
-  addCrosswalk(-64.0, -166.0, true, 18,  1);
+  const ewRoads = ROADS.filter(r => Math.abs(r.z1 - r.z2) < 0.1);
+  const nsRoads = ROADS.filter(r => Math.abs(r.x1 - r.x2) < 0.1);
+  for (const ew of ewRoads) {
+    for (const ns of nsRoads) {
+      const ix = ns.x1, iz = ew.z1;
+      const eMinX = Math.min(ew.x1, ew.x2) - 0.5, eMaxX = Math.max(ew.x1, ew.x2) + 0.5;
+      const nMinZ = Math.min(ns.z1, ns.z2) - 0.5, nMaxZ = Math.max(ns.z1, ns.z2) + 0.5;
+      if (ix < eMinX || ix > eMaxX || iz < nMinZ || iz > nMaxZ) continue;
+      if (!pointInPoly(ix, iz, MANHATTAN_POLY)) continue;
+      // Flush dark-asphalt intersection junction box covering both intersecting roads seamlessly!
+      addBox(baseWorld, 'solid', ix, 0.168, iz, ns.width + 0.4, 0.04, ew.width + 0.4, [0.19, 0.20, 0.22]);
+      // Crisp NYC Zebra Crosswalks on every outgoing arm of major intersections (skip ultra-narrow Exchange Pl outside Broad St)
+      if (ew.width >= 14) {
+        const hwX = ns.width * 0.5, hwZ = ew.width * 0.5;
+        if (iz - hwZ > nMinZ + 4) addCrosswalk(ix, iz - hwZ - 1.8, true,  ns.width - 2.2, -1);
+        if (iz + hwZ < nMaxZ - 4) addCrosswalk(ix, iz + hwZ + 1.8, true,  ns.width - 2.2,  1);
+        if (ix - hwX > eMinX + 4) addCrosswalk(ix - hwX - 1.8, iz, false, ew.width - 2.2, -1);
+        if (ix + hwX < eMaxX - 4) addCrosswalk(ix + hwX + 1.8, iz, false, ew.width - 2.2,  1);
+      }
+    }
+  }
+  // Dedicated Mid-Block Pedestrian Crosswalk fronting QuantInvests.com HQ & Federal Hall on Wall St
+  addCrosswalk(40.0, 30.0, false, 15.0, 0);
 
-  // Raised Manhattan Granite Sidewalks & Crisp Granite Curb Edges (walkable at Y=0.24m!)
-  const SIDEWALKS = [
-    [-3.0, 20.6, 56.0, 3.6, 's'],   // NYSE & 11 Wall North Sidewalk (Wall St curb)
-    [52.0, 20.2, 36.0, 3.8, 's'],   // Federal Hall North Sidewalk (Wall St curb)
-    [106.0, 19.2, 68.0, 4.8, 's'],  // East Wall St North Sidewalk
-    [-67.0, 41.2, 92.0, 5.8, 'n'],  // Wall St South Sidewalk (West of Broad)
-    [41.0, 40.8, 44.0, 5.4, 'n'],   // QuantInvests.com HQ North Plaza Sidewalk
-    [102.0, 41.5, 74.0, 5.6, 'n'],  // East Wall St South Sidewalk
-    [-23.5, 92.0, 7.0, 102.0, 'e'], // Broad St West Sidewalk
-    [11.5, 92.0, 7.2, 102.0, 'w']   // Broad St East Sidewalk
+  // Raised Manhattan Granite Sidewalks & Crisp Granite Curb Edges for EVERY City Block (Zero Road Crossing!)
+  // Helper: lays a walkable Y=0.24m granite sidewalk slab with curbstones only on road-facing edges,
+  // automatically splitting cleanly around sunken subway stairs or lower-floor monument interiors!
+  const addSidewalkRect = (x0, x1, z0, z1, curbs = '') => {
+    const w = x1 - x0, d = z1 - z0;
+    if (w < 1.0 || d < 1.0) return;
+    const cx = (x0 + x1) * 0.5, cz = (z0 + z1) * 0.5;
+    addBox(baseWorld, 'sidewalk', cx, 0.12, cz, w, 0.24, d, [0.94, 0.93, 0.90], { uvTile: 6 });
+    if (curbs.includes('s')) addBox(baseWorld, 'solid', cx, 0.135, z1 - 0.15, w, 0.27, 0.30, [0.74, 0.73, 0.70]);
+    if (curbs.includes('n')) addBox(baseWorld, 'solid', cx, 0.135, z0 + 0.15, w, 0.27, 0.30, [0.74, 0.73, 0.70]);
+    if (curbs.includes('e')) addBox(baseWorld, 'solid', x1 - 0.15, 0.135, cz, 0.30, 0.27, d, [0.74, 0.73, 0.70]);
+    if (curbs.includes('w')) addBox(baseWorld, 'solid', x0 + 0.15, 0.135, cz, 0.30, 0.27, d, [0.74, 0.73, 0.70]);
+    floorZones.push({ minX: x0, maxX: x1, minZ: z0, maxZ: z1, y0: 0.24, y1: 0.24, axis: null });
+  };
+
+  // Cutout zones where a Y=0.24m sidewalk slab must stay clear (sunken B1 subway stairwells & Y=0.22m Fed/Fulton floors)
+  const SIDEWALK_CUTOUTS = [
+    { x0: 26.2, x1: 32.8, z0: 3.0,    z1: 19.2 },   // Wall St MTA Subway Stairwell
+    { x0: -93.0,x1: -85.2,z0: 3.2,    z1: 19.2 },   // Trinity Church B1 West Subway Exit Stairs
+    { x0: -14.4,x1: -5.6, z0: -167.0, z1: -151.0 }, // Fulton B1 North Subway Exit Stairs
+    { x0: -33.6,x1: -6.4, z0: -194.6, z1: -169.4 }, // Fulton Transit Hub Oculus Concourse Floor (Y=0.22m)
+    { x0: 71.5, x1: 116.5,z0: -135.5, z1: -104.5 }, // Federal Reserve Bullion Vault Floor (Y=0.22m)
+    { x0: -28.0,x1: 24.5, z0: -24.0,  z1: 18.0 },   // NYSE & 11 Wall Raised 1F Floor (Y=1.2m)
+    { x0: 34.5, x1: 61.5, z0: -13.0,  z1: 17.5 }    // Federal Hall Marble Plinth (Y=1.2m)
   ];
-  for (const [sx, sz, sw, sd, curb] of SIDEWALKS) {
-    addBox(baseWorld, 'sidewalk', sx, 0.12, sz, sw, 0.24, sd, [0.94, 0.93, 0.90], { uvTile: 6 });
-    // Pale Manhattan granite curbstone lip along the roadway edge
-    if (curb === 's') addBox(baseWorld, 'solid', sx, 0.135, sz + sd/2 - 0.14, sw, 0.27, 0.28, [0.74, 0.73, 0.70]);
-    if (curb === 'n') addBox(baseWorld, 'solid', sx, 0.135, sz - sd/2 + 0.14, sw, 0.27, 0.28, [0.74, 0.73, 0.70]);
-    if (curb === 'e') addBox(baseWorld, 'solid', sx + sw/2 - 0.14, 0.135, sz, 0.28, 0.27, sd, [0.74, 0.73, 0.70]);
-    if (curb === 'w') addBox(baseWorld, 'solid', sx - sw/2 + 0.14, 0.135, sz, 0.28, 0.27, sd, [0.74, 0.73, 0.70]);
-    floorZones.push({ minX: sx - sw/2, maxX: sx + sw/2, minZ: sz - sd/2, maxZ: sz + sd/2, y0: 0.24, y1: 0.24, axis: null });
+  // Subtract cutouts cleanly from any block rectangle and emit exact sidewalk sub-rectangles
+  const addBlockSidewalk = (bx0, bx1, bz0, bz1) => {
+    let rects = [{ x0: bx0, x1: bx1, z0: bz0, z1: bz1 }];
+    for (const c of SIDEWALK_CUTOUTS) {
+      const next = [];
+      for (const r of rects) {
+        if (c.x1 <= r.x0 + 0.1 || c.x0 >= r.x1 - 0.1 || c.z1 <= r.z0 + 0.1 || c.z0 >= r.z1 - 0.1) {
+          next.push(r); continue;
+        }
+        const cx0 = Math.max(r.x0, c.x0), cx1 = Math.min(r.x1, c.x1);
+        const cz0 = Math.max(r.z0, c.z0), cz1 = Math.min(r.z1, c.z1);
+        if (cz0 > r.z0 + 0.5) next.push({ x0: r.x0, x1: r.x1, z0: r.z0, z1: cz0 });
+        if (r.z1 > cz1 + 0.5) next.push({ x0: r.x0, x1: r.x1, z0: cz1, z1: r.z1 });
+        if (cx0 > r.x0 + 0.5) next.push({ x0: r.x0, x1: cx0, z0: cz0, z1: cz1 });
+        if (r.x1 > cx1 + 0.5) next.push({ x0: cx1, x1: r.x1, z0: cz0, z1: cz1 });
+      }
+      rects = next;
+    }
+    for (const r of rects) {
+      let curbs = '';
+      if (Math.abs(r.z0 - bz0) < 0.25) curbs += 'n';
+      if (Math.abs(r.z1 - bz1) < 0.25) curbs += 's';
+      if (Math.abs(r.x0 - bx0) < 0.25) curbs += 'w';
+      if (Math.abs(r.x1 - bx1) < 0.25) curbs += 'e';
+      addSidewalkRect(r.x0, r.x1, r.z0, r.z1, curbs);
+    }
+  };
+
+  // Compute Structured Manhattan City Blocks directly from the straight N–S / E–W Street Grid!
+  const STRUCTURED_BLOCKS = [];
+  const zBands = [
+    { z0: -305,   z1: -262.5, xs: [[-198,-149.5],[-134.5,-86],[-66,49],[63,125],[143,186]] },
+    { z0: -247.5, z1: -213.0, xs: [[-198,-149.5],[-134.5,-86],[-66,49],[63,125],[143,186]] },
+    { z0: -197.0, z1: -102.0, xs: [[-198,-149.5],[-134.5,-86],[-66,49],[63,125],[143,186]] },
+    { z0: -86.0,  z1: -41.0,  xs: [[-198,-149.5],[-134.5,-86],[-66,49],[63,125],[143,186]] },
+    { z0: -27.0,  z1: 21.0,   xs: [[-198,-149.5],[-134.5,-86],[-66,125],[143,186]] },
+    { z0: 39.0,   z1: 67.75,  xs: [[-198,-149.5],[-134.5,-86],[-66,-17],[1,125],[143,186]] },
+    { z0: 75.25,  z1: 104.5,  xs: [[-198,-149.5],[-134.5,-86],[-66,-17],[1,125],[143,186]] },
+    { z0: 119.5,  z1: 164.5,  xs: [[-134.5,-86],[-66,-17],[1,125],[143,182]] },
+    { z0: 179.5,  z1: 219.0,  xs: [[-134.5,-86],[-66,-17],[1,125]] }
+  ];
+  for (const band of zBands) {
+    for (const [bx0, bx1] of band.xs) {
+      const mcx = (bx0 + bx1) * 0.5, mcz = (band.z0 + band.z1) * 0.5;
+      // Keep blocks inside Lower Manhattan shoreline & clear of Battery Park circular green
+      if (!pointInPoly(mcx, mcz, MANHATTAN_POLY)) continue;
+      if (Math.hypot(mcx + 40, mcz - 246) < 62) continue;
+      STRUCTURED_BLOCKS.push({ x0: bx0, x1: bx1, z0: band.z0, z1: band.z1 });
+      addBlockSidewalk(bx0, bx1, band.z0, band.z1);
+    }
   }
 
   // --- REALISTIC NYC STREET DETAILS (Traffic Poles, Bollards, Hydrants, Trees, Bus Shelters & Parked Cars) ---
@@ -1085,11 +1159,15 @@ function buildManhattanWorld() {
   // 3. Fulton Transit Hub Entrance (North Tunnel Exit)
   addSubwayKiosk(-10.0, -159.2, 7.2, 13.6, Math.PI);
 
-  // Historic Wall St, Broad St, Federal Hall & Broadway Cast-Iron Streetlamps (glowing warmly at dusk/night!)
+  // Historic Wall St, Broad St, Broadway, Liberty St & Water St Cast-Iron Streetlamps (strictly on curb edges!)
   const STREETLAMPS = [
-    [-26,20],[-26,38],[14,20],[28,38],[64,38],[95,38],[135,38],[-56,22],[-85,22],
-    [-22,55],[-20,88],[-18,125],[10,55],[12,88],[14,125],
-    [-65,36],[-65,-20],[-68,-70],[64,18],[35,20.2],[24,42],[56,42]
+    [-26, 20.4], [-48, 20.4], [14, 20.4], [35, 20.4], [64, 20.4], [95, 20.4], [122, 20.4],
+    [-26, 39.8], [-48, 39.8], [24, 39.8], [56, 39.8], [88, 39.8], [120, 39.8],
+    [-18.0, 52], [-18.0, 64], [-18.0, 82], [-18.0, 98], [-18.0, 128], [-18.0, 154],
+    [  2.0, 52], [  2.0, 64], [  2.0, 82], [  2.0, 98], [  2.0, 128], [  2.0, 154],
+    [-65.2, 16], [-65.2, -16], [-65.2, -55], [-65.2, -120], [-65.2, -175],
+    [-86.8, -55], [-86.8, -120], [124.2, -55], [124.2, 55], [124.2, 135],
+    [82, -103], [106, -103], [24, -103], [-24, -103]
   ];
   for (const [lx, lz] of STREETLAMPS) {
     addCylinder(baseWorld, 'solid', lx, 0.45, lz, 0.26, 0.34, 0.9, 6, [0.13, 0.16, 0.16]);
@@ -1522,41 +1600,86 @@ function buildManhattanWorld() {
   addPickup('hw_ram', bat.x, 1.65, bat.z + 18, 'SALVAGE DROP: 256GB ECC DDR5 RAM KIT (FREE HQ LAB INSTALL!)');
   addCrate(bat.x, 0, bat.z + 8, 1);
 
-  // Procedural Financial District Skyscrapers
+  // Structured City-Block Financial District Skyscrapers (100% aligned inside city blocks with >= 4.2m sidewalks & ZERO road/intersection overlap!)
   const rng = mulberry32(202612);
-  const tints = [[0.88,0.86,0.82],[0.78,0.82,0.86],[0.92,0.85,0.76],[0.70,0.76,0.82]];
-  for (let gx = -245; gx <= 235; gx += 34) {
-    for (let gz = -315; gz <= 235; gz += 34) {
-      const x = gx + (rng()-0.5)*6, z = gz + (rng()-0.5)*6;
-      if (!pointInPoly(x, z, MANHATTAN_POLY) || Math.hypot(x+40, z-246) < 76) continue;
-      let blocked = false;
-      for (const r of ROADS) if (distPointToSeg(x, z, r.x1, r.z1, r.x2, r.z2) < r.width/2 + 13) { blocked = true; break; }
-      if (blocked || Math.hypot(x+2, z-4) < 52) continue;
-      if (x > 16 && x < 66 && z > 32 && z < 78) continue;
-      if (x > -54 && x < -14 && z > 36 && z < 76) continue; // Keep Café Bellini (SW Broad & Wall) clear!
-      if (x > -54 && x < -14 && z > 68 && z < 108) continue; // Keep NYPD 1st Precinct (West Broad St) clear!
-      if (x > 52 && x < 92 && z > 36 && z < 76) continue;   // Keep FDNY Engine 10 Firehouse (East of HQ) clear!
-      if (x > -2 && x < 34 && z > 66 && z < 108) continue;  // Keep 40 Broad St Spawn Apartment clear!
-      if (distPointToSeg(x, z, 14, 86, 94, -120) < 26) continue; // Keep panoramic Apt -> HQ -> Fed Reserve sightline open!
-      // Keep Federal Hall (26 Wall St) and Brooklyn Bridge approach ramp clear!
-      if (x > 26 && x < 70 && z > -18 && z < 24) continue;
-      if (x > 110 && x < 260 && z > -165 && z < -128) continue;
-      for (const m of MONUMENTS) if (Math.hypot(x-m.x, z-m.z) < m.radius + 12) { blocked = true; break; }
-      if (blocked) continue;
-      const w = 16 + rng()*11, d = 16 + rng()*11;
-      const isHouseOfMorgan = x > 15 && x < 88 && z > 18 && z < 88;
-      const h = isHouseOfMorgan ? 14 + rng()*4 : (26 + rng()*88) * Math.max(0.35, 1.12 - Math.hypot(x, z+20)/330);
-      addBox(procCity, rng()>0.65 ? 'towerWin' : 'skyscraper', x, h/2, z, w, h, d, tints[Math.floor(rng()*tints.length)], { collide: true, isProc: true, uvTile: 16 });
-      // Rooftop mechanical penthouse & skyline spire/aviation beacon on tall towers
-      if (h > 44) {
-        addBox(procCity, 'solid', x, h + 1.8, z, w * 0.54, 3.6, d * 0.54, [0.34, 0.35, 0.38]);
+  const tints = [[0.88,0.86,0.82],[0.78,0.82,0.86],[0.92,0.85,0.76],[0.70,0.76,0.82],[0.84,0.81,0.77]];
+  const HERO_EXCLUSIONS = [
+    { x0: -32,  x1: 27,   z0: -26,  z1: 21   }, // NYSE & 11 Wall Complex
+    { x0: 25,   x1: 35,   z0: 2,    z1: 21   }, // Wall St MTA Subway Entrance
+    { x0: 33,   x1: 63,   z0: -16,  z1: 21   }, // Federal Hall (26 Wall St)
+    { x0: 24,   x1: 56,   z0: 40,   z1: 68   }, // QuantInvests.com HQ
+    { x0: 57,   x1: 85,   z0: 41,   z1: 68   }, // FDNY Engine 10 / Ladder 10 Firehouse
+    { x0: -47,  x1: -21,  z0: 43,   z1: 68   }, // Café Bellini Mobster Lounge
+    { x0: -47,  x1: -21,  z0: 75,   z1: 101  }, // NYPD 1st Precinct Station House
+    { x0: 2,    x1: 26,   z0: 74,   z1: 99   }, // 40 Broad St Spawn Apartment 4B
+    { x0: 69,   x1: 119,  z0: -138, z1: -102 }, // Federal Reserve Bullion Vault
+    { x0: -36,  x1: -3,   z0: -197, z1: -149 }, // Fulton Transit Hub Oculus & B1 North Stairs
+    { x0: -133, x1: -85,  z0: 2,    z1: 38   }, // Trinity Church Outpost & B1 West Stairs
+    { x0: -131, x1: -100, z0: -85,  z1: -59  }, // Zuccotti Bandit Camp
+    { x0: -194, x1: -151, z0: -162, z1: -118 }, // One WTC Spire Plaza
+    { x0: -57,  x1: -34,  z0: 126,  z1: 150  }, // Charging Bull Bowling Green Plaza
+    { x0: 114,  x1: 205,  z0: -160, z1: -132 }  // Brooklyn Bridge Approach Viaduct
+  ];
+  const overlapsBox = (ax0, ax1, az0, az1, b) => !(ax1 <= b.x0 || ax0 >= b.x1 || az1 <= b.z0 || az0 >= b.z1);
+
+  for (const blk of STRUCTURED_BLOCKS) {
+    // 4.2m crisp pedestrian granite sidewalk margin on all 4 street edges of every city block!
+    const pad = (blk.z1 - blk.z0) < 31 ? 3.2 : 4.2;
+    const pMinX = blk.x0 + pad, pMaxX = blk.x1 - pad;
+    const pMinZ = blk.z0 + pad, pMaxZ = blk.z1 - pad;
+    const spanX = pMaxX - pMinX, spanZ = pMaxZ - pMinZ;
+    if (spanX < 14 || spanZ < 14) continue;
+
+    // Clean architectural parcel subdivision with crisp 2.6m light-well alleys & zero random position jitter!
+    const alley = 2.6;
+    const cols = Math.max(1, Math.min(4, Math.round(spanX / 24)));
+    const rows = Math.max(1, Math.min(3, Math.round(spanZ / 26)));
+    const lotW = (spanX - (cols - 1) * alley) / cols;
+    const lotD = (spanZ - (rows - 1) * alley) / rows;
+    if (lotW < 11 || lotD < 11) continue;
+
+    for (let c = 0; c < cols; c++) {
+      for (let r = 0; r < rows; r++) {
+        const lx0 = pMinX + c * (lotW + alley);
+        const lz0 = pMinZ + r * (lotD + alley);
+        const w = Math.min(28, lotW - 0.6);
+        const d = Math.min(28, lotD - 0.6);
+        const x = lx0 + lotW * 0.5;
+        const z = lz0 + lotD * 0.5;
+        const bx0 = x - w * 0.5, bx1 = x + w * 0.5, bz0 = z - d * 0.5, bz1 = z + d * 0.5;
+
+        // Every corner of the building must sit safely inside Lower Manhattan seawall & outside Battery Park grass
+        let insideAll = true;
+        for (const [cx, cz] of [[bx0, bz0], [bx1, bz0], [bx0, bz1], [bx1, bz1]]) {
+          if (!pointInPoly(cx, cz, MANHATTAN_POLY) || Math.hypot(cx + 40, cz - 246) < 74) { insideAll = false; break; }
+        }
+        if (!insideAll) continue;
+
+        // Guarantee zero overlap with any hero landmark or panoramic Apt 4B -> HQ -> Fed Reserve sightline
+        if (HERO_EXCLUSIONS.some(ex => overlapsBox(bx0, bx1, bz0, bz1, ex))) continue;
+        if (distPointToSeg(x, z, 14, 86, 94, -120) < Math.hypot(w, d) * 0.5 + 10) continue;
+
+        // Keep immediate Wall St neighbors classy mid-rise stone (House of Morgan scale) & skyline soaring outward!
+        const isWallMidrise = (x > 1 && x < 125 && z > 39 && z < 105);
+        const h = isWallMidrise
+          ? 16 + rng() * 10
+          : (28 + rng() * 86) * Math.max(0.38, 1.12 - Math.hypot(x, z + 20) / 340);
+        const tint = tints[Math.floor(rng() * tints.length)];
+
+        // Ground-floor dark granite street-level retail/lobby plinth (3.8m tall) + main skyscraper shaft!
+        addBox(procCity, 'marble', x, 0.24 + 1.9, z, w + 0.35, 3.8, d + 0.35, [tint[0] * 0.55, tint[1] * 0.55, tint[2] * 0.56], { isProc: true, uvTile: 8 });
+        addBox(procCity, rng() > 0.62 ? 'towerWin' : 'skyscraper', x, h / 2 + 0.24, z, w, h, d, tint, { collide: true, isProc: true, uvTile: 16 });
+        // Rooftop architectural cornice, mechanical penthouse & skyline aviation spire on tall towers
+        if (h > 42) {
+          addBox(procCity, 'solid', x, h + 2.04, z, w * 0.56, 3.6, d * 0.56, [0.34, 0.35, 0.38], { isProc: true });
+        }
+        if (h > 68) {
+          const spH = 12 + rng() * 14;
+          addCylinder(procCity, 'solid', x, h + 3.84 + spH / 2, z, 0.14, 0.55, spH, 6, [0.68, 0.71, 0.75]);
+          addBox(procCity, 'solid', x, h + 3.84 + spH + 0.35, z, 0.75, 0.75, 0.75, [1.0, 0.22, 0.18], { emissive: 1.0, isProc: true });
+        }
+        buildingFootprints.push({ x, z, w, d, h });
       }
-      if (h > 68) {
-        const spH = 12 + rng() * 14;
-        addCylinder(procCity, 'solid', x, h + 3.6 + spH / 2, z, 0.14, 0.55, spH, 6, [0.68, 0.71, 0.75]);
-        addBox(procCity, 'solid', x, h + 3.6 + spH + 0.35, z, 0.75, 0.75, 0.75, [1.0, 0.22, 0.18], { emissive: 1.0 });
-      }
-      buildingFootprints.push({ x, z, w, d, h });
     }
   }
   // Low silhouette blocks across Brooklyn & Jersey City shores
@@ -1869,19 +1992,19 @@ function buildStreetDetails() {
 
   // 1A. High-Detail Roadway Markings: NYC Green Protected Bike Lanes, ConEd Manholes, Storm Drains & Turn Arrows!
   const bikeGreen = [0.12, 0.54, 0.32], paintW = [0.93, 0.92, 0.88];
-  // Protected green bike lane along Broad St West curb + crisp white buffer stripe
-  addBox(baseWorld, 'solid', -16.8, 0.185, 92.0, 1.9, 0.02, 98.0, bikeGreen);
-  addBox(baseWorld, 'solid', -15.7, 0.188, 92.0, 0.20, 0.02, 98.0, paintW);
-  // Protected green bike lane along East Wall St South curb
-  addBox(baseWorld, 'solid', 92.0, 0.185, 37.8, 72.0, 0.02, 1.8, bikeGreen);
-  addBox(baseWorld, 'solid', 92.0, 0.188, 36.75, 72.0, 0.02, 0.18, paintW);
+  // Protected green bike lane along Broad St West curb (X=-17..-15.2) + crisp white buffer stripe
+  addBox(baseWorld, 'solid', -15.8, 0.185, 92.0, 1.8, 0.02, 98.0, bikeGreen);
+  addBox(baseWorld, 'solid', -14.8, 0.188, 92.0, 0.20, 0.02, 98.0, paintW);
+  // Protected green bike lane along East Wall St South curb (Z=37.2..39.0)
+  addBox(baseWorld, 'solid', 92.0, 0.185, 37.8, 62.0, 0.02, 1.8, bikeGreen);
+  addBox(baseWorld, 'solid', 92.0, 0.188, 36.8, 62.0, 0.02, 0.18, paintW);
   // Flush 3D Cast-Iron ConEd Manhole Covers across Wall St & Broad St asphalt
-  for (const [mhx, mhz] of [[-12, 28], [2, 33], [28, 30], [56, 31], [-8, 56], [-4, 78], [-2, 102], [-50, 29]]) {
+  for (const [mhx, mhz] of [[-12, 28], [-2, 33], [28, 30], [56, 31], [-8, 56], [-8, 82], [-8, 102], [-50, 30]]) {
     addCylinder(baseWorld, 'solid', mhx, 0.192, mhz, 0.62, 0.64, 0.03, 10, [0.28, 0.30, 0.33]);
     addCylinder(baseWorld, 'solid', mhx, 0.198, mhz, 0.50, 0.50, 0.02, 10, [0.22, 0.24, 0.27]);
   }
   // Curbside Cast-Iron Storm-Drain Catch Basins along Wall & Broad gutters
-  for (const [dx, dz, rotY] of [[-19.6, 22.8, 0], [18.0, 22.8, 0], [52.0, 22.6, 0], [-19.6, 38.2, 0], [36.0, 38.0, 0], [-19.6, 62.0, Math.PI/2], [7.6, 62.0, Math.PI/2]]) {
+  for (const [dx, dz, rotY] of [[-24.0, 21.6, 0], [18.0, 21.6, 0], [52.0, 21.6, 0], [-24.0, 38.4, 0], [36.0, 38.4, 0], [-16.4, 58.0, Math.PI/2], [0.4, 58.0, Math.PI/2]]) {
     addBox(baseWorld, 'grate', dx, 0.195, dz, 1.45, 0.04, 0.72, [0.55, 0.58, 0.62], { rotY, uvTile: 1.5 });
   }
   // Painted White Lane Arrows approaching Broad & Wall St
@@ -1893,29 +2016,29 @@ function buildStreetDetails() {
     addBox(baseWorld, 'solid', hx, 0.196, hz, 1.15, 0.02, 0.45, paintW, { rotY: rotY + 0.55 });
     addBox(baseWorld, 'solid', hx, 0.196, hz, 1.15, 0.02, 0.45, paintW, { rotY: rotY - 0.55 });
   };
-  addRoadArrow(-10.5, 50.0, Math.PI);
-  addRoadArrow( -2.2, 52.0, 0);
-  addRoadArrow( 22.0, 33.4, Math.PI / 2);
-  addRoadArrow(-32.0, 26.8, -Math.PI / 2);
+  addRoadArrow(-12.0, 50.0, Math.PI);
+  addRoadArrow( -4.0, 52.0, 0);
+  addRoadArrow( 22.0, 34.0, Math.PI / 2);
+  addRoadArrow(-34.0, 26.0, -Math.PI / 2);
 
   // 1B. Iconic NYC Sidewalk Subway Ventilation Grates & Bright-Yellow ADA Tactile Curb Ramps!
   for (const [gx, gz, gw, gd] of [
-    [-25.5, 20.6, 3.6, 1.6], [19.5, 20.6, 3.6, 1.6], [42.0, 20.2, 3.8, 1.6],
-    [-42.0, 41.2, 4.2, 1.6], [32.0, 40.8, 3.8, 1.6], [-23.5, 64.0, 1.6, 4.2], [11.5, 76.0, 1.6, 4.2]
+    [-25.5, 20.0, 3.6, 1.6], [19.5, 20.0, 3.6, 1.6], [42.0, 20.0, 3.8, 1.6],
+    [-42.0, 41.2, 4.2, 1.6], [32.0, 40.8, 3.8, 1.6], [-21.5, 62.0, 1.6, 4.2], [3.0, 60.0, 1.6, 4.2]
   ]) {
     addBox(baseWorld, 'grate', gx, 0.246, gz, gw, 0.02, gd, [0.92, 0.94, 0.96], { uvTile: 1.4 });
   }
-  // NYC Signature Bright-Yellow ADA Detectable Warning Tactile Mats at every crosswalk curb ramp!
+  // NYC Signature Bright-Yellow ADA Detectable Warning Tactile Mats aligned flush to every curb corner!
   const adaYellow = [0.95, 0.78, 0.12];
   for (const [ax, az, aw, ad] of [
-    [-19.8, 21.8, 2.2, 0.85], [3.5, 21.8, 2.2, 0.85], [-19.8, 38.8, 2.2, 0.85], [9.2, 38.8, 2.2, 0.85],
-    [-20.6, 42.5, 0.85, 2.2], [8.5, 42.5, 0.85, 2.2], [38.0, 38.5, 2.4, 0.85], [-61.0, 38.8, 2.2, 0.85]
+    [-18.2, 20.4, 2.2, 0.85], [2.4, 20.4, 2.2, 0.85], [-18.2, 39.6, 2.2, 0.85], [2.4, 39.6, 2.2, 0.85],
+    [-17.6, 42.2, 0.85, 2.2], [1.6, 42.2, 0.85, 2.2], [38.0, 39.6, 2.4, 0.85], [-64.5, 39.6, 2.2, 0.85]
   ]) {
     addBox(baseWorld, 'solid', ax, 0.252, az, aw, 0.025, ad, adaYellow);
   }
 
-  // 1C. Modern LinkNYC Glowing Cyan Sidewalk Wi-Fi Kiosks (Wall St & Broad St!)
-  for (const [kx, kz, rotY] of [[28.5, 41.0, 0], [-32.0, 41.2, 0], [11.2, 68.5, Math.PI/2], [68.0, 20.2, 0]]) {
+  // 1C. Modern LinkNYC Glowing Cyan Sidewalk Wi-Fi Kiosks (strictly on wide sidewalks!)
+  for (const [kx, kz, rotY] of [[25.5, 40.8, 0], [-30.0, 40.8, 0], [3.2, 54.0, Math.PI/2], [68.0, 20.0, 0]]) {
     addBox(baseWorld, 'solid', kx, 1.56, kz, 0.86, 2.68, 0.34, [0.76, 0.79, 0.83], { rotY, collide: true });
     addBox(baseWorld, 'solid', kx, 1.62, kz, 0.68, 1.85, 0.38, [0.06, 0.10, 0.15], { rotY });
     addBox(baseWorld, 'solid', kx, 1.68, kz, 0.56, 1.38, 0.40, [0.00, 0.92, 0.96], { rotY, emissive: 0.78 });
@@ -1936,20 +2059,20 @@ function buildStreetDetails() {
     }
   }
 
-  // 2. Iconic Wall Street Anti-Vehicle Steel & Granite Security Bollards (fronting NYSE & 11 Wall!)
+  // 2. Iconic Wall Street Anti-Vehicle Steel & Granite Security Bollards (fronting NYSE & 11 Wall north curb!)
   for (let bx = -22.5; bx <= 1.5; bx += 3.0) {
-    addCylinder(baseWorld, 'solid', bx, 0.68, 22.0, 0.16, 0.18, 0.92, 8, [0.24, 0.26, 0.28]);
-    addCylinder(baseWorld, 'solid', bx, 1.15, 22.0, 0.15, 0.16, 0.08, 8, [0.76, 0.78, 0.80]);
+    addCylinder(baseWorld, 'solid', bx, 0.68, 20.6, 0.16, 0.18, 0.92, 8, [0.24, 0.26, 0.28]);
+    addCylinder(baseWorld, 'solid', bx, 1.15, 20.6, 0.15, 0.16, 0.08, 8, [0.76, 0.78, 0.80]);
   }
   for (let bx = 9.0; bx <= 23.0; bx += 3.5) {
-    addCylinder(baseWorld, 'solid', bx, 0.68, 22.0, 0.16, 0.18, 0.92, 8, [0.24, 0.26, 0.28]);
-    addCylinder(baseWorld, 'solid', bx, 1.15, 22.0, 0.15, 0.16, 0.08, 8, [0.76, 0.78, 0.80]);
+    addCylinder(baseWorld, 'solid', bx, 0.68, 20.6, 0.16, 0.18, 0.92, 8, [0.24, 0.26, 0.28]);
+    addCylinder(baseWorld, 'solid', bx, 1.15, 20.6, 0.15, 0.16, 0.08, 8, [0.76, 0.78, 0.80]);
   }
 
-  // 3. Classic NYC Fire Hydrants (red cast-iron body + silver nozzle cap)
+  // 3. Classic NYC Fire Hydrants (strictly on curb edges!)
   const HYDRANTS = [
-    [-21.2, 22.0], [16.5, 22.0], [23.0, 39.2], [58.0, 39.2],
-    [-61.5, 39.2], [-21.0, 68.0], [9.2, 68.0], [72.0, 21.0]
+    [-21.2, 20.5], [16.5, 20.5], [22.0, 39.6], [58.0, 39.6],
+    [-61.5, 39.6], [-18.0, 62.5], [2.0, 62.5], [72.0, 20.5]
   ];
   for (const [hx, hz] of HYDRANTS) {
     addCylinder(baseWorld, 'solid', hx, 0.62, hz, 0.16, 0.19, 0.76, 8, [0.78, 0.16, 0.14]);
@@ -1958,15 +2081,15 @@ function buildStreetDetails() {
   }
 
   // 4. NYC Corner Wire Trash Cans, Blue USPS Mailboxes, Newspaper Racks & Sidewalk Park Benches!
-  for (const [tx, tz] of [[-18.2, 21.8], [3.5, 21.8], [-18.2, 40.5], [10.0, 41.2], [56.0, 40.5], [-61.0, 40.5]]) {
+  for (const [tx, tz] of [[-18.6, 20.4], [3.5, 20.4], [-18.6, 40.2], [3.5, 40.2], [56.0, 40.2], [-63.0, 40.2]]) {
     addCylinder(baseWorld, 'solid', tx, 0.68, tz, 0.28, 0.24, 0.88, 8, [0.14, 0.30, 0.20]);
   }
-  for (const [mx, mz] of [[-16.5, 40.6], [24.2, 40.6], [62.5, 20.6]]) {
+  for (const [mx, mz] of [[-20.5, 40.4], [24.2, 40.4], [62.5, 20.2]]) {
     addBox(baseWorld, 'solid', mx, 0.86, mz, 0.56, 1.24, 0.54, [0.10, 0.26, 0.58]);
     addBox(baseWorld, 'solid', mx, 1.52, mz, 0.58, 0.18, 0.56, [0.08, 0.20, 0.48]);
   }
-  // Classic NYC Corner Newspaper Dispenser Boxes (Red / Teal / Gold)
-  for (const [nx, nz, rotY] of [[10.4, 46.5, Math.PI/2], [-21.4, 45.5, Math.PI/2], [53.5, 20.4, 0]]) {
+  // Classic NYC Corner Newspaper Dispenser Boxes (Red / Teal / Gold — strictly on sidewalks!)
+  for (const [nx, nz, rotY] of [[2.8, 45.5, Math.PI/2], [-19.4, 45.5, Math.PI/2], [53.5, 20.2, 0]]) {
     for (const [off, col] of [[-0.55, [0.78, 0.16, 0.16]], [0, [0.08, 0.42, 0.52]], [0.55, [0.88, 0.66, 0.14]]]) {
       const ox = rotY ? nx : nx + off, oz = rotY ? nz + off : nz;
       addBox(baseWorld, 'solid', ox, 0.78, oz, 0.46, 1.08, 0.44, col, { rotY });
@@ -1974,17 +2097,16 @@ function buildStreetDetails() {
     }
   }
   // Classic NYC Cast-Iron & Wood-Slat Sidewalk Benches (Federal Hall & QuantInvests Plaza!)
-  for (const [bx, bz, rotY] of [[48.0, 20.6, 0], [56.0, 20.6, 0], [36.0, 41.6, 0], [45.0, 41.6, 0]]) {
+  for (const [bx, bz, rotY] of [[48.0, 20.2, 0], [56.0, 20.2, 0], [34.0, 41.2, 0], [46.0, 41.2, 0]]) {
     addBox(baseWorld, 'solid', bx, 0.62, bz, 2.1, 0.12, 0.58, [0.42, 0.28, 0.17], { rotY });
     addBox(baseWorld, 'solid', bx, 0.96, bz + (rotY ? 0 : -0.26), 2.1, 0.44, 0.10, [0.42, 0.28, 0.17], { rotY });
     for (const lx of [-0.88, 0.88]) addBox(baseWorld, 'solid', bx + lx, 0.52, bz, 0.10, 0.68, 0.54, [0.16, 0.18, 0.20], { rotY });
   }
 
-  // 5. Sleek Glass & Steel MTA Bus Stop Shelters (Broadway & East Wall St)
+  // 5. Sleek Glass & Steel MTA Bus Stop Shelters (strictly on open sidewalk stretches, clear of firehouse bays!)
   const addBusShelter = (cx, cz, rotY) => {
     const ca = Math.cos(rotY), sa = Math.sin(rotY);
     const wp = (lx, lz) => [cx + lx * ca + lz * sa, cz - lx * sa + lz * ca];
-    // Roof canopy + rear steel frame + bench + glowing ad lightbox
     addBox(baseWorld, 'solid', cx, 2.85, cz, 4.4, 0.16, 1.85, [0.20, 0.22, 0.25], { rotY });
     const [bx, bz] = wp(0, -0.78);
     addBox(baseWorld, 'porticoGlass', bx, 1.55, bz, 4.1, 2.4, 0.12, [0.78, 0.88, 0.94], { rotY, uvStretch: true });
@@ -1998,16 +2120,16 @@ function buildStreetDetails() {
     addBox(baseWorld, 'solid', ax, 1.55, az, 0.16, 2.2, 1.35, [0.06, 0.16, 0.22], { rotY });
     addBox(baseWorld, 'solid', ax + (ca * 0.09), 1.55, az - (sa * 0.09), 0.06, 1.85, 1.12, [0.00, 0.85, 0.72], { rotY, emissive: 0.75 });
   };
-  addBusShelter(-52.0, 41.8, 0);
-  addBusShelter(78.0, 41.8, 0);
-  addBusShelter(-24.2, 76.0, Math.PI / 2);
+  addBusShelter(-52.0, 41.2, 0);
+  addBusShelter(96.0, 41.2, 0);
+  addBusShelter(-20.2, 79.0, Math.PI / 2);
 
-  // 6. Manhattan Street Trees in Granite Tree Pits + Wrought-Iron NYC Tree Guards & Organic Leaf Canopies!
+  // 6. Manhattan Street Trees in Granite Tree Pits (strictly on wide sidewalks, clear of roads & doorways!)
   const STREET_TREES = [
-    [66.0, 20.0], [84.0, 20.0], [104.0, 19.6], [122.0, 19.6],
-    [66.0, 41.6], [94.0, 41.6], [116.0, 41.6],
-    [-36.0, 41.8], [-58.0, 41.8], [-76.0, 41.8],
-    [-24.2, 58.0], [-24.2, 92.0], [11.8, 62.0], [11.8, 96.0]
+    [68.0, 19.8], [86.0, 19.8], [104.0, 19.8], [120.0, 19.8],
+    [88.0, 41.2], [106.0, 41.2], [120.0, 41.2],
+    [-36.0, 41.2], [-58.0, 41.2],
+    [-19.5, 47.0], [-19.5, 96.5], [3.2, 48.0], [3.2, 95.5]
   ];
   for (const [tx, tz] of STREET_TREES) {
     // Granite tree pit curb + dark soil bed + wrought-iron NYC perimeter tree guard fence

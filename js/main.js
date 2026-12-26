@@ -56,22 +56,25 @@ let lastT = performance.now(), fpsF = 0, fpsT = 0, lastSubwayStop = false;
 
 // Realistic NYC Traffic Lanes (Edit speed, phase, or type: 'cab' | 'suv' | 'sedan' | 'bus' | 'truck')
 const TRAFFIC_LANES = [
-  // Wall Street Eastbound & Westbound
-  { x1: -115, z1: 32.8, x2: 195,  z2: 36.6, y: 0.16, spd: 13.5, phase: 0.06, type: 'cab' },
-  { x1: -115, z1: 32.8, x2: 195,  z2: 36.6, y: 0.16, spd: 13.5, phase: 0.56, type: 'suv' },
-  { x1: 195,  z1: 27.2, x2: -115, z2: 24.4, y: 0.16, spd: 12.0, phase: 0.28, type: 'sedan' },
-  { x1: 195,  z1: 27.2, x2: -115, z2: 24.4, y: 0.16, spd: 12.0, phase: 0.78, type: 'truck' },
-  // Broad Street Southbound & Northbound
-  { x1: -11.5, z1: 48,  x2: -2.0, z2: 225,  y: 0.16, spd: 12.5, phase: 0.14, type: 'cab' },
-  { x1: -11.5, z1: 48,  x2: -2.0, z2: 225,  y: 0.16, spd: 12.5, phase: 0.64, type: 'suv' },
-  { x1:  2.2,  z1: 225, x2: -6.2, z2: 48,   y: 0.16, spd: 11.5, phase: 0.38, type: 'sedan' },
-  // Broadway (MTA City Bus + Yellow Cabs + Black SUVs)
-  { x1: -88,  z1: -260, x2: -52,  z2: 215,  y: 0.16, spd: 15.0, phase: 0.12, type: 'bus' },
-  { x1: -88,  z1: -260, x2: -52,  z2: 215,  y: 0.16, spd: 15.0, phase: 0.62, type: 'cab' },
-  { x1: -44,  z1: 215,  x2: -80,  z2: -260, y: 0.16, spd: 14.5, phase: 0.34, type: 'suv' },
-  { x1: -44,  z1: 215,  x2: -80,  z2: -260, y: 0.16, spd: 14.5, phase: 0.84, type: 'cab' },
-  // Water Street
-  { x1: 158,  z1: -240, x2: 125,  z2: 190,  y: 0.16, spd: 16.0, phase: 0.35, type: 'truck' },
+  // Wall Street Eastbound & Westbound (Z=30, width 18: lanes at Z=34.0 & Z=26.0)
+  { x1: -72,  z1: 34.0, x2: 195,  z2: 34.0, y: 0.16, spd: 13.5, phase: 0.06, type: 'cab' },
+  { x1: -72,  z1: 34.0, x2: 195,  z2: 34.0, y: 0.16, spd: 13.5, phase: 0.56, type: 'suv' },
+  { x1: 195,  z1: 26.0, x2: -72,  z2: 26.0, y: 0.16, spd: 12.0, phase: 0.28, type: 'sedan' },
+  { x1: 195,  z1: 26.0, x2: -72,  z2: 26.0, y: 0.16, spd: 12.0, phase: 0.78, type: 'truck' },
+  // Broad Street Southbound & Northbound (X=-8, width 18: lanes at X=-12.0 & X=-4.0)
+  { x1: -12.0, z1: 38,  x2: -12.0, z2: 222, y: 0.16, spd: 12.5, phase: 0.14, type: 'cab' },
+  { x1: -12.0, z1: 38,  x2: -12.0, z2: 222, y: 0.16, spd: 12.5, phase: 0.64, type: 'suv' },
+  { x1:  -4.0, z1: 222, x2:  -4.0, z2: 38,  y: 0.16, spd: 11.5, phase: 0.38, type: 'sedan' },
+  // Broadway (X=-76, width 20: MTA City Bus + Yellow Cabs + Black SUVs)
+  { x1: -80.5, z1: -260, x2: -80.5, z2: 218, y: 0.16, spd: 15.0, phase: 0.12, type: 'bus' },
+  { x1: -80.5, z1: -260, x2: -80.5, z2: 218, y: 0.16, spd: 15.0, phase: 0.62, type: 'cab' },
+  { x1: -71.5, z1: 218,  x2: -71.5, z2: -260,y: 0.16, spd: 14.5, phase: 0.34, type: 'suv' },
+  { x1: -71.5, z1: 218,  x2: -71.5, z2: -260,y: 0.16, spd: 14.5, phase: 0.84, type: 'cab' },
+  // Liberty Street Eastbound & Westbound (Z=-94, width 16)
+  { x1: -195, z1: -90.5, x2: 185, z2: -90.5, y: 0.16, spd: 13.0, phase: 0.22, type: 'cab' },
+  { x1:  185, z1: -97.5, x2: -195,z2: -97.5, y: 0.16, spd: 12.5, phase: 0.72, type: 'sedan' },
+  // Water Street (X=134, width 18)
+  { x1: 130.0, z1: -240, x2: 130.0, z2: 195, y: 0.16, spd: 16.0, phase: 0.35, type: 'truck' },
   // Brooklyn Bridge Elevated Deck
   { x1: 172,  z1: -149, x2: 312,  z2: -149, y: 16.02, spd: 17.5, phase: 0.10, type: 'cab' },
   { x1: 312,  z1: -143, x2: 172,  z2: -143, y: 16.02, spd: 15.5, phase: 0.58, type: 'bus' }

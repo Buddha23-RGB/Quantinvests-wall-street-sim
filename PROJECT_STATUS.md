@@ -2,7 +2,7 @@
 
 **Last Updated:** 2026-12-26  
 **Repository:** `quantinvests-wall-street-3d` *(MIT Open-Source — zero external CDNs, zero backend dependencies, 100% fictional mock telemetry)*  
-**Current Milestone:** **Step 33 Complete — Interactive 3D Hardware Inspector inside HQ & Specialty Port/B2 Sewer Hardware Drops!**  
+**Current Milestone:** **Step 34 Complete — Structured Orthogonal 16-Road Manhattan City-Block Grid, Full Block Sidewalks & 44 Intersections (Zero Overlaps)!**  
 **Runtime & Security Verification:**
 - All `8` classic JS modules (`graphics.js`, `world.js`, `movement.js`, `curriculum.js`, `story.js`, `pipeline.js`, `companion.js`, `main.js`) pass `node -c` with zero errors.
 - Full IP, secret, and external-CDN audit passed (`0` API keys, `0` credentials, `0` private endpoints, `0` proprietary trading algorithms).
@@ -14,7 +14,7 @@
 | System | Status | Key Modules & Docs |
 | :--- | :--- | :--- |
 | **Upgraded WebGL1 Graphics, Shaders & Audio** | Complete | `js/graphics.js` — Procedural Sky Dome, Fresnel river water, height-based street contact AO, Fresnel rim lighting, warm Apartment/Café/Fed Vault/Fulton Oculus/streetlamp/cyan neon lighting pools, filmic highlight rolloff, dynamic `TEX.ticker` & `TEX.ipadScreen`, procedural Web Audio `SoundFX` |
-| **Lower Manhattan Coastline, Roads, Sidewalks & Sculpted Vehicles** | Complete | `js/world.js`, `js/graphics.js`, `js/main.js` — Granite seawall promenade, railings, rip-rap boulders, 15 lit wooden finger piers & moored NY Harbor Ferry; `512×512` flagstone sidewalks, NYC green bike lanes, ADA yellow curb mats, LinkNYC Wi-Fi kiosks, ConEd manholes/roadwork cones, 8 live traffic signals, **sculpted round-wheeled 3D NYC cabs/SUVs/sedans/buses/trucks (`drawSculptedVehicle`)**, GeoJSON Importer & `G`-Key 2D Map |
+| **Lower Manhattan Coastline, Structured City-Block Grid & Sculpted Vehicles** | Complete | `js/world.js`, `js/graphics.js`, `js/main.js` — Granite seawall promenade, railings, rip-rap boulders, 15 lit wooden finger piers & moored NY Harbor Ferry; **straight 16-road orthogonal Manhattan street grid with 44 automatic intersections & zebra crosswalks**, **curb-to-curb raised `512×512` granite sidewalks on every city block**, **structured zero-overlap skyscrapers with 1F granite plinths**, NYC green bike lanes, ADA yellow curb mats, LinkNYC Wi-Fi kiosks, ConEd manholes/roadwork cones, 8 live traffic signals, **sculpted round-wheeled 3D NYC cabs/SUVs/sedans/buses/trucks (`drawSculptedVehicle`)**, GeoJSON Importer & `G`-Key 2D Map |
 | **Enterable Landmarks, Emergency Stations, Subway, B2 Sewers & Mobster Café** | Complete | **40 Broad St Spawn Apartment 4B**, NYSE 1F/2F/Vault/Lobby, **NYPD 1st Precinct** (enterable lobby, emerald globes & Dispatch), **FDNY Engine 10 / Ladder 10 Firehouse** (twin open bays, brass fire pole & gear lockers), **Authentic B1 Wall St Subway Station** (cast-iron entrances, Token Booth, steel-ribbed tunnels & sliding-door `4/5` train), **622m B2 Brick-Arched Lower Manhattan Sewer System** (flowing storm-water channel, 9 cross-district manholes/outfall/cellar/sub-basement hatches & toggleable `G`-Key amber sewer map layer), **Café Bellini**, QuantInvests.com HQ, **Federal Reserve Bullion Vault**, **Fulton Oculus Concourse**, and Federal Hall |
 | **Guided Missions, Liquidity Events & Destination Marker** | Complete | `MissionSystem` & `MarketEventSystem` (`js/story.js`, `js/main.js`) — **13-step guided campaign (Acts I–V, including B2 Harbor Smuggling Run, B1 Subway Stealth Bypass & Fed Vault Drainage Infiltration)** + **4:00 actionable Liquidity Event playbooks (`WHAT TO DO NEXT`, `📍 Pin`, `⏸ Hold` `∞ HELD`) with permanent stacked Perpetual Empire Buffs (`+AI`, `+Yield`, `+Scrap`, `+AUM`)** + live rotating directional arrow (`➤`) + 3D-projected Destination Marker (`#dest-marker`) |
 | **Rust Movement, Driving Physics, 3D Cockpits & Characters** | Complete | `js/movement.js`, `js/main.js`, `js/graphics.js` — Rust 360° click-to-lock, `Alt` Free-Look, `Ctrl` Stealth Crouch, sculpted organic limbs & 4-fingered FPS hands, **8 live drivable NYC vehicles (Yellow Cabs, SUVs, Sedans, NYPD Cruiser w/ flashing Red/Blue lights & siren `[H]`, FDNY Ladder Fire Truck w/ aerial ladder, flashing lights & air horn `[H]`, full 1st-person 3D interior cockpit + 3rd-person chase cam `[V]` & live `#drive-hud`)**, 3 Hazmat Scientists & **3 Café Bellini Mobsters** |
@@ -27,8 +27,8 @@
 ---
 
 ## 2. Current State & Next Up
-- **Completed Cleanly Through Step 33:**
-  - Multi-layer Lower Manhattan is playable across **Street Level**, **Skyline/Interiors**, **B1 MTA Subway (`Y = -5.8m`)**, and the **622m B2 Brick-Arched Sewer Network (`Y = -10.0m`)**, with **live 3D crosshair Hardware Inspection** inside QuantInvests HQ and collectible **`ECC RAM` / `NVMe Gen5` / `240V Breaker`** field salvage drops across Battery Park Harbor & the B2 Sewers!
+- **Completed Cleanly Through Step 34:**
+  - Lower Manhattan now runs on a **clean 16-road orthogonal Manhattan city-block grid (44 intersections, full curb-to-curb granite sidewalks per block, `0` road/building overlaps)** across **Street Level**, **Skyline/Interiors**, **B1 MTA Subway (`Y = -5.8m`)**, and the **622m B2 Brick-Arched Sewer Network (`Y = -10.0m`)**!
   - **Next Priority Queue (see [TODO.md](TODO.md)):**
     1. **AI Companion iPad OS Iteration 2** (Announcements filter drawer, OS voice dropdown, NVDA GPU radar & 3D HQ desk dock).
     2. **Interactive Manual Trading Desk (`4. Live Trade Desk`)** inside `QI HQ [B]`.

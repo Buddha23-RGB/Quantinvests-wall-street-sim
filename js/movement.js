@@ -75,14 +75,14 @@ let hoverLookActive = false, hoverLastMX = 0, hoverLastMY = 0, lastHoverMoveMs =
 // Walk up to any curbside Wall St / Broad St car and press [E] to drive!
 // =========================================================================
 const DRIVABLE_CAR_SPAWNS = [
-  { id: 'car_hq_sedan',   name: 'Black Wall St Town Car',  type: 'sedan', bodyCol: [0.10, 0.12, 0.16], x:  6.6,  y: 0.16, z: 64.0, yaw: 0.0,       maxSpd: 32, accel: 16.5, seatH: 1.18 },
-  { id: 'car_apt_cab',    name: 'NYC Yellow Medallion Cab',type: 'cab',   bodyCol: [0.96, 0.74, 0.10], x:  6.8,  y: 0.16, z: 74.0, yaw: 0.0,       maxSpd: 29, accel: 15.0, seatH: 1.18 },
-  { id: 'car_apt_sport',  name: 'Silver Executive Sport',  type: 'sedan', bodyCol: [0.34, 0.38, 0.44], x:  7.0,  y: 0.16, z: 86.0, yaw: 0.0,       maxSpd: 36, accel: 19.0, seatH: 1.16 },
-  { id: 'car_cafe_suv',   name: 'Black Executive SUV',     type: 'suv',   bodyCol: [0.11, 0.13, 0.17], x: -18.2, y: 0.16, z: 72.0, yaw: Math.PI,   maxSpd: 28, accel: 14.5, seatH: 1.38 },
-  { id: 'car_wall_navy',  name: 'Navy Wall St Sedan',      type: 'sedan', bodyCol: [0.12, 0.15, 0.22], x:  74.0, y: 0.16, z: 23.2, yaw: Math.PI/2, maxSpd: 32, accel: 16.5, seatH: 1.18 },
+  { id: 'car_hq_sedan',   name: 'Black Wall St Town Car',  type: 'sedan', bodyCol: [0.10, 0.12, 0.16], x: -1.4,  y: 0.16, z: 58.0, yaw: 0.0,       maxSpd: 32, accel: 16.5, seatH: 1.18 },
+  { id: 'car_apt_cab',    name: 'NYC Yellow Medallion Cab',type: 'cab',   bodyCol: [0.96, 0.74, 0.10], x: -1.4,  y: 0.16, z: 79.0, yaw: 0.0,       maxSpd: 29, accel: 15.0, seatH: 1.18 },
+  { id: 'car_apt_sport',  name: 'Silver Executive Sport',  type: 'sedan', bodyCol: [0.34, 0.38, 0.44], x: -1.4,  y: 0.16, z: 89.0, yaw: 0.0,       maxSpd: 36, accel: 19.0, seatH: 1.16 },
+  { id: 'car_cafe_suv',   name: 'Black Executive SUV',     type: 'suv',   bodyCol: [0.11, 0.13, 0.17], x: -14.2, y: 0.16, z: 60.0, yaw: Math.PI,   maxSpd: 28, accel: 14.5, seatH: 1.38 },
+  { id: 'car_wall_navy',  name: 'Navy Wall St Sedan',      type: 'sedan', bodyCol: [0.12, 0.15, 0.22], x:  74.0, y: 0.16, z: 23.4, yaw: Math.PI/2, maxSpd: 32, accel: 16.5, seatH: 1.18 },
   { id: 'car_wall_cab',   name: 'East Wall St Yellow Cab', type: 'cab',   bodyCol: [0.96, 0.74, 0.10], x:  86.0, y: 0.16, z: 23.4, yaw: Math.PI/2, maxSpd: 29, accel: 15.0, seatH: 1.18 },
-  { id: 'car_nypd_cruiser',name:'NYPD 1st Precinct Cruiser',type:'police',bodyCol: [0.94, 0.96, 0.98], x: -17.4, y: 0.16, z: 88.0, yaw: Math.PI,   maxSpd: 38, accel: 21.0, seatH: 1.20 },
-  { id: 'car_fdny_truck', name: 'FDNY Ladder 10 Fire Truck',type:'fire',  bodyCol: [0.84, 0.11, 0.12], x:  71.0, y: 0.16, z: 39.2, yaw: -Math.PI/2,maxSpd: 26, accel: 13.5, seatH: 1.88 }
+  { id: 'car_nypd_cruiser',name:'NYPD 1st Precinct Cruiser',type:'police',bodyCol: [0.94, 0.96, 0.98], x: -14.2, y: 0.16, z: 88.0, yaw: Math.PI,   maxSpd: 38, accel: 21.0, seatH: 1.20 },
+  { id: 'car_fdny_truck', name: 'FDNY Ladder 10 Fire Truck',type:'fire',  bodyCol: [0.84, 0.11, 0.12], x:  71.0, y: 0.16, z: 36.6, yaw: -Math.PI/2,maxSpd: 26, accel: 13.5, seatH: 1.88 }
 ];
 const DRIVABLE_CARS = DRIVABLE_CAR_SPAWNS.map(c => ({ ...c, speed: 0, steer: 0, braking: false, boost: false }));
 
