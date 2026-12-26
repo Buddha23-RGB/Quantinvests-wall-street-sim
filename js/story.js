@@ -150,6 +150,12 @@ function getInteractable() {
     return { type: 'qi-hq', label: 'OPEN QUANTINVESTS.COM HQ BUILDER & M&A TERMINAL [B]' };
   }
 
+  // 10A. Personal AI Hardware Assembly Workbench (X=46.2, Z=47.0, Y=0.5)
+  if (Math.hypot(px - 46.2, pz - 47.0) < 3.4 && Math.abs(py - 0.5) < 2.0) {
+    const hs = typeof QuantHQSystem !== 'undefined' ? QuantHQSystem.getHardwareStats() : { installedCount: 0, totalCount: 18 };
+    return { type: 'hw-lab', label: `OPEN PERSONAL AI HARDWARE WORKBENCH (${hs.installedCount}/${hs.totalCount} PARTS) [E]` };
+  }
+
   // 10B. Giant Interactive QuantInvests Pipeline Map Cinema Wall Screen (X=40, Z=61.4, Y=0.5)
   if (Math.hypot(px - 40.0, pz - 61.4) < 5.2 && Math.abs(py - 0.5) < 2.2) {
     return { type: 'pipeline-wall', label: 'ENTER QUANTINVESTS 2D / 3D PIPELINE MAP SCREEN [P]' };
@@ -280,6 +286,10 @@ function doInteract() {
     if (typeof MarketEventSystem !== 'undefined') MarketEventSystem.recordAction('ring_bell');
   } else if (t.type === 'qi-hq') {
     if (typeof MarketEventSystem !== 'undefined') MarketEventSystem.recordAction('visit_hq');
+    toggleHQModal(true);
+  } else if (t.type === 'hw-lab') {
+    if (typeof MarketEventSystem !== 'undefined') MarketEventSystem.recordAction('visit_hq');
+    QuantHQSystem.tab = 'hw';
     toggleHQModal(true);
   } else if (t.type === 'pipeline-wall') {
     if (typeof togglePipelineModal === 'function') togglePipelineModal(true);
@@ -795,9 +805,149 @@ const MNA_DEALS = [
 
 const AI_TICKERS = ['NVDA','AAPL','SPY','MSFT','AMD','LLY','JPM','META','QQQ','GS','XLE','TLT'];
 
+// 18 Real-World Personal AI Hardware Components (4 Tiers: Motherboard -> AI Node -> 4U Server -> Private Datacenter)
+// Full educational guide: docs/PERSONAL_AI_HARDWARE_BLUEPRINT.md
+const AI_HW_PARTS = [
+  // TIER 1: THE MOTHERBOARD & BARE-METAL CORE (6 Parts — builds physically on the HQ ESD Workbench!)
+  {
+    id: 'pcb', tier: 1, tierName: '1. Motherboard', name: 'E-ATX 12-Layer Server Motherboard PCB',
+    spec: 'SSI-EEB • PCIe Gen5 Bifurcation (x16/x16/x16/x16)',
+    why: 'The copper-trace nervous system linking CPU, RAM, NVMe drives, and GPUs with clean high-speed signal routing.',
+    cost: { scrap: 25, tech: 0, gpu: 0, fiber: 0, fuse: 0 }, req: [],
+    vramGB: 0, tokPerSec: 0, yieldPerSec: 35
+  },
+  {
+    id: 'vrm', tier: 1, tierName: '1. Motherboard', name: '24+2 Phase 110A VRM Power Stage & Heatsinks',
+    spec: 'DrMOS MOSFETs • Alloy Chokes • Solid Capacitors',
+    why: 'Steps 12V PSU power down into ultra-clean ~1.1V at hundreds of amps so your AI CPU never crashes under sustained load.',
+    cost: { scrap: 35, tech: 0, gpu: 0, fiber: 0, fuse: 0 }, req: ['pcb'],
+    vramGB: 0, tokPerSec: 4, yieldPerSec: 45
+  },
+  {
+    id: 'cpu', tier: 1, tierName: '1. Motherboard', name: 'Server Host CPU (128 PCIe Lanes) + PTM7950 Pad',
+    spec: '96-Core Server CPU • 128 PCIe Gen5 Lanes',
+    why: 'High PCIe lane count prevents bottlenecking multiple GPUs, NVMe SSDs, and 100GbE NICs while running OS & agent tools.',
+    cost: { scrap: 55, tech: 1, gpu: 0, fiber: 0, fuse: 0 }, req: ['vrm'],
+    vramGB: 0, tokPerSec: 12, yieldPerSec: 85
+  },
+  {
+    id: 'ram', tier: 1, tierName: '1. Motherboard', name: '256GB ECC DDR5 8-Channel System RAM',
+    spec: '8×32GB DDR5-5600 ECC Registered',
+    why: 'Error-Correcting Code (ECC) catches single-bit flips during 24/7 AI runs and holds large RAG indexes & context overflow.',
+    cost: { scrap: 60, tech: 1, gpu: 0, fiber: 0, fuse: 0 }, req: ['cpu'],
+    vramGB: 16, tokPerSec: 10, yieldPerSec: 95
+  },
+  {
+    id: 'nvme', tier: 1, tierName: '1. Motherboard', name: 'Twin Enterprise NVMe Gen5 SSDs (Power-Loss Safe)',
+    spec: '2×8TB Gen5 • 14,000 MB/s Read • Hardware PLP',
+    why: 'Loads massive 70B–405B parameter model checkpoints into VRAM in seconds and protects vector DB writes on sudden power loss.',
+    cost: { scrap: 65, tech: 1, gpu: 0, fiber: 0, fuse: 0 }, req: ['pcb'],
+    vramGB: 0, tokPerSec: 8, yieldPerSec: 90
+  },
+  {
+    id: 'bmc', tier: 1, tierName: '1. Motherboard', name: 'BIOS/UEFI Flash + Out-of-Band BMC/IPMI Controller',
+    spec: 'Redfish / IPMI • Above 4G Decoding • Resizable BAR',
+    why: 'An independent tiny computer on the motherboard letting you reboot, view BIOS & monitor temps remotely without a monitor.',
+    cost: { scrap: 45, tech: 0, gpu: 0, fiber: 0, fuse: 0 }, req: ['pcb'],
+    vramGB: 0, tokPerSec: 5, yieldPerSec: 70
+  },
+
+  // TIER 2: MULTI-GPU PERSONAL AI COMPUTE NODE (4 Parts — towers right onto the ESD Workbench!)
+  {
+    id: 'gpuRig', tier: 2, tierName: '2. AI Node', name: 'Dual High-VRAM Tensor GPUs + Gen5 Risers',
+    spec: '2×48GB = 96GB VRAM • 2.4 TB/s Bandwidth',
+    why: 'The #1 AI engine: VRAM capacity decides how smart/large a model fits; memory bandwidth directly drives tokens/sec!',
+    cost: { scrap: 110, tech: 1, gpu: 1, fiber: 0, fuse: 0 }, req: ['cpu', 'ram'],
+    vramGB: 96, tokPerSec: 85, yieldPerSec: 260
+  },
+  {
+    id: 'nvlink', tier: 2, tierName: '2. AI Node', name: 'NVLink / PCIe P2P Inter-GPU Fabric Bridge',
+    spec: '900 GB/s Bi-Directional Tensor Parallel Link',
+    why: 'Pools memory across multiple GPUs so massive models split seamlessly across cards with near-zero communication lag.',
+    cost: { scrap: 95, tech: 1, gpu: 0, fiber: 1, fuse: 0 }, req: ['gpuRig'],
+    vramGB: 32, tokPerSec: 55, yieldPerSec: 210
+  },
+  {
+    id: 'psu', tier: 2, tierName: '2. AI Node', name: '2400W 80+ Titanium PSU & 12V-2x6 Harnesses',
+    spec: '96% Efficiency • Dedicated Non-Daisy-Chained Rails',
+    why: 'Converts wall AC into rock-solid DC power and handles transient millisecond GPU power spikes cleanly without tripping.',
+    cost: { scrap: 85, tech: 1, gpu: 0, fiber: 0, fuse: 1 }, req: ['vrm'],
+    vramGB: 0, tokPerSec: 18, yieldPerSec: 165
+  },
+  {
+    id: 'cooling', tier: 2, tierName: '2. AI Node', name: 'Open-Loop Liquid Cooling (Copper Blocks & Radiator)',
+    spec: '480mm Radiator • D5 Pump • QDC Fittings • 1.8kW Thermal',
+    why: 'Every watt of GPU power becomes heat (~3.41 BTU/hr per watt); liquid loops keep silicon cool at full boost 24/7.',
+    cost: { scrap: 100, tech: 2, gpu: 0, fiber: 0, fuse: 0 }, req: ['gpuRig', 'psu'],
+    vramGB: 0, tokPerSec: 42, yieldPerSec: 220
+  },
+
+  // TIER 3: 4U RACKMOUNT AI SERVER & OPTICAL CLUSTER (4 Parts — builds the 42U Rack in HQ SE Corner!)
+  {
+    id: 'chassis4u', tier: 3, tierName: '3. 4U Server', name: '4U Rackmount Multi-GPU Chassis + 42U Cabinet',
+    spec: '19" Standard • Sliding Rails • Hot-Swap N+1 CRPS PSUs',
+    why: 'Standardized datacenter rack enclosure with front-to-back high-pressure airflow and redundant hot-swap power modules.',
+    cost: { scrap: 150, tech: 2, gpu: 1, fiber: 0, fuse: 0 }, req: ['cooling'],
+    vramGB: 96, tokPerSec: 75, yieldPerSec: 420
+  },
+  {
+    id: 'nic100g', tier: 3, tierName: '3. 4U Server', name: '100GbE / InfiniBand SmartNIC + QSFP28 Optics',
+    spec: 'RDMA RoCEv2 • OS2/OM4 Glass Optical Transceivers',
+    why: 'Replaces 1GbE copper bottlenecks with laser-speed optical RDMA so multiple AI servers act as one unified cluster.',
+    cost: { scrap: 140, tech: 1, gpu: 0, fiber: 2, fuse: 0 }, req: ['chassis4u'],
+    vramGB: 64, tokPerSec: 65, yieldPerSec: 390
+  },
+  {
+    id: 'torSwitch', tier: 3, tierName: '3. 4U Server', name: 'Top-of-Rack (ToR) 400GbE Managed Switch & Patch',
+    spec: 'Cut-Through L2/L3 • VLAN Isolated (Mgmt / Compute / WAN)',
+    why: 'Non-blocking optical switching fabric linking compute nodes, storage arrays, and out-of-band BMC management cleanly.',
+    cost: { scrap: 160, tech: 2, gpu: 0, fiber: 2, fuse: 0 }, req: ['nic100g'],
+    vramGB: 0, tokPerSec: 55, yieldPerSec: 440
+  },
+  {
+    id: 'zfsNas', tier: 3, tierName: '3. 4U Server', name: '24-Bay Shared NVMe ZFS Storage & Vector DB Array',
+    spec: 'RAID-Z2 • Immutable Snapshots • 100GbE NFS Mount',
+    why: 'Centralizes terabytes of RAG embeddings, training datasets, and model weights with automatic bit-rot scrubbing.',
+    cost: { scrap: 180, tech: 2, gpu: 1, fiber: 1, fuse: 0 }, req: ['nvme', 'chassis4u'],
+    vramGB: 64, tokPerSec: 48, yieldPerSec: 510
+  },
+
+  // TIER 4: PRIVATE PERSONAL AI DATACENTER (4 Parts — complete 24/7 Sovereign AI Operations!)
+  {
+    id: 'subpanel240v', tier: 4, tierName: '4. Datacenter', name: 'Dedicated 240V / 3-Phase Sub-Panel & Metered PDUs',
+    spec: 'A+B Dual Power Feeds • 80% Continuous Load Spec',
+    why: '240V/3-phase circuits cut amperage in half vs 120V wall outlets, letting full multi-GPU racks run safely and efficiently.',
+    cost: { scrap: 190, tech: 2, gpu: 0, fiber: 0, fuse: 2 }, req: ['chassis4u'],
+    vramGB: 0, tokPerSec: 30, yieldPerSec: 600
+  },
+  {
+    id: 'upsBattery', tier: 4, tierName: '4. Datacenter', name: 'Online Double-Conversion UPS & Automatic Transfer',
+    spec: 'Zero-ms Battery Failover • Pure Sine Wave • +25% Crash Shield',
+    why: 'Guarantees zero-millisecond power failover during Manhattan grid blackouts so AI runs & databases never corrupt!',
+    cost: { scrap: 220, tech: 2, gpu: 0, fiber: 1, fuse: 2 }, req: ['subpanel240v'],
+    vramGB: 0, tokPerSec: 25, yieldPerSec: 750
+  },
+  {
+    id: 'cduChiller', tier: 4, tierName: '4. Datacenter', name: 'Hot/Cold-Aisle Liquid Chiller Manifold (CDU)',
+    spec: 'Direct-to-Chip Cooling • PUE 1.12 • Leak & Humidity Sensors',
+    why: 'Rejects tens of thousands of BTU/hr outside your datacenter so dense Tensor racks run silently at peak clocks 24/7.',
+    cost: { scrap: 260, tech: 3, gpu: 1, fiber: 1, fuse: 0 }, req: ['cooling', 'torSwitch'],
+    vramGB: 128, tokPerSec: 95, yieldPerSec: 950
+  },
+  {
+    id: 'localStack', tier: 4, tierName: '4. Datacenter', name: 'Sovereign Local AI Stack (vLLM / llama.cpp / Agents)',
+    spec: 'FP8/INT4 Quantization • Private Vector RAG • Zero-Trust VPN',
+    why: 'Brings the entire datacenter to life with 100% private local LLM inference, autonomous agents, and zero cloud API lock-in!',
+    cost: { scrap: 320, tech: 3, gpu: 2, fiber: 2, fuse: 1 }, req: ['zfsNas', 'upsBattery', 'cduChiller'],
+    vramGB: 256, tokPerSec: 180, yieldPerSec: 2400
+  }
+];
+
 const QuantHQSystem = {
   built: {},
   acquired: {},
+  hw: {},
+  hwTierFilter: 'all',
   tab: 'build',
   drawsInt: [],
   drawsTop: [],
@@ -812,6 +962,7 @@ const QuantHQSystem = {
       const d = JSON.parse(raw);
       if (d.built) this.built = d.built;
       if (d.acquired) this.acquired = d.acquired;
+      if (d.hw) this.hw = d.hw;
       if (d.inv) Object.assign(MonumentSystem.inv, d.inv);
       if (typeof d.scrap === 'number') player.scrap = Math.max(player.scrap, d.scrap);
     } catch (_) {}
@@ -819,9 +970,50 @@ const QuantHQSystem = {
   save() {
     try {
       localStorage.setItem('nyse_rust_qihq_v1', JSON.stringify({
-        built: this.built, acquired: this.acquired, inv: MonumentSystem.inv, scrap: player.scrap
+        built: this.built, acquired: this.acquired, hw: this.hw, inv: MonumentSystem.inv, scrap: player.scrap
       }));
     } catch (_) {}
+  },
+  getHardwareStats() {
+    let installedCount = 0, vramGB = 0, tokPerSec = 0, hwYield = 0;
+    for (const p of AI_HW_PARTS) {
+      if (this.hw[p.id]) {
+        installedCount++;
+        vramGB += p.vramGB;
+        tokPerSec += p.tokPerSec;
+        hwYield += p.yieldPerSec;
+      }
+    }
+    return {
+      installedCount, totalCount: AI_HW_PARTS.length,
+      vramGB, tokPerSec, hwYield,
+      hasUPS: !!this.hw.upsBattery,
+      hasLocalAI: !!this.hw.localStack
+    };
+  },
+  canAffordHw(part) {
+    if (this.hw[part.id]) return false;
+    if (part.req && part.req.some(r => !this.hw[r])) return false;
+    const c = part.cost, inv = MonumentSystem.inv;
+    return player.scrap >= c.scrap && inv.tech >= c.tech && inv.gpu >= c.gpu && inv.fiber >= c.fiber && inv.fuses >= c.fuse;
+  },
+  buyHardware(id) {
+    const part = AI_HW_PARTS.find(p => p.id === id);
+    if (!part || !this.canAffordHw(part)) { showToast('Install prerequisites or gather required Scrap/Electronics first!'); return; }
+    const c = part.cost, inv = MonumentSystem.inv;
+    player.scrap -= c.scrap; inv.tech -= c.tech; inv.gpu -= c.gpu; inv.fiber -= c.fiber; inv.fuses -= c.fuse;
+    this.hw[id] = true;
+    this.rebuild3D();
+    MonumentSystem.syncUI();
+    this.save();
+    this.renderModal();
+    if (typeof SoundFX !== 'undefined') SoundFX.pickup();
+    const st = this.getHardwareStats();
+    showToast(`🖥️ INSTALLED [${st.installedCount}/${st.totalCount}]: ${part.name.toUpperCase()} (${st.vramGB}GB VRAM • ${st.tokPerSec} tok/s • +$${st.hwYield.toLocaleString()}/s)`);
+    if (typeof MarketEventSystem !== 'undefined') MarketEventSystem.recordAction('hq_action');
+    if (typeof CompanionSystem !== 'undefined') {
+      CompanionSystem.announce('HQ', `Hardware Lab [${st.installedCount}/${st.totalCount}]: Installed ${part.name} (${part.spec}). Personal AI Rig now at ${st.vramGB}GB VRAM & ${st.tokPerSec} tok/s!`, 'emerald');
+    }
   },
   getMnaCount() { return Object.keys(this.acquired).length; },
   getTier() {
@@ -851,7 +1043,12 @@ const QuantHQSystem = {
     if (this.built.workstations) rate += 350;
     if (this.built.fiber) rate *= 1.5;
     MNA_DEALS.forEach(d => { if (this.acquired[d.id]) rate += d.yieldPerSec; });
+    const hs = this.getHardwareStats();
+    rate += hs.hwYield;
     if (this.built.aiCore) rate += this.acquired.mna_bank ? 28000 : 6500;
+    // Online UPS Bonus: +25% extra HQ yield stability during a VIX 44 Liquidity Flash Crash!
+    const reg = typeof MarketEventSystem !== 'undefined' ? MarketEventSystem.getActive() : null;
+    if (hs.hasUPS && reg && reg.id === 'FLASH_CRASH') rate *= 1.25;
     return Math.round(rate);
   },
 
@@ -942,6 +1139,130 @@ const QuantHQSystem = {
         addBox(gInt, 'solid', px, 2.4, pz, 0.38, 3.8, 0.38, dark);
         addBox(gInt, 'solid', px, 2.4, pz, 0.44, 0.24, 0.44, teal, { emissive: 1.0 });
         addBox(gInt, 'solid', px, 4.2, pz, 0.46, 0.28, 0.46, teal, { emissive: 1.0 });
+      }
+    }
+
+    // --- PHYSICAL 3D PERSONAL AI HARDWARE ASSEMBLY ON HQ ESD WORKBENCH (X=46.2, Z=47.0, Y=1.50m) & 42U RACK (X=50.6, Z=63.6) ---
+    {
+      const bx = 46.42, bz = 47.0, by = 1.515;
+      const hw = this.hw || {};
+      const copper = [0.82, 0.54, 0.26], silver = [0.76, 0.80, 0.84], pcbCol = [0.06, 0.22, 0.14];
+      // TIER 1: Bare-Metal AI Motherboard assembling live on the ESD Mat!
+      if (hw.pcb) {
+        addBox(gInt, 'solid', bx, by + 0.018, bz, 1.38, 0.036, 0.94, pcbCol); // 12-Layer E-ATX PCB
+        // Gold copper trace bus strips + 4 steel-reinforced PCIe Gen5 x16 slots
+        addBox(gInt, 'solid', bx, by + 0.038, bz + 0.38, 1.24, 0.01, 0.03, copper, { emissive: 0.35 });
+        for (const pz of [-0.26, -0.09, 0.08, 0.25]) {
+          addBox(gInt, 'solid', bx + 0.22, by + 0.055, bz + pz, 0.52, 0.038, 0.045, silver);
+        }
+      }
+      if (hw.vrm) {
+        // Finned aluminum L-shaped VRM heatsinks + row of 7 solid silver VRM capacitors!
+        addBox(gInt, 'solid', bx - 0.52, by + 0.10, bz - 0.12, 0.16, 0.14, 0.62, [0.52, 0.56, 0.62]);
+        addBox(gInt, 'solid', bx - 0.24, by + 0.10, bz - 0.36, 0.48, 0.14, 0.14, [0.52, 0.56, 0.62]);
+        for (let ci = 0; ci < 6; ci++) {
+          addCylinder(gInt, 'solid', bx - 0.39, by + 0.08, bz - 0.28 + ci * 0.10, 0.025, 0.025, 0.08, 6, silver);
+        }
+      }
+      if (hw.cpu) {
+        // Large Server CPU Socket + Brushed-Silver Integrated Heat Spreader (EPYC/Threadripper IHS)
+        addBox(gInt, 'solid', bx - 0.24, by + 0.055, bz - 0.02, 0.28, 0.04, 0.32, [0.16, 0.18, 0.22]);
+        addBox(gInt, 'solid', bx - 0.24, by + 0.082, bz - 0.02, 0.22, 0.025, 0.26, [0.84, 0.87, 0.90]);
+      }
+      if (hw.ram) {
+        // 8 Tall Obsidian & Cyan ECC DDR5 RAM DIMMs flanking CPU socket!
+        for (const side of [-0.04, 0.04]) {
+          for (let ri = 0; ri < 4; ri++) {
+            const rx = bx - 0.24 + (side < 0 ? -0.22 - ri * 0.032 : 0.22 + ri * 0.032);
+            addBox(gInt, 'solid', rx, by + 0.11, bz - 0.02, 0.016, 0.14, 0.34, dark);
+            addBox(gInt, 'solid', rx, by + 0.185, bz - 0.02, 0.018, 0.018, 0.32, teal, { emissive: 0.95 });
+          }
+        }
+      }
+      if (hw.nvme) {
+        // Twin copper-finned Gen5 M.2 NVMe SSD blades seated between PCIe slots!
+        for (const nz of [-0.175, 0.165]) {
+          addBox(gInt, 'solid', bx + 0.26, by + 0.058, bz + nz, 0.32, 0.035, 0.075, copper);
+          addBox(gInt, 'solid', bx + 0.40, by + 0.078, bz + nz, 0.03, 0.015, 0.03, [0.00, 0.95, 0.55], { emissive: 0.95 });
+        }
+      }
+      if (hw.bmc) {
+        // Out-of-Band BMC/IPMI Management Controller + Glowing Amber/Cyan Heartbeat LED
+        addBox(gInt, 'solid', bx - 0.50, by + 0.055, bz + 0.32, 0.14, 0.035, 0.14, [0.14, 0.16, 0.20]);
+        addEllipsoid(gInt, 'solid', bx - 0.50, by + 0.088, bz + 0.32, 0.028, 0.028, 0.028, 0, [0.98, 0.72, 0.14], 1.0, 6, 4);
+      }
+      // TIER 2: Multi-GPU AI Node, NVLink Bridge, 2400W PSU & Liquid Cooling Loop on the ESD Workbench!
+      if (hw.gpuRig) {
+        for (const gz of [-0.24, 0.09]) {
+          addBox(gInt, 'solid', bx + 0.24, by + 0.24, bz + gz, 0.76, 0.34, 0.11, [0.10, 0.13, 0.17]);
+          addBox(gInt, 'solid', bx + 0.24, by + 0.415, bz + gz, 0.62, 0.026, 0.04, [0.00, 0.96, 0.62], { emissive: 0.98 });
+          addEllipsoid(gInt, 'solid', bx + 0.06, by + 0.24, bz + gz + 0.058, 0.11, 0.11, 0.02, 0, [0.22, 0.26, 0.32], 0, 7, 4);
+          addEllipsoid(gInt, 'solid', bx + 0.38, by + 0.24, bz + gz + 0.058, 0.11, 0.11, 0.02, 0, [0.22, 0.26, 0.32], 0, 7, 4);
+        }
+      }
+      if (hw.nvlink) {
+        // Titanium High-Speed NVLink Bridge spanning top of both Tensor GPUs!
+        addBox(gInt, 'solid', bx + 0.36, by + 0.43, bz - 0.075, 0.18, 0.05, 0.42, silver);
+        addBox(gInt, 'solid', bx + 0.36, by + 0.46, bz - 0.075, 0.08, 0.02, 0.34, teal, { emissive: 0.95 });
+      }
+      if (hw.psu) {
+        // 2400W 80+ Titanium Server PSU on left bench bay + braided 12V-2x6 power cables!
+        addBox(gInt, 'solid', 45.02, by + 0.14, bz + 0.22, 0.46, 0.28, 0.42, [0.10, 0.12, 0.15]);
+        addBox(gInt, 'solid', 45.02, by + 0.14, bz + 0.44, 0.36, 0.18, 0.03, [0.92, 0.74, 0.20], { emissive: 0.55 });
+        addLimbSegment(gInt, 'solid', [45.24, by + 0.18, bz + 0.18], [bx - 0.42, by + 0.10, bz - 0.12], 0.024, 0.024, 6, [0.14, 0.15, 0.17]);
+        addLimbSegment(gInt, 'solid', [45.24, by + 0.22, bz + 0.26], [bx + 0.10, by + 0.32, bz + 0.09], 0.022, 0.022, 6, [0.92, 0.72, 0.18]);
+      }
+      if (hw.cooling) {
+        // Vertical 480mm Radiator + Glowing Cyan Open-Loop Liquid Coolant Tubes to CPU/GPUs!
+        addBox(gInt, 'solid', bx + 0.18, by + 0.34, bz - 0.56, 1.18, 0.62, 0.14, dark);
+        addBox(gInt, 'solid', bx + 0.18, by + 0.34, bz - 0.48, 1.06, 0.50, 0.04, [0.00, 0.88, 1.00], { emissive: 0.82 });
+        addLimbSegment(gInt, 'solid', [bx - 0.24, by + 0.10, bz - 0.02], [bx - 0.16, by + 0.46, bz - 0.50], 0.022, 0.022, 6, teal, 0.92);
+        addLimbSegment(gInt, 'solid', [bx + 0.24, by + 0.36, bz - 0.24], [bx + 0.42, by + 0.48, bz - 0.50], 0.022, 0.022, 6, teal, 0.92);
+      }
+
+      // TIERS 3 & 4: 42U Personal AI Datacenter Rack, 100GbE Fiber, ZFS NAS, 240V Panel, Online UPS & CDU Chiller (HQ SE Corner X=50.6, Z=63.6)!
+      const rx = 50.6, rz = 63.6;
+      if (hw.chassis4u) {
+        // 42U Server Rack Cabinet + 4U Multi-GPU Rackmount Chassis
+        addBox(gInt, 'solid', rx, 2.35, rz, 1.65, 3.7, 1.85, [0.07, 0.09, 0.13]);
+        addBox(gInt, 'solid', rx - 0.84, 1.45, rz, 0.08, 0.72, 1.55, [0.22, 0.26, 0.32]); // 4U chassis faceplate
+        addBox(gInt, 'solid', rx - 0.87, 1.45, rz, 0.04, 0.12, 1.35, teal, { emissive: 0.95 });
+      }
+      if (hw.nic100g) {
+        // Glowing Cyan & Amber 100GbE QSFP28 Optical Fiber Patch Bundle running up the rack rails!
+        addLimbSegment(gInt, 'solid', [rx - 0.84, 1.45, rz + 0.65], [rx - 0.84, 3.65, rz + 0.65], 0.032, 0.032, 6, teal, 0.98);
+        addLimbSegment(gInt, 'solid', [rx - 0.84, 1.45, rz + 0.52], [rx - 0.84, 3.65, rz + 0.52], 0.026, 0.026, 6, [0.98, 0.78, 0.16], 0.92);
+      }
+      if (hw.torSwitch) {
+        // Top-of-Rack 400GbE Managed Switch + Blinking Cyan Port Strip
+        addBox(gInt, 'solid', rx - 0.84, 3.68, rz, 0.12, 0.30, 1.55, [0.14, 0.18, 0.24]);
+        addBox(gInt, 'solid', rx - 0.88, 3.68, rz, 0.05, 0.10, 1.35, [0.00, 0.96, 1.00], { emissive: 1.0 });
+      }
+      if (hw.zfsNas) {
+        // 24-Bay Enterprise NVMe ZFS Storage Array with Emerald Drive Activity LEDs
+        addBox(gInt, 'solid', rx - 0.84, 2.55, rz, 0.10, 0.88, 1.55, [0.16, 0.19, 0.24]);
+        addBox(gInt, 'solid', rx - 0.88, 2.55, rz, 0.05, 0.45, 1.35, [0.00, 0.90, 0.48], { emissive: 0.92 });
+      }
+      if (hw.subpanel240v) {
+        // Wall-Mounted 240V / 3-Phase Electrical Sub-Panel on East HQ Wall
+        addBox(gInt, 'solid', 52.12, 2.25, 63.6, 0.22, 1.65, 1.05, [0.24, 0.27, 0.30]);
+        addBox(gInt, 'solid', 51.98, 2.65, 63.6, 0.06, 0.24, 0.65, [0.98, 0.76, 0.14], { emissive: 0.95 });
+      }
+      if (hw.upsBattery) {
+        // Online Double-Conversion UPS Battery Tower (glowing green 100% READY LCD!)
+        addBox(gInt, 'solid', rx, 1.45, 61.65, 1.35, 1.90, 1.15, [0.09, 0.11, 0.15]);
+        addBox(gInt, 'solid', rx - 0.69, 2.02, 61.65, 0.06, 0.32, 0.68, [0.00, 0.94, 0.48], { emissive: 1.0 });
+      }
+      if (hw.cduChiller) {
+        // Liquid Cooling Chiller Manifold (CDU) + Copper & Cyan Coolant Supply Pipes
+        addBox(gInt, 'solid', rx, 1.55, 65.45, 1.35, 2.10, 1.15, [0.12, 0.18, 0.24]);
+        addLimbSegment(gInt, 'solid', [rx - 0.68, 2.45, 65.1], [rx - 0.68, 2.45, 63.8], 0.05, 0.05, 6, copper);
+        addLimbSegment(gInt, 'solid', [rx - 0.68, 2.15, 65.1], [rx - 0.68, 2.15, 63.8], 0.05, 0.05, 6, teal, 0.95);
+      }
+      if (hw.localStack) {
+        // Sovereign Local AI Online Holographic Beacon & Live Telemetry Crown above 42U Rack!
+        addBox(gInt, 'qiScreen', rx - 0.78, 4.55, rz, 0.10, 0.95, 1.65, [1,1,1], { uvStretch: true, emissive: 0.98 });
+        addEllipsoid(gInt, 'solid', rx, 4.65, rz, 0.42, 0.42, 0.42, 0, [0.00, 0.96, 0.72], 1.0, 10, 6);
       }
     }
 
@@ -1098,10 +1419,92 @@ const QuantHQSystem = {
       ? `100% AUTONOMOUS (+$${this.getPassivePerSec().toLocaleString()}/s)`
       : `${this.getAIComputePct()}% (${this.getMnaCount()}/2 M&A)`;
 
-    ['build','mna','parts'].forEach(t => document.getElementById('hq-tab-' + t).classList.toggle('active', this.tab === t));
+    const hs = this.getHardwareStats();
+    const hwTabBtn = document.getElementById('hq-tab-hw');
+    if (hwTabBtn) hwTabBtn.textContent = `2. Personal AI Hardware Lab (${hs.installedCount}/${hs.totalCount})`;
+
+    ['build','hw','mna','parts'].forEach(t => {
+      const el = document.getElementById('hq-tab-' + t);
+      if (el) el.classList.toggle('active', this.tab === t);
+    });
     const body = document.getElementById('hq-tab-content');
 
-    if (this.tab === 'build') {
+    if (this.tab === 'hw') {
+      const tiers = [
+        { t: 1, name: '1. Motherboard', max: 6 },
+        { t: 2, name: '2. AI Node', max: 4 },
+        { t: 3, name: '3. 4U Server', max: 4 },
+        { t: 4, name: '4. Datacenter', max: 4 }
+      ];
+      const filtered = this.hwTierFilter === 'all' ? AI_HW_PARTS : AI_HW_PARTS.filter(p => p.tier === this.hwTierFilter);
+      body.innerHTML = `
+        <div class="hw-telem-bar">
+          <div class="hw-kpi"><div class="hw-kpi-lbl">RIG ASSEMBLY</div><div class="hw-kpi-val" style="color:#00e676;">${hs.installedCount} / ${hs.totalCount} PARTS</div></div>
+          <div class="hw-kpi"><div class="hw-kpi-lbl">TOTAL AI VRAM</div><div class="hw-kpi-val">${hs.vramGB} GB</div></div>
+          <div class="hw-kpi"><div class="hw-kpi-lbl">LOCAL SPEED</div><div class="hw-kpi-val" style="color:#a855f7;">${hs.tokPerSec} tok/s</div></div>
+          <div class="hw-kpi"><div class="hw-kpi-lbl">HARDWARE YIELD</div><div class="hw-kpi-val" style="color:#f5c841;">+$${hs.hwYield.toLocaleString()}/s${hs.hasUPS ? ' • UPS' : ''}</div></div>
+        </div>
+        <div class="hw-blueprint">
+          ${tiers.map(tr => {
+            const doneC = AI_HW_PARTS.filter(p => p.tier === tr.t && this.hw[p.id]).length;
+            const pct = Math.round((doneC / tr.max) * 100);
+            return `<div class="hw-stage-box ${doneC === tr.max ? 'complete' : ''}">
+              <div style="display:flex;justify-content:space-between;font-weight:800;color:${doneC===tr.max?'#00e676':'#e2e8f0'};"><span>${tr.name}</span><span>${doneC}/${tr.max}</span></div>
+              <div class="hw-stage-bar"><div class="hw-stage-fill" style="width:${pct}%;"></div></div>
+            </div>`;
+          }).join('')}
+        </div>
+        <div class="hw-tier-bar">
+          <button class="hw-tier-btn ${this.hwTierFilter==='all'?'active':''}" data-tier="all">All 18 Parts</button>
+          <button class="hw-tier-btn ${this.hwTierFilter===1?'active':''}" data-tier="1">1. Motherboard (6)</button>
+          <button class="hw-tier-btn ${this.hwTierFilter===2?'active':''}" data-tier="2">2. Multi-GPU Node (4)</button>
+          <button class="hw-tier-btn ${this.hwTierFilter===3?'active':''}" data-tier="3">3. 4U Rack Server (4)</button>
+          <button class="hw-tier-btn ${this.hwTierFilter===4?'active':''}" data-tier="4">4. Private Datacenter (4)</button>
+          <span style="margin-left:auto;font-size:10px;color:#94a3b8;">Every installed part physically builds in 3D on your HQ ESD Workbench &amp; 42U Rack!</span>
+        </div>
+        <div class="qi-grid">${filtered.map(part => {
+          const done = !!this.hw[part.id];
+          const ok = this.canAffordHw(part);
+          const c = part.cost;
+          const costStr = [
+            c.scrap ? `${c.scrap} Scrap` : '', c.tech ? `${c.tech} Tech` : '',
+            c.gpu ? `${c.gpu} GPU` : '', c.fiber ? `${c.fiber} Fiber` : '', c.fuse ? `${c.fuse} Fuse` : ''
+          ].filter(Boolean).join(' • ');
+          const missingReq = (part.req || []).filter(r => !this.hw[r]).map(r => {
+            const rp = AI_HW_PARTS.find(x => x.id === r);
+            return rp ? rp.name.split('(')[0].trim() : r;
+          });
+          const perkStr = [
+            part.vramGB ? `+${part.vramGB}GB VRAM` : '',
+            part.tokPerSec ? `+${part.tokPerSec} tok/s` : '',
+            `+$${part.yieldPerSec}/s Compute`
+          ].filter(Boolean).join(' • ');
+          return `
+            <div class="qi-item ${done ? 'built' : ''}">
+              <div>
+                <div style="display:flex;justify-content:space-between;gap:6px;align-items:center;">
+                  <span style="font-size:12px;font-weight:800;color:${done ? '#00e676' : '#fff'};">${done ? '✓ ' : ''}${part.name}</span>
+                  <span style="font-family:monospace;font-size:9px;color:#94a3b8;white-space:nowrap;">${part.tierName}</span>
+                </div>
+                <div class="hw-spec-pill">${part.spec}</div>
+                <div style="font-size:10.5px;color:#b8c7d6;margin-top:5px;line-height:1.4;"><b style="color:#7dd3fc;">Why AI needs it:</b> ${part.why}</div>
+                <div style="font-size:10px;color:#6ce88b;margin-top:5px;font-weight:700;">${perkStr}</div>
+                ${missingReq.length && !done ? `<div style="font-size:9.5px;color:#f5c841;margin-top:3px;">Requires first: ${missingReq.join(', ')}</div>` : ''}
+              </div>
+              <div style="margin-top:8px;display:flex;justify-content:space-between;align-items:center;gap:6px;">
+                <span style="font-size:10px;color:#ffd875;font-family:monospace;">${costStr}</span>
+                ${done ? '<span style="font-size:10px;font-weight:900;color:#00e676;">MOUNTED IN 3D</span>' : `<button class="qi-btn hq-do-hw" data-id="${part.id}" ${ok ? '' : 'disabled'}>Install</button>`}
+              </div>
+            </div>
+          `;
+        }).join('')}</div>
+      `;
+      body.querySelectorAll('.hw-tier-btn').forEach(b => b.onclick = () => {
+        this.hwTierFilter = b.dataset.tier === 'all' ? 'all' : parseInt(b.dataset.tier, 10);
+        this.renderModal();
+      });
+      body.querySelectorAll('.hq-do-hw').forEach(b => b.onclick = () => this.buyHardware(b.dataset.id));
+    } else if (this.tab === 'build') {
       body.innerHTML = `<div class="qi-grid">${HQ_BUILDS.map(item => {
         const done = !!this.built[item.id];
         const ok = this.canAffordBuild(item);
@@ -1173,8 +1576,9 @@ function toggleHQModal(force) {
 }
 document.getElementById('btn-hq').onclick = () => toggleHQModal(true);
 document.getElementById('hq-close').onclick = () => toggleHQModal(false);
-['build','mna','parts'].forEach(t => {
-  document.getElementById('hq-tab-' + t).onclick = () => { QuantHQSystem.tab = t; QuantHQSystem.renderModal(); };
+['build','hw','mna','parts'].forEach(t => {
+  const el = document.getElementById('hq-tab-' + t);
+  if (el) el.onclick = () => { QuantHQSystem.tab = t; QuantHQSystem.renderModal(); };
 });
 QuantHQSystem.load();
 QuantHQSystem.rebuild3D();
@@ -1701,6 +2105,11 @@ const SaveSystem = {
     MarketEventSystem.completedTotal = 0;
     MarketEventSystem.perpetual = { aiPct: 0, yieldPct: 0, scrapPct: 0, cashPct: 0 };
     MarketEventSystem.setRegime('NORMAL', true);
+    QuantHQSystem.hw = {};
+    QuantHQSystem.built = {};
+    QuantHQSystem.acquired = {};
+    QuantHQSystem.save();
+    QuantHQSystem.rebuild3D();
     MonumentSystem.reset();
     showToast('🔄 RUN RESET — Back in 40 Broad St Apartment 4B, puzzles & missions restored!');
   },

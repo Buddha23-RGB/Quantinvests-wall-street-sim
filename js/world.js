@@ -182,6 +182,7 @@ const TRAFFIC_SIGNALS = [
 const SPOTS = {
   apartment:   { x: 14.2, y: 14.0, z: 84.5, yaw: -0.34,   pitch: -0.04, orbit: [14, 16, 86, 0.72, 0.28, 48],  label: 'My Apartment (40 Broad 4B)', mode: 'fps' },
   qiHQ:        { x: 40,   y: 0.5,  z: 46,   yaw: Math.PI, pitch: 0.02, orbit: [40, 22, 55, 0.72, 0.30, 82],  label: 'QuantInvests.com HQ Interior', mode: 'fps' },
+  hwLab:       { x: 46.2, y: 0.5,  z: 49.6, yaw: 0.0,     pitch: -0.22,orbit: [46.2, 2.2, 47.0, 0.5, 0.48, 8], label: 'HQ Personal AI Hardware Workbench', mode: 'fps' },
   pipelineWall:{ x: 40,   y: 0.5,  z: 57.8, yaw: Math.PI, pitch: 0.04, orbit: [40, 6, 62, 0.25, 0.22, 24],   label: 'QuantInvests Pipeline Wall Screen', mode: 'fps' },
   cafe:        { x: -19.2,y: 0.24, z: 56.0, yaw: Math.PI/2,pitch: 0.04, orbit: [-34, 9, 56, 1.15, 0.32, 46],  label: 'Café Bellini (Mobster Lounge)', mode: 'fps' },
   street:      { x: -11,  y: 0.0,  z: 46,   yaw: 0.05,    pitch: 0.18, orbit: [-2, 30, -6, 0.68, 0.30, 102], label: 'Broad & Wall Exterior', mode: 'orbit' },
@@ -1079,6 +1080,31 @@ function buildManhattanWorld() {
     addBox(baseWorld, 'qiScreen',  30.8, 1.76, 64.4, 1.45, 0.68, 0.08, [1,1,1], { uvStretch: true, emissive: 0.82 });
     addBox(baseWorld, 'solid',     30.8, 0.96, 62.7, 0.78, 0.16, 0.78, qiObs);
     addBox(baseWorld, 'solid',     30.8, 1.48, 62.35, 0.76, 0.96, 0.16, qiObs);
+
+    // North-East PERSONAL AI HARDWARE ASSEMBLY WORKBENCH (X=46.2, Z=47.0 — Interactive [E]!)
+    // As you install Motherboard, CPU, RAM, NVMe, GPUs & Liquid Cooling in the AI Hardware Lab, every 3D part physically builds on top!
+    {
+      const bx = 46.2, bz = 47.0;
+      addBox(baseWorld, 'solid', bx, 0.52, bz, 3.8, 0.04, 2.4, [0.08, 0.14, 0.20]);
+      addBox(baseWorld, 'solid', bx, 0.53, bz + 1.15, 3.6, 0.04, 0.08, qiTeal, { emissive: 0.95 }); // Floor approach LED strip
+      // Heavy industrial ESD workbench frame & slate tabletop (top surface at Y = 1.48m)
+      addBox(baseWorld, 'solid', bx, 1.42, bz, 3.35, 0.12, 1.55, [0.16, 0.19, 0.24], { collide: true });
+      for (const lx of [-1.52, 1.52]) for (const lz of [-0.66, 0.66]) {
+        addBox(baseWorld, 'solid', bx + lx, 0.94, bz + lz, 0.12, 0.88, 0.12, qiSteel);
+      }
+      addBox(baseWorld, 'solid', bx, 0.82, bz, 3.1, 0.08, 1.25, qiObs); // Lower hardware parts shelf
+      // Anti-static ESD assembly mat on tabletop + glowing cyan front apron strip
+      addBox(baseWorld, 'solid', bx + 0.18, 1.49, bz, 2.15, 0.03, 1.18, [0.06, 0.22, 0.30]);
+      addBox(baseWorld, 'solid', bx, 1.38, bz + 0.78, 3.25, 0.07, 0.04, qiTeal, { emissive: 0.95 });
+      // Overhead steel gantry + bright white/cyan LED electronics task light bar
+      for (const lx of [-1.52, 1.52]) addBox(baseWorld, 'solid', bx + lx, 2.12, bz - 0.68, 0.10, 1.42, 0.10, qiSteel);
+      addBox(baseWorld, 'solid', bx, 2.82, bz - 0.36, 3.20, 0.10, 0.72, qiObs);
+      addBox(baseWorld, 'solid', bx, 2.75, bz - 0.18, 2.95, 0.06, 0.18, [0.92, 0.99, 1.0], { emissive: 1.0 });
+      // Magnetic precision tool tray & live diagnostic oscilloscope screen on back-left of bench
+      addBox(baseWorld, 'solid',    bx - 1.18, 1.72, bz - 0.42, 0.72, 0.48, 0.22, qiObs);
+      addBox(baseWorld, 'qiScreen', bx - 1.18, 1.72, bz - 0.29, 0.62, 0.38, 0.04, [1,1,1], { uvStretch: true, emissive: 0.92 });
+      addBox(baseWorld, 'solid',    bx + 1.38, 1.51, bz + 0.35, 0.38, 0.05, 0.28, [0.76, 0.80, 0.84]); // Magnetic screw tray
+    }
 
     // Overhead Linear Architectural LED Ceiling Light Strips (hidden cleanly in Int Cutaway!)
     for (const lx of [34.0, 40.0, 46.0]) {

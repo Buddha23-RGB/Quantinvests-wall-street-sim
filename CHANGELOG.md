@@ -5,7 +5,19 @@ For plain-English instructions on how to tweak any visual or gameplay setting ad
 
 ---
 
-## Step 27 — Personal AI Hardware Parts Blueprint & Built-In 10-Lesson Curriculum (`Motherboards, Servers & Datacenters`) *(current)*
+## Step 28 — Interactive 3D Personal AI Hardware Workbench & 18-Part Assembly Lab inside QuantInvests HQ *(current)*
+- **What changed:**
+  - **Physical 3D ESD Hardware Assembly Workbench inside QuantInvests.com HQ (`js/world.js`, `js/story.js`)**:
+    - Built an industrial ESD-safe electronics workbench (`X = 46.2, Z = 47.0, Y = 0.5m`) inside QuantInvests HQ featuring a tubular steel frame, anti-static ESD mat, overhead bright LED electronics task-light gantry, diagnostic oscilloscope screen, magnetic parts tray, direct **`[E]`** interaction, and a 1-click **`AI Hardware Workbench (LAB [E])`** jump button!
+    - **Live Piece-by-Piece 3D Hardware Construction (`QuantHQSystem.rebuild3D()`):** Every component you install physically appears in 3D right on the ESD Workbench (Tiers 1–2: `12-Layer E-ATX PCB`, `24+2 VRM Heatsinks & Capacitors`, `Server CPU`, `8× ECC DDR5 Cyan DIMMs`, `Twin Copper Gen5 NVMe SSDs`, `BMC/IPMI Chip`, `Dual Tensor GPUs`, `NVLink Bridge`, `2400W Titanium PSU + Cables`, `480mm Open-Loop Liquid Cooling`) and in the South-East HQ Datacenter Bay (Tiers 3–4: `42U Rack + 4U Chassis`, `100GbE QSFP28 Optical Patch Lines`, `Top-of-Rack 400GbE Switch`, `24-Bay ZFS NVMe Array`, `240V/3-Phase Wall Sub-Panel`, `Online Double-Conversion UPS`, `Liquid CDU Chiller`, and `Local AI Stack Beacon`)!
+  - **Interactive `2. Personal AI Hardware Lab (0/18)` Tab inside `QI HQ [B]` (`index.html`, `styles.css`, `js/story.js`)**:
+    - Added live rig telemetry (`RIG ASSEMBLY 0/18`, `TOTAL AI VRAM (GB)`, `LOCAL SPEED (tok/s)`, `HARDWARE YIELD (+$/s)`), 4-stage visual blueprint progress bars, tier filter pills (`All` / `1. Motherboard` / `2. Multi-GPU Node` / `3. 4U Rack Server` / `4. Private Datacenter`), real engineering specs, plain-English `"Why AI needs it:"` explanations, logical prerequisite chains, Online UPS `+25%` Flash-Crash yield protection, full `localStorage` persistence, and AI Companion iPad announcements!
+- **Files touched:** `js/world.js`, `js/story.js`, `index.html`, `styles.css`, `CHANGELOG.md`, `TODO.md`, `PROJECT_STATUS.md`, `README.md`, `docs/BEGINNER_CUSTOMIZATION_GUIDE.md`.
+- **How to test:** Hard-refresh **http://127.0.0.1:8123/** (`Ctrl+Shift+R`), click **`AI Hardware Workbench`** in the right Jump List, press **`[E]`** at the glowing ESD bench (or **`[B]`** → **`2. Personal AI Hardware Lab`**), install the **E-ATX Motherboard PCB** (`25 Scrap`), **VRM Power Stage**, **CPU**, **ECC RAM**, and **GPUs**, close the modal, and watch every part appear physically in 3D right on your workbench!
+
+---
+
+## Step 27 — Personal AI Hardware Parts Blueprint & Built-In 10-Lesson Curriculum (`46d6624`)
 - **What changed:**
   - **Complete Real-World Personal AI Hardware Parts Reference ([docs/PERSONAL_AI_HARDWARE_BLUEPRINT.md](docs/PERSONAL_AI_HARDWARE_BLUEPRINT.md))**:
     - Documented **26 real-world hardware & infrastructure items** across 4 progressive tiers so players can learn exactly how to build their own Personal AI from bare silicon to a 24/7 private datacenter:

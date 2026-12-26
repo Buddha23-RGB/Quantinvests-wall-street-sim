@@ -21,12 +21,10 @@ See [PROJECT_STATUS.md](PROJECT_STATUS.md) for current health & resume notes, [C
   - **Vault Drainage Infiltration**: Alternate stealth route beneath NYSE & the Federal Reserve for high-tier endgame missions & perpetual progression loops!
 - [ ] **2D Blueprint Map Sewer Layer (`G`-Key)**: Add toggleable/dashed amber B2 Sewer Trunk lines and manhole markers to the NYC Blueprint Map.
 
-### 2. Personal AI Hardware Workbench & Craftable Motherboard / Server / Datacenter Parts ([docs/PERSONAL_AI_HARDWARE_BLUEPRINT.md](docs/PERSONAL_AI_HARDWARE_BLUEPRINT.md)) *(NEW!)*
-- [ ] **Tier 1 Motherboard Bench Crafting (inside QuantInvests HQ)**: Scavenge & assemble `Motherboard PCB`, `VRM Power Stage`, `Server CPU (High PCIe Lanes)`, `ECC DDR5 RAM`, `NVMe Gen5 SSD`, `BMC/IPMI Chip` & `PTM7950 Thermal Pad` into a working **Bare-Metal AI Motherboard**.
-- [ ] **Tier 2 Multi-GPU AI Node Assembly**: Combine `AI Motherboard` + `High-VRAM Tensor GPUs` + `PCIe Gen5 Risers` + `NVLink/RDMA Bridge` + `80+ Titanium PSU` + `Liquid Cooling Loop` into a live **Personal AI Compute Node**.
-- [ ] **Tier 3 4U Rackmount Server & Optical Cluster**: Mount nodes into `4U Rackmount Chassis + Rails` inside `42U Cabinets` with `Hot-Swap Redundant PSUs`, `100GbE SmartNICs`, `QSFP28 Optical Fiber`, `Top-of-Rack Switch`, and `Shared ZFS/NVMe Vector Storage Array`.
-- [ ] **Tier 4 Private AI Datacenter Infrastructure**: Wire `240V/3-Phase Sub-Panel`, `Online Double-Conversion UPS` (protects HQ during Flash Crash blackouts!), `Hot/Cold-Aisle Liquid CDU Chiller`, `Dual-ISP Zero-Trust Overlay`, and `Local Inference Stack (vLLM / llama.cpp)`.
-- [ ] **Interactive 3D Hardware Inspector inside HQ**: Click assembled motherboard/server/rack props in 3D to see glowing exploded component callouts and plain-English specs!
+### 2. Personal AI Hardware Workbench — Iteration 2 ([docs/PERSONAL_AI_HARDWARE_BLUEPRINT.md](docs/PERSONAL_AI_HARDWARE_BLUEPRINT.md))
+- [x] **Tiers 1–4 Interactive 18-Part Assembly Workbench inside QuantInvests HQ** *(Completed in Step 28!)*
+- [ ] **Interactive 3D Hover/Click Hardware Inspector inside HQ**: Point your crosshair directly at any mounted motherboard/server/rack component on the ESD bench in 3D to pop up an inline spec tooltip without opening `[B]`.
+- [ ] **3D Collectible Specialty Part Drops across Port & B2 Sewers**: Add physical collectible `ECC RAM`, `NVMe Gen5`, and `240V Breaker` pickups inside the upcoming B2 Sewer & Harbor missions.
 
 ### 3. AI Companion iPad OS — Iteration 2 ([docs/AI_COMPANION_IPAD.md](docs/AI_COMPANION_IPAD.md))
 - [ ] **Announcements History Filter Drawer**: Filterable log inside the iPad (`ALL` | `CATALYSTS` | `GPU/LOOT` | `PUZZLES` | `HQ`) with 1-click "Clear Unread" and optional Auto-Speak toggle for market catalysts.
@@ -49,7 +47,7 @@ See [PROJECT_STATUS.md](PROJECT_STATUS.md) for current health & resume notes, [C
 
 ---
 
-## Completed Milestones (`Steps 1–27`)
+## Completed Milestones (`Steps 1–28`)
 - [x] **Step 1 (`8c31239`)** — Isolated standalone Git baseline & `.gitignore`
 - [x] **Step 2 (`572ee9c`)** — Playtest audit polish (modal exclusivity, safe FPS spawn, horizon fog, two-row compass, sticky headers)
 - [x] **Step 3 (`cae0443`)** — Procedural sky dome, animated shimmering river water, streetlamps, night glow & NYC traffic
@@ -76,4 +74,5 @@ See [PROJECT_STATUS.md](PROJECT_STATUS.md) for current health & resume notes, [C
 - [x] **Step 24 (`5bae811`)** — **Actionable Liquidity Event Playbooks, Realistic 4:00 Windows & Perpetual Empire Buffs** (`MARKET_REGIMES` / `MarketEventSystem` upgraded to `4:00` `MM:SS` windows, `WHAT TO DO NEXT` action instructions, `📍 Pin` 3D Destination Marker, `⏸ Hold` (`∞ HELD`) timer lock, and permanent stacked `perpetual` AI/Yield/Scrap/AUM buffs saved in `SaveSystem` & synced to AI Companion iPad)
 - [x] **Step 25 (`9c34411`)** — **Detailed Lower Manhattan Coastline, Roads & Sidewalks + Sculpted 3D NYC Vehicles** (`drawSculptedVehicle()` with round cylindrical wheels, sloped hoods/windshields, mirrors & grilles for all moving/parked cars, buses & trucks; granite seawall promenade, railings, rip-rap, lit wooden finger piers & moored NY Harbor Ferry; `512×512` flagstone sidewalks, NYC green bike lanes, ADA yellow curb mats, LinkNYC Wi-Fi kiosks, ConEd manholes/roadwork cones & wrought-iron tree guards)
 - [x] **Step 26 (`13527cf`)** — **Authentic NYC MTA Subway Entrances, B1 Wall St Station, Industrial Underground Tunnels & Upgraded R142 `4/5` Train** (`512×512` beveled ceramic mosaic tiles, open cast-iron balustrade entrances with spherical green MTA globes & weather canopies, interactive Token Booth & OMNY vending machines, wooden 600V third-rail board, steel arch-ribbed West/North walkable tunnels with P2P fiber conduits & blue-light emergency phones, plus round-wheeled R142 `4/5` train with physically sliding doors & live 3-aspect track signals)
-- [x] **Step 27** — **Personal AI Hardware Blueprint & Built-In 10-Lesson Curriculum (`docs/PERSONAL_AI_HARDWARE_BLUEPRINT.md`, `js/curriculum.js`)** — Full 26-item 4-tier parts list (Motherboard PCB/VRM/CPU/ECC RAM/NVMe → Multi-GPU AI Node → 4U Rack Server & 100GbE Fiber → Private AI Datacenter UPS/CDU/Local LLM Stack) + playable 10-lesson **`🖥️ Personal AI: Motherboards, Servers & Datacenters`** track live inside `Roadmap [T]`!
+- [x] **Step 27 (`46d6624`)** — **Personal AI Hardware Blueprint & Built-In 10-Lesson Curriculum (`docs/PERSONAL_AI_HARDWARE_BLUEPRINT.md`, `js/curriculum.js`)** — Full 26-item 4-tier parts list (Motherboard PCB/VRM/CPU/ECC RAM/NVMe → Multi-GPU AI Node → 4U Rack Server & 100GbE Fiber → Private AI Datacenter UPS/CDU/Local LLM Stack) + playable 10-lesson **`🖥️ Personal AI: Motherboards, Servers & Datacenters`** track live inside `Roadmap [T]`!
+- [x] **Step 28** — **Interactive 3D Personal AI Hardware Workbench & 18-Part Assembly Lab inside QuantInvests HQ (`js/world.js`, `js/story.js`, `index.html`, `styles.css`)** — Physical ESD electronics bench (`[E]` + `hwLab` jump spot) + live 3D assembly of all 18 real-world Motherboard, Multi-GPU Node, 4U Server Rack & Private Datacenter parts on the ESD bench & 42U SE Rack, live `VRAM / tok/s / $/s` telemetry, Online UPS `+25%` Flash-Crash shield & full `localStorage` persistence!
