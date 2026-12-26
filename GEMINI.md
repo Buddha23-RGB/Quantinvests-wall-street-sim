@@ -107,5 +107,8 @@ addEllipsoid(baseWorld, 'solid', cx, cy, cz, rx, ry, rz, rotY, [0.1, 0.9, 0.5], 
      ```bash
      for f in js/graphics.js js/world.js js/movement.js js/curriculum.js js/story.js js/pipeline.js js/companion.js js/main.js; do node -c "$f" || exit 1; done && echo "ALL_JS_OK"
      ```
-2. **Check WebGL & UX sanity:** Confirm no new texture has non-power-of-two dimensions, no non-texture property was added to `TEX`, new buildings are excluded from procedural skyscrapers (`HERO_EXCLUSIONS`), and any new modal closes cleanly on `ESC`.
+2. **Check WebGL, Road Clearance & UX sanity:**
+   - Confirm no new texture has non-power-of-two dimensions and no non-texture property was added to `TEX`.
+   - Whenever adding or moving buildings, ramps, props, or spawns, verify zero overlap across **`HERO_EXCLUSIONS`**, **`SIDEWALK_CUTOUTS`**, **`ROADS`**, **`TRAFFIC_LANES`**, and **`DRIVABLE_CAR_SPAWNS`** (and check that sloped-ramp under-colliders clear a car's `1.85m` front bumper).
+   - Confirm any new modal closes cleanly on `ESC`, `#toast` stays above modals (`z-index: 120`), and bump `?v=` query strings in `index.html` after editing scripts/styles.
 3. **Give clear user test instructions:** Always list the exact files changed and tell the user to hard-refresh (`Ctrl+Shift+R` / `Cmd+Shift+R`) and which hotkey or Jump List spot tests the new feature.

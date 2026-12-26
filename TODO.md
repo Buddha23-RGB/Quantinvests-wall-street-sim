@@ -7,6 +7,9 @@ See [PROJECT_STATUS.md](PROJECT_STATUS.md) for current health & resume notes, [C
 
 ## Priority Queue
 
+### 0. Tomorrow's Playtest & Core Polish Pass (First Thing!)
+- [ ] **Full Live Playtest Sweep (`Steps 41–45`)**: Test driving (car/RHIB steering & Brooklyn Bridge ramp), on-foot stairs/doorways, `[Tab]`/`[I]` Briefcase + HQ GPU mounting, 2-Story HQ 2F Catwalk, Rust Hero Compounds, and Water St / Broad St traffic clearance — log and fix any remaining friction before starting new features.
+
 ### 1. AI Companion iPad OS — Iteration 2 ([docs/AI_COMPANION_IPAD.md](docs/AI_COMPANION_IPAD.md))
 - [ ] **Announcements History Filter Drawer**: Filterable log inside the iPad (`ALL` | `CATALYSTS` | `GPU/LOOT` | `PUZZLES` | `HQ`) with 1-click "Clear Unread" and optional Auto-Speak toggle for market catalysts.
 - [ ] **OS Voice Persona Dropdown**: Populate real browser `speechSynthesis.getVoices()` options in `≋ Voice HUD`.

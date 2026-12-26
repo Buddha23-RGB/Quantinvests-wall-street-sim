@@ -33,10 +33,18 @@
   - **Steps 42 & 43 (`8bbead4`):** Rust-Style **24-Slot Wall Street Executive Briefcase (`[Tab]`/`[I]`)** + inline `#hq-feedback` GPU purchase/mount confirmations & `#toast` z-index fix + **2-Story QuantInvests.com HQ Trading Floor** (`TEX.qiHoloChart`, `TEX.qiAmberBoard`, twin obsidian benches, twin 360° overhead ticker rings, curved jumbotron, walkable **2F Glass Catwalk `Y = 4.65m`** & 4 live HQ Analysts).
   - **Step 44 (`efb46a1`):** **Rust Monument Compounds** (`buildRustHeroCompounds()`) transforming QuantInvests HQ, Federal Reserve Vault & Café Bellini blocks with barbed-wire fences, sandbag bunkers, shipping containers, burning fire barrels, twin `12m` military watchtowers, Jersey barriers, boom-gate, fire escape & rooftop water tower.
   - **Step 45 (`c2f0005`, `6f16d97`, `903f2ad` + Broad St curbside polish):** Split HQ 1F/2F telemetry screens cleanly around the 2F catwalk slab, added bold high-contrast gold **`[KEY]` hotkey badges** across the entire HUD, **relocated the Brooklyn Bridge Approach Viaduct (`X = 143.5..186.0`)** with curb-cut opening & 10-step solid parapet/under-ramp colliders so Water St & South St stay 100% unobstructed, updated `SPOTS.bridge`, and cleared Broad St & Wall St curbside vehicle/cone spacing across all 16 roads.
-  - **Next Priority Queue (see [TODO.md](TODO.md)):**
-    1. **AI Companion iPad OS — Iteration 2** (History Filter Drawer, OS Voice Dropdown, NVDA Radar & 3D HQ Desk Dock).
-    2. **Interactive Manual Trading Desk inside QuantInvests HQ (`[B]`)**.
-    3. **Map, World & Audio Polish**.
+  - **Start Here Tomorrow (Resume Checklist):**
+    1. **Launch local dev server** (`python -m http.server 8123` or `npx serve -l 8123 .`) and open `http://127.0.0.1:8123/` with a hard refresh (`Ctrl+Shift+R`, scripts at `?v=52`, CSS at `?v=51`).
+    2. **5-Minute Playtest Sweep of Today's Builds (`Steps 41–45`):**
+       - **Mechanics & Steering (`Step 41`):** Drive any curbside car (`[E]`) + Harbor RHIB (`1ST` & `3RD [V]`) to verify corrected steering wheel rotation, front-wheel pivot, wall-sliding, smooth stairs/curbs, doorway corner-sliding, and Hazmat `[K]` 100% Rad immunity.
+       - **Briefcase & GPU Flow (`Step 42`):** Press **`[Tab]` / `[I]`** to inspect the 24-slot Wall Street Executive Briefcase; buy/mount a part in `QI HQ [B]` and verify the instant emerald `#hq-feedback` banner & toast.
+       - **2-Story HQ & Rust Hero Compounds (`Steps 43–44`):** Visit **`QuantInvests.com HQ`** + **`HQ 2F Glass Catwalk`**, then inspect **`Café Bellini`** (West Smuggler Yard) and **`Fed Reserve Bullion Vault` → `Exterior`** (fortress compound & twin watchtowers).
+       - **Bridge Ramp, Roads & Gold `[KEY]` Badges (`Step 45`):** Confirm Water St runs 100% clear past the relocated Brooklyn Bridge ramp (`X = 143.5..186.0`), test **`Brooklyn Bridge Deck`** spawn (`Y = 16.02`) + driving up the ramp, and verify bold gold `[KEY]` badges across the HUD.
+    3. **Next Priority Queue (see [TODO.md](TODO.md)):**
+       - **Priority 0 — Playtest Polish:** Fix any remaining movement, driving, interaction, or placement friction spotted during tomorrow's playtest before moving to new features.
+       - **Priority 1 — AI Companion iPad OS (Iteration 2):** History Filter Drawer, OS Voice Dropdown, NVDA GPU Radar & 3D HQ Desk Dock.
+       - **Priority 2 — Interactive Manual Trading Desk (`8. Live Trade Desk`)** inside `QI HQ [B]`.
+       - **Priority 3 — Map, World & Audio Polish** (NYC Planning drafting style on `G`-Map, B1 Subway Destination Picker, optional Ambient City Soundscape).
 
 ## 3. Quick Launch & Community Onboarding
 - **Play Offline:** Double-click `index.html`.
