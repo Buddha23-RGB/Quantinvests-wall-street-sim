@@ -5,7 +5,7 @@ For plain-English instructions on how to tweak any visual or gameplay setting ad
 
 ---
 
-## Step 34 — Structured Orthogonal Manhattan City-Block Grid, Full Block Sidewalks, 44 Intersections & Zero-Overlap Urban Planning
+## Step 34 — Structured Orthogonal Manhattan City-Block Grid, Full Block Sidewalks, 44 Intersections & Zero-Overlap Urban Planning (`dd8f49e`)
 - **What changed:**
   - **Orthogonal 16-Road Lower Manhattan Street Grid (`ROADS` in `js/world.js`)**:
     - Replaced the old slightly-slanted roads with a razor-sharp, axis-aligned **16-road Lower Manhattan network** (**9 East–West Streets**: *Beekman, Fulton, Liberty, Pine, Wall, Exchange Place, Beaver, Stone, Battery Loop* + **7 North–South Avenues**: *West, Church, Broadway, Broad, William, Water, South*) with exact curb endpoints and zero overhang stubs!

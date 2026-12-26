@@ -244,6 +244,7 @@ All street props are grouped cleanly inside **`function buildStreetDetails()`** 
 - **B2 Tunnel Network, Chambers & Cross-District Access Hatches:** `js/world.js` → edit `SEWER_LINKS` (amber lines on the `G`-Key 2D Map), `SEWER_ACCESS` (all 9 interactive manholes, grates, cellar trapdoor & sub-basement ladders), and `function buildSewerSystem()` (adjust `flY = -10.0`, `watY = -10.26`, or add new side chambers/crates).
 - **Act V Smuggling, Stealth Bypass & Vault Drainage Missions:** `js/story.js` → search for `m11_smuggle`, `m12_bypass`, `m13_vault_drain`, and `t.type === 'sewer-drop'` to tweak contraband cargo rewards or add new underground quests!
 - **3D Crosshair Hardware Inspector & Specialty Port/Sewer Salvage Drops:** `js/story.js` → edit `HW_3D_HITBOXES` or `QuantHQSystem.raycastHardware()` to tune inline 3D inspection ranges/priorities; `js/world.js` → search for `hw_ram`, `hw_nvme`, and `hw_240v` to reposition or add new free-install field hardware drops!
+- **Orthogonal 16-Road City-Block Grid, Intersections & Block Sidewalks:** `js/world.js` → edit `ROADS` (straight N–S / E–W street definitions), `SIDEWALK_CUTOUTS` (stairwell/low-floor cutouts), `zBands` (`STRUCTURED_BLOCKS`), and `HERO_EXCLUSIONS` (guaranteed clearance boxes so procedural skyscrapers never overlap roads, intersections, or hero landmarks).
 
 ---
 

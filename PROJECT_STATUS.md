@@ -26,13 +26,15 @@
 
 ---
 
-## 2. Current State & Next Up
-- **Completed Cleanly Through Step 34:**
-  - Lower Manhattan now runs on a **clean 16-road orthogonal Manhattan city-block grid (44 intersections, full curb-to-curb granite sidewalks per block, `0` road/building overlaps)** across **Street Level**, **Skyline/Interiors**, **B1 MTA Subway (`Y = -5.8m`)**, and the **622m B2 Brick-Arched Sewer Network (`Y = -10.0m`)**!
+## 2. Where We Left Off & Next Up After Break
+- **Session Completed Cleanly Through Step 34 (`dd8f49e` on `origin/main`):**
+  - **Step 32 (`477b27b`):** 622m Walkable B2 Brick-Arched Sewer Network (`Y = -10.0m`), flowing storm-water channel, 9 cross-district access points (Harbor Outfall, Don Sal's Cellar Trapdoor, B1 Subway Bypass, 3 Street ConEd Manholes, HQ Fiber Vault, NYSE Sub-Cellar & Fed Vault Drainage Infiltration Grate), Act V Missions (`11–13`), 5-Act Noir Chronicle & toggleable `G`-Key amber B2 Sewer layer.
+  - **Step 33 (`aa87865`):** Interactive 3D Hover/Click Hardware Inspector inside QuantInvests HQ (`#hw-inspector` + pulsing 3D cyan highlight across all 18 mounted parts) + 3 physical specialty field salvage drops (`ECC RAM` at Battery Park Harbor Pier, `NVMe Gen5` & `240V Breaker` in B2 Sewers) unlocking 100% free 3D mounting.
+  - **Step 34 (`dd8f49e`):** Rebuilt Lower Manhattan on a straight **16-road orthogonal Manhattan city-block grid** with **44 automatic intersection pads & zebra crosswalks**, curb-to-curb raised granite sidewalks on every city block, structured zero-jitter skyscrapers with `3.2m–4.2m` sidewalk setbacks & 1F granite plinths (`0` road/intersection overlaps), and curb-aligned traffic, drivable cars, signals, lamps, and trees — all verified live in the browser with zero errors!
   - **Next Priority Queue (see [TODO.md](TODO.md)):**
-    1. **AI Companion iPad OS Iteration 2** (Announcements filter drawer, OS voice dropdown, NVDA GPU radar & 3D HQ desk dock).
-    2. **Interactive Manual Trading Desk (`4. Live Trade Desk`)** inside `QI HQ [B]`.
-    3. **Official NYC Planning Drafting Style for `G`-Key 2D Blueprint Map** & expanded Financial District GeoJSON.
+    1. **Step 35 — AI Companion iPad OS Iteration 2** (Announcements filter drawer, OS voice persona dropdown, NVDA GPU Overclock & Radar widget with 1-click waypoint pings, and 3D Companion iPad Desk Dock inside QuantInvests HQ).
+    2. **Step 36 — Interactive Manual Trading Desk (`4. Live Trade Desk`)** inside `QI HQ [B]` (timed LONG/SHORT positions reacting live to active Market Catalysts).
+    3. **Step 37 — Official NYC Planning Drafting Style for `G`-Key 2D Blueprint Map** & expanded offline Financial District GeoJSON.
 
 ## 3. Quick Launch & Community Onboarding
 - **Play Offline:** Double-click `index.html`.
