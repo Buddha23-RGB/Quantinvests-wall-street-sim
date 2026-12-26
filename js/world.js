@@ -3217,6 +3217,32 @@ function drawRustMap() {
       ctx.restore();
     }
   }
+  // Safe-House Respawn Sleeping Bags (🛏️) & Authorized Syndicate Team Members (green dots) on 2D Map!
+  if (typeof SafehouseSystem !== 'undefined') {
+    const allBags = [...SafehouseSystem.bags.filter(b => b.owned)];
+    if (SafehouseSystem.customBag) allBags.push(SafehouseSystem.customBag);
+    for (const b of allBags) {
+      const [bx, by] = w2m(b.x, b.z);
+      ctx.save();
+      ctx.beginPath(); ctx.arc(bx, by, 5.2, 0, Math.PI * 2);
+      ctx.fillStyle = 'rgba(0,242,254,0.28)'; ctx.fill();
+      ctx.strokeStyle = '#00f2fe'; ctx.lineWidth = 1.5; ctx.stroke();
+      ctx.font = '800 8.5px monospace'; ctx.textAlign = 'center';
+      ctx.fillStyle = '#e0f2fe'; ctx.fillText('🛏️ BAG', bx, by + 13);
+      ctx.restore();
+    }
+    for (const a of SafehouseSystem.allies) {
+      if (!a.auth) continue;
+      const [ax, ay] = w2m(a.x, a.z);
+      ctx.save();
+      ctx.beginPath(); ctx.arc(ax, ay, 4.5, 0, Math.PI * 2);
+      ctx.fillStyle = '#22c55e'; ctx.fill();
+      ctx.strokeStyle = '#dcfce7'; ctx.lineWidth = 1.5; ctx.stroke();
+      ctx.font = '800 8.5px monospace'; ctx.textAlign = 'center';
+      ctx.fillStyle = '#86efac'; ctx.fillText(`● ${a.name.split(' ')[0].toUpperCase()}`, ax, ay - 7);
+      ctx.restore();
+    }
+  }
 
   // Live Rust Dynamic World Events on 2D Blueprint Map (Cargo Ship, Airdrops, Patrol Heli, Satellite Crash!)
   if (typeof WorldEventSystem !== 'undefined') {

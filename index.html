@@ -86,6 +86,7 @@
       </div>
       <div class="row">
         <button id="btn-sfx" class="btn btn-sm active" style="background:#264653; border-color:#4fb3eb;" title="Toggle procedural Web Audio SFX">SFX: ON</button>
+        <button id="btn-fish" class="btn btn-sm" style="background:#0c4a6e; border-color:#38bdf8; color:#e0f2fe;" title="Cast Handmade Fishing Rod near Battery Harbor, piers, or RHIB [Y]">🎣 Fish [Y]</button>
         <button id="btn-reset-hero" class="btn btn-sm">Hero 3/4</button>
         <button id="btn-reset-mon" class="btn btn-sm" title="Respawn crates, keycards, fuses, scientists and lock doors">Reset</button>
       </div>
@@ -240,6 +241,27 @@
     <div id="dh-hint" class="dh-hint">W/S Gas/Brake • A/D Steer • Space Drift • Shift Boost • H Horn • R Refuel (LGF) • V View • E Exit</div>
   </div>
 
+  <!-- Live Waterfront Fishing Mini-Game HUD (Cast, Tension Reel, Bait & April 2026 Overfishing Zone!) -->
+  <div id="fishing-hud" class="panel">
+    <div class="fh-top">
+      <span id="fh-title">🎣 HANDMADE FISHING ROD • BATTERY HARBOR</span>
+      <span id="fh-zone-pill" class="fh-pill">FRESH WATER ✓</span>
+    </div>
+    <div id="fh-status" class="fh-status">Cast into Hudson/East River or any Pier — Hold [S]/[Space] or REEL button when a fish bites!</div>
+    <div class="fh-bars">
+      <div class="fh-brow"><span>REEL</span><div class="fh-track"><div id="fh-prog-bar" style="width:0%; background:#00e676;"></div></div><span id="fh-prog-val">0%</span></div>
+      <div class="fh-brow"><span>TENSION</span><div class="fh-track"><div id="fh-tens-bar" style="width:0%; background:#f5c841;"></div></div><span id="fh-tens-val">0%</span></div>
+    </div>
+    <div class="fh-actions">
+      <button id="fh-btn-cast" class="btn btn-sm" style="background:#0c4a6e; border-color:#38bdf8; color:#e0f2fe;">🎣 Cast / Reel [Space]</button>
+      <button id="fh-btn-eat" class="btn btn-sm" style="background:#1b4332; border-color:#4ade80; color:#dcfce7;">🍽️ Eat Catch</button>
+      <button id="fh-btn-gut" class="btn btn-sm" style="background:#4c1d95; border-color:#c084fc; color:#f3e8ff;">🔪 Gut Loot</button>
+      <button id="fh-btn-sell" class="btn btn-sm" style="background:#713f12; border-color:#facc15; color:#fef9c3;">💰 Sell Fish</button>
+      <button id="fh-btn-close" class="btn btn-sm">Put Away [Y]</button>
+    </div>
+    <div id="fh-meta" class="fh-meta">Bait: 10 Worms • Catch Cooler: 0 Fish • Press A/D to tire darting fish!</div>
+  </div>
+
   <!-- Bottom-Right Rust Bars (Health, Stamina, Calories, Hydration, Gear/Status & Scrap) -->
   <div id="wounded-vignette">
     <div id="wounded-card" class="panel">
@@ -327,6 +349,7 @@
         <button id="hq-tab-mna" class="btn">4. M&amp;A Deals</button>
         <button id="hq-tab-parts" class="btn">5. Parts Supply</button>
         <button id="hq-tab-power" class="btn" style="border-color:#fde047;">6. Electricity ⚡</button>
+        <button id="hq-tab-team" class="btn" style="border-color:#4ade80;">7. Team &amp; Bags 🏕️</button>
       </div>
 
       <div id="hq-tab-content"></div>

@@ -5,7 +5,22 @@ For plain-English instructions on how to tweak any visual or gameplay setting ad
 
 ---
 
-## Step 38 — Authentic Rust Electricity (Solar `20 rW`, Wind `150 rW`, Batteries `rWm`, Auto-Turret `10 rW`, HBHF `1 rW` & Free `0 rW` Logic) + 2026 Heavy-Fuse Manhattan Powergrid Loot Rooms
+## Steps 39 & 40 — Waterfront Fishing Mini-Game (`[Y]`, April 2026 Overfishing Rule) + Safe-House Respawn Bags & Syndicate/HQ Authorization (`7. Team & Bags 🏕️`)
+- **What changed:**
+  - **Step 39 — Authentic Rust Waterfront Fishing Mini-Game (`FishingSystem` in `js/story.js`, `js/main.js`, `js/graphics.js`, `index.html`, `styles.css`)**:
+    - Grounded in `rust-fishing.md`: press **`[Y]`** (or click **`🎣 Fish [Y]`**) at **Battery Park Pier**, any of the **15 Hudson/East River finger piers**, the Battery Seawall, or directly onboard the **RHIB Speedboat** to equip the **Handmade Fishing Rod** (rendered live in 3D with taut fishing line & splashing red/white bobber + `SoundFX.castSplash()` / `SoundFX.fishBite()`!).
+    - Authentic **Cast → Bite → Tension Reel Battle** (`#fishing-hud`): hold **`Space`/`S`** (or **`REEL`** button) to reel in while watching the **Line Tension (`0–100%`)** bar, and tap **`A`/`D`** opposite the darting fish direction to tire it out without snapping the line!
+    - **9 Authentic Rust Fish Species** (*Anchovy, Herring, Sardines, Yellow Perch, Small Trout, Hudson Catfish, Atlantic Salmon, Orange Roughy & Rare Small Shark*) with 1-click **`🍽️ Eat (+CAL/+H2O/+HP)`**, **`🔪 Gut Stomach (+LGF/+Tech/+GPU/+Heavy Fuse!)`**, and **`💰 Sell at Harbor (+Scrap/+AUM)`**!
+    - Implements the **Spring Clean (April 2026) Overfishing Rule**: catching `4+` fish in the same `60m` water zone marks it **`⚠️ OVERFISHED (JUNK)`** for `90s` — pulling up waterlogged Wall Street boots until you rotate piers or sail your RHIB to fresh waters!
+  - **Step 40 — Safe-House Respawn Sleeping Bags & Syndicate/HQ Team Authorization (`SafehouseSystem` & `7. Team & Bags 🏕️` tab in `QI HQ [B]` — `js/story.js`, `js/world.js`, `js/main.js`, `index.html`)**:
+    - Grounded in `rust-teams-clans.md`: manage **3 Safe-House Respawn Bags** (**40 Broad St Apt 4B**, **Café Bellini Back-Room Cot**, **QuantInvests HQ Server Cot**) plus **1 Field Sleeping Bag** you can physically deploy in 3D anywhere in Lower Manhattan (`25 Scrap`) — each with authentic **45s Rust respawn cooldowns** and live **`🛏️ BAG`** icons on the `G`-Key 2D Map!
+    - Interactive **Softcore 4-Member Team / Tool Cupboard (`TC`) & Auto-Turret Authorization** + customizable **4-Digit Rust Code Lock PIN** (`#2026`): authorize **Don Salvatore Bellini** (`+10%` HQ Yield & friendly turret IFF), **Marco Bellini**, and **Vinny "Two-Ticks"** to unlock team perks and display green authorized ally markers (`● DON`, `● MARCO`, `● VINNY`) live on the `G`-Key 2D Map!
+- **Files touched:** `js/graphics.js`, `js/world.js`, `js/story.js`, `js/main.js`, `index.html`, `styles.css`, `CHANGELOG.md`, `TODO.md`, `PROJECT_STATUS.md`, `README.md`, `docs/BEGINNER_CUSTOMIZATION_GUIDE.md`.
+- **How to test:** Hard-refresh **http://127.0.0.1:8123/** (`Ctrl+Shift+R`), click **`Battery Pier, RHIB Boat & Ship`** and press **`[Y]`** to cast & reel fish from NY Harbor (Eat/Gut/Sell right from `#fishing-hud`!), then open **`QI HQ [B]` → `7. Team & Bags 🏕️`** to deploy a 3D Field Sleeping Bag, set your 4-digit Code Lock PIN, authorize Don Sal / Marco / Vinny on your HQ Tool Cupboard & Auto-Turret, and press **`[G]`** to see your `🛏️ BAG` and green ally icons on the 2D Map!
+
+---
+
+## Step 38 — Authentic Rust Electricity (Solar `20 rW`, Wind `150 rW`, Batteries `rWm`, Auto-Turret `10 rW`, HBHF `1 rW` & Free `0 rW` Logic) + 2026 Heavy-Fuse Manhattan Powergrid Loot Rooms (`9f8a0fd`)
 - **What changed:**
   - **QuantInvests HQ Electricity & Rooftop Power (`PowerGridSystem` & `6. Electricity ⚡` tab in `QI HQ [B]` — `js/story.js`, `js/main.js`, `index.html`)**:
     - Grounded in `rust-electricity-logic.md`: build up to **4 Large Solar Panels (`20 rW` each)** (scales with sun: `100%` Overcast, `65%` Golden Sunset, `0%` Blackout), up to **2 Spinning Rooftop Wind Turbines (`150 rW` each)** running day & night atop QuantInvests HQ, and a **Small LGF Generator (`40 rW`)** fueled by Low-Grade Fuel!

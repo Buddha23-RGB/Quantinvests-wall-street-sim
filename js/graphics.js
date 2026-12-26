@@ -133,7 +133,9 @@ const SoundFX = {
   drink() { this.tone(360, 520, 0.09, 'sine', 0.05); this.tone(420, 620, 0.10, 'sine', 0.045, 0.11); },
   boatHorn() { this.tone(185, 180, 0.44, 'sawtooth', 0.068); this.tone(233, 228, 0.44, 'sawtooth', 0.058); },
   rotorStart() { this.tone(58, 165, 0.42, 'sawtooth', 0.055); this.tone(110, 220, 0.38, 'triangle', 0.048, 0.18); },
-  refuel() { this.tone(220, 310, 0.10, 'sine', 0.055); this.tone(260, 370, 0.11, 'sine', 0.055, 0.11); this.tone(320, 440, 0.12, 'triangle', 0.055, 0.22); }
+  refuel() { this.tone(220, 310, 0.10, 'sine', 0.055); this.tone(260, 370, 0.11, 'sine', 0.055, 0.11); this.tone(320, 440, 0.12, 'triangle', 0.055, 0.22); },
+  castSplash() { this.tone(480, 140, 0.14, 'sine', 0.055); this.tone(260, 95, 0.18, 'triangle', 0.048, 0.08); },
+  fishBite() { this.tone(520, 780, 0.09, 'triangle', 0.065); this.tone(780, 1040, 0.11, 'sine', 0.06, 0.09); }
 };
 
 

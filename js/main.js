@@ -37,6 +37,10 @@ document.addEventListener('keydown', e => {
   if (e.code === 'KeyU') { e.preventDefault(); if (typeof SurvivalSystem !== 'undefined') SurvivalSystem.drinkWater(); return; }
   if (e.code === 'KeyK') { e.preventDefault(); if (typeof SurvivalSystem !== 'undefined') SurvivalSystem.cycleGear(); return; }
   if (e.code === 'KeyR') { e.preventDefault(); if (typeof DriveSystem !== 'undefined') DriveSystem.refuel(); return; }
+  if (e.code === 'KeyY') { e.preventDefault(); if (typeof FishingSystem !== 'undefined') FishingSystem.toggle(); return; }
+  if (e.code === 'Space' && typeof FishingSystem !== 'undefined' && FishingSystem.open && FishingSystem.state === 'idle') {
+    e.preventDefault(); FishingSystem.cast(); return;
+  }
   if (e.code === 'KeyE') { player.actionKick = 0.65; doInteract(); return; }
   if (camMode === 'fps' && (e.code === 'AltLeft' || e.code === 'AltRight' || e.code === 'ArrowLeft' || e.code === 'ArrowRight' || e.code === 'ArrowUp' || e.code === 'ArrowDown' || e.code === 'Space')) {
     e.preventDefault();
@@ -676,6 +680,8 @@ function frame(now) {
   if (ms.fedCracked && ms.fedSlide  < 8.2) ms.fedSlide   = Math.min(8.2, ms.fedSlide   + 3.8 * dt);
   NPCSystem.tick(dt);
   if (typeof PowerGridSystem !== 'undefined') PowerGridSystem.tick(dt);
+  if (typeof FishingSystem !== 'undefined') FishingSystem.tick(dt);
+  if (typeof SafehouseSystem !== 'undefined') SafehouseSystem.tick(dt);
 
   // 1. Update Movement & Camera (js/movement.js)
   updatePlayerMovement(dt);
@@ -1206,6 +1212,29 @@ function frame(now) {
       addBox(dynG, 'solid', -20.0, 0.92, -188.0, 1.95, 1.35, 1.35, [0.16, 0.24, 0.38]);
       addBox(dynG, 'solid', -20.0, 1.65, -188.0, 0.65, 0.16, 0.42, pgOn ? [0.00, 0.98, 0.60] : [1.0, 0.24, 0.18], { emissive: 1.0 });
     }
+  }
+  // Step 39: 3D Handmade Fishing Rod, Taut Fishing Line & Bobbing Float in NY Harbor!
+  if (typeof FishingSystem !== 'undefined' && FishingSystem.open) {
+    const fx = -Math.sin(player.yaw), fz = -Math.cos(player.yaw);
+    const rx = Math.cos(player.yaw), rz = -Math.sin(player.yaw);
+    const handP = [player.x + rx * 0.35 + fx * 0.45, player.footY + 1.25, player.z + rz * 0.35 + fz * 0.45];
+    const bend = FishingSystem.state === 'reeling' ? (FishingSystem.tension * 0.006) : 0;
+    const tipP  = [player.x + rx * 0.25 + fx * 3.1,  player.footY + 2.35 - bend, player.z + rz * 0.25 + fz * 3.1];
+    addLimbSegment(dynG, 'solid', handP, tipP, 0.028, 0.014, 6, [0.56, 0.38, 0.20]);
+    if (FishingSystem.bobber) {
+      const b = FishingSystem.bobber;
+      const dip = FishingSystem.state === 'reeling' ? Math.sin(timeSec * 16) * 0.24 : Math.sin(timeSec * 3.2) * 0.06;
+      const bp = [b.x + (FishingSystem.state === 'reeling' ? FishingSystem.fishDir * 0.45 : 0), b.y + dip, b.z];
+      addLimbSegment(dynG, 'solid', tipP, bp, 0.008, 0.008, 4, [0.85, 0.94, 1.0], 0.4);
+      addEllipsoid(dynG, 'solid', bp[0], bp[1] + 0.08, bp[2], 0.12, 0.14, 0.12, 0, [1.0, 0.18, 0.14], 0.85, 7, 4);
+      addEllipsoid(dynG, 'solid', bp[0], bp[1] - 0.04, bp[2], 0.11, 0.10, 0.11, 0, [0.96, 0.98, 1.0], 0.55, 7, 4);
+    }
+  }
+  // Step 40: Physical 3D Deployed Rust Field Sleeping Bag!
+  if (typeof SafehouseSystem !== 'undefined' && SafehouseSystem.customBag) {
+    const sb = SafehouseSystem.customBag;
+    addBox(dynG, 'solid', sb.x, sb.y + 0.12, sb.z, 0.92, 0.20, 1.95, [0.18, 0.44, 0.32], { rotY: sb.yaw || 0 });
+    addBox(dynG, 'solid', sb.x, sb.y + 0.22, sb.z, 0.72, 0.14, 0.44, [0.84, 0.86, 0.82], { rotY: sb.yaw || 0 });
   }
 
   if (dyn.length) {

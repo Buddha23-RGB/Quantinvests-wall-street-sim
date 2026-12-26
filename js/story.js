@@ -1915,7 +1915,8 @@ const QuantHQSystem = {
     const reg = typeof MarketEventSystem !== 'undefined' ? MarketEventSystem.getActive() : { aiMult: 1, passiveMult: 1, longBias: 0.65, short: 'STEADY' };
     const suitBonus = (typeof SurvivalSystem !== 'undefined' && SurvivalSystem.gearId === 'suit') ? 1.15 : 1.0;
     const powerBonus = (typeof PowerGridSystem !== 'undefined' && PowerGridSystem.getYieldMultiplier) ? PowerGridSystem.getYieldMultiplier() : 1.0;
-    const passiveMult = (typeof MarketEventSystem !== 'undefined' ? MarketEventSystem.getPassiveMult() : (reg.passiveMult || 1)) * suitBonus * powerBonus;
+    const allyBonus = (typeof SafehouseSystem !== 'undefined' && SafehouseSystem.allies[0] && SafehouseSystem.allies[0].auth) ? 1.10 : 1.0;
+    const passiveMult = (typeof MarketEventSystem !== 'undefined' ? MarketEventSystem.getPassiveMult() : (reg.passiveMult || 1)) * suitBonus * powerBonus * allyBonus;
     const pps = Math.round(this.getPassivePerSec() * passiveMult);
     if (pps > 0) {
       this.passiveTimer += dt;
@@ -1968,7 +1969,7 @@ const QuantHQSystem = {
     const hwTabBtn = document.getElementById('hq-tab-hw');
     if (hwTabBtn) hwTabBtn.textContent = `2. AI Hardware Lab (${hs.installedCount}/${hs.totalCount})`;
 
-    ['build','hw','design','mna','parts','power'].forEach(t => {
+    ['build','hw','design','mna','parts','power','team'].forEach(t => {
       const el = document.getElementById('hq-tab-' + t);
       if (el) el.classList.toggle('active', this.tab === t);
     });
@@ -1976,6 +1977,10 @@ const QuantHQSystem = {
 
     if (this.tab === 'power' && typeof PowerGridSystem !== 'undefined') {
       PowerGridSystem.renderTab(body);
+      return;
+    }
+    if (this.tab === 'team' && typeof SafehouseSystem !== 'undefined') {
+      SafehouseSystem.renderTab(body);
       return;
     }
 
@@ -2227,7 +2232,7 @@ function toggleHQModal(force) {
 }
 document.getElementById('btn-hq').onclick = () => toggleHQModal(true);
 document.getElementById('hq-close').onclick = () => toggleHQModal(false);
-['build','hw','design','mna','parts','power'].forEach(t => {
+['build','hw','design','mna','parts','power','team'].forEach(t => {
   const el = document.getElementById('hq-tab-' + t);
   if (el) el.onclick = () => { QuantHQSystem.tab = t; QuantHQSystem.renderModal(); };
 });
@@ -2781,6 +2786,8 @@ const SaveSystem = {
     if (typeof DriveSystem !== 'undefined') DriveSystem.resetCars();
     if (typeof SurvivalSystem !== 'undefined') SurvivalSystem.reset();
     if (typeof PowerGridSystem !== 'undefined') PowerGridSystem.reset();
+    if (typeof FishingSystem !== 'undefined') FishingSystem.reset();
+    if (typeof SafehouseSystem !== 'undefined') SafehouseSystem.reset();
     MonumentSystem.reset();
     showToast('🔄 RUN RESET — Back in 40 Broad St Apartment 4B, puzzles & missions restored!');
   },
@@ -4460,6 +4467,436 @@ const PowerGridSystem = {
   }
 };
 PowerGridSystem.load();
+
+// =========================================================================
+// 9L. WATERFRONT FISHING MINI-GAME (Step 39 — rust-fishing.md)
+// - Handmade Fishing Rod [Y], Bait (Worms/Grubs), Cast -> Bite -> Tension Reel
+// - 8 Authentic Rust Fish Species + Gutting Stomach Loot + Eat/Sell at Harbor
+// - Spring Clean (April 2026) Overfishing Zone Rule (4 catches -> junk only!)
+// =========================================================================
+const FISH_SPECIES = [
+  { id: 'anchovy',  name: 'Anchovy',       scrap: 15, cal: 55,  hyd: 12, tier: 1, fight: 0.72, gut: { lgf: 10 }, rare: false },
+  { id: 'herring',  name: 'Herring',       scrap: 18, cal: 65,  hyd: 15, tier: 1, fight: 0.78, gut: { lgf: 12 }, rare: false },
+  { id: 'sardine',  name: 'Sardines',      scrap: 22, cal: 75,  hyd: 15, tier: 1, fight: 0.80, gut: { lgf: 15 }, rare: false },
+  { id: 'perch',    name: 'Yellow Perch',  scrap: 30, cal: 95,  hyd: 20, tier: 2, fight: 0.92, gut: { scrap: 20, lgf: 15 }, rare: false },
+  { id: 'trout',    name: 'Small Trout',   scrap: 34, cal: 105, hyd: 22, tier: 2, fight: 0.96, gut: { scrap: 25, water: 1 }, rare: false },
+  { id: 'catfish',  name: 'Hudson Catfish',scrap: 55, cal: 140, hyd: 25, tier: 3, fight: 1.15, gut: { tech: 1, lgf: 25 }, rare: true },
+  { id: 'salmon',   name: 'Atlantic Salmon',scrap:65, cal: 155, hyd: 28, tier: 3, fight: 1.22, gut: { tech: 1, scrap: 35 }, rare: true },
+  { id: 'roughy',   name: 'Orange Roughy', scrap: 95, cal: 180, hyd: 30, tier: 4, fight: 1.38, gut: { gpu: 1, lgf: 35 }, rare: true },
+  { id: 'shark',    name: 'Small Shark',   scrap: 125,cal: 210, hyd: 32, tier: 4, fight: 1.50, gut: { gpu: 1, hfuse: 1 }, rare: true }
+];
+
+const FishingSystem = {
+  open: false,
+  state: 'idle', // 'idle' | 'waiting' | 'reeling'
+  bait: 10,
+  bag: [],       // Caught fish array
+  waitTimer: 0,
+  progress: 0,   // 0..100
+  tension: 0,    // 0..100
+  fishDir: 1,    // -1 left, +1 right
+  dirTimer: 0,
+  curFish: null,
+  bobber: null,  // { x, y, z }
+  reelBtnHeld: false,
+  overfish: {},  // zoneKey -> { count, resetAt }
+
+  load() {
+    try {
+      const raw = localStorage.getItem('wallst3d_fishing_v1');
+      if (!raw) return;
+      const d = JSON.parse(raw);
+      if (Number.isFinite(d.bait)) this.bait = Math.max(0, d.bait);
+      if (Array.isArray(d.bag)) this.bag = d.bag.slice(0, 24);
+    } catch (_) {}
+  },
+  save() {
+    try { localStorage.setItem('wallst3d_fishing_v1', JSON.stringify({ bait: this.bait, bag: this.bag })); } catch (_) {}
+  },
+  reset() {
+    this.open = false; this.state = 'idle'; this.bait = 10; this.bag = [];
+    this.progress = 0; this.tension = 0; this.curFish = null; this.bobber = null; this.overfish = {};
+    this.save(); this.syncHUD();
+  },
+  isNearWater() {
+    if (typeof DriveSystem !== 'undefined' && DriveSystem.activeCar && DriveSystem.activeCar.category === 'water') return true;
+    if (player.footY < -1.0) return false;
+    // Battery Park Pier, Battery Promenade, or any of the 15 Hudson/East River finger piers / seawall!
+    if (player.z > 246 || Math.abs(player.x) > 218) return true;
+    if (typeof WATERFRONT_PIERS !== 'undefined') {
+      for (const p of WATERFRONT_PIERS) {
+        if (Math.hypot(player.x - p.x, player.z - p.z) < 42) return true;
+      }
+    }
+    return false;
+  },
+  getZoneKey() {
+    return `${Math.floor(player.x / 60)},${Math.floor(player.z / 60)}`;
+  },
+  isZoneOverfished() {
+    const z = this.overfish[this.getZoneKey()];
+    if (!z) return false;
+    if (performance.now() > z.resetAt) { delete this.overfish[this.getZoneKey()]; return false; }
+    return z.count >= 4;
+  },
+  toggle(force) {
+    const want = typeof force === 'boolean' ? force : !this.open;
+    if (want && !this.isNearWater()) {
+      showToast('🎣 Walk to Battery Park Pier, any Hudson/East River Finger Pier, or board the RHIB Speedboat to fish! (Tip: Click "Battery Pier, RHIB Boat & Ship")');
+      return;
+    }
+    this.open = want;
+    if (!want) { this.state = 'idle'; this.bobber = null; this.curFish = null; this.reelBtnHeld = false; }
+    this.syncHUD();
+    if (want) showToast('🎣 EQUIPPED HANDMADE FISHING ROD — Click Cast / press [Space] to cast into NY Harbor!');
+  },
+  cast() {
+    if (!this.open) { this.toggle(true); if (!this.open) return; }
+    if (this.state === 'reeling') { this.progress = Math.min(100, this.progress + 12); this.tension = Math.min(96, this.tension + 14); return; }
+    if (this.state === 'waiting') { showToast('🎣 Line already in water — wait for a bite!'); return; }
+    if (this.bait <= 0) {
+      if (player.scrap >= 10) { player.scrap -= 10; this.bait += 6; showToast('🪱 Bought +6 Bait Worms for 10 Scrap!'); }
+      else { showToast('🪱 Out of Bait Worms! Need 10 Scrap for +6 Worms.'); return; }
+    }
+    this.bait--;
+    this.state = 'waiting';
+    this.waitTimer = 1.5 + Math.random() * 1.7;
+    this.progress = 0; this.tension = 0;
+    const fx = -Math.sin(player.yaw), fz = -Math.cos(player.yaw);
+    this.bobber = { x: player.x + fx * 9.5, y: -0.25, z: player.z + fz * 9.5 };
+    if (typeof SoundFX !== 'undefined' && SoundFX.castSplash) SoundFX.castSplash();
+    this.save(); this.syncHUD();
+  },
+  tick(dt) {
+    if (!this.open) return;
+    if (!this.isNearWater()) { this.toggle(false); return; }
+    if (this.state === 'waiting') {
+      this.waitTimer -= dt;
+      if (this.waitTimer <= 0) {
+        if (this.isZoneOverfished()) {
+          // Spring Clean (April 2026) Overfishing Rule: overfished zone returns only junk!
+          this.state = 'idle'; this.bobber = null;
+          player.scrap += 5;
+          if (typeof SoundFX !== 'undefined') SoundFX.land();
+          showToast('🥾 OVERFISHED ZONE (April 2026 Rule)! Pulled up a Waterlogged Wall St Boot (+5 Scrap) — rotate to another pier or sail the RHIB!');
+          this.syncHUD();
+          return;
+        }
+        const deepWater = (typeof DriveSystem !== 'undefined' && DriveSystem.activeCar && DriveSystem.activeCar.category === 'water') || player.z > 310;
+        const pool = deepWater ? FISH_SPECIES.filter(f => f.tier >= 2) : FISH_SPECIES.filter(f => f.tier <= 3);
+        this.curFish = pool[Math.floor(Math.random() * pool.length)];
+        this.state = 'reeling';
+        this.progress = 18; this.tension = 22;
+        this.fishDir = Math.random() < 0.5 ? -1 : 1;
+        this.dirTimer = 1.4;
+        if (typeof SoundFX !== 'undefined' && SoundFX.fishBite) SoundFX.fishBite();
+        showToast(`🐟 BITE! ${this.curFish.name.toUpperCase()} ON THE LINE — Hold [Space]/[S] or REEL & tap [A]/[D] to tire it!`);
+      }
+      this.syncHUD();
+    } else if (this.state === 'reeling' && this.curFish) {
+      this.dirTimer -= dt;
+      if (this.dirTimer <= 0) {
+        this.fishDir = -this.fishDir;
+        this.dirTimer = 1.1 + Math.random() * 1.1;
+      }
+      const reeling = this.reelBtnHeld || !!keys['Space'] || !!keys['KeyS'];
+      const pullLeft = !!keys['KeyA'] || !!keys['ArrowLeft'];
+      const pullRight = !!keys['KeyD'] || !!keys['ArrowRight'];
+      const counterPull = (this.fishDir < 0 && pullRight) || (this.fishDir > 0 && pullLeft);
+      const fight = this.curFish.fight || 1.0;
+
+      if (reeling) {
+        this.progress += (counterPull ? 36 : 24) / fight * dt;
+        this.tension += (counterPull ? 16 : 34) * fight * dt;
+      } else {
+        this.progress = Math.max(0, this.progress - 7 * fight * dt);
+        this.tension = Math.max(0, this.tension - (counterPull ? 44 : 32) * dt);
+      }
+
+      if (this.tension >= 100) {
+        this.state = 'idle'; this.curFish = null; this.bobber = null; this.reelBtnHeld = false;
+        if (typeof SoundFX !== 'undefined') SoundFX.marketCrash();
+        showToast('💥 LINE SNAPPED! Too much tension — pause reeling when the bar turns red!');
+      } else if (this.progress >= 100) {
+        const caught = this.curFish;
+        this.bag.push({ ...caught });
+        const zk = this.getZoneKey();
+        if (!this.overfish[zk] || performance.now() > this.overfish[zk].resetAt) {
+          this.overfish[zk] = { count: 1, resetAt: performance.now() + 90000 };
+        } else {
+          this.overfish[zk].count++;
+        }
+        this.state = 'idle'; this.curFish = null; this.bobber = null; this.reelBtnHeld = false;
+        if (typeof SoundFX !== 'undefined') SoundFX.pickup();
+        showToast(`🐟 CAUGHT ${caught.name.toUpperCase()}! Eat (+${caught.cal} CAL), Gut (+Loot), or Sell (+${caught.scrap} Scrap)!`);
+        this.save();
+      }
+      this.syncHUD();
+    }
+  },
+  eatCatch() {
+    if (!this.bag.length) { showToast('Catch a fish first!'); return; }
+    const f = this.bag.pop();
+    if (typeof SurvivalSystem !== 'undefined') {
+      SurvivalSystem.calories = Math.min(500, SurvivalSystem.calories + f.cal);
+      SurvivalSystem.hydration = Math.min(250, SurvivalSystem.hydration + f.hyd);
+      player.hp = Math.min(100, player.hp + 15);
+      SurvivalSystem.syncHUD();
+    }
+    if (typeof SoundFX !== 'undefined') SoundFX.heal();
+    this.save(); this.syncHUD();
+    showToast(`🍽️ ATE FRESH ${f.name.toUpperCase()}: +${f.cal} CAL, +${f.hyd} H2O, +15 HP!`);
+  },
+  gutCatch() {
+    if (!this.bag.length) { showToast('Catch a fish first!'); return; }
+    const f = this.bag.pop();
+    const g = f.gut || {};
+    const parts = [];
+    if (g.scrap) { player.scrap += g.scrap; parts.push(`+${g.scrap} Scrap`); }
+    if (g.lgf) { MonumentSystem.inv.lgf = (MonumentSystem.inv.lgf || 0) + g.lgf; parts.push(`+${g.lgf} LGF`); }
+    if (g.tech) { MonumentSystem.inv.tech += g.tech; parts.push(`+${g.tech} Tech`); }
+    if (g.gpu) { MonumentSystem.inv.gpu += g.gpu; parts.push(`+${g.gpu} GPU`); }
+    if (g.hfuse) { MonumentSystem.inv.heavyFuses = (MonumentSystem.inv.heavyFuses || 0) + g.hfuse; parts.push(`+${g.hfuse} Heavy Fuse`); }
+    if (g.water && typeof SurvivalSystem !== 'undefined') { SurvivalSystem.water += g.water; SurvivalSystem.syncHUD(); parts.push(`+${g.water} Water`); }
+    MonumentSystem.syncUI();
+    if (typeof SoundFX !== 'undefined') SoundFX.pickup();
+    this.save(); this.syncHUD();
+    showToast(`🔪 GUTTED ${f.name.toUpperCase()} STOMACH: ${parts.join(', ') || '+10 Scrap'}!`);
+  },
+  sellAll() {
+    if (!this.bag.length) { showToast('No fish in cooler to sell!'); return; }
+    let total = 0, cnt = this.bag.length;
+    this.bag.forEach(f => total += f.scrap);
+    this.bag = [];
+    player.scrap += total;
+    RoadmapSystem.netWorth += total * 120;
+    RoadmapSystem.syncUI();
+    if (typeof SoundFX !== 'undefined') SoundFX.card();
+    this.save(); this.syncHUD();
+    showToast(`💰 SOLD ${cnt} FISH AT BATTERY HARBOR VILLAGE: +${total} SCRAP & +$${(total * 120).toLocaleString()} AUM!`);
+  },
+  syncHUD() {
+    const hud = document.getElementById('fishing-hud');
+    if (!hud) return;
+    hud.classList.toggle('active', this.open);
+    if (!this.open) return;
+    const over = this.isZoneOverfished();
+    const zp = document.getElementById('fh-zone-pill');
+    if (zp) {
+      zp.textContent = over ? '⚠️ OVERFISHED (JUNK)' : 'FRESH WATER ✓';
+      zp.className = 'fh-pill' + (over ? ' overfished' : '');
+    }
+    const st = document.getElementById('fh-status');
+    if (st) {
+      if (this.state === 'waiting') st.textContent = '🌊 Bobber floating in NY Harbor... waiting for a bite!';
+      else if (this.state === 'reeling' && this.curFish) {
+        const dirTxt = this.fishDir < 0 ? '◀ FISH PULLING LEFT (tap D!)' : '▶ FISH PULLING RIGHT (tap A!)';
+        st.textContent = `🐟 ${this.curFish.name.toUpperCase()} HOOKED! ${dirTxt} — Hold [Space] / REEL!`;
+      } else {
+        st.textContent = over
+          ? '⚠️ Zone overfished (April 2026 rule)! Move to another pier or sail RHIB to fresh water!'
+          : 'Ready to cast — Click Cast or press [Space] to drop your Handmade Fishing Rod!';
+      }
+    }
+    const pb = document.getElementById('fh-prog-bar'), pv = document.getElementById('fh-prog-val');
+    const tb = document.getElementById('fh-tens-bar'), tv = document.getElementById('fh-tens-val');
+    if (pb) pb.style.width = `${Math.round(this.progress)}%`;
+    if (pv) pv.textContent = `${Math.round(this.progress)}%`;
+    if (tb) {
+      tb.style.width = `${Math.round(this.tension)}%`;
+      tb.style.background = this.tension > 75 ? '#ff4d5a' : (this.tension > 45 ? '#f5c841' : '#38bdf8');
+    }
+    if (tv) tv.textContent = `${Math.round(this.tension)}%`;
+    const meta = document.getElementById('fh-meta');
+    if (meta) {
+      const top = this.bag.length ? ` (Latest: ${this.bag[this.bag.length - 1].name})` : '';
+      meta.textContent = `Bait: ${this.bait} Worms • Catch Cooler: ${this.bag.length} Fish${top} • Rotate piers after 4 catches!`;
+    }
+    const castBtn = document.getElementById('fh-btn-cast');
+    if (castBtn) castBtn.textContent = this.state === 'reeling' ? '🎣 HOLD TO REEL!' : (this.state === 'waiting' ? '⏳ Waiting...' : '🎣 Cast Line [Space]');
+  }
+};
+FishingSystem.load();
+const fishBtn = document.getElementById('btn-fish');
+if (fishBtn) fishBtn.onclick = () => FishingSystem.toggle();
+const fhCast = document.getElementById('fh-btn-cast');
+if (fhCast) {
+  fhCast.onmousedown = () => { if (FishingSystem.state === 'reeling') FishingSystem.reelBtnHeld = true; else FishingSystem.cast(); };
+  fhCast.onmouseup = () => { FishingSystem.reelBtnHeld = false; };
+  fhCast.onmouseleave = () => { FishingSystem.reelBtnHeld = false; };
+}
+const fhEat = document.getElementById('fh-btn-eat'); if (fhEat) fhEat.onclick = () => FishingSystem.eatCatch();
+const fhGut = document.getElementById('fh-btn-gut'); if (fhGut) fhGut.onclick = () => FishingSystem.gutCatch();
+const fhSell = document.getElementById('fh-btn-sell'); if (fhSell) fhSell.onclick = () => FishingSystem.sellAll();
+const fhClose = document.getElementById('fh-btn-close'); if (fhClose) fhClose.onclick = () => FishingSystem.toggle(false);
+
+// =========================================================================
+// 9M. SAFE-HOUSE RESPAWN BAGS & SYNDICATE / HQ AUTH (Step 40 — rust-teams-clans.md)
+// - 3 Safe-House Sleeping Bags (Apt 4B, Café Bellini, QuantInvests HQ) + Custom Deployed Bag
+// - Authentic Rust 45s Sleeping Bag Respawn Cooldowns & Instant Fast-Respawn
+// - Softcore 4-Member Team / Tool Cupboard / Auto-Turret Auth + 4-Digit Code Lock PIN!
+// =========================================================================
+const SafehouseSystem = {
+  bags: [
+    { id: 'bag_apt4b', name: '40 Broad St Loft (Apt 4B)',   x: 14.2,  y: 14.0, z: 84.5, yaw: -0.34, owned: true,  cost: 0,  cd: 0 },
+    { id: 'bag_cafe',  name: 'Café Bellini Back-Room Cot',  x: -38.5, y: 0.40, z: 56.0, yaw: 1.57,  owned: false, cost: 30, cd: 0 },
+    { id: 'bag_qihq',  name: 'QuantInvests HQ Server Cot',  x: 40.0,  y: 0.50, z: 48.0, yaw: 3.14,  owned: false, cost: 40, cd: 0 }
+  ],
+  customBag: null, // { name, x, y, z, yaw, cd }
+  codePin: '2026',
+  clanMotd: 'QuantInvests × Bellini Syndicate — Lower Manhattan Alpha Desk',
+  allies: [
+    { id: 'don',   name: 'Don Salvatore Bellini', role: 'Syndicate Godfather', x: -40.8, z: 56.0, auth: false, perk: '+10% HQ Yield & Friendly Turret IFF' },
+    { id: 'marco', name: 'Marco Bellini',         role: 'Café Espresso Chief', x: -29.5, z: 56.0, auth: false, perk: '+10% Comfort Regen & Map Beacon' },
+    { id: 'vinny', name: 'Vinny "Two-Ticks"',     role: 'Broad St Lookout',    x: -20.6, z: 56.0, auth: false, perk: 'Shared Map Intel & +10% Crate Scrap' }
+  ],
+
+  load() {
+    try {
+      const raw = localStorage.getItem('wallst3d_safehouse_v1');
+      if (!raw) return;
+      const d = JSON.parse(raw);
+      if (Array.isArray(d.ownedBags)) this.bags.forEach(b => { if (d.ownedBags.includes(b.id)) b.owned = true; });
+      if (d.customBag && Number.isFinite(d.customBag.x)) this.customBag = { ...d.customBag, cd: 0 };
+      if (typeof d.codePin === 'string' && d.codePin.length === 4) this.codePin = d.codePin;
+      if (Array.isArray(d.authIds)) this.allies.forEach(a => { a.auth = d.authIds.includes(a.id); });
+    } catch (_) {}
+  },
+  save() {
+    try {
+      localStorage.setItem('wallst3d_safehouse_v1', JSON.stringify({
+        ownedBags: this.bags.filter(b => b.owned).map(b => b.id),
+        customBag: this.customBag ? { name: this.customBag.name, x: this.customBag.x, y: this.customBag.y, z: this.customBag.z, yaw: this.customBag.yaw } : null,
+        codePin: this.codePin,
+        authIds: this.allies.filter(a => a.auth).map(a => a.id)
+      }));
+    } catch (_) {}
+  },
+  reset() {
+    this.bags.forEach(b => { b.owned = (b.id === 'bag_apt4b'); b.cd = 0; });
+    this.customBag = null; this.codePin = '2026';
+    this.allies.forEach(a => a.auth = false);
+    this.save();
+  },
+  tick(dt) {
+    this.bags.forEach(b => { if (b.cd > 0) b.cd = Math.max(0, b.cd - dt); });
+    if (this.customBag && this.customBag.cd > 0) this.customBag.cd = Math.max(0, this.customBag.cd - dt);
+  },
+  claimBag(id) {
+    const b = this.bags.find(x => x.id === id);
+    if (!b || b.owned) return;
+    if (player.scrap < b.cost) { showToast(`Need ${b.cost} Scrap to claim ${b.name}!`); return; }
+    player.scrap -= b.cost; b.owned = true;
+    if (typeof SoundFX !== 'undefined') SoundFX.pickup();
+    this.save(); QuantHQSystem.renderModal();
+    showToast(`🛏️ CLAIMED SAFE-HOUSE BAG: ${b.name.toUpperCase()} — Respawn unlocked!`);
+  },
+  placeCustomBag() {
+    if (typeof DriveSystem !== 'undefined' && DriveSystem.activeCar) { showToast('Exit your vehicle before placing a Sleeping Bag!'); return; }
+    if (!this.customBag && player.scrap < 25) { showToast('Need 25 Scrap to craft & place a Field Sleeping Bag!'); return; }
+    if (!this.customBag) player.scrap -= 25;
+    this.customBag = {
+      name: `Field Bag (${getGridCoord(player.x, player.z)})`,
+      x: player.x, y: player.footY, z: player.z, yaw: player.yaw, cd: 0
+    };
+    if (typeof SoundFX !== 'undefined') SoundFX.pickup();
+    this.save(); QuantHQSystem.renderModal();
+    showToast(`🏕️ DEPLOYED 3D SLEEPING BAG AT ${getGridCoord(player.x, player.z)} — Visible on G-Key Map!`);
+  },
+  respawnAt(id) {
+    const b = id === 'custom' ? this.customBag : this.bags.find(x => x.id === id && x.owned);
+    if (!b) return;
+    if (b.cd > 0.5) { showToast(`⏱️ Bag on Rust Respawn Cooldown (${Math.ceil(b.cd)}s remaining)!`); return; }
+    if (typeof DriveSystem !== 'undefined' && DriveSystem.activeCar) DriveSystem.exit(true);
+    b.cd = 45.0; // Authentic Rust Sleeping Bag respawn timer!
+    player.x = b.x; player.footY = b.y; player.z = b.z;
+    if (typeof snapPlayerHeading === 'function') snapPlayerHeading(b.yaw || 0, -0.02);
+    player.hp = Math.max(player.hp, 75);
+    if (typeof SurvivalSystem !== 'undefined') { SurvivalSystem.wounded = false; SurvivalSystem.bleeding = 0; SurvivalSystem.syncHUD(); }
+    setMode('fps'); toggleHQModal(false);
+    if (typeof SoundFX !== 'undefined') SoundFX.heal();
+    showToast(`🛏️ RESPAWNED AT ${b.name.toUpperCase()} (45s bag cooldown started)`);
+  },
+  toggleAuth(allyId) {
+    const a = this.allies.find(x => x.id === allyId);
+    if (!a) return;
+    a.auth = !a.auth;
+    if (typeof SoundFX !== 'undefined') SoundFX.card();
+    this.save(); QuantHQSystem.renderModal();
+    showToast(a.auth
+      ? `✅ AUTHORIZED ${a.name.toUpperCase()} ON HQ TOOL CUPBOARD & AUTO-TURRET (${this.getAuthCount()}/4 Team Cap)`
+      : `⛔ DEAUTHORIZED ${a.name.toUpperCase()} FROM HQ TOOL CUPBOARD`);
+  },
+  getAuthCount() { return 1 + this.allies.filter(a => a.auth).length; },
+  renderTab(body) {
+    const authC = this.getAuthCount();
+    body.innerHTML = `
+      <div class="hw-telem-bar">
+        <div class="hw-kpi"><div class="hw-kpi-lbl">TEAM / TC AUTH</div><div class="hw-kpi-val" style="color:#4ade80;">${authC} / 4 SOFTCORE CAP</div></div>
+        <div class="hw-kpi"><div class="hw-kpi-lbl">CODE LOCK PIN</div><div class="hw-kpi-val" style="color:#00f2fe;">#${this.codePin}</div></div>
+        <div class="hw-kpi"><div class="hw-kpi-lbl">OWNED BAGS</div><div class="hw-kpi-val" style="color:#facc15;">${this.bags.filter(b=>b.owned).length + (this.customBag?1:0)} / 4</div></div>
+        <div class="hw-kpi"><div class="hw-kpi-lbl">CLAN TABLE</div><div class="hw-kpi-val" style="color:#c084fc;">SYNDICATE LINK</div></div>
+      </div>
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:9px; padding:7px 9px; background:rgba(74,222,128,0.08); border:1px solid rgba(74,222,128,0.32); border-radius:4px;">
+        <span style="font-size:10.5px; color:#dcfce7;">🏕️ <b>Field Sleeping Bag:</b> ${this.customBag ? `Placed at <b>${this.customBag.name}</b>` : 'Not placed yet (25 Scrap)'}</span>
+        <div style="display:flex; gap:6px; align-items:center;">
+          <input id="sh-pin-inp" type="text" maxlength="4" value="${this.codePin}" style="width:62px; background:#070b14; color:#00f2fe; border:1px solid rgba(0,242,254,0.4); padding:3px 6px; font-family:monospace; font-size:11px; text-align:center;" title="4-Digit Rust Code Lock PIN" />
+          <button id="sh-pin-btn" class="qi-btn" style="padding:4px 8px;">Set PIN</button>
+          <button id="sh-place-bag" class="qi-btn" style="padding:4px 8px;">${this.customBag ? 'Relocate Bag Here' : 'Deploy Bag Here (25s)'}</button>
+        </div>
+      </div>
+      <div class="qi-grid">
+        ${this.bags.map(b => `
+          <div class="qi-item ${b.owned ? 'built' : ''}">
+            <div><b style="color:${b.owned?'#4ade80':'#fff'};">🛏️ ${b.name}</b>
+              <div style="font-size:10.5px;color:#9eb0c2;margin-top:3px;">Safe-House Respawn Bag • ${b.cd > 0.5 ? `Cooldown: ${Math.ceil(b.cd)}s` : 'Ready to Respawn (45s cooldown after use)'}</div>
+            </div>
+            <div style="margin-top:8px;display:flex;justify-content:space-between;align-items:center;">
+              <span style="font-size:10px;color:#ffd875;font-family:monospace;">${b.owned ? 'OWNED ✓' : `${b.cost} Scrap`}</span>
+              ${b.owned ? `<button class="qi-btn sh-respawn" data-id="${b.id}" ${b.cd>0.5?'disabled':''}>${b.cd>0.5?`${Math.ceil(b.cd)}s`:'Respawn Here'}</button>` : `<button class="qi-btn sh-claim" data-id="${b.id}">Claim Bag</button>`}
+            </div>
+          </div>
+        `).join('')}
+        ${this.customBag ? `
+          <div class="qi-item built">
+            <div><b style="color:#00f2fe;">🏕️ ${this.customBag.name}</b>
+              <div style="font-size:10.5px;color:#9eb0c2;margin-top:3px;">Your custom 3D-deployed Sleeping Bag (${Math.round(this.customBag.x)}, ${this.customBag.y.toFixed(1)}, ${Math.round(this.customBag.z)}).</div>
+            </div>
+            <div style="margin-top:8px;display:flex;justify-content:space-between;align-items:center;">
+              <span style="font-size:10px;color:#00f2fe;font-family:monospace;">CUSTOM 3D BAG</span>
+              <button class="qi-btn sh-respawn" data-id="custom" ${this.customBag.cd>0.5?'disabled':''}>${this.customBag.cd>0.5?`${Math.ceil(this.customBag.cd)}s`:'Respawn Here'}</button>
+            </div>
+          </div>
+        ` : ''}
+        ${this.allies.map(a => `
+          <div class="qi-item ${a.auth ? 'built' : ''}">
+            <div><b style="color:${a.auth?'#4ade80':'#e2e8f0'};">🤝 ${a.name}</b>
+              <div style="font-size:10px;color:#38bdf8;font-family:monospace;">${a.role}</div>
+              <div style="font-size:10.5px;color:#9eb0c2;margin-top:3px;">${a.perk} • Appears as green Team Member on G-Key Map when authorized!</div>
+            </div>
+            <div style="margin-top:8px;display:flex;justify-content:space-between;align-items:center;">
+              <span style="font-size:10px;color:${a.auth?'#4ade80':'#94a3b8'};font-family:monospace;">${a.auth ? 'TC & TURRET AUTH ✓' : 'NOT AUTHORIZED'}</span>
+              <button class="qi-btn sh-auth" data-id="${a.id}">${a.auth ? 'Deauthorize' : 'Authorize [E]'}</button>
+            </div>
+          </div>
+        `).join('')}
+      </div>
+    `;
+    body.querySelectorAll('.sh-claim').forEach(b => b.onclick = () => this.claimBag(b.dataset.id));
+    body.querySelectorAll('.sh-respawn').forEach(b => b.onclick = () => this.respawnAt(b.dataset.id));
+    body.querySelectorAll('.sh-auth').forEach(b => b.onclick = () => this.toggleAuth(b.dataset.id));
+    const pb = document.getElementById('sh-place-bag'); if (pb) pb.onclick = () => this.placeCustomBag();
+    const pinBtn = document.getElementById('sh-pin-btn');
+    if (pinBtn) pinBtn.onclick = () => {
+      const val = (document.getElementById('sh-pin-inp')?.value || '').replace(/\D/g, '').slice(0, 4);
+      if (val.length !== 4) { showToast('Enter a 4-digit numeric Code Lock PIN (e.g. 2026)!'); return; }
+      this.codePin = val; this.save(); QuantHQSystem.renderModal();
+      if (typeof SoundFX !== 'undefined') SoundFX.card();
+      showToast(`🔐 HQ CODE LOCK PIN UPDATED TO #${val} — Shared with ${this.getAuthCount()} authorized Team members!`);
+    };
+  }
+};
+SafehouseSystem.load();
 
 
 

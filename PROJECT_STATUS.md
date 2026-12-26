@@ -2,7 +2,7 @@
 
 **Last Updated:** 2026-12-26  
 **Repository:** `quantinvests-wall-street-3d` *(MIT Open-Source — zero external CDNs, zero backend dependencies, 100% fictional mock telemetry)*  
-**Current Milestone:** **Step 38 Complete — Authentic Rust Electricity (Solar `20 rW`, Wind `150 rW`, Batteries `rWm`, Auto-Turret `10 rW`, HBHF `1 rW`, Free `0 rW` Logic) & 2026 Heavy-Fuse ConEd Powergrid Loot Rooms!**  
+**Current Milestone:** **Steps 39 & 40 Complete — ALL 6 Rust Knowledge-Base Mechanics Live! (Waterfront Fishing `[Y]` w/ April 2026 Overfishing + Safe-House Respawn Bags, 4-Digit Code Lock & Syndicate TC/Turret Auth!)**  
 **Runtime & Security Verification:**
 - All `8` classic JS modules (`graphics.js`, `world.js`, `movement.js`, `curriculum.js`, `story.js`, `pipeline.js`, `companion.js`, `main.js`) pass `node -c` with zero errors.
 - Full IP, secret, and external-CDN audit passed (`0` API keys, `0` credentials, `0` private endpoints, `0` proprietary trading algorithms).
@@ -34,11 +34,12 @@
   - **Step 35 (`8ccb091`):** Authentic Rust Dynamic World Events (`WorldEventSystem`: C-130 Airdrop & `[X]` Purple Smoke Supply Signal, 52m Harbor Cargo Ship docking at Battery Park Pier with walkable gangplank & 3 timed loot rounds + 12s Locked Crate, Patrol Helicopter sweep w/ indoor/sewer cover & `[F]` EMP Jam, and 2026 Orbital Quant Satellite Crash + live `G`-Key 2D Map event markers!).
   - **Step 36 (`f6584c2`):** Authentic Rust Survival Vitals (`SurvivalSystem`: Calories, Hydration w/ `+10%` sprint drain, Comfort regen, Water `[U]` `-5` Rad, Bleeding & Wounded crawl state w/ `SoundFX.heartbeat()` & Large Medkit `[H]` guaranteed self-revive), 4 live 3D switchable Gear/Armor Presets `[K]` (`Tactical`, `Hazmat Suit`, `Metal Plate`, `Wall St Exec Suit`), and physical 3D Scientist Loot Bags with `36.3%` Green Keycard drops!
   - **Step 37 (`b1c8e1b`):** Authentic Rust Water & Air Vehicles + Low-Grade Fuel (`RHIB Speedboat` moored at Battery Park Pier for full Hudson/East River navigation & Cargo Ship boarding, `2` `Rust Minicopters` on illuminated `H` Helipads at Battery Park Waterfront & 16F 11 Wall Roof Terrace with `Space`/`Ctrl` 3D flight, autorotation, dedicated 1st-person 3D cockpits + `3RD [V]` chase cams, `[R]` Low-Grade Fuel refueling, and live `G`-Key Map vehicle icons)!
-  - **Step 38:** Authentic Rust Electricity (`PowerGridSystem` & `6. Electricity ⚡` tab: Large Solar Panels `20 rW`, Spinning Wind Turbines `150 rW`, Small LGF Generator `40 rW`, Small/Medium/Large Batteries `rWm`, HQ Auto-Turret `10 rW`, HBHF Sensor `1 rW`, Free `0 rW` Logic Gates) + 2026 Heavy-Fuse **ConEd Manhattan Powergrid Substation** (`2/2 Heavy Fuses` unlocking High-Voltage Powergrid Loot Rooms at ConEd & Fulton Oculus)!
+  - **Step 38 (`9f8a0fd`):** Authentic Rust Electricity (`PowerGridSystem` & `6. Electricity ⚡` tab: Large Solar Panels `20 rW`, Spinning Wind Turbines `150 rW`, Small LGF Generator `40 rW`, Small/Medium/Large Batteries `rWm`, HQ Auto-Turret `10 rW`, HBHF Sensor `1 rW`, Free `0 rW` Logic Gates) + 2026 Heavy-Fuse **ConEd Manhattan Powergrid Substation** (`2/2 Heavy Fuses` unlocking High-Voltage Powergrid Loot Rooms at ConEd & Fulton Oculus)!
+  - **Steps 39 & 40:** Completed the full 6-part Rust mechanics roadmap! **Waterfront Fishing Mini-Game (`[Y]`)** with 3D rod/bobber, tension reel battle, 9 Rust species (Eat/Gut/Sell) & April 2026 Overfishing zones + **Safe-House Respawn Bags & Syndicate/HQ Auth (`7. Team & Bags 🏕️`)** with 45s bag cooldowns, custom 3D Field Sleeping Bag, 4-member TC/Turret Auth (Don Sal, Marco, Vinny), 4-digit Code Lock PIN & live `G`-Key 2D Map markers!
   - **Next Priority Queue (see [TODO.md](TODO.md)):**
-    1. **Waterfront Fishing Mini-Game (`rust-fishing.md`)**.
-    2. **Safe-House Respawn Bags & Syndicate/HQ Auth (`rust-teams-clans.md`)**.
-    3. **AI Companion iPad OS — Iteration 2**.
+    1. **AI Companion iPad OS — Iteration 2** (History Filter Drawer, OS Voice Dropdown, NVDA Radar & 3D HQ Desk Dock).
+    2. **Interactive Manual Trading Desk inside QuantInvests HQ (`[B]`)**.
+    3. **Map, World & Audio Polish**.
 
 ## 3. Quick Launch & Community Onboarding
 - **Play Offline:** Double-click `index.html`.
