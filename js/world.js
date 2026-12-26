@@ -940,13 +940,11 @@ function buildManhattanWorld() {
     const capCol   = isBK ? [0.46, 0.44, 0.40] : [0.24, 0.36, 0.46];
     const cableCol = isBK ? [0.62, 0.64, 0.66] : [0.44, 0.54, 0.62];
 
-    // Single clean elevated asphalt roadway deck (zero duplicate/diagonal stacked roads!)
-    addBox(baseWorld, 'asphalt', mx, deckY - 0.6, mz, len, 1.2, b.w, [0.86, 0.86, 0.86], { uvTile: 14 });
+    // Single clean elevated asphalt roadway deck rotated 90° so double-yellow & dashed white lanes run LENGTHWISE (never sideways!)
+    addBox(baseWorld, 'asphalt', mx, deckY - 0.6, mz, b.w, 1.2, len, [0.88, 0.88, 0.88], { rotY: Math.PI / 2, uvTile: b.w });
     // Continuous bridge steel truss side railings (collidable on walkable Brooklyn Bridge)
     addBox(baseWorld, 'solid', mx, deckY + 0.8, mz - b.w / 2 + 0.25, len, 1.6, 0.5, [0.52, 0.54, 0.56], { collide: isBK });
     addBox(baseWorld, 'solid', mx, deckY + 0.8, mz + b.w / 2 - 0.25, len, 1.6, 0.5, [0.52, 0.54, 0.56], { collide: isBK });
-    // Center yellow double divider line along the bridge deck
-    addBox(baseWorld, 'solid', mx, deckY + 0.02, mz, len - 2, 0.03, 0.28, [0.95, 0.78, 0.16]);
 
     // Twin Open-Arch Gothic Suspension Towers at 28% & 72% span (drive & walk THROUGH the twin arches — zero solid wall blocking the road!)
     const t1X = b.x1 + len * 0.28, t2X = b.x1 + len * 0.72, topY = 54.0;
@@ -996,8 +994,8 @@ function buildManhattanWorld() {
   {
     const x0 = 118.0, x1 = 168.0, y0 = 0.08, y1 = 16.02, zN = -153.8, zS = -138.2;
     const stone = [0.66, 0.62, 0.56], rail = [0.74, 0.70, 0.63];
-    // Smooth sloped asphalt roadway surface (zero stair-stepping!)
-    pushQ(baseWorld.asphalt, [x0, y0, zS], [x1, y1, zS], [x1, y1, zN], [x0, y0, zN], [-0.30, 0.95, 0], [0,0],[5,0],[5,1.2],[0,1.2], [0.88,0.88,0.88]);
+    // Smooth sloped asphalt roadway surface (u: 0..1 across width, v: 0..3.2 lengthwise up ramp — lanes run straight up!)
+    pushQ(baseWorld.asphalt, [x0, y0, zS], [x1, y1, zS], [x1, y1, zN], [x0, y0, zN], [-0.30, 0.95, 0], [0,0],[0,3.2],[1,3.2],[1,0], [0.88,0.88,0.88]);
     // Smooth sloped granite outer masonry walls grounded cleanly to Y=0
     pushQ(baseWorld.marble, [x0, 0, zN], [x1, 0, zN], [x1, y1 + 1.0, zN], [x0, y0 + 1.0, zN], [0, 0, -1], [0,0],[5,0],[5,1.6],[0,0.1], stone);
     pushQ(baseWorld.marble, [x1, 0, zS], [x0, 0, zS], [x0, y0 + 1.0, zS], [x1, y1 + 1.0, zS], [0, 0,  1], [0,0],[5,0],[5,0.1],[0,1.6], stone);
@@ -1029,10 +1027,10 @@ function buildManhattanWorld() {
   addPickup('fiber', 260.0, 16.85, -149.0, 'BRIDGE OPTICAL FIBER RELAY');
   addPickup('gpu',   264.0, 16.85, -149.0, 'BRIDGE TENSOR GPU CHIP');
 
-  // Clean Staggered Orthogonal Asphalt Roadways (exact endpoints, zero overhang, zero z-fighting!)
+  // Clean Staggered Orthogonal Asphalt Roadways (uvTile = r.width so every street has exactly 1 centered double-yellow line!)
   ROADS.forEach((r, idx) => {
     const dx = r.x2 - r.x1, dz = r.z2 - r.z1, len = Math.hypot(dx, dz), angle = Math.atan2(dx, dz);
-    addBox(baseWorld, 'asphalt', (r.x1 + r.x2) / 2, 0.08 + idx * 0.003, (r.z1 + r.z2) / 2, r.width, 0.14, len, [1, 1, 1], { rotY: angle, uvTile: 16 });
+    addBox(baseWorld, 'asphalt', (r.x1 + r.x2) / 2, 0.08 + idx * 0.003, (r.z1 + r.z2) / 2, r.width, 0.14, len, [1, 1, 1], { rotY: angle, uvTile: r.width });
   });
 
   // Automatic Intersection Junction Pads, White Stop Bars & Crisp White NYC Zebra Crosswalks at EVERY Road Crossing!

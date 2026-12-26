@@ -921,10 +921,11 @@ window.addEventListener('mouseup', () => {
   dragging = false;
 });
 glCanvas.addEventListener('mouseleave', () => { hoverLookActive = false; resetHeadGlance(false); });
-document.addEventListener('mouseleave', () => { hoverLookActive = false; resetHeadGlance(false); });
-window.addEventListener('blur', () => { hoverLookActive = false; resetHeadGlance(false); });
+document.addEventListener('mouseleave', () => { dragging = false; hoverLookActive = false; resetHeadGlance(false); });
+window.addEventListener('blur', () => { dragging = false; hoverLookActive = false; resetHeadGlance(false); });
+document.addEventListener('visibilitychange', () => { if (document.hidden) { dragging = false; hoverLookActive = false; } });
 window.addEventListener('mousemove', e => {
-  if (isModalOpen()) { hoverLookActive = false; resetHeadGlance(false); return; }
+  if (isModalOpen()) { dragging = false; hoverLookActive = false; resetHeadGlance(false); return; }
   if (camMode === 'fps' && document.pointerLockElement === glCanvas) {
     hoverLookActive = false;
     const dx = Math.max(-120, Math.min(120, e.movementX || 0));
@@ -933,6 +934,7 @@ window.addEventListener('mousemove', e => {
     applyFPSLookDelta(dx, dy, RUST_MOVE.mouseSensLock);
     return;
   }
+  if (dragging && e.buttons === 0) { dragging = false; return; }
   if (!dragging) {
     if (camMode === 'fps' && RUST_MOVE.freeMouseTurn) {
       // Turn freely by moving the mouse over the 3D canvas (no button press needed!).
