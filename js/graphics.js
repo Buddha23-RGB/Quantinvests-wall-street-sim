@@ -146,6 +146,7 @@ const FS_SRC = `
     float inCafe = step(-45.5, vWorldPos.x) * step(vWorldPos.x, -22.5) * step(44.5, vWorldPos.z) * step(vWorldPos.z, 67.5) * step(vWorldPos.y, 10.5);
     float inFed  = step(72.0, vWorldPos.x) * step(vWorldPos.x, 116.0) * step(-135.5, vWorldPos.z) * step(vWorldPos.z, -104.5) * step(vWorldPos.y, 14.0);
     float inFul  = step(-33.5, vWorldPos.x) * step(vWorldPos.x, -6.5) * step(-194.5, vWorldPos.z) * step(vWorldPos.z, -169.5) * step(vWorldPos.y, 24.0);
+    float inApt  = step(4.5, vWorldPos.x) * step(vWorldPos.x, 23.5) * step(75.5, vWorldPos.z) * step(vWorldPos.z, 96.5) * step(13.0, vWorldPos.y) * step(vWorldPos.y, 19.5);
 
     vec3 viewDir = normalize(uCamPos - vWorldPos);
     vec3 lit;
@@ -174,7 +175,8 @@ const FS_SRC = `
                    + vec3(0.24, 0.44, 0.42) * inQIHQ
                    + vec3(0.48, 0.28, 0.15) * inCafe
                    + vec3(0.44, 0.35, 0.20) * inFed
-                   + vec3(0.36, 0.44, 0.50) * inFul;
+                   + vec3(0.36, 0.44, 0.50) * inFul
+                   + vec3(0.44, 0.36, 0.26) * inApt;
       vec3 subFill = vec3(0.26, 0.34, 0.36) * isSubway;
 
       vec3 halfV = normalize(uSunDir + viewDir);

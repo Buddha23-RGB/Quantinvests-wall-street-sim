@@ -153,6 +153,14 @@ const MONUMENTS = [
     radius: 22, rad: 0, safe: true,
     puzzleSummary: 'Double Espresso Buff + Don Sal Bellini Story Quest & Back-Room Intel [E]',
     desc: 'Old-school red-brick Wall Street mobster café on the SW corner of Broad & Wall. Sip espresso for HP/stamina, talk to Vinny on the curb, and meet Don Sal Bellini in the back-room poker lounge.'
+  },
+  {
+    id: 'apartment', name: '40 Broad St — Trader\'s Loft (Apt 4B)', short: 'APT 4B LOFT',
+    tier: 'HOME BASE', tierColor: '#f5c841', x: 14, z: 86,
+    spawnOffset: [-12, 0], orbitDist: 54, orbitY: 16,
+    radius: 16, rad: 0, safe: true,
+    puzzleSummary: 'Panoramic Loft Overlooking QuantInvests HQ, Fed Reserve, NYSE & Café Bellini',
+    desc: 'Your 4th-floor Wall Street starter loft (40 Broad St, Apt 4B). Survey your future empire out the panoramic corner windows, then ride the elevator down to Broad Street.'
   }
 ];
 
@@ -172,6 +180,7 @@ const TRAFFIC_SIGNALS = [
 ];
 
 const SPOTS = {
+  apartment:   { x: 14.2, y: 14.0, z: 84.5, yaw: -0.34,   pitch: -0.04, orbit: [14, 16, 86, 0.72, 0.28, 48],  label: 'My Apartment (40 Broad 4B)', mode: 'fps' },
   qiHQ:        { x: 40,   y: 0.5,  z: 46,   yaw: Math.PI, pitch: 0.02, orbit: [40, 22, 55, 0.72, 0.30, 82],  label: 'QuantInvests.com HQ Interior', mode: 'fps' },
   pipelineWall:{ x: 40,   y: 0.5,  z: 57.8, yaw: Math.PI, pitch: 0.04, orbit: [40, 6, 62, 0.25, 0.22, 24],   label: 'QuantInvests Pipeline Wall Screen', mode: 'fps' },
   cafe:        { x: -19.2,y: 0.24, z: 56.0, yaw: Math.PI/2,pitch: 0.04, orbit: [-34, 9, 56, 1.15, 0.32, 46],  label: 'Café Bellini (Mobster Lounge)', mode: 'fps' },
@@ -810,6 +819,7 @@ function buildManhattanWorld() {
   // --- REALISTIC NYC STREET DETAILS (Traffic Poles, Bollards, Hydrants, Trees, Bus Shelters & Parked Cars) ---
   buildStreetDetails();
   buildMobsterCafe();
+  buildPlayerApartment();
 
   // Iconic NYC MTA Green Wrought-Iron Subway Street Entrances (Glowing Green Globes + Signboard!)
   const addSubwayKiosk = (cx, cz, width, depth, rotY = 0) => {
@@ -1223,6 +1233,8 @@ function buildManhattanWorld() {
       if (blocked || Math.hypot(x+2, z-4) < 52) continue;
       if (x > 16 && x < 66 && z > 32 && z < 78) continue;
       if (x > -54 && x < -14 && z > 36 && z < 76) continue; // Keep Café Bellini (SW Broad & Wall) clear!
+      if (x > -2 && x < 34 && z > 66 && z < 108) continue;  // Keep 40 Broad St Spawn Apartment clear!
+      if (distPointToSeg(x, z, 14, 86, 94, -120) < 26) continue; // Keep panoramic Apt -> HQ -> Fed Reserve sightline open!
       // Keep Federal Hall (26 Wall St) and Brooklyn Bridge approach ramp clear!
       if (x > 26 && x < 70 && z > -18 && z < 24) continue;
       if (x > 110 && x < 260 && z > -165 && z < -128) continue;
@@ -1361,6 +1373,89 @@ function buildMobsterCafe() {
   addBox(baseWorld, 'woodPanel', -42.8, 0.92, 62.5, 1.1, 1.0, 3.2, [0.82, 0.74, 0.66], { collide: true });
   addPickup('fiber', -42.0, 1.25, 62.5, 'SYNDICATE CO-LO FIBER');
   buildingFootprints.push({ x: cx, z: cz, w: 20, d: 20, h: 14 });
+}
+
+// =========================================================================
+// 6C. PLAYER SPAWN APARTMENT — 40 BROAD ST LOFT 4B (X: 5..23, Z: 76..96, Y=14.0m)
+// Panoramic 4th-floor Wall Street Loft overlooking QuantInvests HQ, Federal
+// Reserve Bullion Vault, NYSE Complex & Café Bellini Mobster Corner!
+// =========================================================================
+function buildPlayerApartment() {
+  const ax = 14, az = 86, flY = 14.0;
+  const darkSteel = [0.16, 0.19, 0.23], walnut = [0.34, 0.21, 0.13], brass = [0.86, 0.70, 0.30];
+  const cream = [0.92, 0.89, 0.83], slate = [0.24, 0.27, 0.32], crimson = [0.64, 0.14, 0.18];
+
+  // Lower 3-Story Classic Financial District Limestone & Brick Base (Y: 0..13.8m)
+  addBox(baseWorld, 'towerWin', ax, 6.9, az, 18.0, 13.8, 20.0, [0.84, 0.80, 0.75], { collide: true, uvTile: 8 });
+  // Ground-Floor Broad St Residential Entrance Canopy & Elevator Door (West face X=5.0, Z=86.0)
+  addBox(baseWorld, 'solid', 4.2, 3.6, az, 2.2, 0.25, 4.4, darkSteel);
+  addBox(baseWorld, 'solid', 4.92, 1.85, az, 0.18, 3.4, 2.6, [0.52, 0.42, 0.22]); // Bronze lobby door
+  addBox(baseWorld, 'solid', 4.78, 2.2, az - 1.55, 0.16, 0.32, 0.22, [0.00, 0.95, 1.00], { emissive: 1.0 }); // Lobby call LED
+
+  // 4th-Floor Panoramic Loft Floor Slab (Y = 14.0m) + Warm Hardwood Flooring
+  addBox(baseWorld, 'woodPanel', ax, flY - 0.18, az, 18.2, 0.36, 20.2, [0.96, 0.90, 0.82], { uvTile: 4.5, bottomFace: true });
+  floorZones.push({ minX: 5.2, maxX: 22.8, minZ: 76.2, maxZ: 95.8, y0: flY, y1: flY, axis: null });
+
+  // Solid Back South Wall (Z=95.8) & Partial West Wall (X=5.2, with NW corner window looking at Café Bellini & NYSE!)
+  addBox(baseWorld, 'marble', ax, flY + 2.2, 95.8, 18.2, 4.4, 0.55, cream, { collide: true, uvTile: 6 });
+  addBox(baseWorld, 'marble', 5.2, flY + 2.2, 90.0, 0.55, 4.4, 11.8, cream, { collide: true, uvTile: 5 });
+
+  // Floor-to-Ceiling Panoramic Open Corner View (North Z=76.2 -> NYSE/HQ/Fed Reserve, East X=22.8 -> HQ/Fed, NW X=5.2 -> Café Bellini!)
+  // Low waist-high architectural parapet + slim glass/steel mullions & invisible safety colliders so you never fall out!
+  addBox(baseWorld, 'solid', ax, flY + 0.45, 76.2, 18.2, 0.90, 0.36, darkSteel, { collide: true });
+  addBox(baseWorld, 'solid', 22.8, flY + 0.45, az, 0.36, 0.90, 20.0, darkSteel, { collide: true });
+  addBox(baseWorld, 'solid', 5.2, flY + 0.45, 80.2, 0.36, 0.90, 8.2, darkSteel, { collide: true });
+  // Slim vertical corner structural pillars & top window header beam (unobstructed glass panorama!)
+  for (const [px, pz] of [[5.2, 76.2], [11.2, 76.2], [17.2, 76.2], [22.8, 76.2], [22.8, 82.8], [22.8, 89.4], [22.8, 95.8]]) {
+    addBox(baseWorld, 'solid', px, flY + 2.2, pz, 0.36, 4.4, 0.36, darkSteel);
+  }
+  colliders.push({ minX: 5.0, maxX: 23.0, minZ: 75.8, maxZ: 76.5, minY: flY, maxY: flY + 4.4 });
+  colliders.push({ minX: 22.5, maxX: 23.2, minZ: 76.0, maxZ: 96.0, minY: flY, maxY: flY + 4.4 });
+  colliders.push({ minX: 4.8, maxX: 5.5, minZ: 76.0, maxZ: 84.4, minY: flY, maxY: flY + 4.4 });
+
+  // Roof & Warm Loft Ceiling Lights (in exteriorShell so Int Cutaway opens the apartment from above!)
+  addBox(exteriorShell, 'solid', ax, flY + 4.55, az, 18.8, 0.48, 20.8, [0.22, 0.24, 0.28], { bottomFace: true });
+  for (const [lx, lz] of [[10.5, 82.0], [17.5, 82.0], [14.0, 90.0]]) {
+    addBox(exteriorShell, 'solid', lx, flY + 4.24, lz, 2.2, 0.10, 0.36, [1.0, 0.92, 0.72], { emissive: 0.95 });
+  }
+
+  // Apartment Elevator Portal (SW Interior Wall X=7.8, Z=95.2 -> Ride Down to Broad St [E]!)
+  addBox(baseWorld, 'solid', 7.8, flY + 1.9, 95.35, 2.8, 3.6, 0.42, darkSteel);
+  addBox(baseWorld, 'solid', 7.15, flY + 1.7, 95.12, 1.05, 3.2, 0.10, [0.56, 0.46, 0.24]);
+  addBox(baseWorld, 'solid', 8.45, flY + 1.7, 95.12, 1.05, 3.2, 0.10, [0.56, 0.46, 0.24]);
+  addBox(baseWorld, 'solid', 7.8, flY + 3.55, 95.10, 2.6, 0.30, 0.16, brass);
+  addBox(baseWorld, 'solid', 9.45, flY + 1.55, 95.12, 0.20, 0.34, 0.10, [0.00, 0.95, 1.00], { emissive: 1.0 }); // Glowing cyan call button!
+
+  // Wall Street Home Trading Desk & Dual Live Monitors (NE Corner facing QuantInvests HQ & Fed Reserve!)
+  addBox(baseWorld, 'solid', 18.8, flY + 0.78, 80.2, 3.2, 0.12, 1.35, walnut, { collide: true });
+  addBox(baseWorld, 'solid', 17.4, flY + 0.38, 80.2, 0.16, 0.76, 1.2, darkSteel);
+  addBox(baseWorld, 'solid', 20.2, flY + 0.38, 80.2, 0.16, 0.76, 1.2, darkSteel);
+  addBox(baseWorld, 'qiScreen', 18.1, flY + 1.34, 79.85, 1.15, 0.68, 0.08, [1, 1, 1], { uvStretch: true, emissive: 0.95 });
+  addBox(baseWorld, 'nyseBoard', 19.5, flY + 1.34, 79.85, 1.15, 0.68, 0.08, [1, 1, 1], { uvStretch: true, emissive: 0.92 });
+  addBox(baseWorld, 'solid', 18.8, flY + 0.55, 81.6, 0.85, 0.95, 0.85, slate); // Desk chair
+
+  // Cozy Loft Bed & Nightstand Lamp (West Wall X=8.4, Z=89.0)
+  addBox(baseWorld, 'solid', 8.4, flY + 0.34, 89.0, 3.6, 0.44, 2.8, walnut, { collide: true });
+  addBox(baseWorld, 'solid', 8.4, flY + 0.64, 89.0, 3.3, 0.24, 2.5, cream);
+  addBox(baseWorld, 'solid', 9.2, flY + 0.78, 89.0, 1.5, 0.10, 2.52, crimson); // Crimson throw blanket
+  addBox(baseWorld, 'solid', 7.1, flY + 0.84, 88.4, 0.65, 0.22, 0.95, [0.98, 0.97, 0.94]); // Pillow
+  addBox(baseWorld, 'solid', 7.1, flY + 0.84, 89.6, 0.65, 0.22, 0.95, [0.98, 0.97, 0.94]);
+  addBox(baseWorld, 'solid', 7.0, flY + 0.36, 86.7, 0.85, 0.72, 0.85, walnut); // Nightstand
+  addBox(baseWorld, 'solid', 7.0, flY + 0.98, 86.7, 0.32, 0.46, 0.32, [1.0, 0.82, 0.44], { emissive: 0.95 }); // Warm loft lamp
+
+  // Living Lounge Rug, Sectional Sofa, Coffee Table & Potted Plant (SE Corner)
+  addBox(baseWorld, 'solid', 17.5, flY + 0.03, 89.5, 6.4, 0.05, 5.4, [0.22, 0.25, 0.30]);
+  addBox(baseWorld, 'solid', 17.5, flY + 0.45, 92.2, 4.6, 0.90, 1.35, slate, { collide: true });
+  addBox(baseWorld, 'solid', 17.5, flY + 0.42, 89.4, 2.4, 0.14, 1.25, walnut);
+  addCylinder(baseWorld, 'solid', 21.2, flY + 0.45, 93.4, 0.48, 0.40, 0.75, 8, [0.68, 0.44, 0.30]);
+  addBox(baseWorld, 'solid', 21.2, flY + 1.45, 93.4, 1.15, 1.25, 1.15, [0.18, 0.46, 0.24], { rotY: 0.5 });
+
+  // Starter Espresso Kitchenette Island (Center-South X=13.2, Z=93.4)
+  addBox(baseWorld, 'solid', 13.2, flY + 0.52, 93.6, 3.6, 1.04, 1.3, darkSteel, { collide: true });
+  addBox(baseWorld, 'marble', 13.2, flY + 1.08, 93.6, 3.8, 0.10, 1.45, cream);
+  addBox(baseWorld, 'solid', 12.6, flY + 1.38, 93.5, 0.52, 0.50, 0.52, [0.76, 0.80, 0.84]); // Countertop espresso maker
+
+  buildingFootprints.push({ x: ax, z: az, w: 18, d: 20, h: 19 });
 }
 
 // =========================================================================

@@ -8,8 +8,8 @@
 //   landing knee-dip & natural body/hip pivot follow (plus ←/→ arrow turning!)
 // ============================================================================
 
-let activePreset = 'overcast', showRustProps = true, camMode = 'orbit';
-const orbit = { targetX: -2, targetY: 30, targetZ: -6, yaw: 0.68, pitch: 0.30, dist: 102 };
+let activePreset = 'overcast', showRustProps = true, camMode = 'fps';
+const orbit = { targetX: 14, targetY: 16, targetZ: 86, yaw: 0.72, pitch: 0.28, dist: 56 };
 
 // Rust-Style Movement & Turning Feel (edit freely to tune!)
 const RUST_MOVE = {
@@ -50,8 +50,8 @@ function wrapAngle(a) {
 }
 
 const player = {
-  x: -11, footY: 0.0, z: 46, vx: 0, vy: 0, vz: 0,
-  yaw: 0.05, pitch: 0.10, bodyYaw: 0.05,
+  x: 14.2, footY: 14.0, z: 84.5, vx: 0, vy: 0, vz: 0,
+  yaw: -0.34, pitch: -0.04, bodyYaw: -0.34,
   freeLookYaw: 0, freeLookPitch: 0,
   onGround: true, crouchAmt: 0, landDip: 0, leanAmt: 0,
   hp: 100, stamina: 100, scrap: 0,
@@ -60,7 +60,7 @@ const player = {
   glanceYaw: 0, glancePitch: 0, targetGlanceYaw: 0, targetGlancePitch: 0,
   turnLeadYaw: 0, glanceVelX: 0, glanceVelY: 0
 };
-let activeWaypoint = { x: -2, z: -6, name: 'NYSE', color: '#ff5240' };
+let activeWaypoint = { x: 7.8, y: 14.0, z: 95.0, name: 'APT 4B ELEVATOR', color: '#00f2fe' };
 let selectedMonument = MONUMENTS[0], mapOpen = false;
 const keys = {};
 let dragging = false, dragBtn = 0, lastMX = 0, lastMY = 0, dragMoved = 0;

@@ -15,6 +15,32 @@
     <div id="compass-strip"></div>
   </div>
 
+  <!-- Live Guided Mission Tracker & Rotating Directional Indicator -->
+  <div id="mission-hud" class="panel">
+    <div class="mh-arrow-box" title="Live direction toward active Destination Marker">
+      <span id="mission-arrow">➤</span>
+      <span id="mh-dist">0m</span>
+    </div>
+    <div class="mh-text">
+      <div style="display:flex; align-items:center; justify-content:space-between; gap:8px;">
+        <span id="mh-step" class="mh-step">MISSION 1/10 • ACT I</span>
+        <div style="display:flex; gap:4px;">
+          <button id="mh-pin-btn" class="btn btn-sm" style="padding:2px 6px; font-size:9.5px; background:#0b3142; border-color:#00f2fe; color:#cffafe;" title="Snap Destination Marker to active mission">📍 Pin Mission</button>
+          <button id="mh-story-btn" class="btn btn-sm" style="padding:2px 6px; font-size:9.5px; background:#5c141c; border-color:#ff4d5a; color:#ffe6e8;">Story [J]</button>
+        </div>
+      </div>
+      <div id="mh-title" class="mh-title">Survey Your Empire &amp; Head Down to Broad Street</div>
+      <div id="mh-desc" class="mh-desc">Look out your Apt 4B windows at QuantInvests HQ, Fed Reserve &amp; Café Bellini, then take the Apartment Elevator [E].</div>
+    </div>
+  </div>
+
+  <!-- Live 3D-Projected Screen-Space Destination Waypoint Marker -->
+  <div id="dest-marker">
+    <span id="dest-dir">◆</span>
+    <span id="dest-label">APT 4B ELEVATOR</span>
+    <span id="dest-dist">12m</span>
+  </div>
+
   <!-- Left HUD: Controls & Monument System Progression -->
   <div id="hud-left">
     <div class="panel header-box">
@@ -27,9 +53,9 @@
 
     <div class="panel ctrl-box">
       <div class="row">
-        <button id="btn-orbit" class="btn active">Exterior</button>
+        <button id="btn-orbit" class="btn">Exterior</button>
         <button id="btn-cutaway" class="btn">Int Cutaway</button>
-        <button id="btn-fps" class="btn">Walk [FPS]</button>
+        <button id="btn-fps" class="btn active">Walk [FPS]</button>
       </div>
       <div class="row">
         <button id="tod-overcast" class="btn btn-sm active">Overcast</button>
@@ -109,6 +135,7 @@
     </div>
     <div id="interior-jumps" class="panel">
       <div class="section-lbl" style="padding-bottom:4px; border-bottom:1px solid rgba(255,255,255,0.1);">Jump To Monument Zones</div>
+      <button class="jump-btn" data-spot="apartment" style="border-color:rgba(245,200,65,0.55); background:rgba(245,200,65,0.12);"><span style="color:#fef3c7;">My Apartment (40 Broad 4B)</span><span class="jump-tag" style="background:#f5c841;color:#070b14;">HOME</span></button>
       <button class="jump-btn" data-spot="qiHQ" style="border-color:rgba(0,242,254,0.45); background:rgba(0,242,254,0.09);"><span style="color:#cffafe;">QuantInvests.com HQ</span><span class="jump-tag" style="background:#00f2fe;color:#070b14;">MY FUND</span></button>
       <button class="jump-btn" data-spot="pipelineWall" style="border-color:rgba(168,85,247,0.5); background:rgba(168,85,247,0.12);"><span style="color:#e9d5ff;">HQ Pipeline Wall Screen</span><span class="jump-tag" style="background:#a855f7;color:#fff;">2D/3D [P]</span></button>
       <button class="jump-btn" data-spot="cafe" style="border-color:rgba(255,77,90,0.55); background:rgba(122,24,34,0.28);"><span style="color:#ffe4e6;">Café Bellini (Mobsters)</span><span class="jump-tag" style="background:#e63946;color:#fff;">STORY</span></button>

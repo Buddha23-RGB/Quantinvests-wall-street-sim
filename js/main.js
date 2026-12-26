@@ -725,16 +725,21 @@ function frame(now) {
     }
   }
 
-  // Waypoint Light Beam + Soft Translucent ConEd Manhattan Street Steam Wisps
+  // Waypoint Light Beam + Pulsing 3D Destination Target Ring + Soft Translucent ConEd Street Steam
   if (camMode !== 'cutaway' && !(camMode === 'fps' && player.footY < -2.0)) {
     gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA); gl.depthMask(false);
     if (activeWaypoint) {
-      const bv = [], hex = activeWaypoint.color.replace('#','');
+      const bv = [], hex = (activeWaypoint.color || '#00f2fe').replace('#','');
       const bc = [parseInt(hex.slice(0,2),16)/255, parseInt(hex.slice(2,4),16)/255, parseInt(hex.slice(4,6),16)/255];
-      addCylinder({ solid: bv }, 'solid', activeWaypoint.x, 120, activeWaypoint.z, 1.0, 1.0, 240, 8, bc, 0.9);
+      const wy = Number.isFinite(activeWaypoint.y) ? activeWaypoint.y : 0.2;
+      addCylinder({ solid: bv }, 'solid', activeWaypoint.x, wy + 120, activeWaypoint.z, 0.85, 0.85, 240, 8, bc, 0.95);
+      // Pulsing 3D glowing chevron/ring right at the exact destination height (works indoors too!)
+      const pulseR = 1.05 + Math.sin(timeSec * 4.5) * 0.22;
+      addCylinder({ solid: bv }, 'solid', activeWaypoint.x, wy + 0.18, activeWaypoint.z, pulseR, pulseR, 0.14, 14, bc, 1.0);
+      addBox({ solid: bv }, 'solid', activeWaypoint.x, wy + 2.2 + Math.sin(timeSec * 3.8) * 0.28, activeWaypoint.z, 0.45, 0.45, 0.45, bc, { rotY: timeSec * 2.2, emissive: 1.0 });
       gl.bindBuffer(gl.ARRAY_BUFFER, dynBuf);
       gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(bv), gl.DYNAMIC_DRAW);
-      bindDraw(dynBuf, TEX.solid, bv.length / 12, 0.25);
+      bindDraw(dynBuf, TEX.solid, bv.length / 12, 0.28);
     }
     const sv = [], svG = { solid: sv };
     for (const [sx, sz, seed] of [[-14.5, 34.5, 0.0], [18.5, 26.5, 2.1], [-58.0, 31.0, 4.2]]) {
@@ -760,9 +765,10 @@ function frame(now) {
     drawFPSViewmodel(camPos, activeYaw, viewPitch, timeSec, ms);
   }
 
-  // Tick QuantInvests HQ Passive Yield, Autonomous AI Engine, Market Catalysts, AI Companion iPad & Auto-Save
+  // Tick QuantInvests HQ Passive Yield, Autonomous AI Engine, Market Catalysts, Story Missions, AI Companion iPad & Auto-Save
   MarketEventSystem.tick(dt);
   QuantHQSystem.tick(dt);
+  if (typeof MissionSystem !== 'undefined') MissionSystem.tick();
   if (typeof CompanionSystem !== 'undefined') CompanionSystem.tick(dt, timeSec);
   SaveSystem.tick(dt);
 
@@ -771,8 +777,12 @@ function frame(now) {
   const rz = camMode === 'fps' ? player.z : orbit.targetZ;
   let roomName = null;
   if (camMode === 'fps') {
-    if (rx > 27 && rx < 53 && rz > 43 && rz < 67 && player.footY >= 0 && player.footY < 10) {
+    if (rx > 4.8 && rx < 23.2 && rz > 75.8 && rz < 96.2 && player.footY >= 12.0 && player.footY < 19.5) {
+      roomName = '40 BROAD ST — MY APARTMENT (LOFT 4B) • OVERLOOKING HQ & FED RESERVE';
+    }
+    else if (rx > 27 && rx < 53 && rz > 43 && rz < 67 && player.footY >= 0 && player.footY < 10) {
       roomName = `QUANTINVESTS.COM HQ — ${QuantHQSystem.built.aiCore ? 'AI AUTONOMOUS CORE ONLINE' : 'INTERIOR OFFICE FLOOR'}`;
+      if (typeof MissionSystem !== 'undefined') MissionSystem.markFlag('visitedHQ');
     }
     else if (rx > -44.5 && rx < -23.5 && rz > 45.5 && rz < 66.5 && player.footY >= 0 && player.footY < 6) {
       roomName = rx < -35.0 ? 'CAFÉ BELLINI — BACK-ROOM SYNDICATE LOUNGE' : 'CAFÉ BELLINI — BROAD ST ESPRESSO BAR';
@@ -836,8 +846,55 @@ function frame(now) {
   }
   if (activeWaypoint) {
     const dx = activeWaypoint.x - camPos[0], dz = activeWaypoint.z - camPos[2];
+    const distM = Math.round(Math.hypot(dx, dz));
     const diff = (((Math.atan2(dx,-dz)*180/Math.PI + 360) % 360) - heading + 540) % 360 - 180;
-    if (Math.abs(diff) <= 65) html += `<div class="c-mark" style="left:${mid + diff*pxDeg}px; background:${activeWaypoint.color}">◆ ${activeWaypoint.name} ${Math.round(Math.hypot(dx,dz))}m</div>`;
+    if (Math.abs(diff) <= 65) html += `<div class="c-mark" style="left:${mid + diff*pxDeg}px; background:${activeWaypoint.color}">◆ ${activeWaypoint.name} ${distM}m</div>`;
+
+    // Rotate Top-Center Mission Directional Arrow (➤ points right by default, so -90° = straight ahead!)
+    const arrowEl = document.getElementById('mission-arrow');
+    const distEl = document.getElementById('mh-dist');
+    if (arrowEl) arrowEl.style.transform = `rotate(${(diff - 90).toFixed(1)}deg)`;
+    if (distEl) distEl.textContent = `${distM}m`;
+
+    // Project 3D Destination Marker onto Screen (or clamp cleanly to viewport edge with directional arrow!)
+    const dm = document.getElementById('dest-marker');
+    if (dm) {
+      if (isModalOpen()) {
+        dm.style.display = 'none';
+      } else {
+        const wy = (Number.isFinite(activeWaypoint.y) ? activeWaypoint.y : 0.4) + 2.0;
+        const wx = activeWaypoint.x, wz = activeWaypoint.z;
+        const cx = vp[0]*wx + vp[4]*wy + vp[8]*wz + vp[12];
+        const cy = vp[1]*wx + vp[5]*wy + vp[9]*wz + vp[13];
+        const cw = vp[3]*wx + vp[7]*wy + vp[11]*wz + vp[15];
+        const W = window.innerWidth, H = window.innerHeight;
+        let sx, sy, offScreen = false;
+        if (cw > 0.1) {
+          sx = (cx / cw * 0.5 + 0.5) * W;
+          sy = (-cy / cw * 0.5 + 0.5) * H;
+          offScreen = sx < 76 || sx > W - 76 || sy < 120 || sy > H - 90;
+        } else {
+          // Behind camera: push cleanly to left/right screen edge based on bearing diff
+          offScreen = true;
+          sx = diff < 0 ? 64 : W - 64;
+          sy = H * 0.55;
+        }
+        const clX = Math.max(76, Math.min(W - 76, sx));
+        const clY = Math.max(122, Math.min(H - 96, sy));
+        dm.style.display = 'flex';
+        dm.style.left = `${clX.toFixed(0)}px`;
+        dm.style.top = `${clY.toFixed(0)}px`;
+        dm.style.borderColor = activeWaypoint.color || '#00f2fe';
+        dm.classList.toggle('edge', offScreen);
+        const dirEl = document.getElementById('dest-dir');
+        if (dirEl) {
+          dirEl.style.color = activeWaypoint.color || '#00f2fe';
+          dirEl.textContent = !offScreen ? '◆' : (diff < -25 ? '◀' : diff > 25 ? '▶' : (sy < 122 ? '▲' : '▼'));
+        }
+        document.getElementById('dest-label').textContent = activeWaypoint.name || 'DESTINATION';
+        document.getElementById('dest-dist').textContent = `${distM}m`;
+      }
+    }
   }
   compassStrip.innerHTML = html;
   if (mapOpen) drawRustMap();
@@ -846,8 +903,10 @@ function frame(now) {
 const plBtn = document.getElementById('btn-pipeline');
 if (plBtn) plBtn.onclick = () => togglePipelineModal(true);
 const restoredSave = SaveSystem.load();
+setMode(camMode);
 MonumentSystem.syncUI();
 RoadmapSystem.syncUI();
+if (typeof MissionSystem !== 'undefined') MissionSystem.pinActiveMission(true);
 if (typeof CompanionSystem !== 'undefined') CompanionSystem.init();
 document.getElementById('perf-badge').textContent = `LOD: ${(totalTris/1000).toFixed(1)}k tris • 60 FPS`;
 if (restoredSave) showToast('💾 Restored saved Wall Street session');

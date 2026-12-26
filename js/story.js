@@ -169,6 +169,14 @@ function getInteractable() {
     }
   }
 
+  // 10D. 40 Broad St Spawn Apartment 4B Elevator (Loft Y=14.0m <-> Broad St Lobby Y=0.24m)
+  if (Math.hypot(px - 7.8, pz - 94.4) < 3.6 && py > 11.5 && py < 17.0) {
+    return { type: 'apt-down', label: 'TAKE APARTMENT ELEVATOR DOWN → BROAD ST (CAFÉ & HQ)' };
+  }
+  if (Math.hypot(px - 4.2, pz - 86.0) < 3.6 && py < 2.2) {
+    return { type: 'apt-up', label: 'RIDE APARTMENT ELEVATOR UP → MY LOFT (APT 4B)' };
+  }
+
   // 11. Subway Fast-Travel Kiosk (B1)
   if (Math.hypot(px - 6.0, pz - (-11.0)) < 3.4 && py < -3.0) {
     return { type: 'subway', label: 'OPEN SUBWAY FAST-TRAVEL MAP' };
@@ -272,7 +280,13 @@ function doInteract() {
   } else if (t.type === 'cafe-don') {
     if (typeof StoryDialogue !== 'undefined') StoryDialogue.openSpeaker('don');
   } else if (t.type === 'cafe-vinny') {
+    if (typeof MissionSystem !== 'undefined') MissionSystem.markFlag('talkedVinny');
     if (typeof StoryDialogue !== 'undefined') StoryDialogue.openSpeaker('vinny');
+  } else if (t.type === 'apt-down') {
+    if (typeof MissionSystem !== 'undefined') MissionSystem.markFlag('leftApt');
+    rideElevator(3.2, 0.24, 86.0, 0.35, '40 BROAD ST — GROUND FLOOR LOBBY');
+  } else if (t.type === 'apt-up') {
+    rideElevator(11.5, 14.0, 91.0, -0.34, '40 BROAD ST — APARTMENT 4B LOFT');
   } else if (t.type === 'subway' || t.type === 'board-train-wait') {
     toggleMap(true);
   } else if (t.type === 'board-train') {
@@ -1472,14 +1486,16 @@ const SaveSystem = {
   },
   clearAndReset() {
     try { localStorage.removeItem(SAVE_KEY); } catch (_) {}
-    player.x = -11; player.footY = 0.0; player.z = 46;
-    if (typeof snapPlayerHeading === 'function') snapPlayerHeading(0.05, 0.10);
-    else { player.vy = 0; player.yaw = 0.05; player.pitch = 0.10; }
+    player.x = 14.2; player.footY = 14.0; player.z = 84.5;
+    if (typeof snapPlayerHeading === 'function') snapPlayerHeading(-0.34, -0.04);
+    else { player.vy = 0; player.yaw = -0.34; player.pitch = -0.04; }
+    setMode('fps');
     player.hp = 100; player.stamina = 100; player.scrap = 0;
+    if (typeof MissionSystem !== 'undefined') MissionSystem.reset();
     MarketEventSystem.cycleIdx = 0;
     MarketEventSystem.setRegime('NORMAL', true);
     MonumentSystem.reset();
-    showToast('🔄 RUN RESET — Local save cleared, puzzles & spawn restored!');
+    showToast('🔄 RUN RESET — Back in 40 Broad St Apartment 4B, puzzles & missions restored!');
   },
   tick(dt) {
     this.timer += dt;
@@ -1717,5 +1733,193 @@ const stTabNpc = document.getElementById('st-tab-npc');
 if (stTabNpc) stTabNpc.onclick = () => { StoryDialogue.mode = 'npc'; StoryDialogue.render(); };
 const stTabJrn = document.getElementById('st-tab-journal');
 if (stTabJrn) stTabJrn.onclick = () => { StoryDialogue.mode = 'journal'; StoryDialogue.render(); };
+
+// =========================================================================
+// 9H. GUIDED 10-STEP WALL STREET STORY CAMPAIGN & DESTINATION MARKER ENGINE
+// Focuses on the 4 Hero Landmarks: Apartment 4B -> Café Bellini Mobster
+// Corner -> QuantInvests HQ -> NYSE Complex -> Federal Reserve Bullion Vault
+// =========================================================================
+const STORY_MISSIONS = [
+  {
+    id: 'm1_apt', step: 1, act: 'ACT I • HOME BASE',
+    title: 'Survey Your Empire & Head Down to Broad Street',
+    instruction: 'Look out your Apt 4B windows at QuantInvests HQ, Fed Reserve & Café Bellini, then walk to the glowing cyan Apartment Elevator behind you and press [E].',
+    dest: { x: 7.8, y: 14.0, z: 94.8, name: 'APT 4B ELEVATOR', color: '#00f2fe' },
+    spot: 'apartment', rewardScrap: 30, rewardCash: 1500,
+    check: (fl) => fl.leftApt || (typeof player !== 'undefined' && player.footY < 5.0)
+  },
+  {
+    id: 'm2_vinny', step: 2, act: 'ACT I • MOBSTER CORNER',
+    title: 'Meet Vinny "Two-Ticks" at Café Bellini',
+    instruction: 'Follow the glowing marker West across Broad Street to the red-and-cream Café Bellini awning and press [E] near Vinny Moretti on the sidewalk.',
+    dest: { x: -20.6, y: 0.3, z: 56.0, name: 'VINNY @ CAFÉ BELLINI', color: '#ff4d5a' },
+    spot: 'cafe', rewardScrap: 45, rewardCash: 2500,
+    check: (fl) => fl.talkedVinny || (typeof StoryDialogue !== 'undefined' && (StoryDialogue.espressosDrunk > 0 || StoryDialogue.donDealDone))
+  },
+  {
+    id: 'm3_don', step: 3, act: 'ACT II • THE SYNDICATE',
+    title: 'Order Double Espresso & Cut a Deal With Don Sal Bellini',
+    instruction: 'Step inside Café Bellini, grab a Double Espresso from Marco [E], then walk past the crimson velvet curtain to Don Salvatore Bellini [E] for your B1 Electric Fuse & seed cash.',
+    dest: { x: -40.8, y: 0.4, z: 56.0, name: 'DON SAL BELLINI (BACK ROOM)', color: '#f5c841' },
+    spot: 'cafe', rewardScrap: 60, rewardCash: 4000,
+    check: () => typeof StoryDialogue !== 'undefined' && StoryDialogue.donDealDone
+  },
+  {
+    id: 'm4_fiber', step: 4, act: 'ACT II • SYNDICATE HARDWARE',
+    title: 'Collect the Syndicate Co-Lo Optical Fiber',
+    instruction: 'Before leaving Don Sal\'s back room, grab the glowing Syndicate Co-Lo Optical Fiber sitting on the south-west wooden credenza [E].',
+    dest: { x: -42.0, y: 1.2, z: 62.5, name: 'SYNDICATE CO-LO FIBER', color: '#38bdf8' },
+    spot: 'cafe', rewardScrap: 45, rewardCash: 3000,
+    check: () => MonumentSystem.inv.fiber > 0 || !!QuantHQSystem.built.fiber
+  },
+  {
+    id: 'm5_hq', step: 5, act: 'ACT II • QUANTINVESTS HQ',
+    title: 'Inspect QuantInvests.com HQ Across Broad Street',
+    instruction: 'Cross Broad St East into your glowing QuantInvests.com HQ, step up to the Reception Console [E] (or press [B]) to inspect upgrades & the giant Pipeline Wall Screen [P].',
+    dest: { x: 40.0, y: 0.5, z: 48.5, name: 'QUANTINVESTS HQ CONSOLE', color: '#00f2fe' },
+    spot: 'qiHQ', rewardScrap: 60, rewardCash: 5000,
+    check: (fl) => fl.visitedHQ || Object.values(QuantHQSystem.built).some(Boolean)
+  },
+  {
+    id: 'm6_power', step: 6, act: 'ACT III • NYSE GRID',
+    title: 'Descend Into B1 Subway & Restore NYSE Power',
+    instruction: 'Take the green Wall St MTA Subway stairs down to B1 (-5.8m) and insert your Electric Fuse into the B1 Breaker Box [E] to power the Exchange for 120s.',
+    dest: { x: -6.0, y: -5.8, z: -16.8, name: 'B1 FUSE BREAKER BOX', color: '#f5c841' },
+    spot: 'subway', rewardScrap: 80, rewardCash: 6000,
+    check: () => MonumentSystem.powerTimer > 0 || MonumentSystem.greenOpen || MonumentSystem.blueOpen
+  },
+  {
+    id: 'm7_green', step: 7, act: 'ACT III • NYSE 2F OFFICE',
+    title: 'Grab the Green Keycard & Unlock the 2F Executive Office',
+    instruction: 'Grab the Green Keycard off the 11 Wall St Art-Deco Lobby Desk, climb to the 2F Opening Bell Mezzanine, and swipe the Green Reader [E] to claim the Blue Keycard.',
+    dest: { x: -17.4, y: 7.2, z: -16.4, name: '2F GREEN KEYCARD OFFICE', color: '#00e676' },
+    spot: 'mezzanine', rewardScrap: 100, rewardCash: 10000,
+    check: () => MonumentSystem.greenOpen
+  },
+  {
+    id: 'm8_blue', step: 8, act: 'ACT III • NYSE GOLD VAULT',
+    title: 'Breach the NYSE 1F Gold Vault for the Red Keycard',
+    instruction: 'Take your Blue Keycard down to the NYSE 1F East Gold Vault blast door [E], open the vault, and claim the Red Keycard inside.',
+    dest: { x: 11.5, y: 1.2, z: -10.4, name: '1F NYSE GOLD VAULT', color: '#38bdf8' },
+    spot: 'vault', rewardScrap: 140, rewardCash: 15000,
+    check: () => MonumentSystem.blueOpen
+  },
+  {
+    id: 'm9_fed', step: 9, act: 'ACT IV • FEDERAL RESERVE',
+    title: 'Disarm the Federal Reserve Biometric Red Laser Grid',
+    instruction: 'Head NE to the Federal Reserve Bank (33 Liberty St), swipe your Red Keycard [E] to shut down the Biometric Red Laser Grid, and enter the 6-cage Sovereign Gold Vault!',
+    dest: { x: 94.0, y: 0.2, z: -104.0, name: 'FED RESERVE RED VAULT', color: '#ff3b30' },
+    spot: 'fedVault', rewardScrap: 250, rewardCash: 35000,
+    check: () => MonumentSystem.fedCracked
+  },
+  {
+    id: 'm10_ai', step: 10, act: 'ACT IV • SOVEREIGN EMPIRE',
+    title: 'Activate the Autonomous QuantInvests AI Core',
+    instruction: 'Return to QuantInvests.com HQ [B], build all 6 HQ tiers & 2 M&A deals to activate the floating Autonomous AI Model Core — "Where The Quant Invests For You"!',
+    dest: { x: 40.0, y: 0.5, z: 55.5, name: 'QUANTINVESTS AI CORE', color: '#00e676' },
+    spot: 'qiHQ', rewardScrap: 500, rewardCash: 100000,
+    check: () => !!QuantHQSystem.built.aiCore
+  }
+];
+
+const MissionSystem = {
+  flags: { leftApt: false, talkedVinny: false, visitedHQ: false },
+  completed: {},
+  customPinned: false,
+  lastSyncedMissionId: null,
+
+  load() {
+    try {
+      const raw = localStorage.getItem('wallst3d_missions_v1');
+      if (!raw) return;
+      const d = JSON.parse(raw);
+      if (d.flags) Object.assign(this.flags, d.flags);
+      if (d.completed) this.completed = d.completed;
+    } catch (_) {}
+  },
+  save() {
+    try { localStorage.setItem('wallst3d_missions_v1', JSON.stringify({ flags: this.flags, completed: this.completed })); } catch (_) {}
+  },
+  reset() {
+    this.flags = { leftApt: false, talkedVinny: false, visitedHQ: false };
+    this.completed = {};
+    this.customPinned = false;
+    this.lastSyncedMissionId = null;
+    this.save();
+    this.pinActiveMission(true);
+  },
+  markFlag(k) {
+    if (!this.flags[k]) {
+      this.flags[k] = true;
+      this.save();
+      this.tick();
+    }
+  },
+  getCurrent() {
+    return STORY_MISSIONS.find(m => !this.completed[m.id]) || null;
+  },
+  pinActiveMission(silent = false) {
+    const cur = this.getCurrent();
+    if (!cur) return;
+    this.customPinned = false;
+    this.lastSyncedMissionId = cur.id;
+    activeWaypoint = { ...cur.dest };
+    if (!silent) showToast(`📍 DESTINATION MARKER SET: ${cur.dest.name}`);
+    this.syncHUD();
+  },
+  setCustomDestination(x, y, z, name, color = '#00f2fe') {
+    this.customPinned = true;
+    activeWaypoint = { x, y: y || 0.2, z, name, color };
+    showToast(`📍 CUSTOM DESTINATION MARKER: ${name}`);
+    this.syncHUD();
+  },
+  tick() {
+    const cur = this.getCurrent();
+    if (!cur) { this.syncHUD(); return; }
+    if (cur.check(this.flags)) {
+      this.completed[cur.id] = true;
+      player.scrap += cur.rewardScrap;
+      RoadmapSystem.netWorth += cur.rewardCash;
+      RoadmapSystem.syncUI();
+      this.save();
+      if (typeof SoundFX !== 'undefined') SoundFX.pickup();
+      const next = this.getCurrent();
+      showToast(next
+        ? `✅ MISSION ${cur.step} COMPLETE (+${cur.rewardScrap} SCRAP, +$${cur.rewardCash.toLocaleString()}) → NEXT: ${next.title.toUpperCase()}`
+        : `🏆 ALL 10 WALL STREET MISSIONS COMPLETE! YOU RULE LOWER MANHATTAN!`
+      );
+      if (typeof CompanionSystem !== 'undefined') {
+        CompanionSystem.announce('STORY', `Mission ${cur.step} Complete: "${cur.title}"! ${next ? 'Next Objective: ' + next.title : 'All 10 Campaign Missions Mastered!'}`, 'emerald');
+      }
+      this.customPinned = false;
+      if (next) this.pinActiveMission(true);
+    } else if (!this.customPinned && this.lastSyncedMissionId !== cur.id) {
+      this.pinActiveMission(true);
+    }
+    this.syncHUD();
+  },
+  syncHUD() {
+    const cur = this.getCurrent();
+    const stepEl = document.getElementById('mh-step');
+    const titleEl = document.getElementById('mh-title');
+    const descEl = document.getElementById('mh-desc');
+    if (!stepEl || !titleEl || !descEl) return;
+    if (!cur) {
+      stepEl.textContent = 'CAMPAIGN COMPLETE • 10/10';
+      titleEl.textContent = 'Wall Street Sovereign Empire Online';
+      descEl.textContent = 'Free-roam Lower Manhattan, add custom Curriculum Subjects [T], or right-click the Map [G] to pin any destination.';
+      return;
+    }
+    stepEl.textContent = `MISSION ${cur.step}/${STORY_MISSIONS.length} • ${cur.act}`;
+    titleEl.textContent = cur.title;
+    descEl.textContent = cur.instruction;
+  }
+};
+MissionSystem.load();
+const mhPinBtn = document.getElementById('mh-pin-btn');
+if (mhPinBtn) mhPinBtn.onclick = () => MissionSystem.pinActiveMission(false);
+const mhStoryBtn = document.getElementById('mh-story-btn');
+if (mhStoryBtn) mhStoryBtn.onclick = () => StoryDialogue.toggleJournal(true);
+
 
 

@@ -713,3 +713,39 @@ canvas#gl { display: block; width: 100vw; height: 100vh; }
   background: rgba(6, 26, 20, 0.82); border: 1px solid rgba(0, 230, 118, 0.42);
 }
 .rm-creator.open { display: flex; }
+
+/* Guided Mission HUD Banner & Live 3D-Projected Destination Waypoint Marker */
+#mission-hud {
+  position: fixed; top: 64px; left: 50%; transform: translateX(-50%); z-index: 19;
+  width: min(500px, calc(100vw - 590px)); min-width: 280px;
+  display: flex; align-items: center; gap: 10px; padding: 7px 10px;
+  background: rgba(8, 12, 22, 0.86); border: 1px solid rgba(0, 242, 254, 0.42);
+  border-radius: 10px; backdrop-filter: blur(12px);
+  box-shadow: 0 8px 26px rgba(0, 0, 0, 0.55);
+}
+.mh-arrow-box {
+  width: 44px; height: 44px; border-radius: 10px; flex-shrink: 0;
+  background: rgba(0, 242, 254, 0.12); border: 1px solid rgba(0, 242, 254, 0.5);
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+}
+#mission-arrow {
+  display: inline-block; font-size: 18px; line-height: 1; color: #00f2fe;
+  text-shadow: 0 0 10px rgba(0, 242, 254, 0.85); transition: transform 0.06s linear;
+}
+#mh-dist { font-family: monospace; font-size: 9.5px; font-weight: 900; color: #f8fafc; margin-top: 2px; }
+.mh-text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.mh-step { font-family: monospace; font-size: 9.5px; font-weight: 900; color: #f5c841; letter-spacing: 0.7px; }
+.mh-title { font-size: 12px; font-weight: 800; color: #f8fafc; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.mh-desc { font-size: 10.5px; color: #cbd5e1; line-height: 1.3; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+
+#dest-marker {
+  position: fixed; z-index: 18; pointer-events: none; display: none;
+  align-items: center; gap: 5px; padding: 4px 9px; border-radius: 999px;
+  background: rgba(7, 11, 20, 0.88); border: 1.5px solid #00f2fe;
+  color: #f8fafc; font-family: monospace; font-size: 10.5px; font-weight: 800;
+  box-shadow: 0 0 16px rgba(0, 242, 254, 0.45);
+  transform: translate(-50%, -50%); white-space: nowrap;
+}
+#dest-marker.edge { border-style: dashed; background: rgba(15, 23, 42, 0.92); }
+#dest-dir { color: #00f2fe; font-size: 12px; }
+#dest-dist { color: #f5c841; }

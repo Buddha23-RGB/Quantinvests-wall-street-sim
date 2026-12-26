@@ -2,7 +2,7 @@
 
 **Last Updated:** 2026-12-26  
 **Repository:** `quantinvests-wall-street-3d` *(MIT Open-Source — zero external CDNs, zero backend dependencies, 100% fictional mock telemetry)*  
-**Current Milestone:** **Step 19 Complete — Interior Design Part 4 (Federal Reserve Bullion Vault & Fulton Oculus Concourse)!**  
+**Current Milestone:** **Step 21 Complete — Spawn Apartment 4B, Guided 10-Step Missions & 3D Destination Marker!**  
 **Runtime & Security Verification:**
 - All `8` classic JS modules (`graphics.js`, `world.js`, `movement.js`, `curriculum.js`, `story.js`, `pipeline.js`, `companion.js`, `main.js`) pass `node -c` with zero errors.
 - Full IP, secret, and external-CDN audit passed (`0` API keys, `0` credentials, `0` private endpoints, `0` proprietary trading algorithms).
@@ -15,7 +15,8 @@
 | :--- | :--- | :--- |
 | **Upgraded WebGL1 Graphics, Shaders & Audio** | Complete | `js/graphics.js` — Procedural Sky Dome, Fresnel river water, height-based street contact AO, Fresnel rim lighting, warm Café Bellini/streetlamp/cyan neon light pools, filmic highlight rolloff, dynamic `TEX.ticker` & `TEX.ipadScreen`, procedural Web Audio `SoundFX` |
 | **Lower Manhattan World & NYC Streets** | Complete | `js/world.js` — Staggered asphalt roads, crosswalks, granite sidewalks, 8 live Red/Amber/Green traffic signals, `WALL ST • BROAD` signs, 3 MTA subway entries, smooth sloped Brooklyn Bridge viaduct, sidewalk grates, ConEd steam, GeoJSON 3D Importer & `G`-Key 2D Blueprint Map |
-| **Enterable Landmarks & Mobster Café** | Complete | NYSE 1F/2F/Vault/Lobby/B1 Subway (`4/5` Express boarding), **Café Bellini** (Mobster Espresso Bar & Back-Room Syndicate Poker Lounge), QuantInvests.com HQ Seed Loft + 6 build tiers, **Federal Reserve Bullion Vault** (6 gold cages, biometric laser grid, security booth & gantry lights), **Fulton Oculus Concourse** (12-rib skylight, hanging MTA boards, retail/OMNY kiosks & walkable mezzanine), and Federal Hall |
+| **Enterable Landmarks & Mobster Café** | Complete | **40 Broad St Spawn Apartment 4B** (panoramic loft overlooking HQ, Fed, NYSE & Café), NYSE 1F/2F/Vault/Lobby/B1 Subway (`4/5` Express boarding), **Café Bellini** (Mobster Espresso Bar & Back-Room Poker Lounge), QuantInvests.com HQ Seed Loft + 6 build tiers, **Federal Reserve Bullion Vault** (6 gold cages, biometric laser grid, security booth & gantry lights), **Fulton Oculus Concourse** (12-rib skylight, hanging MTA boards, retail/OMNY kiosks & walkable mezzanine), and Federal Hall |
+| **Guided Missions & Destination Marker** | Complete | `MissionSystem` (`js/story.js`, `js/main.js`) — 10-step guided campaign focused on Apartment 4B, Café Bellini, QuantInvests HQ, NYSE & Fed Reserve + live rotating directional arrow (`➤`) + 3D-projected screen-space Destination Marker (`#dest-marker`) + pulsing 3D beacon |
 | **Characters, Movement & Head Glance** | Complete | `js/movement.js`, `js/main.js` — Orbit / Cutaway / `Walk [FPS]` (`1ST [V]` & `3RD [V]`), subtle spring-damped `HEAD_GLANCE`, articulated Rust user body, 3 Hazmat Scientists & **3 Café Bellini Mobsters** (suits, silk ties, sunglasses, fedoras) |
 | **Noir Storytelling & Dialogue (`[J]` / `[E]`)** | Complete | `js/story.js` — Interactive conversations with Don Salvatore Bellini, Marco & Vinny, Double Espresso HP/Stamina buff, Syndicate Intel Deal & 4-Act Wall Street Chronicle |
 | **2D / 3D Pipeline Map (`[P]`)** | Complete | `js/pipeline.js` — Giant `15.6m × 5.2m` HQ Cinema Wall Screen, `2D Studio Flow`, `3D Brain Space` (`CONVEYOR`/`SPHERE`, `60s Tour`, `War Room`), `Safety Net HUD`, Shock Sandbox & Time-Travel DVR |

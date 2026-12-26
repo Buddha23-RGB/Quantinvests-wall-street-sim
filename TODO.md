@@ -28,7 +28,7 @@ See [PROJECT_STATUS.md](PROJECT_STATUS.md) for current health & resume notes, [C
 
 ---
 
-## Completed Milestones (`Steps 1–20`)
+## Completed Milestones (`Steps 1–21`)
 - [x] **Step 1 (`8c31239`)** — Isolated standalone Git baseline & `.gitignore`
 - [x] **Step 2 (`572ee9c`)** — Playtest audit polish (modal exclusivity, safe FPS spawn, horizon fog, two-row compass, sticky headers)
 - [x] **Step 3 (`cae0443`)** — Procedural sky dome, animated shimmering river water, streetlamps, night glow & NYC traffic
@@ -48,4 +48,5 @@ See [PROJECT_STATUS.md](PROJECT_STATUS.md) for current health & resume notes, [C
 - [x] **Step 17 (`7a75920`)** — **Café Bellini** Mobster Espresso Lounge & Back-Room Poker Room (`js/world.js`), **3 articulated Mobsters** (Don Sal, Marco & Vinny), **Wall Street Noir Story Dialogue & 4-Act Chronicle (`[J]` / `[E]`)**, upgraded WebGL1 lighting (street contact AO, Fresnel rim, warm café/patio glow, filmic contrast & 4 café textures), and **Open-Source Release Package** (`LICENSE` MIT, detailed `CONTRIBUTING.md`, GitHub PR/Issue templates, upgraded `README.md`, and full IP/secret audit)
 - [x] **Step 18 (`a9924ed`)** — **Plug-and-Play Curriculum Subjects Engine (`js/curriculum.js`)** with built-in Finance & Coding/WebGL/AI tracks, 15 zero-code `WORLD_TRIGGERS`, live Subject Switcher & zero-code **`+ Add / Import Subject`** builder + `Export JSON` inside `Roadmap [T]`, and full **[docs/ADD_CURRICULUM_SUBJECT.md](docs/ADD_CURRICULUM_SUBJECT.md)** guide
 - [x] **Step 19 (`8fbbd47`)** — **Interior Design Part 4**: **Federal Reserve Bullion Vault** (6 barred `999.9 AU` gold depository cages, dynamic Red Keycard biometric laser grid, armored security booth, bullion scale & overhead gantry lights) + **Fulton Transit Hub Oculus Concourse** (12-rib sunlit glass-and-steel oculus dome, double-sided hanging MTA departure boards, retail & OMNY kiosks, twin glass-balustrade escalators to walkable North mezzanine & B1 North Tunnel wayfinding)
-- [x] **Step 20** — **Authentic Rust-Style Player Mechanics**: Click-to-lock 360° mouse look, zero-rubber-band drag, `←`/`→` body rotation, **`Alt` Free-Look** (`±115°`), **`Ctrl` Stealth Crouch**, acceleration/friction/air-control physics, landing knee-dip, independent `player.bodyYaw` hip-follow, and **2-segment multi-jointed 3D leg/arm/torso animation** (`js/movement.js`, `js/main.js`)
+- [x] **Step 20 (`35adffe`)** — **Authentic Rust-Style Player Mechanics**: Click-to-lock 360° mouse look, zero-rubber-band drag, `←`/`→` body rotation, **`Alt` Free-Look** (`±115°`), **`Ctrl` Stealth Crouch**, acceleration/friction/air-control physics, landing knee-dip, independent `player.bodyYaw` hip-follow, and **2-segment multi-jointed 3D leg/arm/torso animation** (`js/movement.js`, `js/main.js`)
+- [x] **Step 21** — **40 Broad St Spawn Apartment 4B** overlooking QuantInvests HQ, Federal Reserve, NYSE & Café Bellini + **10-Step Guided Story Mission Campaign (`MissionSystem`)** + **live rotating directional arrow & 3D-projected screen-space Destination Marker** (`js/world.js`, `js/story.js`, `js/main.js`, `index.html`, `styles.css`)

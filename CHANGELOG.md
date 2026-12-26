@@ -5,7 +5,23 @@ For plain-English instructions on how to tweak any visual or gameplay setting ad
 
 ---
 
-## Step 20 — Authentic Rust-Style Player Mechanics, 360° Turning & Multi-Jointed Humanoid Kinematics *(current)*
+## Step 21 — Spawn Apartment 4B Overlooking HQ & Fed Reserve + 10-Step Guided Missions & 3D Destination Marker *(current)*
+- **What changed:**
+  - **40 Broad St — Trader's Loft (Apartment 4B Spawn) (`js/world.js`, `js/graphics.js`, `js/movement.js`)**:
+    - Built a furnished 4th-floor panoramic corner loft at **`X: 5..23, Z: 76..96, Y = 14.0m`** with an unobstructed scenic sightline corridor looking directly across **QuantInvests.com HQ**, the **Federal Reserve Bullion Fortress**, **NYSE**, and **Café Bellini Mobster Corner**!
+    - Furnished with hardwood flooring, warm loft lighting (`inApt`), floor-to-ceiling panoramic corner windows, dual-monitor Wall Street trading desk, loft bed + warm brass nightstand lamp, sectional sofa lounge, kitchenette espresso bar, and an **interactive Apartment Elevator (`[E]`)** connecting Loft 4B ↔ Broad Street ground-floor lobby.
+    - Updated the default new-game spawn (and `Reset`) to start right inside **Apartment 4B** in **`Walk [FPS]`** facing QuantInvests HQ & the Federal Reserve.
+  - **10-Step Guided Wall Street Campaign (`MissionSystem` in `js/story.js`)**:
+    - Focused on the 4 core hero locations (**Apartment 4B → Café Bellini Mobster Corner → QuantInvests.com HQ → NYSE Complex → Federal Reserve Bullion Vault**) with longer, crystal-clear step-by-step instructions, automatic progress tracking, Scrap/Cash rewards, and live AI Companion iPad announcements.
+  - **Live Rotating Directional Indicator & 3D-Projected Destination Marker (`index.html`, `styles.css`, `js/main.js`)**:
+    - Added a top-center **Mission HUD Banner** (`#mission-hud`) featuring a **live rotating directional arrow (`➤`)**, real-time distance readout (`m`), plain-English mission instructions, **`📍 Pin Mission`**, and **`Story [J]`** buttons.
+    - Added a **3D-projected Screen-Space Destination Marker (`#dest-marker`)** that floats over the exact 3D world coordinate of your objective (or smoothly clamps to screen edges with `◀`/`▶`/`▲`/`▼` directional arrows when behind/beside you), paired with a pulsing 3D glowing target ring & spinning beacon works both outdoors and indoors!
+- **Files touched:** `js/graphics.js`, `js/world.js`, `js/movement.js`, `js/story.js`, `js/main.js`, `index.html`, `styles.css`, `CHANGELOG.md`, `TODO.md`, `PROJECT_STATUS.md`, `docs/BEGINNER_CUSTOMIZATION_GUIDE.md`.
+- **How to test:** Hard-refresh **http://127.0.0.1:8123/** (`Ctrl+Shift+R`) and click **`My Apartment (40 Broad 4B)`** (or double-click **`Reset`** for a fresh Apt 4B start) — look out your corner window at QuantInvests HQ & the Federal Reserve, follow the live directional arrow & 3D Destination Marker to your Apartment Elevator `[E]`, and walk straight across Broad Street to Café Bellini!
+
+---
+
+## Step 20 — Authentic Rust-Style Player Mechanics, 360° Turning & Multi-Jointed Humanoid Kinematics (`35adffe`)
 - **What changed:**
   - **Fixed Turning & Added True Rust 360° Mouse-Look (`RUST_MOVE` in `js/movement.js`)**:
     - Fixed the unlocked glance-vs-drag rubber-banding bug by folding any subtle unlocked hover glance seamlessly into `player.yaw` on mousedown/lock (`ZERO` snap or fight!).

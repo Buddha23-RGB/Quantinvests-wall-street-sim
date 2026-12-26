@@ -219,6 +219,11 @@ All street props are grouped cleanly inside **`function buildStreetDetails()`** 
 - **Dynamic Biometric Red Laser Grid:** `js/main.js` → search for `Active Biometric Red Laser Grid`. Adjust beam heights (`[0.95, 1.85, 2.75, 3.65, 4.55]`), scan speeds (`1.9` / `1.6`), or laser color (`[1.0, 0.08, 0.14]`).
 - **Fulton Oculus Skylight Ribs, Hanging Boards, Escalators & Kiosks:** `js/world.js` → search for `ENTERABLE FULTON TRANSIT HUB OCULUS CONCOURSE`. Change `for (let ri = 0; ri < 12; ri++)` to add more or fewer radial skylight ribs!
 
+### P. Spawn Apartment 4B, Guided Story Missions & 3D Destination Marker
+- **Customize Your Spawn Apartment Furnishings:** `js/world.js` → search for `function buildPlayerApartment()`. Edit bed/sofa/desk colors, window pillar layout, or floor height (`flY = 14.0`).
+- **Edit or Add Guided Story Missions & Destination Markers:** `js/story.js` → search for `const STORY_MISSIONS = [`. Each mission has `{ title, instruction, dest: { x, y, z, name, color }, rewardScrap, rewardCash, check() }`.
+- **Customize Mission Bar & 3D Marker Appearance:** `styles.css` → search for `#mission-hud` and `#dest-marker`.
+
 ---
 
 ## 3. Gameplay, Movement & Audio Customization Recipes
