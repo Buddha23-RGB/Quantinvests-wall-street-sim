@@ -31,6 +31,9 @@ document.addEventListener('keydown', e => {
   if (e.code === 'KeyV') { e.preventDefault(); toggleBodyView(); return; }
   if (e.code === 'KeyN') { e.preventDefault(); MarketEventSystem.triggerNext(); return; }
   if (e.code === 'KeyE') { player.actionKick = 0.65; doInteract(); return; }
+  if (camMode === 'fps' && (e.code === 'AltLeft' || e.code === 'AltRight' || e.code === 'ArrowLeft' || e.code === 'ArrowRight' || e.code === 'ArrowUp' || e.code === 'ArrowDown' || e.code === 'Space')) {
+    e.preventDefault();
+  }
   keys[e.code] = true;
 });
 document.addEventListener('keyup', e => { keys[e.code] = false; });
@@ -147,13 +150,19 @@ const pwrBar = document.getElementById('pwr-indicator');
 const pwrTimerEl = document.getElementById('pwr-timer');
 const hackBanner = document.getElementById('hack-banner');
 
-// Articulated Rust-Style Humanoid Character Renderer (Used for BOTH the User's Survivor Body & Hazmat Scientists!)
+// Multi-Jointed Articulated Rust-Style Humanoid Renderer (User Survivor, Hazmat Scientists & Mobsters!)
 function drawRustHumanoid(dynG, x, y, z, rotY, cfg) {
   const ca = Math.cos(rotY), sa = Math.sin(rotY);
   const wp = (lx, lz) => [x + lx * ca + lz * sa, z - lx * sa + lz * ca];
-  const stride = cfg.stride || 0; // -1..+1 walking swing
-  const legSwing = stride * 0.24;
-  const armSwing = -stride * 0.20;
+  const stride = cfg.stride || 0; // -1..+1 walking/sprinting cycle
+  const crouch = cfg.crouch || 0; // 0..1 crouch squat blend
+  const lean = cfg.lean || 0;     // 0..1 forward sprint lean
+  const landDip = cfg.landDip || 0;
+  const inAir = !!cfg.inAir;
+  const hipDrop = crouch * 0.36 + landDip * 0.55;
+  const leanZ = lean * 0.12 + crouch * 0.12;
+  const legSwing = stride;
+  const armSwing = -stride;
   const hideHead = !!cfg.hideHead;
   const hideArms = !!cfg.hideArms;
   const bootCol = cfg.bootCol || [0.14, 0.12, 0.10];
@@ -165,108 +174,130 @@ function drawRustHumanoid(dynG, x, y, z, rotY, cfg) {
   const gloveCol = cfg.gloveCol || [0.15, 0.15, 0.16];
   const accentCol = cfg.accentCol || [0.00, 0.95, 0.76];
 
-  // 1. Articulated Boots + Rugged Cargo Legs + Knee Pads
+  // 1. Two-Segment Articulated Legs (Hip -> Thigh -> Bent Knee Pad -> Shin -> Lifting Combat Boot!)
+  const hipY = 0.84 - hipDrop;
   for (const [side, sw] of [[-0.17, legSwing], [0.17, -legSwing]]) {
-    const [bx, bz] = wp(side, sw + 0.05);
-    addBox(dynG, 'solid', bx, y + 0.11, bz, 0.19, 0.22, 0.34, bootCol, { rotY });
-    const [lx, lz] = wp(side, sw * 0.65);
-    addBox(dynG, 'solid', lx, y + 0.50, lz, 0.21, 0.60, 0.22, pantCol, { rotY });
-    const [kx, kz] = wp(side, sw * 0.75 + 0.11);
-    addBox(dynG, 'solid', kx, y + 0.47, kz, 0.17, 0.17, 0.07, kneeCol, { rotY });
+    const kneeZ = sw * 0.23 + crouch * 0.22 + (inAir ? 0.14 : 0);
+    const kneeY = 0.48 - hipDrop * 0.48 + Math.max(0, sw) * 0.08 + (inAir ? 0.10 : 0);
+    const footZ = sw * 0.32 + (inAir ? -0.06 : 0);
+    const footLift = Math.max(0, sw) * 0.13 + (inAir ? 0.16 : 0);
+
+    // Upper Thigh (hip -> knee)
+    const [tx, tz] = wp(side, kneeZ * 0.52);
+    addBox(dynG, 'solid', tx, y + (hipY + kneeY) * 0.5, tz, 0.21, Math.max(0.24, hipY - kneeY + 0.08), 0.22 + Math.abs(kneeZ) * 0.22, pantCol, { rotY });
+    // Armored Knee Pad riding directly on the knee joint
+    const [kx, kz] = wp(side, kneeZ + 0.10);
+    addBox(dynG, 'solid', kx, y + kneeY, kz, 0.17, 0.16, 0.07, kneeCol, { rotY });
+    // Lower Shin (knee -> ankle)
+    const ankleY = 0.16 + footLift;
+    const [shx, shz] = wp(side, (kneeZ + footZ) * 0.5);
+    addBox(dynG, 'solid', shx, y + (kneeY + ankleY) * 0.5, shz, 0.18, Math.max(0.20, kneeY - ankleY + 0.06), 0.19, pantCol, { rotY });
+    // Lifting Combat Boot with sole & toe cap
+    const [bx, bz] = wp(side, footZ + 0.05);
+    addBox(dynG, 'solid', bx, y + 0.10 + footLift, bz, 0.19, 0.20, 0.34, bootCol, { rotY });
   }
 
-  // 2. Pelvis, Utility Belt & Sculpted Rust Roadsign/Kevlar OR Tailored Mobster Suit Torso
-  addBox(dynG, 'solid', x, y + 0.86, z, 0.50, 0.18, 0.28, [0.14, 0.12, 0.11], { rotY });
-  addBox(dynG, 'solid', x, y + 1.24, z, 0.54, 0.62, 0.30, jacketCol, { rotY });
+  // 2. Pelvis, Utility Belt & Forward-Leaning Rust Kevlar / Mobster Suit Torso
+  const torsoY = 1.22 - hipDrop;
+  const [plx, plz] = wp(0, leanZ * 0.25);
+  addBox(dynG, 'solid', plx, y + 0.85 - hipDrop, plz, 0.50, 0.18, 0.28, [0.14, 0.12, 0.11], { rotY });
+  const [trx, trz] = wp(0, leanZ * 0.65);
+  addBox(dynG, 'solid', trx, y + torsoY, trz, 0.54, 0.62, 0.30, jacketCol, { rotY });
   if (cfg.isMobster) {
     // Crisp White Dress Shirt V, Silk Necktie & Gold Lapel Pin
-    const [sx, sz] = wp(0, 0.155);
-    addBox(dynG, 'solid', sx, y + 1.38, sz, 0.18, 0.32, 0.04, [0.95, 0.94, 0.90], { rotY });
-    const [tx, tz] = wp(0, 0.175);
-    addBox(dynG, 'solid', tx, y + 1.28, tz, 0.065, 0.38, 0.03, cfg.tieCol || [0.78, 0.12, 0.16], { rotY });
-    const [px, pz] = wp(0.16, 0.165);
-    addBox(dynG, 'solid', px, y + 1.40, pz, 0.05, 0.04, 0.03, [0.92, 0.76, 0.28], { rotY, emissive: 0.4 });
+    const [sx, sz] = wp(0, leanZ * 0.65 + 0.155);
+    addBox(dynG, 'solid', sx, y + torsoY + 0.14, sz, 0.18, 0.32, 0.04, [0.95, 0.94, 0.90], { rotY });
+    const [tix, tiz] = wp(0, leanZ * 0.65 + 0.175);
+    addBox(dynG, 'solid', tix, y + torsoY + 0.04, tiz, 0.065, 0.38, 0.03, cfg.tieCol || [0.78, 0.12, 0.16], { rotY });
+    const [px, pz] = wp(0.16, leanZ * 0.65 + 0.165);
+    addBox(dynG, 'solid', px, y + torsoY + 0.16, pz, 0.05, 0.04, 0.03, [0.92, 0.76, 0.28], { rotY, emissive: 0.4 });
   } else {
-    addBox(dynG, 'solid', x, y + 1.26, z, 0.56, 0.46, 0.34, vestCol, { rotY });
-    const [cx, cz] = wp(0, 0.185);
-    addBox(dynG, 'solid', cx, y + 1.12, cz, 0.42, 0.16, 0.07, [0.24, 0.22, 0.19], { rotY });
-    const [ax, az] = wp(0.14, 0.185);
-    addBox(dynG, 'solid', ax, y + 1.38, az, 0.14, 0.08, 0.04, accentCol, { rotY, emissive: cfg.accentGlow || 0.7 });
+    addBox(dynG, 'solid', trx, y + torsoY + 0.02, trz, 0.56, 0.46, 0.34, vestCol, { rotY });
+    const [cx, cz] = wp(0, leanZ * 0.65 + 0.185);
+    addBox(dynG, 'solid', cx, y + torsoY - 0.12, cz, 0.42, 0.16, 0.07, [0.24, 0.22, 0.19], { rotY });
+    const [ax, az] = wp(0.14, leanZ * 0.65 + 0.185);
+    addBox(dynG, 'solid', ax, y + torsoY + 0.14, az, 0.14, 0.08, 0.04, accentCol, { rotY, emissive: cfg.accentGlow || 0.7 });
   }
 
   // 3. Survival Backpack (User) OR Twin Oxygen Tanks (Hazmat Scientist) — Mobsters wear clean tailored backs
-  const [pkx, pkz] = wp(0, -0.25);
+  const [pkx, pkz] = wp(0, leanZ * 0.55 - 0.25);
   if (cfg.isHazmat) {
-    for (const tx of [-0.12, 0.12]) {
-      const [ox, oz] = wp(tx, -0.24);
-      addCylinder(dynG, 'solid', ox, y + 1.26, oz, 0.09, 0.09, 0.54, 6, [0.88, 0.74, 0.16]);
-      addBox(dynG, 'solid', ox, y + 1.56, oz, 0.08, 0.08, 0.08, [0.35, 0.38, 0.42], { rotY });
+    for (const oside of [-0.12, 0.12]) {
+      const [ox, oz] = wp(oside, leanZ * 0.55 - 0.24);
+      addCylinder(dynG, 'solid', ox, y + torsoY + 0.02, oz, 0.09, 0.09, 0.54, 6, [0.88, 0.74, 0.16]);
+      addBox(dynG, 'solid', ox, y + torsoY + 0.32, oz, 0.08, 0.08, 0.08, [0.35, 0.38, 0.42], { rotY });
     }
   } else if (!cfg.isMobster) {
-    addBox(dynG, 'solid', pkx, y + 1.25, pkz, 0.40, 0.50, 0.22, [0.28, 0.25, 0.20], { rotY });
-    addBox(dynG, 'solid', pkx, y + 1.54, pkz, 0.42, 0.13, 0.15, [0.38, 0.34, 0.26], { rotY });
+    addBox(dynG, 'solid', pkx, y + torsoY + 0.01, pkz, 0.40, 0.50, 0.22, [0.28, 0.25, 0.20], { rotY });
+    addBox(dynG, 'solid', pkx, y + torsoY + 0.30, pkz, 0.42, 0.13, 0.15, [0.38, 0.34, 0.26], { rotY });
   }
 
-  // 4. Articulated Shoulders, Arms, Gloves & Held Item / Rifle
+  // 4. Two-Segment Articulated Arms (Shoulder -> Upper Arm -> Bent Elbow -> Forearm -> Glove!)
   if (!hideArms) {
-    for (const [side, sw] of [[-0.36, armSwing], [0.36, cfg.isHazmat ? 0.20 : -armSwing]]) {
-      const [shx, shz] = wp(side, 0);
-      addBox(dynG, 'solid', shx, y + 1.46, shz, 0.20, 0.20, 0.22, vestCol, { rotY });
-      const [arx, arz] = wp(side, sw * 0.55 + (cfg.isHazmat ? 0.14 : 0));
-      addBox(dynG, 'solid', arx, y + 1.16, arz, 0.16, 0.50, 0.17, jacketCol, { rotY });
-      const [hx, hz] = wp(side, sw * 0.85 + (cfg.isHazmat ? 0.28 : 0.04));
-      addBox(dynG, 'solid', hx, y + 0.90 + (cfg.isHazmat ? 0.14 : 0), hz, 0.14, 0.15, 0.15, gloveCol, { rotY });
+    const shY = torsoY + 0.22;
+    for (const [side, sw] of [[-0.36, armSwing], [0.36, cfg.isHazmat ? 0.55 : -armSwing]]) {
+      const elZ = sw * 0.16 - 0.04 + leanZ * 0.65 + (cfg.isHazmat ? 0.14 : 0);
+      const elY = shY - 0.25 + Math.max(0, sw) * 0.04;
+      const haZ = sw * 0.28 + 0.12 + leanZ * 0.8 + (cfg.isHazmat ? 0.22 : 0);
+      const haY = elY - 0.24 + Math.max(0, sw) * 0.10 + (cfg.isHazmat ? 0.14 : 0);
+
+      const [shx, shz] = wp(side, leanZ * 0.7);
+      addBox(dynG, 'solid', shx, y + shY, shz, 0.20, 0.20, 0.22, vestCol, { rotY });
+      const [uax, uaz] = wp(side, (leanZ * 0.7 + elZ) * 0.5);
+      addBox(dynG, 'solid', uax, y + (shY + elY) * 0.5, uaz, 0.16, 0.28, 0.17, jacketCol, { rotY });
+      const [fax, faz] = wp(side, (elZ + haZ) * 0.5);
+      addBox(dynG, 'solid', fax, y + (elY + haY) * 0.5, faz, 0.14, 0.26, 0.16, jacketCol, { rotY });
+      const [hx, hz] = wp(side, haZ);
+      addBox(dynG, 'solid', hx, y + haY, hz, 0.14, 0.14, 0.15, gloveCol, { rotY });
     }
     if (cfg.isHazmat) {
-      // Rust Tactical LR-300 Carbine held at ready
-      const [gx, gz] = wp(0.22, 0.46);
-      addBox(dynG, 'solid', gx, y + 1.12, gz, 0.10, 0.16, 0.82, [0.16, 0.18, 0.20], { rotY });
-      const [mx, mz] = wp(0.22, 0.54);
-      addBox(dynG, 'solid', mx, y + 0.96, mz, 0.07, 0.22, 0.12, [0.12, 0.13, 0.15], { rotY });
-      const [sx, sz] = wp(0.22, 0.88);
-      addBox(dynG, 'solid', sx, y + 1.15, sz, 0.05, 0.05, 0.08, [1.0, 0.22, 0.18], { rotY, emissive: 1.0 });
+      const [gx, gz] = wp(0.22, 0.46 + leanZ * 0.7);
+      addBox(dynG, 'solid', gx, y + torsoY - 0.10, gz, 0.10, 0.16, 0.82, [0.16, 0.18, 0.20], { rotY });
+      const [mx, mz] = wp(0.22, 0.54 + leanZ * 0.7);
+      addBox(dynG, 'solid', mx, y + torsoY - 0.26, mz, 0.07, 0.22, 0.12, [0.12, 0.13, 0.15], { rotY });
+      const [sx, sz] = wp(0.22, 0.88 + leanZ * 0.7);
+      addBox(dynG, 'solid', sx, y + torsoY - 0.07, sz, 0.05, 0.05, 0.08, [1.0, 0.22, 0.18], { rotY, emissive: 1.0 });
     } else if (cfg.heldColor) {
-      // User's enlarged QuantInvests AI Companion iPad Tablet held in right hand
-      const [tx, tz] = wp(0.37, -armSwing * 0.85 + 0.20);
-      addBox(dynG, 'solid', tx, y + 1.00, tz, 0.20, 0.26, 0.05, [0.10, 0.13, 0.18], { rotY });
-      addBox(dynG, 'solid', tx, y + 1.01, tz, 0.16, 0.21, 0.06, cfg.heldColor, { rotY, emissive: 0.92 });
+      const [tx, tz] = wp(0.37, -armSwing * 0.28 + 0.22 + leanZ * 0.8);
+      addBox(dynG, 'solid', tx, y + torsoY - 0.22, tz, 0.20, 0.26, 0.05, [0.10, 0.13, 0.18], { rotY });
+      addBox(dynG, 'solid', tx, y + torsoY - 0.21, tz, 0.16, 0.21, 0.06, cfg.heldColor, { rotY, emissive: 0.92 });
     }
   }
 
-  // 5. Head, Rust Tactical Helmet / Hood & Visor (independently articulated for realistic look & glance!)
+  // 5. Independently Articulated Head, Helmet / Fedora & Visor (Supports Rust ±68° Alt Free-Look!)
   if (!hideHead) {
-    const headYaw = Math.max(-0.55, Math.min(0.55, cfg.headYaw || 0));
-    const headPitch = Math.max(-0.35, Math.min(0.35, cfg.headPitch || 0));
+    const headYaw = Math.max(-1.18, Math.min(1.18, cfg.headYaw || 0));
+    const headPitch = Math.max(-0.42, Math.min(0.42, cfg.headPitch || 0));
     const headRotY = rotY + headYaw;
     const hca = Math.cos(headRotY), hsa = Math.sin(headRotY);
-    const hwp = (lx, lz) => [x + lx * hca + lz * hsa, z - lx * hsa + lz * hca];
-    const nodY = headPitch * 0.055; // Subtle realistic up/down chin & visor tilt
-    addCylinder(dynG, 'solid', x, y + 1.60, z, 0.09, 0.10, 0.12, 6, cfg.isHazmat ? [0.14, 0.16, 0.18] : skinCol);
+    const [hBaseX, hBaseZ] = wp(0, leanZ * 0.85);
+    const hwp = (lx, lz) => [hBaseX + lx * hca + lz * hsa, hBaseZ - lx * hsa + lz * hca];
+    const nodY = headPitch * 0.06;
+    const neckY = torsoY + 0.36;
+    addCylinder(dynG, 'solid', hBaseX, y + neckY, hBaseZ, 0.09, 0.10, 0.12, 6, cfg.isHazmat ? [0.14, 0.16, 0.18] : skinCol);
     if (cfg.isHazmat) {
-      addBox(dynG, 'solid', x, y + 1.80, z, 0.36, 0.38, 0.36, [0.92, 0.78, 0.18], { rotY: headRotY });
+      addBox(dynG, 'solid', hBaseX, y + neckY + 0.20, hBaseZ, 0.36, 0.38, 0.36, [0.92, 0.78, 0.18], { rotY: headRotY });
       const [vx, vz] = hwp(0, 0.18);
-      addBox(dynG, 'solid', vx, y + 1.83 + nodY, vz, 0.28, 0.14, 0.08, [0.18, 0.98, 1.0], { rotY: headRotY, emissive: 0.95 });
+      addBox(dynG, 'solid', vx, y + neckY + 0.23 + nodY, vz, 0.28, 0.14, 0.08, [0.18, 0.98, 1.0], { rotY: headRotY, emissive: 0.95 });
       for (const fx of [-0.14, 0.14]) {
         const [rx, rz] = hwp(fx, 0.17);
-        addCylinder(dynG, 'solid', rx, y + 1.69 + nodY * 0.6, rz, 0.07, 0.07, 0.10, 6, [0.16, 0.18, 0.20]);
+        addCylinder(dynG, 'solid', rx, y + neckY + 0.09 + nodY * 0.6, rz, 0.07, 0.07, 0.10, 6, [0.16, 0.18, 0.20]);
       }
     } else if (cfg.isMobster) {
-      // Old-School Wall Street Mobster Head + Dark Sunglasses + Classic Fedora Hat with Hatband
-      addBox(dynG, 'solid', x, y + 1.77, z, 0.29, 0.31, 0.29, skinCol, { rotY: headRotY });
+      addBox(dynG, 'solid', hBaseX, y + neckY + 0.17, hBaseZ, 0.29, 0.31, 0.29, skinCol, { rotY: headRotY });
       const [gx, gz] = hwp(0, 0.15);
-      addBox(dynG, 'solid', gx, y + 1.80 + nodY, gz, 0.25, 0.075, 0.05, [0.06, 0.07, 0.09], { rotY: headRotY }); // Noir sunglasses
+      addBox(dynG, 'solid', gx, y + neckY + 0.20 + nodY, gz, 0.25, 0.075, 0.05, [0.06, 0.07, 0.09], { rotY: headRotY });
       const fedCol = cfg.fedoraCol || [0.13, 0.12, 0.14];
-      addBox(dynG, 'solid', x, y + 1.94 + nodY * 0.3, z, 0.48, 0.045, 0.48, fedCol, { rotY: headRotY }); // Wide fedora brim
-      addBox(dynG, 'solid', x, y + 2.02 + nodY * 0.3, z, 0.31, 0.15, 0.33, fedCol, { rotY: headRotY }); // Fedora crown
-      addBox(dynG, 'solid', x, y + 1.97 + nodY * 0.3, z, 0.32, 0.04, 0.34, cfg.tieCol || [0.78, 0.12, 0.16], { rotY: headRotY }); // Hatband
+      addBox(dynG, 'solid', hBaseX, y + neckY + 0.34 + nodY * 0.3, hBaseZ, 0.48, 0.045, 0.48, fedCol, { rotY: headRotY });
+      addBox(dynG, 'solid', hBaseX, y + neckY + 0.42 + nodY * 0.3, hBaseZ, 0.31, 0.15, 0.33, fedCol, { rotY: headRotY });
+      addBox(dynG, 'solid', hBaseX, y + neckY + 0.37 + nodY * 0.3, hBaseZ, 0.32, 0.04, 0.34, cfg.tieCol || [0.78, 0.12, 0.16], { rotY: headRotY });
     } else {
-      // Rust Survivor Head + Tactical Coffee-Can/Facemask Helmet + Glowing HUD Goggles
-      addBox(dynG, 'solid', x, y + 1.77, z, 0.30, 0.32, 0.30, skinCol, { rotY: headRotY });
+      addBox(dynG, 'solid', hBaseX, y + neckY + 0.17, hBaseZ, 0.30, 0.32, 0.30, skinCol, { rotY: headRotY });
       const [hmx, hmz] = hwp(0, -headPitch * 0.035);
-      addBox(dynG, 'solid', hmx, y + 1.88 + nodY * 0.45, hmz, 0.34, 0.20, 0.34, [0.22, 0.25, 0.22], { rotY: headRotY }); // Tactical helmet dome
+      addBox(dynG, 'solid', hmx, y + neckY + 0.28 + nodY * 0.45, hmz, 0.34, 0.20, 0.34, [0.22, 0.25, 0.22], { rotY: headRotY });
       const [gx, gz] = hwp(0, 0.155);
-      addBox(dynG, 'solid', gx, y + 1.81 + nodY, gz, 0.28, 0.09, 0.06, [0.12, 0.15, 0.18], { rotY: headRotY });
-      addBox(dynG, 'solid', gx, y + 1.81 + nodY, gz, 0.22, 0.05, 0.07, accentCol, { rotY: headRotY, emissive: 0.85 });
+      addBox(dynG, 'solid', gx, y + neckY + 0.21 + nodY, gz, 0.28, 0.09, 0.06, [0.12, 0.15, 0.18], { rotY: headRotY });
+      addBox(dynG, 'solid', gx, y + neckY + 0.21 + nodY, gz, 0.22, 0.05, 0.07, accentCol, { rotY: headRotY, emissive: 0.85 });
     }
   }
 }
@@ -487,20 +518,23 @@ function frame(now) {
   addBox(dynG, 'solid', -99.0, 2.75, 19.0, 1.1, 0.7, 1.5, [0.22, 0.34, 0.28], { rotY: Math.sin(now * 0.0014) * 1.1 });
   addBox(dynG, 'solid', -99.0, 3.15, 19.0, 0.28, 0.22, 0.28, [0.20, 1.0, 0.45], { emissive: 1.0 });
 
-  // User's Articulated Rust-Style Survivor Body (Full Body in 3rd-Person/Exterior/Cutaway + Look-Down Lower Body in 1st-Person FPS!)
+  // User's Articulated Rust-Style Survivor Body (Independent bodyYaw hip-follow + Alt Free-Look head + Crouch + Sprint Lean!)
   {
-    const userRotY = player.yaw + Math.PI;
+    const userRotY = player.bodyYaw + Math.PI;
     const userStride = Math.sin(player.bobPhase) * player.strideAmt;
     const heldCol = ms.inv.red ? [1.0, 0.24, 0.18] : ms.inv.blue ? [0.22, 0.66, 1.0] : ms.inv.green ? [0.22, 0.95, 0.42] : [0.00, 0.95, 0.76];
     const isFirstPerson = (camMode === 'fps' && !player.thirdPerson);
-    // In 1st-person FPS, shift torso/legs slightly back (-0.18m) & hide head/arms so looking down shows your striding chest, legs & boots cleanly!
     const backOff = isFirstPerson ? 0.24 : 0.0;
-    const bx = player.x + Math.sin(player.yaw) * backOff;
-    const bz = player.z + Math.cos(player.yaw) * backOff;
-    const userHeadYaw = camMode === 'fps' ? (player.glanceYaw * 1.45 + player.turnLeadYaw * 1.65) : 0;
-    const userHeadPitch = camMode === 'fps' ? (player.pitch * 0.35 + player.glancePitch * 1.2) : 0;
+    const bx = player.x + Math.sin(player.bodyYaw) * backOff;
+    const bz = player.z + Math.cos(player.bodyYaw) * backOff;
+    const userHeadYaw = camMode === 'fps' ? wrapAngle(activeYaw - player.bodyYaw + player.turnLeadYaw) : 0;
+    const userHeadPitch = camMode === 'fps' ? (viewPitch * 0.45) : 0;
     drawRustHumanoid(dynG, bx, player.footY, bz, userRotY, {
       stride: userStride,
+      crouch: player.crouchAmt,
+      lean: player.leanAmt,
+      landDip: player.landDip,
+      inAir: !player.onGround,
       headYaw: userHeadYaw,
       headPitch: userHeadPitch,
       hideHead: isFirstPerson,

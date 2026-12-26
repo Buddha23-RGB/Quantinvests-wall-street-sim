@@ -5,7 +5,24 @@ For plain-English instructions on how to tweak any visual or gameplay setting ad
 
 ---
 
-## Step 19 — Interior Design Part 4: Federal Reserve Bullion Vault & Fulton Oculus Concourse *(current)*
+## Step 20 — Authentic Rust-Style Player Mechanics, 360° Turning & Multi-Jointed Humanoid Kinematics *(current)*
+- **What changed:**
+  - **Fixed Turning & Added True Rust 360° Mouse-Look (`RUST_MOVE` in `js/movement.js`)**:
+    - Fixed the unlocked glance-vs-drag rubber-banding bug by folding any subtle unlocked hover glance seamlessly into `player.yaw` on mousedown/lock (`ZERO` snap or fight!).
+    - **Click-to-Look (`clickToLock: true`):** Clicking anywhere on the 3D viewport in `Walk [FPS]` now automatically engages 1:1 360° Rust Mouse Look (press **`ESC`** or **`L`** anytime to free your cursor for HUD buttons), while unlocked **Click + Drag** and **`←` / `→` Arrow Keys** also turn smoothly!
+    - **Rust `Alt` Free-Look:** Hold **`Alt`** while running or standing to turn ONLY your head/camera up to **`±115°`** (`freeLookYaw`) while your survivor keeps sprinting straight ahead; release `Alt` to glide cleanly back to forward.
+  - **Realistic Rust Movement Physics (`js/movement.js`, `js/story.js`)**:
+    - Added continuous ground **acceleration** (`15.0`) & **friction** (`11.5`), authentic **mid-air jump momentum & steering** (`airAccel`), **forward-only Sprint (`Shift`)**, **tactile landing knee-dip**, and **`Ctrl` Stealth Crouch** (lowers eye height `1.82m → 1.20m`, reduces speed to `3.4 m/s`, quiets footsteps, and shrinks Hazmat Scientist detection radius from `12m → 7.5m`!).
+    - **Independent `player.bodyYaw` Hip-Follow:** When moving forward/diagonal, your hips and legs align naturally with your actual movement velocity vector; when standing still, your head turns freely up to `±35°` before your torso and boots smoothly pivot to follow!
+  - **Multi-Jointed 3D Rust Character Animation (`drawRustHumanoid()` in `js/main.js`)**:
+    - Upgraded legs into **2-segment articulated thighs, armored knee pads, shins & lifting combat boots** (front foot lifts off the pavement during stride while back foot stays planted; knees bend during jumps and `Ctrl` crouch!).
+    - Upgraded arms into **2-segment upper arms, bent elbows & swinging forearms**, added **forward sprint/crouch torso lean**, and expanded neck range to **`±68°`** so your 3D survivor visibly looks over their shoulder during `Alt` Free-Look!
+- **Files touched:** `js/movement.js`, `js/main.js`, `js/story.js`, `js/companion.js`, `CHANGELOG.md`, `TODO.md`, `README.md`, `docs/BEGINNER_CUSTOMIZATION_GUIDE.md`.
+- **How to test:** Refresh **http://127.0.0.1:8123/**, switch to **`Walk [FPS]`** (`3RD [V]` to watch your full body!), **click the 3D screen** to turn smoothly 360° with your mouse, sprint (`Shift+W`) while holding **`Alt`** to look over your shoulder, hold **`Ctrl`** to crouch, and jump (`Space`) to feel the landing knee-dip!
+
+---
+
+## Step 19 — Interior Design Part 4: Federal Reserve Bullion Vault & Fulton Oculus Concourse (`8fbbd47`)
 - **What changed:**
   - **New Procedural Textures & Interior Shader Lighting (`js/graphics.js`)**:
     - Added **`TEX.fedGold`** (`256×256` stamped `999.9 AU` stacked gold bullion ingots), **`TEX.fedSign`** (`512×128` bronze & crimson Federal Reserve Subterranean Gold Depository plaque), and **`TEX.fultonBoard`** (`512×128` illuminated NYC MTA Fulton Center departure board with `2·3 4·5 A·C J·Z R` route bullets).

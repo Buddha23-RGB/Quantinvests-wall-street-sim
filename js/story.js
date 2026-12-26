@@ -512,8 +512,8 @@ const RoadmapSystem = {
       b.onclick = () => {
         const s = SPOTS[b.dataset.spot];
         if (s) {
-          player.x = s.x; player.footY = s.y; player.z = s.z; player.vy = 0; player.yaw = s.yaw; player.pitch = s.pitch;
-          if (typeof resetHeadGlance === 'function') resetHeadGlance(true);
+          player.x = s.x; player.footY = s.y; player.z = s.z;
+          if (typeof snapPlayerHeading === 'function') snapPlayerHeading(s.yaw, s.pitch);
           setMode('fps');
         } else {
           const mon = MONUMENTS.find(m => m.id === b.dataset.spot);
@@ -1220,7 +1220,8 @@ const NPCSystem = {
       s.z = s.az + (s.bz - s.az) * s.t;
       if (camMode === 'fps' && !isModalOpen()) {
         const d = Math.hypot(s.x - player.x, s.z - player.z);
-        if (d < 12.0 && Math.abs(s.y - player.footY) < 3.0) {
+        const detectR = (player.crouchAmt > 0.5) ? 7.5 : 12.0; // Rust stealth crouch shrinks Hazmat detection!
+        if (d < detectR && Math.abs(s.y - player.footY) < 3.0) {
           player.hp = Math.max(10, player.hp - 5.5 * dt);
         }
       }
@@ -1410,7 +1411,7 @@ const SaveSystem = {
         if (Number.isFinite(d.player.x)) player.x = d.player.x;
         if (Number.isFinite(d.player.footY)) player.footY = d.player.footY;
         if (Number.isFinite(d.player.z)) player.z = d.player.z;
-        if (Number.isFinite(d.player.yaw)) player.yaw = d.player.yaw;
+        if (Number.isFinite(d.player.yaw)) { player.yaw = d.player.yaw; player.bodyYaw = d.player.yaw; }
         if (Number.isFinite(d.player.pitch)) player.pitch = d.player.pitch;
         if (Number.isFinite(d.player.hp)) player.hp = Math.max(10, Math.min(100, d.player.hp));
         if (Number.isFinite(d.player.stamina)) player.stamina = Math.max(0, Math.min(100, d.player.stamina));
@@ -1471,8 +1472,10 @@ const SaveSystem = {
   },
   clearAndReset() {
     try { localStorage.removeItem(SAVE_KEY); } catch (_) {}
-    player.x = -11; player.footY = 0.0; player.z = 46; player.vy = 0;
-    player.yaw = 0.05; player.pitch = 0.14; player.hp = 100; player.stamina = 100; player.scrap = 0;
+    player.x = -11; player.footY = 0.0; player.z = 46;
+    if (typeof snapPlayerHeading === 'function') snapPlayerHeading(0.05, 0.10);
+    else { player.vy = 0; player.yaw = 0.05; player.pitch = 0.10; }
+    player.hp = 100; player.stamina = 100; player.scrap = 0;
     MarketEventSystem.cycleIdx = 0;
     MarketEventSystem.setRegime('NORMAL', true);
     MonumentSystem.reset();
@@ -1593,8 +1596,8 @@ const StoryDialogue = {
       if (jb) jb.onclick = () => {
         this.close();
         const s = SPOTS.cafe;
-        player.x = s.x; player.footY = s.y; player.z = s.z; player.vy = 0; player.yaw = s.yaw; player.pitch = s.pitch;
-        if (typeof resetHeadGlance === 'function') resetHeadGlance(true);
+        player.x = s.x; player.footY = s.y; player.z = s.z;
+        if (typeof snapPlayerHeading === 'function') snapPlayerHeading(s.yaw, s.pitch);
         setMode('fps');
         showToast('☕ ARRIVED AT CAFÉ BELLINI — Walk inside to meet Marco & Don Sal!');
       };

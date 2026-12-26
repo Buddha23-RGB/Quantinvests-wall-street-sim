@@ -59,7 +59,7 @@ Want to learn about **Python, Real Estate, US History, Biology, Medicine, Spanis
 | Mode / System | Controls |
 | :--- | :--- |
 | **Exterior / Cutaway Orbit** | Left-Drag: Rotate • Scroll: Zoom • Right-Drag (or `Shift` + Drag): Pan |
-| **Walk `[FPS]` Movement** | `WASD`: Move • `Shift`: Sprint • `Space`: Jump • Move Mouse: Subtle Realistic Head/Eye Glance • Left-Drag or **`L`** (Pointer Lock): Turn Full Body 360° • **`V`**: Toggle `1ST` ↔ `3RD` Rust Body |
+| **Walk `[FPS]` Movement** | **Click 3D screen** (or **`L`**): 360° Rust Mouse Look (`ESC` frees cursor) • **`WASD`**: Move & Strafe • **`←` / `→`**: Rotate Body • **`Shift`**: Forward Sprint • **`Ctrl`**: Stealth Crouch • **`Space`**: Jump • **Hold `Alt`**: Rust Free-Look (turn head over shoulder while running!) • **`V`**: Toggle `1ST` ↔ `3RD` Multi-Jointed Rust Body |
 | **Interact & Combat** | **`E`**: Pick Up / Talk to Mobsters / Swipe Keycards / Board `4/5` Train / Open HQ Screens • **`F`**: EMP Pulse (stuns Hazmats) • **`H`**: Medkit Heal |
 | **Menus & Live Tools** | **`C` / `Alt+C`**: AI Companion iPad • **`J`**: Wall Street Noir Story & Chronicle • **`P`**: 2D/3D Pipeline Map • **`B`**: QuantInvests HQ Builder & M&A • **`T`**: 10-Stage Evolution Roadmap • **`G` / `M`**: Blueprint & Rust Map • **`N`**: Next Market Catalyst • **`Esc`**: Close Modal / Release Pointer Lock |
 

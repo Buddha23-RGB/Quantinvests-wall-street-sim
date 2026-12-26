@@ -654,8 +654,8 @@ const CompanionSystem = {
       toggleMap(true);
     } else if (nav.action === 'spot' && nav.spot && typeof SPOTS !== 'undefined' && SPOTS[nav.spot]) {
       const s = SPOTS[nav.spot];
-      player.x = s.x; player.footY = s.y; player.z = s.z; player.vy = 0; player.yaw = s.yaw; player.pitch = s.pitch;
-      if (typeof resetHeadGlance === 'function') resetHeadGlance(true);
+      player.x = s.x; player.footY = s.y; player.z = s.z;
+      if (typeof snapPlayerHeading === 'function') snapPlayerHeading(s.yaw, s.pitch);
       [orbit.targetX, orbit.targetY, orbit.targetZ, orbit.yaw, orbit.pitch, orbit.dist] = s.orbit;
       setMode(s.mode);
       if (this.mode === 'ipad') this.setMode('minimized');

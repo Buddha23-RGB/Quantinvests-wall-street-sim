@@ -223,20 +223,16 @@ All street props are grouped cleanly inside **`function buildStreetDetails()`** 
 
 ## 3. Gameplay, Movement & Audio Customization Recipes
 
-### A. Walking Speed, Sprint, Jump Height, Head-Bob & Mouse Head/View Glance
-- **File:** `js/movement.js` → search for `const HEAD_GLANCE = {` (top of file) to tune realistic mouse-driven look & glance:
-  - `enabled: true` → set to `false` if you ever want to disable passive mouse-hover glancing.
-  - `maxYaw: 0.24` (`~13.8°`) & `maxPitch: 0.13` (`~7.4°`) → maximum horizontal and vertical glance angle when your cursor approaches the edges of the viewport (increase slightly for wider peeks, decrease for ultra-subtle motion).
-  - `deadzone: 0.08` → calm neutral center zone (`8%` of half-screen) where small cursor movement does nothing.
-  - `smooth: 5.5` → spring damping speed (lower like `3.5` = slower, heavier head turn; higher like `9.0` = snappier glance).
-  - `turnLeadMax: 0.10` (`~5.7°`) → subtle inertial head-lead while dragging or using Pointer Lock (`[L]`).
-  - `thirdPersonCamShare: 0.42` → how much the `3RD [V]` camera peeks toward your character's head glance (`0.0` = head turns only, camera stays strictly locked behind shoulders).
-- **File:** `js/movement.js` → search for `function updatePlayerMovement(dt)`.
-  - `const spd = sprint ? 16.5 : 10.0;` → normal walk is `10.0 m/s`, sprint is `16.5 m/s`.
-  - `player.vy = 8.6;` → jump strength (higher = super jump!).
-  - `player.vy -= 24 * dt;` → gravity (`24` = snappy realistic gravity; `12` = moon jump!).
-  - `sprint ? 0.085 : 0.055` → FPS head-bob height in meters (set both to `0` to disable head-bob).
-  - `0.0024` (Pointer Lock) / `0.0045` (click-drag) → mouse look sensitivity.
+### A. Rust Movement Physics, Sprint, Crouch, Free-Look & Head Glance
+- **File:** `js/movement.js` → search for `const RUST_MOVE = {` (top of file) to tune every Rust movement & turning parameter:
+  - `walkSpeed: 6.8`, `sprintSpeed: 11.8`, `crouchSpeed: 3.4` → walking, sprinting (`Shift`), and crouch (`Ctrl`) speeds in m/s.
+  - `groundAccel: 15.0`, `groundFriction: 11.5`, `airAccel: 3.8` → ground acceleration, stop grip, and mid-air jump steering.
+  - `jumpVel: 8.4`, `gravity: 23.0` → jump height and gravity weight.
+  - `clickToLock: true` → clicking the 3D screen in `Walk [FPS]` auto-engages 360° Rust mouse look (`ESC` releases cursor); set `false` if you prefer click-and-drag only.
+  - `mouseSensLock: 0.0022`, `mouseSensDrag: 0.0046`, `turnKeySpeed: 2.25` → mouse look & `←`/`→` arrow turning sensitivity.
+  - `freeLookMax: 2.0` (`±115°`) → how far you can look over your shoulder when holding **`Alt`**.
+  - `bodyTurnLimit: 0.62` (`~35°`) & `bodyFollowSpeed: 10.0` → how far your head turns before your standing feet/hips pivot to follow!
+- **Unlocked Hover Glance (`HEAD_GLANCE`):** right below `RUST_MOVE` in `js/movement.js` — tune `enabled`, `maxYaw`, `maxPitch`, `deadzone`, and `smooth`.
 
 ### B. Starting Spawn Point & Fast-Travel Jump Spots
 - **Starting FPS Spawn:** `js/movement.js` → search for `const player = {`:
