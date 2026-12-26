@@ -321,33 +321,38 @@ const CompanionSystem = {
     ];
 
     if (topic === 'market' || topic === 'briefing') {
+      const mSys = typeof MarketEventSystem !== 'undefined' ? MarketEventSystem : null;
       const bullish = reg.aiMult >= 1.2;
-      const bearish = reg.id === 'crash';
+      const bearish = reg.id === 'FLASH_CRASH' || reg.id === 'crash';
+      const pb = reg.playbook || {};
+      const timeLeft = mSys ? mSys.formatMMSS(mSys.timer) : '4:00';
+      const perpStr = mSys ? mSys.getPerpetualSummary() : '';
+      const doneNote = mSys && mSys.completedThisEvent ? 'STATUS: COMPLETED & KEPT IN PERPETUITY!' : (pb.nextStep || '');
       const title = topic === 'briefing'
         ? (isQ ? 'MORNING INSTITUTIONAL TELEMETRY BRIEFING' : 'WALL STREET DAILY GAME BRIEFING')
-        : (isQ ? `CATALYST ALPHA ANALYSIS: ${reg.title}` : `LIVE MARKET TIP: ${reg.title}`);
+        : (isQ ? `LIQUIDITY PLAYBOOK: ${reg.title} (${timeLeft})` : `WHAT TO DO NEXT: ${reg.title} (${timeLeft})`);
       const body = isQ
-        ? `Active Regime: ${reg.title} (${reg.aiMult.toFixed(1)}× AI P&L multiplier). Readiness Index ${t.readiness}/10 with ${t.monDone}/5 Monument gates cleared and HQ Tier ${hq.getTier()} (${t.buildsDone}/6 subsystems online). ${bearish ? 'Elevated volatility regime detected — rotate to Trinity Safe Zone or harvest bonus crate scrap while deploying EMP [F] defensively.' : bullish ? 'Favorable upside momentum — keep QuantInvests HQ Autonomous AI Core engaged and harvest NVDA Tensor GPUs to compound AUM.' : 'Balanced tape — ideal window to run the NYSE B1 Fuse -> 2F Green -> 1F Blue keycard sequence.'}`
-        : `Right now Wall Street is in "${reg.title}" (${reg.aiMult.toFixed(1)}× AI profit speed). You have ${t.monDone}/5 NYSE puzzles done, ${t.buildsDone}/6 HQ upgrades built, and $${rm.netWorth.toLocaleString()} net worth. ${bearish ? 'Watch out: crash volatility makes loot crates pay extra scrap, so grab crates safely or heal up at Trinity Church!' : bullish ? 'Great time to build HQ computers & GPUs so your AI earns fast passive cash!' : 'Steady market — great time to explore Wall St, grab keycards, and level up your Roadmap [T].'}`;
+        ? `Active Regime: ${reg.title} (${(mSys ? mSys.getAiMult() : reg.aiMult).toFixed(2)}× effective AI Alpha | Window: ${timeLeft}). ${doneNote} ${pb.permLabel ? `Perpetual Unlock: ${pb.permLabel}.` : ''} ${perpStr}`
+        : `Active Liquidity Event: "${reg.title}" (${timeLeft} remaining — click ⏸ Hold on the Market Tape anytime if you want extra time!). ${doneNote} ${pb.permLabel ? `Completing this locks "${pb.permLabel}" permanently in perpetuity.` : ''} ${perpStr}`;
       return {
         id: 'msg-' + Date.now() + Math.random().toString(16).slice(2, 6),
         kind: 'verdict',
-        tag: topic === 'briefing' ? 'MORNING BRIEFING' : 'MARKET ANALYSIS',
+        tag: topic === 'briefing' ? 'MORNING BRIEFING' : 'LIQUIDITY PLAYBOOK',
         persona: 'Quant Strategist',
         time: timeStr,
-        tone: bearish ? 'rose' : bullish ? 'emerald' : 'cyan',
+        tone: (mSys && mSys.completedThisEvent) ? 'emerald' : (bearish ? 'rose' : bullish ? 'emerald' : 'cyan'),
         title, body,
         kpis: [
-          { lbl: 'AI MULT', val: `${reg.aiMult.toFixed(1)}×`, col: bullish ? '#00e676' : bearish ? '#ff5252' : '#00f2fe' },
-          { lbl: 'NET WORTH', val: `$${rm.netWorth.toLocaleString()}`, col: '#d4af37' },
-          { lbl: 'NVDA GPUs', val: `${ms.inv.gpu}`, col: '#38bdf8' },
+          { lbl: 'AI MULT', val: `${(mSys ? mSys.getAiMult() : reg.aiMult).toFixed(2)}×`, col: bullish ? '#00e676' : bearish ? '#ff5252' : '#00f2fe' },
+          { lbl: 'WINDOW', val: timeLeft, col: '#f5c841' },
+          { lbl: 'KEPT ∞', val: `${mSys ? mSys.completedTotal : 0} DONE`, col: '#00e676' },
           { lbl: 'HQ TIER', val: `T${hq.getTier()}`, col: '#a855f7' }
         ],
         steps: mkSteps(
           ['Tape Ingest', 'cyan'],
           [reg.id.toUpperCase(), bearish ? 'rose' : 'emerald'],
-          [`${reg.aiMult.toFixed(1)}x Mult`, bullish ? 'emerald' : 'cyan'],
-          [hq.built.aiCore ? 'AI Online' : 'Build AI', hq.built.aiCore ? 'emerald' : 'cyan'],
+          [`${timeLeft}`, 'cyan'],
+          [mSys && mSys.completedThisEvent ? 'Kept ∞' : 'Act Now', mSys && mSys.completedThisEvent ? 'emerald' : 'rose'],
           ['Trace 3D', 'cyan']
         ),
         nav: { label: 'Open 3D Pipeline Brain [P]', action: 'pipeline' }

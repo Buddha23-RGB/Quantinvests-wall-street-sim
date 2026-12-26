@@ -1105,7 +1105,11 @@ const PipelineApp = {
 const pipelineModal = document.getElementById('pipeline-modal');
 function togglePipelineModal(force) {
   const next = typeof force === 'boolean' ? force : !pipelineModal.classList.contains('open');
-  if (next) { closeAllModals('pipeline'); clearHeldKeys(); }
+  if (next) {
+    closeAllModals('pipeline');
+    clearHeldKeys();
+    if (typeof MarketEventSystem !== 'undefined') MarketEventSystem.recordAction('pipeline_hedge');
+  }
   PipelineApp.show(next);
 }
 window.addEventListener('resize', () => {

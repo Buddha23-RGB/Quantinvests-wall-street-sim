@@ -902,15 +902,18 @@ function frame(now) {
     if (activeMon.id === 'bull') RoadmapSystem.markEvent('visitedBull');
     if (activeMon.id === 'battery') RoadmapSystem.markEvent('visitedHarbor');
     if (activeMon.id === 'cafe') RoadmapSystem.markEvent('visitedCafe');
-    if (activeMon.id === 'qihq') RoadmapSystem.markEvent('visitedHQ');
+    if (activeMon.id === 'qihq') {
+      RoadmapSystem.markEvent('visitedHQ');
+      if (typeof MarketEventSystem !== 'undefined') MarketEventSystem.recordAction('visit_hq');
+    }
   }
   document.getElementById('grid-readout').textContent = `${getGridCoord(rx, rz)} • ${activeMon ? activeMon.short : 'WALL ST'}`;
   document.getElementById('zone-readout').textContent = roomName || (activeMon ? `${activeMon.name} • ${activeMon.tier}` : 'Financial District • Lower Manhattan');
 
   const modalPaused = isModalOpen();
-  const healMult = MarketEventSystem.getActive().healMult || 1.0;
+  const healMult = typeof MarketEventSystem.getHealMult === 'function' ? MarketEventSystem.getHealMult() : (MarketEventSystem.getActive().healMult || 1.0);
   if (camMode === 'fps' && activeMon && activeMon.safe) {
-    zoneAlert.className = 'safe'; zoneAlert.textContent = healMult > 1 ? 'SAFE ZONE • 2X FOMC HEAL' : 'SAFE ZONE • HEALING';
+    zoneAlert.className = 'safe'; zoneAlert.textContent = healMult > 1.05 ? `SAFE ZONE • ${healMult.toFixed(1)}X HEAL` : 'SAFE ZONE • HEALING';
     if (!modalPaused) player.hp = Math.min(100, player.hp + 8 * healMult * dt);
   } else if (camMode === 'fps' && activeMon && activeMon.rad > 0 && showRustProps && player.footY >= -2.5) {
     zoneAlert.className = 'rad';

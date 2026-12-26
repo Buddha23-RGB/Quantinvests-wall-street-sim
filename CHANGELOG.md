@@ -5,7 +5,22 @@ For plain-English instructions on how to tweak any visual or gameplay setting ad
 
 ---
 
-## Step 23 — Organic Sculpted Character Body, Smooth Tapered Limbs & Anatomical Fingered Hands *(current)*
+## Step 24 — Actionable Liquidity Event Playbooks, Realistic 4:00 Windows & Perpetual Empire Buffs *(current)*
+- **What changed:**
+  - **Realistic Multi-Minute Liquidity Event Windows (`MARKET_REGIMES` in `js/story.js`)**:
+    - Expanded every Liquidity / Market Catalyst window from `24–30s` to a realistic, playable **`4:00` (`240s`)** (with a **`1:30` (`90s`)** steady prep window between cycles — or press **`[N]`** anytime to trigger the next catalyst immediately), displayed cleanly in **`MM:SS`** format.
+    - Added a **`⏸ Hold` / `▶ Live`** toggle right on `#market-tape` (`∞ HELD`) so you can hold any active Liquidity Event window indefinitely while completing your objective!
+  - **Step-by-Step "What To Do Next" Playbooks & 1-Click `📍 Pin` Goal (`index.html`, `styles.css`, `js/story.js`, `js/companion.js`)**:
+    - Upgraded `#market-tape` with a plain-English **`WHAT TO DO NEXT:`** action box, live status pill (`ACTION PLAYBOOK` → `✓ KEPT IN PERPETUITY`), and a **`📍 Pin`** button that sets the 3D Destination Marker & top rotating directional arrow directly onto the best landmark for that liquidity event.
+    - Wired real completion triggers across all 4 Liquidity Events (*AI Tech Earnings Breakout*, *FOMC 25bps Liquidity Wave*, *VIX 44 Liquidity Flash Crash*, *Wall St Gamma Squeeze*) — e.g., EMP a Hazmat `[F]`, hedge in 2D/3D Pipeline `[P]`, grab Marco's Espresso `[E]`, ring the NYSE 2F Opening Bell `[E]`, loot a crate/pickup `[E]`, visit/upgrade QuantInvests HQ `[B]`, or claim a Roadmap Lesson `[T]`.
+  - **Perpetual Empire Buffs Kept Forever (`MarketEventSystem.perpetual` & `SaveSystem`)**:
+    - Completing any Liquidity Event awards instant Scrap + AUM Cash **AND permanently stacks a Perpetual Buff** kept in perpetuity across sessions (`+15% AI Core Alpha`, `+12% HQ Yield & Safe Heal`, `+10% Crate Salvage Scrap`, `+12% AUM Dividend`), actively applied across `QuantHQSystem.tick()`, crate looting, safe-zone healing, and event payouts, and displayed live in the `#mkt-perpetual` vault strip and AI Companion iPad (`[C]`).
+- **Files touched:** `js/story.js`, `js/pipeline.js`, `js/main.js`, `js/companion.js`, `index.html`, `styles.css`, `CHANGELOG.md`, `TODO.md`, `PROJECT_STATUS.md`, `README.md`, `docs/BEGINNER_CUSTOMIZATION_GUIDE.md`.
+- **How to test:** Hard-refresh **http://127.0.0.1:8123/** (`Ctrl+Shift+R`), press **`[N]`** to trigger a Liquidity Event (`4:00` countdown), read the **`WHAT TO DO NEXT:`** box on the right HUD, click **`📍 Pin`** (or **`⏸ Hold`** if you want unlimited time), complete the action (e.g., open Pipeline `[P]` or drink Marco's Espresso during a Flash Crash), and watch your **`∞ KEPT IN PERPETUITY`** buff lock permanently!
+
+---
+
+## Step 23 — Organic Sculpted Character Body, Smooth Tapered Limbs & Anatomical Fingered Hands (`1c40d8a`)
 - **What changed:**
   - **Smooth Organic 3D Primitives (`js/graphics.js`)**:
     - Added **`addLimbSegment(group, mat, p0, p1, r0, r1, segs, col, em)`** — smooth-shaded oriented 3D tapered bone capsules connecting any two 3D joints with curved per-vertex normals (replacing rigid vertical cube limbs!).

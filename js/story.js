@@ -213,6 +213,7 @@ function doInteract() {
     ms.syncUI();
     SoundFX.pickup();
     showToast(`COLLECTED ${t.pk.label}`);
+    if (typeof MarketEventSystem !== 'undefined') MarketEventSystem.recordAction('pickup_item');
   } else if (t.type === 'breaker') {
     if (ms.inv.fuses <= 0) { showToast('NEED AN ELECTRIC FUSE — Grab the glowing fuse on the B1 workbench or Charging Bull Plaza!'); return; }
     ms.inv.fuses--;
@@ -250,6 +251,7 @@ function doInteract() {
     ms.fedCracked = true; SoundFX.card();
     player.scrap += 300; ms.inv.tech += 5; ms.inv.gpu += 3; ms.inv.fiber += 2; ms.syncUI();
     showToast('🏛️ FEDERAL RESERVE VAULT CRACKED: +300 SCRAP, +5 TECH, +3 GPU & +2 FIBER!');
+    if (typeof MarketEventSystem !== 'undefined') MarketEventSystem.recordAction('fed_vault');
   } else if (t.type === 'recycler') {
     if (ms.inv.tech <= 0) { showToast('No Tech Trash to recycle — loot Military/Elite Crates first.'); return; }
     const gain = ms.inv.tech * 40;
@@ -257,6 +259,7 @@ function doInteract() {
     ms.inv.tech = 0; player.scrap += gain; ms.syncUI(); SoundFX.pickup();
     RoadmapSystem.markEvent('recycled');
     showToast(`♻️ RECYCLED ${count} TECH TRASH → +${gain} SCRAP!`);
+    if (typeof MarketEventSystem !== 'undefined') MarketEventSystem.recordAction('recycle');
   } else if (t.type === 'bell') {
     ms.bellCount++;
     RoadmapSystem.markEvent('bell');
@@ -264,14 +267,17 @@ function doInteract() {
     const reg = typeof MarketEventSystem !== 'undefined' ? MarketEventSystem.getActive() : null;
     if (reg && reg.id === 'SHORT_SQUEEZE' && MarketEventSystem.bellCooldown <= 0) {
       MarketEventSystem.bellCooldown = 15;
-      RoadmapSystem.netWorth += 25000;
+      const bellCash = Math.round(25000 * (typeof MarketEventSystem !== 'undefined' ? MarketEventSystem.getCashMult() : 1));
+      RoadmapSystem.netWorth += bellCash;
       player.scrap += 25;
       RoadmapSystem.syncUI();
-      showToast(`🔔 SQUEEZE OPENING BELL BONUS! +$25,000 AUM & +25 SCRAP (x${ms.bellCount})`);
+      showToast(`🔔 SQUEEZE OPENING BELL BONUS! +$${bellCash.toLocaleString()} AUM & +25 SCRAP (x${ms.bellCount})`);
     } else {
       showToast(`🔔 DING! NYSE OPENING BELL RUNG (x${ms.bellCount})`);
     }
+    if (typeof MarketEventSystem !== 'undefined') MarketEventSystem.recordAction('ring_bell');
   } else if (t.type === 'qi-hq') {
+    if (typeof MarketEventSystem !== 'undefined') MarketEventSystem.recordAction('visit_hq');
     toggleHQModal(true);
   } else if (t.type === 'pipeline-wall') {
     if (typeof togglePipelineModal === 'function') togglePipelineModal(true);
@@ -299,7 +305,8 @@ function doInteract() {
   } else if (t.type === 'crate') {
     t.crate.looted = true;
     const reg = typeof MarketEventSystem !== 'undefined' ? MarketEventSystem.getActive() : null;
-    const scrapGain = Math.round(t.crate.scrap * (reg ? reg.scrapMult : 1.0));
+    const scrapMult = typeof MarketEventSystem !== 'undefined' ? MarketEventSystem.getScrapMult() : (reg ? reg.scrapMult : 1.0);
+    const scrapGain = Math.round(t.crate.scrap * scrapMult);
     player.scrap += scrapGain;
     ms.inv.tech += t.crate.tech;
     ms.inv.gpu += t.crate.gpu || 0;
@@ -308,8 +315,9 @@ function doInteract() {
     if (Math.hypot(t.crate.x - (-46), t.crate.z - 138) < 25) RoadmapSystem.markEvent('bullLoot');
     if (Math.hypot(t.crate.x - (-35), t.crate.z - 272) < 40) RoadmapSystem.markEvent('harborLoot');
     const extras = [t.crate.tech?`+${t.crate.tech} Tech`:'', t.crate.gpu?`+${t.crate.gpu} GPU`:'', t.crate.fiber?`+${t.crate.fiber} Fiber`:''].filter(Boolean).join(', ');
-    const bonusTag = (reg && reg.scrapMult > 1) ? ` [${reg.short} +35%]` : '';
+    const bonusTag = scrapMult > 1.01 ? ` [${Math.round((scrapMult - 1) * 100)}% BONUS]` : '';
     showToast(`LOOTED ${t.crate.label}: +${scrapGain} SCRAP${bonusTag}${extras ? ` (${extras})` : ''}`);
+    if (typeof MarketEventSystem !== 'undefined') MarketEventSystem.recordAction('loot_crate');
   }
   RoadmapSystem.evaluateWorldProgress();
   if (typeof SaveSystem !== 'undefined') SaveSystem.save();
@@ -428,6 +436,7 @@ const RoadmapSystem = {
       showToast(`✅ STAGE ${task.stage} COMPLETE [${task.badge}]: +$${task.rewardCash.toLocaleString()} & +${task.rewardScrap} SCRAP`);
     }
     this.save();
+    if (typeof MarketEventSystem !== 'undefined') MarketEventSystem.recordAction('lesson_claim');
   },
   getRank() {
     const sub = this.getActiveSubject();
@@ -998,6 +1007,7 @@ const QuantHQSystem = {
     } else {
       showToast(`🏗️ BUILT IN QUANTINVESTS HQ: ${item.name.toUpperCase()}!`);
     }
+    if (typeof MarketEventSystem !== 'undefined') MarketEventSystem.recordAction('hq_action');
   },
 
   buyMna(id) {
@@ -1020,6 +1030,7 @@ const QuantHQSystem = {
     this.save();
     this.renderModal();
     showToast(`🤝 M&A CLOSED: ${deal.name.toUpperCase()} → HQ EVOLVED TO ${this.getTierTitle()}!`);
+    if (typeof MarketEventSystem !== 'undefined') MarketEventSystem.recordAction('hq_action');
   },
 
   buyElectronic(kind, scrapCost) {
@@ -1031,11 +1042,13 @@ const QuantHQSystem = {
     this.save();
     this.renderModal();
     showToast(`PURCHASED +1 ${kind.toUpperCase()} FOR ${scrapCost} SCRAP`);
+    if (typeof MarketEventSystem !== 'undefined') MarketEventSystem.recordAction('hq_action');
   },
 
   tick(dt) {
     const reg = typeof MarketEventSystem !== 'undefined' ? MarketEventSystem.getActive() : { aiMult: 1, passiveMult: 1, longBias: 0.65, short: 'STEADY' };
-    const pps = Math.round(this.getPassivePerSec() * (reg.passiveMult || 1));
+    const passiveMult = typeof MarketEventSystem !== 'undefined' ? MarketEventSystem.getPassiveMult() : (reg.passiveMult || 1);
+    const pps = Math.round(this.getPassivePerSec() * passiveMult);
     if (pps > 0) {
       this.passiveTimer += dt;
       if (this.passiveTimer >= 1.0) {
@@ -1048,7 +1061,8 @@ const QuantHQSystem = {
     if (this.built.aiCore) {
       panel.classList.add('active');
       this.aiTickTimer += dt;
-      const mult = (this.acquired.mna_bank ? 5.0 : 1.0) * (reg.aiMult || 1.0);
+      const aiMult = typeof MarketEventSystem !== 'undefined' ? MarketEventSystem.getAiMult() : (reg.aiMult || 1.0);
+      const mult = (this.acquired.mna_bank ? 5.0 : 1.0) * aiMult;
       if (this.aiTickTimer >= 2.4) {
         this.aiTickTimer = 0;
         const sym = AI_TICKERS[Math.floor(Math.random() * AI_TICKERS.length)];
@@ -1208,6 +1222,7 @@ const NPCSystem = {
       MonumentSystem.syncUI();
       this.syncHUD();
       showToast(`⚡ EMP DISRUPTED ${hits} SCIENTIST${hits>1?'S':''}! (+${hits*(crashBonus?60:40)} SCRAP, +${hits} TECH, +${hits*(crashBonus?2:1)} GPU${crashBonus?' [CRASH BONUS]':''})`);
+      if (typeof MarketEventSystem !== 'undefined') MarketEventSystem.recordAction('emp_hit');
     } else {
       showToast('⚡ EMP PULSE FIRED — Get within 18m of a patrolling Hazmat Scientist!');
     }
@@ -1255,14 +1270,25 @@ document.getElementById('btn-heal').onclick = () => NPCSystem.useMedkit();
 NPCSystem.syncHUD();
 
 // =========================================================================
-// 9E. DYNAMIC WALL STREET MARKET EVENTS & LIVE 3D LED TICKER ENGINE
+// 9E. DYNAMIC WALL STREET LIQUIDITY EVENTS, ACTION PLAYBOOKS & PERPETUAL BUFFS
+// - Realistic multi-minute windows (4:00 per catalyst, 1:30 steady breather)
+// - Clear step-by-step instructions ("WHAT TO DO NEXT") + 1-click Pin Goal
+// - Perpetual Empire Buffs: complete any event objective to stack permanent
+//   AI Alpha, HQ Yield, Crate Salvage & AUM Dividend buffs KEPT IN PERPETUITY!
+// - Optional Hold Timer toggle (⏸ Hold / ∞ HELD) to lock a window while acting
 // =========================================================================
 const MARKET_REGIMES = {
   NORMAL: {
     id: 'NORMAL', name: 'Steady Wall St Session', short: 'STEADY',
-    color: '#00f2c3', duration: 24, aiMult: 1.0, passiveMult: 1.0,
+    color: '#00f2c3', duration: 90, aiMult: 1.0, passiveMult: 1.0,
     scrapMult: 1.0, healMult: 1.0, longBias: 0.65, scrollSpd: 0.085,
     effect: '1.0× AI Core P&L • Balanced VIX 14.8',
+    playbook: {
+      nextStep: 'Prep window (1:30): gather Fuses/GPUs, talk at Café Bellini [E], or press [N] to launch the next Liquidity Event now.',
+      goalLabel: 'Perpetual Cycle Standby — Press [N] anytime',
+      actions: [],
+      dest: { x: 40.0, y: 0.5, z: 48.5, name: 'QUANTINVESTS HQ CONSOLE', color: '#00f2c3' }
+    },
     ticker: [
       ['NYSE LIVE', '#f5c841'], ['•', '#475569'],
       ['NVDA +4.3%', '#46d278'], ['AAPL +1.9%', '#46d278'],
@@ -1272,9 +1298,17 @@ const MARKET_REGIMES = {
   },
   BULL_RALLY: {
     id: 'BULL_RALLY', name: 'AI Tech Earnings Breakout', short: 'EARNINGS',
-    color: '#46d278', duration: 30, aiMult: 2.2, passiveMult: 1.5,
+    color: '#46d278', duration: 240, aiMult: 2.2, passiveMult: 1.5,
     scrapMult: 1.35, healMult: 1.0, longBias: 0.88, scrollSpd: 0.125,
     effect: '2.2× AI LONG P&L • +35% Crate Scrap',
+    playbook: {
+      nextStep: '1) Scavenge ANY Loot Crate or Pickup [E] (+35% Scrap!) — OR 2) Craft any QuantInvests HQ upgrade [B] within 4:00 to lock a permanent buff!',
+      goalLabel: 'Loot 1 Crate/Pickup [E] OR Upgrade HQ [B]',
+      actions: ['loot_crate', 'pickup_item', 'hq_action'],
+      dest: { x: -46.0, y: 0.3, z: 138.0, name: 'EARNINGS LOOT • BULL PLAZA', color: '#46d278' },
+      rewardScrap: 60, rewardCash: 12000,
+      permKey: 'scrapPct', permStep: 10, permLabel: '+10% Salvage Scrap (Perpetual)'
+    },
     ticker: [
       ['▲ EARNINGS BREAKOUT', '#46d278'], ['•', '#475569'],
       ['NVDA +9.4%', '#46d278'], ['MSFT +6.1%', '#46d278'],
@@ -1283,10 +1317,18 @@ const MARKET_REGIMES = {
     ]
   },
   FED_RATE_CUT: {
-    id: 'FED_RATE_CUT', name: 'FOMC 25bps Rate Cut', short: 'FOMC CUT',
-    color: '#f5c841', duration: 30, aiMult: 1.8, passiveMult: 2.0,
+    id: 'FED_RATE_CUT', name: 'FOMC 25bps Liquidity Wave', short: 'FOMC CUT',
+    color: '#f5c841', duration: 240, aiMult: 1.8, passiveMult: 2.0,
     scrapMult: 1.15, healMult: 2.0, longBias: 0.80, scrollSpd: 0.11,
     effect: '1.8× AI P&L • 2× HQ Yield & Safe Heal',
+    playbook: {
+      nextStep: '1) Enter QuantInvests HQ [B] to deploy liquidity (buy any build/part/M&A), OR 2) Claim any Roadmap Lesson [T], OR 3) Crack Fed Vault [E]!',
+      goalLabel: 'Visit/Upgrade HQ [B], Claim Lesson [T], or Fed Vault',
+      actions: ['hq_action', 'visit_hq', 'lesson_claim', 'fed_vault'],
+      dest: { x: 40.0, y: 0.5, z: 48.5, name: 'FOMC DEPLOY • QUANTINVESTS HQ', color: '#f5c841' },
+      rewardScrap: 75, rewardCash: 18000,
+      permKey: 'yieldPct', permStep: 12, permLabel: '+12% HQ Yield & Heal (Perpetual)'
+    },
     ticker: [
       ['★ FOMC RATE CUT -25BPS', '#f5c841'], ['•', '#475569'],
       ['FED LIQUIDITY WAVE', '#ffe082'], ['JPM +5.2%', '#46d278'],
@@ -1296,9 +1338,17 @@ const MARKET_REGIMES = {
   },
   FLASH_CRASH: {
     id: 'FLASH_CRASH', name: 'VIX 44 Liquidity Flash Crash', short: 'FLASH CRASH',
-    color: '#ff5240', duration: 28, aiMult: 2.6, passiveMult: 1.0,
+    color: '#ff5240', duration: 240, aiMult: 2.6, passiveMult: 1.0,
     scrapMult: 1.0, healMult: 1.0, longBias: 0.15, scrollSpd: 0.165,
     effect: '2.6× AI SHORT Alpha • EMP +1 Bonus GPU',
+    playbook: {
+      nextStep: '1) Stun any Hazmat Scientist with EMP [F] (+2 GPU!) — OR 2) Open 2D/3D Pipeline [P] to hedge volatility — OR 3) Drink Double Espresso at Café Bellini [E]!',
+      goalLabel: 'EMP Hazmat [F], Hedge Pipeline [P], or Espresso [E]',
+      actions: ['emp_hit', 'pipeline_hedge', 'cafe_espresso'],
+      dest: { x: -30.0, y: 0.3, z: 55.0, name: 'LIQUIDITY HEDGE • CAFÉ BELLINI', color: '#ff5240' },
+      rewardScrap: 90, rewardCash: 25000,
+      permKey: 'aiPct', permStep: 15, permLabel: '+15% AI Core Alpha (Perpetual)'
+    },
     ticker: [
       ['⚠ FLASH CRASH VIX 44.2', '#ff5240'], ['•', '#475569'],
       ['SPY -4.8%', '#ff5240'], ['QQQ -6.1%', '#ff5240'],
@@ -1308,9 +1358,17 @@ const MARKET_REGIMES = {
   },
   SHORT_SQUEEZE: {
     id: 'SHORT_SQUEEZE', name: 'Wall St Gamma Squeeze', short: 'SQUEEZE',
-    color: '#38d9ff', duration: 28, aiMult: 2.5, passiveMult: 1.6,
+    color: '#38d9ff', duration: 240, aiMult: 2.5, passiveMult: 1.6,
     scrapMult: 1.2, healMult: 1.25, longBias: 0.90, scrollSpd: 0.15,
     effect: '2.5× AI P&L • 2F Bell Pays +$25K & +25 Scrap',
+    playbook: {
+      nextStep: '1) Climb to NYSE 2F Mezzanine & ring the Opening Bell [E] (+$25K!) — OR 2) Recycle Tech Trash [E] — OR 3) Open Pipeline [P] to lock squeeze alpha!',
+      goalLabel: 'Ring NYSE 2F Bell [E], Recycle [E], or Pipeline [P]',
+      actions: ['ring_bell', 'recycle', 'pipeline_hedge'],
+      dest: { x: -2.0, y: 7.2, z: -18.0, name: 'SQUEEZE GOAL • NYSE 2F BELL', color: '#38d9ff' },
+      rewardScrap: 80, rewardCash: 22000,
+      permKey: 'cashPct', permStep: 12, permLabel: '+12% AUM Dividend (Perpetual)'
+    },
     ticker: [
       ['⚡ WALL ST GAMMA SQUEEZE', '#38d9ff'], ['•', '#475569'],
       ['NVDA +11.2%', '#46d278'], ['META +7.8%', '#46d278'],
@@ -1323,20 +1381,71 @@ const EVENT_ORDER = ['BULL_RALLY', 'FED_RATE_CUT', 'FLASH_CRASH', 'SHORT_SQUEEZE
 
 const MarketEventSystem = {
   activeId: 'NORMAL',
-  timer: 24,
+  timer: 90,
   cycleIdx: 0,
   bellCooldown: 0,
+  held: false,
+  completedThisEvent: false,
+  completedTotal: 0,
+  perpetual: { aiPct: 0, yieldPct: 0, scrapPct: 0, cashPct: 0 },
+
   getActive() { return MARKET_REGIMES[this.activeId] || MARKET_REGIMES.NORMAL; },
+  getAiMult() {
+    const reg = this.getActive();
+    return (reg.aiMult || 1.0) * (1 + (this.perpetual.aiPct || 0) / 100);
+  },
+  getPassiveMult() {
+    const reg = this.getActive();
+    return (reg.passiveMult || 1.0) * (1 + (this.perpetual.yieldPct || 0) / 100);
+  },
+  getHealMult() {
+    const reg = this.getActive();
+    return (reg.healMult || 1.0) * (1 + (this.perpetual.yieldPct || 0) / 100);
+  },
+  getScrapMult() {
+    const reg = this.getActive();
+    return (reg.scrapMult || 1.0) * (1 + (this.perpetual.scrapPct || 0) / 100);
+  },
+  getCashMult() {
+    return 1 + (this.perpetual.cashPct || 0) / 100;
+  },
+  formatMMSS(sec) {
+    if (this.held) return '∞ HELD';
+    const s = Math.max(0, Math.ceil(sec));
+    const m = Math.floor(s / 60);
+    const r = s % 60;
+    return `${m}:${r < 10 ? '0' : ''}${r}`;
+  },
+  getPerpetualSummary() {
+    const p = this.perpetual;
+    const parts = [];
+    if (p.aiPct > 0) parts.push(`+${p.aiPct}% AI`);
+    if (p.yieldPct > 0) parts.push(`+${p.yieldPct}% Yield`);
+    if (p.scrapPct > 0) parts.push(`+${p.scrapPct}% Scrap`);
+    if (p.cashPct > 0) parts.push(`+${p.cashPct}% AUM`);
+    return parts.length
+      ? `∞ KEPT IN PERPETUITY (${this.completedTotal}): ${parts.join(' • ')}`
+      : '∞ PERPETUAL VAULT: Complete any Liquidity Event to lock permanent buffs forever!';
+  },
   setRegime(id, silent = false) {
     const reg = MARKET_REGIMES[id] || MARKET_REGIMES.NORMAL;
     this.activeId = reg.id;
     this.timer = reg.duration;
+    this.completedThisEvent = false;
     updateTickerTexture(reg.color, reg.ticker);
     this.syncHUD();
     if (!silent) {
       if (reg.id === 'FLASH_CRASH') SoundFX.marketCrash();
       else if (reg.id !== 'NORMAL') SoundFX.marketBull();
-      showToast(`📈 MARKET CATALYST: ${reg.name.toUpperCase()} — ${reg.effect}`);
+      const pb = reg.playbook;
+      showToast(`📈 ${reg.name.toUpperCase()} (${this.formatMMSS(reg.duration)}) — ${pb ? pb.nextStep : reg.effect}`);
+      if (typeof CompanionSystem !== 'undefined' && reg.id !== 'NORMAL') {
+        CompanionSystem.announce(
+          'CATALYST',
+          `${reg.name} (${this.formatMMSS(reg.duration)} window): ${pb.nextStep} Reward kept in perpetuity: ${pb.permLabel}.`,
+          reg.id === 'FLASH_CRASH' ? 'rose' : 'emerald'
+        );
+      }
     }
   },
   triggerNext() {
@@ -1344,37 +1453,121 @@ const MarketEventSystem = {
     this.cycleIdx++;
     this.setRegime(nextId, false);
   },
+  toggleHold() {
+    this.held = !this.held;
+    this.syncHUD();
+    if (typeof SaveSystem !== 'undefined') SaveSystem.save();
+    showToast(this.held
+      ? `⏸ LIQUIDITY WINDOW HELD (∞) — Take all the time you need to complete ${this.getActive().name}!`
+      : `▶ LIQUIDITY CLOCK RESUMED (${this.formatMMSS(this.timer)} left)`);
+  },
+  pinGoal() {
+    const reg = this.getActive();
+    const d = reg.playbook && reg.playbook.dest;
+    if (!d) return;
+    if (typeof MissionSystem !== 'undefined') {
+      MissionSystem.setCustomDestination(d.x, d.y, d.z, d.name, d.color || reg.color);
+    } else {
+      activeWaypoint = { ...d };
+      showToast(`📍 EVENT GOAL PINNED: ${d.name}`);
+    }
+  },
+  recordAction(actionType) {
+    const reg = this.getActive();
+    const pb = reg.playbook;
+    if (!pb || !pb.actions || !pb.actions.length || this.completedThisEvent) return;
+    if (!pb.actions.includes(actionType)) return;
+
+    this.completedThisEvent = true;
+    this.completedTotal++;
+    if (pb.permKey && pb.permStep) {
+      this.perpetual[pb.permKey] = (this.perpetual[pb.permKey] || 0) + pb.permStep;
+    }
+    const bonusScrap = Math.round((pb.rewardScrap || 50) * this.getScrapMult());
+    const bonusCash = Math.round((pb.rewardCash || 10000) * this.getCashMult());
+    player.scrap += bonusScrap;
+    RoadmapSystem.netWorth += bonusCash;
+    RoadmapSystem.syncUI();
+    if (typeof SoundFX !== 'undefined') SoundFX.pickup();
+    this.syncHUD();
+    if (typeof SaveSystem !== 'undefined') SaveSystem.save();
+    showToast(`🏆 ${reg.name.toUpperCase()} COMPLETED! +${bonusScrap} SCRAP & +$${bonusCash.toLocaleString()} • KEPT IN PERPETUITY: ${pb.permLabel}`);
+    if (typeof CompanionSystem !== 'undefined') {
+      CompanionSystem.announce(
+        'CATALYST',
+        `Liquidity Event Mastered (${reg.name})! Locked permanently in perpetuity: ${pb.permLabel}. ${this.getPerpetualSummary()}`,
+        'emerald'
+      );
+    }
+  },
   tick(dt) {
     if (this.bellCooldown > 0) this.bellCooldown = Math.max(0, this.bellCooldown - dt);
     if (isModalOpen()) return;
-    this.timer -= dt;
-    if (this.timer <= 0) {
-      if (this.activeId === 'NORMAL') this.triggerNext();
-      else this.setRegime('NORMAL', true);
+    if (!this.held) {
+      this.timer -= dt;
+      if (this.timer <= 0) {
+        if (this.activeId === 'NORMAL') this.triggerNext();
+        else this.setRegime('NORMAL', true);
+      }
     }
     const bar = document.getElementById('mkt-bar');
     const tEl = document.getElementById('mkt-timer');
     const reg = this.getActive();
-    if (bar) bar.style.width = `${Math.max(0, Math.min(100, (this.timer / reg.duration) * 100))}%`;
-    if (tEl) tEl.textContent = `${Math.max(0, Math.ceil(this.timer))}s`;
+    if (bar) bar.style.width = this.held ? '100%' : `${Math.max(0, Math.min(100, (this.timer / reg.duration) * 100))}%`;
+    if (tEl) tEl.textContent = this.formatMMSS(this.timer);
   },
   syncHUD() {
     const reg = this.getActive();
+    const pb = reg.playbook || {};
     const card = document.getElementById('market-tape');
     if (!card) return;
-    card.style.borderLeftColor = reg.color;
+    const isCat = reg.id !== 'NORMAL';
+    card.style.borderLeftColor = this.completedThisEvent ? '#00e676' : reg.color;
     const title = document.getElementById('mkt-title');
     const eff = document.getElementById('mkt-effect');
     const bar = document.getElementById('mkt-bar');
     const tEl = document.getElementById('mkt-timer');
-    if (title) { title.textContent = reg.name.toUpperCase(); title.style.color = reg.color; }
+    const stEl = document.getElementById('mkt-status');
+    const stepEl = document.getElementById('mkt-next-step');
+    const permEl = document.getElementById('mkt-perpetual');
+    const holdBtn = document.getElementById('btn-mkt-hold');
+    const pinBtn = document.getElementById('btn-mkt-pin');
+
+    if (title) { title.textContent = reg.name.toUpperCase(); title.style.color = this.completedThisEvent ? '#00e676' : reg.color; }
     if (eff) eff.textContent = reg.effect;
-    if (bar) { bar.style.background = reg.color; bar.style.width = `${Math.max(0, Math.min(100, (this.timer / reg.duration) * 100))}%`; }
-    if (tEl) tEl.textContent = `${Math.max(0, Math.ceil(this.timer))}s`;
+    if (bar) { bar.style.background = this.completedThisEvent ? '#00e676' : reg.color; bar.style.width = this.held ? '100%' : `${Math.max(0, Math.min(100, (this.timer / reg.duration) * 100))}%`; }
+    if (tEl) tEl.textContent = this.formatMMSS(this.timer);
+    if (stEl) {
+      if (this.completedThisEvent) {
+        stEl.textContent = '✓ KEPT IN PERPETUITY';
+        stEl.className = 'mkt-pill done';
+      } else if (isCat) {
+        stEl.textContent = this.held ? '∞ WINDOW HELD' : 'ACTION PLAYBOOK';
+        stEl.className = 'mkt-pill active';
+      } else {
+        stEl.textContent = 'PERPETUAL CYCLE';
+        stEl.className = 'mkt-pill';
+      }
+    }
+    if (stepEl) {
+      stepEl.innerHTML = this.completedThisEvent
+        ? `<b style="color:#00e676;">✓ COMPLETED!</b> Locked forever: <b>${pb.permLabel}</b>. Bonus window stays active until timer ends or press <b>[N]</b> for next catalyst!`
+        : `<b style="color:${reg.color};">WHAT TO DO NEXT:</b> ${pb.nextStep || reg.effect}` + (pb.permLabel ? `<div style="margin-top:2px; color:#9be8ff;">Reward Kept Forever: <b>${pb.permLabel}</b></div>` : '');
+    }
+    if (permEl) permEl.textContent = this.getPerpetualSummary();
+    if (holdBtn) {
+      holdBtn.textContent = this.held ? '▶ Live' : '⏸ Hold';
+      holdBtn.classList.toggle('active', this.held);
+    }
+    if (pinBtn) pinBtn.style.display = pb.dest ? 'inline-block' : 'none';
   }
 };
 const mktNextBtn = document.getElementById('btn-mkt-next');
 if (mktNextBtn) mktNextBtn.onclick = () => MarketEventSystem.triggerNext();
+const mktHoldBtn = document.getElementById('btn-mkt-hold');
+if (mktHoldBtn) mktHoldBtn.onclick = () => MarketEventSystem.toggleHold();
+const mktPinBtn = document.getElementById('btn-mkt-pin');
+if (mktPinBtn) mktPinBtn.onclick = () => MarketEventSystem.pinGoal();
 MarketEventSystem.setRegime('NORMAL', true);
 
 // =========================================================================
@@ -1409,7 +1602,11 @@ const SaveSystem = {
         market: {
           activeId: MarketEventSystem.activeId,
           timer: MarketEventSystem.timer,
-          cycleIdx: MarketEventSystem.cycleIdx
+          cycleIdx: MarketEventSystem.cycleIdx,
+          held: MarketEventSystem.held,
+          completedThisEvent: MarketEventSystem.completedThisEvent,
+          completedTotal: MarketEventSystem.completedTotal,
+          perpetual: { ...MarketEventSystem.perpetual }
         }
       };
       localStorage.setItem(SAVE_KEY, JSON.stringify(payload));
@@ -1474,7 +1671,11 @@ const SaveSystem = {
       }
       if (d.market && d.market.activeId && MARKET_REGIMES[d.market.activeId]) {
         MarketEventSystem.cycleIdx = Number.isFinite(d.market.cycleIdx) ? d.market.cycleIdx : 0;
+        MarketEventSystem.held = !!d.market.held;
+        MarketEventSystem.completedTotal = Number.isFinite(d.market.completedTotal) ? d.market.completedTotal : 0;
+        if (d.market.perpetual) MarketEventSystem.perpetual = { aiPct: 0, yieldPct: 0, scrapPct: 0, cashPct: 0, ...d.market.perpetual };
         MarketEventSystem.setRegime(d.market.activeId, true);
+        MarketEventSystem.completedThisEvent = !!d.market.completedThisEvent;
         if (Number.isFinite(d.market.timer) && d.market.timer > 1) MarketEventSystem.timer = d.market.timer;
         MarketEventSystem.syncHUD();
       }
@@ -1493,6 +1694,10 @@ const SaveSystem = {
     player.hp = 100; player.stamina = 100; player.scrap = 0;
     if (typeof MissionSystem !== 'undefined') MissionSystem.reset();
     MarketEventSystem.cycleIdx = 0;
+    MarketEventSystem.held = false;
+    MarketEventSystem.completedThisEvent = false;
+    MarketEventSystem.completedTotal = 0;
+    MarketEventSystem.perpetual = { aiPct: 0, yieldPct: 0, scrapPct: 0, cashPct: 0 };
     MarketEventSystem.setRegime('NORMAL', true);
     MonumentSystem.reset();
     showToast('🔄 RUN RESET — Back in 40 Broad St Apartment 4B, puzzles & missions restored!');
@@ -1715,6 +1920,7 @@ const StoryDialogue = {
           player.stamina = 100;
           SoundFX.heal();
           showToast('☕ DOUBLE WALL STREET ESPRESSO: +35 HP & 100% STAMINA!');
+          if (typeof MarketEventSystem !== 'undefined') MarketEventSystem.recordAction('cafe_espresso');
           if (typeof CompanionSystem !== 'undefined') CompanionSystem.announce('STORY', 'Marco poured a Double Espresso at Café Bellini (+35 HP & full stamina). Don Sal awaits in the back room.', 'emerald');
           this.close();
           VoiceActors.speak('marco', 'Double espresso, hot off the brass machine. Stay sharp on Broad Street, kid.');
