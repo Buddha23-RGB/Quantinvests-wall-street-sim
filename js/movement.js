@@ -902,6 +902,10 @@ function applyFPSYawRate(dyaw) {
 glCanvas.addEventListener('contextmenu', e => e.preventDefault());
 glCanvas.addEventListener('mousedown', e => {
   if (isModalOpen()) return;
+  if (document.activeElement && document.activeElement !== document.body && document.activeElement.blur) {
+    try { document.activeElement.blur(); } catch (_) {}
+  }
+  try { window.focus(); } catch (_) {}
   dragging = true; dragBtn = e.button; lastMX = e.clientX; lastMY = e.clientY; dragMoved = 0;
   hoverLookActive = false; hoverLastMX = e.clientX; hoverLastMY = e.clientY;
   if (camMode === 'fps' && document.pointerLockElement !== glCanvas) {
@@ -1106,17 +1110,18 @@ function updatePlayerMovement(dt) {
   player.vz += (targetVz - player.vz) * blend;
 
   const stepX = player.vx * dt, stepZ = player.vz * dt;
+  const currentlyStuck = collidesAt(player.x, player.z, player.footY);
   const sub = Math.max(1, Math.ceil(Math.max(Math.abs(stepX), Math.abs(stepZ)) / 0.35));
   const sx = stepX / sub, sz = stepZ / sub;
   for (let i = 0; i < sub; i++) {
     if (Math.abs(sx) > 1e-5) {
-      if (!collidesAt(player.x + sx, player.z, player.footY)) player.x += sx;
+      if (currentlyStuck || !collidesAt(player.x + sx, player.z, player.footY)) player.x += sx;
       else { player.vx = 0; break; }
     }
   }
   for (let i = 0; i < sub; i++) {
     if (Math.abs(sz) > 1e-5) {
-      if (!collidesAt(player.x, player.z + sz, player.footY)) player.z += sz;
+      if (currentlyStuck || !collidesAt(player.x, player.z + sz, player.footY)) player.z += sz;
       else { player.vz = 0; break; }
     }
   }

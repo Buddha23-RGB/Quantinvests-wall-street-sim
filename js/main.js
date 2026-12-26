@@ -7,13 +7,18 @@
 
 document.addEventListener('keydown', e => {
   const tag = e.target && e.target.tagName;
-  const inTextField = tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT';
+  const inpType = (e.target && e.target.type || '').toLowerCase();
+  const inTextField = (tag === 'INPUT' && !['checkbox', 'radio', 'button', 'range'].includes(inpType)) || tag === 'TEXTAREA' || tag === 'SELECT';
   if (e.code === 'Escape') {
     if (isModalOpen()) { e.preventDefault(); closeAllModals(null); return; }
     if (typeof CompanionSystem !== 'undefined' && CompanionSystem.mode === 'floating') { e.preventDefault(); CompanionSystem.setMode('minimized'); return; }
     return;
   }
   if (inTextField) return;
+  // Auto-blur focused HUD buttons/checkboxes when pressing movement keys so WASD & Space always reach the game!
+  if ((e.code === 'KeyW' || e.code === 'KeyA' || e.code === 'KeyS' || e.code === 'KeyD' || e.code === 'Space') && document.activeElement && (document.activeElement.tagName === 'BUTTON' || document.activeElement.type === 'checkbox')) {
+    try { document.activeElement.blur(); } catch (_) {}
+  }
   if (e.code === 'KeyC' && (e.altKey || !isModalOpen() || (typeof CompanionSystem !== 'undefined' && CompanionSystem.mode === 'ipad'))) {
     e.preventDefault();
     if (typeof CompanionSystem !== 'undefined') CompanionSystem.toggle();
