@@ -1021,11 +1021,10 @@ function buildManhattanWorld() {
   addBox(baseWorld, 'marble', 170.0, 7.6, -146.0, 7.5, 15.2, 18.2, [0.64, 0.60, 0.54], { uvTile: 10 });
   floorZones.push({ minX: 118, maxX: 168, minZ: -154, maxZ: -138, y0: 0.0, y1: 16.0, axis: 'x' });
   floorZones.push({ minX: 168, maxX: 392, minZ: -154, maxZ: -138, y0: 16.0, y1: 16.0, axis: null });
-  // Tier 2 Barricade Checkpoint loot mid-span on Brooklyn Bridge
-  addBox(rustProps, 'solid', 252.0, 16.6, -149.2, 1.2, 1.2, 4.2, [0.56, 0.51, 0.41], { collide: true });
-  addCrate(256.0, 16.0, -149.2, 2);
-  addPickup('fiber', 260.0, 16.85, -149.0, 'BRIDGE OPTICAL FIBER RELAY');
-  addPickup('gpu',   264.0, 16.85, -149.0, 'BRIDGE TENSOR GPU CHIP');
+  // Tier 2 Brooklyn Bridge Loot tucked neatly along the North pedestrian railing (keeping both driving lanes 100% clear!)
+  addCrate(256.0, 16.0, -152.6, 2);
+  addPickup('fiber', 260.0, 16.85, -152.6, 'BRIDGE OPTICAL FIBER RELAY');
+  addPickup('gpu',   264.0, 16.85, -152.6, 'BRIDGE TENSOR GPU CHIP');
 
   // Clean Staggered Orthogonal Asphalt Roadways (uvTile = r.width so every street has exactly 1 centered double-yellow line!)
   ROADS.forEach((r, idx) => {
