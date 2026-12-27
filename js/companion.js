@@ -690,6 +690,11 @@ const CompanionSystem = {
     // while still allowing a higher-priority alert to interrupt a lower-priority one immediately!
     const withinCooldown = !isPreview && (now - this.lastAlertSoundTime < 1250) && (meta.rank <= this.lastAlertSoundRank);
     if (!withinCooldown) {
+      if (isPreview && typeof SoundFX !== 'undefined' && !SoundFX.enabled) {
+        SoundFX.enabled = true;
+        const sBtn = document.getElementById('btn-sfx');
+        if (sBtn) { sBtn.textContent = 'SFX: ON'; sBtn.classList.add('active'); }
+      }
       if ((this.alertChimes || isPreview) && typeof SoundFX !== 'undefined' && SoundFX.ipadAlert) {
         SoundFX.ipadAlert(tier, isPreview ? 0 : 0.18);
       }

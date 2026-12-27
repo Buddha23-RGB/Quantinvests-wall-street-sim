@@ -79,6 +79,7 @@ function showToast(msg) {
 // Zero-Dependency Procedural Web Audio SFX Engine
 const SoundFX = {
   ctx: null,
+  master: null,
   enabled: true,
   ensure() {
     if (!this.enabled) return null;
@@ -87,24 +88,49 @@ const SoundFX = {
         const AC = window.AudioContext || window.webkitAudioContext;
         if (!AC) return null;
         this.ctx = new AC();
+        const comp = this.ctx.createDynamicsCompressor();
+        comp.threshold.value = -10;
+        comp.knee.value = 12;
+        comp.ratio.value = 6;
+        comp.attack.value = 0.003;
+        comp.release.value = 0.12;
+        const mg = this.ctx.createGain();
+        mg.gain.value = 1.85;
+        mg.connect(comp);
+        comp.connect(this.ctx.destination);
+        this.master = mg;
       }
       if (this.ctx.state === 'suspended') this.ctx.resume().catch(() => {});
       return this.ctx;
     } catch (_) { return null; }
   },
+  unlock() {
+    if (!this.enabled) return;
+    const ctx = this.ensure();
+    if (ctx && ctx.state === 'suspended') ctx.resume().catch(() => {});
+  },
   tone(freq, endFreq, dur, type = 'sine', vol = 0.08, delay = 0) {
     const ctx = this.ensure(); if (!ctx) return;
-    const t0 = ctx.currentTime + delay;
-    const osc = ctx.createOscillator();
-    const g = ctx.createGain();
-    osc.type = type;
-    osc.frequency.setValueAtTime(freq, t0);
-    if (endFreq && endFreq !== freq) osc.frequency.exponentialRampToValueAtTime(Math.max(20, endFreq), t0 + dur);
-    g.gain.setValueAtTime(0.0001, t0);
-    g.gain.linearRampToValueAtTime(vol, t0 + 0.01);
-    g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
-    osc.connect(g); g.connect(ctx.destination);
-    osc.start(t0); osc.stop(t0 + dur + 0.02);
+    const schedule = () => {
+      try {
+        const t0 = ctx.currentTime + delay;
+        const osc = ctx.createOscillator();
+        const g = ctx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, t0);
+        if (endFreq && endFreq !== freq) osc.frequency.exponentialRampToValueAtTime(Math.max(20, endFreq), t0 + dur);
+        g.gain.setValueAtTime(0.0001, t0);
+        g.gain.linearRampToValueAtTime(vol, t0 + 0.008);
+        g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+        osc.connect(g); g.connect(this.master || ctx.destination);
+        osc.start(t0); osc.stop(t0 + dur + 0.03);
+      } catch (_) {}
+    };
+    if (ctx.state === 'running') {
+      schedule();
+    } else {
+      ctx.resume().then(schedule).catch(() => {});
+    }
   },
   step(isSubway, isSewer) {
     if (isSewer) {
@@ -163,28 +189,28 @@ const SoundFX = {
     const d = Math.max(0, delayOffset || 0);
     if (level === 'low') {
       // Soft crystal glass ping (routine info / tip / track switch)
-      this.tone(1046.5, 1046.5, 0.12, 'sine', 0.038, d + 0.00);
-      this.tone(1568.0, 1568.0, 0.16, 'sine', 0.028, d + 0.07);
+      this.tone(1046.5, 1046.5, 0.16, 'sine',     0.15, d + 0.00);
+      this.tone(1568.0, 1568.0, 0.22, 'sine',     0.12, d + 0.08);
     } else if (level === 'high') {
       // Bold ascending 4-note executive harmonic chime (major milestone / vault / squeeze / satellite)
-      this.tone(784.0,  784.0,  0.11, 'triangle', 0.056, d + 0.00);
-      this.tone(987.8,  987.8,  0.11, 'triangle', 0.058, d + 0.09);
-      this.tone(1174.7, 1174.7, 0.13, 'triangle', 0.062, d + 0.18);
-      this.tone(1568.0, 1568.0, 0.28, 'sine',     0.068, d + 0.27);
-      this.tone(784.0,  784.0,  0.28, 'sine',     0.036, d + 0.27); // Warm octave root
+      this.tone(784.0,  784.0,  0.13, 'triangle', 0.20, d + 0.00);
+      this.tone(987.8,  987.8,  0.13, 'triangle', 0.21, d + 0.09);
+      this.tone(1174.7, 1174.7, 0.15, 'triangle', 0.22, d + 0.18);
+      this.tone(1568.0, 1568.0, 0.34, 'sine',     0.24, d + 0.27);
+      this.tone(784.0,  784.0,  0.34, 'sine',     0.14, d + 0.27); // Warm octave root
     } else if (level === 'critical') {
       // Urgent dual-burst tactical red-alert klaxon ping (Flash Crash / Patrol Heli / Wounded / Radiation)
       for (const burst of [0.00, 0.26]) {
-        this.tone(932.3, 880.0, 0.09, 'square',   0.046, d + burst);
-        this.tone(622.3, 587.3, 0.12, 'sawtooth', 0.048, d + burst + 0.09);
-        this.tone(130.8, 98.0,  0.16, 'triangle', 0.065, d + burst); // Tactile low thump
+        this.tone(932.3, 880.0, 0.11, 'square',   0.18, d + burst);
+        this.tone(622.3, 587.3, 0.14, 'sawtooth', 0.19, d + burst + 0.09);
+        this.tone(130.8, 98.0,  0.18, 'triangle', 0.24, d + burst); // Tactile low thump
       }
-      this.tone(932.3, 622.3, 0.18, 'triangle', 0.052, d + 0.52);
+      this.tone(932.3, 622.3, 0.22, 'triangle', 0.20, d + 0.52);
     } else {
       // 'medium' — Clean modern iPad rising 3-note tri-chime (GPU / HQ / Airdrop / Cargo Ship / Earnings)
-      this.tone(659.3,  659.3,  0.10, 'triangle', 0.048, d + 0.00);
-      this.tone(880.0,  880.0,  0.11, 'triangle', 0.052, d + 0.085);
-      this.tone(1108.7, 1108.7, 0.20, 'sine',     0.055, d + 0.17);
+      this.tone(659.3,  659.3,  0.13, 'triangle', 0.18, d + 0.00);
+      this.tone(880.0,  880.0,  0.14, 'triangle', 0.19, d + 0.085);
+      this.tone(1108.7, 1108.7, 0.24, 'sine',     0.20, d + 0.17);
     }
   },
 
@@ -209,7 +235,7 @@ const SoundFX = {
         b3 = 0.86650 * b3 + white * 0.3104856;
         b4 = 0.55000 * b4 + white * 0.5329522;
         b5 = -0.7616 * b5 - white * 0.0168980;
-        data[i] = (b0 + b1 + b2 + b3 + b4 + b5 + b6 + white * 0.5362) * 0.055;
+        data[i] = (b0 + b1 + b2 + b3 + b4 + b5 + b6 + white * 0.5362) * 0.18;
         b6 = white * 0.115926;
       }
       const mkStem = (type, freq, Q) => {
@@ -225,7 +251,7 @@ const SoundFX = {
       };
       const master = ctx.createGain();
       master.gain.value = 0.0001;
-      master.connect(ctx.destination);
+      master.connect(this.master || ctx.destination);
       this.amb = {
         master,
         city:   mkStem('lowpass',  190, 0.7),
@@ -291,6 +317,11 @@ const SoundFX = {
     }
   }
 };
+
+// Unlock Web Audio context immediately on the user's very first click/tap/keypress
+['pointerdown', 'mousedown', 'keydown', 'touchstart'].forEach(ev => {
+  window.addEventListener(ev, () => { SoundFX.unlock(); }, { passive: true });
+});
 
 
 // =========================================================================
