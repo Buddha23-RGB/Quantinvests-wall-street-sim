@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>QuantInvests // Wall Street 3D Survival &amp; Hedge Fund Game</title>
-  <link rel="stylesheet" href="styles.css?v=62" />
+  <link rel="stylesheet" href="styles.css?v=65" />
 </head>
 <body>
   <canvas id="gl"></canvas>
@@ -169,6 +169,7 @@
       <button class="jump-btn" data-spot="apartment" style="border-color:rgba(245,200,65,0.55); background:rgba(245,200,65,0.12);"><span style="color:#fef3c7;">My Apartment (40 Broad 4B)</span><span class="jump-tag" style="background:#f5c841;color:#070b14;">HOME</span></button>
       <button class="jump-btn" data-spot="qiHQ" style="border-color:rgba(0,242,254,0.45); background:rgba(0,242,254,0.09);"><span style="color:#cffafe;">QuantInvests.com HQ</span><span class="jump-tag" style="background:#00f2fe;color:#070b14;">MY FUND</span></button>
       <button class="jump-btn" data-spot="qiHQ2F" style="border-color:rgba(245,200,65,0.48); background:rgba(245,200,65,0.09);"><span style="color:#fef3c7;">HQ 2F Glass Catwalk</span><span class="jump-tag" style="background:#f5c841;color:#070b14;">2F FLOOR</span></button>
+      <button class="jump-btn" data-spot="qiHQ3F" style="border-color:rgba(0,230,118,0.58); background:rgba(0,230,118,0.12);"><span style="color:#bbf7d0;">HQ 3F Engineering Floor</span><span class="jump-tag" style="background:#00e676;color:#070b14;">3F LINUX</span></button>
       <button class="jump-btn" data-spot="hwLab" style="border-color:rgba(0,230,118,0.52); background:rgba(0,230,118,0.10);"><span style="color:#d1fae5;">AI Hardware Workbench</span><span class="jump-tag" style="background:#00e676;color:#070b14;">LAB [E]</span></button>
       <button class="jump-btn" data-spot="pipelineWall" style="border-color:rgba(168,85,247,0.5); background:rgba(168,85,247,0.12);"><span style="color:#e9d5ff;">HQ Pipeline Wall Screen</span><span class="jump-tag" style="background:#a855f7;color:#fff;">2D/3D [P]</span></button>
       <button class="jump-btn" data-spot="cafe" style="border-color:rgba(255,77,90,0.55); background:rgba(122,24,34,0.28);"><span style="color:#ffe4e6;">Café Bellini (Mobsters)</span><span class="jump-tag" style="background:#e63946;color:#fff;">STORY</span></button>
@@ -1061,14 +1062,79 @@ out body; >; out skel qt;</textarea>
     <div id="cmp-resize-grip" title="Drag to resize Floating HUD"></div>
   </div>
 
+  <!-- 3F Linux & Systems Engineering Floor Interactive Terminal & Tasks Modal (Step 54!) -->
+  <div id="eng-modal">
+    <div id="eng-card">
+      <div class="eng-hdr">
+        <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+          <span class="eng-badge-os">LINUX 3F</span>
+          <div>
+            <div style="font-size:14px; font-weight:900; color:#f8fafc; letter-spacing:0.6px;">QUANTINVESTS HQ // 3F LINUX &amp; SYSTEMS ENGINEERING FLOOR</div>
+            <div style="font-size:10.5px; color:#86efac; font-family:monospace;">Kernel • File System Hierarchy (/, /etc, /var, /home, /proc) • 20 Essential Bash Commands</div>
+          </div>
+        </div>
+        <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+          <span id="eng-progress-pill" class="eng-prog-pill">0/8 TASKS • +0% HQ YIELD</span>
+          <button id="eng-close" class="btn btn-sm">Close [ESC]</button>
+        </div>
+      </div>
+
+      <div class="eng-tab-bar">
+        <button class="eng-tab-btn active" data-etab="term">&gt;_ Live Bash Terminal &amp; 8 Tasks</button>
+        <button class="eng-tab-btn" data-etab="fs">🌲 Linux File System Tree (Video 1)</button>
+        <button class="eng-tab-btn" data-etab="cmds">📚 20 Must-Know Commands (Video 2)</button>
+      </div>
+
+      <div id="eng-pane-term" class="eng-pane active">
+        <div class="eng-split">
+          <div class="eng-term-col">
+            <div class="eng-term-bar">
+              <div style="display:flex; align-items:center; gap:6px;">
+                <span style="width:9px;height:9px;border-radius:50%;background:#ff5f56;display:inline-block;"></span>
+                <span style="width:9px;height:9px;border-radius:50%;background:#ffbd2e;display:inline-block;"></span>
+                <span style="width:9px;height:9px;border-radius:50%;background:#27c93f;display:inline-block;"></span>
+                <span style="font-family:monospace; font-size:10.5px; color:#94a3b8; margin-left:4px;">quant@wallst-hq-3f — bash (Ubuntu 24.04 RT)</span>
+              </div>
+              <button id="eng-term-clear" class="eng-chip">clear</button>
+            </div>
+            <div id="eng-term-out" class="eng-term-out"></div>
+            <div class="eng-term-inrow">
+              <span id="eng-prompt-lbl" class="eng-prompt-lbl">quant@wallst-hq:~$</span>
+              <input id="eng-term-input" type="text" autocomplete="off" spellcheck="false" placeholder="Type Linux command (e.g. pwd, ls /, cat /etc/quant.conf, ps aux)..." />
+              <button id="eng-term-run" class="btn btn-sm" style="background:#065f46; border-color:#00e676; color:#ecfdf5;">RUN ↵</button>
+            </div>
+          </div>
+          <div class="eng-tasks-col">
+            <div style="font-family:monospace; font-size:10px; font-weight:900; color:#00e676; letter-spacing:0.8px; margin-bottom:4px;">3F ENGINEERING FLOOR TASKS (COMPLETE ALL 8 → +20% HQ YIELD)</div>
+            <div id="eng-task-list" class="eng-task-list"></div>
+          </div>
+        </div>
+      </div>
+
+      <div id="eng-pane-fs" class="eng-pane">
+        <div style="font-size:11.5px; color:#cbd5e1; margin-bottom:10px; line-height:1.45;">
+          <b style="color:#00e676;">Linux Basics &amp; File System Architecture:</b> Unlike Windows drive letters (<code>C:\</code>), Linux organizes every disk, config, log, and kernel metric under a single inverted root tree starting at <code style="color:#00e676;">/</code>. Click any directory card below to explore it live in Bash!
+        </div>
+        <div id="eng-fs-grid" class="eng-fs-grid"></div>
+      </div>
+
+      <div id="eng-pane-cmds" class="eng-pane">
+        <div style="font-size:11.5px; color:#cbd5e1; margin-bottom:10px;">
+          <b style="color:#00f2fe;">20 Essential Linux Commands Reference:</b> All 20 commands work interactively inside the <b>Live Bash Terminal</b> tab — including pipes (<code>|</code>), flags (<code>-la</code>, <code>-h</code>), and <code>sudo</code>!
+        </div>
+        <div id="eng-cmds-grid" class="eng-cmds-grid"></div>
+      </div>
+    </div>
+  </div>
+
   <!-- Modular Zero-CDN Standalone 3D Game Scripts (works on file:// and http://) -->
-  <script src="js/graphics.js?v=64"></script>
-  <script src="js/world.js?v=64"></script>
-  <script src="js/movement.js?v=64"></script>
-  <script src="js/curriculum.js?v=64"></script>
-  <script src="js/story.js?v=64"></script>
-  <script src="js/pipeline.js?v=64"></script>
-  <script src="js/companion.js?v=64"></script>
-  <script src="js/main.js?v=64"></script>
+  <script src="js/graphics.js?v=65"></script>
+  <script src="js/world.js?v=65"></script>
+  <script src="js/movement.js?v=65"></script>
+  <script src="js/curriculum.js?v=65"></script>
+  <script src="js/story.js?v=65"></script>
+  <script src="js/pipeline.js?v=65"></script>
+  <script src="js/companion.js?v=65"></script>
+  <script src="js/main.js?v=65"></script>
 </body>
 </html>

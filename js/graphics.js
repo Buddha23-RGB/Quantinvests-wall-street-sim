@@ -359,7 +359,7 @@ const FS_SRC = `
     float isUnderground = max(isSubway, isSewer);
     float isSewerWater = isSewer * step(vWorldPos.y, -10.20) * step(0.9, n.y);
     float inNYSE = step(-29.0, vWorldPos.x) * step(vWorldPos.x, 25.0) * step(-25.0, vWorldPos.z) * step(vWorldPos.z, 15.0) * step(vWorldPos.y, 23.0);
-    float inQIHQ = step(26.0, vWorldPos.x) * step(vWorldPos.x, 54.0) * step(42.0, vWorldPos.z) * step(vWorldPos.z, 68.0) * step(vWorldPos.y, 12.0);
+    float inQIHQ = step(26.0, vWorldPos.x) * step(vWorldPos.x, 54.0) * step(42.0, vWorldPos.z) * step(vWorldPos.z, 68.0) * step(vWorldPos.y, 15.2);
     float inCafe = step(-45.5, vWorldPos.x) * step(vWorldPos.x, -22.5) * step(44.5, vWorldPos.z) * step(vWorldPos.z, 67.5) * step(vWorldPos.y, 10.5);
     float inFed  = step(72.0, vWorldPos.x) * step(vWorldPos.x, 116.0) * step(-135.5, vWorldPos.z) * step(vWorldPos.z, -104.5) * step(vWorldPos.y, 14.0);
     float inFul  = step(-33.5, vWorldPos.x) * step(vWorldPos.x, -6.5) * step(-194.5, vWorldPos.z) * step(vWorldPos.z, -169.5) * step(vWorldPos.y, 24.0);
@@ -1684,6 +1684,81 @@ function buildTextures() {
     x.fillStyle = '#4ade80'; x.font = '800 14px monospace';
     x.fillText('PORT OUTFALL • BELLINI CELLAR • B1 SUBWAY • HQ • FED VAULT', 256, 104);
     out.sewerSign = makeTex(c, true);
+  }
+  // Step 54: 3F Engineering Floor — Linux File System Hierarchy Wallboard (512x256, Video 1: Kernel, Shell, /, /etc, /var, /home, /bin, /proc)
+  {
+    const c = document.createElement('canvas'); c.width = 512; c.height = 256; const x = c.getContext('2d');
+    x.fillStyle = '#060c14'; x.fillRect(0, 0, 512, 256);
+    x.strokeStyle = 'rgba(0,230,118,0.10)'; x.lineWidth = 1;
+    for (let gx = 0; gx < 512; gx += 24) { x.beginPath(); x.moveTo(gx, 0); x.lineTo(gx, 256); x.stroke(); }
+    for (let gy = 0; gy < 256; gy += 24) { x.beginPath(); x.moveTo(0, gy); x.lineTo(512, gy); x.stroke(); }
+    x.strokeStyle = '#00e676'; x.lineWidth = 4; x.strokeRect(4, 4, 504, 248);
+    x.fillStyle = '#0b1924'; x.fillRect(6, 6, 500, 32);
+    x.fillStyle = '#00e676'; x.font = '900 14px monospace'; x.textAlign = 'left'; x.textBaseline = 'middle';
+    x.fillText('QUANTINVESTS 3F // LINUX KERNEL & FILE SYSTEM ARCHITECTURE', 16, 22);
+    x.fillStyle = '#00f2fe'; x.textAlign = 'right'; x.font = '800 11px monospace';
+    x.fillText('ROOT (/)  •  PRESS [E]', 496, 22);
+    // Root node box
+    x.fillStyle = '#0d2b22'; x.fillRect(216, 48, 80, 30);
+    x.strokeStyle = '#00e676'; x.lineWidth = 2; x.strokeRect(216, 48, 80, 30);
+    x.fillStyle = '#e6fff4'; x.font = '900 14px monospace'; x.textAlign = 'center';
+    x.fillText('/ (ROOT)', 256, 63);
+    // Directory tree branches
+    const dirs = [
+      ['/bin',  'Commands', 44,  '#38bdf8'],
+      ['/etc',  'Configs',  128, '#f5c841'],
+      ['/var',  'Logs/Data',212, '#ff6b6b'],
+      ['/home', 'Users',    296, '#00e676'],
+      ['/proc', 'Kernel',   380, '#a855f7'],
+      ['/tmp',  'Scratch',  464, '#94a3b8']
+    ];
+    x.strokeStyle = 'rgba(0,242,254,0.65)'; x.lineWidth = 2;
+    x.beginPath(); x.moveTo(256, 78); x.lineTo(256, 98); x.moveTo(44, 98); x.lineTo(464, 98); x.stroke();
+    dirs.forEach(([d, sub, cx, col]) => {
+      x.strokeStyle = col; x.beginPath(); x.moveTo(cx, 98); x.lineTo(cx, 118); x.stroke();
+      x.fillStyle = '#0b1420'; x.fillRect(cx - 36, 118, 72, 44);
+      x.strokeStyle = col; x.lineWidth = 2; x.strokeRect(cx - 36, 118, 72, 44);
+      x.fillStyle = col; x.font = '900 13px monospace'; x.fillText(d, cx, 134);
+      x.fillStyle = '#cbd5e1'; x.font = '700 10px monospace'; x.fillText(sub, cx, 151);
+    });
+    // Architecture Stack Footer: Hardware -> Linux Kernel -> Shell -> Quant Apps
+    x.fillStyle = '#0a1622'; x.fillRect(18, 180, 476, 58);
+    x.strokeStyle = 'rgba(0,242,254,0.45)'; x.lineWidth = 1.5; x.strokeRect(18, 180, 476, 58);
+    const layers = [['HARDWARE', '#38bdf8', 78], ['LINUX KERNEL', '#00e676', 198], ['BASH SHELL', '#f5c841', 318], ['QUANT APPS', '#a855f7', 434]];
+    layers.forEach(([lbl, col, lx], i) => {
+      x.fillStyle = '#0e1d2c'; x.fillRect(lx - 50, 192, 100, 34);
+      x.strokeStyle = col; x.strokeRect(lx - 50, 192, 100, 34);
+      x.fillStyle = col; x.font = '900 11px monospace'; x.fillText(lbl, lx, 209);
+      if (i < 3) { x.fillStyle = '#94a3b8'; x.font = '900 14px monospace'; x.fillText('→', lx + 60, 209); }
+    });
+    out.linuxFsWall = makeTex(c, true);
+  }
+  // Step 54: 3F Engineering Floor — Live Linux Bash Terminal & 20-Command Monitor (512x256, Video 2)
+  {
+    const c = document.createElement('canvas'); c.width = 512; c.height = 256; const x = c.getContext('2d');
+    x.fillStyle = '#050a0f'; x.fillRect(0, 0, 512, 256);
+    x.strokeStyle = '#00f2fe'; x.lineWidth = 3; x.strokeRect(3, 3, 506, 250);
+    x.fillStyle = '#0d1a26'; x.fillRect(5, 5, 502, 26);
+    x.fillStyle = '#ff5f56'; x.beginPath(); x.arc(18, 18, 4.5, 0, Math.PI * 2); x.fill();
+    x.fillStyle = '#ffbd2e'; x.beginPath(); x.arc(32, 18, 4.5, 0, Math.PI * 2); x.fill();
+    x.fillStyle = '#27c93f'; x.beginPath(); x.arc(46, 18, 4.5, 0, Math.PI * 2); x.fill();
+    x.fillStyle = '#94a3b8'; x.font = '800 12px monospace'; x.textAlign = 'left'; x.textBaseline = 'middle';
+    x.fillText('quant@wallst-hq-3f: ~ (bash)', 64, 18);
+    const lines = [
+      ['$ pwd && ls -la /etc /var/log', '#00e676'],
+      ['/home/quant  ->  quant.conf  trading.log  .alpha_key', '#cbd5e1'],
+      ['$ cat /var/log/trading.log | grep ERROR', '#00f2fe'],
+      ['[ERR] PID 4092 rogue_arb_bot CPU 98.4% latency spike!', '#ff6b6b'],
+      ['$ chmod +x deploy.sh && ps aux && kill 4092', '#f5c841'],
+      ['[OK] Process 4092 terminated • permissions 755 locked', '#4ade80'],
+      ['$ df -h && sudo apt update && man grep', '#a855f7'],
+      ['3F LINUX CLUSTER READY • PRESS [E] TO RUN TASKS _', '#00f2fe']
+    ];
+    lines.forEach(([txt, col], idx) => {
+      x.fillStyle = col; x.font = (idx % 2 === 0 ? '800 ' : '700 ') + '12.5px monospace';
+      x.fillText(txt, 14, 52 + idx * 25);
+    });
+    out.linuxTermScreen = makeTex(c, true);
   }
   return out;
 }

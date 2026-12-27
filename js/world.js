@@ -324,6 +324,7 @@ const SPOTS = {
   apartment:   { x: 14.2, y: 14.0, z: 84.5, yaw: -0.34,   pitch: -0.04, orbit: [14, 16, 86, 0.72, 0.28, 48],  label: 'My Apartment (40 Broad 4B)', mode: 'fps' },
   qiHQ:        { x: 40,   y: 0.5,  z: 46,   yaw: Math.PI, pitch: 0.02, orbit: [40, 22, 55, 0.72, 0.30, 82],  label: 'QuantInvests.com HQ Interior', mode: 'fps' },
   qiHQ2F:      { x: 40,   y: 4.65, z: 45.1, yaw: Math.PI, pitch: -0.22,orbit: [40, 12, 55, 0.52, 0.42, 34],  label: 'QuantInvests HQ — 2F Glass Catwalk', mode: 'fps' },
+  qiHQ3F:      { x: 37.6, y: 9.0,  z: 46.2, yaw: Math.PI - 0.14, pitch: -0.04, orbit: [40, 14, 55, 0.55, 0.42, 30],  label: 'QuantInvests HQ — 3F Engineering Floor', mode: 'fps' },
   hwLab:       { x: 46.2, y: 0.5,  z: 49.6, yaw: 0.0,     pitch: -0.22,orbit: [46.2, 2.2, 47.0, 0.5, 0.48, 8], label: 'HQ Personal AI Hardware Workbench', mode: 'fps' },
   pipelineWall:{ x: 40,   y: 0.5,  z: 57.8, yaw: Math.PI, pitch: 0.04, orbit: [40, 6, 62, 0.25, 0.22, 24],   label: 'QuantInvests Pipeline Wall Screen', mode: 'fps' },
   cafe:        { x: -19.2,y: 0.24, z: 56.0, yaw: Math.PI/2,pitch: 0.04, orbit: [-34, 9, 56, 1.15, 0.32, 46],  label: 'Café Bellini (Mobster Lounge)', mode: 'fps' },
@@ -1614,16 +1615,135 @@ function buildManhattanWorld() {
       }
     }
 
-    // REF #1 — ARCHITECTURAL WARM TIMBER-SLAT CEILING LOUVERS + GOLDEN LINEAR LED CHANNELS (hidden cleanly in Int Cutaway!)
-    for (let cx = 28.8; cx <= 51.4; cx += 1.6) {
+    // REF #1 — ARCHITECTURAL WARM TIMBER-SLAT CEILING LOUVERS + GOLDEN LINEAR LED CHANNELS (clipped clear of NE 2F->3F stairwell!)
+    for (let cx = 28.8; cx <= 48.4; cx += 1.6) {
       addBox(exteriorShell, 'woodPanel', cx, 8.02, 55.0, 0.34, 0.46, 22.4, woodBaffle, { bottomFace: true });
     }
-    for (let cx = 29.6; cx <= 50.6; cx += 3.2) {
+    for (let cx = 29.6; cx <= 48.2; cx += 3.2) {
       addBox(exteriorShell, 'solid', cx, 7.82, 55.0, 0.12, 0.08, 21.6, qiAmber, { emissive: 1.0, bottomFace: true });
     }
     // Exposed Dark-Steel Structural Ceiling Cross-Beams
-    for (const bz of [47.2, 55.0, 62.6]) {
+    for (const bz of [53.2, 62.6]) {
       addBox(exteriorShell, 'solid', 40.0, 7.62, bz, 24.4, 0.24, 0.32, [0.08, 0.10, 0.14], { bottomFace: true });
+    }
+
+    // =========================================================================
+    // STEP 54 — DEDICATED 3F LINUX & SYSTEMS ENGINEERING FLOOR (Y = 9.0m..13.8m)
+    // Walkable 2F->3F Staircase (NE) + 1F<->3F Glass Express Elevator (NW) +
+    // 4 Interactive Engineering Bays (Linux File System Tree, Bash Pod, Ops Rack & Kernel Hub!)
+    // =========================================================================
+    const engY = 9.0;
+    const engGreen = [0.00, 0.90, 0.46];
+
+    // A. Walkable 2F -> 3F Steel & Emerald-LED Staircase along East Wall (X: 49.6..52.0, Z: 52.2 -> 46.0)
+    addStairs(baseWorld, 'solid', 49.6, 52.0, 52.2, 46.0, mezY, engY, 14, [0.14, 0.19, 0.25]);
+    addLimbSegment(baseWorld, 'solid', [49.55, mezY + 0.05, 52.2], [49.55, engY + 0.05, 46.0], 0.07, 0.07, 6, qiSteel);
+    addLimbSegment(baseWorld, 'solid', [49.55, mezY + 0.98, 52.2], [49.55, engY + 0.98, 46.0], 0.05, 0.05, 6, engGreen, 0.95);
+
+    // B. 1F <-> 3F Express Glass Engineering Elevator Call Pedestals (NW Entrance Bay X=33.8, Z=45.6)
+    for (const ey of [0.5, engY]) {
+      addBox(baseWorld, 'solid', 33.8, ey + 0.62, 45.6, 0.62, 1.24, 0.46, qiObs, { collide: true });
+      addBox(baseWorld, 'solid', 33.8, ey + 1.05, 45.85, 0.44, 0.28, 0.05, engGreen, { emissive: 1.0 });
+      addBox(baseWorld, 'solid', 33.8, ey + 0.04, 45.6, 1.10, 0.05, 0.95, engGreen, { emissive: 0.75 });
+    }
+    // Glass Express Elevator Column framing NW corner from 1F to 3F
+    addBox(baseWorld, 'porticoGlass', 33.8, 6.8, 44.3, 1.85, 12.6, 0.22, [0.58, 0.96, 0.84]);
+    addBox(baseWorld, 'solid', 32.85, 6.8, 44.3, 0.12, 12.6, 0.28, qiSteel);
+    addBox(baseWorld, 'solid', 34.75, 6.8, 44.3, 0.12, 12.6, 0.28, qiSteel);
+
+    // C. 3F Raised Dark-Slate Engineering Floor Slabs (exact stairwell cutout at X: 49.5..52.4, Z: 46.0..52.4!)
+    addBox(baseWorld, 'floorTile', 38.55, engY - 0.18, 55.0, 21.9, 0.36, 22.8, [0.13, 0.18, 0.24], { uvTile: 4, bottomFace: true });
+    addBox(baseWorld, 'floorTile', 50.95, engY - 0.18, 44.8,  2.9, 0.36,  2.4, [0.13, 0.18, 0.24], { uvTile: 4, bottomFace: true });
+    addBox(baseWorld, 'floorTile', 50.95, engY - 0.18, 59.4,  2.9, 0.36, 14.0, [0.13, 0.18, 0.24], { uvTile: 4, bottomFace: true });
+    floorZones.push({ minX: 27.6, maxX: 49.5, minZ: 43.6, maxZ: 66.4, y0: engY, y1: engY, axis: null });
+    floorZones.push({ minX: 49.5, maxX: 52.4, minZ: 43.6, maxZ: 46.1, y0: engY, y1: engY, axis: null });
+    floorZones.push({ minX: 49.5, maxX: 52.4, minZ: 52.3, maxZ: 66.4, y0: engY, y1: engY, axis: null });
+    // Sleek Emerald Glass Stairwell Guardrails around 3F NE opening
+    addBox(baseWorld, 'porticoGlass', 49.52, engY + 0.55, 49.2, 0.08, 1.05, 6.4, [0.56, 0.98, 0.80]);
+    addBox(baseWorld, 'solid',        49.52, engY + 1.08, 49.2, 0.10, 0.07, 6.4, engGreen, { emissive: 0.95 });
+    addBox(baseWorld, 'porticoGlass', 50.90, engY + 0.55, 52.38, 2.8, 1.05, 0.08, [0.56, 0.98, 0.80]);
+    addBox(baseWorld, 'solid',        50.90, engY + 1.08, 52.38, 2.8, 0.07, 0.10, engGreen, { emissive: 0.95 });
+
+    // D. 3F Panoramic Glass Curtain-Wall Exterior Envelope (Y = 9.0..13.8m) + Neon Exterior Floor Trim
+    addBox(baseWorld, 'solid',        40.0, engY + 0.45, 43.2, 26.4, 0.90, 0.90, [0.10, 0.14, 0.20], { collide: true });
+    addBox(baseWorld, 'porticoGlass', 40.0, engY + 2.65, 43.2, 25.2, 3.50, 0.45, [0.56, 0.88, 0.98], { collide: true, uvTile: 6 });
+    addBox(baseWorld, 'solid',        40.0, engY + 4.55, 43.2, 26.4, 0.45, 0.95, [0.08, 0.11, 0.17]);
+    addBox(baseWorld, 'solid',        40.0, engY + 0.02, 42.65, 26.6, 0.14, 0.12, engGreen, { emissive: 0.98 });
+    addBox(baseWorld, 'solid',        40.0, engY + 4.72, 42.65, 26.6, 0.12, 0.12, qiTeal, { emissive: 0.95 });
+    // West & East 3F Curtain Walls + Solid South Hero Wall
+    addBox(baseWorld, 'solid',        27.2, engY + 0.45, 55.0, 0.90, 0.90, 24.4, [0.10, 0.14, 0.20], { collide: true });
+    addBox(baseWorld, 'porticoGlass', 27.2, engY + 2.65, 55.0, 0.45, 3.50, 23.2, [0.56, 0.88, 0.98], { collide: true, uvTile: 6 });
+    addBox(baseWorld, 'solid',        52.8, engY + 0.45, 55.0, 0.90, 0.90, 24.4, [0.10, 0.14, 0.20], { collide: true });
+    addBox(baseWorld, 'porticoGlass', 52.8, engY + 2.65, 55.0, 0.45, 3.50, 23.2, [0.56, 0.88, 0.98], { collide: true, uvTile: 6 });
+    addBox(baseWorld, 'marble',       40.0, engY + 2.40, 66.8, 26.4, 4.80, 1.00, [0.12, 0.16, 0.22], { collide: true, uvTile: 8 });
+    // Corner Brushed-Steel Structural Columns on 3F
+    for (const [cx, cz] of [[27.4, 43.4],[52.6, 43.4],[27.4, 66.6],[52.6, 66.6],[32.0, 55.0],[48.0, 55.0]]) {
+      addBox(baseWorld, 'solid', cx, engY + 2.4, cz, 0.42, 4.8, 0.42, qiSteel);
+    }
+
+    // Glowing Emerald Floor Runway Strips guiding you across the 4 Engineering Bays
+    addBox(baseWorld, 'solid', 38.2, engY + 0.02, 55.0, 0.12, 0.03, 18.0, engGreen, { emissive: 0.92 });
+    addBox(baseWorld, 'solid', 41.8, engY + 0.02, 55.0, 0.12, 0.03, 18.0, qiTeal, { emissive: 0.92 });
+
+    // BAY 1 (South Hero Wall X=40, Z=65.8): Giant Linux File System Hierarchy Wallboard + 4 Directory Rack Pillars + Console!
+    addBox(baseWorld, 'solid',       40.0, engY + 2.35, 66.05, 15.6, 4.05, 0.30, qiObs);
+    addBox(baseWorld, 'linuxFsWall', 40.0, engY + 2.35, 65.86, 14.8, 3.70, 0.06, [1,1,1], { uvStretch: true, emissive: 0.96 });
+    addBox(baseWorld, 'solid',       40.0, engY + 4.38, 65.96, 15.8, 0.10, 0.36, engGreen, { emissive: 1.0 });
+    addBox(baseWorld, 'solid',       40.0, engY + 0.32, 65.96, 15.8, 0.10, 0.36, qiTeal, { emissive: 0.95 });
+    // 4 Glowing 3D Directory Node Pillars (/etc, /var, /home, /proc) flanking the File System Console
+    for (const [px, col] of [[31.8, qiAmber], [34.2, [1.0, 0.36, 0.36]], [45.8, engGreen], [48.2, qiViolet]]) {
+      addBox(baseWorld, 'solid', px, engY + 1.15, 63.8, 0.72, 2.30, 0.72, qiObs, { collide: true });
+      addBox(baseWorld, 'solid', px, engY + 2.32, 63.8, 0.78, 0.10, 0.78, col, { emissive: 1.0 });
+      addBox(baseWorld, 'solid', px, engY + 1.15, 63.42, 0.10, 1.95, 0.04, col, { emissive: 0.95 });
+    }
+    // Root (/) File System Interactive Console Pedestal (X=40.0, Z=61.8 — Press [E]!)
+    addBox(baseWorld, 'solid',           40.0, engY + 0.62, 61.8, 2.2, 1.24, 0.72, qiObs, { collide: true });
+    addBox(baseWorld, 'linuxTermScreen', 40.0, engY + 1.56, 61.8, 1.85, 0.86, 0.08, [1,1,1], { uvStretch: true, emissive: 0.96 });
+    addBox(baseWorld, 'solid',           40.0, engY + 0.04, 61.8, 2.8, 0.04, 1.4, engGreen, { emissive: 0.85 });
+
+    // BAY 2 (West Wing X=31.6..34.8, Z=52..60): Linux Command-Line Dev Pod (6 Dual-Monitor Bash Workstations!)
+    addBox(baseWorld, 'solid', 33.0, engY + 0.72, 55.6, 1.65, 0.10, 7.6, [0.06, 0.09, 0.13], { collide: true });
+    addBox(baseWorld, 'solid', 33.0, engY + 0.36, 52.2, 1.45, 0.68, 0.16, qiSteel);
+    addBox(baseWorld, 'solid', 33.0, engY + 0.36, 55.6, 1.45, 0.68, 0.16, qiSteel);
+    addBox(baseWorld, 'solid', 33.0, engY + 0.36, 59.0, 1.45, 0.68, 0.16, qiSteel);
+    addBox(baseWorld, 'solid', 33.0, engY + 0.79, 55.6, 0.08, 0.03, 7.4, engGreen, { emissive: 1.0 });
+    for (const tz of [52.8, 54.6, 56.4, 58.2]) {
+      addBox(baseWorld, 'linuxTermScreen', 33.0, engY + 1.12, tz, 0.08, 0.48, 0.82, [1,1,1], { uvStretch: true, emissive: 0.96 });
+      addBox(baseWorld, 'solid', 33.48, engY + 0.80, tz, 0.36, 0.03, 0.48, [0.14, 0.18, 0.22]); // Mechanical keyboard
+      addBox(baseWorld, 'solid', 32.52, engY + 0.80, tz, 0.36, 0.03, 0.48, [0.14, 0.18, 0.22]);
+      // Executive ergonomic engineering chairs
+      for (const chX of [31.55, 34.45]) {
+        addCylinder(baseWorld, 'solid', chX, engY + 0.22, tz, 0.04, 0.28, 0.42, 6, qiSteel);
+        addBox(baseWorld, 'solid', chX, engY + 0.46, tz, 0.56, 0.10, 0.54, leather);
+        addBox(baseWorld, 'solid', chX + (chX < 33 ? -0.24 : 0.24), engY + 0.88, tz, 0.10, 0.76, 0.48, leather);
+      }
+    }
+
+    // BAY 3 (East Wing X=46.8, Z=54..61): Linux Production Server Cluster (4 Glowing Blades + SysAdmin Console!)
+    for (let bi = 0; bi < 4; bi++) {
+      const bz = 54.2 + bi * 1.95;
+      addBox(baseWorld, 'solid', 47.4, engY + 1.25, bz, 1.35, 2.48, 1.45, [0.06, 0.08, 0.12], { collide: true });
+      addBox(baseWorld, 'solid', 46.70, engY + 2.38, bz, 0.06, 0.08, 1.32, bi === 2 ? [1.0, 0.32, 0.26] : engGreen, { emissive: 1.0 });
+      for (let lu = 0; lu < 5; lu++) {
+        addBox(baseWorld, 'solid', 46.70, engY + 0.55 + lu * 0.36, bz, 0.05, 0.06, 1.12, (bi === 2 && lu === 3) ? qiAmber : qiTeal, { emissive: 0.92 });
+      }
+    }
+    // East Ops SysAdmin Terminal Desk (X=45.3, Z=56.5 — Press [E]!)
+    addBox(baseWorld, 'solid',           45.3, engY + 0.56, 56.5, 0.95, 1.12, 1.65, qiObs, { collide: true });
+    addBox(baseWorld, 'linuxTermScreen', 45.4, engY + 1.44, 56.5, 0.08, 0.62, 1.22, [1,1,1], { uvStretch: true, emissive: 0.96 });
+
+    // BAY 4 (Center Hub X=40.0, Z=52.0): Central Linux Kernel Holo-Table & Engineering Tasks Terminal!
+    addCylinder(baseWorld, 'solid', 40.0, engY + 0.03, 52.0, 2.05, 2.05, 0.04, 14, qiObs);
+    addCylinder(baseWorld, 'solid', 40.0, engY + 0.05, 52.0, 1.88, 1.88, 0.03, 14, engGreen, 0.90);
+    addCylinder(baseWorld, 'solid', 40.0, engY + 0.52, 52.0, 1.05, 0.78, 0.94, 12, qiObs);
+    addCylinder(baseWorld, 'solid', 40.0, engY + 1.02, 52.0, 1.12, 1.12, 0.07, 12, engGreen, 0.95);
+    addEllipsoid(baseWorld, 'solid', 40.0, engY + 1.48, 52.0, 0.28, 0.28, 0.28, 0, engGreen, 1.0, 10, 6);
+    addBox(baseWorld, 'solid', 40.0, engY + 0.48, 52.0, 1.35, 0.88, 1.35, qiObs, { collide: true }); // Tucked inside pedestal!
+
+    // E. 3F Engineering Floor Roof Slab & Overhead Emerald/Cyan LED Ceiling Trusses (in exteriorShell -> Int Cutaway opens 3F!)
+    addBox(exteriorShell, 'solid', 40.0, engY + 4.92, 55.0, 26.6, 0.36, 24.6, [0.10, 0.13, 0.18], { bottomFace: true });
+    for (const lx of [32.8, 40.0, 47.2]) {
+      addBox(exteriorShell, 'solid', lx, engY + 4.68, 55.0, 0.18, 0.09, 20.4, lx === 40.0 ? engGreen : qiTeal, { emissive: 1.0, bottomFace: true });
     }
   }
 
@@ -3517,6 +3637,7 @@ function isModalOpen() {
     (typeof briefcaseModal !== 'undefined' && briefcaseModal && briefcaseModal.classList.contains('open')) ||
     (typeof geoModal !== 'undefined' && geoModal && geoModal.classList.contains('open')) ||
     (typeof subwayModal !== 'undefined' && subwayModal && subwayModal.classList.contains('open')) ||
+    (typeof engModal !== 'undefined' && engModal && engModal.classList.contains('open')) ||
     (typeof pipelineModal !== 'undefined' && pipelineModal && pipelineModal.classList.contains('open')) ||
     (typeof CompanionSystem !== 'undefined' && CompanionSystem.mode === 'ipad') ||
     (typeof StoryDialogue !== 'undefined' && StoryDialogue.open)
@@ -3529,6 +3650,7 @@ function closeAllModals(except) {
   if (except !== 'briefcase' && typeof briefcaseModal !== 'undefined' && briefcaseModal && briefcaseModal.classList.contains('open')) toggleBriefcaseModal(false);
   if (except !== 'geo' && typeof geoModal !== 'undefined' && geoModal && geoModal.classList.contains('open')) geoModal.classList.remove('open');
   if (except !== 'subway' && typeof subwayModal !== 'undefined' && subwayModal && subwayModal.classList.contains('open')) subwayModal.classList.remove('open');
+  if (except !== 'eng' && typeof engModal !== 'undefined' && engModal && engModal.classList.contains('open')) engModal.classList.remove('open');
   if (except !== 'pipeline' && typeof pipelineModal !== 'undefined' && pipelineModal && pipelineModal.classList.contains('open')) togglePipelineModal(false);
   if (except !== 'companion' && typeof CompanionSystem !== 'undefined' && CompanionSystem.mode === 'ipad') CompanionSystem.setMode('minimized');
   if (except !== 'story' && typeof StoryDialogue !== 'undefined' && StoryDialogue.open) StoryDialogue.close();

@@ -5,6 +5,26 @@ For plain-English instructions on how to tweak any visual or gameplay setting ad
 
 ---
 
+## Step 54 — Dedicated 3F Linux & Systems Engineering Floor inside QuantInvests HQ (Interactive Bash Terminal, Virtual File System & 8 Engineering Tasks)
+- **What changed:**
+  - **Brand-New Walkable 3rd Story inside QuantInvests.com HQ (`Y = 9.0m..13.8m` in `js/world.js`, `js/graphics.js`, `js/main.js`, `js/story.js`)**:
+    - Built a full dedicated **3F Linux & Systems Engineering Floor** right above the 2F Glass Catwalk Atrium, accessible via a walkable **2F → 3F Steel & Emerald-LED Staircase** (NE stairwell cutout + emerald glass guardrails), a glowing **1F ↔ 3F Express Glass Elevator (`[E]`)** in the NW bay, and a new **`HQ 3F Engineering Floor`** (`3F LINUX`) Jump List spot (`SPOTS.qiHQ3F`).
+    - Added 2 new `512×256` procedural textures (`TEX.linuxFsWall` — Root `/` File System Hierarchy & Kernel → Shell → Quant Apps stack; `TEX.linuxTermScreen` — live emerald-phosphor Bash terminal) and expanded `inQIHQ` interior lighting to `Y < 15.2m`.
+    - Furnished **4 interactive 3F Engineering Bays** + **2 live 3D Systems Engineers** (`Linus Reyes`, `Priya Nair`):
+      1. **Bay 1 (South Wall):** Giant `14.8m × 3.7m` **Linux File System Tree Wallboard**, 4 glowing Directory Node Pillars (`/etc`, `/var`, `/home`, `/proc`), and interactive Root `/` Console (`[E]`).
+      2. **Bay 2 (West Wing):** **Bash Command-Line Dev Pod** (8 dual-sided workstations with mechanical keyboards, emerald desk spine & ergonomic chairs).
+      3. **Bay 3 (East Wing):** **4 Linux Production Cluster Blades (`quant-node-01..04`)** + SysAdmin Ops Terminal (`[E]`).
+      4. **Bay 4 (Center Hub):** **Linux Kernel Holo-Table** with levitating emerald Kernel Core orb (`[E]`).
+    - Shifted HQ Tier 1–4 rooftop structures and `PowerGridSystem` rooftop solar panels / wind turbines cleanly above the new `Y = 14.0m` 3F roof (`exteriorShell` pops off cleanly in `Int Cutaway`).
+  - **Interactive Bash Shell, Virtual Linux File System & 8 Progressive Tasks (`EngFloorSystem` / `#eng-modal` in `js/story.js`, `index.html`, `styles.css`)**:
+    - Built a real interactive simulated Linux shell (`quant@wallst-hq:~$`) supporting **all 20 essential commands** (`pwd`, `ls [-la]`, `cd`, `mkdir`, `touch`, `cp`, `mv`, `rm`, `cat`, `less`, `tail`, `head`, `grep`, pipes `|`, `find`, `chmod`, `sudo`, `apt`, `ps [aux]`, `kill`, `df [-h]`, `man`, plus `tree`, `uname`, `whoami`, `&&`, command history `↑`/`↓`, and 1-click Quick-Run chips).
+    - Created **8 progressive tasks** covering **Linux Basics & File System (`/` → `/etc`, `/var/log`, `/home/quant`, `/bin`, `/proc`, `/tmp`)** and **20 Must-Know Linux Commands** (including isolating `PID 4092 rogue_arb_bot` via `cat /var/log/trading.log | grep ERROR`, finding hidden `.alpha_key`, `chmod +x deploy.sh`, `kill 4092`, `df -h`, `sudo apt update`, and `man`), awarding Scrap, Tech, NVDA GPUs, Optical Fiber, AUM, and a permanent **`+20% HQ Engineering Yield`** buff on 8/8 certification (persisted in `localStorage`, assets bumped to `?v=65`).
+    - Included dedicated **`🌲 Linux File System Tree (Video 1)`** and **`📚 20 Must-Know Commands (Video 2)`** interactive study tabs inside `#eng-modal`.
+- **Files touched:** `js/graphics.js`, `js/world.js`, `js/story.js`, `js/main.js`, `index.html`, `styles.css`, `CHANGELOG.md`, `PROJECT_STATUS.md`, `TODO.md`.
+- **How to test:** Hard-refresh **http://127.0.0.1:8123/** (`Ctrl+Shift+R`, `?v=65`), click **`HQ 3F Engineering Floor`** (`3F LINUX`) in the Jump List (or take the 1F Express Elevator / 2F NE stairs), walk up to the Central Kernel Holo-Table, press **`[E]`**, and type real Linux commands (`pwd && ls /`, `cat /etc/quant.conf`, `cat /var/log/trading.log | grep ERROR`, `ps aux`, `kill 4092`) or click Quick-Run chips to complete all 8 engineering tasks!
+
+---
+
 ## Step 53 — Nano Banana Look-Dev WebGL1 Graphics & Shader Upgrade (Anisotropic Filtering, Wet-Asphalt Reflections, Aerial Scattering, Stylized Cloud Ribbons & Glass Fresnel)
 - **What changed:**
   - **Anisotropic Texture Filtering (`makeTex()` in `js/graphics.js`):** Enabled `EXT_texture_filter_anisotropic` (up to `8×`) across all procedural textures, eliminating grazing-angle blur on asphalt lane lines, zebra crosswalks, granite sidewalks, and bridge decks.

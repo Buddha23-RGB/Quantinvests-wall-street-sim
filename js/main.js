@@ -690,7 +690,8 @@ function frame(now) {
     const py = camMode === 'fps' ? player.footY : orbit.targetY;
     const pz = camMode === 'fps' ? player.z : orbit.targetZ;
     const inApt4B = (py > 12 && px > -4 && px < 22 && pz > 80 && pz < 104);
-    const flr = camMode !== 'fps' ? camMode.toUpperCase() : (py < -7.2 ? 'B2 SEWER' : py < -2.5 ? 'B1 SUBWAY' : py > 55 ? '16F ROOF' : inApt4B ? '4F APT' : py > 12 ? 'BRIDGE' : py > 4.2 ? '2F' : py > 0.8 ? '1F' : 'STREET');
+    const inHQ3F  = (py >= 8.2 && py < 14.2 && px > 26 && px < 54 && pz > 42 && pz < 68);
+    const flr = camMode !== 'fps' ? camMode.toUpperCase() : (py < -7.2 ? 'B2 SEWER' : py < -2.5 ? 'B1 SUBWAY' : py > 55 ? '16F ROOF' : inApt4B ? '4F APT' : inHQ3F ? '3F ENG' : py > 12 ? 'BRIDGE' : py > 4.2 ? '2F' : py > 0.8 ? '1F' : 'STREET');
     if (hudDom.perfBadge) hudDom.perfBadge.textContent = `XYZ (${Math.round(px)}, ${py.toFixed(1)}, ${Math.round(pz)}) ${flr} • LOD: ${(totalTris/1000).toFixed(1)}k tris • ${Math.round(fpsF/fpsT)} FPS`;
     fpsF = 0; fpsT = 0;
   }
@@ -1226,7 +1227,7 @@ function frame(now) {
   if (typeof PowerGridSystem !== 'undefined') {
     const pg = PowerGridSystem;
     const hqTier = typeof QuantHQSystem !== 'undefined' ? QuantHQSystem.getTier() : 1;
-    const roofY = hqTier === 1 ? 8.85 : (hqTier === 2 ? 26.85 : (hqTier === 3 ? 61.9 : 88.0));
+    const roofY = hqTier === 1 ? 14.85 : (hqTier === 2 ? 27.85 : (hqTier === 3 ? 61.9 : 88.0));
     // 1. Rooftop Large Solar Panels (20 rW each) mounted along QuantInvests HQ roof edge!
     for (let i = 0; i < pg.solar; i++) {
       const sx = 32.5 + i * 5.0, sz = 49.0;
@@ -1465,10 +1466,12 @@ function frame(now) {
     if (rx > 4.8 && rx < 23.2 && rz > 75.8 && rz < 96.2 && player.footY >= 12.0 && player.footY < 19.5) {
       roomName = '40 BROAD ST — MY APARTMENT (LOFT 4B) • OVERLOOKING HQ & FED RESERVE';
     }
-    else if (rx > 27 && rx < 53 && rz > 43 && rz < 67 && player.footY >= 0 && player.footY < 10) {
-      roomName = player.footY >= 3.5
-        ? 'QUANTINVESTS.COM HQ — 2F GLASS CATWALK & TRADING GALLERY'
-        : `QUANTINVESTS.COM HQ — ${QuantHQSystem.built.aiCore ? 'AI AUTONOMOUS CORE ONLINE' : '1F EXECUTIVE TRADING FLOOR'}`;
+    else if (rx > 27 && rx < 53 && rz > 43 && rz < 67 && player.footY >= 0 && player.footY < 14.2) {
+      roomName = player.footY >= 8.2
+        ? 'QUANTINVESTS.COM HQ — 3F LINUX & SYSTEMS ENGINEERING FLOOR'
+        : (player.footY >= 3.5
+          ? 'QUANTINVESTS.COM HQ — 2F GLASS CATWALK & TRADING GALLERY'
+          : `QUANTINVESTS.COM HQ — ${QuantHQSystem.built.aiCore ? 'AI AUTONOMOUS CORE ONLINE' : '1F EXECUTIVE TRADING FLOOR'}`);
       if (typeof MissionSystem !== 'undefined') MissionSystem.markFlag('visitedHQ');
     }
     else if (rx > -44.5 && rx < -23.5 && rz > 45.5 && rz < 66.5 && player.footY >= 0 && player.footY < 6) {
@@ -1688,6 +1691,24 @@ function frame(now) {
         const dockDist = Math.hypot(32.32 - player.x, 64.05 - player.z);
         if (dockDist <= 12) {
           projTag(32.32, 2.08, 64.05, dockDist, true, dockDist < 3.6, dockDist < 3.6 ? 'AI COMPANION iPAD DOCK' : `AI iPAD DESK DOCK • ${Math.round(dockDist)}m`, 'TO OPEN');
+        }
+        const elDist = Math.hypot(33.8 - player.x, 45.6 - player.z);
+        if (elDist <= 12) {
+          projTag(33.8, 2.0, 45.6, elDist, true, elDist < 3.0, '3F LINUX ENGINEERING ELEVATOR', 'TO RIDE UP');
+        }
+      }
+      if (player.footY >= 8.0 && player.footY < 14.0 && player.x > 26 && player.x < 54 && player.z > 42 && player.z < 68) {
+        const done3F = typeof EngFloorSystem !== 'undefined' ? EngFloorSystem.getCompletedCount() : 0;
+        const engPoints = [
+          [40.0, 11.2, 52.0, `LINUX KERNEL HUB (${done3F}/8 TASKS)`, 'TO OPEN TERMINAL', 3.8],
+          [40.0, 11.0, 61.8, 'ROOT (/) FILE SYSTEM TREE', 'TO EXPLORE', 3.8],
+          [33.4, 10.6, 55.5, 'BASH COMMAND-LINE DEV POD', 'TO RUN BASH', 3.8],
+          [45.3, 10.9, 56.5, 'LINUX OPS & 20-COMMAND GUIDE', 'TO INSPECT', 3.8],
+          [33.8, 10.5, 45.6, 'EXPRESS ELEVATOR → 1F HQ', 'TO RIDE DOWN', 3.0]
+        ];
+        for (const [ex, ey, ez, lbl, verb, rng] of engPoints) {
+          const d = Math.hypot(ex - player.x, ez - player.z);
+          if (d <= 16) projTag(ex, ey, ez, d, true, d < rng, d < rng ? lbl : `${lbl} • ${Math.round(d)}m`, verb);
         }
       }
       if (typeof SurvivalSystem !== 'undefined') {

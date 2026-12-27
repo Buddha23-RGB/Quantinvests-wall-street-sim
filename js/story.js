@@ -221,6 +221,28 @@ function getInteractable() {
     consider(40.0, 61.4, 0.35, { type: 'pipeline-wall', label: 'ENTER QUANTINVESTS 2D / 3D PIPELINE MAP SCREEN [P]' });
   }
 
+  // 10B-2. QuantInvests HQ 1F <-> 3F Express Glass Elevator & 3F Linux Systems Engineering Floor Consoles (Y = 9.0m)!
+  if (Math.hypot(px - 33.8, pz - 45.6) < 3.0 && Math.abs(py - 0.5) < 2.0) {
+    consider(33.8, 45.6, 0.45, { type: 'hq-elev-up', label: 'RIDE EXPRESS ELEVATOR UP → 3F LINUX ENGINEERING FLOOR [E]' });
+  }
+  if (Math.hypot(px - 33.8, pz - 45.6) < 3.0 && Math.abs(py - 9.0) < 2.2) {
+    consider(33.8, 45.6, 0.45, { type: 'hq-elev-down', label: 'RIDE EXPRESS ELEVATOR DOWN → 1F HQ TRADING FLOOR [E]' });
+  }
+  if (py >= 7.8 && py < 14.0) {
+    if (Math.hypot(px - 40.0, pz - 52.0) < 3.8) {
+      consider(40.0, 52.0, 0.65, { type: 'eng-hub', label: 'OPEN 3F LINUX ENGINEERING TERMINAL & TASKS [E]' });
+    }
+    if (Math.hypot(px - 40.0, pz - 61.8) < 3.8) {
+      consider(40.0, 61.8, 0.65, { type: 'eng-fs', label: 'EXPLORE LINUX ROOT (/) FILE SYSTEM ARCHITECTURE [E]' });
+    }
+    if (Math.hypot(px - 33.4, pz - 55.5) < 3.8) {
+      consider(33.4, 55.5, 0.60, { type: 'eng-bash', label: 'LAUNCH 3F BASH COMMAND-LINE WORKBENCH [E]' });
+    }
+    if (Math.hypot(px - 45.3, pz - 56.5) < 3.8) {
+      consider(45.3, 56.5, 0.60, { type: 'eng-ops', label: 'OPEN 3F LINUX PRODUCTION OPS & 20-COMMAND GUIDE [E]' });
+    }
+  }
+
   // 10C. Café Bellini — Mobster Espresso Counter, Don Sal Back-Room Boss & Vinny Sidewalk Lookout
   if (Math.hypot(px - (-29.0), pz - 53.0) < 3.6 && Math.abs(py - 0.4) < 1.8) {
     consider(-29.0, 53.0, 0.55, { type: 'cafe-barista', label: 'TALK TO MARCO — ORDER DOUBLE ESPRESSO & RUMORS [E]' });
@@ -441,6 +463,16 @@ function doInteract() {
     }
   } else if (t.type === 'pipeline-wall') {
     if (typeof togglePipelineModal === 'function') togglePipelineModal(true);
+  } else if (t.type === 'hq-elev-up') {
+    rideElevator(35.8, 9.0, 46.8, Math.PI, 'QUANTINVESTS HQ — 3F LINUX ENGINEERING FLOOR');
+  } else if (t.type === 'hq-elev-down') {
+    rideElevator(36.0, 0.5, 46.5, Math.PI, 'QUANTINVESTS HQ — 1F TRADING FLOOR');
+  } else if (t.type === 'eng-hub' || t.type === 'eng-bash') {
+    if (typeof EngFloorSystem !== 'undefined') EngFloorSystem.open('term');
+  } else if (t.type === 'eng-fs') {
+    if (typeof EngFloorSystem !== 'undefined') EngFloorSystem.open('fs');
+  } else if (t.type === 'eng-ops') {
+    if (typeof EngFloorSystem !== 'undefined') EngFloorSystem.open('cmds');
   } else if (t.type === 'cafe-barista') {
     if (typeof StoryDialogue !== 'undefined') StoryDialogue.openSpeaker('marco');
   } else if (t.type === 'cafe-don') {
@@ -1880,29 +1912,29 @@ const QuantHQSystem = {
     }
 
     if (tier === 1) {
-      addBox(gTop, 'marble', 40.0, 8.3, 55.0, 26.8, 0.9, 24.8, [0.58, 0.36, 0.28], { bottomFace: true });
+      addBox(gTop, 'marble', 40.0, 14.35, 55.0, 26.8, 0.85, 24.8, [0.16, 0.22, 0.30], { bottomFace: true });
     } else if (tier === 2) {
-      addBox(gTop, 'qiGlass', 40.0, 17.0, 55.0, 25.0, 18.0, 23.0, [0.95, 1.0, 1.0], { uvTile: 12 });
-      addBox(gTop, 'solid', 40.0, 26.4, 55.0, 25.8, 0.8, 23.8, teal, { emissive: 0.85 });
-      addBox(gTop, 'qiBrand', 40.0, 22.0, 43.3, 18.0, 5.5, 0.3, [1,1,1], { uvStretch: true, emissive: 0.75 });
+      addBox(gTop, 'qiGlass', 40.0, 20.5, 55.0, 25.0, 13.0, 23.0, [0.95, 1.0, 1.0], { uvTile: 12 });
+      addBox(gTop, 'solid', 40.0, 27.4, 55.0, 25.8, 0.8, 23.8, teal, { emissive: 0.85 });
+      addBox(gTop, 'qiBrand', 40.0, 22.5, 43.3, 18.0, 5.5, 0.3, [1,1,1], { uvStretch: true, emissive: 0.75 });
     } else if (tier === 3) {
-      addBox(gTop, 'qiGlass', 40.0, 28.0, 55.0, 25.0, 40.0, 23.0, [1,1,1], { uvTile: 14 });
+      addBox(gTop, 'qiGlass', 40.0, 31.0, 55.0, 25.0, 34.0, 23.0, [1,1,1], { uvTile: 14 });
       addBox(gTop, 'qiGlass', 40.0, 54.0, 55.0, 19.5, 14.0, 18.0, [1,1,1], { uvTile: 12 });
       for (const fx of [27.3, 52.7]) {
-        addBox(gTop, 'solid', fx, 28.0, 43.3, 0.65, 40.0, 0.65, teal, { emissive: 0.95 });
-        addBox(gTop, 'solid', fx, 28.0, 66.7, 0.65, 40.0, 0.65, teal, { emissive: 0.95 });
+        addBox(gTop, 'solid', fx, 31.0, 43.3, 0.65, 34.0, 0.65, teal, { emissive: 0.95 });
+        addBox(gTop, 'solid', fx, 31.0, 66.7, 0.65, 34.0, 0.65, teal, { emissive: 0.95 });
       }
       addBox(gTop, 'solid', 40.0, 61.4, 55.0, 20.4, 0.9, 18.8, teal, { emissive: 0.95 });
       addBox(gTop, 'qiBrand', 40.0, 44.0, 43.2, 22.0, 7.5, 0.4, [1,1,1], { uvStretch: true, emissive: 0.85 });
     } else if (tier === 4) {
-      addBox(gTop, 'qiGlass', 40.0, 32.0, 55.0, 25.4, 48.0, 23.4, [1,1,1], { uvTile: 14 });
+      addBox(gTop, 'qiGlass', 40.0, 35.0, 55.0, 25.4, 42.0, 23.4, [1,1,1], { uvTile: 14 });
       addBox(gTop, 'solid', 40.0, 56.5, 55.0, 28.4, 1.2, 26.4, teal, { emissive: 0.95 });
       addBox(gTop, 'qiGlass', 40.0, 72.0, 55.0, 19.6, 30.0, 18.4, [1,1,1], { uvTile: 12 });
       addBox(gTop, 'solid', 40.0, 87.4, 55.0, 21.0, 1.0, 19.6, teal, { emissive: 1.0 });
       addHippedRoof(gTop, 'qiGlass', 40.0, 88.0, 55.0, 18.0, 16.5, 7.0, 6.5, 9.0, [0.8, 1.0, 0.96]);
       addCylinder(gTop, 'solid', 40.0, 108.0, 55.0, 0.4, 1.6, 24.0, 8, teal, 1.0);
       for (const fx of [27.2, 52.8]) for (const fz of [43.2, 66.8]) {
-        addBox(gTop, 'solid', fx, 32.0, fz, 0.85, 48.0, 0.85, teal, { emissive: 1.0 });
+        addBox(gTop, 'solid', fx, 35.0, fz, 0.85, 42.0, 0.85, teal, { emissive: 1.0 });
       }
       addBox(gTop, 'qiBrand', 40.0, 68.0, 45.5, 22.0, 9.5, 0.5, [1,1,1], { uvStretch: true, emissive: 0.95 });
       addBox(gTop, 'qiBrand', 29.8, 68.0, 55.0, 20.0, 9.5, 0.5, [1,1,1], { rotY: Math.PI/2, uvStretch: true, emissive: 0.95 });
@@ -2018,7 +2050,8 @@ const QuantHQSystem = {
     const suitBonus = (typeof SurvivalSystem !== 'undefined' && SurvivalSystem.gearId === 'suit') ? 1.15 : 1.0;
     const powerBonus = (typeof PowerGridSystem !== 'undefined' && PowerGridSystem.getYieldMultiplier) ? PowerGridSystem.getYieldMultiplier() : 1.0;
     const allyBonus = (typeof SafehouseSystem !== 'undefined' && SafehouseSystem.allies[0] && SafehouseSystem.allies[0].auth) ? 1.10 : 1.0;
-    const passiveMult = (typeof MarketEventSystem !== 'undefined' ? MarketEventSystem.getPassiveMult() : (reg.passiveMult || 1)) * suitBonus * powerBonus * allyBonus;
+    const engBonus = (typeof EngFloorSystem !== 'undefined' && EngFloorSystem.getYieldMultiplier) ? EngFloorSystem.getYieldMultiplier() : 1.0;
+    const passiveMult = (typeof MarketEventSystem !== 'undefined' ? MarketEventSystem.getPassiveMult() : (reg.passiveMult || 1)) * suitBonus * powerBonus * allyBonus * engBonus;
     const pps = Math.round(this.getPassivePerSec() * passiveMult);
     if (pps > 0) {
       this.passiveTimer += dt;
@@ -2765,12 +2798,14 @@ const NPCSystem = {
     { id: 'mob_marco', name: 'Marco Conti',           role: 'Espresso Enforcer',x: -32.1, y: 0.40, z: 53.0, rotY:  Math.PI / 2, patrol: false, suit: [0.16, 0.15, 0.15], tie: [0.85, 0.68, 0.22], fedora: [0.18, 0.15, 0.13] },
     { id: 'mob_vinny', name: 'Vinny "Two-Ticks"',     role: 'Sidewalk Lookout', x: -20.6, y: 0.24, z: 51.0, ax: -20.6, az: 48.0, bx: -20.6, bz: 63.5, t: 0.2, dir: 1, spd: 0.09, patrol: true, suit: [0.14, 0.15, 0.19], tie: [0.74, 0.14, 0.18], fedora: [0.12, 0.12, 0.14] }
   ],
-  // Live 3D QuantInvests.com Trading Floor Analysts (1F Trading Benches + 2F Glass Catwalk Mezzanine!)
+  // Live 3D QuantInvests.com Trading Floor Analysts (1F, 2F Catwalk & 3F Linux Systems Engineering Floor!)
   hqTraders: [
     { id: 'qt_1f_w', name: 'Elena Vance (Quant PM)',   x: 33.1, y: 0.50, z: 54.7, rotY:  Math.PI / 2, patrol: false, suit: [0.10, 0.14, 0.22], accent: [0.00, 0.95, 1.00] },
     { id: 'qt_1f_e', name: 'Marcus Chen (Execution)',  x: 46.9, y: 0.50, z: 56.5, rotY: -Math.PI / 2, patrol: false, suit: [0.12, 0.13, 0.18], accent: [1.00, 0.74, 0.18] },
     { id: 'qt_2f_n', name: 'Aria Patel (2F Risk Lead)',x: 38.0, y: 4.65, z: 45.0, ax: 33.0, az: 45.0, bx: 47.0, bz: 45.0, t: 0.3, dir: 1, spd: 0.11, patrol: true, suit: [0.09, 0.15, 0.24], accent: [0.00, 0.96, 0.62] },
-    { id: 'qt_2f_e', name: 'Devon Park (2F AI Ops)',   x: 49.6, y: 4.65, z: 54.0, ax: 49.6, az: 48.0, bx: 49.6, bz: 60.5, t: 0.5, dir: 1, spd: 0.10, patrol: true, suit: [0.13, 0.12, 0.20], accent: [0.66, 0.38, 0.98] }
+    { id: 'qt_2f_e', name: 'Devon Park (2F AI Ops)',   x: 49.6, y: 4.65, z: 56.5, ax: 49.6, az: 53.2, bx: 49.6, bz: 61.2, t: 0.5, dir: 1, spd: 0.10, patrol: true, suit: [0.13, 0.12, 0.20], accent: [0.66, 0.38, 0.98] },
+    { id: 'qt_3f_w', name: 'Linus Reyes (3F Kernel)',  x: 31.2, y: 9.00, z: 56.4, rotY:  Math.PI / 2, patrol: false, suit: [0.08, 0.15, 0.14], accent: [0.00, 0.92, 0.48] },
+    { id: 'qt_3f_e', name: 'Priya Nair (3F Linux SRE)',x: 44.0, y: 9.00, z: 56.0, ax: 44.0, az: 52.4, bx: 44.0, bz: 60.6, t: 0.4, dir: 1, spd: 0.09, patrol: true, suit: [0.09, 0.14, 0.20], accent: [0.00, 0.95, 1.00] }
   ],
   reset() {
     this.scientists.forEach(s => { s.alive = true; s.t = 0; });
@@ -3322,6 +3357,7 @@ const SaveSystem = {
     if (typeof FishingSystem !== 'undefined') FishingSystem.reset();
     if (typeof SafehouseSystem !== 'undefined') SafehouseSystem.reset();
     if (typeof TradeDeskSystem !== 'undefined') TradeDeskSystem.reset();
+    if (typeof EngFloorSystem !== 'undefined') EngFloorSystem.reset();
     MonumentSystem.reset();
     showToast('🔄 RUN RESET — Back in 40 Broad St Apartment 4B, puzzles & missions restored!');
   },
@@ -6083,6 +6119,686 @@ if (swClose) swClose.onclick = () => SubwayPicker.close();
 const swMap = document.getElementById('subway-open-map');
 if (swMap) swMap.onclick = () => { SubwayPicker.close(); toggleMap(true); };
 if (subwayModal) subwayModal.onclick = e => { if (e.target === subwayModal) SubwayPicker.close(); };
+
+// =========================================================================
+// 19. QUANTINVESTS HQ — 3F LINUX & SYSTEMS ENGINEERING FLOOR (Step 54!)
+// Inspired by Simple Stacks:
+//   Video 1 (a7_8o-aswbk): Linux Basics & File System (Kernel, Distros, /, /etc, /var, /home, Paths)
+//   Video 2 (ry4wZH3VYV4): 20 Must-Know Linux Commands (pwd, ls, cd, mkdir, touch, cp, mv, rm,
+//                          cat, less, tail, grep, pipes |, find, chmod, sudo, apt, ps, kill, df, man)
+// =========================================================================
+const engModal = document.getElementById('eng-modal');
+const ENG_STORAGE_KEY = 'quantinvests_eng3f_v1';
+
+const ENG_FS_DIRS = [
+  { path: '/',          role: 'Root Directory',        color: '#00e676', desc: 'The top of the entire inverted Linux file system tree. Every drive, config, log, and user folder branches down from / (no C:\\ drive letters!).', sampleCmd: 'ls /' },
+  { path: '/bin',       role: 'Essential Binaries',    color: '#38bdf8', desc: 'Core executable programs available to all users (ls, cp, mv, cat, grep, bash). Runs even in single-user recovery mode.', sampleCmd: 'ls /bin' },
+  { path: '/etc',       role: 'System Configurations', color: '#f5c841', desc: 'Plain-text configuration files for the OS and servers (hostname, hosts, quant.conf, nginx, ssh). Think "Editable Text Config".', sampleCmd: 'cat /etc/quant.conf' },
+  { path: '/var/log',   role: 'Variable Data & Logs',  color: '#ff6b6b', desc: 'Files that grow continuously while the system runs — application logs, trading feed telemetry, databases, and queues.', sampleCmd: 'tail /var/log/trading.log' },
+  { path: '/home/quant',role: 'User Home Workspace',   color: '#4ade80', desc: 'Personal directory (~) for user scripts, repos, and hidden dotfiles (like .bashrc or .alpha_key) revealed via ls -a.', sampleCmd: 'ls -la /home/quant' },
+  { path: '/proc',      role: 'Virtual Kernel Info',   color: '#a855f7', desc: 'In-memory virtual files created live by the Linux Kernel exposing CPU cores, RAM, uptime, and running process IDs.', sampleCmd: 'cat /proc/cpuinfo' },
+  { path: '/tmp',       role: 'Temporary Scratch',     color: '#94a3b8', desc: 'World-writable scratch directory for ephemeral build artifacts and temporary sockets (cleared on reboot).', sampleCmd: 'ls /tmp' }
+];
+
+const ENG_20_COMMANDS = [
+  { cat: 'Navigation', cmd: 'pwd',   syntax: 'pwd',                           desc: 'Print Working Directory — shows your exact absolute path in the tree.' },
+  { cat: 'Navigation', cmd: 'ls',    syntax: 'ls -la /home/quant',            desc: 'List directory contents (-l permissions/sizes, -a hidden dotfiles).' },
+  { cat: 'Navigation', cmd: 'cd',    syntax: 'cd /etc  |  cd ..  |  cd ~',    desc: 'Change Directory using absolute (/etc) or relative (..) paths.' },
+  { cat: 'Files',      cmd: 'mkdir', syntax: 'mkdir alpha',                   desc: 'Make a new directory inside your current or target path.' },
+  { cat: 'Files',      cmd: 'touch', syntax: 'touch bot.sh',                  desc: 'Create an empty file (or update an existing file\'s timestamp).' },
+  { cat: 'Files',      cmd: 'cp',    syntax: 'cp deploy.sh deploy.bak',       desc: 'Copy a file from source path to destination path.' },
+  { cat: 'Files',      cmd: 'mv',    syntax: 'mv bot.sh alpha/bot.sh',        desc: 'Move or rename a file or directory.' },
+  { cat: 'Files',      cmd: 'rm',    syntax: 'rm /tmp/session.tmp',           desc: 'Remove (delete) a file permanently from the filesystem.' },
+  { cat: 'Reading',    cmd: 'cat',   syntax: 'cat /etc/quant.conf',           desc: 'Concatenate & print the full contents of a file to stdout.' },
+  { cat: 'Reading',    cmd: 'less',  syntax: 'less /var/log/trading.log',     desc: 'Page through long log files without flooding your terminal.' },
+  { cat: 'Reading',    cmd: 'tail',  syntax: 'tail /var/log/trading.log',     desc: 'Inspect the last lines of a file (essential for live server logs!).' },
+  { cat: 'Search',     cmd: 'grep',  syntax: 'grep ERROR /var/log/trading.log',desc: 'Search lines matching a text pattern inside files or piped output.' },
+  { cat: 'Search',     cmd: '|',     syntax: 'cat /var/log/trading.log | grep ERROR', desc: 'Pipe operator — sends stdout of one command into stdin of the next.' },
+  { cat: 'Search',     cmd: 'find',  syntax: 'find / -name "*.key"',          desc: 'Recursively search the filesystem tree by filename pattern.' },
+  { cat: 'Permissions',cmd: 'chmod', syntax: 'chmod +x /home/quant/deploy.sh',desc: 'Change Mode — grant read (r), write (w), or execute (x) permissions.' },
+  { cat: 'Admin',      cmd: 'sudo',  syntax: 'sudo apt update',               desc: 'Superuser Do — elevate privileges to execute admin commands as root.' },
+  { cat: 'Admin',      cmd: 'apt',   syntax: 'sudo apt update',               desc: 'Debian/Ubuntu package manager for updating & installing Linux software.' },
+  { cat: 'Monitoring', cmd: 'ps',    syntax: 'ps aux',                        desc: 'Process Status — snapshot all running processes, PIDs & CPU usage.' },
+  { cat: 'Monitoring', cmd: 'kill',  syntax: 'kill 4092',                     desc: 'Send a termination signal to stop a misbehaving process by PID.' },
+  { cat: 'Monitoring', cmd: 'df',    syntax: 'df -h',                         desc: 'Disk Free — inspect mounted storage capacity in human-readable GB.' },
+  { cat: 'Docs',       cmd: 'man',   syntax: 'man grep',                      desc: 'Manual Pages — open built-in Linux documentation for any command.' }
+];
+
+const ENG_TASKS = [
+  {
+    id: 'fs_root', num: 1, video: 'Video 1 • File System',
+    title: 'Orient in Linux Root (/)',
+    goal: 'Run pwd to confirm your working directory and ls / to inspect the top-level Linux hierarchy.',
+    hintCmd: 'ls /', altCmd: 'pwd',
+    reward: { scrap: 60, tech: 0, gpu: 0, fiber: 0, cash: 15000 },
+    check: st => st.ranPwd && st.ranLsRoot
+  },
+  {
+    id: 'fs_etc', num: 2, video: 'Video 1 • /etc Configs',
+    title: 'Audit /etc Quant Engine Config',
+    goal: 'Navigate to /etc or read /etc/quant.conf with cat to verify the NYSE low-latency feed config.',
+    hintCmd: 'cat /etc/quant.conf', altCmd: 'cd /etc',
+    reward: { scrap: 75, tech: 1, gpu: 0, fiber: 0, cash: 20000 },
+    check: st => st.readQuantConf
+  },
+  {
+    id: 'cmd_files', num: 3, video: 'Video 2 • mkdir & touch',
+    title: 'Scaffold Alpha Pipeline Folder',
+    goal: 'Use mkdir (e.g. mkdir alpha) and touch (e.g. touch bot.sh) or cp to stage a new quant deployment.',
+    hintCmd: 'mkdir alpha', altCmd: 'touch bot.sh',
+    reward: { scrap: 80, tech: 1, gpu: 0, fiber: 0, cash: 25000 },
+    check: st => st.ranMkdir && st.ranTouchOrCp
+  },
+  {
+    id: 'cmd_grep', num: 4, video: 'Video 2 • grep & Pipes |',
+    title: 'Isolate Trading Log Spike in /var/log',
+    goal: 'Filter /var/log/trading.log for ERROR using grep or a pipe (cat /var/log/trading.log | grep ERROR).',
+    hintCmd: 'cat /var/log/trading.log | grep ERROR', altCmd: 'tail /var/log/trading.log',
+    reward: { scrap: 100, tech: 0, gpu: 0, fiber: 1, cash: 35000 },
+    check: st => st.foundLogError
+  },
+  {
+    id: 'cmd_find', num: 5, video: 'Video 2 • find & ls -a',
+    title: 'Locate Hidden .alpha_key Credential',
+    goal: 'Use find / -name "*.key" or ls -a /home/quant to uncover the hidden dotfile key.',
+    hintCmd: 'find / -name "*.key"', altCmd: 'ls -a /home/quant',
+    reward: { scrap: 100, tech: 0, gpu: 1, fiber: 0, cash: 40000 },
+    check: st => st.foundHiddenKey
+  },
+  {
+    id: 'cmd_chmod', num: 6, video: 'Video 2 • chmod Permissions',
+    title: 'Grant Execute Permission on deploy.sh',
+    goal: 'Make the quant deploy script executable using chmod +x /home/quant/deploy.sh (or chmod 755 deploy.sh).',
+    hintCmd: 'chmod +x /home/quant/deploy.sh', altCmd: 'ls -l /home/quant',
+    reward: { scrap: 110, tech: 1, gpu: 0, fiber: 0, cash: 45000 },
+    check: st => st.chmodDeploy
+  },
+  {
+    id: 'cmd_kill', num: 7, video: 'Video 2 • ps aux & kill',
+    title: 'Terminate Runaway Rogue Bot (PID 4092)',
+    goal: 'Run ps aux to spot rogue_arb_bot hogging 98.4% CPU, then stop it with kill 4092!',
+    hintCmd: 'ps aux', altCmd: 'kill 4092',
+    reward: { scrap: 140, tech: 0, gpu: 1, fiber: 0, cash: 60000 },
+    check: st => st.killedRogue
+  },
+  {
+    id: 'cmd_ops', num: 8, video: 'Video 2 • df, sudo apt & man',
+    title: 'Certify 3F Linux Production Cluster',
+    goal: 'Run df -h (disk audit), sudo apt update (security patches), and man grep (Linux docs) for +20% permanent HQ Yield!',
+    hintCmd: 'df -h', altCmd: 'sudo apt update',
+    reward: { scrap: 220, tech: 2, gpu: 2, fiber: 2, cash: 150000 },
+    check: st => st.ranDf && st.ranApt && st.ranMan
+  }
+];
+
+const EngFloorSystem = {
+  tab: 'term', // 'term' | 'fs' | 'cmds'
+  cwd: '/home/quant',
+  done: {},
+  flags: {
+    ranPwd: false, ranLsRoot: false, readQuantConf: false, ranMkdir: false, ranTouchOrCp: false,
+    foundLogError: false, foundHiddenKey: false, chmodDeploy: false, killedRogue: false,
+    ranDf: false, ranApt: false, ranMan: false
+  },
+  cmdHistory: [],
+  histIdx: -1,
+  termLines: [],
+  vfs: null,
+  procs: [],
+
+  makeFreshVFS() {
+    return {
+      '/': { type: 'dir', children: ['bin', 'etc', 'var', 'home', 'proc', 'tmp'] },
+      '/bin': { type: 'dir', children: ['bash', 'cat', 'cd', 'chmod', 'cp', 'df', 'find', 'grep', 'kill', 'less', 'ls', 'man', 'mkdir', 'mv', 'ps', 'pwd', 'rm', 'sudo', 'tail', 'touch'] },
+      '/etc': { type: 'dir', children: ['quant.conf', 'hostname', 'hosts'] },
+      '/etc/quant.conf': { type: 'file', perm: '-rw-r--r--', size: 312, content: '# QuantInvests.com 3F Linux Trading Engine Config\nCLUSTER_NODE=wallst-hq-3f\nNYSE_FEED=100GbE-MULTICAST\nMAX_LATENCY_US=14\nAI_CORE_GPU=NVDA-TENSOR\nLOG_PATH=/var/log/trading.log' },
+      '/etc/hostname': { type: 'file', perm: '-rw-r--r--', size: 15, content: 'wallst-hq-3f' },
+      '/etc/hosts': { type: 'file', perm: '-rw-r--r--', size: 84, content: '127.0.0.1   localhost wallst-hq-3f\n10.40.0.11  nyse-colo-feed.internal' },
+      '/var': { type: 'dir', children: ['log'] },
+      '/var/log': { type: 'dir', children: ['trading.log', 'syslog'] },
+      '/var/log/trading.log': {
+        type: 'file', perm: '-rw-r-----', size: 1840,
+        content: [
+          '09:30:01 [INFO]  NYSE opening bell feed synced (11.2us RTT)',
+          '09:31:14 [INFO]  NVDA orderbook imbalance +1.82 sigma -> LONG queued',
+          '09:32:08 [WARN]  CPU core 7 utilization elevated on quant-node-03',
+          '09:32:44 [ERROR] PID 4092 rogue_arb_bot CPU 98.4% — NYSE feed latency spike 412us!',
+          '09:32:51 [INFO]  Risk Sentinel throttled outbound orders until PID 4092 killed',
+          '09:33:05 [ERROR] PID 4092 rogue_arb_bot runaway loop detected in /tmp/arb_spin'
+        ].join('\n')
+      },
+      '/var/log/syslog': { type: 'file', perm: '-rw-r-----', size: 640, content: 'systemd[1]: Started QuantInvests 3F Linux Systems Cluster.\nkernel: Linux 6.12.0-quant-rt #1 SMP PREEMPT_RT x86_64' },
+      '/home': { type: 'dir', children: ['quant'] },
+      '/home/quant': { type: 'dir', children: ['README.txt', 'deploy.sh', '.alpha_key'] },
+      '/home/quant/README.txt': { type: 'file', perm: '-rw-r--r--', size: 224, content: 'Welcome to QuantInvests HQ — 3F Linux & Systems Engineering Floor!\nUse the 20 Linux commands (pwd, ls, cd, mkdir, touch, cat, grep, find, chmod, ps, kill, df, sudo apt, man) to complete all 8 engineering tasks.' },
+      '/home/quant/deploy.sh': { type: 'file', perm: '-rw-r--r--', size: 148, content: '#!/bin/bash\necho "Deploying QuantInvests 3F Low-Latency Order Router..."\n# Tip: run chmod +x deploy.sh so Linux allows executing this script!' },
+      '/home/quant/.alpha_key': { type: 'file', perm: '-rw-------', size: 64, content: 'QI-3F-LINUX-MASTER-TOKEN-8841-OFFLINE-SIM' },
+      '/proc': { type: 'dir', children: ['cpuinfo', 'uptime'] },
+      '/proc/cpuinfo': { type: 'file', perm: '-r--r--r--', size: 192, content: 'model name : AMD EPYC 9654 96-Core Quant Server CPU\ncpu MHz    : 3700.000\nkernel     : Linux 6.12-quant-rt (Preemptible Real-Time)' },
+      '/proc/uptime': { type: 'file', perm: '-r--r--r--', size: 32, content: '482914.52 1920441.18 (up 5 days, 14 hrs)' },
+      '/tmp': { type: 'dir', children: ['session.tmp'] },
+      '/tmp/session.tmp': { type: 'file', perm: '-rw-r--r--', size: 42, content: 'ephemeral_cache=ok' }
+    };
+  },
+
+  makeFreshProcs() {
+    return [
+      { user: 'root',  pid: 1,    cpu: '0.1', mem: '0.4', cmd: '/sbin/init systemd' },
+      { user: 'quant', pid: 1042, cpu: '6.2', mem: '14.8', cmd: '/opt/qi/quant_core --nvda-tensor' },
+      { user: 'quant', pid: 2180, cpu: '4.5', mem: '5.1', cmd: '/opt/qi/nyse_multicast_feed --100gbe' },
+      { user: 'quant', pid: 4092, cpu: '98.4', mem: '22.6', cmd: '/tmp/rogue_arb_bot --unbounded-loop' }
+    ];
+  },
+
+  init() {
+    this.vfs = this.makeFreshVFS();
+    this.procs = this.makeFreshProcs();
+    this.load();
+    if (this.flags.killedRogue) this.procs = this.procs.filter(p => p.pid !== 4092);
+    if (this.flags.chmodDeploy && this.vfs['/home/quant/deploy.sh']) this.vfs['/home/quant/deploy.sh'].perm = '-rwxr-xr-x';
+    this.termLines = [
+      { cls: 'ok',  txt: 'QuantInvests.com HQ — 3F Linux & Systems Engineering Floor (Ubuntu 24.04 LTS • Kernel 6.12-rt)' },
+      { cls: 'dim', txt: 'Type real Linux commands below (try: pwd, ls /, cat /etc/quant.conf, ps aux, help) or click any Task Quick-Run chip!' }
+    ];
+    this.bindUI();
+  },
+
+  load() {
+    try {
+      const raw = localStorage.getItem(ENG_STORAGE_KEY);
+      if (!raw) return;
+      const d = JSON.parse(raw);
+      if (d && d.done) this.done = { ...d.done };
+      if (d && d.flags) this.flags = { ...this.flags, ...d.flags };
+    } catch (_) {}
+  },
+
+  save() {
+    try {
+      localStorage.setItem(ENG_STORAGE_KEY, JSON.stringify({ done: this.done, flags: this.flags }));
+    } catch (_) {}
+  },
+
+  reset() {
+    this.done = {};
+    this.flags = {
+      ranPwd: false, ranLsRoot: false, readQuantConf: false, ranMkdir: false, ranTouchOrCp: false,
+      foundLogError: false, foundHiddenKey: false, chmodDeploy: false, killedRogue: false,
+      ranDf: false, ranApt: false, ranMan: false
+    };
+    this.cwd = '/home/quant';
+    this.vfs = this.makeFreshVFS();
+    this.procs = this.makeFreshProcs();
+    this.termLines = [
+      { cls: 'ok', txt: '3F Linux Engineering Lab reset cleanly. Ready for fresh certification!' }
+    ];
+    try { localStorage.removeItem(ENG_STORAGE_KEY); } catch (_) {}
+  },
+
+  getCompletedCount() {
+    return ENG_TASKS.filter(t => !!this.done[t.id]).length;
+  },
+
+  getYieldMultiplier() {
+    const c = this.getCompletedCount();
+    if (c >= ENG_TASKS.length) return 1.20;
+    return 1.0 + c * 0.02;
+  },
+
+  resolvePath(arg) {
+    if (!arg || arg === '~') return '/home/quant';
+    let raw = arg.startsWith('~') ? '/home/quant' + arg.slice(1) : (arg.startsWith('/') ? arg : (this.cwd === '/' ? '/' + arg : this.cwd + '/' + arg));
+    const parts = raw.split('/').filter(Boolean);
+    const out = [];
+    for (const p of parts) {
+      if (p === '.') continue;
+      if (p === '..') out.pop();
+      else out.push(p);
+    }
+    return '/' + out.join('/');
+  },
+
+  parentOf(p) {
+    if (p === '/') return '/';
+    const idx = p.lastIndexOf('/');
+    return idx <= 0 ? '/' : p.slice(0, idx);
+  },
+
+  baseOf(p) {
+    if (p === '/') return '/';
+    const idx = p.lastIndexOf('/');
+    return p.slice(idx + 1);
+  },
+
+  execSingle(rawCmd, stdinText = null) {
+    const tokens = rawCmd.trim().match(/(?:[^\s"']+|"[^"]*"|'[^']*')+/g) || [];
+    if (!tokens.length) return { out: '', err: '' };
+    const clean = tokens.map(t => t.replace(/^["']|["']$/g, ''));
+    let cmd = clean[0];
+    let args = clean.slice(1);
+    let isSudo = false;
+    if (cmd === 'sudo') {
+      isSudo = true;
+      if (!args.length) return { out: 'usage: sudo <command> (e.g. sudo apt update)', err: '' };
+      cmd = args[0];
+      args = args.slice(1);
+    }
+
+    if (cmd === 'help') {
+      return { out: 'Available Linux Commands (20+): pwd, ls [-la], cd, mkdir, touch, cp, mv, rm, cat, less, tail, head, grep, | (pipe), find, chmod, sudo, apt, ps [aux], kill, df [-h], man <cmd>, tree, uname, whoami, clear' };
+    }
+    if (cmd === 'clear') { this.termLines = []; return { out: '' }; }
+    if (cmd === 'whoami') return { out: isSudo ? 'root' : 'quant' };
+    if (cmd === 'uname') return { out: 'Linux wallst-hq-3f 6.12.0-quant-rt #1 SMP PREEMPT_RT x86_64 GNU/Linux' };
+    if (cmd === 'pwd') {
+      this.flags.ranPwd = true;
+      return { out: this.cwd };
+    }
+    if (cmd === 'ls') {
+      const flags = args.filter(a => a.startsWith('-')).join('');
+      const targetArg = args.find(a => !a.startsWith('-'));
+      const target = targetArg ? this.resolvePath(targetArg) : this.cwd;
+      const node = this.vfs[target];
+      if (!node) return { err: `ls: cannot access '${targetArg || target}': No such file or directory` };
+      if (target === '/') this.flags.ranLsRoot = true;
+      if (node.type === 'file') return { out: flags.includes('l') ? `${node.perm} 1 quant quant ${String(node.size).padStart(5)} ${this.baseOf(target)}` : this.baseOf(target) };
+      const showAll = flags.includes('a');
+      const longFmt = flags.includes('l');
+      const kids = node.children.filter(name => showAll || !name.startsWith('.'));
+      if (showAll && target === '/home/quant') this.flags.foundHiddenKey = true;
+      if (!longFmt) return { out: kids.map(k => { const cp = target === '/' ? '/' + k : target + '/' + k; return (this.vfs[cp] && this.vfs[cp].type === 'dir') ? k + '/' : k; }).join('   ') || '(empty)' };
+      const rows = (showAll ? ['.', '..'] : []).concat(kids).map(k => {
+        if (k === '.' || k === '..') return `drwxr-xr-x 2 quant quant  4096 ${k}`;
+        const cp = target === '/' ? '/' + k : target + '/' + k;
+        const cn = this.vfs[cp] || { type: 'file', perm: '-rw-r--r--', size: 64 };
+        const perm = cn.type === 'dir' ? 'drwxr-xr-x' : (cn.perm || '-rw-r--r--');
+        const sz = cn.type === 'dir' ? 4096 : (cn.size || 64);
+        return `${perm} 1 quant quant ${String(sz).padStart(5)} ${k}${cn.type === 'dir' ? '/' : ''}`;
+      });
+      return { out: rows.join('\n') };
+    }
+    if (cmd === 'cd') {
+      const target = this.resolvePath(args[0] || '~');
+      const node = this.vfs[target];
+      if (!node) return { err: `cd: ${args[0]}: No such file or directory` };
+      if (node.type !== 'dir') return { err: `cd: ${args[0]}: Not a directory` };
+      this.cwd = target;
+      return { out: `Switched working directory → ${this.cwd}` };
+    }
+    if (cmd === 'tree') {
+      const root = this.resolvePath(args[0] || '/');
+      const lines = [root];
+      const walk = (p, pref) => {
+        const n = this.vfs[p];
+        if (!n || n.type !== 'dir') return;
+        n.children.forEach((k, i) => {
+          const last = i === n.children.length - 1;
+          const cp = p === '/' ? '/' + k : p + '/' + k;
+          lines.push(`${pref}${last ? '└── ' : '├── '}${k}${this.vfs[cp] && this.vfs[cp].type === 'dir' ? '/' : ''}`);
+          if (this.vfs[cp] && this.vfs[cp].type === 'dir' && p.split('/').length < 3) walk(cp, pref + (last ? '    ' : '│   '));
+        });
+      };
+      walk(root, '');
+      if (root === '/') this.flags.ranLsRoot = true;
+      return { out: lines.join('\n') };
+    }
+    if (cmd === 'mkdir') {
+      if (!args[0]) return { err: 'mkdir: missing directory name (e.g. mkdir alpha)' };
+      const target = this.resolvePath(args[0]);
+      const par = this.parentOf(target), base = this.baseOf(target);
+      if (!this.vfs[par] || this.vfs[par].type !== 'dir') return { err: `mkdir: cannot create '${args[0]}': parent missing` };
+      if (!this.vfs[target]) {
+        this.vfs[target] = { type: 'dir', children: [] };
+        if (!this.vfs[par].children.includes(base)) this.vfs[par].children.push(base);
+      }
+      this.flags.ranMkdir = true;
+      return { out: `Created directory ${target}` };
+    }
+    if (cmd === 'touch') {
+      if (!args[0]) return { err: 'touch: missing file name (e.g. touch bot.sh)' };
+      const target = this.resolvePath(args[0]);
+      const par = this.parentOf(target), base = this.baseOf(target);
+      if (!this.vfs[par] || this.vfs[par].type !== 'dir') return { err: `touch: cannot touch '${args[0]}': No such directory` };
+      if (!this.vfs[target]) {
+        this.vfs[target] = { type: 'file', perm: '-rw-r--r--', size: 0, content: '# QuantInvests 3F script' };
+        if (!this.vfs[par].children.includes(base)) this.vfs[par].children.push(base);
+      }
+      this.flags.ranTouchOrCp = true;
+      return { out: `Created/updated file ${target}` };
+    }
+    if (cmd === 'cp' || cmd === 'mv') {
+      if (args.length < 2) return { err: `${cmd}: usage: ${cmd} <source> <dest>` };
+      const src = this.resolvePath(args[0]);
+      let dst = this.resolvePath(args[1]);
+      if (!this.vfs[src]) return { err: `${cmd}: cannot stat '${args[0]}': No such file` };
+      if (this.vfs[dst] && this.vfs[dst].type === 'dir') dst = (dst === '/' ? '' : dst) + '/' + this.baseOf(src);
+      const par = this.parentOf(dst), base = this.baseOf(dst);
+      if (!this.vfs[par] || this.vfs[par].type !== 'dir') return { err: `${cmd}: destination directory not found` };
+      this.vfs[dst] = { ...this.vfs[src] };
+      if (!this.vfs[par].children.includes(base)) this.vfs[par].children.push(base);
+      if (cmd === 'mv') {
+        const sPar = this.parentOf(src), sBase = this.baseOf(src);
+        if (this.vfs[sPar]) this.vfs[sPar].children = this.vfs[sPar].children.filter(c => c !== sBase);
+        delete this.vfs[src];
+      }
+      this.flags.ranTouchOrCp = true;
+      return { out: `${cmd === 'cp' ? 'Copied' : 'Moved'} ${src} → ${dst}` };
+    }
+    if (cmd === 'rm') {
+      const targetArg = args.find(a => !a.startsWith('-'));
+      if (!targetArg) return { err: 'rm: missing file operand' };
+      const target = this.resolvePath(targetArg);
+      if (target === '/' || target === '/etc' || target === '/var' || target === '/home') return { err: 'rm: safety guard blocked deleting system root directory!' };
+      if (!this.vfs[target]) return { err: `rm: cannot remove '${targetArg}': No such file` };
+      const par = this.parentOf(target), base = this.baseOf(target);
+      if (this.vfs[par]) this.vfs[par].children = this.vfs[par].children.filter(c => c !== base);
+      delete this.vfs[target];
+      return { out: `Removed ${target}` };
+    }
+    if (cmd === 'cat' || cmd === 'less' || cmd === 'tail' || cmd === 'head') {
+      const targetArg = args.find(a => !a.startsWith('-'));
+      let text = stdinText;
+      if (targetArg) {
+        const target = this.resolvePath(targetArg);
+        const node = this.vfs[target];
+        if (!node || node.type !== 'file') return { err: `${cmd}: ${targetArg}: No such file` };
+        if (target === '/etc/quant.conf') this.flags.readQuantConf = true;
+        if (target === '/home/quant/.alpha_key') this.flags.foundHiddenKey = true;
+        text = node.content || '';
+      }
+      if (text == null) return { err: `${cmd}: missing file operand` };
+      const lines = text.split('\n');
+      if (cmd === 'tail') return { out: lines.slice(-4).join('\n') };
+      if (cmd === 'head') return { out: lines.slice(0, 4).join('\n') };
+      return { out: text };
+    }
+    if (cmd === 'grep') {
+      const nonFlags = args.filter(a => !a.startsWith('-'));
+      const pat = nonFlags[0];
+      if (!pat) return { err: 'grep: usage: grep <pattern> [file]' };
+      let text = stdinText;
+      if (nonFlags[1]) {
+        const target = this.resolvePath(nonFlags[1]);
+        const node = this.vfs[target];
+        if (!node || node.type !== 'file') return { err: `grep: ${nonFlags[1]}: No such file` };
+        text = node.content || '';
+      }
+      if (text == null) return { err: 'grep: provide a file or pipe input (e.g. cat /var/log/trading.log | grep ERROR)' };
+      const re = new RegExp(pat.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'i');
+      const hits = text.split('\n').filter(l => re.test(l));
+      if (hits.some(l => l.includes('4092') || l.includes('ERROR'))) this.flags.foundLogError = true;
+      return { out: hits.length ? hits.join('\n') : `(no matches for "${pat}")` };
+    }
+    if (cmd === 'find') {
+      const rootArg = args[0] && !args[0].startsWith('-') ? args[0] : '.';
+      const root = this.resolvePath(rootArg);
+      const nameIdx = args.indexOf('-name');
+      const pat = nameIdx >= 0 && args[nameIdx + 1] ? args[nameIdx + 1] : '*';
+      const rx = new RegExp('^' + pat.replace(/\./g, '\\.').replace(/\*/g, '.*') + '$', 'i');
+      const matches = Object.keys(this.vfs).filter(p => (root === '/' || p === root || p.startsWith(root + '/')) && rx.test(this.baseOf(p)));
+      if (matches.some(m => m.includes('.alpha_key'))) this.flags.foundHiddenKey = true;
+      return { out: matches.length ? matches.join('\n') : `(no files matching ${pat})` };
+    }
+    if (cmd === 'chmod') {
+      if (args.length < 2) return { err: 'chmod: usage: chmod +x <file> (e.g. chmod +x deploy.sh)' };
+      const mode = args[0], target = this.resolvePath(args[1]);
+      const node = this.vfs[target];
+      if (!node) return { err: `chmod: cannot access '${args[1]}': No such file` };
+      if (mode.includes('x') || mode === '755' || mode === '700' || mode === '777') {
+        node.perm = mode === '700' ? '-rwx------' : '-rwxr-xr-x';
+        if (target === '/home/quant/deploy.sh') this.flags.chmodDeploy = true;
+      }
+      return { out: `Updated permissions on ${target} → ${node.perm}` };
+    }
+    if (cmd === 'apt' || cmd === 'apt-get') {
+      if (!isSudo) return { err: 'E: Could not open lock file — Permission denied. Re-run with: sudo apt update' };
+      this.flags.ranApt = true;
+      return { out: 'Hit:1 https://quantinvests-mirror.internal/ubuntu noble InRelease\nReading package lists... Done\n3F Linux Cluster security & low-latency kernel packages are UP TO DATE!' };
+    }
+    if (cmd === 'ps') {
+      const hdr = 'USER     PID   %CPU  %MEM  COMMAND';
+      const rows = this.procs.map(p => `${p.user.padEnd(8)} ${String(p.pid).padEnd(5)} ${p.cpu.padStart(5)} ${p.mem.padStart(5)}  ${p.cmd}`);
+      return { out: [hdr, ...rows].join('\n') };
+    }
+    if (cmd === 'kill') {
+      const pidArg = args.find(a => /^\d+$/.test(a));
+      if (!pidArg) return { err: 'kill: usage: kill <PID> (hint: run ps aux to find rogue PID)' };
+      const pid = Number(pidArg);
+      const found = this.procs.find(p => p.pid === pid);
+      if (!found) return { err: `kill: (${pid}) - No such process` };
+      if (pid === 1) return { err: 'kill: refusing to terminate PID 1 (systemd)!' };
+      this.procs = this.procs.filter(p => p.pid !== pid);
+      if (pid === 4092) this.flags.killedRogue = true;
+      return { out: `[SIGTERM] Terminated PID ${pid} (${found.cmd}) — CPU load normalized to 10.8%!` };
+    }
+    if (cmd === 'df') {
+      this.flags.ranDf = true;
+      return { out: 'Filesystem      Size  Used Avail Use% Mounted on\n/dev/nvme0n1p1  4.0T  1.1T  2.9T  28% /\n/dev/nvme1n1    8.0T  2.4T  5.6T  30% /var/log\ntmpfs           128G  1.2G  127G   1% /tmp' };
+    }
+    if (cmd === 'man') {
+      const topic = (args[0] || 'linux').toLowerCase();
+      this.flags.ranMan = true;
+      const entry = ENG_20_COMMANDS.find(c => c.cmd === topic);
+      return { out: entry
+        ? `MAN(1) — ${entry.cmd.toUpperCase()} (${entry.cat})\nSYNOPSIS: ${entry.syntax}\nDESCRIPTION: ${entry.desc}`
+        : `MAN(1) — ${topic.toUpperCase()}\nLinux manual page consulted. Try man grep, man chmod, man ps, or man df.` };
+    }
+    return { err: `bash: ${cmd}: command not found — type "help" or inspect the 20 Commands tab!` };
+  },
+
+  runCommand(raw) {
+    const line = String(raw || '').trim();
+    if (!line) return;
+    this.cmdHistory.unshift(line);
+    if (this.cmdHistory.length > 30) this.cmdHistory.pop();
+    this.histIdx = -1;
+    this.termLines.push({ cls: 'cmd', txt: `quant@wallst-hq:${this.cwd === '/home/quant' ? '~' : this.cwd}$ ${line}` });
+
+    // Support Linux pipes (e.g. cat /var/log/trading.log | grep ERROR) and && chaining!
+    const segments = line.split('&&').map(s => s.trim()).filter(Boolean);
+    for (const seg of segments) {
+      const stages = seg.split('|').map(s => s.trim()).filter(Boolean);
+      let pipeData = null, failed = false;
+      for (const st of stages) {
+        const res = this.execSingle(st, pipeData);
+        if (res.err) {
+          this.termLines.push({ cls: 'err', txt: res.err });
+          failed = true;
+          break;
+        }
+        pipeData = res.out || '';
+      }
+      if (!failed && pipeData) {
+        this.termLines.push({ cls: 'out', txt: pipeData });
+      }
+    }
+    if (this.termLines.length > 70) this.termLines = this.termLines.slice(-70);
+    if (typeof SoundFX !== 'undefined') SoundFX.trade();
+    this.evaluateTasks();
+    this.render();
+  },
+
+  evaluateTasks() {
+    let newlyDone = 0;
+    for (const t of ENG_TASKS) {
+      if (this.done[t.id]) continue;
+      if (t.check(this.flags)) {
+        this.done[t.id] = true;
+        newlyDone++;
+        const r = t.reward;
+        player.scrap += r.scrap;
+        MonumentSystem.inv.tech += r.tech;
+        MonumentSystem.inv.gpu += r.gpu;
+        MonumentSystem.inv.fiber += r.fiber;
+        RoadmapSystem.netWorth += r.cash;
+        MonumentSystem.syncUI();
+        RoadmapSystem.syncUI();
+        const doneCount = this.getCompletedCount();
+        const allDone = doneCount >= ENG_TASKS.length;
+        const rStr = `+${r.scrap} Scrap${r.tech ? `, +${r.tech} Tech` : ''}${r.gpu ? `, +${r.gpu} GPU` : ''}${r.fiber ? `, +${r.fiber} Fiber` : ''}, +$${r.cash.toLocaleString()}`;
+        this.termLines.push({ cls: 'ok', txt: `✅ TASK ${t.num}/8 COMPLETE: "${t.title}" (${rStr})${allDone ? ' — 🎓 3F PRINCIPAL LINUX ENGINEER CERTIFIED (+20% PERMANENT HQ YIELD)!' : ''}` });
+        if (typeof SoundFX !== 'undefined') SoundFX.card();
+        showToast(allDone
+          ? `🎓 3F ENGINEERING FLOOR MASTERED (8/8)! +20% PERMANENT HQ YIELD + ${rStr}!`
+          : `✅ 3F TASK ${t.num}/8 DONE: ${t.title.toUpperCase()} (${rStr})!`);
+        if (typeof CompanionSystem !== 'undefined') {
+          CompanionSystem.announce(
+            'HQ',
+            allDone
+              ? `3F Linux & Systems Engineering Floor Certified (8/8)! Permanent +20% HQ Engineering Yield unlocked!`
+              : `3F Engineering Task ${t.num}/8 Completed: "${t.title}" (${rStr}).`,
+            allDone ? 'gold' : 'emerald',
+            false,
+            allDone ? 'high' : 'medium'
+          );
+        }
+      }
+    }
+    if (newlyDone > 0) {
+      this.save();
+      if (typeof SaveSystem !== 'undefined') SaveSystem.save();
+    }
+  },
+
+  open(tab = 'term') {
+    if (!engModal) return;
+    closeAllModals('eng');
+    clearHeldKeys();
+    this.tab = tab || 'term';
+    engModal.classList.add('open');
+    this.render();
+    setTimeout(() => {
+      const inp = document.getElementById('eng-term-input');
+      if (inp && this.tab === 'term') inp.focus();
+    }, 40);
+  },
+
+  close() {
+    if (engModal) engModal.classList.remove('open');
+  },
+
+  render() {
+    const doneCount = this.getCompletedCount();
+    const badge = document.getElementById('eng-progress-pill');
+    if (badge) {
+      const bonusPct = Math.round((this.getYieldMultiplier() - 1) * 100);
+      badge.textContent = `${doneCount}/${ENG_TASKS.length} TASKS • +${bonusPct}% HQ YIELD`;
+    }
+    document.querySelectorAll('.eng-tab-btn').forEach(b => b.classList.toggle('active', b.dataset.etab === this.tab));
+    document.querySelectorAll('.eng-pane').forEach(p => p.classList.toggle('active', p.id === 'eng-pane-' + this.tab));
+
+    // 1. Live Terminal Output + Prompt + 8 Engineering Tasks Sidebar
+    const outEl = document.getElementById('eng-term-out');
+    if (outEl) {
+      outEl.innerHTML = this.termLines.map(l => {
+        const esc = String(l.txt || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+        return `<div class="eng-line ${l.cls}">${esc}</div>`;
+      }).join('');
+      outEl.scrollTop = outEl.scrollHeight;
+    }
+    const promptEl = document.getElementById('eng-prompt-lbl');
+    if (promptEl) promptEl.textContent = `quant@wallst-hq:${this.cwd === '/home/quant' ? '~' : this.cwd}$`;
+
+    const tasksEl = document.getElementById('eng-task-list');
+    if (tasksEl) {
+      tasksEl.innerHTML = ENG_TASKS.map(t => {
+        const isDone = !!this.done[t.id];
+        const r = t.reward;
+        const rTxt = `+${r.scrap} Scrap${r.gpu ? ` • +${r.gpu} GPU` : ''}${r.fiber ? ` • +${r.fiber} Fiber` : ''}${r.tech ? ` • +${r.tech} Tech` : ''} • +$${Math.round(r.cash/1000)}K`;
+        return `
+          <div class="eng-task-card ${isDone ? 'done' : ''}">
+            <div class="eng-task-top">
+              <span>${isDone ? '✅' : '▸'} <b>#${t.num} ${t.title}</b></span>
+              <span class="eng-vid-tag">${t.video}</span>
+            </div>
+            <div class="eng-task-goal">${t.goal}</div>
+            <div class="eng-task-foot">
+              <span style="color:#f5c841; font-family:monospace; font-size:9px;">${rTxt}</span>
+              ${isDone ? '<span style="color:#4ade80;font-weight:900;font-family:monospace;font-size:9.5px;">COMPLETED</span>' : `
+                <span style="display:flex; gap:4px; flex-wrap:wrap;">
+                  <button class="eng-chip" data-runcmd="${t.hintCmd.replace(/"/g, '&quot;')}">▶ ${t.hintCmd}</button>
+                  ${t.altCmd ? `<button class="eng-chip" data-runcmd="${t.altCmd.replace(/"/g, '&quot;')}">▶ ${t.altCmd}</button>` : ''}
+                </span>
+              `}
+            </div>
+          </div>
+        `;
+      }).join('');
+      tasksEl.querySelectorAll('[data-runcmd]').forEach(btn => {
+        btn.onclick = () => this.runCommand(btn.dataset.runcmd);
+      });
+    }
+
+    // 2. File System Hierarchy Tab (Video 1: a7_8o-aswbk)
+    const fsGrid = document.getElementById('eng-fs-grid');
+    if (fsGrid) {
+      fsGrid.innerHTML = ENG_FS_DIRS.map(d => `
+        <div class="eng-fs-card" style="border-left:3px solid ${d.color};">
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:6px;">
+            <b style="font-family:monospace; font-size:14px; color:${d.color};">${d.path}</b>
+            <span style="font-family:monospace; font-size:9px; color:#cbd5e1; background:rgba(255,255,255,0.07); padding:2px 6px; border-radius:3px;">${d.role}</span>
+          </div>
+          <div style="font-size:11px; color:#cbd5e1; line-height:1.4;">${d.desc}</div>
+          <button class="eng-chip" data-fsrun="${d.sampleCmd.replace(/"/g, '&quot;')}">▶ Try: ${d.sampleCmd}</button>
+        </div>
+      `).join('');
+      fsGrid.querySelectorAll('[data-fsrun]').forEach(btn => {
+        btn.onclick = () => { this.tab = 'term'; this.runCommand(btn.dataset.fsrun); };
+      });
+    }
+
+    // 3. 20 Must-Know Commands Guide Tab (Video 2: ry4wZH3VYV4)
+    const cmdGrid = document.getElementById('eng-cmds-grid');
+    if (cmdGrid) {
+      cmdGrid.innerHTML = ENG_20_COMMANDS.map(c => `
+        <div class="eng-cmd-card">
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:6px;">
+            <b style="font-family:monospace; font-size:13px; color:#00e676;">${c.cmd}</b>
+            <span style="font-family:monospace; font-size:8.5px; color:#7ad0ff; text-transform:uppercase;">${c.cat}</span>
+          </div>
+          <div style="font-family:monospace; font-size:10px; color:#f5c841; background:rgba(0,0,0,0.45); padding:3px 6px; border-radius:3px;">$ ${c.syntax}</div>
+          <div style="font-size:10.5px; color:#cbd5e1; line-height:1.35;">${c.desc}</div>
+        </div>
+      `).join('');
+    }
+  },
+
+  bindUI() {
+    const closeBtn = document.getElementById('eng-close');
+    if (closeBtn) closeBtn.onclick = () => this.close();
+    if (engModal) engModal.onclick = e => { if (e.target === engModal) this.close(); };
+    document.querySelectorAll('.eng-tab-btn').forEach(b => {
+      b.onclick = () => { this.tab = b.dataset.etab; this.render(); };
+    });
+    const inp = document.getElementById('eng-term-input');
+    const runBtn = document.getElementById('eng-term-run');
+    const submit = () => {
+      if (!inp) return;
+      const v = inp.value.trim();
+      if (!v) return;
+      inp.value = '';
+      this.runCommand(v);
+    };
+    if (runBtn) runBtn.onclick = submit;
+    if (inp) {
+      inp.addEventListener('keydown', e => {
+        if (e.key === 'Enter') { e.preventDefault(); submit(); }
+        else if (e.key === 'ArrowUp' && this.cmdHistory.length) {
+          e.preventDefault();
+          this.histIdx = Math.min(this.cmdHistory.length - 1, this.histIdx + 1);
+          inp.value = this.cmdHistory[this.histIdx] || '';
+        } else if (e.key === 'ArrowDown') {
+          e.preventDefault();
+          this.histIdx = Math.max(-1, this.histIdx - 1);
+          inp.value = this.histIdx >= 0 ? this.cmdHistory[this.histIdx] : '';
+        }
+      });
+    }
+    const clearBtn = document.getElementById('eng-term-clear');
+    if (clearBtn) clearBtn.onclick = () => this.runCommand('clear');
+  }
+};
+EngFloorSystem.init();
 
 
 
