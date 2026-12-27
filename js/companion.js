@@ -211,6 +211,13 @@ function drawAgentFaceCanvas(ctx, w, h, t, mood, state, opts = {}) {
 // =========================================================================
 // 2. COMPANION iPAD SYSTEM CONTROLLER
 // =========================================================================
+const ALERT_TIER_META = {
+  low:      { rank: 1, tag: 'INFO', label: 'INFO PING',      color: '#38bdf8', flashMs: 2800 },
+  medium:   { rank: 2, tag: 'MED',  label: 'MEDIUM ALERT',   color: '#00f2fe', flashMs: 3600 },
+  high:     { rank: 3, tag: 'HIGH', label: 'HIGH PRIORITY',  color: '#f5c841', flashMs: 4800 },
+  critical: { rank: 4, tag: 'CRIT', label: 'CRITICAL ALERT', color: '#ff5252', flashMs: 5600 }
+};
+
 const CompanionSystem = {
   mode: 'minimized',        // 'minimized' | 'ipad' | 'floating'
   activeTab: 'feed',        // 'feed' | 'mind' | 'voice' | 'core'
@@ -225,6 +232,10 @@ const CompanionSystem = {
   lastAnnounceKey: '',
   lastAnnounceTime: 0,
   lastIpadTexTime: 0,
+  alertChimes: true,        // Tiered Web Audio iPad alert chimes on live events (default ON)
+  alertFlash: null,         // { level, until, label, color, cat } for 3D held iPad & launcher glow
+  lastAlertSoundTime: 0,
+  lastAlertSoundRank: 0,
 
   // Voice & Audio Visualizer State
   audioMode: 'hybrid',      // 'hybrid' | 'bars' | 'wave'
@@ -279,6 +290,7 @@ const CompanionSystem = {
       if (typeof p.selectedVoiceURI === 'string') this.selectedVoiceURI = p.selectedVoiceURI;
       if (typeof p.autoSpeakCatalysts === 'boolean') this.autoSpeakCatalysts = p.autoSpeakCatalysts;
       if (typeof p.overclockOn === 'boolean') this.overclockOn = p.overclockOn;
+      if (typeof p.alertChimes === 'boolean') this.alertChimes = p.alertChimes;
     } catch (_) {}
   },
 
@@ -287,7 +299,8 @@ const CompanionSystem = {
       localStorage.setItem('quantinvests_ipad_prefs_v2', JSON.stringify({
         selectedVoiceURI: this.selectedVoiceURI,
         autoSpeakCatalysts: this.autoSpeakCatalysts,
-        overclockOn: this.overclockOn
+        overclockOn: this.overclockOn,
+        alertChimes: this.alertChimes
       }));
     } catch (_) {}
   },
@@ -640,8 +653,63 @@ const CompanionSystem = {
       this.buildSmartAnalysis('hint')
     ];
     this.announcements = [
-      { time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }), cat: 'SYSTEM', tone: 'cyan', unread: false, text: 'QuantInvests AI iPad OS online — NVDA Tensor GPU Companion linked. Press [C] anytime for hints, analysis & announcements.' }
+      { time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }), cat: 'SYSTEM', tone: 'cyan', importance: 'low', unread: false, text: 'QuantInvests AI iPad OS online — NVDA Tensor GPU Companion linked. Press [C] anytime for hints, analysis & announcements.' }
     ];
+  },
+
+  classifyAlertImportance(cat, text, tone, explicitLevel) {
+    if (explicitLevel && ALERT_TIER_META[explicitLevel]) return explicitLevel;
+    const c = String(cat || '').toUpperCase();
+    const t = String(text || '').toUpperCase();
+    if (tone === 'rose' || tone === 'red' || c === 'ALERT' ||
+        t.includes('FLASH CRASH') || t.includes('PATROL HELICOPTER') || t.includes('RADIATION') ||
+        t.includes('HAZMAT') || t.includes('BLEEDING') || t.includes('WOUNDED') || t.includes('EMERGENCY')) {
+      return 'critical';
+    }
+    if (c === 'RANK' || c === 'PUZZLE' ||
+        t.includes('SATELLITE') || t.includes('SQUEEZE') || t.includes('VAULT') || t.includes('CRACKED') ||
+        t.includes('MASTERED') || t.includes('PERPETUITY') || t.includes('POWERGRID') || t.includes('AI CORE') ||
+        t.includes('CHINOOK') || t.includes('ACT ') || t.includes('MISSION ') || t.includes('EMP JAM') ||
+        t.includes('SMUGGLING RUN DELIVERED') || t.includes('ACQUIRED')) {
+      return 'high';
+    }
+    if (c === 'CATALYST' || c === 'MARKET' || c === 'GPU' || c === 'HQ' || c === 'STORY' ||
+        t.includes('AIRDROP') || t.includes('CARGO SHIP') || t.includes('SUPPLY SIGNAL') ||
+        t.includes('HARDWARE LAB') || t.includes('ALPHA REALIZED')) {
+      return 'medium';
+    }
+    return 'low';
+  },
+
+  triggerAlertChime(level, cat = 'EVENT', text = '', isPreview = false) {
+    const tier = ALERT_TIER_META[level] ? level : 'medium';
+    const meta = ALERT_TIER_META[tier];
+    const now = performance.now();
+
+    // Prevent duplicate chimes when showToast() and direct announce() fire back-to-back for the same event,
+    // while still allowing a higher-priority alert to interrupt a lower-priority one immediately!
+    const withinCooldown = !isPreview && (now - this.lastAlertSoundTime < 1250) && (meta.rank <= this.lastAlertSoundRank);
+    if (!withinCooldown) {
+      if ((this.alertChimes || isPreview) && typeof SoundFX !== 'undefined' && SoundFX.ipadAlert) {
+        SoundFX.ipadAlert(tier, isPreview ? 0 : 0.18);
+      }
+      this.lastAlertSoundTime = now;
+      this.lastAlertSoundRank = meta.rank;
+    }
+
+    // Visual flash on the 3D held iPad screen (TEX.ipadScreen) and corner launcher pill!
+    this.alertFlash = { level: tier, until: now + meta.flashMs, label: meta.label, color: meta.color, cat: String(cat || 'EVENT').toUpperCase() };
+    const pill = document.getElementById('cmp-launcher-pill');
+    if (pill) {
+      pill.classList.remove('alert-low', 'alert-medium', 'alert-high', 'alert-critical');
+      void pill.offsetWidth; // Restart CSS pulse animation
+      pill.classList.add('alert-' + tier);
+      clearTimeout(this._pillFlashTimer);
+      this._pillFlashTimer = setTimeout(() => {
+        pill.classList.remove('alert-low', 'alert-medium', 'alert-high', 'alert-critical');
+      }, meta.flashMs);
+    }
+    this.updateHeldIpadTexture(true);
   },
 
   matchesHistFilter(cat, flt) {
@@ -654,26 +722,29 @@ const CompanionSystem = {
     return true;
   },
 
-  announce(cat, text, tone = 'cyan', speak = false) {
+  announce(cat, text, tone = 'cyan', speak = false, importance = null) {
     const now = performance.now();
     const key = cat + ':' + text;
     if (key === this.lastAnnounceKey && now - this.lastAnnounceTime < 2500) return;
     this.lastAnnounceKey = key;
     this.lastAnnounceTime = now;
 
+    const imp = this.classifyAlertImportance(cat, text, tone, importance);
+    const normTone = tone === 'red' ? 'rose' : tone;
     const time = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
-    this.announcements.unshift({ time, cat, tone, unread: this.mode === 'minimized', text });
+    this.announcements.unshift({ time, cat, tone: normTone, importance: imp, unread: this.mode === 'minimized', text });
     if (this.announcements.length > 60) this.announcements.pop();
 
     // Push notable game events into the main HoloMessageCard stream too
-    if (cat === 'CATALYST' || cat === 'HQ' || cat === 'RANK' || cat === 'PUZZLE' || cat === 'GPU') {
+    if (cat === 'CATALYST' || cat === 'HQ' || cat === 'RANK' || cat === 'PUZZLE' || cat === 'GPU' || imp === 'critical' || imp === 'high') {
       this.messages.unshift({
         id: 'ann-' + Date.now() + Math.random().toString(16).slice(2, 5),
         kind: 'announce',
         tag: `LIVE ${cat}`,
+        importance: imp,
         persona: 'AI-OS Announcer',
         time,
-        tone,
+        tone: normTone,
         title: `${cat} ANNOUNCEMENT`,
         body: text,
         kpis: [],
@@ -689,11 +760,14 @@ const CompanionSystem = {
       this.unreadCount = Math.min(99, this.unreadCount + 1);
       this.pulseLauncherBadge();
     }
-    this.activity = tone === 'rose' ? 'alert' : 'thinking';
+    this.activity = (imp === 'critical' || normTone === 'rose') ? 'alert' : 'thinking';
     clearTimeout(this._actTimer);
-    this._actTimer = setTimeout(() => { if (this.activity !== 'speaking' && !this.micActive) this.activity = 'idle'; }, 2400);
+    this._actTimer = setTimeout(() => { if (this.activity !== 'speaking' && !this.micActive) this.activity = 'idle'; }, imp === 'critical' ? 3800 : 2400);
 
-    if (speak || (this.autoSpeakCatalysts && (cat === 'CATALYST' || cat === 'MARKET'))) this.speakText(text);
+    // Fire tiered iPad event alert chime + 3D/HUD urgency pulse!
+    this.triggerAlertChime(imp, cat, text, false);
+
+    if (speak || (this.autoSpeakCatalysts && (cat === 'CATALYST' || cat === 'MARKET' || imp === 'critical'))) this.speakText(text);
     this.renderFeed();
     this.renderAnnouncementsStrip();
     this.renderHistoryDrawer();
@@ -870,6 +944,16 @@ const CompanionSystem = {
     }
     const pb = document.getElementById('cmp-speak-btn');
     if (pb) pb.textContent = this.activity === 'speaking' ? '■ Stop Speech' : '🔊 Play Voice';
+    const vcBtn = document.getElementById('cmp-voice-chime-toggle');
+    if (vcBtn) {
+      vcBtn.classList.toggle('active', this.alertChimes);
+      vcBtn.textContent = this.alertChimes ? '🔔 Alert Chimes: ON' : '🔕 Alert Chimes: OFF';
+    }
+    const hcBtn = document.getElementById('cmp-chime-toggle');
+    if (hcBtn) {
+      hcBtn.classList.toggle('active', this.alertChimes);
+      hcBtn.textContent = this.alertChimes ? '🔔 Chimes: ON' : '🔕 Chimes: OFF';
+    }
   },
 
   // Window Modes & Chrome
@@ -1075,17 +1159,24 @@ const CompanionSystem = {
     const latest = this.announcements[0];
     if (!latest) return;
     const col = latest.tone === 'emerald' ? '#00e676' : latest.tone === 'rose' ? '#ff5252' : latest.tone === 'gold' ? '#d4af37' : '#00f2fe';
-    el.innerHTML = `<span class="cmp-ann-tag" style="color:${col}; border-color:${col};">● ${latest.cat}</span><span class="cmp-ann-txt">${latest.text}</span><span class="cmp-ann-time">${latest.time}</span>`;
+    const imp = latest.importance && ALERT_TIER_META[latest.importance] ? latest.importance : 'low';
+    const impTag = ALERT_TIER_META[imp].tag;
+    el.innerHTML = `<span class="cmp-imp-badge imp-${imp}">${impTag}</span><span class="cmp-ann-tag" style="color:${col}; border-color:${col};">● ${latest.cat}</span><span class="cmp-ann-txt">${latest.text}</span><span class="cmp-ann-time">${latest.time}</span>`;
   },
 
   renderHistoryDrawer() {
     const drawer = document.getElementById('cmp-hist-drawer');
     const list = document.getElementById('cmp-hist-list');
     const autoBtn = document.getElementById('cmp-autospeak-btn');
+    const chimeBtn = document.getElementById('cmp-chime-toggle');
     if (drawer) drawer.classList.toggle('open', this.histDrawerOpen);
     if (autoBtn) {
       autoBtn.classList.toggle('active', this.autoSpeakCatalysts);
       autoBtn.textContent = this.autoSpeakCatalysts ? '🔊 Auto-Speak: ON' : '🔊 Auto-Speak: OFF';
+    }
+    if (chimeBtn) {
+      chimeBtn.classList.toggle('active', this.alertChimes);
+      chimeBtn.textContent = this.alertChimes ? '🔔 Chimes: ON' : '🔕 Chimes: OFF';
     }
     document.querySelectorAll('.cmp-hflt').forEach(b => b.classList.toggle('active', b.dataset.hflt === this.histFilter));
     if (!list) return;
@@ -1096,8 +1187,11 @@ const CompanionSystem = {
     }
     list.innerHTML = rows.map((a, idx) => {
       const col = a.tone === 'emerald' ? '#00e676' : a.tone === 'rose' ? '#ff5252' : a.tone === 'gold' ? '#d4af37' : '#00f2fe';
+      const imp = a.importance && ALERT_TIER_META[a.importance] ? a.importance : 'low';
+      const impTag = ALERT_TIER_META[imp].tag;
       return `
         <div class="cmp-hist-item ${a.unread ? 'unread' : ''}">
+          <span class="cmp-imp-badge imp-${imp}">${impTag}</span>
           <span class="cmp-ann-tag" style="color:${col}; border-color:${col};">${a.cat}</span>
           <span style="flex:1; line-height:1.35;">${a.text}</span>
           <span class="cmp-ann-time">${a.time}</span>
@@ -1212,6 +1306,7 @@ const CompanionSystem = {
           <div class="cmp-holo-hdr">
             <div style="display:flex; align-items:center; gap:7px; flex-wrap:wrap;">
               ${isLatest ? '<span class="cmp-live-dot"></span>' : ''}
+              ${m.importance && ALERT_TIER_META[m.importance] ? `<span class="cmp-imp-badge imp-${m.importance}">${ALERT_TIER_META[m.importance].tag}</span>` : ''}
               <span style="color:${accent}; font-weight:900; letter-spacing:0.7px;">AI-OS • ${m.tag}</span>
               <span style="color:#64748b;">| ${m.persona}</span>
             </div>
@@ -1545,35 +1640,40 @@ const CompanionSystem = {
     const pal = COMPANION_PALETTES[mood];
     const t = now * 0.001;
     const tel = this.getTelemetry();
+    const af = this.alertFlash && now < this.alertFlash.until ? this.alertFlash : null;
+    const pulseOn = af ? (Math.sin(t * (af.level === 'critical' ? 16 : af.level === 'high' ? 10 : 6)) > -0.15) : false;
+    const frameCol = (af && pulseOn) ? af.color : pal.primary;
 
-    // Dark obsidian iPad screen backdrop
+    // Dark obsidian iPad screen backdrop (pulses urgency border during active event alerts!)
     x.fillStyle = '#050911'; x.fillRect(0, 0, 256, 256);
-    x.strokeStyle = pal.primary; x.lineWidth = 3; x.strokeRect(4, 4, 248, 248);
+    x.strokeStyle = frameCol; x.lineWidth = af ? 5 : 3; x.strokeRect(4, 4, 248, 248);
 
     // Top iPad status bar
-    x.fillStyle = '#0f131e'; x.fillRect(6, 6, 244, 28);
-    x.fillStyle = pal.primary; x.font = '800 12px monospace'; x.textAlign = 'left'; x.textBaseline = 'middle';
-    x.fillText('QI AI iPAD [C]', 14, 20);
-    x.fillStyle = tel.ms.inv.gpu > 0 ? '#00e676' : '#a855f7'; x.textAlign = 'right';
-    x.fillText(tel.ms.inv.gpu > 0 ? `NVDA GPU x${tel.ms.inv.gpu}` : `SCORE ${tel.readiness.toFixed(1)}`, 242, 20);
+    x.fillStyle = (af && af.level === 'critical' && pulseOn) ? '#3a0d14' : '#0f131e';
+    x.fillRect(6, 6, 244, 28);
+    x.fillStyle = frameCol; x.font = '800 12px monospace'; x.textAlign = 'left'; x.textBaseline = 'middle';
+    x.fillText(af ? `🔔 ${af.label}` : 'QI AI iPAD [C]', 14, 20);
+    x.fillStyle = af ? af.color : (tel.ms.inv.gpu > 0 ? '#00e676' : '#a855f7'); x.textAlign = 'right';
+    x.fillText(af ? af.cat : (tel.ms.inv.gpu > 0 ? `NVDA GPU x${tel.ms.inv.gpu}` : `SCORE ${tel.readiness.toFixed(1)}`), 242, 20);
 
     // Mini Holographic AgentFace right in the center of the held 3D iPad!
     x.save();
     x.translate(58, 34);
-    drawAgentFaceCanvas(x, 140, 140, t, mood, this.activity, { particles: 16 });
+    drawAgentFaceCanvas(x, 140, 140, t, (af && af.level === 'critical') ? 'bearish' : mood, this.activity, { particles: 16 });
     x.restore();
 
     // Mini 16-bar live waveform strip above bottom readout
     for (let i = 0; i < 16; i++) {
-      const h = 6 + (Math.sin(t * 5.2 + i * 0.55) * 0.5 + 0.5) * 20;
-      x.fillStyle = i % 3 === 0 ? pal.secondary : pal.primary;
+      const h = 6 + (Math.sin(t * (af ? 9.5 : 5.2) + i * 0.55) * 0.5 + 0.5) * (af ? 24 : 20);
+      x.fillStyle = af ? af.color : (i % 3 === 0 ? pal.secondary : pal.primary);
       x.fillRect(18 + i * 14, 206 - h, 8, h);
     }
 
     // Bottom live catalyst & hint ticker bar
-    x.fillStyle = '#0f131e'; x.fillRect(6, 212, 244, 38);
-    x.fillStyle = '#f8fafc'; x.font = '800 11px monospace'; x.textAlign = 'center';
-    x.fillText(tel.reg.title.slice(0, 26), 128, 224);
+    x.fillStyle = (af && pulseOn) ? '#141926' : '#0f131e';
+    x.fillRect(6, 212, 244, 38);
+    x.fillStyle = af ? af.color : '#f8fafc'; x.font = '800 11px monospace'; x.textAlign = 'center';
+    x.fillText((af ? `${af.label} • ${af.cat}` : tel.reg.title).slice(0, 26), 128, 224);
     x.fillStyle = pal.primary; x.font = '700 10px monospace';
     x.fillText('PRESS [C] FOR HINTS & ANALYSIS', 128, 240);
 
@@ -1778,6 +1878,26 @@ const CompanionSystem = {
         showToast(this.autoSpeakCatalysts ? '🔊 Auto-Speak Catalysts ENABLED — Major Market Catalysts will read aloud!' : '🔇 Auto-Speak Catalysts disabled.');
       };
     }
+    const toggleChimes = () => {
+      this.alertChimes = !this.alertChimes;
+      this.savePrefs();
+      this.renderHistoryDrawer();
+      this.syncVoiceUI();
+      if (this.alertChimes && typeof SoundFX !== 'undefined' && SoundFX.ipadAlert) SoundFX.ipadAlert('low', 0);
+      showToast(this.alertChimes ? '🔔 iPad Event Alert Chimes ENABLED (Low / Med / High / Critical)!' : '🔕 iPad Event Alert Chimes muted.');
+    };
+    const chimeBtn = document.getElementById('cmp-chime-toggle');
+    if (chimeBtn) chimeBtn.onclick = toggleChimes;
+    const voiceChimeBtn = document.getElementById('cmp-voice-chime-toggle');
+    if (voiceChimeBtn) voiceChimeBtn.onclick = toggleChimes;
+    document.querySelectorAll('[data-test-chime]').forEach(btn => {
+      btn.onclick = () => {
+        const lvl = btn.dataset.testChime || 'medium';
+        const meta = ALERT_TIER_META[lvl] || ALERT_TIER_META.medium;
+        this.triggerAlertChime(lvl, 'PREVIEW', `Testing ${meta.label}`, true);
+        showToast(`🔔 iPAD ${meta.label} CHIME PREVIEW`);
+      };
+    });
     const clearUnreadBtn = document.getElementById('cmp-clear-unread');
     if (clearUnreadBtn) {
       clearUnreadBtn.onclick = () => {

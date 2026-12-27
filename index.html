@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>QuantInvests // Wall Street 3D Survival &amp; Hedge Fund Game</title>
-  <link rel="stylesheet" href="styles.css?v=61" />
+  <link rel="stylesheet" href="styles.css?v=62" />
 </head>
 <body>
   <canvas id="gl"></canvas>
@@ -906,6 +906,7 @@ out body; >; out skel qt;</textarea>
           <button class="cmp-hflt" data-hflt="HQ">HQ</button>
         </div>
         <div style="display:flex; align-items:center; gap:5px; flex-wrap:wrap;">
+          <button id="cmp-chime-toggle" class="cmp-mini-btn cyan active" title="Toggle tiered iPad sound alerts on live events (Low / Med / High / Critical)">🔔 Chimes: ON</button>
           <button id="cmp-autospeak-btn" class="cmp-mini-btn" title="Automatically speak major Market Catalysts aloud">🔊 Auto-Speak: OFF</button>
           <button id="cmp-clear-unread" class="cmp-mini-btn green" title="Mark all announcements read and clear launcher badge">✓ Clear Unread</button>
           <button id="cmp-hist-close" class="cmp-mini-btn rose" title="Close History Drawer">✕</button>
@@ -1011,6 +1012,16 @@ out body; >; out skel qt;</textarea>
               <button class="cmp-pitch" data-pitch="1.15">Crisp 1.15</button>
             </div>
           </div>
+          <div class="cmp-vgroup" style="flex:1; min-width:280px;">
+            <span class="cmp-vlbl">iPAD EVENT ALERT CHIMES</span>
+            <button id="cmp-voice-chime-toggle" class="cmp-mini-btn cyan active" title="Toggle tiered iPad notification chimes for live Wall Street & Rust events">🔔 Alert Chimes: ON</button>
+            <div class="cmp-seg">
+              <button class="cmp-chime-test" data-test-chime="low" title="Preview Low-Priority Info Ping">• Low</button>
+              <button class="cmp-chime-test" data-test-chime="medium" title="Preview Medium Opportunity Tri-Chime">● Med</button>
+              <button class="cmp-chime-test" data-test-chime="high" title="Preview High-Priority Milestone Fanfare">★ High</button>
+              <button class="cmp-chime-test" data-test-chime="critical" title="Preview Critical Threat / Crash Red-Alert">⚠ Crit</button>
+            </div>
+          </div>
         </div>
       </div>
 
@@ -1051,13 +1062,13 @@ out body; >; out skel qt;</textarea>
   </div>
 
   <!-- Modular Zero-CDN Standalone 3D Game Scripts (works on file:// and http://) -->
-  <script src="js/graphics.js?v=60"></script>
-  <script src="js/world.js?v=60"></script>
-  <script src="js/movement.js?v=60"></script>
-  <script src="js/curriculum.js?v=60"></script>
-  <script src="js/story.js?v=60"></script>
-  <script src="js/pipeline.js?v=60"></script>
-  <script src="js/companion.js?v=60"></script>
-  <script src="js/main.js?v=60"></script>
+  <script src="js/graphics.js?v=62"></script>
+  <script src="js/world.js?v=62"></script>
+  <script src="js/movement.js?v=62"></script>
+  <script src="js/curriculum.js?v=62"></script>
+  <script src="js/story.js?v=62"></script>
+  <script src="js/pipeline.js?v=62"></script>
+  <script src="js/companion.js?v=62"></script>
+  <script src="js/main.js?v=62"></script>
 </body>
 </html>

@@ -56,18 +56,22 @@ function showToast(msg) {
   toastTimer = setTimeout(() => { toastEl.style.opacity = '0'; }, 2900);
   if (typeof CompanionSystem !== 'undefined' && CompanionSystem.announcements && CompanionSystem.announcements.length) {
     const u = String(msg || '').toUpperCase();
-    if (u.includes('CATALYST') || u.includes('FLASH CRASH') || u.includes('SQUEEZE') || u.includes('RATE CUT') || u.includes('EARNINGS')) {
-      CompanionSystem.announce('CATALYST', msg, u.includes('CRASH') ? 'rose' : 'emerald');
+    if (u.includes('PATROL HELICOPTER') || u.includes('FLASH CRASH') || u.includes('WOUNDED') || u.includes('BLEEDING') || u.includes('RADIATION') || u.includes('HAZMAT') || u.includes('UNDER ATTACK')) {
+      CompanionSystem.announce(u.includes('CRASH') || u.includes('HELICOPTER') ? 'CATALYST' : 'ALERT', msg, 'rose', false, 'critical');
+    } else if (u.includes('SATELLITE') || u.includes('SQUEEZE') || u.includes('PERPETUITY') || u.includes('POWERGRID') || u.includes('CRACKED') || u.includes('CHINOOK') || u.includes('AI CORE')) {
+      CompanionSystem.announce(u.includes('SQUEEZE') || u.includes('SATELLITE') || u.includes('PERPETUITY') ? 'CATALYST' : 'PUZZLE', msg, 'gold', false, 'high');
+    } else if (u.includes('CATALYST') || u.includes('RATE CUT') || u.includes('EARNINGS') || u.includes('AIRDROP') || u.includes('CARGO SHIP') || u.includes('SUPPLY SIGNAL')) {
+      CompanionSystem.announce('CATALYST', msg, 'emerald', false, 'medium');
     } else if (u.includes('GPU') || u.includes('NVDA') || u.includes('TENSOR')) {
-      CompanionSystem.announce('GPU', msg, 'cyan');
-    } else if (u.includes('KEYCARD') || u.includes('BREAKER') || u.includes('CHINOOK') || u.includes('VAULT') || u.includes('CRACKED') || u.includes('POWER')) {
-      CompanionSystem.announce('PUZZLE', msg, 'emerald');
+      CompanionSystem.announce('GPU', msg, 'cyan', false, 'medium');
+    } else if (u.includes('KEYCARD') || u.includes('BREAKER') || u.includes('VAULT') || u.includes('POWER')) {
+      CompanionSystem.announce('PUZZLE', msg, 'emerald', false, 'high');
     } else if (u.includes('RANK') || u.includes('TASK') || u.includes('PROMOT')) {
-      CompanionSystem.announce('RANK', msg, 'gold');
-    } else if (u.includes('HQ') || u.includes('BUILT') || u.includes('ACQUIRED') || u.includes('AI CORE')) {
-      CompanionSystem.announce('HQ', msg, 'cyan');
-    } else if (u.includes('RADIATION') || u.includes('HAZMAT') || u.includes('EMP')) {
-      CompanionSystem.announce('ALERT', msg, 'rose');
+      CompanionSystem.announce('RANK', msg, 'gold', false, 'high');
+    } else if (u.includes('HQ') || u.includes('BUILT') || u.includes('ACQUIRED')) {
+      CompanionSystem.announce('HQ', msg, 'cyan', false, 'medium');
+    } else if (u.includes('EMP')) {
+      CompanionSystem.announce('ALERT', msg, 'cyan', false, 'medium');
     }
   }
 }
@@ -152,6 +156,36 @@ const SoundFX = {
     this.tone(f, f * 1.12, 0.07, 'triangle', 0.045, 0.0);
     this.tone(f * 1.06, f * 0.94, 0.08, 'sine', 0.040, 0.10);
     this.tone(f * 1.15, f * 1.02, 0.09, 'triangle', 0.038, 0.21);
+  },
+
+  // Step 52: Tiered AI Companion iPad Event Notification Chimes ('low' | 'medium' | 'high' | 'critical')
+  ipadAlert(level = 'medium', delayOffset = 0) {
+    const d = Math.max(0, delayOffset || 0);
+    if (level === 'low') {
+      // Soft crystal glass ping (routine info / tip / track switch)
+      this.tone(1046.5, 1046.5, 0.12, 'sine', 0.038, d + 0.00);
+      this.tone(1568.0, 1568.0, 0.16, 'sine', 0.028, d + 0.07);
+    } else if (level === 'high') {
+      // Bold ascending 4-note executive harmonic chime (major milestone / vault / squeeze / satellite)
+      this.tone(784.0,  784.0,  0.11, 'triangle', 0.056, d + 0.00);
+      this.tone(987.8,  987.8,  0.11, 'triangle', 0.058, d + 0.09);
+      this.tone(1174.7, 1174.7, 0.13, 'triangle', 0.062, d + 0.18);
+      this.tone(1568.0, 1568.0, 0.28, 'sine',     0.068, d + 0.27);
+      this.tone(784.0,  784.0,  0.28, 'sine',     0.036, d + 0.27); // Warm octave root
+    } else if (level === 'critical') {
+      // Urgent dual-burst tactical red-alert klaxon ping (Flash Crash / Patrol Heli / Wounded / Radiation)
+      for (const burst of [0.00, 0.26]) {
+        this.tone(932.3, 880.0, 0.09, 'square',   0.046, d + burst);
+        this.tone(622.3, 587.3, 0.12, 'sawtooth', 0.048, d + burst + 0.09);
+        this.tone(130.8, 98.0,  0.16, 'triangle', 0.065, d + burst); // Tactile low thump
+      }
+      this.tone(932.3, 622.3, 0.18, 'triangle', 0.052, d + 0.52);
+    } else {
+      // 'medium' — Clean modern iPad rising 3-note tri-chime (GPU / HQ / Airdrop / Cargo Ship / Earnings)
+      this.tone(659.3,  659.3,  0.10, 'triangle', 0.048, d + 0.00);
+      this.tone(880.0,  880.0,  0.11, 'triangle', 0.052, d + 0.085);
+      this.tone(1108.7, 1108.7, 0.20, 'sine',     0.055, d + 0.17);
+    }
   },
 
   // Step 51: Optional Zero-Asset Procedural Ambient City Soundscape (Wall St Traffic, Harbor Surf, B1 Subway Rumble & B2 Sewer Drips!)

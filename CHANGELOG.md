@@ -5,6 +5,22 @@ For plain-English instructions on how to tweak any visual or gameplay setting ad
 
 ---
 
+## Step 52 — Tiered AI Companion iPad Event Sound Alerts & 3D/HUD Urgency Pulses
+- **What changed:**
+  - **4 Distinct Procedural Web Audio iPad Alert Chimes (`SoundFX.ipadAlert(level, delayOffset)` in `js/graphics.js`)**:
+    - **`low` (`INFO`):** Soft crystal glass ping (`C6 → G6`) for routine tips, curriculum switches, and café updates.
+    - **`medium` (`MED`):** Rising 3-note modern iPad tri-chime (`E5 → A5 → C#6`) for NVDA GPU pickups, HQ upgrades, Desk Alpha wins, C-130 Airdrops, Cargo Ship arrivals, and positive Market Catalysts (`AI Earnings`, `FOMC Rate Cut`).
+    - **`high` (`HIGH`):** Bold ascending 4-note harmonic fanfare (`G5 → B5 → D6 → G6` with octave root) for Rank promotions, Story Mission completions, Monument Vault cracks, `2/2` Powergrid unlocks, Gamma Short Squeezes, Orbital Satellite Crashes, and Perpetual Catalyst masteries.
+    - **`critical` (`CRIT`):** Urgent dual-burst tactical red-alert klaxon ping (`Bb5 → Eb5` rapid double pulse × 2 + low `C3` sub-thump) for **VIX 44 Flash Crash**, **Patrol Helicopter Sweep**, radiation/hazmat emergencies, and bleeding/wounded alerts.
+  - **Smart Auto-Classification, Anti-Spam Guard & Visual Urgency Feedback (`js/companion.js`, `js/story.js`, `styles.css`, `index.html`)**:
+    - Added `CompanionSystem.classifyAlertImportance()` and `triggerAlertChime()` with a `1.25s` anti-duplicate cooldown (higher-priority alerts immediately preempt lower-priority chimes).
+    - Added color-coded **`INFO` / `MED` / `HIGH` / `CRIT`** priority pills to the iPad live ticker, Announcements History Drawer, and Feed cards; animated urgency glow rings on the minimized **`AI iPAD [C]`** launcher pill; and real-time pulsing alert borders/banners on the live **3D held iPad screen (`TEX.ipadScreen`)** and HQ Founder's Desk dock.
+    - Added a persisted **`🔔 Alert Chimes: ON/OFF`** toggle (in both `#cmp-hist-drawer` and **`≋ Voice HUD`**) plus **4 one-click preview buttons (`• Low`, `● Med`, `★ High`, `⚠ Crit`)** inside **`≋ Voice HUD`** (assets bumped to `?v=62`).
+- **Files touched:** `js/graphics.js`, `js/companion.js`, `js/story.js`, `index.html`, `styles.css`, `CHANGELOG.md`, `PROJECT_STATUS.md`.
+- **How to test:** Hard-refresh **http://127.0.0.1:8123/** (`Ctrl+Shift+R`, `?v=62`), press **`[C]`** → **`≋ Voice HUD`** to audition all 4 **`• Low` / `● Med` / `★ High` / `⚠ Crit`** chimes, or press **`[N]`** / trigger World Events to hear the live iPad chimes and watch both your 3D held iPad screen and corner iPad pill pulse in the event's urgency color!
+
+---
+
 ## Step 51 — Map, World & Audio Polish (NYC Planning Drafting Blueprint, 32-Landmark Offline FiDi GeoJSON, B1 `4/5` Subway Picker & Ambient City Soundscape)
 - **What changed:**
   - **Official NYC Planning Drafting Style for `G`-Key 2D Blueprint Map (`js/world.js`)**:

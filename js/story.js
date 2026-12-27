@@ -612,7 +612,7 @@ const RoadmapSystem = {
     this.renderModal();
     showToast(`${sub.icon} ACTIVE CURRICULUM: ${sub.name.toUpperCase()} (${sub.tasks.length} Lessons)`);
     if (typeof CompanionSystem !== 'undefined') {
-      CompanionSystem.announce('CURRICULUM', `Switched learning track to "${sub.name}" (${sub.tasks.length} interactive lessons). Press [T] to explore!`, 'cyan');
+      CompanionSystem.announce('CURRICULUM', `Switched learning track to "${sub.name}" (${sub.tasks.length} interactive lessons). Press [T] to explore!`, 'cyan', false, 'low');
     }
   },
   markEvent(key) {
@@ -3045,10 +3045,13 @@ const MarketEventSystem = {
       const pb = reg.playbook;
       showToast(`📈 ${reg.name.toUpperCase()} (${this.formatMMSS(reg.duration)}) — ${pb ? pb.nextStep : reg.effect}`);
       if (typeof CompanionSystem !== 'undefined' && reg.id !== 'NORMAL') {
+        const regImp = reg.id === 'FLASH_CRASH' ? 'critical' : (reg.id === 'SHORT_SQUEEZE' ? 'high' : 'medium');
         CompanionSystem.announce(
           'CATALYST',
           `${reg.name} (${this.formatMMSS(reg.duration)} window): ${pb.nextStep} Reward kept in perpetuity: ${pb.permLabel}.`,
-          reg.id === 'FLASH_CRASH' ? 'rose' : 'emerald'
+          reg.id === 'FLASH_CRASH' ? 'rose' : 'emerald',
+          false,
+          regImp
         );
       }
     }
@@ -3101,7 +3104,9 @@ const MarketEventSystem = {
       CompanionSystem.announce(
         'CATALYST',
         `Liquidity Event Mastered (${reg.name})! Locked permanently in perpetuity: ${pb.permLabel}. ${this.getPerpetualSummary()}`,
-        'emerald'
+        'emerald',
+        false,
+        'high'
       );
     }
   },
@@ -3627,7 +3632,7 @@ const StoryDialogue = {
           SoundFX.heal();
           showToast('☕ DOUBLE ESPRESSO & CANNOLI: +35 HP, +120 CAL, +40 H2O, +1 WATER & 100% STAMINA!');
           if (typeof MarketEventSystem !== 'undefined') MarketEventSystem.recordAction('cafe_espresso');
-          if (typeof CompanionSystem !== 'undefined') CompanionSystem.announce('STORY', 'Marco poured a Double Espresso at Café Bellini (+35 HP & full stamina). Don Sal awaits in the back room.', 'emerald');
+          if (typeof CompanionSystem !== 'undefined') CompanionSystem.announce('STORY', 'Marco poured a Double Espresso at Café Bellini (+35 HP & full stamina). Don Sal awaits in the back room.', 'emerald', false, 'low');
           this.close();
           VoiceActors.speak('marco', 'Double espresso, hot off the brass machine. Stay sharp on Broad Street, kid.');
         }},
@@ -3734,7 +3739,7 @@ const StoryDialogue = {
     const reply = `🎩 DON SAL: "${spoken}"`;
     showToast(reply);
     if (typeof CompanionSystem !== 'undefined') {
-      CompanionSystem.announce('PUZZLE', 'ACT II COMPLETE: Don Salvatore Bellini granted Syndicate Intel (+75 Scrap, +1 B1 Electric Fuse & +$5,000 Net Worth).', 'gold');
+      CompanionSystem.announce('PUZZLE', 'ACT II COMPLETE: Don Salvatore Bellini granted Syndicate Intel (+75 Scrap, +1 B1 Electric Fuse & +$5,000 Net Worth).', 'gold', false, 'high');
     }
     this.render(false);
     VoiceActors.speak('don', spoken, false);
@@ -3935,7 +3940,7 @@ const MissionSystem = {
         : `🏆 ALL ${STORY_MISSIONS.length} WALL STREET MISSIONS COMPLETE! YOU RULE LOWER MANHATTAN ABOVE & BELOW!`
       );
       if (typeof CompanionSystem !== 'undefined') {
-        CompanionSystem.announce('STORY', `Mission ${cur.step} Complete: "${cur.title}"! ${next ? 'Next Objective: ' + next.title : `All ${STORY_MISSIONS.length} Campaign Missions Mastered!`}`, 'emerald');
+        CompanionSystem.announce('STORY', `Mission ${cur.step} Complete: "${cur.title}"! ${next ? 'Next Objective: ' + next.title : `All ${STORY_MISSIONS.length} Campaign Missions Mastered!`}`, 'emerald', false, 'high');
       }
       this.customPinned = false;
       if (next) this.pinActiveMission(true);
@@ -4046,7 +4051,7 @@ const WorldEventSystem = {
     this.launchAirdrop(tx, tz, 'SUPPLY SIGNAL DROP', true);
     showToast('🟣 PURPLE SMOKE SUPPLY SIGNAL THROWN! — C-130 Airdrop inbound to your position!');
     if (typeof CompanionSystem !== 'undefined') {
-      CompanionSystem.announce('CATALYST', 'Purple Smoke Supply Signal active! C-130 Cargo Plane inbound with a 14-slot Airdrop Supply Crate.', 'cyan');
+      CompanionSystem.announce('CATALYST', 'Purple Smoke Supply Signal active! C-130 Cargo Plane inbound with a 14-slot Airdrop Supply Crate.', 'cyan', false, 'medium');
     }
   },
 
@@ -4060,7 +4065,7 @@ const WorldEventSystem = {
     if (!isSignal) {
       showToast(`✈️ C-130 AIRDROP INBOUND OVER ${locName.toUpperCase()} — Watch the sky & purple smoke!`);
       if (typeof CompanionSystem !== 'undefined') {
-        CompanionSystem.announce('CATALYST', `Rust World Event: C-130 Cargo Plane inbound over ${locName}! Follow the parachute to claim the Supply Crate.`, 'gold');
+        CompanionSystem.announce('CATALYST', `Rust World Event: C-130 Cargo Plane inbound over ${locName}! Follow the parachute to claim the Supply Crate.`, 'gold', false, 'medium');
       }
     }
     this.syncHUD();
@@ -4076,7 +4081,7 @@ const WorldEventSystem = {
     if (typeof SoundFX !== 'undefined' && SoundFX.shipHorn) SoundFX.shipHorn();
     showToast('🚢 CARGO SHIP ENTERING NY HARBOR — Docking at Battery Park Pier with 3 Loot Rounds & Locked Crate!');
     if (typeof CompanionSystem !== 'undefined') {
-      CompanionSystem.announce('CATALYST', 'Harbor Cargo Ship inbound! Head to Battery Park Harbor Pier to board via the gangplank across 3 timed loot rounds.', 'cyan');
+      CompanionSystem.announce('CATALYST', 'Harbor Cargo Ship inbound! Head to Battery Park Harbor Pier to board via the gangplank across 3 timed loot rounds.', 'cyan', false, 'medium');
     }
     this.syncHUD();
   },
@@ -4101,7 +4106,7 @@ const WorldEventSystem = {
     if (typeof SoundFX !== 'undefined' && SoundFX.heliWarning) SoundFX.heliWarning();
     showToast('🚁 PATROL HELICOPTER SWEEP OVER LOWER MANHATTAN — Duck indoors / B2 Sewers or press [F] EMP to jam!');
     if (typeof CompanionSystem !== 'undefined') {
-      CompanionSystem.announce('CATALYST', 'ALERT: Patrol Helicopter sweeping Wall St! Take cover inside buildings, B1 Subway, or B2 Sewers — or jam it with [F] EMP!', 'red');
+      CompanionSystem.announce('CATALYST', 'ALERT: Patrol Helicopter sweeping Wall St! Take cover inside buildings, B1 Subway, or B2 Sewers — or jam it with [F] EMP!', 'rose', false, 'critical');
     }
     this.syncHUD();
   },
@@ -4118,7 +4123,7 @@ const WorldEventSystem = {
     MonumentSystem.syncUI(); RoadmapSystem.syncUI();
     showToast('⚡ PATROL HELICOPTER EMP-JAMMED! +120 SCRAP, +2 TECH, +1 GPU & +$30,000 AUM!');
     if (typeof CompanionSystem !== 'undefined') {
-      CompanionSystem.announce('CATALYST', 'Direct EMP Jam on Patrol Helicopter! Avionics fried — retreating over the East River (+120 Scrap, +1 GPU, +$30K AUM).', 'emerald');
+      CompanionSystem.announce('CATALYST', 'Direct EMP Jam on Patrol Helicopter! Avionics fried — retreating over the East River (+120 Scrap, +1 GPU, +$30K AUM).', 'emerald', false, 'high');
     }
     return true;
   },
@@ -4135,7 +4140,7 @@ const WorldEventSystem = {
     if (typeof SoundFX !== 'undefined' && SoundFX.satCrash) SoundFX.satCrash();
     showToast(`🛰️ ORBITAL QUANT SATELLITE RE-ENTRY OVER ${zone.name.toUpperCase()} — Race to salvage rare GPU wreckage!`);
     if (typeof CompanionSystem !== 'undefined') {
-      CompanionSystem.announce('CATALYST', `2026 Rust Event: Orbital Quant Satellite crashing at ${zone.name}! Salvage the smoking wreckage [E] for rare GPUs & Fiber.`, 'gold');
+      CompanionSystem.announce('CATALYST', `2026 Rust Event: Orbital Quant Satellite crashing at ${zone.name}! Salvage the smoking wreckage [E] for rare GPUs & Fiber.`, 'gold', false, 'high');
     }
     this.syncHUD();
   },
@@ -4916,7 +4921,7 @@ const PowerGridSystem = {
       if (typeof SoundFX !== 'undefined') SoundFX.power();
       if (this.isIslandOnline()) {
         showToast('⚡ ISLAND POWERGRID 2/2 ONLINE! ConEd Substation & Fulton Oculus Powergrid Loot Rooms UNLOCKED!');
-        if (typeof CompanionSystem !== 'undefined') CompanionSystem.announce('PUZZLE', '2026 Manhattan Island Powergrid Energized (2/2 Heavy Fuses)! High-Voltage Loot Rooms unlocked at ConEd Substation & Fulton Oculus!', 'cyan');
+        if (typeof CompanionSystem !== 'undefined') CompanionSystem.announce('PUZZLE', '2026 Manhattan Island Powergrid Energized (2/2 Heavy Fuses)! High-Voltage Loot Rooms unlocked at ConEd Substation & Fulton Oculus!', 'cyan', false, 'high');
       } else {
         showToast('⚡ HEAVY FUSE SLOTTED (1/2) — Insert 1 more Heavy Fuse here or at B2 Wall St Sewer Box to unlock Powergrid Loot Rooms!');
       }
@@ -5746,7 +5751,7 @@ const TradeDeskSystem = {
     QuantHQSystem.setFeedback(pnl >= 0 ? 'ok' : 'warn', msg);
     showToast(msg);
     if (pnl >= 10000 && typeof CompanionSystem !== 'undefined') {
-      CompanionSystem.announce('HQ', `Desk Alpha Realized! Closed ${pos.side} ${pos.sym} for +$${pnl.toLocaleString()} (+${pct.toFixed(1)}%). Fund AUM: $${Math.round(RoadmapSystem.netWorth).toLocaleString()}.`, 'emerald');
+      CompanionSystem.announce('HQ', `Desk Alpha Realized! Closed ${pos.side} ${pos.sym} for +$${pnl.toLocaleString()} (+${pct.toFixed(1)}%). Fund AUM: $${Math.round(RoadmapSystem.netWorth).toLocaleString()}.`, 'emerald', false, pnl >= 100000 ? 'high' : 'medium');
     }
     if (hqModal && hqModal.classList.contains('open')) QuantHQSystem.renderModal();
   },
