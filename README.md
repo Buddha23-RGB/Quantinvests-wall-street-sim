@@ -2,6 +2,31 @@
 
 > **Zero dependencies. Zero build steps. Zero external CDNs. Open `index.html` and walk Lower Manhattan in 60 FPS WebGL1.**
 
+## Live WebGL1 Gameplay Trailers
+
+<table>
+  <tr>
+    <td align="center" width="50%">
+      <a href="assets/wall-street-3d-trailer.mp4" title="Watch Full 1280×720 HD MP4 — Open World, Vehicles & Ocean">
+        <img src="assets/trailer.gif" alt="Wall Street 3D — Open World, Vehicles, Bridges & Rust 3D Ocean Trailer" width="100%" />
+      </a>
+      <br/>
+      <b>🌆 Open World, Vehicles, Bridges &amp; Rust 3D Ocean</b><br/>
+      <sub>Golden Sunset Skyline • Broad St Driving (3RD &amp; 1ST Cockpit) • Minicopter over Brooklyn Bridge &amp; DUMBO • 3D Gerstner Ocean &amp; RHIB • Night Blackout</sub><br/>
+      <a href="assets/wall-street-3d-trailer.mp4"><b>🎬 Watch Full 1280×720 HD MP4 (2.97 MB)</b></a>
+    </td>
+    <td align="center" width="50%">
+      <a href="assets/wall-street-3d-interiors-trailer.mp4" title="Watch Full 1280×720 HD MP4 — HQ, AI Datacenter & Interiors">
+        <img src="assets/trailer-interiors.gif" alt="Wall Street 3D — QuantInvests HQ, Personal AI Datacenter & Trading Interiors Trailer" width="100%" />
+      </a>
+      <br/>
+      <b>🏢 QuantInvests HQ, AI Datacenter &amp; Enterable Interiors</b><br/>
+      <sub>2F Glass Catwalk • 18-Part 3D AI Hardware Lab &amp; 42U Racks • HQ Cutaway • NYSE Trading Floor • Fed Gold Vault &amp; Fulton Oculus • Café Bellini &amp; Apt 4B</sub><br/>
+      <a href="assets/wall-street-3d-interiors-trailer.mp4"><b>🎬 Watch Full 1280×720 HD MP4 (3.17 MB)</b></a>
+    </td>
+  </tr>
+</table>
+
 ## Our Mission
 We built **Wall Street 3D** to open-source a **free, hackable, zero-friction 3D learning world** that anyone can play, remix, and expand:
 - **Learn Any Subject Through 3D Exploration:** Turn Lower Manhattan into an interactive classroom for **Wall Street & Quantitative Finance**, **Coding & WebGL**, **Real Estate**, **History**, **Biology**, **Languages**, or *any topic you want to learn or teach* — using our built-in zero-code Curriculum Builder (`Roadmap [T]`) or a 2-minute JSON/JS subject pack.
@@ -44,7 +69,7 @@ Want to learn about **Python, Real Estate, US History, Biology, Medicine, Spanis
 ---
 
 ## Key Features
-- **Spawn Apartment 4B, 2-Story QuantInvests HQ & Fortified Rust Hero Compounds:** Wake up inside your furnished **40 Broad St Loft (Apt 4B)** overlooking the **2-Story QuantInvests.com HQ Trading Floor** (walkable **2F Glass Catwalk**, twin 360° ticker rings, 4 live Analysts & West GPU Salvage Yard), the **Federal Reserve Bullion Vault & Military Fortress Compound** (twin `12m` watchtowers, boom-gate & sandbag bunkers), the **NYSE Complex**, **Café Bellini & West Smuggler Yard**, **NYPD 1st Precinct**, **FDNY Engine 10 / Ladder 10 Firehouse**, **ConEd Powergrid Substation**, **Fulton Oculus Concourse**, **Federal Hall**, **Trinity Safe Zone**, **Charging Bull**, **Battery Harbor**, and a walkable/drivable **Brooklyn Bridge** with clean Water St / South St overpasses.
+- **Spawn Apartment 4B, 2-Story QuantInvests HQ, Brooklyn DUMBO & Fortified Rust Hero Compounds:** Wake up inside your furnished **40 Broad St Loft (Apt 4B)** overlooking the **2-Story QuantInvests.com HQ Trading Floor** (walkable **2F Glass Catwalk**, twin 360° ticker rings, 4 live Analysts, **3D AI Companion iPad Desk Dock `[E]`**, **`8. Live Trade Desk 📈`** & West GPU Salvage Yard), the **Federal Reserve Bullion Vault & Military Fortress Compound** (twin `12m` watchtowers, boom-gate & sandbag bunkers), the **NYSE Complex**, **Café Bellini & West Smuggler Yard**, **NYPD 1st Precinct**, **FDNY Engine 10 / Ladder 10 Firehouse**, **ConEd Powergrid Substation**, **Fulton Oculus Concourse**, **Federal Hall**, **Trinity Safe Zone**, **Charging Bull**, **Battery Harbor**, and a **continuous two-bridge Manhattan ↔ Brooklyn DUMBO Waterfront Plaza loop** across both the **Brooklyn Bridge** and **Manhattan Bridge**.
 - **24-Slot Wall Street Executive Briefcase (`[Tab]` / `[I]`):** Rust-style 3-column inventory modal displaying Equipped Attire & Vitals, a 24-slot titanium briefcase grid (Scrap, GPUs, Tech Trash, Fiber, Fuses, Keycards, LGF, Medkits, Water, Fish, Salvaged Parts & Sleeping Bag), Item Inspector with 1-click Mount/Use/Pin actions, and a 6-slot tactical belt — plus high-contrast bold gold **`[KEY]`** hotkey badges across the entire HUD.
 - **Guided 13-Step Story Campaign (Acts I–V), B2 Brick-Arched Sewer Network & Liquidity Event Playbooks:** Clear step-by-step objectives across Apartment 4B, Café Bellini, QuantInvests HQ, NYSE, Fed Reserve & **Lower Manhattan's 622m B2 Brick-Arched Sewer Network (`Y = -10.0m`)** — featuring a flowing animated storm-water channel, 9 cross-district access points (Battery Park Harbor Outfall, Don Sal's Back-Room Cellar Trapdoor, B1 Subway Bypass, 3 Street ConEd Manholes, HQ Fiber Vault, NYSE Sub-Cellar & Fed Vault Drainage Infiltration Grate), Act V Smuggling/Stealth/Infiltration missions, toggleable amber **`B2 Sewers`** layer on the `G`-Key 2D Blueprint Map, plus **4:00 Wall Street Liquidity Events** with **`WHAT TO DO NEXT`**, **`📍 Pin`**, **`⏸ Hold`**, and permanent stacked **Perpetual Empire Buffs**.
 - **Authentic Rust-Style Player Mechanics & Sculpted Characters:** Click-to-lock 360° mouse look (`ESC` frees cursor), smooth non-fighting drag & `←`/`→` turning, **`Alt` Free-Look** (`±115°`), **`Ctrl` Stealth Crouch**, acceleration/friction/air-control physics, landing knee-dip, independent `bodyYaw` hip-follow, **smooth-shaded tapered organic limbs**, and **anatomical 4-fingered tactical gloved FPS hands** cradling your AI iPad.
@@ -55,7 +80,7 @@ Want to learn about **Python, Real Estate, US History, Biology, Medicine, Spanis
 - **Interactive 3D Personal AI Hardware Workbench, Rust Electricity & 2026 Powergrid (`[E]` / `[B]`):** Physically assemble **18 real-world Personal AI components live in 3D** on your HQ ESD Workbench & 42U Rack (`VRAM`, `tok/s`, inline 3D crosshair Inspector, free Port/B2 Sewer salvage drops), wire **Rust Rooftop Solar Panels (`20 rW`), Spinning Wind Turbines (`150 rW`), Rechargeable Batteries (`rWm`), HQ Auto-Turrets (`10 rW`), HBHF Sensors (`1 rW`) & Free `0 rW` Logic Gates** in **`6. Electricity ⚡`**, slot **2 Heavy Fuses** into the **ConEd Manhattan Powergrid Substation** & **B2 Sewer** to unlock High-Voltage Powergrid Loot Rooms, and design your HQ floorplan in **`3. Interior Designer 🎨`**!
 - **2D / 3D Pipeline Map & Neural Brain (`[P]`):** Giant interactive cinema screen inside HQ switching between `2D Studio Flow`, `3D Brain Space` (`CONVEYOR` / `SPHERE` + `60s Tour` + `War Room`), `Safety Net HUD`, Shock Sandbox, and Time-Travel DVR.
 - **Real-World NYC / OSM GeoJSON 3D Importer (`Geo`):** Drag and drop `.geojson` building footprints directly onto the window to extrude real Lower Manhattan blocks.
-- **Upgraded WebGL1 Graphics & Procedural Web Audio:** Procedural Sky Dome (clouds, sun/moon corona, twinkling stars), animated Fresnel river water, height-based street contact AO, Fresnel rim lighting, warm café/loft/vault/oculus/neon lighting pools, filmic tone rolloff, and zero-asset Web Audio `SoundFX`.
+- **Upgraded WebGL1 Graphics, Rust 3D Gerstner Ocean & Procedural Web Audio:** Procedural Sky Dome (clouds, sun/moon corona, twinkling stars), **Rust-inspired WebGL1 3D Gerstner Ocean** (4-wave trochoidal swells, Beer–Lambert coastal depth absorption, backlit emerald subsurface scattering, Schlick Fresnel sky & night skyline shimmer, whitecaps, animated seawall/pier surf foam & synchronized RHIB buoyancy), cohesive Art-Deco stepped & glass Lower Manhattan skyline, height-based street contact AO, Fresnel rim lighting, warm café/loft/vault/oculus/neon lighting pools, filmic tone rolloff, and zero-asset Web Audio `SoundFX`.
 
 ---
 
@@ -79,7 +104,7 @@ We wrote detailed guides so anyone can understand, customize, and expand this ga
 - **[docs/BEGINNER_CUSTOMIZATION_GUIDE.md](docs/BEGINNER_CUSTOMIZATION_GUIDE.md)** — Plain-English cookbook showing exact file names & settings to tweak sky colors, traffic, interiors, `HEAD_GLANCE` feel, outfits, market catalysts, audio, and HUD colors.
 - **[docs/AI_COMPANION_IPAD.md](docs/AI_COMPANION_IPAD.md)** — Deep dive into the AI Companion iPad (`AgentFace`, `MIND` constellation, `VOICE` HUD, live announcements, and held 3D tablet).
 - **[docs/PERSONAL_AI_HARDWARE_BLUEPRINT.md](docs/PERSONAL_AI_HARDWARE_BLUEPRINT.md)** — **Build your own Personal AI!** Complete 4-tier real-world parts list covering Motherboards, VRMs, GPUs, 4U Rack Servers, 100GbE Fiber, UPS Power & Datacenter Cooling.
-- **[PROJECT_STATUS.md](PROJECT_STATUS.md)** • **[CHANGELOG.md](CHANGELOG.md)** • **[TODO.md](TODO.md)** — Full step-by-step history (`Steps 1–45`), current status, and open community ideas.
+- **[PROJECT_STATUS.md](PROJECT_STATUS.md)** • **[CHANGELOG.md](CHANGELOG.md)** • **[TODO.md](TODO.md)** — Full step-by-step history (`Steps 1–50`), current status, and open community ideas.
 - **[docs/NYSE_MOCKUP_SPEC.md](docs/NYSE_MOCKUP_SPEC.md)** • **[docs/USER_EVOLUTION_ROADMAP.md](docs/USER_EVOLUTION_ROADMAP.md)** — Architectural dimensions & 6-rank evolution design docs.
 
 ---

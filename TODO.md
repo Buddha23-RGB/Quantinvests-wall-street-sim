@@ -7,20 +7,7 @@ See [PROJECT_STATUS.md](PROJECT_STATUS.md) for current health & resume notes, [C
 
 ## Priority Queue
 
-### 0. Tomorrow's Playtest & Core Polish Pass (First Thing!)
-- [ ] **Full Live Playtest Sweep (`Steps 41–45`)**: Test driving (car/RHIB steering & Brooklyn Bridge ramp), on-foot stairs/doorways, `[Tab]`/`[I]` Briefcase + HQ GPU mounting, 2-Story HQ 2F Catwalk, Rust Hero Compounds, and Water St / Broad St traffic clearance — log and fix any remaining friction before starting new features.
-
-### 1. AI Companion iPad OS — Iteration 2 ([docs/AI_COMPANION_IPAD.md](docs/AI_COMPANION_IPAD.md))
-- [ ] **Announcements History Filter Drawer**: Filterable log inside the iPad (`ALL` | `CATALYSTS` | `GPU/LOOT` | `PUZZLES` | `HQ`) with 1-click "Clear Unread" and optional Auto-Speak toggle for market catalysts.
-- [ ] **OS Voice Persona Dropdown**: Populate real browser `speechSynthesis.getVoices()` options in `≋ Voice HUD`.
-- [ ] **NVDA GPU Overclock & Radar Widget**: Live per-GPU bonus status and 1-click compass waypoint pings for every uncollected NVDA Tensor GPU & Optical Fiber relay.
-- [ ] **3D Companion iPad Desk Dock inside QuantInvests HQ**: Glowing angled tablet stand on the Founder's Desk (`[E]` to open iPad physically inside HQ).
-
-### 2. Interactive Manual Trading Desk inside QuantInvests HQ (`[B]`)
-- [ ] Add a **`8. Live Trade Desk`** tab inside the **`QI HQ [B]`** terminal.
-- [ ] Let the player open timed **LONG** or **SHORT** positions (`$10K`, `$100K`, `25% AUM`, `50% AUM`) that react live to active **Market Catalysts** (`AI Tech Earnings Breakout`, `FOMC 25bps Rate Cut`, `VIX 44 Flash Crash`, `Wall St Gamma Squeeze`) with real-time unrealized P&L and 1-click **Close Position** to accelerate toward `$1B AUM`.
-
-### 3. Map, World & Audio Polish
+### 1. Map, World & Audio Polish
 - [ ] **Official NYC Planning Drafting Style for `G`-Key 2D Blueprint Map**: Add tax block numbers, mapped street widths in feet, diagonal parkland hatching (Battery Park & Zuccotti), north arrow, scale bar, and topographical title block.
 - [ ] **Expanded Offline Financial District GeoJSON**: Bundle a richer local Financial District street & landmark GeoJSON preset with 1-click toggle.
 - [ ] **Interactive B1 Subway Destination Picker**: Choose a specific stop (Trinity, Fulton, Battery Harbor, or QuantInvests HQ) when boarding the `4/5` Express train.
@@ -28,7 +15,7 @@ See [PROJECT_STATUS.md](PROJECT_STATUS.md) for current health & resume notes, [C
 
 ---
 
-## Completed Milestones (`Steps 1–45`)
+## Completed Milestones (`Steps 1–47`)
 - [x] **Step 1 (`8c31239`)** — Isolated standalone Git baseline & `.gitignore`
 - [x] **Step 2 (`572ee9c`)** — Playtest audit polish (modal exclusivity, safe FPS spawn, horizon fog, two-row compass, sticky headers)
 - [x] **Step 3 (`cae0443`)** — Procedural sky dome, animated shimmering river water, streetlamps, night glow & NYC traffic
@@ -73,3 +60,5 @@ See [PROJECT_STATUS.md](PROJECT_STATUS.md) for current health & resume notes, [C
 - [x] **Steps 42 & 43 (`8bbead4`)** — **Wall Street Executive Briefcase Inventory (`[Tab]`/`[I]`), HQ Purchase Verification & 2-Story QuantInvests.com HQ Trading Floor (`js/story.js`, `js/world.js`, `js/graphics.js`, `js/main.js`, `index.html`, `styles.css`)** — 24-slot Rust-style Briefcase modal with Item Inspector, 1-click Mount/Use/Pin & 6-slot tactical belt, inline `#hq-feedback` banner + `#toast` z-index fix, and rebuilt 2-story HQ featuring `TEX.qiHoloChart`/`TEX.qiAmberBoard`, twin obsidian benches, 360° overhead ticker rings, curved jumbotron, walkable **2F Glass Catwalk (`Y = 4.65m`)** & 4 live HQ Analysts!
 - [x] **Step 44 (`efb46a1`)** — **Rust Monument Compounds for QuantInvests HQ, Federal Reserve & Café Bellini Blocks (`js/world.js`)** — Added `buildRustHeroCompounds()` with barbed-wire fences, sandbag bunkers, corrugated shipping containers, burning fire barrels, twin `12m` military watchtowers, Jersey barriers, checkpoint boom-gate, fire escape & rooftop water tower!
 - [x] **Step 45 (`c2f0005`, `6f16d97`, `903f2ad`)** — **Precision Bridge Ramp Placement, Full Road/Traffic Clearance Audit, HQ 2F Screen Alignment & Bold Gold `[KEY]` Badges (`js/world.js`, `js/movement.js`, `js/main.js`, `js/graphics.js`, `styles.css`, `index.html`)** — Relocated Brooklyn Bridge Approach Viaduct (`X = 143.5..186.0`) with curb cut & 10-step solid parapet/under-ramp colliders so Water St & South St stay 100% clear, audited all 16 roads/traffic lanes/parked vehicles, cleanly separated HQ 1F/2F wall telemetry screens around the 2F catwalk, and highlighted every `[KEY]` tag with high-contrast gold keycap badges!
+- [x] **Step 46** — **Live Playtest Polish Pass (`Steps 41–45`) & AI Companion iPad OS Iteration 2 (`index.html`, `styles.css`, `js/companion.js`, `js/world.js`, `js/story.js`, `js/movement.js`, `js/main.js`)** — Fixed single-row bottom hotbar & driving HUD/toast/telemetry clearance, Briefcase slot badge spacing, HQ `2F` / Apt `4F APT` floor labels, context-aware `Int Cutaway`, and unobstructed Fed Reserve `Exterior` orbit view; shipped filterable **Announcements History Drawer (`📋 Log`)** with Auto-Speak Catalysts, **OS Voice Persona Dropdown**, **NVDA Tensor GPU Overclock (`+15%`) & Hardware Radar (`📍 Pin`)**, and the glowing **3D AI Companion iPad Desk Dock (`[E]`)** on the QuantInvests HQ Founder's Desk!
+- [x] **Step 47** — **Interactive Manual Trading Desk (`8. Live Trade Desk 📈`) inside `QI HQ [B]` (`index.html`, `styles.css`, `js/story.js`)** — Built `TradeDeskSystem` with 6 catalyst-reactive tickers (`NVDA`, `SPY`, `QQQ`, `JPM`, `TSLA`, `TLT`) & live SVG sparklines, `$10K` / `$100K` / `25% AUM` / `50% AUM` sizing, `30s` / `60s` / `120s` timed LONG/SHORT positions, real-time mark-to-market unrealized P&L, 1-click `Close Position`, settled trade history & win-rate tracking, and `localStorage` persistence!

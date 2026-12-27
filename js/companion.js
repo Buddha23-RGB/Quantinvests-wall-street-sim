@@ -230,6 +230,11 @@ const CompanionSystem = {
   audioMode: 'hybrid',      // 'hybrid' | 'bars' | 'wave'
   speechRate: 1.05,
   speechPitch: 1.0,
+  selectedVoiceURI: '',
+  autoSpeakCatalysts: false,
+  histDrawerOpen: false,
+  histFilter: 'ALL',
+  overclockOn: false,
   micActive: false,
   micCtx: null,
   micAnalyser: null,
@@ -248,11 +253,76 @@ const CompanionSystem = {
 
   init() {
     this.restoreFloatRect();
+    this.restorePrefs();
     this.resetMindLayout();
     this.bindUI();
     this.seedWelcomeFeed();
+    this.populateVoices();
+    if ('speechSynthesis' in window) {
+      try {
+        if (window.speechSynthesis.addEventListener) {
+          window.speechSynthesis.addEventListener('voiceschanged', () => this.populateVoices());
+        } else {
+          window.speechSynthesis.onvoiceschanged = () => this.populateVoices();
+        }
+      } catch (_) {}
+    }
     this.updateModeClasses();
     this.renderAllStatic();
+  },
+
+  restorePrefs() {
+    try {
+      const raw = localStorage.getItem('quantinvests_ipad_prefs_v2');
+      if (!raw) return;
+      const p = JSON.parse(raw);
+      if (typeof p.selectedVoiceURI === 'string') this.selectedVoiceURI = p.selectedVoiceURI;
+      if (typeof p.autoSpeakCatalysts === 'boolean') this.autoSpeakCatalysts = p.autoSpeakCatalysts;
+      if (typeof p.overclockOn === 'boolean') this.overclockOn = p.overclockOn;
+    } catch (_) {}
+  },
+
+  savePrefs() {
+    try {
+      localStorage.setItem('quantinvests_ipad_prefs_v2', JSON.stringify({
+        selectedVoiceURI: this.selectedVoiceURI,
+        autoSpeakCatalysts: this.autoSpeakCatalysts,
+        overclockOn: this.overclockOn
+      }));
+    } catch (_) {}
+  },
+
+  getOverclockMult() {
+    const ms = typeof MonumentSystem !== 'undefined' ? MonumentSystem : { inv: { gpu: 0 } };
+    const hs = typeof QuantHQSystem !== 'undefined' && QuantHQSystem.getHardwareStats ? QuantHQSystem.getHardwareStats() : { vramGB: 0 };
+    const hasGpu = (ms.inv && ms.inv.gpu > 0) || hs.vramGB > 0 || (typeof QuantHQSystem !== 'undefined' && QuantHQSystem.built && QuantHQSystem.built.gpuCluster);
+    return (this.overclockOn && hasGpu) ? 1.15 : 1.0;
+  },
+
+  populateVoices() {
+    const sel = document.getElementById('cmp-voice-select');
+    if (!sel || !('speechSynthesis' in window)) return;
+    const raw = window.speechSynthesis.getVoices() || [];
+    const sorted = [...raw].sort((a, b) => {
+      const aEn = /^en/i.test(a.lang) ? 1 : 0;
+      const bEn = /^en/i.test(b.lang) ? 1 : 0;
+      if (aEn !== bEn) return bEn - aEn;
+      if (a.localService !== b.localService) return a.localService ? -1 : 1;
+      return a.name.localeCompare(b.name);
+    });
+    sel.innerHTML = `<option value="">Auto (Recommended Local English${sorted.length ? ` • ${sorted.length} OS voices` : ''})</option>` +
+      sorted.map(v => {
+        const uri = v.voiceURI || v.name;
+        const safeUri = uri.replace(/"/g, '&quot;');
+        const tag = v.localService ? 'LOCAL' : 'CLOUD';
+        const label = `${v.name} (${v.lang} • ${tag})`;
+        return `<option value="${safeUri}">${label}</option>`;
+      }).join('');
+    if (this.selectedVoiceURI && sorted.some(v => (v.voiceURI || v.name) === this.selectedVoiceURI)) {
+      sel.value = this.selectedVoiceURI;
+    } else {
+      sel.value = '';
+    }
   },
 
   restoreFloatRect() {
@@ -570,8 +640,18 @@ const CompanionSystem = {
       this.buildSmartAnalysis('hint')
     ];
     this.announcements = [
-      { time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }), cat: 'SYSTEM', tone: 'cyan', text: 'QuantInvests AI iPad OS online — NVDA Tensor GPU Companion linked. Press [C] anytime for hints, analysis & announcements.' }
+      { time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }), cat: 'SYSTEM', tone: 'cyan', unread: false, text: 'QuantInvests AI iPad OS online — NVDA Tensor GPU Companion linked. Press [C] anytime for hints, analysis & announcements.' }
     ];
+  },
+
+  matchesHistFilter(cat, flt) {
+    const c = String(cat || '').toUpperCase();
+    if (!flt || flt === 'ALL') return true;
+    if (flt === 'CATALYSTS') return c === 'CATALYST' || c === 'MARKET';
+    if (flt === 'GPU/LOOT') return c === 'GPU' || c === 'LOOT' || c === 'FIBER' || c === 'SALVAGE';
+    if (flt === 'PUZZLES') return c === 'PUZZLE' || c === 'STORY' || c === 'ALERT';
+    if (flt === 'HQ') return c === 'HQ' || c === 'RANK' || c === 'SYSTEM';
+    return true;
   },
 
   announce(cat, text, tone = 'cyan', speak = false) {
@@ -582,8 +662,8 @@ const CompanionSystem = {
     this.lastAnnounceTime = now;
 
     const time = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
-    this.announcements.unshift({ time, cat, tone, text });
-    if (this.announcements.length > 24) this.announcements.pop();
+    this.announcements.unshift({ time, cat, tone, unread: this.mode === 'minimized', text });
+    if (this.announcements.length > 60) this.announcements.pop();
 
     // Push notable game events into the main HoloMessageCard stream too
     if (cat === 'CATALYST' || cat === 'HQ' || cat === 'RANK' || cat === 'PUZZLE' || cat === 'GPU') {
@@ -613,9 +693,10 @@ const CompanionSystem = {
     clearTimeout(this._actTimer);
     this._actTimer = setTimeout(() => { if (this.activity !== 'speaking' && !this.micActive) this.activity = 'idle'; }, 2400);
 
-    if (speak) this.speakText(text);
+    if (speak || (this.autoSpeakCatalysts && (cat === 'CATALYST' || cat === 'MARKET'))) this.speakText(text);
     this.renderFeed();
     this.renderAnnouncementsStrip();
+    this.renderHistoryDrawer();
     this.updateHeldIpadTexture(true);
   },
 
@@ -694,7 +775,13 @@ const CompanionSystem = {
         u.volume = 1.0;
         if (!useDefaultVoice) {
           const vs = ss.getVoices() || [];
-          const pick = vs.find(v => v.localService && /^en/i.test(v.lang)) || vs.find(v => /^en/i.test(v.lang)) || vs[0];
+          let pick = null;
+          if (this.selectedVoiceURI) {
+            pick = vs.find(v => (v.voiceURI || v.name) === this.selectedVoiceURI) || null;
+          }
+          if (!pick) {
+            pick = vs.find(v => v.localService && /^en/i.test(v.lang)) || vs.find(v => /^en/i.test(v.lang)) || vs[0];
+          }
           if (pick) u.voice = pick;
         }
         this._curUtterance = u;
@@ -800,6 +887,8 @@ const CompanionSystem = {
     this.renderTelemetry();
     this.renderFeed();
     this.renderAnnouncementsStrip();
+    this.renderHistoryDrawer();
+    if (this.activeTab === 'core') this.renderCoreView();
     this.pulseLauncherBadge();
   },
 
@@ -815,7 +904,7 @@ const CompanionSystem = {
     document.querySelectorAll('.cmp-pane').forEach(p => p.classList.toggle('active', p.id === 'cmp-pane-' + tab));
     if (tab === 'core') this.renderCoreView();
     if (tab === 'mind') this.renderMindBar();
-    if (tab === 'voice') this.syncVoiceUI();
+    if (tab === 'voice') { this.populateVoices(); this.syncVoiceUI(); }
   },
 
   setDimmer(d) {
@@ -980,11 +1069,129 @@ const CompanionSystem = {
 
   renderAnnouncementsStrip() {
     const el = document.getElementById('cmp-announce-ticker');
+    const cnt = document.getElementById('cmp-hist-count');
+    if (cnt) cnt.textContent = String(this.announcements.length);
     if (!el) return;
     const latest = this.announcements[0];
     if (!latest) return;
     const col = latest.tone === 'emerald' ? '#00e676' : latest.tone === 'rose' ? '#ff5252' : latest.tone === 'gold' ? '#d4af37' : '#00f2fe';
     el.innerHTML = `<span class="cmp-ann-tag" style="color:${col}; border-color:${col};">● ${latest.cat}</span><span class="cmp-ann-txt">${latest.text}</span><span class="cmp-ann-time">${latest.time}</span>`;
+  },
+
+  renderHistoryDrawer() {
+    const drawer = document.getElementById('cmp-hist-drawer');
+    const list = document.getElementById('cmp-hist-list');
+    const autoBtn = document.getElementById('cmp-autospeak-btn');
+    if (drawer) drawer.classList.toggle('open', this.histDrawerOpen);
+    if (autoBtn) {
+      autoBtn.classList.toggle('active', this.autoSpeakCatalysts);
+      autoBtn.textContent = this.autoSpeakCatalysts ? '🔊 Auto-Speak: ON' : '🔊 Auto-Speak: OFF';
+    }
+    document.querySelectorAll('.cmp-hflt').forEach(b => b.classList.toggle('active', b.dataset.hflt === this.histFilter));
+    if (!list) return;
+    const rows = this.announcements.filter(a => this.matchesHistFilter(a.cat, this.histFilter));
+    if (!rows.length) {
+      list.innerHTML = `<div class="cmp-hist-empty">No announcements recorded in "${this.histFilter}" yet. Explore Lower Manhattan or trigger a Market Catalyst [N]!</div>`;
+      return;
+    }
+    list.innerHTML = rows.map((a, idx) => {
+      const col = a.tone === 'emerald' ? '#00e676' : a.tone === 'rose' ? '#ff5252' : a.tone === 'gold' ? '#d4af37' : '#00f2fe';
+      return `
+        <div class="cmp-hist-item ${a.unread ? 'unread' : ''}">
+          <span class="cmp-ann-tag" style="color:${col}; border-color:${col};">${a.cat}</span>
+          <span style="flex:1; line-height:1.35;">${a.text}</span>
+          <span class="cmp-ann-time">${a.time}</span>
+          <button class="cmp-mini-ico" data-hspeak="${idx}" title="Speak announcement">🔊</button>
+        </div>
+      `;
+    }).join('');
+    list.querySelectorAll('[data-hspeak]').forEach(btn => {
+      btn.onclick = () => {
+        const item = rows[Number(btn.dataset.hspeak)];
+        if (item) this.speakText(item.text);
+      };
+    });
+  },
+
+  renderGpuRadarWidget() {
+    const statsEl = document.getElementById('cmp-gpu-stats-strip');
+    const listEl = document.getElementById('cmp-gpu-radar-list');
+    const ocBtn = document.getElementById('cmp-gpu-oc-btn');
+    const ocPill = document.getElementById('cmp-gpu-oc-pill');
+    if (!statsEl || !listEl) return;
+
+    const ms = typeof MonumentSystem !== 'undefined' ? MonumentSystem : { inv: { gpu: 0, fiber: 0, tech: 0 } };
+    const hq = typeof QuantHQSystem !== 'undefined' ? QuantHQSystem : { built: {}, getHardwareStats: () => ({ installedCount: 0, totalCount: 18, vramGB: 0, tokPerSec: 0 }) };
+    const hs = hq.getHardwareStats ? hq.getHardwareStats() : { installedCount: 0, totalCount: 18, vramGB: 0, tokPerSec: 0 };
+    const ocMult = this.getOverclockMult();
+    const effTok = Math.round((hs.tokPerSec || 0) * ocMult);
+    const perGpuBonus = (ms.inv.gpu * 10) + (ocMult > 1 ? 15 : 0);
+    const hasGpuSource = ms.inv.gpu > 0 || hs.vramGB > 0 || (hq.built && hq.built.gpuCluster);
+
+    if (ocBtn) {
+      ocBtn.classList.toggle('active', this.overclockOn && hasGpuSource);
+      ocBtn.textContent = !hasGpuSource ? '⚡ Need 1 GPU' : (this.overclockOn ? '⚡ Overclock: ON (+15%)' : '⚡ Overclock: OFF');
+    }
+    if (ocPill) {
+      if (this.overclockOn && hasGpuSource) {
+        ocPill.textContent = 'OVERCLOCKED +15% • 68°C';
+        ocPill.style.color = '#f5c841';
+        ocPill.style.borderColor = 'rgba(245,200,65,0.65)';
+      } else {
+        ocPill.textContent = hasGpuSource ? 'BASE CLOCK • NOMINAL' : 'NO GPU MOUNTED';
+        ocPill.style.color = '#00e676';
+        ocPill.style.borderColor = 'rgba(0,230,118,0.5)';
+      }
+    }
+
+    statsEl.innerHTML = `
+      <div class="cmp-gpu-stat"><span>HELD TENSOR GPUs</span><b style="color:#38bdf8;">${ms.inv.gpu} GPU</b></div>
+      <div class="cmp-gpu-stat"><span>OPTICAL FIBERS</span><b style="color:#a855f7;">${ms.inv.fiber} RELAY</b></div>
+      <div class="cmp-gpu-stat"><span>HQ LAB VRAM / SPEED</span><b style="color:#00e676;">${hs.vramGB}GB • ${effTok} tok/s</b></div>
+      <div class="cmp-gpu-stat"><span>GPU ALPHA BONUS</span><b style="color:#f5c841;">+${perGpuBonus}% (${ocMult.toFixed(2)}×)</b></div>
+    `;
+
+    const px = typeof player !== 'undefined' ? player.x : 0;
+    const pz = typeof player !== 'undefined' ? player.z : 0;
+    const targets = (typeof pickups !== 'undefined' ? pickups : [])
+      .filter(p => !p.taken && (p.kind === 'gpu' || p.kind === 'fiber' || p.kind === 'hw_ram' || p.kind === 'hw_nvme' || p.kind === 'hw_240v'))
+      .map(p => ({ p, dist: Math.round(Math.hypot(p.x - px, p.z - pz)) }))
+      .sort((a, b) => a.dist - b.dist);
+
+    if (!targets.length) {
+      listEl.innerHTML = `<div class="cmp-hist-empty" style="grid-column:1/-1; color:#6ce88b;">✅ All Lower Manhattan Tensor GPUs, Optical Fibers &amp; Field Hardware Salvage collected! Open HQ Lab [B] to mount or hunt Harbor Cargo Ship / Airdrops.</div>`;
+      return;
+    }
+
+    listEl.innerHTML = targets.map(({ p, dist }, i) => {
+      const flr = p.y < -7 ? 'B2 SEWER' : p.y < -2.5 ? 'B1 SUBWAY' : p.y > 55 ? '16F ROOF' : p.y > 4.2 ? '2F' : p.y > 1.0 ? '1F' : 'STREET';
+      const isGpu = p.kind === 'gpu';
+      const isFiber = p.kind === 'fiber';
+      const col = isGpu ? '#38bdf8' : isFiber ? '#a855f7' : '#00e676';
+      const tag = isGpu ? 'NVDA GPU' : isFiber ? 'FIBER' : 'FREE SALVAGE';
+      return `
+        <div class="cmp-radar-row">
+          <div class="cmp-radar-info">
+            <div class="cmp-radar-name"><span style="color:${col};">[${tag}]</span> ${p.label}</div>
+            <div class="cmp-radar-meta">${dist}m away • ${flr} • (${Math.round(p.x)}, ${Math.round(p.z)})</div>
+          </div>
+          <button class="cmp-mini-btn cyan" data-rpin="${i}" title="Pin 3D compass waypoint to this signal">📍 Pin</button>
+        </div>
+      `;
+    }).join('');
+
+    listEl.querySelectorAll('[data-rpin]').forEach(btn => {
+      btn.onclick = () => {
+        const entry = targets[Number(btn.dataset.rpin)];
+        if (!entry) return;
+        const p = entry.p;
+        const col = p.kind === 'gpu' ? '#38bdf8' : p.kind === 'fiber' ? '#a855f7' : '#00e676';
+        activeWaypoint = { x: p.x, y: p.y, z: p.z, name: p.label, color: col };
+        if (typeof SoundFX !== 'undefined') SoundFX.pickup();
+        showToast(`📡 GPU RADAR LOCKED: ${p.label} (${entry.dist}m) — Follow Compass & 3D Waypoint!`);
+        if (this.mode === 'ipad') this.setMode('minimized');
+      };
+    });
   },
 
   renderFeed() {
@@ -1074,6 +1281,7 @@ const CompanionSystem = {
 
   renderCoreView() {
     this.renderTelemetry();
+    this.renderGpuRadarWidget();
     const grid = document.getElementById('cmp-persona-grid');
     if (!grid) return;
     grid.innerHTML = COMPANION_PERSONAS.map(p => `
@@ -1100,6 +1308,7 @@ const CompanionSystem = {
   renderAllStatic() {
     this.renderTelemetry();
     this.renderAnnouncementsStrip();
+    this.renderHistoryDrawer();
     this.renderFeed();
     this.renderFollowupChips();
     this.renderCoreView();
@@ -1400,8 +1609,9 @@ const CompanionSystem = {
       this.drawAudioHud(timeSec);
     }
 
-    // 6. Keep the 3D held iPad screen glowing live in 1st-person FPS!
-    if (camMode === 'fps' && !player.thirdPerson) {
+    // 6. Keep the 3D held iPad & HQ Founder's Desk Dock screen glowing live!
+    const nearHqDock = typeof player !== 'undefined' && player.x > 24 && player.x < 56 && player.z > 40 && player.z < 69;
+    if ((camMode === 'fps' && !player.thirdPerson) || nearHqDock || camMode === 'cutaway') {
       this.updateHeldIpadTexture(false);
     }
   },
@@ -1530,6 +1740,81 @@ const CompanionSystem = {
     };
     const micBtn = document.getElementById('cmp-mic-btn');
     if (micBtn) micBtn.onclick = () => this.toggleMic();
+
+    // Iteration 2: OS Voice Persona Dropdown + Test Button
+    const voiceSel = document.getElementById('cmp-voice-select');
+    if (voiceSel) {
+      voiceSel.onchange = () => {
+        this.selectedVoiceURI = voiceSel.value || '';
+        this.savePrefs();
+        showToast(this.selectedVoiceURI ? `🔊 OS Voice selected: ${voiceSel.options[voiceSel.selectedIndex].text}` : '🔊 OS Voice set to Auto (Local English)');
+      };
+    }
+    const voiceTest = document.getElementById('cmp-voice-test');
+    if (voiceTest) {
+      voiceTest.onclick = () => this.speakText('QuantInvests AI Companion voice check online. Ready for Wall Street telemetry.');
+    }
+
+    // Iteration 2: Announcements History Filter Drawer
+    const toggleHist = () => {
+      this.histDrawerOpen = !this.histDrawerOpen;
+      this.renderHistoryDrawer();
+    };
+    const histToggleBtn = document.getElementById('cmp-hist-toggle');
+    if (histToggleBtn) histToggleBtn.onclick = toggleHist;
+    const annTicker = document.getElementById('cmp-announce-ticker');
+    if (annTicker) annTicker.onclick = toggleHist;
+    const histCloseBtn = document.getElementById('cmp-hist-close');
+    if (histCloseBtn) histCloseBtn.onclick = () => { this.histDrawerOpen = false; this.renderHistoryDrawer(); };
+    document.querySelectorAll('.cmp-hflt').forEach(b => {
+      b.onclick = () => { this.histFilter = b.dataset.hflt; this.renderHistoryDrawer(); };
+    });
+    const autoSpeakBtn = document.getElementById('cmp-autospeak-btn');
+    if (autoSpeakBtn) {
+      autoSpeakBtn.onclick = () => {
+        this.autoSpeakCatalysts = !this.autoSpeakCatalysts;
+        this.savePrefs();
+        this.renderHistoryDrawer();
+        showToast(this.autoSpeakCatalysts ? '🔊 Auto-Speak Catalysts ENABLED — Major Market Catalysts will read aloud!' : '🔇 Auto-Speak Catalysts disabled.');
+      };
+    }
+    const clearUnreadBtn = document.getElementById('cmp-clear-unread');
+    if (clearUnreadBtn) {
+      clearUnreadBtn.onclick = () => {
+        this.unreadCount = 0;
+        this.announcements.forEach(a => { a.unread = false; });
+        this.pulseLauncherBadge();
+        this.renderHistoryDrawer();
+        showToast('✓ All AI Companion announcements marked read!');
+      };
+    }
+
+    // Iteration 2: NVDA GPU Overclock & Radar Widget Controls
+    const ocBtn = document.getElementById('cmp-gpu-oc-btn');
+    if (ocBtn) {
+      ocBtn.onclick = () => {
+        const ms = typeof MonumentSystem !== 'undefined' ? MonumentSystem : { inv: { gpu: 0 } };
+        const hs = typeof QuantHQSystem !== 'undefined' && QuantHQSystem.getHardwareStats ? QuantHQSystem.getHardwareStats() : { vramGB: 0 };
+        const hasGpu = (ms.inv && ms.inv.gpu > 0) || hs.vramGB > 0 || (typeof QuantHQSystem !== 'undefined' && QuantHQSystem.built && QuantHQSystem.built.gpuCluster);
+        if (!hasGpu) {
+          showToast('⚡ Pin any NVDA Tensor GPU on the radar below or mount one in HQ Lab [B] to unlock Overclock!');
+          return;
+        }
+        this.overclockOn = !this.overclockOn;
+        this.savePrefs();
+        this.renderGpuRadarWidget();
+        this.updateHeldIpadTexture(true);
+        if (typeof SoundFX !== 'undefined') SoundFX.pickup();
+        showToast(this.overclockOn ? '⚡ NVDA TENSOR OVERCLOCK ENGAGED (+15% AI Throughput)!' : '❄️ NVDA Tensor Clocks returned to nominal base profile.');
+      };
+    }
+    const rescanBtn = document.getElementById('cmp-gpu-rescan');
+    if (rescanBtn) rescanBtn.onclick = () => { this.renderGpuRadarWidget(); showToast('📡 Lower Manhattan GPU & Optical Fiber Radar refreshed!'); };
+    const gpuHqBtn = document.getElementById('cmp-gpu-hq-btn');
+    if (gpuHqBtn) gpuHqBtn.onclick = () => {
+      if (typeof QuantHQSystem !== 'undefined') QuantHQSystem.tab = 'hw';
+      this.runNavAction({ action: 'hq' });
+    };
 
     // Floating HUD Drag (Header) & Resize (Corner Grip)
     const dragBar = document.getElementById('cmp-ipad-dragbar');

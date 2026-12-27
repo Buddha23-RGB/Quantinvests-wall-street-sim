@@ -148,7 +148,7 @@ function getInteractable() {
       type: 'breaker',
       label: ms.powerTimer > 0
         ? `EXTEND NYSE POWER (${Math.ceil(ms.powerTimer)}s LEFT)`
-        : (ms.inv.fuses > 0 ? 'INSERT FUSE → POWER NYSE GRID (120s)' : 'BREAKER BOX (NEED ELECTRIC FUSE FROM BENCH/BULL)')
+        : (ms.inv.fuses > 0 ? 'INSERT FUSE → POWER NYSE GRID (300s)' : 'BREAKER BOX (NEED ELECTRIC FUSE FROM BENCH/BULL)')
     });
   }
 
@@ -213,6 +213,9 @@ function getInteractable() {
   if (Math.hypot(px - 50.2, pz - 63.6) < 3.6 && Math.abs(py - 0.5) < 2.0 && typeof QuantHQSystem !== 'undefined' && Object.keys(QuantHQSystem.hw || {}).some(k => QuantHQSystem.hw[k])) {
     const hs = QuantHQSystem.getHardwareStats();
     consider(50.2, 63.6, 0.45, { type: 'hw-lab-tier', tier: 3, label: `OPEN 42U RACK & DATACENTER HARDWARE LAB (${hs.installedCount}/${hs.totalCount} PARTS) [E]` });
+  }
+  if (Math.hypot(px - 32.15, pz - 63.4) < 3.6 && Math.abs(py - 0.5) < 2.0) {
+    consider(32.32, 64.05, 0.58, { type: 'companion-dock', label: 'OPEN AI COMPANION iPAD DESK DOCK (FOUNDER\'S DESK) [E]' });
   }
   if (Math.hypot(px - 40.0, pz - 61.4) < 5.2 && Math.abs(py - 0.5) < 2.2) {
     consider(40.0, 61.4, 0.35, { type: 'pipeline-wall', label: 'ENTER QUANTINVESTS 2D / 3D PIPELINE MAP SCREEN [P]' });
@@ -365,10 +368,10 @@ function doInteract() {
   } else if (t.type === 'breaker') {
     if (ms.inv.fuses <= 0) { showToast('NEED AN ELECTRIC FUSE — Grab the glowing fuse on the B1 workbench or Charging Bull Plaza!'); return; }
     ms.inv.fuses--;
-    ms.powerTimer = Math.min(180, ms.powerTimer + 120);
+    ms.powerTimer = Math.min(480, ms.powerTimer + 300);
     ms.syncUI();
     SoundFX.power();
-    showToast('⚡ NYSE GRID POWER RESTORED (120s) — Card Readers & 11 Wall Elevator ONLINE!');
+    showToast('⚡ NYSE GRID POWER RESTORED (300s / 5 MIN) — Card Readers & 11 Wall Elevator ONLINE! (Pauses in Menus)');
   } else if (t.type === 'green-door') {
     if (ms.powerTimer <= 0) { showToast('NO POWER: Insert a Fuse in the B1 Subway Breaker first!'); return; }
     if (!ms.inv.green) { showToast('ACCESS DENIED: Grab the Green Keycard on the 11 Wall Lobby Desk!'); return; }
@@ -432,6 +435,12 @@ function doInteract() {
     QuantHQSystem.tab = 'hw';
     if (t.tier) QuantHQSystem.hwTierFilter = t.tier;
     toggleHQModal(true);
+  } else if (t.type === 'companion-dock') {
+    if (typeof SoundFX !== 'undefined') SoundFX.pickup();
+    if (typeof CompanionSystem !== 'undefined') {
+      CompanionSystem.setMode('ipad');
+      showToast('📱 AI COMPANION iPAD DOCKED ON FOUNDER\'S DESK — Live OS Engaged!');
+    }
   } else if (t.type === 'pipeline-wall') {
     if (typeof togglePipelineModal === 'function') togglePipelineModal(true);
   } else if (t.type === 'cafe-barista') {
@@ -2027,12 +2036,14 @@ const QuantHQSystem = {
         RoadmapSystem.syncUI();
       }
     }
+    if (typeof TradeDeskSystem !== 'undefined') TradeDeskSystem.tick(dt);
     const panel = document.getElementById('ai-live-panel');
     if (this.built.aiCore) {
       panel.classList.add('active');
       this.aiTickTimer += dt;
       const aiMult = typeof MarketEventSystem !== 'undefined' ? MarketEventSystem.getAiMult() : (reg.aiMult || 1.0);
-      const mult = (this.acquired.mna_bank ? 5.0 : 1.0) * aiMult;
+      const ocMult = (typeof CompanionSystem !== 'undefined' && CompanionSystem.getOverclockMult) ? CompanionSystem.getOverclockMult() : 1.0;
+      const mult = (this.acquired.mna_bank ? 5.0 : 1.0) * aiMult * ocMult;
       if (this.aiTickTimer >= 2.4) {
         this.aiTickTimer = 0;
         const sym = AI_TICKERS[Math.floor(Math.random() * AI_TICKERS.length)];
@@ -2070,11 +2081,22 @@ const QuantHQSystem = {
     const hwTabBtn = document.getElementById('hq-tab-hw');
     if (hwTabBtn) hwTabBtn.textContent = `2. AI Hardware Lab (${hs.installedCount}/${hs.totalCount})`;
 
-    ['build','hw','design','mna','parts','power','team'].forEach(t => {
+    const tradeTabBtn = document.getElementById('hq-tab-trade');
+    if (tradeTabBtn && typeof TradeDeskSystem !== 'undefined') {
+      const nOpen = TradeDeskSystem.positions.length;
+      tradeTabBtn.textContent = nOpen > 0 ? `8. Live Trade Desk (${nOpen} OPEN) 📈` : '8. Live Trade Desk 📈';
+    }
+
+    ['build','hw','design','mna','parts','power','team','trade'].forEach(t => {
       const el = document.getElementById('hq-tab-' + t);
       if (el) el.classList.toggle('active', this.tab === t);
     });
     const body = document.getElementById('hq-tab-content');
+
+    if (this.tab === 'trade' && typeof TradeDeskSystem !== 'undefined') {
+      TradeDeskSystem.renderTab(body);
+      return;
+    }
 
     if (this.tab === 'power' && typeof PowerGridSystem !== 'undefined') {
       PowerGridSystem.renderTab(body);
@@ -2336,7 +2358,7 @@ function toggleHQModal(force) {
 }
 document.getElementById('btn-hq').onclick = () => toggleHQModal(true);
 document.getElementById('hq-close').onclick = () => toggleHQModal(false);
-['build','hw','design','mna','parts','power','team'].forEach(t => {
+['build','hw','design','mna','parts','power','team','trade'].forEach(t => {
   const el = document.getElementById('hq-tab-' + t);
   if (el) el.onclick = () => { QuantHQSystem.tab = t; QuantHQSystem.renderModal(); };
 });
@@ -3302,6 +3324,7 @@ const SaveSystem = {
     if (typeof PowerGridSystem !== 'undefined') PowerGridSystem.reset();
     if (typeof FishingSystem !== 'undefined') FishingSystem.reset();
     if (typeof SafehouseSystem !== 'undefined') SafehouseSystem.reset();
+    if (typeof TradeDeskSystem !== 'undefined') TradeDeskSystem.reset();
     MonumentSystem.reset();
     showToast('🔄 RUN RESET — Back in 40 Broad St Apartment 4B, puzzles & missions restored!');
   },
@@ -5487,6 +5510,501 @@ const SafehouseSystem = {
   }
 };
 SafehouseSystem.load();
+
+// =========================================================================
+// 9I. INTERACTIVE MANUAL TRADING DESK INSIDE QUANTINVESTS HQ (TAB 8)
+// Open timed LONG / SHORT positions ($10K, $100K, 25% AUM, 50% AUM) that
+// react live to active Market Catalysts with real-time P&L & 1-click Close!
+// =========================================================================
+const TRADE_DESK_KEY = 'quantinvests_tradedesk_v1';
+const TRADE_DESK_ASSETS = [
+  {
+    sym: 'NVDA', name: 'NVIDIA Tensor AI', base: 142.50,
+    regimes: {
+      NORMAL:        { drift:  0.0005, vol: 0.0055, bias: 'BALANCED' },
+      BULL_RALLY:    { drift:  0.0052, vol: 0.0075, bias: 'STRONG LONG' },
+      FED_RATE_CUT:  { drift:  0.0030, vol: 0.0060, bias: 'BULLISH' },
+      FLASH_CRASH:   { drift: -0.0058, vol: 0.0095, bias: 'STRONG SHORT' },
+      SHORT_SQUEEZE: { drift:  0.0064, vol: 0.0105, bias: 'GAMMA LONG' }
+    }
+  },
+  {
+    sym: 'SPY', name: 'S&P 500 Macro ETF', base: 598.20,
+    regimes: {
+      NORMAL:        { drift:  0.0003, vol: 0.0032, bias: 'STEADY' },
+      BULL_RALLY:    { drift:  0.0028, vol: 0.0042, bias: 'BULLISH' },
+      FED_RATE_CUT:  { drift:  0.0036, vol: 0.0045, bias: 'STRONG LONG' },
+      FLASH_CRASH:   { drift: -0.0044, vol: 0.0072, bias: 'SHORT MACRO' },
+      SHORT_SQUEEZE: { drift:  0.0034, vol: 0.0055, bias: 'BULLISH' }
+    }
+  },
+  {
+    sym: 'QQQ', name: 'Nasdaq 100 Tech', base: 522.80,
+    regimes: {
+      NORMAL:        { drift:  0.0004, vol: 0.0044, bias: 'BALANCED' },
+      BULL_RALLY:    { drift:  0.0044, vol: 0.0062, bias: 'STRONG LONG' },
+      FED_RATE_CUT:  { drift:  0.0034, vol: 0.0054, bias: 'BULLISH' },
+      FLASH_CRASH:   { drift: -0.0054, vol: 0.0085, bias: 'STRONG SHORT' },
+      SHORT_SQUEEZE: { drift:  0.0048, vol: 0.0075, bias: 'GAMMA LONG' }
+    }
+  },
+  {
+    sym: 'JPM', name: 'Wall St Banks', base: 248.40,
+    regimes: {
+      NORMAL:        { drift:  0.0003, vol: 0.0038, bias: 'STEADY' },
+      BULL_RALLY:    { drift:  0.0022, vol: 0.0048, bias: 'BULLISH' },
+      FED_RATE_CUT:  { drift:  0.0050, vol: 0.0060, bias: 'FOMC LONG' },
+      FLASH_CRASH:   { drift: -0.0042, vol: 0.0076, bias: 'SHORT BANKS' },
+      SHORT_SQUEEZE: { drift:  0.0026, vol: 0.0054, bias: 'BULLISH' }
+    }
+  },
+  {
+    sym: 'TSLA', name: 'High-Beta Momentum', base: 342.10,
+    regimes: {
+      NORMAL:        { drift:  0.0002, vol: 0.0072, bias: 'HIGH VOL' },
+      BULL_RALLY:    { drift:  0.0040, vol: 0.0095, bias: 'MOMENTUM' },
+      FED_RATE_CUT:  { drift:  0.0028, vol: 0.0082, bias: 'BULLISH' },
+      FLASH_CRASH:   { drift: -0.0066, vol: 0.0115, bias: 'MAX SHORT' },
+      SHORT_SQUEEZE: { drift:  0.0072, vol: 0.0120, bias: 'MAX SQUEEZE' }
+    }
+  },
+  {
+    sym: 'TLT', name: '20Y US Treasuries', base: 92.60,
+    regimes: {
+      NORMAL:        { drift:  0.0001, vol: 0.0028, bias: 'DEFENSIVE' },
+      BULL_RALLY:    { drift: -0.0012, vol: 0.0036, bias: 'RISK-ON DIP' },
+      FED_RATE_CUT:  { drift:  0.0042, vol: 0.0046, bias: 'RATE CUT LONG' },
+      FLASH_CRASH:   { drift:  0.0048, vol: 0.0052, bias: 'SAFE HAVEN' },
+      SHORT_SQUEEZE: { drift: -0.0018, vol: 0.0040, bias: 'SHORT BONDS' }
+    }
+  }
+];
+
+const TradeDeskSystem = {
+  quotes: {},
+  positions: [],
+  history: [],
+  selectedSym: 'NVDA',
+  sizeMode: '25pct',    // '10k' | '100k' | '25pct' | '50pct'
+  durationSec: 60,      // 30 | 60 | 120
+  totalRealizedPnl: 0,
+  wins: 0,
+  losses: 0,
+  priceTimer: 0,
+  nextId: 1,
+
+  initQuotes() {
+    for (const a of TRADE_DESK_ASSETS) {
+      if (!this.quotes[a.sym]) {
+        const pts = [];
+        let p = a.base;
+        for (let i = 0; i < 20; i++) {
+          p = Math.max(5, p * (1 + (Math.random() - 0.5) * 0.004));
+          pts.push(Number(p.toFixed(2)));
+        }
+        this.quotes[a.sym] = { price: pts[pts.length - 1], open: a.base, series: pts };
+      }
+    }
+  },
+
+  load() {
+    this.initQuotes();
+    try {
+      const raw = localStorage.getItem(TRADE_DESK_KEY);
+      if (!raw) return;
+      const d = JSON.parse(raw);
+      if (Array.isArray(d.positions)) this.positions = d.positions.filter(p => p && p.sym && p.size > 0);
+      if (Array.isArray(d.history)) this.history = d.history.slice(0, 12);
+      if (typeof d.selectedSym === 'string' && this.quotes[d.selectedSym]) this.selectedSym = d.selectedSym;
+      if (typeof d.sizeMode === 'string') this.sizeMode = d.sizeMode;
+      if (Number.isFinite(d.durationSec)) this.durationSec = d.durationSec;
+      if (Number.isFinite(d.totalRealizedPnl)) this.totalRealizedPnl = d.totalRealizedPnl;
+      if (Number.isFinite(d.wins)) this.wins = d.wins;
+      if (Number.isFinite(d.losses)) this.losses = d.losses;
+      if (Number.isFinite(d.nextId)) this.nextId = d.nextId;
+    } catch (_) {}
+  },
+
+  save() {
+    try {
+      localStorage.setItem(TRADE_DESK_KEY, JSON.stringify({
+        positions: this.positions,
+        history: this.history.slice(0, 12),
+        selectedSym: this.selectedSym,
+        sizeMode: this.sizeMode,
+        durationSec: this.durationSec,
+        totalRealizedPnl: this.totalRealizedPnl,
+        wins: this.wins,
+        losses: this.losses,
+        nextId: this.nextId
+      }));
+    } catch (_) {}
+  },
+
+  reset() {
+    this.positions = [];
+    this.history = [];
+    this.totalRealizedPnl = 0;
+    this.wins = 0;
+    this.losses = 0;
+    this.quotes = {};
+    this.initQuotes();
+    try { localStorage.removeItem(TRADE_DESK_KEY); } catch (_) {}
+  },
+
+  getDeskEdgeMult() {
+    let m = 1.0;
+    if (QuantHQSystem.built.workstations) m += 0.25;
+    if (QuantHQSystem.built.fiber) m += 0.25;
+    if (QuantHQSystem.built.gpuCluster) m += 0.50;
+    if (QuantHQSystem.built.aiCore) m += 0.35;
+    const oc = (typeof CompanionSystem !== 'undefined' && CompanionSystem.getOverclockMult) ? CompanionSystem.getOverclockMult() : 1.0;
+    return Number((m * oc).toFixed(2));
+  },
+
+  getOrderSize() {
+    const aum = Math.max(0, Math.floor(RoadmapSystem.netWorth || 0));
+    if (this.sizeMode === '10k') return 10000;
+    if (this.sizeMode === '100k') return 100000;
+    if (this.sizeMode === '25pct') return Math.max(1000, Math.floor(aum * 0.25));
+    if (this.sizeMode === '50pct') return Math.max(1000, Math.floor(aum * 0.50));
+    return 10000;
+  },
+
+  calcPositionPnl(pos) {
+    const q = this.quotes[pos.sym];
+    const mark = q ? q.price : pos.entry;
+    const rawPct = (mark - pos.entry) / Math.max(0.01, pos.entry);
+    const dir = pos.side === 'LONG' ? 1 : -1;
+    const levPct = Math.max(-0.90, Math.min(4.0, rawPct * dir * 14.0 * (pos.edgeMult || 1.0)));
+    const pnl = Math.round(pos.size * levPct);
+    return { mark, pnl, pct: levPct * 100 };
+  },
+
+  getTotalUnrealizedPnl() {
+    let sum = 0;
+    for (const p of this.positions) sum += this.calcPositionPnl(p).pnl;
+    return sum;
+  },
+
+  openPosition(side) {
+    this.initQuotes();
+    if (this.positions.length >= 4) {
+      QuantHQSystem.setFeedback('warn', '⚠️ Desk limit reached (4 simultaneous open positions). Close an open position first!');
+      showToast('⚠️ Max 4 open positions on the Live Trade Desk!');
+      return;
+    }
+    const size = this.getOrderSize();
+    if (RoadmapSystem.netWorth < size) {
+      const hint = RoadmapSystem.netWorth >= 1000 ? 'Select 25% AUM or 50% AUM to trade with your current balance!' : 'Earn more AUM from missions or HQ yield first!';
+      QuantHQSystem.setFeedback('warn', `⚠️ Need $${size.toLocaleString()} AUM (Have $${Math.floor(RoadmapSystem.netWorth).toLocaleString()}). ${hint}`);
+      showToast(`⚠️ Insufficient AUM for $${size.toLocaleString()} order!`);
+      return;
+    }
+    const q = this.quotes[this.selectedSym];
+    const reg = typeof MarketEventSystem !== 'undefined' ? MarketEventSystem.getActive() : { id: 'NORMAL', short: 'STEADY' };
+    const edgeMult = this.getDeskEdgeMult();
+    RoadmapSystem.netWorth = Math.max(0, RoadmapSystem.netWorth - size);
+    const pos = {
+      id: this.nextId++,
+      sym: this.selectedSym,
+      side,
+      size,
+      entry: q.price,
+      timeLeft: this.durationSec,
+      duration: this.durationSec,
+      edgeMult,
+      regimeAtOpen: reg.short || 'STEADY'
+    };
+    this.positions.unshift(pos);
+    this.save();
+    RoadmapSystem.syncUI();
+    if (typeof SoundFX !== 'undefined') SoundFX.trade();
+    if (typeof MarketEventSystem !== 'undefined') MarketEventSystem.recordAction('hq_action');
+    QuantHQSystem.setFeedback('ok', `📈 OPENED ${side} ${pos.sym} ($${size.toLocaleString()} @ $${pos.entry.toFixed(2)} • ${pos.duration}s window • ${edgeMult.toFixed(2)}× Desk Edge)`);
+    showToast(`📈 ${side} ${pos.sym} OPENED — $${size.toLocaleString()} (${pos.duration}s)`);
+    QuantHQSystem.renderModal();
+  },
+
+  closePosition(id, reason = 'MANUAL') {
+    const idx = this.positions.findIndex(p => p.id === id);
+    if (idx < 0) return;
+    const pos = this.positions.splice(idx, 1)[0];
+    const { mark, pnl, pct } = this.calcPositionPnl(pos);
+    const returned = Math.max(0, Math.round(pos.size + pnl));
+    RoadmapSystem.netWorth += returned;
+    this.totalRealizedPnl += pnl;
+    if (pnl >= 0) this.wins++; else this.losses++;
+    const sign = pnl >= 0 ? '+' : '';
+    const timeStr = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+    this.history.unshift({
+      time: timeStr, sym: pos.sym, side: pos.side, size: pos.size,
+      entry: pos.entry, exit: mark, pnl, pct: Number(pct.toFixed(1)), reason
+    });
+    if (this.history.length > 12) this.history.pop();
+    this.save();
+    RoadmapSystem.syncUI();
+    if (typeof SaveSystem !== 'undefined') SaveSystem.save();
+    if (typeof SoundFX !== 'undefined') {
+      if (pnl >= 0) SoundFX.trade();
+      else SoundFX.tone(240, 175, 0.22, 'sawtooth', 0.05);
+    }
+    const tag = reason === 'TIMER' ? '⏱️ AUTO-SETTLED' : '✅ CLOSED';
+    const msg = `${tag} ${pos.side} ${pos.sym}: ${sign}$${pnl.toLocaleString()} (${sign}${pct.toFixed(1)}%) — Returned $${returned.toLocaleString()} to Fund AUM!`;
+    QuantHQSystem.setFeedback(pnl >= 0 ? 'ok' : 'warn', msg);
+    showToast(msg);
+    if (pnl >= 10000 && typeof CompanionSystem !== 'undefined') {
+      CompanionSystem.announce('HQ', `Desk Alpha Realized! Closed ${pos.side} ${pos.sym} for +$${pnl.toLocaleString()} (+${pct.toFixed(1)}%). Fund AUM: $${Math.round(RoadmapSystem.netWorth).toLocaleString()}.`, 'emerald');
+    }
+    if (hqModal && hqModal.classList.contains('open')) QuantHQSystem.renderModal();
+  },
+
+  closeAllPositions() {
+    const ids = this.positions.map(p => p.id);
+    for (const id of ids) this.closePosition(id, 'MANUAL');
+  },
+
+  tick(dt) {
+    this.initQuotes();
+    // Tick open position countdowns continuously (even while walking outside HQ!)
+    let expiredIds = null;
+    for (const p of this.positions) {
+      p.timeLeft = Math.max(0, p.timeLeft - dt);
+      if (p.timeLeft <= 0) {
+        if (!expiredIds) expiredIds = [];
+        expiredIds.push(p.id);
+      }
+    }
+
+    this.priceTimer += dt;
+    if (this.priceTimer >= 0.45) {
+      this.priceTimer = 0;
+      const regId = (typeof MarketEventSystem !== 'undefined' && MarketEventSystem.activeId) ? MarketEventSystem.activeId : 'NORMAL';
+      for (const a of TRADE_DESK_ASSETS) {
+        const q = this.quotes[a.sym];
+        const cfg = a.regimes[regId] || a.regimes.NORMAL;
+        const shock = (Math.random() + Math.random() - 1.0) * cfg.vol;
+        const nextP = Math.max(8, q.price * (1 + cfg.drift + shock));
+        q.price = Number(nextP.toFixed(2));
+        q.series.push(q.price);
+        if (q.series.length > 22) q.series.shift();
+      }
+      if (hqModal && hqModal.classList.contains('open') && QuantHQSystem.tab === 'trade') {
+        this.syncLiveUI();
+      }
+    }
+
+    if (expiredIds) {
+      for (const id of expiredIds) this.closePosition(id, 'TIMER');
+    }
+  },
+
+  buildSparkSvg(series, up) {
+    if (!series || series.length < 2) return '';
+    const min = Math.min(...series), max = Math.max(...series);
+    const span = Math.max(0.01, max - min);
+    const pts = series.map((v, i) => {
+      const x = (i / (series.length - 1)) * 100;
+      const y = 20 - ((v - min) / span) * 18;
+      return `${x.toFixed(1)},${y.toFixed(1)}`;
+    }).join(' ');
+    const col = up ? '#00e676' : '#ff5252';
+    return `<svg class="td-spark" viewBox="0 0 100 22" preserveAspectRatio="none"><polyline fill="none" stroke="${col}" stroke-width="2" points="${pts}"/></svg>`;
+  },
+
+  syncLiveUI() {
+    const cashLbl = document.getElementById('hq-cash-lbl');
+    if (cashLbl) cashLbl.textContent = `$${Math.floor(RoadmapSystem.netWorth).toLocaleString()}`;
+    const reg = typeof MarketEventSystem !== 'undefined' ? MarketEventSystem.getActive() : MARKET_REGIMES.NORMAL;
+    const mSys = typeof MarketEventSystem !== 'undefined' ? MarketEventSystem : null;
+    const catTimer = document.getElementById('td-cat-timer');
+    if (catTimer && mSys) catTimer.textContent = mSys.formatMMSS(mSys.timer);
+
+    for (const a of TRADE_DESK_ASSETS) {
+      const q = this.quotes[a.sym];
+      const chgPct = ((q.price - q.open) / q.open) * 100;
+      const pEl = document.getElementById('td-p-' + a.sym);
+      const cEl = document.getElementById('td-c-' + a.sym);
+      const sEl = document.getElementById('td-s-' + a.sym);
+      if (pEl) pEl.textContent = `$${q.price.toFixed(2)}`;
+      if (cEl) {
+        cEl.textContent = `${chgPct >= 0 ? '+' : ''}${chgPct.toFixed(2)}%`;
+        cEl.style.color = chgPct >= 0 ? '#00e676' : '#ff5252';
+      }
+      if (sEl) sEl.innerHTML = this.buildSparkSvg(q.series, chgPct >= 0);
+    }
+
+    let totalUnr = 0;
+    for (const p of this.positions) {
+      const { mark, pnl, pct } = this.calcPositionPnl(p);
+      totalUnr += pnl;
+      const mEl = document.getElementById('td-pm-' + p.id);
+      const pnlEl = document.getElementById('td-pp-' + p.id);
+      const tEl = document.getElementById('td-pt-' + p.id);
+      if (mEl) mEl.textContent = `$${p.entry.toFixed(2)} → $${mark.toFixed(2)}`;
+      if (pnlEl) {
+        pnlEl.textContent = `${pnl >= 0 ? '+' : ''}$${pnl.toLocaleString()} (${pct >= 0 ? '+' : ''}${pct.toFixed(1)}%)`;
+        pnlEl.style.color = pnl >= 0 ? '#00e676' : '#ff5252';
+      }
+      if (tEl) tEl.textContent = `${Math.ceil(p.timeLeft)}s`;
+    }
+    const unrEl = document.getElementById('td-kpi-unr');
+    if (unrEl) {
+      unrEl.textContent = `${totalUnr >= 0 ? '+' : ''}$${totalUnr.toLocaleString()}`;
+      unrEl.style.color = totalUnr >= 0 ? '#00e676' : '#ff5252';
+    }
+    const aumEl = document.getElementById('td-kpi-aum');
+    if (aumEl) aumEl.textContent = `$${Math.floor(RoadmapSystem.netWorth).toLocaleString()}`;
+  },
+
+  renderTab(body) {
+    this.initQuotes();
+    const reg = typeof MarketEventSystem !== 'undefined' ? MarketEventSystem.getActive() : MARKET_REGIMES.NORMAL;
+    const mSys = typeof MarketEventSystem !== 'undefined' ? MarketEventSystem : null;
+    const edgeMult = this.getDeskEdgeMult();
+    const orderSize = this.getOrderSize();
+    const totalUnr = this.getTotalUnrealizedPnl();
+    const totalTrades = this.wins + this.losses;
+    const winPct = totalTrades > 0 ? Math.round((this.wins / totalTrades) * 100) : 0;
+
+    const catalystTip = {
+      NORMAL: 'Balanced tape — use 30s scalps or press [N] to trigger a high-volatility Market Catalyst.',
+      BULL_RALLY: 'AI TECH EARNINGS BREAKOUT — Strong upside bias on LONG NVDA & QQQ!',
+      FED_RATE_CUT: 'FOMC 25bps RATE CUT — Liquidity wave boosting LONG JPM, SPY & TLT!',
+      FLASH_CRASH: 'VIX 44 FLASH CRASH — High-alpha SHORT setups on NVDA/QQQ/TSLA or LONG TLT safe haven!',
+      SHORT_SQUEEZE: 'WALL ST GAMMA SQUEEZE — Explosive upside momentum on LONG TSLA & NVDA!'
+    }[reg.id] || reg.effect;
+
+    const selAsset = TRADE_DESK_ASSETS.find(a => a.sym === this.selectedSym) || TRADE_DESK_ASSETS[0];
+    const selQuote = this.quotes[selAsset.sym];
+    const selBias = (selAsset.regimes[reg.id] || selAsset.regimes.NORMAL).bias;
+
+    body.innerHTML = `
+      <div class="td-banner" style="border-left-color:${reg.color};">
+        <div style="flex:1; min-width:220px;">
+          <div style="font-family:monospace; font-size:10px; font-weight:900; color:${reg.color}; letter-spacing:0.8px;">
+            ACTIVE CATALYST: ${reg.name.toUpperCase()} • <span id="td-cat-timer">${mSys ? mSys.formatMMSS(mSys.timer) : '4:00'}</span>
+          </div>
+          <div style="font-size:11px; color:#e2e8f0; margin-top:2px;">${catalystTip}</div>
+        </div>
+        <button id="td-next-cat" class="btn btn-sm" style="border-color:${reg.color}; color:#fff;">⚡ Next Catalyst [N]</button>
+      </div>
+
+      <div class="td-kpis">
+        <div class="td-kpi"><span>AVAILABLE AUM</span><b id="td-kpi-aum" style="color:#46d278;">$${Math.floor(RoadmapSystem.netWorth).toLocaleString()}</b></div>
+        <div class="td-kpi"><span>UNREALIZED P&amp;L</span><b id="td-kpi-unr" style="color:${totalUnr >= 0 ? '#00e676' : '#ff5252'};">${totalUnr >= 0 ? '+' : ''}$${totalUnr.toLocaleString()}</b></div>
+        <div class="td-kpi"><span>REALIZED P&amp;L (${winPct}% WIN)</span><b style="color:${this.totalRealizedPnl >= 0 ? '#00f2fe' : '#ff5252'};">${this.totalRealizedPnl >= 0 ? '+' : ''}$${this.totalRealizedPnl.toLocaleString()}</b></div>
+        <div class="td-kpi"><span>HQ DESK EDGE</span><b style="color:#f5c841;">${edgeMult.toFixed(2)}× (14× INTRA)</b></div>
+      </div>
+
+      <div class="td-tickers">
+        ${TRADE_DESK_ASSETS.map(a => {
+          const q = this.quotes[a.sym];
+          const chgPct = ((q.price - q.open) / q.open) * 100;
+          const rCfg = a.regimes[reg.id] || a.regimes.NORMAL;
+          const bCol = rCfg.drift > 0.002 ? '#00e676' : (rCfg.drift < -0.002 ? '#ff5252' : '#94a3b8');
+          return `
+            <button class="td-sym-card ${a.sym === this.selectedSym ? 'active' : ''}" data-sym="${a.sym}">
+              <div class="td-sym-top">
+                <b style="color:#00f2fe; font-size:12.5px;">${a.sym}</b>
+                <span id="td-p-${a.sym}" class="td-sym-price">$${q.price.toFixed(2)}</span>
+              </div>
+              <div class="td-sym-top">
+                <span style="font-size:9.5px; color:${bCol}; font-weight:800;">${rCfg.bias}</span>
+                <span id="td-c-${a.sym}" class="td-sym-chg" style="color:${chgPct >= 0 ? '#00e676' : '#ff5252'};">${chgPct >= 0 ? '+' : ''}${chgPct.toFixed(2)}%</span>
+              </div>
+              <div id="td-s-${a.sym}">${this.buildSparkSvg(q.series, chgPct >= 0)}</div>
+            </button>
+          `;
+        }).join('')}
+      </div>
+
+      <div class="td-ticket">
+        <div class="td-row">
+          <div style="font-family:monospace; font-size:11px; font-weight:900; color:#f8fafc;">
+            ORDER TICKET: <span style="color:#00f2fe;">${selAsset.sym}</span> (${selAsset.name}) @ $${selQuote.price.toFixed(2)} • <span style="color:#f5c841;">${selBias}</span>
+          </div>
+          <div style="font-family:monospace; font-size:10.5px; color:#cbd5e1;">
+            Order Collateral: <b style="color:#46d278;">$${orderSize.toLocaleString()}</b>
+          </div>
+        </div>
+        <div class="td-row">
+          <div class="td-pills">
+            <span style="font-family:monospace; font-size:9.5px; color:#94a3b8; align-self:center; margin-right:3px;">SIZE:</span>
+            ${[['10k','$10K'],['100k','$100K'],['25pct','25% AUM'],['50pct','50% AUM']].map(([k, lbl]) =>
+              `<button class="td-pill td-sz ${this.sizeMode === k ? 'active' : ''}" data-sz="${k}">${lbl}</button>`
+            ).join('')}
+          </div>
+          <div class="td-pills">
+            <span style="font-family:monospace; font-size:9.5px; color:#94a3b8; align-self:center; margin-right:3px;">WINDOW:</span>
+            ${[[30,'30s Scalp'],[60,'60s Swing'],[120,'120s Catalyst']].map(([sec, lbl]) =>
+              `<button class="td-pill td-dur ${this.durationSec === sec ? 'active' : ''}" data-dur="${sec}">${lbl}</button>`
+            ).join('')}
+          </div>
+        </div>
+        <div class="td-exec-row">
+          <button id="td-open-long" class="td-btn-long">▲ OPEN LONG ${selAsset.sym} ($${orderSize.toLocaleString()})</button>
+          <button id="td-open-short" class="td-btn-short">▼ OPEN SHORT ${selAsset.sym} ($${orderSize.toLocaleString()})</button>
+        </div>
+      </div>
+
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+        <div style="font-family:monospace; font-size:10.5px; font-weight:900; color:#00f2fe; letter-spacing:0.8px;">
+          OPEN POSITIONS (${this.positions.length} / 4) — LIVE MARK-TO-MARKET
+        </div>
+        ${this.positions.length > 1 ? '<button id="td-close-all" class="btn btn-sm" style="border-color:#f5c841; color:#fef08a;">Close All Positions</button>' : ''}
+      </div>
+
+      <div class="td-pos-list">
+        ${this.positions.length ? this.positions.map(p => {
+          const { mark, pnl, pct } = this.calcPositionPnl(p);
+          const isL = p.side === 'LONG';
+          return `
+            <div class="td-pos-card ${isL ? 'long' : 'short'}">
+              <span class="td-side-tag ${isL ? 'long' : 'short'}">${p.side} ${p.sym}</span>
+              <div style="min-width:0;">
+                <div style="font-family:monospace; font-size:11px; font-weight:800; color:#f8fafc;">
+                  Size $${p.size.toLocaleString()} • <span id="td-pm-${p.id}">$${p.entry.toFixed(2)} → $${mark.toFixed(2)}</span>
+                </div>
+                <div style="font-family:monospace; font-size:9.5px; color:#94a3b8;">
+                  Regime: ${p.regimeAtOpen} • Edge ${p.edgeMult.toFixed(2)}× • Auto-settles in <b id="td-pt-${p.id}" style="color:#f5c841;">${Math.ceil(p.timeLeft)}s</b>
+                </div>
+              </div>
+              <div id="td-pp-${p.id}" style="font-family:monospace; font-size:12.5px; font-weight:900; color:${pnl >= 0 ? '#00e676' : '#ff5252'}; text-align:right;">
+                ${pnl >= 0 ? '+' : ''}$${pnl.toLocaleString()} (${pct >= 0 ? '+' : ''}${pct.toFixed(1)}%)
+              </div>
+              <button class="qi-btn td-close-pos" data-id="${p.id}">Close Position</button>
+            </div>
+          `;
+        }).join('') : '<div style="padding:12px; text-align:center; font-family:monospace; font-size:10.5px; color:#64748b; background:rgba(8,12,22,0.65); border:1px dashed rgba(255,255,255,0.12); border-radius:6px;">No open positions — pick a ticker above and open a timed LONG or SHORT aligned with the active Market Catalyst!</div>'}
+      </div>
+
+      ${this.history.length ? `
+        <div style="font-family:monospace; font-size:10px; font-weight:900; color:#94a3b8; letter-spacing:0.8px; margin-bottom:5px;">RECENT SETTLED TRADES (${this.wins}W / ${this.losses}L)</div>
+        <div class="td-hist-list">
+          ${this.history.map(h => `
+            <div class="td-hist-row">
+              <span>${h.time} • <b style="color:${h.side === 'LONG' ? '#6ce88b' : '#fca5a5'};">${h.side} ${h.sym}</b> ($${h.size.toLocaleString()})</span>
+              <span>$${h.entry.toFixed(2)} → $${h.exit.toFixed(2)} [${h.reason}]</span>
+              <b style="color:${h.pnl >= 0 ? '#00e676' : '#ff5252'};">${h.pnl >= 0 ? '+' : ''}$${h.pnl.toLocaleString()} (${h.pct >= 0 ? '+' : ''}${h.pct}%)</b>
+            </div>
+          `).join('')}
+        </div>
+      ` : ''}
+    `;
+
+    const nextCat = document.getElementById('td-next-cat');
+    if (nextCat) nextCat.onclick = () => { if (typeof MarketEventSystem !== 'undefined') MarketEventSystem.triggerNext(); QuantHQSystem.renderModal(); };
+    body.querySelectorAll('.td-sym-card').forEach(b => b.onclick = () => { this.selectedSym = b.dataset.sym; this.save(); QuantHQSystem.renderModal(); });
+    body.querySelectorAll('.td-sz').forEach(b => b.onclick = () => { this.sizeMode = b.dataset.sz; this.save(); QuantHQSystem.renderModal(); });
+    body.querySelectorAll('.td-dur').forEach(b => b.onclick = () => { this.durationSec = parseInt(b.dataset.dur, 10); this.save(); QuantHQSystem.renderModal(); });
+    const lBtn = document.getElementById('td-open-long'); if (lBtn) lBtn.onclick = () => this.openPosition('LONG');
+    const sBtn = document.getElementById('td-open-short'); if (sBtn) sBtn.onclick = () => this.openPosition('SHORT');
+    const caBtn = document.getElementById('td-close-all'); if (caBtn) caBtn.onclick = () => this.closeAllPositions();
+    body.querySelectorAll('.td-close-pos').forEach(b => b.onclick = () => this.closePosition(parseInt(b.dataset.id, 10), 'MANUAL'));
+  }
+};
+TradeDeskSystem.load();
 
 
 

@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>QuantInvests // Wall Street 3D Survival &amp; Hedge Fund Game</title>
-  <link rel="stylesheet" href="styles.css?v=51" />
+  <link rel="stylesheet" href="styles.css?v=59" />
 </head>
 <body>
   <canvas id="gl"></canvas>
@@ -190,6 +190,7 @@
       <button class="jump-btn" data-spot="fedHall"><span>Federal Hall (26 Wall St)</span><span class="jump-tag" style="background:#4a6375;color:#fff;">HIST</span></button>
       <button class="jump-btn" data-spot="substation" style="border-color:rgba(0,242,254,0.55); background:rgba(8,52,74,0.32);"><span style="color:#cffafe;">ConEd Powergrid Substation</span><span class="jump-tag" style="background:#00f2fe;color:#070b14;">GRID</span></button>
       <button class="jump-btn" data-spot="bridge"><span>Brooklyn Bridge Deck</span><span class="jump-tag" style="background:#7a5a26;color:#fff0cc;">WALK</span></button>
+      <button class="jump-btn" data-spot="dumbo"><span>Brooklyn DUMBO Plaza</span><span class="jump-tag" style="background:#6d2e20;color:#ffe6d6;">DUMBO</span></button>
     </div>
   </div>
 
@@ -353,6 +354,7 @@
         <button id="hq-tab-parts" class="btn">5. Parts Supply</button>
         <button id="hq-tab-power" class="btn" style="border-color:#fde047;">6. Electricity ⚡</button>
         <button id="hq-tab-team" class="btn" style="border-color:#4ade80;">7. Team &amp; Bags 🏕️</button>
+        <button id="hq-tab-trade" class="btn" style="border-color:#00f2fe;">8. Live Trade Desk 📈</button>
       </div>
 
       <div id="hq-feedback" aria-live="polite"></div>
@@ -862,8 +864,30 @@ out body; >; out skel qt;</textarea>
           </div>
         </div>
         <div id="cmp-compact-rings" class="cmp-compact-rings"></div>
-        <div id="cmp-announce-ticker" class="cmp-announce-ticker"></div>
+        <div class="cmp-announce-row">
+          <div id="cmp-announce-ticker" class="cmp-announce-ticker" title="Click to toggle Announcements History Filter Drawer"></div>
+          <button id="cmp-hist-toggle" class="cmp-mini-btn cyan" title="Open filterable Announcements History Drawer">📋 Log (<span id="cmp-hist-count">1</span>)</button>
+        </div>
       </div>
+    </div>
+
+    <!-- Collapsible Announcements History & Filter Drawer (Iteration 2) -->
+    <div id="cmp-hist-drawer" class="cmp-hist-drawer">
+      <div class="cmp-hist-hdr">
+        <div class="cmp-hist-filters">
+          <button class="cmp-hflt active" data-hflt="ALL">ALL</button>
+          <button class="cmp-hflt" data-hflt="CATALYSTS">CATALYSTS</button>
+          <button class="cmp-hflt" data-hflt="GPU/LOOT">GPU / LOOT</button>
+          <button class="cmp-hflt" data-hflt="PUZZLES">PUZZLES</button>
+          <button class="cmp-hflt" data-hflt="HQ">HQ</button>
+        </div>
+        <div style="display:flex; align-items:center; gap:5px; flex-wrap:wrap;">
+          <button id="cmp-autospeak-btn" class="cmp-mini-btn" title="Automatically speak major Market Catalysts aloud">🔊 Auto-Speak: OFF</button>
+          <button id="cmp-clear-unread" class="cmp-mini-btn green" title="Mark all announcements read and clear launcher badge">✓ Clear Unread</button>
+          <button id="cmp-hist-close" class="cmp-mini-btn rose" title="Close History Drawer">✕</button>
+        </div>
+      </div>
+      <div id="cmp-hist-list" class="cmp-hist-list"></div>
     </div>
 
     <!-- iPad Main Content Area (4 Interactive Views) -->
@@ -939,6 +963,13 @@ out body; >; out skel qt;</textarea>
           <canvas id="cmp-audio-canvas"></canvas>
         </div>
         <div class="cmp-voice-ctrls">
+          <div class="cmp-vgroup" style="flex:1; min-width:240px;">
+            <span class="cmp-vlbl">OS VOICE PERSONA</span>
+            <select id="cmp-voice-select" class="cmp-select" title="Select browser SpeechSynthesis OS voice">
+              <option value="">Auto (Recommended Local English)</option>
+            </select>
+            <button id="cmp-voice-test" class="cmp-mini-btn cyan" title="Test selected OS voice">🔊 Test</button>
+          </div>
           <div class="cmp-vgroup">
             <span class="cmp-vlbl">CADENCE SPEED</span>
             <div class="cmp-seg">
@@ -959,10 +990,28 @@ out body; >; out skel qt;</textarea>
         </div>
       </div>
 
-      <!-- TAB 4: TELEMETRY RINGS + 7-PERSONA OPERATIONS ROSTER -->
+      <!-- TAB 4: TELEMETRY RINGS + NVDA GPU RADAR + 7-PERSONA OPERATIONS ROSTER -->
       <div id="cmp-pane-core" class="cmp-pane">
         <div style="padding:12px; display:flex; flex-direction:column; gap:12px; overflow-y:auto; height:100%;">
           <div id="cmp-core-rings" class="cmp-kpi-grid"></div>
+
+          <!-- NVDA GPU Overclock & Lower Manhattan Radar Widget (Iteration 2) -->
+          <div id="cmp-gpu-radar-box" class="cmp-gpu-box">
+            <div class="cmp-gpu-hdr">
+              <div style="display:flex; align-items:center; gap:7px; flex-wrap:wrap;">
+                <span style="color:#38bdf8; font-weight:900; font-family:monospace; font-size:11px; letter-spacing:0.8px;">▣ NVDA TENSOR GPU OVERCLOCK &amp; HARDWARE RADAR</span>
+                <span id="cmp-gpu-oc-pill" class="cmp-p-badge" style="color:#00e676; border-color:rgba(0,230,118,0.5);">BASE CLOCK</span>
+              </div>
+              <div style="display:flex; gap:5px; flex-wrap:wrap;">
+                <button id="cmp-gpu-oc-btn" class="cmp-mini-btn cyan">⚡ Overclock: OFF</button>
+                <button id="cmp-gpu-rescan" class="cmp-mini-btn">↻ Rescan</button>
+                <button id="cmp-gpu-hq-btn" class="cmp-mini-btn green">🔧 HQ Lab [B]</button>
+              </div>
+            </div>
+            <div id="cmp-gpu-stats-strip" class="cmp-gpu-stats"></div>
+            <div id="cmp-gpu-radar-list" class="cmp-gpu-radar-list"></div>
+          </div>
+
           <div style="font-family:monospace; font-size:10.5px; font-weight:800; color:#94a3b8; letter-spacing:1px; text-transform:uppercase;">AI Companion Persona Roster — Click any specialist for instant analysis</div>
           <div id="cmp-persona-grid" class="cmp-persona-grid"></div>
         </div>
@@ -978,13 +1027,13 @@ out body; >; out skel qt;</textarea>
   </div>
 
   <!-- Modular Zero-CDN Standalone 3D Game Scripts (works on file:// and http://) -->
-  <script src="js/graphics.js?v=52"></script>
-  <script src="js/world.js?v=52"></script>
-  <script src="js/movement.js?v=52"></script>
-  <script src="js/curriculum.js?v=52"></script>
-  <script src="js/story.js?v=52"></script>
-  <script src="js/pipeline.js?v=52"></script>
-  <script src="js/companion.js?v=52"></script>
-  <script src="js/main.js?v=52"></script>
+  <script src="js/graphics.js?v=59"></script>
+  <script src="js/world.js?v=59"></script>
+  <script src="js/movement.js?v=59"></script>
+  <script src="js/curriculum.js?v=59"></script>
+  <script src="js/story.js?v=59"></script>
+  <script src="js/pipeline.js?v=59"></script>
+  <script src="js/companion.js?v=59"></script>
+  <script src="js/main.js?v=59"></script>
 </body>
 </html>

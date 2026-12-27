@@ -89,9 +89,15 @@ const TRAFFIC_LANES = [
   { x1:  185, z1: -97.5, x2: -195,z2: -97.5, y: 0.16, spd: 12.5, phase: 0.72, type: 'sedan' },
   // Water Street (X=134, width 18)
   { x1: 130.0, z1: -240, x2: 130.0, z2: 195, y: 0.16, spd: 16.0, phase: 0.35, type: 'truck' },
-  // Brooklyn Bridge Elevated Deck (cleanly on flat Y=16.02 span East of the approach ramp!)
+  // Brooklyn Bridge Elevated Deck (cleanly on flat Y=16.02 span between West & East approach viaducts!)
   { x1: 192,  z1: -149.5, x2: 386,  z2: -149.5, y: 16.02, spd: 17.5, phase: 0.10, type: 'cab' },
-  { x1: 386,  z1: -142.5, x2: 192,  z2: -142.5, y: 16.02, spd: 15.5, phase: 0.58, type: 'bus' }
+  { x1: 386,  z1: -142.5, x2: 192,  z2: -142.5, y: 16.02, spd: 15.5, phase: 0.58, type: 'bus' },
+  // Manhattan Bridge Elevated Deck (continuous East River two-bridge traffic loop!)
+  { x1: 202,  z1: -248.5, x2: 408,  z2: -248.5, y: 16.02, spd: 18.0, phase: 0.25, type: 'suv' },
+  { x1: 408,  z1: -241.5, x2: 202,  z2: -241.5, y: 16.02, spd: 16.0, phase: 0.72, type: 'cab' },
+  // Brooklyn DUMBO Waterfront Boulevard connecting both bridge landings!
+  { x1: 454.0, z1: -125, x2: 454.0, z2: -265, y: 0.16, spd: 12.5, phase: 0.18, type: 'cab' },
+  { x1: 462.0, z1: -265, x2: 462.0, z2: -125, y: 0.16, spd: 12.0, phase: 0.64, type: 'truck' }
 ];
 
 function drawVehicle(dynG, vx, vy, vz, rotY, type) {
@@ -683,16 +689,18 @@ function frame(now) {
     const px = camMode === 'fps' ? player.x : orbit.targetX;
     const py = camMode === 'fps' ? player.footY : orbit.targetY;
     const pz = camMode === 'fps' ? player.z : orbit.targetZ;
-    const flr = camMode !== 'fps' ? camMode.toUpperCase() : (py < -7.2 ? 'B2 SEWER' : py < -2.5 ? 'B1 SUBWAY' : py > 55 ? '16F ROOF' : py > 12 ? 'BRIDGE' : py > 5 ? '2F' : py > 0.8 ? '1F' : 'STREET');
+    const inApt4B = (py > 12 && px > -4 && px < 22 && pz > 80 && pz < 104);
+    const flr = camMode !== 'fps' ? camMode.toUpperCase() : (py < -7.2 ? 'B2 SEWER' : py < -2.5 ? 'B1 SUBWAY' : py > 55 ? '16F ROOF' : inApt4B ? '4F APT' : py > 12 ? 'BRIDGE' : py > 4.2 ? '2F' : py > 0.8 ? '1F' : 'STREET');
     if (hudDom.perfBadge) hudDom.perfBadge.textContent = `XYZ (${Math.round(px)}, ${py.toFixed(1)}, ${Math.round(pz)}) ${flr} • LOD: ${(totalTris/1000).toFixed(1)}k tris • ${Math.round(fpsF/fpsT)} FPS`;
     fpsF = 0; fpsT = 0;
   }
 
-  // Tick Fuse Power Timer & Hackable Crate Countdown
+  // Tick Fuse Power Timer & Hackable Crate Countdown (paused while reading Map/Briefcase/iPad/HQ modals!)
   if (ms.powerTimer > 0) {
-    ms.powerTimer = Math.max(0, ms.powerTimer - dt);
+    const modalPaused = isModalOpen();
+    if (!modalPaused) ms.powerTimer = Math.max(0, ms.powerTimer - dt);
     pwrBar.classList.add('on');
-    pwrTimerEl.textContent = `ONLINE (${Math.ceil(ms.powerTimer)}s)`;
+    pwrTimerEl.textContent = modalPaused ? `ONLINE (${Math.ceil(ms.powerTimer)}s • PAUSED)` : `ONLINE (${Math.ceil(ms.powerTimer)}s)`;
   } else {
     pwrBar.classList.remove('on');
     pwrTimerEl.textContent = 'OFF (NEED FUSE)';
@@ -754,6 +762,11 @@ function frame(now) {
   gl.uniform1i(loc.uTex, 0);
 
   for (const d of baseDraws) bindDraw(d.buf, d.tex, d.count, 1.0);
+  if (!bgSub && typeof drawRustOcean === 'function') {
+    drawRustOcean(vp, camPos, p, timeSec);
+    // Restore main shader uniforms & texture binding cleanly after ocean pass
+    gl.uniformMatrix4fv(loc.uVP, false, vp);
+  }
   if (!geoState.loaded || !geoState.replaceProc) for (const d of procDraws) bindDraw(d.buf, d.tex, d.count, 1.0);
   if (geoState.loaded) for (const d of geoState.draws) bindDraw(d.buf, d.tex, d.count, 1.0);
   for (const d of QuantHQSystem.drawsInt) bindDraw(d.buf, d.tex, d.count, 1.0);
@@ -1546,7 +1559,7 @@ function frame(now) {
     const distM = Math.round(Math.hypot(dx, dz));
     const wpY = Number.isFinite(activeWaypoint.y) ? activeWaypoint.y : 0.4;
     const dyWp = wpY - player.footY;
-    const floorHint = wpY < -7.5 ? 'B2 SEWER' : wpY < -2.5 ? 'B1 SUBWAY' : wpY > 55 ? '16F ROOF' : wpY > 11 ? 'APT 4B' : wpY > 5 ? '2F' : 'STREET';
+    const floorHint = wpY < -7.5 ? 'B2 SEWER' : wpY < -2.5 ? 'B1 SUBWAY' : wpY > 55 ? '16F ROOF' : wpY > 11 ? 'APT 4B' : wpY > 4.2 ? '2F' : 'STREET';
     const vertTag = dyWp <= -2.5 ? ` • ↓ ${Math.round(-dyWp)}m BELOW (${floorHint})` : (dyWp >= 2.5 ? ` • ↑ ${Math.round(dyWp)}m ABOVE (${floorHint})` : '');
     const distLabel = `${distM}m${vertTag}`;
     const diff = (((Math.atan2(dx,-dz)*180/Math.PI + 360) % 360) - heading + 540) % 360 - 180;
@@ -1579,8 +1592,10 @@ function frame(now) {
           sx = diff < 0 ? 64 : W - 64;
           sy = H * 0.55;
         }
-        const clX = Math.max(76, Math.min(W - 76, sx));
-        const clY = Math.max(122, Math.min(H - 96, sy));
+        let clX = Math.max(76, Math.min(W - 76, sx));
+        let clY = Math.max(122, Math.min(H - 96, sy));
+        if (clX < 305 && clY < 415) clX = 305;
+        else if (clX > W - 295 && clY < 450) clX = W - 295;
         dm.style.display = 'flex';
         dm.style.left = `${clX.toFixed(0)}px`;
         dm.style.top = `${clY.toFixed(0)}px`;
@@ -1663,6 +1678,12 @@ function frame(now) {
               projTag(wx, 4.3, wz, d, true, d < 4.0 && Math.abs(player.footY - 2.4) < 2.4, d < 4.0 ? lbl : `${lbl} • ${Math.round(d)}m`);
             }
           }
+        }
+      }
+      if (Math.abs(player.footY - 0.5) < 2.2) {
+        const dockDist = Math.hypot(32.32 - player.x, 64.05 - player.z);
+        if (dockDist <= 12) {
+          projTag(32.32, 2.08, 64.05, dockDist, true, dockDist < 3.6, dockDist < 3.6 ? 'AI COMPANION iPAD DOCK' : `AI iPAD DESK DOCK • ${Math.round(dockDist)}m`, 'TO OPEN');
         }
       }
       if (typeof SurvivalSystem !== 'undefined') {

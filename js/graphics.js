@@ -417,6 +417,361 @@ function drawSkyDome(camPos, camTgt, preset, timeSec) {
   gl.useProgram(prog);
 }
 
+// =========================================================================
+// RUST-INSPIRED WEBGL1 3D GERSTNER OCEAN SHADER & BUOYANCY ENGINE (Step 50)
+// - 4-wave trochoidal Gerstner vertex displacement + analytical wave normals
+// - Multi-octave scrolling wind ripples (distance-faded for zero aliasing)
+// - Beer-Lambert coastal depth absorption + shallow underwater caustics
+// - Backlit emerald Subsurface Scattering (SSS) through wave crests
+// - Schlick Fresnel sky reflections, dual-lobe sun glitter & night skyline shimmer
+// - Dynamic whitecaps + animated shoreline & pier-piling surf foam
+// =========================================================================
+const OCEAN_BASE_Y = -1.65;
+const OCEAN_WAVES = [
+  { dx:  0.84, dz:  0.54, freq: 0.072, amp: 0.34,  steep: 0.48, spd: 1.30 },
+  { dx: -0.46, dz:  0.89, freq: 0.115, amp: 0.22,  steep: 0.44, spd: 1.65 },
+  { dx:  0.26, dz: -0.96, freq: 0.190, amp: 0.12,  steep: 0.36, spd: 2.15 },
+  { dx: -0.91, dz: -0.41, freq: 0.295, amp: 0.065, steep: 0.30, spd: 2.60 }
+];
+
+// Synchronized CPU Gerstner wave height & slope helper for RHIB speedboat & harbor buoyancy!
+function getOceanWaveHeight(x, z, timeSec) {
+  let y = 0;
+  for (let i = 0; i < OCEAN_WAVES.length; i++) {
+    const w = OCEAN_WAVES[i];
+    const ph = (x * w.dx + z * w.dz) * w.freq + timeSec * w.spd;
+    y += Math.sin(ph) * w.amp;
+  }
+  return y;
+}
+
+const OCEAN_PREC = (gl.getShaderPrecisionFormat && gl.getShaderPrecisionFormat(gl.FRAGMENT_SHADER, gl.HIGH_FLOAT) && gl.getShaderPrecisionFormat(gl.FRAGMENT_SHADER, gl.HIGH_FLOAT).precision > 0)
+  ? 'precision highp float;\n'
+  : 'precision mediump float;\n';
+
+const OCEAN_VS_SRC = OCEAN_PREC + `
+  attribute vec2 aOceanXZ;
+  attribute float aShoreDist;
+  uniform mat4 uVP;
+  uniform float uTime;
+  varying vec3 vWorldPos;
+  varying vec3 vWaveNorm;
+  varying float vCrest;
+  varying float vShoreDist;
+
+  void addGerstner(vec2 xz, vec2 dir, float freq, float amp, float steep, float spd, float damp,
+                   inout vec3 disp, inout vec3 tangX, inout vec3 tangZ, inout float crestAcc) {
+    float ph = dot(xz, dir) * freq + uTime * spd;
+    float s = sin(ph), c = cos(ph);
+    float a = amp * damp;
+    float q = steep * a;
+    disp.x += dir.x * q * c;
+    disp.z += dir.y * q * c;
+    disp.y += a * s;
+    float wa = freq * a;
+    float qw = freq * q;
+    tangX += vec3(-dir.x * dir.x * qw * s, dir.x * wa * c, -dir.x * dir.y * qw * s);
+    tangZ += vec3(-dir.x * dir.y * qw * s, dir.y * wa * c, -dir.y * dir.y * qw * s);
+    crestAcc += s * a;
+  }
+
+  void main() {
+    float rDist = length(aOceanXZ);
+    float farDamp = 1.0 - smoothstep(500.0, 960.0, rDist);
+    float shoreDamp = (0.30 + 0.70 * smoothstep(0.0, 26.0, aShoreDist)) * farDamp;
+
+    vec3 disp = vec3(aOceanXZ.x, ${OCEAN_BASE_Y.toFixed(2)}, aOceanXZ.y);
+    vec3 tangX = vec3(1.0, 0.0, 0.0);
+    vec3 tangZ = vec3(0.0, 0.0, 1.0);
+    float crestAcc = 0.0;
+
+    addGerstner(aOceanXZ, vec2( 0.84,  0.54), 0.072, 0.34,  0.48, 1.30, shoreDamp, disp, tangX, tangZ, crestAcc);
+    addGerstner(aOceanXZ, vec2(-0.46,  0.89), 0.115, 0.22,  0.44, 1.65, shoreDamp, disp, tangX, tangZ, crestAcc);
+    addGerstner(aOceanXZ, vec2( 0.26, -0.96), 0.190, 0.12,  0.36, 2.15, shoreDamp, disp, tangX, tangZ, crestAcc);
+    addGerstner(aOceanXZ, vec2(-0.91, -0.41), 0.295, 0.065, 0.30, 2.60, shoreDamp, disp, tangX, tangZ, crestAcc);
+
+    vWorldPos = disp;
+    vWaveNorm = normalize(cross(tangZ, tangX));
+    vCrest = clamp((crestAcc + 0.20) / 0.72, 0.0, 1.45) * farDamp;
+    vShoreDist = aShoreDist;
+    gl_Position = uVP * vec4(disp, 1.0);
+  }
+`;
+
+const OCEAN_FS_SRC = OCEAN_PREC + `
+  uniform vec3 uCamPos;
+  uniform vec3 uSunDir;
+  uniform vec3 uSunCol;
+  uniform vec3 uSkyTop;
+  uniform vec3 uSkyMid;
+  uniform vec3 uFogCol;
+  uniform vec3 uSunGlowCol;
+  uniform vec3 uWaterCol;
+  uniform float uFogDensity;
+  uniform float uNightFactor;
+  uniform float uTime;
+  varying vec3 vWorldPos;
+  varying vec3 vWaveNorm;
+  varying float vCrest;
+  varying float vShoreDist;
+
+  float hash21(vec2 p) {
+    p = fract(p * vec2(123.34, 456.21));
+    p += dot(p, p + 45.32);
+    return fract(p.x * p.y);
+  }
+
+  float vnoise(vec2 p) {
+    vec2 i = floor(p);
+    vec2 f = fract(p);
+    f = f * f * (3.0 - 2.0 * f);
+    float a = hash21(i);
+    float b = hash21(i + vec2(1.0, 0.0));
+    float c = hash21(i + vec2(0.0, 1.0));
+    float d = hash21(i + vec2(1.0, 1.0));
+    return mix(mix(a, b, f.x), mix(c, d, f.x), f.y);
+  }
+
+  void main() {
+    vec3 toCam = uCamPos - vWorldPos;
+    float camDist = length(toCam);
+    vec3 viewDir = toCam / max(camDist, 0.001);
+
+    // 1. Multi-Octave Scrolling Wind Ripples (distance-attenuated for crisp close chop & clean horizon!)
+    float detailFade = 1.0 - smoothstep(130.0, 580.0, camDist);
+    vec2 p = vWorldPos.xz;
+    float r1 = sin(p.x * 0.42 + p.y * 0.28 + uTime * 2.15);
+    float r2 = cos(p.x * 0.31 - p.y * 0.56 - uTime * 1.80);
+    float r3 = sin(p.x * 0.95 - p.y * 0.82 + uTime * 3.05);
+    float r4 = cos((p.x + p.y) * 1.55 - uTime * 3.60);
+    float ripX = (r1 * 0.11 + r3 * 0.062 + r4 * 0.032) * detailFade;
+    float ripZ = (r2 * 0.11 - r3 * 0.058 + r4 * 0.032) * detailFade;
+    vec3 wn = normalize(vWaveNorm + vec3(ripX, 0.0, ripZ));
+
+    // 2. Beer-Lambert Coastal Depth Absorption (shallow emerald-turquoise -> deep Rust harbor slate-navy!)
+    float depthT = 1.0 - exp(-max(0.0, vShoreDist) * 0.052);
+    vec3 shallowCol = mix(vec3(0.05, 0.42, 0.42), vec3(0.03, 0.19, 0.22), uNightFactor * 0.78);
+    vec3 deepCol    = uWaterCol * mix(vec3(0.56, 0.70, 0.82), vec3(0.32, 0.42, 0.58), uNightFactor);
+    vec3 bodyCol    = mix(shallowCol, deepCol, depthT);
+
+    // Sunlit underwater caustic shimmer in shallow seawall/pier margins
+    float caustic = pow(max(0.0, 0.5 + 0.28 * r1 + 0.28 * r2 + 0.22 * r3), 2.6);
+    bodyCol += vec3(0.08, 0.28, 0.25) * caustic * (1.0 - depthT) * (1.0 - uNightFactor * 0.85) * detailFade;
+
+    // Diffuse wave shading (strong trough-to-crest contrast!)
+    float ndl = max(dot(wn, uSunDir), 0.0);
+    vec3 waterLit = bodyCol * (0.42 + 0.48 * uSkyMid + uSunCol * ndl * 0.62);
+
+    // 3. Rust-Signature Backlit Emerald Subsurface Scattering (SSS) through Wave Crests!
+    float sssBack = pow(clamp(dot(viewDir, normalize(-uSunDir + wn * 0.52)), 0.0, 1.0), 2.8);
+    float sssTop  = max(0.0, vCrest) * (0.34 + 0.66 * sssBack);
+    vec3 sssCol   = mix(vec3(0.04, 0.66, 0.54), vec3(0.18, 0.74, 0.50), 0.35) * uSunCol;
+    waterLit += sssCol * sssTop * (0.95 - uNightFactor * 0.72);
+
+    // 4. Schlick Fresnel Reflection against Analytical Sky Dome + Sun Halo
+    float nv = max(dot(wn, viewDir), 0.0);
+    float fresnel = clamp(0.05 + 0.95 * pow(1.0 - nv, 3.8), 0.0, 0.92);
+    vec3 reflDir = reflect(-viewDir, wn);
+    float rElev = max(0.0, reflDir.y);
+    vec3 skyRefl = mix(uFogCol, mix(uSkyMid, uSkyTop, smoothstep(0.08, 0.65, rElev)), smoothstep(0.0, 0.30, rElev));
+    float reflSun = max(dot(reflDir, uSunDir), 0.0);
+    skyRefl += uSunGlowCol * pow(reflSun, 9.0) * (0.62 - uNightFactor * 0.32);
+
+    // 5. Dual-Lobe Sun / Moon Specular Glitter Path across choppy waves!
+    vec3 halfV = normalize(uSunDir + viewDir);
+    float nh = max(dot(wn, halfV), 0.0);
+    float specSharp = pow(nh, 140.0) * (2.30 - uNightFactor * 1.15);
+    float specBroad = pow(nh, 22.0)  * (0.45 - uNightFactor * 0.20);
+    vec3 glitter = uSunGlowCol * (specSharp + specBroad);
+
+    // 6. Night & Sunset Manhattan Skyline Water Reflections (warm amber & subtle QI cyan shimmer near shore!)
+    float nearCity = exp(-max(0.0, vShoreDist) * 0.015) * (0.28 + 0.72 * uNightFactor);
+    float streak = pow(max(0.0, 0.5 + 0.5 * sin(p.x * 0.16 + r2 * 2.8)), 2.6)
+                 * (0.55 + 0.45 * cos(p.y * 0.13 - r1 * 2.4));
+    vec3 cityRefl = mix(vec3(1.0, 0.68, 0.26), vec3(0.04, 0.90, 1.0), smoothstep(0.55, 0.90, vnoise(p * 0.035)))
+                  * streak * nearCity * (0.36 + 0.62 * fresnel);
+
+    vec3 col = mix(waterLit, skyRefl, fresnel * 0.80) + glitter + cityRefl;
+
+    // 7. Dynamic Whitecap Foam on Steep Wave Crests + Animated Shoreline / Pier Surf Foam!
+    float fn1 = vnoise(p * 0.24 + vec2(uTime * 0.24, -uTime * 0.18));
+    float fn2 = vnoise(p * 0.68 - vec2(uTime * 0.38,  uTime * 0.30));
+    float foamNoise = fn1 * 0.60 + fn2 * 0.40;
+
+    // Shoreline & pier piling lapping surf bands (vShoreDist 0..11m)
+    float surfWave = 0.5 + 0.5 * sin(vShoreDist * 1.05 - uTime * 2.45 + foamNoise * 3.2);
+    float shoreEdge = 1.0 - smoothstep(0.0, 3.4, vShoreDist);
+    float shoreBand = (1.0 - smoothstep(1.4, 11.0, vShoreDist)) * smoothstep(0.36, 0.74, surfWave * 0.74 + foamNoise * 0.48);
+    float shoreFoam = clamp(shoreEdge * (0.68 + 0.32 * foamNoise) + shoreBand * 0.75, 0.0, 0.96);
+
+    // Open-ocean steep-crest whitecaps
+    float crestFoam = smoothstep(0.56, 0.92, vCrest * 0.84 + foamNoise * 0.44) * detailFade * 0.72;
+    float totalFoam = clamp(shoreFoam + crestFoam, 0.0, 0.94);
+    vec3 foamCol = mix(vec3(0.88, 0.94, 0.97), uSunGlowCol * 0.98, 0.24 * (1.0 - uNightFactor)) * (0.40 + 0.60 * (1.0 - uNightFactor * 0.62));
+    col = mix(col, foamCol, totalFoam);
+
+    // 8. Atmospheric Horizon Fog + Filmic Highlight Rolloff (seamless blend with Sky Dome!)
+    float fogF = clamp(exp(-pow(camDist * uFogDensity, 1.45)), 0.0, 1.0);
+    col = mix(uFogCol, col, fogF);
+    col = (col * (1.0 + col * 0.18)) / (1.0 + col * 0.28);
+    gl_FragColor = vec4(col, 1.0);
+  }
+`;
+
+const oceanProg = gl.createProgram();
+gl.attachShader(oceanProg, mkShader(gl.VERTEX_SHADER, OCEAN_VS_SRC));
+gl.attachShader(oceanProg, mkShader(gl.FRAGMENT_SHADER, OCEAN_FS_SRC));
+gl.linkProgram(oceanProg);
+if (!gl.getProgramParameter(oceanProg, gl.LINK_STATUS)) console.error('Ocean program link error:', gl.getProgramInfoLog(oceanProg));
+const oceanLoc = {
+  aOceanXZ: gl.getAttribLocation(oceanProg, 'aOceanXZ'),
+  aShoreDist: gl.getAttribLocation(oceanProg, 'aShoreDist')
+};
+['uVP','uCamPos','uSunDir','uSunCol','uSkyTop','uSkyMid','uFogCol','uSunGlowCol','uWaterCol','uFogDensity','uNightFactor','uTime']
+  .forEach(k => oceanLoc[k] = gl.getUniformLocation(oceanProg, k));
+
+let oceanBuf = null;
+let oceanVertCount = 0;
+
+function initRustOceanMesh(islandPolys, piers, pointInPolyFn, distSegFn) {
+  // Collect all coastline segments for exact precomputed shore/pier distance!
+  const segs = [];
+  for (const poly of islandPolys) {
+    for (let i = 0; i < poly.length; i++) {
+      const a = poly[i], b = poly[(i + 1) % poly.length];
+      segs.push([a[0], a[1], b[0], b[1]]);
+    }
+  }
+  const calcShoreDist = (x, z) => {
+    let best = 999.0;
+    for (let i = 0; i < segs.length; i++) {
+      const s = segs[i];
+      const d = distSegFn(x, z, s[0], s[1], s[2], s[3]);
+      if (d < best) best = d;
+    }
+    // Also factor in waterfront finger piers & Battery Park pier so surf foam hugs pilings!
+    for (let i = 0; i < piers.length; i++) {
+      const p = piers[i];
+      const dx = x - p.x, dz = z - p.z;
+      if (dx * dx + dz * dz > 2600) continue;
+      const rot = p.rotY || 0, ca = Math.cos(rot), sa = Math.sin(rot);
+      const lx = dx * ca - dz * sa, lz = dx * sa + dz * ca;
+      const qx = Math.max(0, Math.abs(lx) - p.w * 0.5);
+      const qz = Math.max(0, Math.abs(lz) - p.d * 0.5);
+      const d = Math.hypot(qx, qz);
+      if (d < best) best = d;
+    }
+    // Battery Park Main Pier (X: -46..-24, Z: 274..336)
+    const bqx = Math.max(0, Math.abs(x + 35) - 11.5);
+    const bqz = Math.max(0, Math.abs(z - 305) - 31.5);
+    const bd = Math.hypot(bqx, bqz);
+    if (bd < best) best = bd;
+    return Math.min(200.0, best);
+  };
+  const isDeepInland = (x, z, dShore) => {
+    if (dShore < 12.0) return false;
+    for (let i = 0; i < islandPolys.length; i++) {
+      if (pointInPolyFn(x, z, islandPolys[i])) return true;
+    }
+    return false;
+  };
+
+  const verts = [];
+  const pushTri = (ax, az, ad, bx, bz, bd, cx, cz, cd) => {
+    verts.push(ax, az, ad, bx, bz, bd, cx, cz, cd);
+  };
+
+  // 1. High-resolution inner harbor & rivers Gerstner mesh (8m grid covering Manhattan, Hudson, East River & Brooklyn!)
+  const minX = -540, maxX = 560, minZ = -440, maxZ = 500, step = 8;
+  const nx = Math.round((maxX - minX) / step);
+  const nz = Math.round((maxZ - minZ) / step);
+  const sdGrid = new Float32Array((nx + 1) * (nz + 1));
+  const inGrid = new Uint8Array((nx + 1) * (nz + 1));
+  for (let iz = 0; iz <= nz; iz++) {
+    const z = minZ + iz * step;
+    for (let ix = 0; ix <= nx; ix++) {
+      const x = minX + ix * step;
+      const idx = iz * (nx + 1) + ix;
+      const d = calcShoreDist(x, z);
+      sdGrid[idx] = d;
+      inGrid[idx] = isDeepInland(x, z, d) ? 1 : 0;
+    }
+  }
+  for (let iz = 0; iz < nz; iz++) {
+    const z0 = minZ + iz * step, z1 = z0 + step;
+    for (let ix = 0; ix < nx; ix++) {
+      const i00 = iz * (nx + 1) + ix;
+      const i10 = i00 + 1;
+      const i01 = i00 + (nx + 1);
+      const i11 = i01 + 1;
+      // Skip quads completely buried >12m inland under Manhattan/Brooklyn/Jersey (keeps B1 Subway & B2 Sewers 100% dry!)
+      if (inGrid[i00] && inGrid[i10] && inGrid[i01] && inGrid[i11]) continue;
+      const x0 = minX + ix * step, x1 = x0 + step;
+      pushTri(x0, z0, sdGrid[i00], x0, z1, sdGrid[i01], x1, z1, sdGrid[i11]);
+      pushTri(x0, z0, sdGrid[i00], x1, z1, sdGrid[i11], x1, z0, sdGrid[i10]);
+    }
+  }
+
+  // 2. Seamless outer horizon ocean apron extending cleanly out to +-1700m (8-strip outer skirt around the inner mesh)
+  const addApron = (ax0, ax1, az0, az1, sx, sz) => {
+    for (let iz = 0; iz < sz; iz++) {
+      const za = az0 + (az1 - az0) * (iz / sz), zb = az0 + (az1 - az0) * ((iz + 1) / sz);
+      for (let ix = 0; ix < sx; ix++) {
+        const xa = ax0 + (ax1 - ax0) * (ix / sx), xb = ax0 + (ax1 - ax0) * ((ix + 1) / sx);
+        pushTri(xa, za, 160, xa, zb, 160, xb, zb, 160);
+        pushTri(xa, za, 160, xb, zb, 160, xb, za, 160);
+      }
+    }
+  };
+  const far = 1700;
+  addApron(-far, far, -far, minZ, 12, 5);
+  addApron(-far, far, maxZ, far,  12, 5);
+  addApron(-far, minX, minZ, maxZ, 5, 8);
+  addApron(maxX, far,  minZ, maxZ, 5, 8);
+
+  if (oceanBuf) gl.deleteBuffer(oceanBuf);
+  oceanBuf = gl.createBuffer();
+  gl.bindBuffer(gl.ARRAY_BUFFER, oceanBuf);
+  gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(verts), gl.STATIC_DRAW);
+  oceanVertCount = verts.length / 3;
+}
+
+function drawRustOcean(vp, camPos, preset, timeSec) {
+  if (!oceanBuf || oceanVertCount <= 0) return;
+  const sl = Math.hypot(...preset.sunDir) || 1;
+  [loc.aPos, loc.aNorm, loc.aUV, loc.aCol, loc.aEmissive].forEach(a => { if (a >= 0) gl.disableVertexAttribArray(a); });
+
+  gl.useProgram(oceanProg);
+  gl.enable(gl.DEPTH_TEST);
+  gl.depthMask(true);
+  gl.bindBuffer(gl.ARRAY_BUFFER, oceanBuf);
+  if (oceanLoc.aOceanXZ >= 0) {
+    gl.enableVertexAttribArray(oceanLoc.aOceanXZ);
+    gl.vertexAttribPointer(oceanLoc.aOceanXZ, 2, gl.FLOAT, false, 12, 0);
+  }
+  if (oceanLoc.aShoreDist >= 0) {
+    gl.enableVertexAttribArray(oceanLoc.aShoreDist);
+    gl.vertexAttribPointer(oceanLoc.aShoreDist, 1, gl.FLOAT, false, 12, 8);
+  }
+  gl.uniformMatrix4fv(oceanLoc.uVP, false, vp);
+  gl.uniform3fv(oceanLoc.uCamPos, camPos);
+  gl.uniform3f(oceanLoc.uSunDir, preset.sunDir[0] / sl, preset.sunDir[1] / sl, preset.sunDir[2] / sl);
+  gl.uniform3fv(oceanLoc.uSunCol, preset.sunCol);
+  gl.uniform3fv(oceanLoc.uSkyTop, preset.skyTop);
+  gl.uniform3fv(oceanLoc.uSkyMid, preset.skyMid);
+  gl.uniform3fv(oceanLoc.uFogCol, preset.fogCol);
+  gl.uniform3fv(oceanLoc.uSunGlowCol, preset.sunGlowCol);
+  gl.uniform3fv(oceanLoc.uWaterCol, preset.waterCol);
+  gl.uniform1f(oceanLoc.uFogDensity, preset.fogDensity);
+  gl.uniform1f(oceanLoc.uNightFactor, preset.night);
+  gl.uniform1f(oceanLoc.uTime, timeSec);
+  gl.drawArrays(gl.TRIANGLES, 0, oceanVertCount);
+
+  if (oceanLoc.aOceanXZ >= 0) gl.disableVertexAttribArray(oceanLoc.aOceanXZ);
+  if (oceanLoc.aShoreDist >= 0) gl.disableVertexAttribArray(oceanLoc.aShoreDist);
+  gl.useProgram(prog);
+}
+
 function mat4Perspective(fovy, aspect, near, far) {
   const f = 1/Math.tan(fovy/2), nf = 1/(near-far);
   return new Float32Array([f/aspect,0,0,0, 0,f,0,0, 0,0,(far+near)*nf,-1, 0,0,(2*far*near)*nf,0]);

@@ -5,6 +5,79 @@ For plain-English instructions on how to tweak any visual or gameplay setting ad
 
 ---
 
+## Step 50 — Rust-Inspired WebGL1 3D Gerstner Ocean, Coastal Subsurface Scattering, Surf Foam & RHIB Buoyancy
+- **What changed:**
+  - **Dedicated WebGL1 Rust Ocean Shader & LOD Mesh (`oceanProg` / `initRustOceanMesh()` / `drawRustOcean()` in `js/graphics.js`, `js/world.js`, `js/main.js`)**:
+    - Replaced the flat 2-triangle water quad with a tessellated multi-ring LOD ocean mesh (`8m` high-detail harbor/rivers grid automatically carving out dry Manhattan/Brooklyn/Jersey interiors so **B1 Subway & B2 Sewers stay 100% dry**, seamlessly stitched to a `±1700m` horizon apron).
+    - **4-Wave Trochoidal Gerstner Vertex Displacement (`OCEAN_VS_SRC`):** Real 3D rolling harbor swells, pinched crests, analytical wave normals, and distance/shoreline damping (with matched `highp`/`mediump` precision via `gl.getShaderPrecisionFormat` across VS & FS for strict WebGL1 ANGLE linker compatibility).
+    - **Rust Water 2.5 Fragment Look (`OCEAN_FS_SRC`):** Multi-octave scrolling wind ripples (distance-attenuated), **Beer–Lambert coastal depth absorption** (shallow emerald-turquoise + shallow underwater caustics → deep Rust slate-navy using precomputed vertex `aShoreDist` to every seawall & pier!), **backlit emerald Subsurface Scattering (SSS)** through wave crests, **Schlick Fresnel sky reflections + dual-lobe sun/moon glitter path**, warm amber & cyan **Manhattan skyline night water shimmer**, **dynamic open-ocean whitecaps**, and **animated pulsing shoreline & pier-piling surf foam**!
+  - **Synchronized RHIB Wave Buoyancy (`getOceanWaveHeight()` in `js/graphics.js` & `js/movement.js`):** The Rust Harbor RHIB Speedboat now samples the exact 4-wave Gerstner height & forward/side slopes so its hull bobs, pitches, and rolls directly on the live 3D swells (assets at `?v=59`).
+- **Files touched:** `js/graphics.js`, `js/world.js`, `js/movement.js`, `js/main.js`, `index.html`, `CHANGELOG.md`, `PROJECT_STATUS.md`.
+- **How to test:** Hard-refresh **http://127.0.0.1:8123/** (`Ctrl+Shift+R`, `?v=59`), jump to **`Battery Park Pier, RHIB Boat & Cargo Ship`** or **`Brooklyn DUMBO Plaza`**, toggle **`Overcast`**, **`Golden`**, and **`Blackout`** to inspect the 3D Gerstner swells, emerald subsurface crest glow, whitecaps, seawall/pier surf foam, and night skyline reflections — and press **`[E]`** on the RHIB to cruise the live swells!
+
+---
+
+## Step 49 — Continuous Two-Bridge Manhattan ↔ Brooklyn DUMBO Loop & Zero-Dead-End Road Continuity
+- **What changed:**
+  - **Continuous 4-Ramp East River Bridge Loop (`js/world.js`, `js/movement.js`, `js/main.js`, `index.html`)**:
+    - Built a reusable `addBridgeViaductRamp()` builder with sloped asphalt lanes, Romanesque granite buttresses & recessed arches, solid parapet walls, 10-stepped bumper-safe under-ramp colliders, and drivable/walkable `floorZones`.
+    - Connected **BOTH ends** of **Brooklyn Bridge** (`Z = -146`: West ramp `X: 143.5→186`, East ramp `X: 392→449`) and **Manhattan Bridge** (`Z = -245`: West ramp `X: 143.5→195` with matching curb cut & `HERO_EXCLUSIONS`, East ramp `X: 415→449`) with shoreline anchorage piers so neither bridge ever terminates in mid-air.
+    - Built **Brooklyn DUMBO Waterfront Plaza & Boulevard (`X: 449..516, Z: -275..-115`)** receiving both bridge East ramps seamlessly: paved DUMBO promenade, 3 classic red-brick **Empire Stores & Clocktower** lofts facing Manhattan, waterfront streetlamps, live traffic across both bridges & DUMBO Blvd, a destination **Elite Crate + `DUMBO BROOKLYN TENSOR GPU`**, and a new **`Brooklyn DUMBO Plaza`** Jump List spot!
+    - Expanded `DriveSystem` and `collidesAt` so players can drive or walk an uninterrupted two-bridge loop from Lower Manhattan across Brooklyn Bridge, north along DUMBO Waterfront Blvd, and back over Manhattan Bridge into Water Street.
+  - **Zero Dead-End Lower Manhattan Street Continuity (`js/world.js`)**:
+    - Added **Chambers Street (`Z = -305`)** to cap and connect all 6 North–South avenues cleanly at the North perimeter (nudging northernmost `zBands` to `z0: -296.5` for crisp curb clearance).
+    - Connected **Water Street** and **Church Street** cleanly into **Battery Loop (`Z = 228`)**, connected **Exchange Place** & **Beaver Street** cleanly to **West Street (`X = -206`)**, and trimmed dangling **Wall Street** & **West Street** stubs right to their intersections (assets at `?v=57`).
+- **Files touched:** `js/world.js`, `js/movement.js`, `js/main.js`, `index.html`, `CHANGELOG.md`, `PROJECT_STATUS.md`.
+- **How to test:** Hard-refresh **http://127.0.0.1:8123/** (`Ctrl+Shift+R`, `?v=57`), click **`Brooklyn DUMBO Plaza`** (bottom of Jump List) or **`Brooklyn Bridge Deck`**, press **`[G]`** to inspect the fully connected Manhattan ↔ Brooklyn road grid, or drive any car across **Brooklyn Bridge → DUMBO Waterfront Blvd → Manhattan Bridge → Water St**!
+
+---
+
+## Step 48 — Cohesive Lower Manhattan Skyline, Floating-Structure Cleanup, Seawall-Anchored Piers & 5-Min Pausing Fuse
+- **What changed:**
+  - **Removed All Disconnected / Floating Structures (`js/world.js`)**:
+    - Removed all 9 isolated outer-shore tower boxes floating across the Hudson & East River horizons so zero lone boxes sit out in the water.
+    - Removed the floating `2m` neon-green cube hovering `6m` in mid-air beside Trinity Church on Broadway and replaced it with a grounded Safe-Zone emerald beacon post mounted cleanly on the turret tripod (`-99, 3.32, 19`); refined One WTC's top beacon into a sleek glowing aviation sphere.
+    - Rebuilt `WATERFRONT_PIERS` mathematically from the exact clockwise `MANHATTAN_POLY` seawall edges so every Hudson & East River finger pier anchors `2.0m` inside the granite bulkhead and projects perpendicular into the river with zero crooked angles, gaps, or inland overhang.
+  - **Cohesive Lower Manhattan Skyline Overhaul (`js/world.js`)**:
+    - Enforced a `4.5m` inward seawall setback buffer on all 4 corners of every procedural skyscraper, replaced the jagged diagonal northern exclusion trench with a tight local Apt 4B → Wall St sightline, anchored every building's dark-granite plinth solidly to `Y = 0.0`, and introduced 3 cohesive NYC architectural profiles (**Art-Deco Stepped Setback Towers**, **Sleek Modern Glass Curtain-Wall Towers**, and **Historic Beaux-Arts Mid-Rises**) following a natural Financial District skyline envelope.
+  - **B1 Fuse QoL & HUD Polish (`js/main.js`, `js/story.js`, `index.html`)**:
+    - Extended B1 Electric Fuse grid power from `120s` → **`300s` (5 min, stackable to `480s`)** and paused the countdown whenever any modal (`[G]` Map, `[Tab]` Briefcase, `[C]` iPad, `[B]` HQ, Dialogue) is open.
+    - Clamped `#dest-marker` clear of the left & right HUD columns and verified `#perf-badge` sits cleanly above `AI iPAD [C]` at `1280×800` (assets at `?v=56`).
+- **Files touched:** `js/world.js`, `js/main.js`, `js/story.js`, `index.html`, `CHANGELOG.md`, `PROJECT_STATUS.md`.
+- **How to test:** Hard-refresh **http://127.0.0.1:8123/** (`Ctrl+Shift+R`, `?v=56`), switch to **`Golden`** + **`Exterior`** (or fly either Minicopter) to inspect the clean Hudson/East River horizons, flush perpendicular piers, grounded Trinity beacon, and cohesive stepped Wall Street skyline!
+
+---
+
+## Step 47 — Interactive Manual Trading Desk (`8. Live Trade Desk 📈`) inside QuantInvests HQ (`[B]`)
+- **What changed:**
+  - Built **`TradeDeskSystem`** (`js/story.js`, `index.html`, `styles.css`, assets bumped to `?v=54`) adding a full **`8. Live Trade Desk 📈`** tab inside **`QI HQ [B]`**:
+    - **6 Catalyst-Reactive Wall Street Instruments (`NVDA`, `SPY`, `QQQ`, `JPM`, `TSLA`, `TLT`)** with live 0.45s mark-to-market price ticks, `% change` indicators, inline SVG mini sparklines, and dynamic regime bias badges reacting directly to active **Market Catalysts** (`AI Tech Earnings Breakout`, `FOMC 25bps Rate Cut`, `VIX 44 Flash Crash`, `Wall St Gamma Squeeze`, and `Steady Session`).
+    - **Order Ticket (`LONG` / `SHORT`):** Choose **`$10K`**, **`$100K`**, **`25% AUM`**, or **`50% AUM`** sizing + timed **`30s Scalp`**, **`60s Swing`**, or **`120s Catalyst`** hold windows; leverages HQ builds & NVDA Overclock as your **HQ Desk Edge Multiplier** and supports up to 4 simultaneous open positions.
+    - **Live Mark-to-Market Open Positions & Settlement:** Real-time unrealized P&L (`$` and `%`), live countdown timers (auto-settling even while walking outside HQ!), 1-click **`Close Position`** & **`Close All Positions`**, `-90%` collateral floor guard, **Recent Settled Trades** log with Win Rate & Realized P&L, `#hq-feedback` + `#toast` confirmations, Companion announcements on `$10K+` wins, and full `localStorage` persistence (`quantinvests_tradedesk_v1`) + `Reset Run` cleanup.
+    - Positioned `#perf-badge` at `bottom: 98px; left: 12px` so bottom-left XYZ telemetry clears both the single-row `#inv-strip` hotbar and the `#cmp-launcher-pill` AI iPad badge at `1280×800`.
+- **Files touched:** `index.html`, `styles.css`, `js/story.js`, `CHANGELOG.md`, `PROJECT_STATUS.md`, `TODO.md`.
+- **How to test:** Hard-refresh **http://127.0.0.1:8123/** (`Ctrl+Shift+R`, `?v=54`), press **`[B]`** → click **`8. Live Trade Desk 📈`**, click **`⚡ Next Catalyst [N]`**, pick a ticker matching the catalyst, select **`25% AUM`**, open **`▲ OPEN LONG`** or **`▼ OPEN SHORT`**, watch live unrealized P&L tick, and click **`Close Position`** to bank profits toward `$1B AUM`!
+
+---
+
+## Step 46 — Playtest Polish Pass (Steps 41–45) & AI Companion iPad OS Iteration 2
+- **What changed:**
+  - **Priority 0 — Live Playtest Polish (`styles.css`, `js/movement.js`, `js/world.js`, `js/main.js`)**:
+    - Kept the bottom `#inv-strip` hotbar on **1 clean row** at `1280×800` (`flex-wrap: nowrap`, compact slot padding) and raised `#perf-badge` (`bottom: 44px`), `#drive-hud` (`bottom: 56px`), and `body.driving #toast` (`bottom: 172px`) so driving gauges, toasts, and telemetry never collide with the hotbar.
+    - Reserved a clean top header strip inside Briefcase `.bc-slot` tiles (`padding-top: 18px`) so quantity/status badges (`HELD`, `x370`, `FREE`, `PLACED`) never overlap item icons.
+    - Fixed bottom-left XYZ floor telemetry to display **`2F`** on the **HQ 2F Glass Catwalk (`Y = 4.65m`)** and **`4F APT`** inside **40 Broad St Apt 4B (`Y = 14.0m`)**; raised `#dest-marker` top clamp over the top-left HUD cluster.
+    - Made **`Int Cutaway`** context-aware in `setMode('cutaway')` so clicking it inside **QuantInvests HQ**, **Café Bellini**, **Apt 4B**, **Federal Reserve**, **NYPD 1st Precinct**, or **FDNY Ten House** centers the cutaway right on that landmark instead of snapping back to NYSE.
+    - Adjusted **`SPOTS.fedVault.orbit`** (`[94, 10, -118, -0.32, 0.44, 34]`) so clicking **`Exterior`** at Federal Reserve opens directly over Liberty St with zero building occlusion.
+  - **Priority 1 — AI Companion iPad OS Iteration 2 (`index.html`, `styles.css`, `js/companion.js`, `js/world.js`, `js/story.js`, `js/main.js`)**:
+    - **Announcements History Filter Drawer (`📋 Log`)**: Collapsible drawer beneath the iPad ticker supporting `ALL` | `CATALYSTS` | `GPU / LOOT` | `PUZZLES` | `HQ` filters, 60-entry history cap, 1-click **`✓ Clear Unread`**, per-row **`🔊`** speak button, and persisted **`🔊 Auto-Speak Catalysts`** toggle.
+    - **OS Voice Persona Dropdown (`≋ Voice HUD`)**: Populates live browser `speechSynthesis.getVoices()` options (`#cmp-voice-select`, listening to `voiceschanged`), persists selection in `localStorage`, wires selected voice into `CompanionSystem.speakText()`, and adds a **`🔊 Test`** button.
+    - **NVDA Tensor GPU Overclock & Hardware Radar (`◈ Core & Personas`)**: Displays held GPUs, Optical Fibers, HQ Lab VRAM / tok/s, interactive **`⚡ Overclock (+15%)`** boost (wired into live HQ Autonomous AI Core yield in `js/story.js`!), and a distance-sorted radar list of every uncollected NVDA Tensor GPU, Optical Fiber, and Free Field Hardware Salvage across Lower Manhattan with **1-click `📍 Pin` 3D waypoint targeting**.
+    - **3D Companion iPad Desk Dock inside QuantInvests HQ**: Sculpted glowing angled obsidian & cyan iPad pedestal on the South-West **Founder's Desk (`X = 32.32, Z = 64.05`)** displaying the live animated `TEX.ipadScreen` texture, floating `[E]` badge, and `[E]` interaction to open AI Companion iPad OS physically inside HQ.
+- **Files touched:** `index.html`, `styles.css`, `js/companion.js`, `js/world.js`, `js/story.js`, `js/movement.js`, `js/main.js`, `CHANGELOG.md`, `PROJECT_STATUS.md`, `TODO.md`, `docs/AI_COMPANION_IPAD.md`.
+- **How to test:** Hard-refresh **http://127.0.0.1:8123/** (`Ctrl+Shift+R`, scripts & CSS at `?v=53`), press **`[C]`** to inspect **`📋 Log`**, **`≋ Voice HUD`** OS Voice dropdown, and **`◈ Core & Personas`** NVDA GPU Radar (`📍 Pin` + `⚡ Overclock`), and jump to **`QuantInvests.com HQ`** to interact with the glowing **3D AI Companion iPad Desk Dock (`[E]`)** on the Founder's Desk or click **`Int Cutaway`** / **`HQ 2F Glass Catwalk`**.
+
+---
+
 ## Step 45 — Precision Bridge Ramp Placement, Street/Traffic Clearances, HQ 2F Screen Alignment & Bold Gold `[KEY]` Badges
 - **What changed:**
   - **Brooklyn Bridge Approach Viaduct & Water Street / South Street Traffic Clearance (`js/world.js`, `js/movement.js`, `js/main.js`, `index.html`)**:

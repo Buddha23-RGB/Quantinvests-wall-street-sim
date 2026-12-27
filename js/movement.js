@@ -133,6 +133,7 @@ const DriveSystem = {
     }
     const hud = document.getElementById('drive-hud');
     if (hud) hud.classList.add('active');
+    document.body.classList.add('driving');
     const nm = document.getElementById('dh-car-name');
     if (nm) nm.textContent = car.name.toUpperCase();
     const unitEl = document.getElementById('dh-unit');
@@ -287,6 +288,7 @@ const DriveSystem = {
     snapPlayerHeading(wrapAngle(car.yaw + Math.PI), -0.02);
     const hud = document.getElementById('drive-hud');
     if (hud) hud.classList.remove('active');
+    document.body.classList.remove('driving');
     if (!silent && car.category !== 'water') {
       showToast(`🚶 EXITED ${car.name.toUpperCase()} — Parked safely at ${getGridCoord(car.x, car.z)}`);
     } else if (!silent && car.category === 'water' && car.z !== 334.2) {
@@ -352,7 +354,8 @@ const DriveSystem = {
     for (const v of DRIVABLE_CARS) {
       if (v === this.activeCar) continue;
       if (v.category === 'water') {
-        v.y = -0.34 + Math.sin(nowSec * 1.8 + v.x * 0.07) * 0.11;
+        const wH = (typeof getOceanWaveHeight === 'function') ? getOceanWaveHeight(v.x, v.z, nowSec) : Math.sin(nowSec * 1.8 + v.x * 0.07) * 0.11;
+        v.y = -0.34 + wH * 0.72;
         v.pitchTilt *= Math.max(0, 1 - dt * 3);
         v.rollTilt *= Math.max(0, 1 - dt * 3);
       } else if (v.category === 'air' && v.rotorSpd > 0.05) {
@@ -402,10 +405,12 @@ const DriveSystem = {
       if (this.isNavigableWater(car.x + stepX, car.z)) car.x += stepX; else car.speed *= 0.25;
       if (this.isNavigableWater(car.x, car.z + stepZ)) car.z += stepZ; else car.speed *= 0.25;
 
-      const wave = Math.sin(nowSec * 2.3 + car.x * 0.08 + car.z * 0.05) * 0.14;
+      const wave = (typeof getOceanWaveHeight === 'function') ? getOceanWaveHeight(car.x, car.z, nowSec) * 0.85 : Math.sin(nowSec * 2.3 + car.x * 0.08 + car.z * 0.05) * 0.14;
+      const waveFwd = (typeof getOceanWaveHeight === 'function') ? getOceanWaveHeight(car.x + fx * 2.6, car.z + fz * 2.6, nowSec) * 0.85 : wave;
+      const waveSide = (typeof getOceanWaveHeight === 'function') ? getOceanWaveHeight(car.x + fz * 1.6, car.z - fx * 1.6, nowSec) * 0.85 : wave;
       car.y = -0.32 + wave + Math.min(0.24, Math.max(0, car.speed) * 0.01);
-      car.pitchTilt += ((Math.min(0.16, Math.max(-0.05, car.speed * 0.006)) + Math.cos(nowSec * 2.1) * 0.025) - car.pitchTilt) * Math.min(1, dt * 6);
-      car.rollTilt += ((-car.steer * Math.min(0.24, Math.abs(car.speed) * 0.011)) - car.rollTilt) * Math.min(1, dt * 6);
+      car.pitchTilt += ((Math.min(0.18, Math.max(-0.08, car.speed * 0.006)) + (waveFwd - wave) * 0.24) - car.pitchTilt) * Math.min(1, dt * 6.5);
+      car.rollTilt += ((-car.steer * Math.min(0.24, Math.abs(car.speed) * 0.011) + (waveSide - wave) * 0.22) - car.rollTilt) * Math.min(1, dt * 6.5);
 
       player.x = car.x; player.z = car.z; player.footY = car.y + 0.8;
       player.yaw = wrapAngle(car.yaw + Math.PI); player.bodyYaw = player.yaw;
@@ -573,8 +578,14 @@ const DriveSystem = {
     const prevSpeed = car.speed;
     const fx = Math.sin(car.yaw), fz = Math.cos(car.yaw);
     const stepX = fx * car.speed * dt, stepZ = fz * car.speed * dt;
-    const onBridge = (car.x > 142 && car.x < 392 && car.z > -156 && car.z < -136);
-    const inBounds = (nx, nz) => (nx > -255 && nx < 255 && nz > -325 && nz < 290) || (nx > 142 && nx < 388 && nz > -152.5 && nz < -139.5);
+    const onBrooklynBridge = (car.x > 142 && car.x < 452 && car.z > -156 && car.z < -136);
+    const onManhattanBridge = (car.x > 142 && car.x < 452 && car.z > -255 && car.z < -235);
+    const onBridge = onBrooklynBridge || onManhattanBridge;
+    const inBounds = (nx, nz) =>
+      (nx > -255 && nx < 255 && nz > -325 && nz < 290) ||
+      (nx > 142 && nx < 452 && nz > -152.5 && nz < -139.5) ||
+      (nx > 142 && nx < 452 && nz > -251.5 && nz < -238.5) ||
+      (nx > 446 && nx < 470 && nz > -278 && nz < -112);
     const carStuck = this.carCollides(car.x, car.z, car.y, car.yaw);
     const sub = Math.max(1, Math.ceil(Math.max(Math.abs(stepX), Math.abs(stepZ)) / 0.45));
     const sx = stepX / sub, sz = stepZ / sub;
@@ -684,8 +695,29 @@ function setMode(mode) {
   document.getElementById('mode-pill').textContent = mode === 'orbit' ? 'EXTERIOR' : mode === 'cutaway' ? 'CUTAWAY' : (player.thirdPerson ? '3RD RUST' : 'FPS WALK');
   document.getElementById('crosshair').style.display = mode === 'fps' ? 'block' : 'none';
   if (mode === 'cutaway') {
-    orbit.targetX = -2; orbit.targetY = 4; orbit.targetZ = -6; orbit.yaw = 0.52; orbit.pitch = 0.68; orbit.dist = 64;
-    showToast('INTERIOR CUTAWAY: Inspect 1F Floor, 2F Green Office, 1F Blue Vault & B1 Subway');
+    const px = player.x, pz = player.z, py = player.footY;
+    if (px >= 24 && px <= 56 && pz >= 40 && pz <= 69) {
+      orbit.targetX = 40; orbit.targetY = 4.2; orbit.targetZ = 54.5; orbit.yaw = 0.54; orbit.pitch = 0.68; orbit.dist = 42;
+      showToast('INTERIOR CUTAWAY: QuantInvests.com HQ 1F Trading Floor & 2F Glass Catwalk');
+    } else if (px >= -46 && px <= -18 && pz >= 44 && pz <= 68) {
+      orbit.targetX = -33; orbit.targetY = 3.0; orbit.targetZ = 56; orbit.yaw = 0.72; orbit.pitch = 0.68; orbit.dist = 36;
+      showToast('INTERIOR CUTAWAY: Café Bellini Espresso Lounge & Back-Room Poker Parlor');
+    } else if (py > 11 && px > -4 && px < 22 && pz > 80 && pz < 104) {
+      orbit.targetX = 9; orbit.targetY = 15.0; orbit.targetZ = 92; orbit.yaw = 0.62; orbit.pitch = 0.68; orbit.dist = 30;
+      showToast('INTERIOR CUTAWAY: 40 Broad St Apartment 4B Loft');
+    } else if (px >= 74 && px <= 118 && pz >= -136 && pz <= -92) {
+      orbit.targetX = 94; orbit.targetY = 4.5; orbit.targetZ = -114; orbit.yaw = -0.30; orbit.pitch = 0.68; orbit.dist = 42;
+      showToast('INTERIOR CUTAWAY: Federal Reserve Bullion Vault & Fortress Compound');
+    } else if (px >= -46 && px <= -18 && pz >= 76 && pz <= 102) {
+      orbit.targetX = -33; orbit.targetY = 3.0; orbit.targetZ = 88; orbit.yaw = 0.72; orbit.pitch = 0.68; orbit.dist = 36;
+      showToast('INTERIOR CUTAWAY: NYPD 1st Precinct Dispatch Lobby');
+    } else if (px >= 58 && px <= 84 && pz >= 36 && pz <= 66) {
+      orbit.targetX = 71; orbit.targetY = 3.5; orbit.targetZ = 52; orbit.yaw = 0.52; orbit.pitch = 0.68; orbit.dist = 38;
+      showToast('INTERIOR CUTAWAY: FDNY Engine 10 / Ladder 10 Firehouse Bays');
+    } else {
+      orbit.targetX = -2; orbit.targetY = 4; orbit.targetZ = -6; orbit.yaw = 0.52; orbit.pitch = 0.68; orbit.dist = 64;
+      showToast('INTERIOR CUTAWAY: Inspect NYSE 1F Floor, 2F Green Office, 1F Blue Vault & B1 Subway');
+    }
   }
 }
 
@@ -850,8 +882,11 @@ function collidesAt(nx, nz, footY) {
     const onPier = Math.abs(nx + 35) < 11.5 && nz > 250 && nz < 330;
     const onCargoShip = typeof WorldEventSystem !== 'undefined' && WorldEventSystem.cargo && WorldEventSystem.cargo.state === 'docked'
       && nx >= -61.5 && nx <= -45.0 && nz >= 272.0 && nz <= 320.0;
-    const onBridgeRamp = nx >= 143 && nx <= 188 && nz >= -155 && nz <= -137;
-    if (!onPier && !onCargoShip && !onBridgeRamp && !pointInPoly(nx, nz, MANHATTAN_POLY)) return true;
+    const onBridgeRamp =
+      (nx >= 143 && nx <= 452 && nz >= -155 && nz <= -137) ||
+      (nx >= 143 && nx <= 452 && nz >= -254 && nz <= -236);
+    const onBrooklyn = pointInPoly(nx, nz, BROOKLYN_POLY);
+    if (!onPier && !onCargoShip && !onBridgeRamp && !onBrooklyn && !pointInPoly(nx, nz, MANHATTAN_POLY)) return true;
   }
   return false;
 }

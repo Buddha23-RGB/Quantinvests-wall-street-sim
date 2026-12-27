@@ -28,45 +28,62 @@ const JERSEY_POLY = [
   [-520, -340], [-390, -340], [-380, -120], [-365, 140], [-345, 360], [-520, 360]
 ];
 
-// Hudson River (West) & East River (East) Finger Piers matching the blueprint
-const WATERFRONT_PIERS = [
-  // West Side Hudson River finger piers
-  { x: -292, z: -260, w: 68, d: 14 }, { x: -294, z: -215, w: 68, d: 14 },
-  { x: -295, z: -170, w: 68, d: 14 }, { x: -296, z: -125, w: 68, d: 14 },
-  { x: -296, z: -80,  w: 68, d: 14 }, { x: -290, z: -30,  w: 66, d: 14 },
-  { x: -282, z: 20,   w: 64, d: 14 }, { x: -272, z: 70,   w: 62, d: 14 },
-  { x: -258, z: 120,  w: 58, d: 14 },
-  // East River South St Seaport finger piers
-  { x: 274, z: -115, w: 52, d: 12, rotY: -0.22 }, { x: 266, z: -65,  w: 52, d: 12, rotY: -0.22 },
-  { x: 256, z: -15,  w: 52, d: 12, rotY: -0.22 }, { x: 245, z: 35,   w: 52, d: 12, rotY: -0.25 },
-  { x: 222, z: 95,   w: 50, d: 12, rotY: -0.45 }, { x: 185, z: 165,  w: 50, d: 12, rotY: -0.60 }
-];
+// Hudson River (West) & East River (East) Finger Piers — mathematically anchored flush & perpendicular to MANHATTAN_POLY seawall edges!
+const WATERFRONT_PIERS = (() => {
+  const specs = [
+    // West Side Hudson River seawall edges (matching clockwise MANHATTAN_POLY winding so normal points West into Hudson!)
+    { a: [-265, -80],  b: [-260, -340], ts: [0.18, 0.38, 0.58, 0.78], w: 56, d: 13 },
+    { a: [-235, 145],  b: [-265, -80],  ts: [0.16, 0.38, 0.60, 0.82], w: 52, d: 13 },
+    // East River South St Seaport seawall edges
+    { a: [270, -140],  b: [240, 80],   ts: [0.18, 0.40, 0.62, 0.84], w: 48, d: 12 },
+    { a: [240, 80],    b: [140, 240],  ts: [0.24, 0.56],             w: 44, d: 12 }
+  ];
+  const out = [];
+  for (const s of specs) {
+    const dx = s.b[0] - s.a[0], dz = s.b[1] - s.a[1], segLen = Math.hypot(dx, dz) || 1;
+    // Outward normal pointing strictly into the river (clockwise MANHATTAN_POLY => out = (dz, -dx) / len)
+    const outX = dz / segLen, outZ = -dx / segLen;
+    // With wp(lx,lz) = [x + lx*cos(rotY) + lz*sin(rotY), z - lx*sin(rotY) + lz*cos(rotY)],
+    // +lx aligns along (outX, outZ) when rotY = -atan2(outZ, outX)!
+    const rotY = -Math.atan2(outZ, outX);
+    for (const t of s.ts) {
+      const rx = s.a[0] + dx * t, rz = s.a[1] + dz * t;
+      // Anchor pier root 2.0m inside seawall bulkhead so zero gap ever opens between land & pier!
+      const distOut = s.w * 0.5 - 2.0;
+      out.push({ x: rx + outX * distOut, z: rz + outZ * distOut, w: s.w, d: s.d, rotY, outX, outZ });
+    }
+  }
+  return out;
+})();
 
-// East River Bridges (Brooklyn Bridge starts cleanly East of Water St at X=186 elevated above South St!)
+// East River Bridges (Both Brooklyn & Manhattan Bridges connect Manhattan Water St -> East River -> Brooklyn DUMBO Blvd!)
 const BRIDGES = [
   { name: 'BROOKLYN BRIDGE',  x1: 186, z1: -146, x2: 392, z2: -146, w: 16, deckY: 16 },
   { name: 'MANHATTAN BRIDGE', x1: 195, z1: -245, x2: 415, z2: -245, w: 16, deckY: 16 }
 ];
 
 const ROADS = [
-  // East–West Streets (straight, axis-aligned Manhattan grid — zero slant, zero clipping!)
-  { name: 'Wall Street',    x1: -86,  z1: 30,    x2: 210,  z2: 30,    width: 18 },
-  { name: 'Exchange Place', x1: -142, z1: 71.5,  x2: 194,  z2: 71.5,  width: 7.5 },
-  { name: 'Beaver Street',  x1: -142, z1: 112,   x2: 194,  z2: 112,   width: 15 },
-  { name: 'Stone Street',   x1: -142, z1: 172,   x2: 134,  z2: 172,   width: 15 },
-  { name: 'Battery Loop',   x1: -142, z1: 228,   x2: 125,  z2: 228,   width: 18 },
-  { name: 'Pine Street',    x1: -206, z1: -34,   x2: 194,  z2: -34,   width: 14 },
-  { name: 'Liberty Street', x1: -206, z1: -94,   x2: 194,  z2: -94,   width: 16 },
-  { name: 'Fulton Street',  x1: -206, z1: -205,  x2: 194,  z2: -205,  width: 16 },
+  // East–West Streets (100% continuous orthogonal Manhattan grid — zero dangling stubs!)
+  { name: 'Chambers Street',x1: -206, z1: -305,  x2: 194,  z2: -305,  width: 16 },
   { name: 'Beekman Street', x1: -206, z1: -255,  x2: 194,  z2: -255,  width: 15 },
-  // North–South Avenues (straight, axis-aligned Manhattan grid!)
+  { name: 'Fulton Street',  x1: -206, z1: -205,  x2: 194,  z2: -205,  width: 16 },
+  { name: 'Liberty Street', x1: -206, z1: -94,   x2: 194,  z2: -94,   width: 16 },
+  { name: 'Pine Street',    x1: -206, z1: -34,   x2: 194,  z2: -34,   width: 14 },
+  { name: 'Wall Street',    x1: -76,  z1: 30,    x2: 194,  z2: 30,    width: 18 },
+  { name: 'Exchange Place', x1: -206, z1: 71.5,  x2: 194,  z2: 71.5,  width: 7.5 },
+  { name: 'Beaver Street',  x1: -206, z1: 112,   x2: 194,  z2: 112,   width: 15 },
+  { name: 'Stone Street',   x1: -142, z1: 172,   x2: 134,  z2: 172,   width: 15 },
+  { name: 'Battery Loop',   x1: -142, z1: 228,   x2: 134,  z2: 228,   width: 18 },
+  // North–South Avenues (every avenue starts & terminates cleanly at a real street intersection!)
+  { name: 'West Street',    x1: -206, z1: -305,  x2: -206, z2: 112,   width: 16 },
+  { name: 'Church Street',  x1: -142, z1: -305,  x2: -142, z2: 228,   width: 15 },
+  { name: 'Broadway',       x1: -76,  z1: -305,  x2: -76,  z2: 228,   width: 20 },
   { name: 'Broad Street',   x1: -8,   z1: 30,    x2: -8,   z2: 228,   width: 18 },
-  { name: 'Broadway',       x1: -76,  z1: -315,  x2: -76,  z2: 228,   width: 20 },
-  { name: 'Church Street',  x1: -142, z1: -310,  x2: -142, z2: 172,   width: 15 },
-  { name: 'West Street',    x1: -206, z1: -305,  x2: -206, z2: 125,   width: 16 },
-  { name: 'William Street', x1: 56,   z1: -315,  x2: 56,   z2: -34,   width: 14 },
-  { name: 'Water Street',   x1: 134,  z1: -310,  x2: 134,  z2: 210,   width: 18 },
-  { name: 'South Street',   x1: 194,  z1: -300,  x2: 194,  z2: 112,   width: 16 }
+  { name: 'William Street', x1: 56,   z1: -305,  x2: 56,   z2: -34,   width: 14 },
+  { name: 'Water Street',   x1: 134,  z1: -305,  x2: 134,  z2: 228,   width: 18 },
+  { name: 'South Street',   x1: 194,  z1: -305,  x2: 194,  z2: 112,   width: 16 },
+  // Brooklyn DUMBO Waterfront Destination Boulevard (connects BOTH Brooklyn & Manhattan Bridge East Ramps!)
+  { name: 'DUMBO Waterfront Blvd', x1: 458, z1: -275, x2: 458, z2: -115, width: 18 }
 ];
 
 // Walkable Underground Subway Tunnel Network (drawn on G-Map AND built in 3D!)
@@ -326,11 +343,12 @@ const SPOTS = {
   sewerHarbor: { x: -35.0,y: -10.0,z: 252.0,yaw: 0.0,     pitch: -0.02,orbit: [-35, -8, 252, 0.65, 0.42, 42], label: 'B2 Harbor Outfall Smuggler Culvert', mode: 'fps' },
   harbor:      { x: -35.0,y: 1.2,  z: 318.0,yaw: Math.PI, pitch: -0.06, orbit: [-42, 14, 305, 0.88, 0.34, 86], label: 'Battery Park Pier, RHIB Boat & Cargo Ship', mode: 'fps' },
   heliport:    { x: -16.5,y: 0.28, z: 258.0,yaw: -Math.PI/2,pitch: 0.02,orbit: [-10, 12, 260, 0.65, 0.34, 46], label: 'Battery Park Helipad & Minicopter', mode: 'fps' },
-  fedVault:    { x: 94,   y: 0.0,  z: -97,  yaw: 0.0,     pitch: 0.06, orbit: [94, 14, -120, 0.5, 0.35, 62],  label: 'Federal Reserve Bullion Vault', mode: 'fps' },
+  fedVault:    { x: 94,   y: 0.0,  z: -97,  yaw: 0.0,     pitch: 0.06, orbit: [94, 10, -118, -0.32, 0.44, 34], label: 'Federal Reserve Bullion Vault', mode: 'fps' },
   fultonInt:   { x: -20,  y: 0.2,  z: -172.5,yaw: 0.0,    pitch: 0.14, orbit: [-20, 12, -182, 0.5, 0.36, 48], label: 'Fulton Transit Oculus Concourse', mode: 'fps' },
   fedHall:     { x: 48,   y: 0.0,  z: 24,   yaw: 0.0,     pitch: 0.14, orbit: [48, 14, 2, 0.5, 0.3, 56],     label: 'Federal Hall National Memorial', mode: 'fps' },
   substation:  { x: 78.0, y: 0.24, z: 18.2, yaw: 0.0,     pitch: 0.04, orbit: [78, 12, 4, 0.55, 0.34, 52],   label: 'ConEd Powergrid Substation (Heavy Fuses)', mode: 'fps' },
-  bridge:      { x: 202,  y: 16.02,z: -143, yaw: -1.57,   pitch: 0.04, orbit: [240, 32, -146, 0.7, 0.35, 130],label: 'Brooklyn Bridge Deck', mode: 'fps' }
+  bridge:      { x: 202,  y: 16.02,z: -143, yaw: -1.57,   pitch: 0.04, orbit: [240, 32, -146, 0.7, 0.35, 130],label: 'Brooklyn Bridge Deck', mode: 'fps' },
+  dumbo:       { x: 458,  y: 0.16, z: -165, yaw: 1.57,    pitch: 0.06, orbit: [432, 26, -185, -0.85, 0.36, 98],label: 'Brooklyn DUMBO Waterfront Plaza', mode: 'fps' }
 };
 
 const getGridCoord = (x, z) => {
@@ -931,11 +949,13 @@ const SUBWAY_STAIR_HOLES = [
 ];
 
 function buildManhattanWorld() {
-  addBox(baseWorld, 'solid', 0, -2.2, 0, 2600, 0.2, 2600, [0.13,0.23,0.30]);
+  if (typeof initRustOceanMesh === 'function') {
+    initRustOceanMesh([MANHATTAN_POLY, BROOKLYN_POLY, JERSEY_POLY], WATERFRONT_PIERS, pointInPoly, distPointToSeg);
+  }
   addPolyIsland(baseWorld, MANHATTAN_POLY, 0.0, 3.2, [0.35,0.35,0.33], [0.25,0.24,0.22], SUBWAY_STAIR_HOLES);
   addPolyIsland(baseWorld, BROOKLYN_POLY,  0.0, 3.2, [0.31,0.31,0.29], [0.22,0.22,0.20]);
   addPolyIsland(baseWorld, JERSEY_POLY,    0.0, 3.2, [0.31,0.31,0.29], [0.22,0.22,0.20]);
-  floorZones.push({ minX: -400, maxX: 400, minZ: -400, maxZ: 400, y0: 0.0, y1: 0.0, axis: null, isGround: true });
+  floorZones.push({ minX: -400, maxX: 525, minZ: -400, maxZ: 400, y0: 0.0, y1: 0.0, axis: null, isGround: true });
   // Tiled concrete retaining side walls lining all 3 sunken MTA street subway stairwells down to B1 (Y=-5.8m)!
   for (const h of SUBWAY_STAIR_HOLES.slice(0, 3)) {
     const cx = (h.x0 + h.x1) * 0.5, cz = (h.z0 + h.z1) * 0.5, d = h.z1 - h.z0, w = h.x1 - h.x0;
@@ -959,17 +979,17 @@ function buildManhattanWorld() {
 
     // Single clean elevated asphalt roadway deck rotated 90° so double-yellow & dashed white lanes run LENGTHWISE (never sideways!)
     addBox(baseWorld, 'asphalt', mx, deckY - 0.6, mz, b.w, 1.2, len, [0.88, 0.88, 0.88], { rotY: Math.PI / 2, uvTile: b.w });
-    // Continuous bridge steel truss side railings (collidable on walkable Brooklyn Bridge)
-    addBox(baseWorld, 'solid', mx, deckY + 0.8, mz - b.w / 2 + 0.25, len, 1.6, 0.5, [0.52, 0.54, 0.56], { collide: isBK });
-    addBox(baseWorld, 'solid', mx, deckY + 0.8, mz + b.w / 2 - 0.25, len, 1.6, 0.5, [0.52, 0.54, 0.56], { collide: isBK });
+    // Continuous bridge steel truss side railings (collidable on BOTH walkable & drivable bridges!)
+    addBox(baseWorld, 'solid', mx, deckY + 0.8, mz - b.w / 2 + 0.25, len, 1.6, 0.5, [0.52, 0.54, 0.56], { collide: true });
+    addBox(baseWorld, 'solid', mx, deckY + 0.8, mz + b.w / 2 - 0.25, len, 1.6, 0.5, [0.52, 0.54, 0.56], { collide: true });
 
     // Twin Open-Arch Gothic Suspension Towers at 28% & 72% span (drive & walk THROUGH the twin arches — zero solid wall blocking the road!)
     const t1X = b.x1 + len * 0.28, t2X = b.x1 + len * 0.72, topY = 54.0;
     for (const tx of [t1X, t2X]) {
       // 3 Vertical Granite/Steel Piers (North outer, slim Center median, South outer) from East River water to topY
-      addBox(baseWorld, 'marble', tx, topY * 0.5 - 1.0, mz - b.w / 2 - 1.7, 6.2, topY + 2.0, 3.2, towerCol, { collide: isBK, uvTile: 10 });
-      addBox(baseWorld, 'marble', tx, topY * 0.5 - 1.0, mz,                 5.8, topY + 2.0, 1.1, towerCol, { collide: isBK, uvTile: 10 });
-      addBox(baseWorld, 'marble', tx, topY * 0.5 - 1.0, mz + b.w / 2 + 1.7, 6.2, topY + 2.0, 3.2, towerCol, { collide: isBK, uvTile: 10 });
+      addBox(baseWorld, 'marble', tx, topY * 0.5 - 1.0, mz - b.w / 2 - 1.7, 6.2, topY + 2.0, 3.2, towerCol, { collide: true, uvTile: 10 });
+      addBox(baseWorld, 'marble', tx, topY * 0.5 - 1.0, mz,                 5.8, topY + 2.0, 1.1, towerCol, { collide: true, uvTile: 10 });
+      addBox(baseWorld, 'marble', tx, topY * 0.5 - 1.0, mz + b.w / 2 + 1.7, 6.2, topY + 2.0, 3.2, towerCol, { collide: true, uvTile: 10 });
       // Solid lower underwater caisson base below deckY - 1.2
       addBox(baseWorld, 'marble', tx, (deckY - 1.2) * 0.5 - 1.0, mz, 7.2, deckY + 0.8, b.w + 7.2, towerCol, { uvTile: 10 });
       // Upper Gothic Arch Spandrel & Crown STRICTLY ABOVE Y = 30m (leaves 14m clear driving/walking headroom!)
@@ -1007,48 +1027,107 @@ function buildManhattanWorld() {
     }
   });
 
-  // Walkable & Drivable Brooklyn Bridge Approach Viaduct (Starts cleanly at East Curb of Water St X=143.5 -> X=186.0 so Water St & South St stay 100% open!)
-  {
-    const x0 = 143.5, x1 = 186.0, y0 = 0.16, y1 = 16.02, zN = -153.8, zS = -138.2;
-    const stone = [0.66, 0.62, 0.56], rail = [0.74, 0.70, 0.63];
-    // Smooth sloped asphalt roadway surface (u: 0..1 across width, v: 0..3.0 lengthwise up ramp — lanes run straight up!)
-    pushQ(baseWorld.asphalt, [x0, y0, zS], [x1, y1, zS], [x1, y1, zN], [x0, y0, zN], [-0.35, 0.94, 0], [0,0],[0,3.0],[1,3.0],[1,0], [0.88,0.88,0.88]);
-    // Smooth sloped granite outer masonry walls grounded cleanly to Y=0
+  // Reusable Drivable & Walkable Bridge Approach Viaduct Builder (Smooth asphalt slope, Romanesque granite arches, solid parapets & zero bumper snag!)
+  const addBridgeViaductRamp = (x0, x1, y0, y1, zCenter, halfW, stone, rail) => {
+    const zN = zCenter - halfW, zS = zCenter + halfW;
+    const dx = x1 - x0, dy = y1 - y0, slopeLen = Math.hypot(dx, dy) || 1;
+    const nx = -dy / slopeLen, ny = dx / slopeLen;
+    const tileV = Math.max(2.0, Math.abs(dx) / 14.0);
+    // Smooth sloped asphalt roadway surface (double-yellow & dashed white lanes run straight up/down ramp!)
+    pushQ(baseWorld.asphalt, [x0, y0, zS], [x1, y1, zS], [x1, y1, zN], [x0, y0, zN], [nx, ny, 0], [0,0],[0,tileV],[1,tileV],[1,0], [0.88,0.88,0.88]);
+    // Outer granite masonry walls grounded cleanly to Y=0
     pushQ(baseWorld.marble, [x0, 0, zN], [x1, 0, zN], [x1, y1 + 1.0, zN], [x0, y0 + 1.0, zN], [0, 0, -1], [0,0],[5,0],[5,1.6],[0,0.1], stone);
     pushQ(baseWorld.marble, [x1, 0, zS], [x0, 0, zS], [x0, y0 + 1.0, zS], [x1, y1 + 1.0, zS], [0, 0,  1], [0,0],[5,0],[5,0.1],[0,1.6], stone);
-    // Smooth sloped inner parapet walls & top granite copings along both sides of the ramp
+    // Inner parapet walls & sloped granite copings
     pushQ(baseWorld.marble, [x1, y1, zN + 0.55], [x0, y0, zN + 0.55], [x0, y0 + 1.0, zN + 0.55], [x1, y1 + 1.0, zN + 0.55], [0, 0,  1], [0,0],[5,0],[5,0.2],[0,0.2], rail);
     pushQ(baseWorld.marble, [x0, y0, zS - 0.55], [x1, y1, zS - 0.55], [x1, y1 + 1.0, zS - 0.55], [x0, y0 + 1.0, zS - 0.55], [0, 0, -1], [0,0],[5,0],[5,0.2],[0,0.2], rail);
-    pushQ(baseWorld.marble, [x0, y0 + 1.0, zN + 0.55], [x1, y1 + 1.0, zN + 0.55], [x1, y1 + 1.0, zN], [x0, y0 + 1.0, zN], [-0.35, 0.94, 0], [0,0],[5,0],[5,0.1],[0,0.1], rail);
-    pushQ(baseWorld.marble, [x0, y0 + 1.0, zS], [x1, y1 + 1.0, zS], [x1, y1 + 1.0, zS - 0.55], [x0, y0 + 1.0, zS - 0.55], [-0.35, 0.94, 0], [0,0],[5,0],[5,0.1],[0,0.1], rail);
-    // Solid side parapet & 10-stepped under-ramp masonry colliders (blocks sideways/ground clipping while keeping front-bumper ramp driving 100% smooth!)
+    pushQ(baseWorld.marble, [x0, y0 + 1.0, zN + 0.55], [x1, y1 + 1.0, zN + 0.55], [x1, y1 + 1.0, zN], [x0, y0 + 1.0, zN], [nx, ny, 0], [0,0],[5,0],[5,0.1],[0,0.1], rail);
+    pushQ(baseWorld.marble, [x0, y0 + 1.0, zS], [x1, y1 + 1.0, zS], [x1, y1 + 1.0, zS - 0.55], [x0, y0 + 1.0, zS - 0.55], [nx, ny, 0], [0,0],[5,0],[5,0.1],[0,0.1], rail);
+    // 10-stepped solid parapet & under-ramp masonry colliders (blocks side clipping while clearing a car's 1.85m front bumper!)
     for (let si = 0; si < 10; si++) {
-      const sx0 = x0 + (x1 - x0) * (si / 10), sx1 = x0 + (x1 - x0) * ((si + 1) / 10);
-      const yLow  = y0 + (y1 - y0) * (si / 10);
-      const yHigh = y0 + (y1 - y0) * ((si + 1) / 10);
-      // North & South parapet walls (solid from ground up to parapet top)
-      colliders.push({ minX: sx0, maxX: sx1, minZ: zN - 0.2, maxZ: zN + 0.65, minY: 0, maxY: yHigh + 1.4 });
-      colliders.push({ minX: sx0, maxX: sx1, minZ: zS - 0.65, maxZ: zS + 0.2, minY: 0, maxY: yHigh + 1.4 });
-      // Solid interior masonry core strictly >= 1.25m BELOW the west-edge deck height (zero front-bumper snagging while climbing!)
-      if (yLow > 2.2) colliders.push({ minX: sx0, maxX: sx1, minZ: zN + 0.6, maxZ: zS - 0.6, minY: 0, maxY: yLow - 1.25 });
+      const sx0 = x0 + dx * (si / 10), sx1 = x0 + dx * ((si + 1) / 10);
+      const yA = y0 + dy * (si / 10), yB = y0 + dy * ((si + 1) / 10);
+      const yMin = Math.min(yA, yB), yMax = Math.max(yA, yB);
+      colliders.push({ minX: sx0, maxX: sx1, minZ: zN - 0.2, maxZ: zN + 0.65, minY: 0, maxY: yMax + 1.4 });
+      colliders.push({ minX: sx0, maxX: sx1, minZ: zS - 0.65, maxZ: zS + 0.2, minY: 0, maxY: yMax + 1.4 });
+      if (yMin > 2.2) colliders.push({ minX: sx0, maxX: sx1, minZ: zN + 0.6, maxZ: zS - 0.6, minY: 0, maxY: yMin - 1.25 });
     }
-  }
-  // Romanesque Granite Viaduct Buttress Piers & Recessed Arch Panels along both flanks (X: 148..184)
-  for (let px = 148; px <= 184; px += 9.0) {
-    const pierH = Math.max(2.0, ((px - 143.5) / 42.5) * 16.0);
-    for (const pz of [-154.0, -138.0]) {
-      addBox(baseWorld, 'marble', px, pierH / 2, pz, 2.2, pierH, 1.3, [0.58, 0.54, 0.48], { uvTile: 8 });
-    }
-    if (px <= 176 && pierH > 4.2) {
-      for (const pz of [-153.85, -138.15]) {
-        addBox(baseWorld, 'solid', px + 4.5, (pierH - 2.2) / 2, pz, 5.2, pierH - 2.2, 0.3, [0.16, 0.16, 0.18]);
+    // Romanesque buttress piers & recessed masonry arches along both flanks
+    const pierSteps = Math.max(3, Math.floor(Math.abs(dx) / 9.5));
+    for (let pi = 1; pi < pierSteps; pi++) {
+      const u = pi / pierSteps;
+      const px = x0 + dx * u, pierH = Math.max(2.0, y0 + dy * u);
+      for (const pz of [zN - 0.2, zS + 0.2]) {
+        addBox(baseWorld, 'marble', px, pierH * 0.5, pz, 2.2, pierH, 1.3, [stone[0] * 0.88, stone[1] * 0.87, stone[2] * 0.86], { uvTile: 8 });
+      }
+      if (pierH > 4.2) {
+        const ax = px + (dx / pierSteps) * 0.5;
+        const archH = Math.max(1.8, Math.min(pierH, y0 + dy * ((pi + 1) / pierSteps)) - 2.2);
+        for (const pz of [zN - 0.05, zS + 0.05]) {
+          addBox(baseWorld, 'solid', ax, archH * 0.5, pz, Math.abs(dx / pierSteps) * 0.58, archH, 0.3, [0.16, 0.16, 0.18]);
+        }
       }
     }
+    floorZones.push({ minX: x0, maxX: x1, minZ: zN - 0.2, maxZ: zS + 0.2, y0, y1, axis: 'x' });
+  };
+
+  // 1. BROOKLYN BRIDGE (Z=-146): West Ramp (Water St -> Span) + Span + East Ramp (Span -> Brooklyn DUMBO Blvd!)
+  addBridgeViaductRamp(143.5, 186.0, 0.16, 16.02, -146.0, 7.8, [0.66, 0.62, 0.56], [0.74, 0.70, 0.63]);
+  addBridgeViaductRamp(392.0, 449.0, 16.02, 0.16, -146.0, 7.8, [0.66, 0.62, 0.56], [0.74, 0.70, 0.63]);
+  addBox(baseWorld, 'marble', 206.0, 7.6, -146.0, 7.5, 15.2, 18.2, [0.64, 0.60, 0.54], { collide: true, uvTile: 10 }); // Manhattan Anchorage Pier (East of South St!)
+  addBox(baseWorld, 'marble', 389.0, 7.6, -146.0, 7.5, 15.2, 18.2, [0.64, 0.60, 0.54], { collide: true, uvTile: 10 }); // Brooklyn DUMBO Anchorage Pier!
+  floorZones.push({ minX: 186.0, maxX: 392.0, minZ: -154.0, maxZ: -138.0, y0: 16.0, y1: 16.0, axis: null });
+
+  // 2. MANHATTAN BRIDGE (Z=-245): West Ramp (Water St -> Span) + Span + East Ramp (Span -> Brooklyn DUMBO Blvd!)
+  addBridgeViaductRamp(143.5, 195.0, 0.16, 16.02, -245.0, 7.8, [0.46, 0.54, 0.60], [0.56, 0.64, 0.70]);
+  addBridgeViaductRamp(415.0, 449.0, 16.02, 0.16, -245.0, 7.8, [0.46, 0.54, 0.60], [0.56, 0.64, 0.70]);
+  addBox(baseWorld, 'marble', 206.0, 7.6, -245.0, 7.5, 15.2, 18.2, [0.44, 0.52, 0.58], { collide: true, uvTile: 10 }); // Manhattan North Anchorage Pier
+  addBox(baseWorld, 'marble', 412.0, 7.6, -245.0, 7.5, 15.2, 18.2, [0.44, 0.52, 0.58], { collide: true, uvTile: 10 }); // Brooklyn North Anchorage Pier
+  floorZones.push({ minX: 195.0, maxX: 415.0, minZ: -253.0, maxZ: -237.0, y0: 16.0, y1: 16.0, axis: null });
+
+  // 3. BROOKLYN DUMBO WATERFRONT DESTINATION PLAZA & BRICK WAREHOUSE DISTRICT (X: 449..516, Z: -275..-115)
+  // Gives BOTH bridges a real, drivable Brooklyn destination & continuous two-bridge NYC loop!
+  {
+    const brickD = [0.64, 0.34, 0.26], brickW = [0.56, 0.30, 0.24], stoneD = [0.74, 0.72, 0.68];
+    // Raised DUMBO Waterfront Granite Sidewalk Promenade flanking DUMBO Waterfront Blvd (East side X: 467..514)
+    addBox(baseWorld, 'sidewalk', 490.5, 0.12, -195.0, 47.0, 0.24, 156.0, [0.90, 0.89, 0.86], { uvTile: 6 });
+    addBox(baseWorld, 'solid',    467.2, 0.14, -195.0, 0.4,  0.28, 156.0, [0.72, 0.71, 0.68]);
+    floorZones.push({ minX: 467.0, maxX: 514.0, minZ: -273.0, maxZ: -117.0, y0: 0.24, y1: 0.24, axis: null });
+    // Flush Asphalt Landing Junction Pads where BOTH Bridge East Ramps meet DUMBO Waterfront Blvd (X=458)
+    addBox(baseWorld, 'solid', 458.0, 0.168, -146.0, 18.4, 0.04, 16.4, [0.19, 0.20, 0.22]);
+    addBox(baseWorld, 'solid', 458.0, 0.168, -245.0, 18.4, 0.04, 16.4, [0.19, 0.20, 0.22]);
+    // 3 Grounded Classic Red-Brick DUMBO Empire Stores & Clocktower Lofts facing Manhattan across the East River!
+    const dumboBuildings = [
+      { x: 492, z: -245, w: 32, d: 34, h: 24, col: brickD, clock: false },
+      { x: 492, z: -195, w: 34, d: 44, h: 32, col: brickW, clock: true  },
+      { x: 492, z: -144, w: 32, d: 36, h: 22, col: brickD, clock: false }
+    ];
+    for (const db of dumboBuildings) {
+      addBox(baseWorld, 'marble',    db.x, 2.0, db.z, db.w + 0.5, 4.0, db.d + 0.5, [0.36, 0.34, 0.32], { uvTile: 8 });
+      addBox(baseWorld, 'cafeBrick', db.x, db.h * 0.5 + 0.24, db.z, db.w, db.h, db.d, db.col, { collide: true, uvTile: 8 });
+      addBox(baseWorld, 'marble',    db.x, db.h + 0.64, db.z, db.w + 0.8, 0.85, db.d + 0.8, stoneD);
+      // Warm illuminated Brooklyn loft windows facing West toward Manhattan
+      for (let wy = 7.0; wy < db.h - 2.5; wy += 4.6) {
+        addBox(baseWorld, 'solid', db.x - db.w * 0.5 - 0.06, wy, db.z, 0.10, 1.85, db.d - 5.0, [1.0, 0.86, 0.56], { emissive: 0.42 });
+      }
+      if (db.clock) {
+        // Iconic DUMBO Clocktower Crown & Glowing Cyan/Gold Beacon facing the East River!
+        addBox(baseWorld, 'cafeBrick', db.x - 4, db.h + 6.2, db.z, 12.0, 11.5, 12.0, brickD, { uvTile: 6 });
+        addBox(baseWorld, 'solid',     db.x - 10.08, db.h + 6.5, db.z, 0.16, 4.2, 4.2, [1.0, 0.94, 0.78], { emissive: 0.95 }); // Illuminated Clock Face!
+        addBox(baseWorld, 'solid',     db.x - 4, db.h + 12.6, db.z, 12.6, 1.2, 12.6, [0.22, 0.26, 0.30]);
+        addCylinder(baseWorld, 'solid', db.x - 4, db.h + 16.5, db.z, 0.12, 0.45, 7.0, 6, [0.70, 0.74, 0.78]);
+        addEllipsoid(baseWorld, 'solid', db.x - 4, db.h + 20.2, db.z, 0.48, 0.48, 0.48, 0, [0.00, 0.94, 1.00], 1.0, 6, 4);
+      }
+    }
+    // DUMBO Streetlamps along Waterfront Blvd + Destination Reward Loot Crate & Bonus Tensor GPU!
+    for (let lz = -265; lz <= -125; lz += 28) {
+      addCylinder(baseWorld, 'solid', 468.2, 3.4, lz, 0.11, 0.18, 6.4, 6, [0.14, 0.17, 0.18]);
+      addBox(baseWorld, 'solid', 468.2, 6.85, lz, 0.56, 0.66, 0.56, [1.0, 0.86, 0.50], { emissive: 0.95 });
+    }
+    addCrate(471.0, 0.24, -195.0, 3);
+    addPickup('gpu', 471.0, 1.05, -189.0, 'DUMBO BROOKLYN TENSOR GPU');
   }
-  // Massive Shoreline Anchorage Pier placed cleanly EAST of South Street (X=206.0) so South St passes underneath the 16m overpass cleanly!
-  addBox(baseWorld, 'marble', 206.0, 7.6, -146.0, 7.5, 15.2, 18.2, [0.64, 0.60, 0.54], { collide: true, uvTile: 10 });
-  floorZones.push({ minX: 143.5, maxX: 186.0, minZ: -154, maxZ: -138, y0: 0.16, y1: 16.0, axis: 'x' });
-  floorZones.push({ minX: 186.0, maxX: 392, minZ: -154, maxZ: -138, y0: 16.0, y1: 16.0, axis: null });
+
   // Tier 2 Brooklyn Bridge Loot tucked neatly along the North pedestrian railing (keeping both driving lanes 100% clear!)
   addCrate(256.0, 16.0, -152.6, 2);
   addPickup('fiber', 260.0, 16.85, -152.6, 'BRIDGE OPTICAL FIBER RELAY');
@@ -1122,7 +1201,8 @@ function buildManhattanWorld() {
     { x0: 71.5, x1: 116.5,z0: -135.5, z1: -104.5 }, // Federal Reserve Bullion Vault Floor (Y=0.22m)
     { x0: -28.0,x1: 24.5, z0: -24.0,  z1: 18.0 },   // NYSE & 11 Wall Raised 1F Floor (Y=1.2m)
     { x0: 34.5, x1: 61.5, z0: -13.0,  z1: 17.5 },   // Federal Hall Marble Plinth (Y=1.2m)
-    { x0: 142.8,x1: 186.5,z0: -154.4, z1: -137.6 }  // Brooklyn Bridge Approach Viaduct Curb Cut & Ramp Footprint (zero curb z-fighting!)
+    { x0: 142.8,x1: 186.5,z0: -154.4, z1: -137.6 }, // Brooklyn Bridge Approach Viaduct Curb Cut & Ramp Footprint (zero curb z-fighting!)
+    { x0: 142.8,x1: 195.5,z0: -253.8, z1: -236.2 }  // Manhattan Bridge Approach Viaduct Curb Cut & Ramp Footprint!
   ];
   // Subtract cutouts cleanly from any block rectangle and emit exact sidewalk sub-rectangles
   const addBlockSidewalk = (bx0, bx1, bz0, bz1) => {
@@ -1155,7 +1235,7 @@ function buildManhattanWorld() {
   // Compute Structured Manhattan City Blocks directly from the straight N–S / E–W Street Grid!
   const STRUCTURED_BLOCKS = [];
   const zBands = [
-    { z0: -305,   z1: -262.5, xs: [[-198,-149.5],[-134.5,-86],[-66,49],[63,125],[143,186]] },
+    { z0: -296.5, z1: -262.5, xs: [[-198,-149.5],[-134.5,-86],[-66,49],[63,125],[143,186]] },
     { z0: -247.5, z1: -213.0, xs: [[-198,-149.5],[-134.5,-86],[-66,49],[63,125],[143,186]] },
     { z0: -197.0, z1: -102.0, xs: [[-198,-149.5],[-134.5,-86],[-66,49],[63,125],[143,186]] },
     { z0: -86.0,  z1: -41.0,  xs: [[-198,-149.5],[-134.5,-86],[-66,49],[63,125],[143,186]] },
@@ -1412,12 +1492,22 @@ function buildManhattanWorld() {
       addEllipsoid(baseWorld, 'solid', tx, 2.95, tz, 0.72, 0.78, 0.72, 0, [0.14, 0.42, 0.24], 0, 8, 5);
     }
 
-    // Wall-Mounted North-Bay Brand Sign + South-West Founder's Seed Desk
+    // Wall-Mounted North-Bay Brand Sign + South-West Founder's Seed Desk + 3D AI Companion iPad Desk Dock ([E]!)
     addBox(baseWorld, 'qiBrand',   27.85, 3.2, 46.6, 0.14, 2.2, 4.4, [1,1,1], { uvStretch: true, emissive: 0.78 });
     addBox(baseWorld, 'woodPanel', 31.2, 0.96, 64.2, 3.0, 0.90, 1.4, [0.94, 0.88, 0.82], { collide: true });
     addBox(baseWorld, 'qiScreen',  31.2, 1.76, 64.4, 1.45, 0.68, 0.08, [1,1,1], { uvStretch: true, emissive: 0.82 });
     addBox(baseWorld, 'solid',     31.2, 0.96, 62.7, 0.78, 0.16, 0.78, qiObs);
     addBox(baseWorld, 'solid',     31.2, 1.48, 62.35, 0.76, 0.96, 0.16, qiObs);
+    // Glowing Angled 3D AI Companion iPad Pedestal Dock on the Founder's Desk (X=32.32, Z=64.05 — [E] opens iPad OS!)
+    {
+      const dx = 32.32, dz = 64.05, rot = -0.32;
+      addBox(baseWorld, 'solid',      dx, 1.435, dz, 0.46, 0.05, 0.36, qiObs, { rotY: rot });
+      addBox(baseWorld, 'solid',      dx, 1.425, dz, 0.50, 0.025, 0.40, qiTeal, { rotY: rot, emissive: 1.0 });
+      addBox(baseWorld, 'solid',      dx + 0.03, 1.56, dz + 0.10, 0.18, 0.24, 0.08, qiSteel, { rotY: rot });
+      addBox(baseWorld, 'solid',      dx, 1.70, dz, 0.54, 0.40, 0.05, qiObs, { rotY: rot });
+      addBox(baseWorld, 'solid',      dx, 1.70, dz, 0.56, 0.42, 0.03, qiTeal, { rotY: rot, emissive: 0.85 });
+      addBox(baseWorld, 'ipadScreen', dx - Math.sin(rot) * 0.032, 1.70, dz - Math.cos(rot) * 0.032, 0.48, 0.34, 0.014, [1,1,1], { rotY: rot, uvStretch: true, emissive: 1.0 });
+    }
 
     // North-East PERSONAL AI HARDWARE ASSEMBLY WORKBENCH (X=46.2, Z=47.0 — Interactive [E]!)
     {
@@ -1644,7 +1734,7 @@ function buildManhattanWorld() {
   addBox(baseWorld, 'marble', wtc.x, 13, wtc.z, 34, 26, 34, [0.46,0.49,0.52], { collide: true, uvTile: 12 });
   addCylinder(baseWorld, 'porticoGlass', wtc.x, 110, wtc.z, 13, 18, 170, 8, [0.68,0.82,0.92]);
   addCylinder(baseWorld, 'solid', wtc.x, 222, wtc.z, 0.4, 2.0, 56, 8, [0.84,0.87,0.90]);
-  addBox(baseWorld, 'solid', wtc.x, 251, wtc.z, 2.6, 2.6, 2.6, [1.0,0.15,0.12], { emissive: 1.0 });
+  addEllipsoid(baseWorld, 'solid', wtc.x, 250.6, wtc.z, 1.35, 1.35, 1.35, 0, [1.0,0.18,0.14], 1.0, 8, 5);
   addCrate(wtc.x + 22, 0, wtc.z + 18, 3);
 
   // --- ENTERABLE FULTON TRANSIT HUB OCULUS CONCOURSE (Interior Design Part 4!) ---
@@ -1760,13 +1850,14 @@ function buildManhattanWorld() {
     addCrate(ux - 3.5, 0.22, uz - 1.5, 2);
   }
 
-  // Trinity Church Outpost (Safe Zone + Outdoor Recycler + Auto-Turret Base!)
+  // Trinity Church Outpost (Safe Zone + Outdoor Recycler + Grounded Auto-Turret Beacon Post!)
   const tri = MONUMENTS.find(m => m.id === 'trinity');
   addBox(baseWorld, 'marble', tri.x, 10, tri.z, 26, 20, 18, [0.38,0.34,0.32], { collide: true, uvTile: 10 });
   addCylinder(baseWorld, 'marble', tri.x + 10, 36, tri.z, 0.6, 6.2, 46, 8, [0.36,0.32,0.30]);
-  addBox(rustProps, 'solid', tri.x + 15, 6, tri.z, 2.0, 2.0, 2.0, [0.28,0.92,0.45], { emissive: 0.9 });
   addRecyclerModel(-96.0, 0.0, 24.0); // Safe Zone Recycler right beside Trinity Subway Exit!
   addCylinder(baseWorld, 'solid', -99.0, 1.2, 19.0, 0.55, 0.85, 2.4, 8, [0.22, 0.30, 0.26]); // Safe-Zone Turret Tripod!
+  addCylinder(baseWorld, 'solid', -99.0, 2.75, 19.0, 0.14, 0.18, 0.85, 8, [0.20, 0.24, 0.26]);
+  addEllipsoid(baseWorld, 'solid', -99.0, 3.32, 19.0, 0.32, 0.32, 0.32, 0, [0.18, 0.96, 0.46], 0.95, 8, 5); // Grounded Safe-Zone Emerald Beacon!
 
   // Zuccotti Bandit Camp
   const zuc = MONUMENTS.find(m => m.id === 'zuccotti');
@@ -1904,7 +1995,8 @@ function buildManhattanWorld() {
     { x0: -131, x1: -100, z0: -85,  z1: -59  }, // Zuccotti Bandit Camp
     { x0: -194, x1: -151, z0: -162, z1: -118 }, // One WTC Spire Plaza
     { x0: -57,  x1: -34,  z0: 126,  z1: 150  }, // Charging Bull Bowling Green Plaza
-    { x0: 143,  x1: 215,  z0: -160, z1: -132 }  // Brooklyn Bridge Approach Viaduct & East Anchorage Pier
+    { x0: 143,  x1: 215,  z0: -160, z1: -132 }, // Brooklyn Bridge Approach Viaduct & East Anchorage Pier
+    { x0: 143,  x1: 215,  z0: -256, z1: -234 }  // Manhattan Bridge Approach Viaduct & North Anchorage Pier
   ];
   const overlapsBox = (ax0, ax1, az0, az1, b) => !(ax1 <= b.x0 || ax0 >= b.x1 || az1 <= b.z0 || az0 >= b.z1);
 
@@ -1934,47 +2026,64 @@ function buildManhattanWorld() {
         const z = lz0 + lotD * 0.5;
         const bx0 = x - w * 0.5, bx1 = x + w * 0.5, bz0 = z - d * 0.5, bz1 = z + d * 0.5;
 
-        // Every corner of the building must sit safely inside Lower Manhattan seawall & outside Battery Park grass
+        // Every corner (+ 4.5m seawall setback buffer) must sit solidly inside Lower Manhattan & outside Battery Park grass
         let insideAll = true;
-        for (const [cx, cz] of [[bx0, bz0], [bx1, bz0], [bx0, bz1], [bx1, bz1]]) {
-          if (!pointInPoly(cx, cz, MANHATTAN_POLY) || Math.hypot(cx + 40, cz - 246) < 74) { insideAll = false; break; }
+        const buf = 4.5;
+        for (const [cx, cz] of [[bx0 - buf, bz0 - buf], [bx1 + buf, bz0 - buf], [bx0 - buf, bz1 + buf], [bx1 + buf, bz1 + buf]]) {
+          if (!pointInPoly(cx, cz, MANHATTAN_POLY) || Math.hypot(cx + 40, cz - 246) < 76) { insideAll = false; break; }
         }
         if (!insideAll) continue;
 
-        // Guarantee zero overlap with any hero landmark or panoramic Apt 4B -> HQ -> Fed Reserve sightline
+        // Guarantee zero overlap with any hero landmark or immediate Apt 4B -> Wall St / HQ sightline
         if (HERO_EXCLUSIONS.some(ex => overlapsBox(bx0, bx1, bz0, bz1, ex))) continue;
-        if (distPointToSeg(x, z, 14, 86, 94, -120) < Math.hypot(w, d) * 0.5 + 10) continue;
+        if (z > 40 && z < 84 && x > 6 && x < 28) continue;
 
-        // Keep immediate Wall St neighbors classy mid-rise stone (House of Morgan scale) & skyline soaring outward!
-        const isWallMidrise = (x > 1 && x < 125 && z > 39 && z < 105);
+        // Cohesive Lower Manhattan Financial District Skyline Envelope:
+        // - Mid-rise historic stone scale around Wall St / Broad St hero landmarks (18–30m)
+        // - Soaring stepped Financial District core along Broadway / Pine / Liberty / Fulton (50–108m)
+        // - Graceful waterfront tapering toward Hudson & East River promenades (24–54m)
+        const isWallMidrise = (x > -6 && x < 125 && z > 39 && z < 106);
+        const coreDist = Math.hypot((x + 28) * 0.95, (z + 62) * 0.85);
+        const envelope = Math.max(0.32, 1.0 - Math.pow(coreDist / 265, 1.45));
         const h = isWallMidrise
-          ? 16 + rng() * 10
-          : (28 + rng() * 86) * Math.max(0.38, 1.12 - Math.hypot(x, z + 20) / 340);
+          ? 18 + rng() * 11
+          : 24 + (32 + rng() * 58) * envelope;
         const tint = tints[Math.floor(rng() * tints.length)];
+        const styleRoll = rng();
 
-        // Ground-floor dark granite street-level retail/lobby plinth (3.8m tall) + main skyscraper shaft!
-        addBox(procCity, 'marble', x, 0.24 + 1.9, z, w + 0.35, 3.8, d + 0.35, [tint[0] * 0.55, tint[1] * 0.55, tint[2] * 0.56], { isProc: true, uvTile: 8 });
-        addBox(procCity, rng() > 0.62 ? 'towerWin' : 'skyscraper', x, h / 2 + 0.24, z, w, h, d, tint, { collide: true, isProc: true, uvTile: 16 });
-        // Rooftop architectural cornice, mechanical penthouse & skyline aviation spire on tall towers
-        if (h > 42) {
-          addBox(procCity, 'solid', x, h + 2.04, z, w * 0.56, 3.6, d * 0.56, [0.34, 0.35, 0.38], { isProc: true });
-        }
-        if (h > 68) {
-          const spH = 12 + rng() * 14;
-          addCylinder(procCity, 'solid', x, h + 3.84 + spH / 2, z, 0.14, 0.55, spH, 6, [0.68, 0.71, 0.75]);
-          addBox(procCity, 'solid', x, h + 3.84 + spH + 0.35, z, 0.75, 0.75, 0.75, [1.0, 0.22, 0.18], { emissive: 1.0, isProc: true });
+        // Ground-floor dark granite street-level retail/lobby plinth anchored solidly down to Y=0.0!
+        addBox(procCity, 'marble', x, 2.0, z, w + 0.4, 4.0, d + 0.4, [tint[0] * 0.52, tint[1] * 0.52, tint[2] * 0.55], { isProc: true, uvTile: 8 });
+
+        if (!isWallMidrise && h > 56 && styleRoll < 0.52) {
+          // Style 1: Iconic Wall St Art-Deco Stepped Setback Tower (40 Wall / 70 Pine silhouette)
+          const h1 = h * 0.64, h2 = h * 0.24, h3 = h * 0.12;
+          addBox(procCity, 'skyscraper', x, h1 * 0.5 + 0.24, z, w, h1, d, tint, { collide: true, isProc: true, uvTile: 16 });
+          addBox(procCity, 'marble',     x, h1 + 0.55, z, w + 0.45, 0.7, d + 0.45, [tint[0] * 0.78, tint[1] * 0.76, tint[2] * 0.72], { isProc: true });
+          addBox(procCity, 'skyscraper', x, h1 + h2 * 0.5 + 0.24, z, w * 0.72, h2, d * 0.72, [tint[0] * 0.96, tint[1] * 0.96, tint[2] * 0.98], { isProc: true, uvTile: 14 });
+          addBox(procCity, 'towerWin',   x, h1 + h2 + h3 * 0.5 + 0.24, z, w * 0.46, h3, d * 0.46, [tint[0] * 0.92, tint[1] * 0.94, tint[2] * 0.98], { isProc: true, uvTile: 12 });
+          if (h > 74) {
+            const spH = 14 + rng() * 14;
+            addCylinder(procCity, 'solid', x, h + 0.24 + spH * 0.5, z, 0.14, 0.65, spH, 6, [0.70, 0.73, 0.78]);
+            addEllipsoid(procCity, 'solid', x, h + 0.45 + spH, z, 0.55, 0.55, 0.55, 0, [1.0, 0.22, 0.18], 1.0, 6, 4);
+          }
+        } else if (!isWallMidrise && styleRoll >= 0.52) {
+          // Style 2: Sleek Modern Glass Financial Curtain-Wall Tower (3 WTC / Brookfield aesthetic)
+          const glassTint = [0.64 + rng() * 0.12, 0.74 + rng() * 0.10, 0.86 + rng() * 0.10];
+          addBox(procCity, 'towerWin', x, h * 0.5 + 0.24, z, w, h, d, glassTint, { collide: true, isProc: true, uvTile: 16 });
+          addBox(procCity, 'solid',    x, h + 0.64, z, w * 0.96, 0.85, d * 0.96, [0.16, 0.22, 0.28], { isProc: true });
+          addBox(procCity, 'solid',    x, h + 1.12, z, w * 0.92, 0.18, d * 0.92, [0.42, 0.76, 0.92], { emissive: 0.42, isProc: true });
+          if (h > 48) {
+            addBox(procCity, 'solid',  x, h + 2.35, z, w * 0.52, 2.6, d * 0.52, [0.22, 0.26, 0.32], { isProc: true });
+          }
+        } else {
+          // Style 3: Historic Lower Manhattan Beaux-Arts Mid-Rise with Projecting Stone Cornice
+          addBox(procCity, 'skyscraper', x, h * 0.5 + 0.24, z, w, h, d, tint, { collide: true, isProc: true, uvTile: 14 });
+          addBox(procCity, 'marble',     x, h + 0.62, z, w + 0.65, 0.82, d + 0.65, [tint[0] * 0.82, tint[1] * 0.80, tint[2] * 0.76], { isProc: true });
+          addBox(procCity, 'solid',      x, h + 2.05, z, w * 0.44, 2.2, d * 0.44, [0.32, 0.33, 0.36], { isProc: true });
         }
         buildingFootprints.push({ x, z, w, d, h });
       }
     }
-  }
-  // Low silhouette blocks across Brooklyn & Jersey City shores
-  for (const [bx, bz, bw, bd, bh] of [
-    [435,-240,26,30,34],[440,-140,28,24,42],[420,-40,26,28,38],[395,60,24,26,32],[365,165,28,24,28],
-    [-435,-210,28,28,48],[-430,-90,26,30,64],[-420,40,28,26,56],[-405,160,26,26,40]
-  ]) {
-    addBox(baseWorld, 'skyscraper', bx, bh/2, bz, bw, bh, bd, [0.68,0.72,0.76], { uvTile: 16 });
-    buildingFootprints.push({ x: bx, z: bz, w: bw, d: bd, h: bh });
   }
 }
 
@@ -2237,18 +2346,17 @@ function buildCoastlineDetails() {
         addCylinder(baseWorld, 'solid', px,  0.98, pz, 0.18, 0.22, 0.38, 6, ironCol); // Iron mooring cleat
       }
     }
-    // Maritime Harbor Navigation Beacon at the outer river tip of every pier (Green Hudson / Red East River)
-    const isWest = p.x < 0;
-    const tipX = isWest ? -p.w * 0.47 : p.w * 0.47;
-    const [bx, bz] = wp(tipX, 0);
+    // Maritime Harbor Navigation Beacon at the outer river tip (+lx aligns along outward river normal!)
+    const isWest = (p.outX !== undefined) ? (p.outX < 0) : (p.x < 0);
+    const [bx, bz] = wp(p.w * 0.47, 0);
     const beaconCol = isWest ? [0.14, 0.94, 0.46] : [1.0, 0.28, 0.22];
     addCylinder(baseWorld, 'solid', bx, 2.2, bz, 0.12, 0.18, 3.2, 6, [0.86, 0.86, 0.84]);
     addEllipsoid(baseWorld, 'solid', bx, 3.95, bz, 0.32, 0.32, 0.32, 0, beaconCol, 1.0, 7, 4);
-    // Occasional maritime pier warehouse shed for authentic NYC harbor silhouette
+    // Occasional maritime pier warehouse shed anchored near the landward seawall end (-lx)!
     if (idx % 3 === 1) {
-      const [sx, sz] = wp(isWest ? p.w * 0.14 : -p.w * 0.14, 0);
-      addBox(baseWorld, 'solid', sx, 2.8, sz, p.w * 0.36, 4.2, p.d * 0.64, [0.46, 0.49, 0.52], { rotY });
-      addBox(baseWorld, 'solid', sx, 5.05, sz, p.w * 0.38, 0.35, p.d * 0.68, [0.28, 0.32, 0.36], { rotY });
+      const [sx, sz] = wp(-p.w * 0.22, 0);
+      addBox(baseWorld, 'solid', sx, 2.8, sz, p.w * 0.34, 4.2, p.d * 0.64, [0.46, 0.49, 0.52], { rotY });
+      addBox(baseWorld, 'solid', sx, 5.05, sz, p.w * 0.36, 0.35, p.d * 0.68, [0.28, 0.32, 0.36], { rotY });
     }
   });
 }

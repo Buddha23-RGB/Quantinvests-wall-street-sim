@@ -112,10 +112,7 @@ Rendered dynamically on 4 live canvases at once (**Minimized Launcher Pill `48px
 
 ### Completed
 - [x] **Step 16 (`1291259`)** — Initial launch of **QuantInvests AI Companion iPad OS** (`js/companion.js`): 7-layer 60 FPS `AgentFace`, enlarged live `TEX.ipadScreen` 3D held iPad, `HoloMessageCard` hints/analysis/announcements stream, interactive `MIND` force-directed constellation, 32-bar + oscilloscope `VOICE` HUD with TTS & Mic FFT, `TelemetryRings`, 7-Persona Roster, draggable/resizable `Float HUD`, Glassmorphic Dimmer, and `Quant` / `Retail` vocabulary switcher.
+- [x] **Step 46** — **AI Companion iPad OS — Iteration 2**: Added collapsible **Announcements History Filter Drawer (`📋 Log`)** (`ALL` | `CATALYSTS` | `GPU / LOOT` | `PUZZLES` | `HQ`, 1-click `✓ Clear Unread`, persisted `Auto-Speak Catalysts`), **OS Voice Persona Dropdown** (`speechSynthesis.getVoices()` + `🔊 Test`) in `≋ Voice HUD`, **NVDA Tensor GPU Overclock (`+15%` HQ AI yield) & Lower Manhattan Hardware Radar** (`📍 Pin` 3D waypoints) in `◈ Core & Personas`, and the physical **3D Companion iPad Desk Dock (`[E]`)** on the QuantInvests HQ Founder's Desk.
 
 ### Planned Companion Upgrades (Next Iterations)
-- [ ] **Dedicated Announcements History & Filter Drawer:** Filterable log inside the iPad (`ALL` | `CATALYSTS` | `LOOT/GPUs` | `PUZZLES` | `HQ`) with 1-click "Clear Unread" and optional Auto-Speak toggle for major market catalysts.
-- [ ] **Live NVDA GPU Overclock & Hardware Diagnostics Widget:** Show exact per-GPU bonus status and 1-click radar pings for every uncollected NVDA Tensor GPU & Optical Fiber relay in Lower Manhattan.
-- [ ] **Voice Persona Picker & Browser Voice Dropdown:** Populate available OS voices from `window.speechSynthesis.getVoices()` directly in the `≋ Voice HUD` tab.
-- [ ] **3D Companion Dock Stand inside QuantInvests HQ:** Place a glowing angled AI Companion iPad pedestal right on the HQ Founder's Desk so you can also open the iPad physically inside your office (`[E]`).
 - [ ] **Pop-Out Second-Monitor Companion Window:** Optional `window.open()` mode for dual-monitor setups + printable session debrief log.
