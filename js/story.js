@@ -276,18 +276,16 @@ function getInteractable() {
 
   // 11B. Subway Fast-Travel Kiosk & MTA Station Agent Token Booth (B1 ONLY: Y = -5.8!)
   if (py < -3.0 && py > -7.5) {
-    if (Math.hypot(px - 6.0, pz - (-11.0)) < 3.4) consider(6.0, -11.0, 0.10, { type: 'subway', label: 'OPEN MTA SUBWAY TRANSIT & DESTINATION MAP' });
-    if (Math.hypot(px - 11.2, pz - (-13.2)) < 3.4) consider(11.2, -13.2, 0.10, { type: 'subway', label: 'OPEN MTA SUBWAY TRANSIT & DESTINATION MAP' });
+    if (Math.hypot(px - 6.0, pz - (-11.0)) < 3.4) consider(6.0, -11.0, 0.15, { type: 'subway', label: 'OPEN MTA 4/5 EXPRESS DESTINATION PICKER [E]' });
+    if (Math.hypot(px - 11.2, pz - (-13.2)) < 3.4) consider(11.2, -13.2, 0.15, { type: 'subway', label: 'OPEN MTA 4/5 EXPRESS DESTINATION PICKER [E]' });
   }
 
   // 11C. Interactive B1 4/5 Express Subway Train Boarding along Platform Edge (B1 ONLY: Y = -5.8!)
   if (py < -3.5 && py > -7.5 && pz >= 1.5 && pz <= 5.8 && px >= -24 && px <= 22) {
     const tr = window.subwayTrainState || { atPlatform: false };
-    const stopNames = ['TRINITY SAFE ZONE', 'FULTON OCULUS HUB', 'BATTERY PARK HARBOR', 'QUANTINVESTS HQ'];
-    const nextStop = stopNames[((window._trainStopIdx || 0)) % stopNames.length];
-    consider(px, 8.5, 0.05, tr.atPlatform
-      ? { type: 'board-train', label: `BOARD 4/5 EXPRESS DOORS OPEN → ${nextStop}` }
-      : { type: 'board-train-wait', label: `4/5 EXPRESS APPROACHING (${nextStop}) — WAIT OR OPEN TRANSIT MAP` });
+    consider(px, 8.5, 0.12, tr.atPlatform
+      ? { type: 'board-train', label: 'BOARD 4/5 EXPRESS DOORS OPEN — CHOOSE DESTINATION [E]' }
+      : { type: 'board-train-wait', label: '4/5 EXPRESS APPROACHING — CHOOSE DESTINATION [E]' });
   }
 
   // 12. Dynamic Rust World Event Crates
@@ -497,15 +495,9 @@ function doInteract() {
     if (typeof VoiceActors !== 'undefined') {
       VoiceActors.speak('don', 'Clean run through the brick tunnels, kid. Those Tensor GPUs are already wired straight up into your HQ.');
     }
-  } else if (t.type === 'subway' || t.type === 'board-train-wait') {
-    toggleMap(true);
-  } else if (t.type === 'board-train') {
-    const stops = ['trinity', 'fulton', 'battery', 'qihq'];
-    window._trainStopIdx = ((window._trainStopIdx || 0) + 1) % stops.length;
-    const mon = MONUMENTS.find(m => m.id === stops[window._trainStopIdx]) || MONUMENTS[0];
-    SoundFX.subwayChime();
-    travelToMonument(mon);
-    showToast(`🚇 BOARDED 4/5 EXPRESS → ARRIVING AT ${mon.name.toUpperCase()}!`);
+  } else if (t.type === 'subway' || t.type === 'board-train' || t.type === 'board-train-wait') {
+    if (typeof SubwayPicker !== 'undefined') SubwayPicker.open(t.type === 'board-train');
+    else toggleMap(true);
   } else if (t.type === 'crate') {
     t.crate.looted = true;
     const reg = typeof MarketEventSystem !== 'undefined' ? MarketEventSystem.getActive() : null;
@@ -3198,7 +3190,7 @@ const SaveSystem = {
           yaw: player.yaw, pitch: player.pitch,
           hp: player.hp, stamina: player.stamina, scrap: player.scrap
         },
-        view: { camMode, activePreset, sfx: SoundFX.enabled },
+        view: { camMode, activePreset, sfx: SoundFX.enabled, ambient: !!SoundFX.ambientEnabled },
         monument: {
           powerTimer: MonumentSystem.powerTimer,
           greenOpen: MonumentSystem.greenOpen,
@@ -6005,6 +5997,87 @@ const TradeDeskSystem = {
   }
 };
 TradeDeskSystem.load();
+
+// =========================================================================
+// 9J. INTERACTIVE B1 SUBWAY 4/5 EXPRESS DESTINATION PICKER (Step 51!)
+// =========================================================================
+const subwayModal = document.getElementById('subway-modal');
+const SUBWAY_DESTINATIONS = [
+  { id: 'trinity', spot: 'tunnelWest', icon: '⛪', name: 'Trinity Church Safe Zone', tag: 'SAFE ZONE • 0 RAD', sub: 'B1 West Tunnel exit, Safe-Zone Recycler & rapid health regen', color: '#4cd964' },
+  { id: 'fulton',  spot: 'fultonInt',  icon: '🏛️', name: 'Fulton Center Oculus Hub', tag: 'OCULUS CONCOURSE',  sub: '12-ribbed glass oculus dome, OMNY kiosks & North subway hub', color: '#38bdf8' },
+  { id: 'harbor',  spot: 'harbor',     icon: '🚤', name: 'Battery Park Harbor & Pier', tag: 'RHIB • FISHING',  sub: 'Harbor RHIB Speedboat, Waterfront Minicopter & Cargo Ship dock', color: '#00f2fe' },
+  { id: 'qihq',    spot: 'qiHQ',       icon: '💻', name: 'QuantInvests.com HQ',       tag: '2F TRADING & LAB',sub: '2-Story HQ Trading Floor, 18-Part AI Hardware Lab & Live Trade Desk', color: '#00e676' },
+  { id: 'fed',     spot: 'fedVault',   icon: '🏦', name: 'Federal Reserve Vault',     tag: 'TIER 3 VAULT',    sub: '33 Liberty St Red Keycard Sovereign Gold Vault & Fortress Compound', color: '#f5c841' },
+  { id: 'dumbo',   spot: 'dumbo',      icon: '🌉', name: 'Brooklyn DUMBO Plaza',      tag: 'EAST RIVER EXP',  sub: 'Cross East River to Brooklyn Empire Stores, Clocktower & Bonus GPU', color: '#fb923c' }
+];
+
+const SubwayPicker = {
+  open(doorsOpen = true) {
+    if (!subwayModal) return;
+    closeAllModals('subway');
+    clearHeldKeys();
+    const sub = document.getElementById('subway-sub-lbl');
+    if (sub) {
+      sub.textContent = doorsOpen
+        ? '4/5 Express Doors Open at Wall St Platform — Choose Your Stop!'
+        : 'Wall St Station Dispatch — Choose Your 4/5 Express Destination!';
+    }
+    const grid = document.getElementById('subway-dest-grid');
+    if (grid) {
+      grid.innerHTML = SUBWAY_DESTINATIONS.map(d => {
+        const sp = typeof SPOTS !== 'undefined' ? SPOTS[d.spot] : null;
+        const dist = sp ? `${Math.round(Math.hypot(sp.x - player.x, sp.z - player.z))}m` : '';
+        return `
+          <button class="mta-stop-btn" data-spot="${d.spot}" data-name="${d.name}">
+            <div class="mta-stop-top">
+              <span style="font-size:13px; font-weight:900; color:#fff;">${d.icon} ${d.name}</span>
+              <span class="mta-stop-tag" style="border-color:${d.color}; color:${d.color};">${d.tag}</span>
+            </div>
+            <div style="font-size:10.5px; color:#cbd5e1; line-height:1.35;">${d.sub}</div>
+            <div style="display:flex; justify-content:space-between; font-family:monospace; font-size:9.5px; color:#94a3b8; margin-top:2px;">
+              <span>Distance: ${dist}</span>
+              <span style="color:#4ade80; font-weight:800;">BOARD (4)(5) →</span>
+            </div>
+          </button>
+        `;
+      }).join('');
+      grid.querySelectorAll('.mta-stop-btn').forEach(btn => {
+        btn.onclick = () => this.rideTo(btn.dataset.spot, btn.dataset.name);
+      });
+    }
+    subwayModal.classList.add('open');
+    if (typeof SoundFX !== 'undefined') SoundFX.subwayChime();
+  },
+  close() {
+    if (subwayModal) subwayModal.classList.remove('open');
+  },
+  rideTo(spotKey, label) {
+    this.close();
+    const s = typeof SPOTS !== 'undefined' ? SPOTS[spotKey] : null;
+    if (!s) return;
+    if (typeof SoundFX !== 'undefined') SoundFX.subwayChime();
+    const fade = document.getElementById('travel-fade');
+    const title = document.getElementById('travel-title');
+    const sub = document.getElementById('travel-sub');
+    if (title) title.textContent = 'MTA (4)(5) EXPRESS TRANSIT';
+    if (sub) sub.textContent = `ARRIVING AT ${(label || s.label).toUpperCase()}...`;
+    if (fade) fade.classList.add('show');
+    setTimeout(() => {
+      if (typeof DriveSystem !== 'undefined' && DriveSystem.activeCar) DriveSystem.exit(true);
+      player.x = s.x; player.footY = s.y; player.smoothFootY = s.y; player.z = s.z;
+      if (typeof snapPlayerHeading === 'function') snapPlayerHeading(s.yaw, s.pitch);
+      [orbit.targetX, orbit.targetY, orbit.targetZ, orbit.yaw, orbit.pitch, orbit.dist] = s.orbit;
+      setMode('fps');
+      showToast(`🚇 4/5 EXPRESS ARRIVED: ${(label || s.label).toUpperCase()}!`);
+      setTimeout(() => { if (fade) fade.classList.remove('show'); }, 240);
+    }, 340);
+  }
+};
+const swClose = document.getElementById('subway-close');
+if (swClose) swClose.onclick = () => SubwayPicker.close();
+const swMap = document.getElementById('subway-open-map');
+if (swMap) swMap.onclick = () => { SubwayPicker.close(); toggleMap(true); };
+if (subwayModal) subwayModal.onclick = e => { if (e.target === subwayModal) SubwayPicker.close(); };
 
 
 

@@ -152,6 +152,109 @@ const SoundFX = {
     this.tone(f, f * 1.12, 0.07, 'triangle', 0.045, 0.0);
     this.tone(f * 1.06, f * 0.94, 0.08, 'sine', 0.040, 0.10);
     this.tone(f * 1.15, f * 1.02, 0.09, 'triangle', 0.038, 0.21);
+  },
+
+  // Step 51: Optional Zero-Asset Procedural Ambient City Soundscape (Wall St Traffic, Harbor Surf, B1 Subway Rumble & B2 Sewer Drips!)
+  ambientEnabled: false,
+  amb: null,
+  ambDripTimer: 2.2,
+  initAmbient() {
+    if (this.amb) return true;
+    const ctx = this.ensure();
+    if (!ctx) return false;
+    try {
+      const len = ctx.sampleRate * 3;
+      const buf = ctx.createBuffer(1, len, ctx.sampleRate);
+      const data = buf.getChannelData(0);
+      let b0 = 0, b1 = 0, b2 = 0, b3 = 0, b4 = 0, b5 = 0, b6 = 0;
+      for (let i = 0; i < len; i++) {
+        const white = Math.random() * 2 - 1;
+        b0 = 0.99886 * b0 + white * 0.0555179;
+        b1 = 0.99332 * b1 + white * 0.0750759;
+        b2 = 0.96900 * b2 + white * 0.1538520;
+        b3 = 0.86650 * b3 + white * 0.3104856;
+        b4 = 0.55000 * b4 + white * 0.5329522;
+        b5 = -0.7616 * b5 - white * 0.0168980;
+        data[i] = (b0 + b1 + b2 + b3 + b4 + b5 + b6 + white * 0.5362) * 0.055;
+        b6 = white * 0.115926;
+      }
+      const mkStem = (type, freq, Q) => {
+        const src = ctx.createBufferSource();
+        src.buffer = buf; src.loop = true;
+        const filt = ctx.createBiquadFilter();
+        filt.type = type; filt.frequency.value = freq; filt.Q.value = Q;
+        const gain = ctx.createGain();
+        gain.gain.value = 0.0001;
+        src.connect(filt); filt.connect(gain); gain.connect(master);
+        src.start();
+        return { src, filt, gain };
+      };
+      const master = ctx.createGain();
+      master.gain.value = 0.0001;
+      master.connect(ctx.destination);
+      this.amb = {
+        master,
+        city:   mkStem('lowpass',  190, 0.7),
+        harbor: mkStem('bandpass', 460, 0.65),
+        subway: mkStem('lowpass',   88, 1.4),
+        sewer:  mkStem('bandpass', 240, 2.2)
+      };
+      return true;
+    } catch (_) { return false; }
+  },
+  setAmbient(on) {
+    this.ambientEnabled = !!on;
+    if (this.ambientEnabled) {
+      if (!this.enabled) {
+        this.enabled = true;
+        const sBtn = document.getElementById('btn-sfx');
+        if (sBtn) { sBtn.textContent = 'SFX: ON'; sBtn.classList.add('active'); }
+      }
+      this.initAmbient();
+    }
+    if (this.amb && this.ctx) {
+      const t = this.ctx.currentTime;
+      this.amb.master.gain.cancelScheduledValues(t);
+      this.amb.master.gain.setTargetAtTime(this.ambientEnabled && this.enabled ? 0.55 : 0.0001, t, 0.25);
+    }
+    const aBtn = document.getElementById('btn-ambient');
+    if (aBtn) {
+      aBtn.textContent = this.ambientEnabled ? '🎧 Amb: ON' : '🎧 Amb: OFF';
+      aBtn.classList.toggle('active', this.ambientEnabled);
+    }
+  },
+  sewerDrip() {
+    const f = 820 + Math.random() * 440;
+    this.tone(f, f * 1.48, 0.065, 'sine', 0.028);
+    this.tone(f * 0.72, f * 0.92, 0.09, 'sine', 0.014, 0.085);
+  },
+  updateAmbient(dt, px, py, pz, inIndoors) {
+    if (!this.ambientEnabled || !this.enabled || !this.amb || !this.ctx) return;
+    if (this.ctx.state === 'suspended') return;
+    const t = this.ctx.currentTime;
+    const isSewer = py < -7.2;
+    const isSubway = !isSewer && py < -2.4;
+    const nearWater = !isSewer && !isSubway && (pz > 220 || Math.abs(px) > 195);
+    const indScale = inIndoors ? 0.35 : 1.0;
+
+    const cityG   = (isSewer || isSubway) ? 0.02 : (0.42 * indScale);
+    const harborG = nearWater ? (0.46 * indScale) : 0.005;
+    const subG    = isSubway ? 0.65 : 0.005;
+    const sewG    = isSewer ? 0.58 : 0.005;
+
+    this.amb.master.gain.setTargetAtTime(0.55, t, 0.3);
+    this.amb.city.gain.gain.setTargetAtTime(cityG, t, 0.35);
+    this.amb.harbor.gain.gain.setTargetAtTime(harborG, t, 0.40);
+    this.amb.subway.gain.gain.setTargetAtTime(subG, t, 0.35);
+    this.amb.sewer.gain.gain.setTargetAtTime(sewG, t, 0.35);
+
+    if (isSewer) {
+      this.ambDripTimer -= dt;
+      if (this.ambDripTimer <= 0) {
+        this.ambDripTimer = 2.0 + Math.random() * 2.8;
+        this.sewerDrip();
+      }
+    }
   }
 };
 

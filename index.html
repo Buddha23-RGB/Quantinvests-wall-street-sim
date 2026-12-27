@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>QuantInvests // Wall Street 3D Survival &amp; Hedge Fund Game</title>
-  <link rel="stylesheet" href="styles.css?v=59" />
+  <link rel="stylesheet" href="styles.css?v=61" />
 </head>
 <body>
   <canvas id="gl"></canvas>
@@ -86,7 +86,10 @@
       </div>
       <div class="row">
         <button id="btn-sfx" class="btn btn-sm active" style="background:#264653; border-color:#4fb3eb;" title="Toggle procedural Web Audio SFX">SFX: ON</button>
+        <button id="btn-ambient" class="btn btn-sm" style="background:#1c3240; border-color:#38bdf8; color:#bae6fd;" title="Toggle optional Ambient City Soundscape (Traffic hum, Harbor surf, B1 Subway rumble & B2 Sewer drips)">🎧 Amb: OFF</button>
         <button id="btn-briefcase" class="btn btn-sm" style="background:#4f350d; border-color:#f5c841; color:#fef3c7;" title="Open Rust-Style Wall Street Briefcase Inventory [Tab / I]">💼 Bag [Tab]</button>
+      </div>
+      <div class="row">
         <button id="btn-fish" class="btn btn-sm" style="background:#0c4a6e; border-color:#38bdf8; color:#e0f2fe;" title="Cast Handmade Fishing Rod near Battery Harbor, piers, or RHIB [Y]">🎣 Fish [Y]</button>
         <button id="btn-reset-hero" class="btn btn-sm">Hero 3/4</button>
         <button id="btn-reset-mon" class="btn btn-sm" title="Respawn crates, keycards, fuses, scientists and lock doors">Reset</button>
@@ -529,7 +532,7 @@
       </div>
 
       <div class="row">
-        <button id="geo-load-sample" class="btn active" style="background:#18689e; border-color:#5ec4ff;">Load Real Wall St Block Sample (1-Click)</button>
+        <button id="geo-load-sample" class="btn active" style="background:#18689e; border-color:#5ec4ff;">🗽 Load Offline FiDi GeoJSON (32 Landmarks + 10 Streets)</button>
         <button id="geo-clear" class="btn">Restore Procedural</button>
       </div>
 
@@ -562,6 +565,27 @@
   way["highway"](around:450,40.706877,-74.011265);
 );
 out body; >; out skel qt;</textarea>
+      </div>
+    </div>
+  </div>
+
+  <!-- Interactive B1 NYC MTA 4/5 Express Subway Destination Picker Modal (Step 51!) -->
+  <div id="subway-modal">
+    <div id="subway-card">
+      <div class="mta-hdr">
+        <div style="display:flex; align-items:center; gap:10px;">
+          <div class="mta-bullets"><span class="mta-bullet">4</span><span class="mta-bullet">5</span></div>
+          <div>
+            <div style="font-size:15px; font-weight:900; letter-spacing:1px; color:#fff;">WALL ST STATION // LEXINGTON AVE EXPRESS</div>
+            <div id="subway-sub-lbl" style="font-size:11px; color:#a7f3d0; font-family:monospace;">Select your Lower Manhattan or Brooklyn destination — Express Doors Ready!</div>
+          </div>
+        </div>
+        <button id="subway-close" class="btn btn-sm">ESC</button>
+      </div>
+      <div id="subway-dest-grid" class="mta-dest-grid"></div>
+      <div style="display:flex; justify-content:space-between; align-items:center; font-size:10.5px; color:#94a3b8; font-family:monospace; border-top:1px solid rgba(255,255,255,0.1); padding-top:8px;">
+        <span>MTA NEW YORK CITY TRANSIT • ZERO-FARE EXPRESS SERVICE</span>
+        <button id="subway-open-map" class="btn btn-sm" style="border-color:#38bdf8; color:#bae6fd;">Open Full Blueprint Map [G]</button>
       </div>
     </div>
   </div>
@@ -1027,13 +1051,13 @@ out body; >; out skel qt;</textarea>
   </div>
 
   <!-- Modular Zero-CDN Standalone 3D Game Scripts (works on file:// and http://) -->
-  <script src="js/graphics.js?v=59"></script>
-  <script src="js/world.js?v=59"></script>
-  <script src="js/movement.js?v=59"></script>
-  <script src="js/curriculum.js?v=59"></script>
-  <script src="js/story.js?v=59"></script>
-  <script src="js/pipeline.js?v=59"></script>
-  <script src="js/companion.js?v=59"></script>
-  <script src="js/main.js?v=59"></script>
+  <script src="js/graphics.js?v=60"></script>
+  <script src="js/world.js?v=60"></script>
+  <script src="js/movement.js?v=60"></script>
+  <script src="js/curriculum.js?v=60"></script>
+  <script src="js/story.js?v=60"></script>
+  <script src="js/pipeline.js?v=60"></script>
+  <script src="js/companion.js?v=60"></script>
+  <script src="js/main.js?v=60"></script>
 </body>
 </html>

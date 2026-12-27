@@ -770,8 +770,19 @@ document.getElementById('btn-sfx').onclick = () => {
   const btn = document.getElementById('btn-sfx');
   btn.textContent = SoundFX.enabled ? 'SFX: ON' : 'SFX: OFF';
   btn.classList.toggle('active', SoundFX.enabled);
+  if (!SoundFX.enabled && SoundFX.ambientEnabled) SoundFX.setAmbient(false);
   if (SoundFX.enabled) SoundFX.pickup();
 };
+const ambBtn = document.getElementById('btn-ambient');
+if (ambBtn) {
+  ambBtn.onclick = () => {
+    SoundFX.setAmbient(!SoundFX.ambientEnabled);
+    if (typeof SaveSystem !== 'undefined') SaveSystem.save();
+    showToast(SoundFX.ambientEnabled
+      ? '🎧 AMBIENT CITY SOUNDSCAPE ON — Wall St traffic hum, harbor surf, B1 subway rumble & B2 sewer drips!'
+      : '🔇 Ambient City Soundscape muted.');
+  };
+}
 
 document.getElementById('btn-orbit').onclick = () => setMode('orbit');
 document.getElementById('btn-cutaway').onclick = () => setMode('cutaway');

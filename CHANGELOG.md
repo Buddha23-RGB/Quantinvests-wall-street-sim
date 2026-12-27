@@ -5,6 +5,25 @@ For plain-English instructions on how to tweak any visual or gameplay setting ad
 
 ---
 
+## Step 51 — Map, World & Audio Polish (NYC Planning Drafting Blueprint, 32-Landmark Offline FiDi GeoJSON, B1 `4/5` Subway Picker & Ambient City Soundscape)
+- **What changed:**
+  - **Official NYC Planning Drafting Style for `G`-Key 2D Blueprint Map (`js/world.js`)**:
+    - Added mapped street widths in feet along all 16 Manhattan roads + DUMBO Boulevard (e.g. `WALL ST 60'`, `BROADWAY 75'`, `WATER STREET 60'`, `SOUTH STREET 70'`, `CHAMBERS STREET 50'`, `DUMBO WATERFRONT BLVD 60'`).
+    - Added crisp `45°` diagonal emerald parkland hatching over **Battery Park**, **Zuccotti Park**, and **Trinity Churchyard**, plus **27 official NYC Tax Block numbers** (`BLK 23`–`BLK 96`, `BK BLK 36`) across Financial District & DUMBO parcels.
+    - Added a top-right architectural **Compass North Arrow** and a bottom-right **NYC Dept. of City Planning Topographical Title Block** with a live zoom-synchronized graphic scale bar (`0 — 200' — 400' FT`), positioned cleanly with zero overlap on `#map-legend`.
+  - **Expanded Offline Financial District GeoJSON Preset (`js/world.js`, `index.html`)**:
+    - Bundled **32 real Lower Manhattan landmarks** (11 Wall / NYSE, 40 Wall, 14 Wall, 60 Wall, 23 Wall, 33 Liberty Fed Reserve, One WTC, 3/4/7 WTC, Brookfield Place, 28 Liberty, 120 Broadway, 140 Broadway, 20 Exchange Pl, 70 Pine, 55 Water, 111 Wall, 32 Old Slip, 1 NY Plaza, 2 NY Plaza, 17 State St, 40 Broad, Trinity Church, Fulton Center, NYPD 1st Precinct, FDNY Ten House, Empire Stores, etc.) + **10 real FiDi street centerlines** inside `REAL_WALL_ST_SAMPLE_GEOJSON`.
+    - Upgraded `#geo-load-sample` inside `Geo` (`#geo-modal`) into a **1-click toggle** between the expanded Offline FiDi GeoJSON (`GEOJSON: 31 BLDG`) and `CITY: PROCEDURAL`.
+  - **Interactive B1 Subway `4/5` Express Destination Picker (`#subway-modal` in `js/story.js`, `js/world.js`, `index.html`, `styles.css`)**:
+    - Added `SubwayPicker` with MTA green `(4)(5)` circular bullets and 6 selectable express stops (**Trinity Church Safe Zone**, **Fulton Center Oculus Hub**, **Battery Park Harbor & Pier**, **QuantInvests.com HQ**, **Federal Reserve Vault**, and **Brooklyn DUMBO Plaza**) with live distance readouts, `ESC` modal exclusivity, and quick-open from either the B1 platform edge or the B1 Token Booth/Kiosk (`[E]`).
+  - **Optional Ambient City Soundscape Toggle (`#btn-ambient` / `SoundFX.ambient` in `js/graphics.js`, `js/movement.js`, `js/story.js`, `js/main.js`, `index.html`)**:
+    - Built a 100% procedural zero-asset Web Audio ambient mixer (pink/brown noise stems with bandpass/lowpass filtering + randomized resonant B2 water drops) that smoothly crossfades by live player position: **Wall St traffic hum** on streets, **Hudson/East River harbor surf** near Battery Park & piers, **B1 subway track rumble**, **B2 brick-sewer echoes + water drips**, and quiet attenuated indoors.
+    - Starts **OFF** by default via **`🎧 Amb: OFF`** in the left HUD (split into clean 3-button rows so every control fits strictly inside the `316px` panel), automatically silences when `SFX: OFF` is toggled, and saves preference in `SaveSystem` (assets bumped to `?v=60`).
+- **Files touched:** `js/graphics.js`, `js/world.js`, `js/movement.js`, `js/story.js`, `js/main.js`, `index.html`, `styles.css`, `CHANGELOG.md`, `PROJECT_STATUS.md`, `TODO.md`.
+- **How to test:** Hard-refresh **http://127.0.0.1:8123/** (`Ctrl+Shift+R`, `?v=60`), press **`[G]`** to inspect the NYC Planning Blueprint drafting map (tax blocks, street widths in feet, hatched parks, North arrow & title block), click **`Geo`** → **`🗽 Load Offline FiDi GeoJSON`** to toggle the 32-landmark preset, jump to **`B1 Subway & Fuse Breaker`** and press **`[E]`** on the platform/kiosk to pick any of the 6 `(4)(5)` Express stops, and click **`🎧 Amb: OFF`** to toggle the zone-reactive ambient soundscape!
+
+---
+
 ## Step 50 — Rust-Inspired WebGL1 3D Gerstner Ocean, Coastal Subsurface Scattering, Surf Foam & RHIB Buoyancy
 - **What changed:**
   - **Dedicated WebGL1 Rust Ocean Shader & LOD Mesh (`oceanProg` / `initRustOceanMesh()` / `drawRustOcean()` in `js/graphics.js`, `js/world.js`, `js/main.js`)**:

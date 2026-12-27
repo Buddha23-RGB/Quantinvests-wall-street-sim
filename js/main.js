@@ -1502,6 +1502,10 @@ function frame(now) {
     else if (rx >= 4 && rx < 24 && rz > -24 && rz <= -11) roomName = '1F NYSE GOLD VAULT (BLUE CARD)';
     else if (rx >= 4 && rx < 24 && rz > -11 && rz < 14) roomName = '1F 11 WALL SECURITY LOBBY';
   }
+  if (typeof SoundFX !== 'undefined' && SoundFX.updateAmbient) {
+    const isIndoors = !!(roomName && player.footY >= -1.0 && player.footY < 50.0);
+    SoundFX.updateAmbient(dt, rx, camMode === 'fps' ? player.footY : orbit.targetY, rz, isIndoors);
+  }
 
   let activeMon = null;
   for (const m of MONUMENTS) if (Math.hypot(rx - m.x, rz - m.z) <= m.radius) { activeMon = m; break; }

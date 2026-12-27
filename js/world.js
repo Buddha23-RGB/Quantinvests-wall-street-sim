@@ -3439,17 +3439,66 @@ const REAL_WALL_ST_SAMPLE_GEOJSON = {
     // 120 Broadway (Equitable Building — 164m)
     { type:'Feature', properties:{ name:'120 Broadway', heightroof: 538 },
       geometry:{ type:'Polygon', coordinates:[[[-74.01142,40.70875],[-74.01058,40.70842],[-74.01092,40.70785],[-74.01176,40.70818],[-74.01142,40.70875]]] } },
-    // Real Wall St, Broad St, Nassau St, Pine St & Exchange Pl Centerlines
+    // Expanded Offline Financial District Landmarks (Step 51 — 19 Additional Iconic FiDi Towers & Streets!)
+    { type:'Feature', properties:{ name:'140 Broadway (Marine Midland)', heightroof: 688 },
+      geometry:{ type:'Polygon', coordinates:[[[-74.01065,40.70942],[-74.00992,40.70914],[-74.01022,40.70860],[-74.01095,40.70888],[-74.01065,40.70942]]] } },
+    { type:'Feature', properties:{ name:'100 Wall Street', heightroof: 358 },
+      geometry:{ type:'Polygon', coordinates:[[[-74.00742,40.70562],[-74.00682,40.70538],[-74.00708,40.70492],[-74.00768,40.70516],[-74.00742,40.70562]]] } },
+    { type:'Feature', properties:{ name:'111 Wall Street', heightroof: 332 },
+      geometry:{ type:'Polygon', coordinates:[[[-74.00668,40.70530],[-74.00605,40.70505],[-74.00632,40.70458],[-74.00695,40.70482],[-74.00668,40.70530]]] } },
+    { type:'Feature', properties:{ name:'55 Water Street', heightroof: 687 },
+      geometry:{ type:'Polygon', coordinates:[[[-74.00920,40.70372],[-74.00805,40.70328],[-74.00848,40.70248],[-74.00962,40.70292],[-74.00920,40.70372]]] } },
+    { type:'Feature', properties:{ name:'32 Old Slip (One Financial Sq)', heightroof: 575 },
+      geometry:{ type:'Polygon', coordinates:[[[-74.00865,40.70452],[-74.00788,40.70422],[-74.00818,40.70368],[-74.00895,40.70398],[-74.00865,40.70452]]] } },
+    { type:'Feature', properties:{ name:'1 New York Plaza', heightroof: 640 },
+      geometry:{ type:'Polygon', coordinates:[[[-74.01175,40.70275],[-74.01082,40.70238],[-74.01118,40.70168],[-74.01212,40.70205],[-74.01175,40.70275]]] } },
+    { type:'Feature', properties:{ name:'2 Broadway', heightroof: 404 },
+      geometry:{ type:'Polygon', coordinates:[[[-74.01295,40.70428],[-74.01215,40.70398],[-74.01245,40.70335],[-74.01325,40.70365],[-74.01295,40.70428]]] } },
+    { type:'Feature', properties:{ name:'26 Broadway (Standard Oil)', heightroof: 520 },
+      geometry:{ type:'Polygon', coordinates:[[[-74.01318,40.70565],[-74.01245,40.70536],[-74.01275,40.70478],[-74.01348,40.70506],[-74.01318,40.70565]]] } },
+    { type:'Feature', properties:{ name:'65 Broadway', heightroof: 295 },
+      geometry:{ type:'Polygon', coordinates:[[[-74.01282,40.70715],[-74.01222,40.70692],[-74.01245,40.70646],[-74.01305,40.70668],[-74.01282,40.70715]]] } },
+    { type:'Feature', properties:{ name:'111 Broadway (Trinity Bldg)', heightroof: 308 },
+      geometry:{ type:'Polygon', coordinates:[[[-74.01218,40.70888],[-74.01158,40.70865],[-74.01182,40.70822],[-74.01242,40.70845],[-74.01218,40.70888]]] } },
+    { type:'Feature', properties:{ name:'165 Broadway (One Liberty Plaza)', heightroof: 743 },
+      geometry:{ type:'Polygon', coordinates:[[[-74.01125,40.71010],[-74.01035,40.70975],[-74.01070,40.70910],[-74.01160,40.70945],[-74.01125,40.71010]]] } },
+    { type:'Feature', properties:{ name:'180 Maiden Lane', heightroof: 554 },
+      geometry:{ type:'Polygon', coordinates:[[[-74.00682,40.70692],[-74.00612,40.70665],[-74.00642,40.70608],[-74.00712,40.70635],[-74.00682,40.70692]]] } },
+    { type:'Feature', properties:{ name:'100 William Street', heightroof: 318 },
+      geometry:{ type:'Polygon', coordinates:[[[-74.00805,40.70858],[-74.00745,40.70835],[-74.00772,40.70785],[-74.00832,40.70808],[-74.00805,40.70858]]] } },
+    { type:'Feature', properties:{ name:'85 Broad Street', heightroof: 405 },
+      geometry:{ type:'Polygon', coordinates:[[[-74.01145,40.70442],[-74.01068,40.70412],[-74.01098,40.70355],[-74.01175,40.70385],[-74.01145,40.70442]]] } },
+    { type:'Feature', properties:{ name:'125 Broad Street', heightroof: 472 },
+      geometry:{ type:'Polygon', coordinates:[[[-74.01112,40.70348],[-74.01032,40.70316],[-74.01062,40.70258],[-74.01142,40.70290],[-74.01112,40.70348]]] } },
+    { type:'Feature', properties:{ name:'25 Broad Street', heightroof: 278 },
+      geometry:{ type:'Polygon', coordinates:[[[-74.01162,40.70582],[-74.01095,40.70556],[-74.01122,40.70505],[-74.01188,40.70532],[-74.01162,40.70582]]] } },
+    { type:'Feature', properties:{ name:'30 Broad Street', heightroof: 562 },
+      geometry:{ type:'Polygon', coordinates:[[[-74.01215,40.70572],[-74.01155,40.70548],[-74.01182,40.70498],[-74.01242,40.70522],[-74.01215,40.70572]]] } },
+    { type:'Feature', properties:{ name:'45 Broadway', heightroof: 410 },
+      geometry:{ type:'Polygon', coordinates:[[[-74.01305,40.70642],[-74.01245,40.70618],[-74.01272,40.70568],[-74.01332,40.70592],[-74.01305,40.70642]]] } },
+    { type:'Feature', properties:{ name:'125 Maiden Lane', heightroof: 265 },
+      geometry:{ type:'Polygon', coordinates:[[[-74.00745,40.70745],[-74.00682,40.70720],[-74.00710,40.70672],[-74.00772,40.70698],[-74.00745,40.70745]]] } },
+    // Real Wall St, Broad St, Broadway, Nassau St, William St, Water St, Pine St, Liberty St, Exchange Pl & Beaver St Centerlines
     { type:'Feature', properties:{ highway:'primary', name:'Wall Street' },
-      geometry:{ type:'LineString', coordinates:[[-74.0124,40.7075],[-74.0112,40.70705],[-74.0098,40.70652],[-74.0078,40.70575]] } },
+      geometry:{ type:'LineString', coordinates:[[-74.0124,40.7075],[-74.0112,40.70705],[-74.0098,40.70652],[-74.0060,40.7050]] } },
+    { type:'Feature', properties:{ highway:'primary', name:'Broadway' },
+      geometry:{ type:'LineString', coordinates:[[-74.0134,40.7034],[-74.0124,40.7075],[-74.0112,40.7104]] } },
     { type:'Feature', properties:{ highway:'secondary', name:'Broad Street' },
-      geometry:{ type:'LineString', coordinates:[[-74.0110,40.7070],[-74.0116,40.7058],[-74.0122,40.7045]] } },
+      geometry:{ type:'LineString', coordinates:[[-74.0110,40.7070],[-74.0116,40.7058],[-74.0122,40.7028]] } },
     { type:'Feature', properties:{ highway:'secondary', name:'Nassau Street' },
-      geometry:{ type:'LineString', coordinates:[[-74.0110,40.7070],[-74.0102,40.7084],[-74.0094,40.7098]] } },
+      geometry:{ type:'LineString', coordinates:[[-74.0110,40.7070],[-74.0102,40.7084],[-74.0094,40.7100]] } },
+    { type:'Feature', properties:{ highway:'secondary', name:'William Street' },
+      geometry:{ type:'LineString', coordinates:[[-74.0096,40.7052],[-74.0086,40.7072],[-74.0075,40.7094]] } },
+    { type:'Feature', properties:{ highway:'primary', name:'Water Street' },
+      geometry:{ type:'LineString', coordinates:[[-74.0108,40.7024],[-74.0085,40.7042],[-74.0062,40.7068]] } },
     { type:'Feature', properties:{ highway:'residential', name:'Exchange Place' },
-      geometry:{ type:'LineString', coordinates:[[-74.0123,40.7063],[-74.0108,40.7058],[-74.0092,40.7052]] } },
+      geometry:{ type:'LineString', coordinates:[[-74.0123,40.7063],[-74.0108,40.7058],[-74.0086,40.7050]] } },
     { type:'Feature', properties:{ highway:'residential', name:'Pine Street' },
-      geometry:{ type:'LineString', coordinates:[[-74.0112,40.7079],[-74.0095,40.7072],[-74.0076,40.7065]] } }
+      geometry:{ type:'LineString', coordinates:[[-74.0112,40.7079],[-74.0095,40.7072],[-74.0068,40.7062]] } },
+    { type:'Feature', properties:{ highway:'secondary', name:'Liberty Street' },
+      geometry:{ type:'LineString', coordinates:[[-74.0120,40.7094],[-74.0096,40.7084],[-74.0072,40.7075]] } },
+    { type:'Feature', properties:{ highway:'residential', name:'Beaver Street' },
+      geometry:{ type:'LineString', coordinates:[[-74.0128,40.7048],[-74.0110,40.7046],[-74.0088,40.7040]] } }
   ]
 };
 
@@ -3467,6 +3516,7 @@ function isModalOpen() {
     (typeof hqModal !== 'undefined' && hqModal && hqModal.classList.contains('open')) ||
     (typeof briefcaseModal !== 'undefined' && briefcaseModal && briefcaseModal.classList.contains('open')) ||
     (typeof geoModal !== 'undefined' && geoModal && geoModal.classList.contains('open')) ||
+    (typeof subwayModal !== 'undefined' && subwayModal && subwayModal.classList.contains('open')) ||
     (typeof pipelineModal !== 'undefined' && pipelineModal && pipelineModal.classList.contains('open')) ||
     (typeof CompanionSystem !== 'undefined' && CompanionSystem.mode === 'ipad') ||
     (typeof StoryDialogue !== 'undefined' && StoryDialogue.open)
@@ -3478,6 +3528,7 @@ function closeAllModals(except) {
   if (except !== 'hq' && typeof hqModal !== 'undefined' && hqModal && hqModal.classList.contains('open')) toggleHQModal(false);
   if (except !== 'briefcase' && typeof briefcaseModal !== 'undefined' && briefcaseModal && briefcaseModal.classList.contains('open')) toggleBriefcaseModal(false);
   if (except !== 'geo' && typeof geoModal !== 'undefined' && geoModal && geoModal.classList.contains('open')) geoModal.classList.remove('open');
+  if (except !== 'subway' && typeof subwayModal !== 'undefined' && subwayModal && subwayModal.classList.contains('open')) subwayModal.classList.remove('open');
   if (except !== 'pipeline' && typeof pipelineModal !== 'undefined' && pipelineModal && pipelineModal.classList.contains('open')) togglePipelineModal(false);
   if (except !== 'companion' && typeof CompanionSystem !== 'undefined' && CompanionSystem.mode === 'ipad') CompanionSystem.setMode('minimized');
   if (except !== 'story' && typeof StoryDialogue !== 'undefined' && StoryDialogue.open) StoryDialogue.close();
@@ -3498,10 +3549,23 @@ document.getElementById('btn-geojson').onclick = () => toggleGeoModal(true);
 document.getElementById('geo-close').onclick = () => toggleGeoModal(false);
 geoDropZone.onclick = () => geoFileInput.click();
 document.getElementById('geo-load-sample').onclick = () => {
-  importGeoJSON(REAL_WALL_ST_SAMPLE_GEOJSON, 'Real Wall St Core Sample');
+  if (geoState.loaded) {
+    clearGeoJSON();
+    const b = document.getElementById('geo-load-sample');
+    if (b) b.textContent = '🗽 Load Offline FiDi GeoJSON (32 Landmarks + 10 Streets)';
+  } else {
+    importGeoJSON(REAL_WALL_ST_SAMPLE_GEOJSON, 'Expanded Offline Financial District (32 Landmarks)');
+    const b = document.getElementById('geo-load-sample');
+    if (b) b.textContent = '↺ Switch Back to Procedural Manhattan';
+  }
   geoModal.classList.remove('open');
 };
-document.getElementById('geo-clear').onclick = () => { clearGeoJSON(); geoModal.classList.remove('open'); };
+document.getElementById('geo-clear').onclick = () => {
+  clearGeoJSON();
+  const b = document.getElementById('geo-load-sample');
+  if (b) b.textContent = '🗽 Load Offline FiDi GeoJSON (32 Landmarks + 10 Streets)';
+  geoModal.classList.remove('open');
+};
 document.getElementById('geo-copy-overpass').onclick = () => {
   const ta = document.getElementById('geo-code'); ta.select();
   if (navigator.clipboard) navigator.clipboard.writeText(ta.value);
@@ -3744,14 +3808,84 @@ function drawRustMap() {
     }
   }
 
-  // Roads
+  // Roads + Official NYC Planning Mapped Street Widths in Feet (Step 51!)
   ROADS.forEach(r => {
     const [x1,y1] = w2m(r.x1,r.z1), [x2,y2] = w2m(r.x2,r.z2);
     ctx.beginPath(); ctx.moveTo(x1,y1); ctx.lineTo(x2,y2);
     ctx.strokeStyle = isBP ? 'rgba(235,248,255,0.78)' : '#47433c';
     ctx.lineWidth = Math.max(2, r.width * mapScale * (isBP ? 0.45 : 0.7));
     ctx.lineCap = 'round'; ctx.stroke();
+    if (isBP && mapScale >= 0.62) {
+      const mx = (x1 + x2) * 0.5, my = (y1 + y2) * 0.5;
+      const ft = Math.round(r.width * 3.28084 / 5) * 5;
+      let ang = Math.atan2(y2 - y1, x2 - x1);
+      if (ang > Math.PI * 0.5) ang -= Math.PI;
+      if (ang < -Math.PI * 0.5) ang += Math.PI;
+      ctx.save();
+      ctx.translate(mx, my);
+      ctx.rotate(ang);
+      ctx.font = '700 8.5px monospace';
+      ctx.textAlign = 'center';
+      ctx.fillStyle = '#072a47';
+      ctx.fillText(`${r.name.toUpperCase()}  ${ft}'`, 0, -4);
+      ctx.fillStyle = 'rgba(220, 244, 255, 0.88)';
+      ctx.fillText(`${r.name.toUpperCase()}  ${ft}'`, 0, -5);
+      ctx.restore();
+    }
   });
+
+  // Official NYC Dept. of City Planning Parkland Diagonal Hatching (Battery Park, Zuccotti Park & Trinity Churchyard) + Tax Block Numbers!
+  if (isBP) {
+    const drawParkHatch = (drawPath, minX, minY, maxX, maxY, label, lx, ly) => {
+      ctx.save();
+      drawPath();
+      ctx.fillStyle = 'rgba(74, 222, 128, 0.12)';
+      ctx.fill();
+      ctx.save();
+      ctx.clip();
+      ctx.strokeStyle = 'rgba(134, 239, 172, 0.40)';
+      ctx.lineWidth = 1.0;
+      const step = 7;
+      for (let d = minX - (maxY - minY); d < maxX + (maxY - minY); d += step) {
+        ctx.beginPath(); ctx.moveTo(d, minY); ctx.lineTo(d + (maxY - minY), maxY); ctx.stroke();
+      }
+      ctx.restore();
+      ctx.setLineDash([4, 3]); ctx.strokeStyle = 'rgba(134, 239, 172, 0.72)'; ctx.lineWidth = 1.2; ctx.stroke(); ctx.setLineDash([]);
+      ctx.font = '800 8.5px monospace'; ctx.textAlign = 'center';
+      ctx.fillStyle = '#bbf7d0';
+      ctx.fillText(label, lx, ly);
+      ctx.restore();
+    };
+    // 1. Battery Park circular green
+    const [bpx, bpy] = w2m(-40, 246), bpr = 64 * mapScale;
+    drawParkHatch(() => { ctx.beginPath(); ctx.arc(bpx, bpy, bpr, 0, Math.PI * 2); }, bpx - bpr, bpy - bpr, bpx + bpr, bpy + bpr, 'BATTERY PARK (PARKLAND)', bpx, bpy + 3);
+    // 2. Zuccotti Park
+    const [zx0, zy0] = w2m(-130, -84), [zx1, zy1] = w2m(-101, -60);
+    drawParkHatch(() => { ctx.beginPath(); ctx.rect(zx0, zy0, zx1 - zx0, zy1 - zy0); }, zx0, zy0, zx1, zy1, 'ZUCCOTTI PK', (zx0 + zx1) * 0.5, (zy0 + zy1) * 0.5 + 3);
+    // 3. Trinity Churchyard
+    const [tx0, ty0] = w2m(-131, 4), [tx1, ty1] = w2m(-94, 36);
+    drawParkHatch(() => { ctx.beginPath(); ctx.rect(tx0, ty0, tx1 - tx0, ty1 - ty0); }, tx0, ty0, tx1, ty1, 'TRINITY YARD', (tx0 + tx1) * 0.5, (ty0 + ty1) * 0.5 + 3);
+
+    // Authentic Lower Manhattan Tax Block Numbers drafted inside city blocks
+    if (mapScale >= 0.55) {
+      const NYC_TAX_BLOCKS = [
+        [-42, -5, 'BLK 23'], [-10, -6, 'BLK 23A'], [46, -4, 'BLK 26'], [94, -4, 'BLK 27'],
+        [-42, 54, 'BLK 24'], [40, 54, 'BLK 25'], [94, 54, 'BLK 28'], [164, 54, 'BLK 32'],
+        [-42, 90, 'BLK 22'], [40, 90, 'BLK 21'], [94, 90, 'BLK 29'], [164, 90, 'BLK 33'],
+        [-42, 142, 'BLK 11'], [40, 142, 'BLK 10'], [94, 142, 'BLK 12'],
+        [-42, -62, 'BLK 44'], [18, -62, 'BLK 46'], [94, -62, 'BLK 42'], [164, -62, 'BLK 39'],
+        [-20, -150, 'BLK 64'], [94, -120, 'BLK 67'], [164, -172, 'BLK 73'],
+        [-112, -150, 'BLK 63'], [-172, -140, 'BLK 58'], [18, -230, 'BLK 94'], [94, -230, 'BLK 96'],
+        [490, -195, 'BK BLK 36']
+      ];
+      ctx.font = '700 8.5px monospace'; ctx.textAlign = 'center';
+      ctx.fillStyle = 'rgba(185, 232, 255, 0.72)';
+      for (const [bx, bz, lbl] of NYC_TAX_BLOCKS) {
+        const [sx, sy] = w2m(bx, bz);
+        ctx.fillText(lbl, sx, sy);
+      }
+    }
+  }
 
   // East River Bridges (Brooklyn Bridge + Manhattan Bridge)
   BRIDGES.forEach(b => {
@@ -3929,6 +4063,56 @@ function drawRustMap() {
   ctx.save(); ctx.translate(px,py); ctx.rotate(-player.yaw);
   ctx.beginPath(); ctx.moveTo(0,-10); ctx.lineTo(6,7); ctx.lineTo(0,3); ctx.lineTo(-6,7); ctx.closePath();
   ctx.fillStyle = '#fff55c'; ctx.fill(); ctx.strokeStyle = '#111'; ctx.lineWidth = 1.4; ctx.stroke(); ctx.restore();
+
+  // Official NYC Planning Drafting Overlays: Compass North Arrow, Dynamic Scale Bar & Topographical Title Block!
+  if (isBP) {
+    const CW = mapCanvas.width, CH = mapCanvas.height;
+    // 1. Top-Right Architectural North Arrow
+    const nx = CW - 44, ny = 48;
+    ctx.save();
+    ctx.beginPath(); ctx.arc(nx, ny, 24, 0, Math.PI * 2);
+    ctx.fillStyle = 'rgba(7, 42, 71, 0.88)'; ctx.fill();
+    ctx.strokeStyle = '#a8ddff'; ctx.lineWidth = 1.4; ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(nx, ny - 18); ctx.lineTo(nx + 7, ny + 12); ctx.lineTo(nx, ny + 5); ctx.closePath();
+    ctx.fillStyle = '#e6f6ff'; ctx.fill();
+    ctx.beginPath(); ctx.moveTo(nx, ny - 18); ctx.lineTo(nx - 7, ny + 12); ctx.lineTo(nx, ny + 5); ctx.closePath();
+    ctx.strokeStyle = '#e6f6ff'; ctx.lineWidth = 1.2; ctx.stroke();
+    ctx.font = '900 11px monospace'; ctx.textAlign = 'center'; ctx.fillStyle = '#fde047';
+    ctx.fillText('N', nx, ny - 28);
+    ctx.restore();
+
+    // 2. Bottom-Right NYC Dept. of City Planning Topographical Title Block + Live Scale Bar
+    const tbW = 316, tbH = 82, tbX = CW - tbW - 14, tbY = CH - tbH - 14;
+    ctx.save();
+    ctx.fillStyle = 'rgba(6, 34, 58, 0.92)';
+    ctx.fillRect(tbX, tbY, tbW, tbH);
+    ctx.strokeStyle = '#bfe6ff'; ctx.lineWidth = 1.6;
+    ctx.strokeRect(tbX, tbY, tbW, tbH);
+    ctx.strokeStyle = 'rgba(191,230,255,0.45)'; ctx.lineWidth = 1;
+    ctx.strokeRect(tbX + 3, tbY + 3, tbW - 6, tbH - 6);
+    ctx.textAlign = 'left';
+    ctx.font = '900 10px monospace'; ctx.fillStyle = '#e6f6ff';
+    ctx.fillText('CITY OF NEW YORK • DEPT. OF CITY PLANNING', tbX + 10, tbY + 18);
+    ctx.font = '700 9px monospace'; ctx.fillStyle = '#9bd5fa';
+    ctx.fillText('BOROUGH OF MANHATTAN • SEC. 1 (FINANCIAL DIST.)', tbX + 10, tbY + 31);
+    ctx.fillText(`SHEET 12B • REV. 2026 • ${geoState.loaded ? 'GEOJSON ACTIVE' : 'TAX MAP & STREET PLAN'}`, tbX + 10, tbY + 43);
+
+    // Alternating Graphic Scale Bar (120m ≈ 400 ft, scaled live to mapScale!)
+    const barM = 120;
+    const barPx = Math.max(60, Math.min(240, barM * mapScale));
+    const sx0 = tbX + 10, sy0 = tbY + 56, segs = 4, segW = barPx / segs;
+    for (let i = 0; i < segs; i++) {
+      ctx.fillStyle = i % 2 === 0 ? '#e6f6ff' : '#0b3c63';
+      ctx.fillRect(sx0 + i * segW, sy0, segW, 6);
+      ctx.strokeStyle = '#bfe6ff'; ctx.lineWidth = 0.9;
+      ctx.strokeRect(sx0 + i * segW, sy0, segW, 6);
+    }
+    ctx.font = '700 8px monospace'; ctx.fillStyle = '#d8f1ff';
+    ctx.fillText('0', sx0, sy0 + 16);
+    ctx.fillText("200'", sx0 + barPx * 0.5 - 10, sy0 + 16);
+    ctx.fillText("400' FT (120m)", sx0 + barPx - 36, sy0 + 16);
+    ctx.restore();
+  }
 }
 
 mapCanvas.addEventListener('mousedown', e => { if (e.button===0) { mDrag=true; mDist=0; mLX=e.clientX; mLY=e.clientY; } });
