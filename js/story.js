@@ -696,7 +696,9 @@ const RoadmapSystem = {
     const sub = this.getActiveSubject();
     const p = this.getSubProg(sub.id);
     const rk = this.getRank();
-    document.getElementById('hud-rank-title').textContent = `${sub.icon} ${rk.short.toUpperCase()} • ${rk.era.toUpperCase()}`;
+    const rShort = String(rk.short || rk.title || 'RANK').toUpperCase();
+    const rEra = String(rk.era || sub.name || 'TRACK').toUpperCase();
+    document.getElementById('hud-rank-title').textContent = `${sub.icon} ${rShort} • ${rEra}`;
     document.getElementById('hud-networth').textContent = `$${this.netWorth.toLocaleString()}`;
     const next = sub.tasks.find(t => !p.claimed[t.id]);
     document.getElementById('hud-next-task').textContent = next
@@ -6141,27 +6143,60 @@ const ENG_FS_DIRS = [
 ];
 
 const ENG_20_COMMANDS = [
-  { cat: 'Navigation', cmd: 'pwd',   syntax: 'pwd',                           desc: 'Print Working Directory — shows your exact absolute path in the tree.' },
-  { cat: 'Navigation', cmd: 'ls',    syntax: 'ls -la /home/quant',            desc: 'List directory contents (-l permissions/sizes, -a hidden dotfiles).' },
-  { cat: 'Navigation', cmd: 'cd',    syntax: 'cd /etc  |  cd ..  |  cd ~',    desc: 'Change Directory using absolute (/etc) or relative (..) paths.' },
-  { cat: 'Files',      cmd: 'mkdir', syntax: 'mkdir alpha',                   desc: 'Make a new directory inside your current or target path.' },
-  { cat: 'Files',      cmd: 'touch', syntax: 'touch bot.sh',                  desc: 'Create an empty file (or update an existing file\'s timestamp).' },
-  { cat: 'Files',      cmd: 'cp',    syntax: 'cp deploy.sh deploy.bak',       desc: 'Copy a file from source path to destination path.' },
-  { cat: 'Files',      cmd: 'mv',    syntax: 'mv bot.sh alpha/bot.sh',        desc: 'Move or rename a file or directory.' },
-  { cat: 'Files',      cmd: 'rm',    syntax: 'rm /tmp/session.tmp',           desc: 'Remove (delete) a file permanently from the filesystem.' },
-  { cat: 'Reading',    cmd: 'cat',   syntax: 'cat /etc/quant.conf',           desc: 'Concatenate & print the full contents of a file to stdout.' },
-  { cat: 'Reading',    cmd: 'less',  syntax: 'less /var/log/trading.log',     desc: 'Page through long log files without flooding your terminal.' },
-  { cat: 'Reading',    cmd: 'tail',  syntax: 'tail /var/log/trading.log',     desc: 'Inspect the last lines of a file (essential for live server logs!).' },
-  { cat: 'Search',     cmd: 'grep',  syntax: 'grep ERROR /var/log/trading.log',desc: 'Search lines matching a text pattern inside files or piped output.' },
-  { cat: 'Search',     cmd: '|',     syntax: 'cat /var/log/trading.log | grep ERROR', desc: 'Pipe operator — sends stdout of one command into stdin of the next.' },
-  { cat: 'Search',     cmd: 'find',  syntax: 'find / -name "*.key"',          desc: 'Recursively search the filesystem tree by filename pattern.' },
-  { cat: 'Permissions',cmd: 'chmod', syntax: 'chmod +x /home/quant/deploy.sh',desc: 'Change Mode — grant read (r), write (w), or execute (x) permissions.' },
-  { cat: 'Admin',      cmd: 'sudo',  syntax: 'sudo apt update',               desc: 'Superuser Do — elevate privileges to execute admin commands as root.' },
-  { cat: 'Admin',      cmd: 'apt',   syntax: 'sudo apt update',               desc: 'Debian/Ubuntu package manager for updating & installing Linux software.' },
-  { cat: 'Monitoring', cmd: 'ps',    syntax: 'ps aux',                        desc: 'Process Status — snapshot all running processes, PIDs & CPU usage.' },
-  { cat: 'Monitoring', cmd: 'kill',  syntax: 'kill 4092',                     desc: 'Send a termination signal to stop a misbehaving process by PID.' },
-  { cat: 'Monitoring', cmd: 'df',    syntax: 'df -h',                         desc: 'Disk Free — inspect mounted storage capacity in human-readable GB.' },
-  { cat: 'Docs',       cmd: 'man',   syntax: 'man grep',                      desc: 'Manual Pages — open built-in Linux documentation for any command.' }
+  { cat: 'Navigation',  cmd: 'pwd',        syntax: 'pwd',                                   desc: 'Print Working Directory — shows your exact absolute path in the tree.' },
+  { cat: 'Navigation',  cmd: 'ls',         syntax: 'ls -la /home/quant',                    desc: 'List directory contents (-l permissions/sizes, -a hidden dotfiles).' },
+  { cat: 'Navigation',  cmd: 'cd',         syntax: 'cd /etc  |  cd ..  |  cd ~',            desc: 'Change Directory using absolute (/etc) or relative (..) paths.' },
+  { cat: 'Files',       cmd: 'mkdir',      syntax: 'mkdir alpha',                           desc: 'Make a new directory inside your current or target path.' },
+  { cat: 'Files',       cmd: 'touch',      syntax: 'touch bot.sh',                          desc: 'Create an empty file (or update an existing file\'s timestamp).' },
+  { cat: 'Files',       cmd: 'cp',         syntax: 'cp deploy.sh deploy.bak',               desc: 'Copy a file from source path to destination path.' },
+  { cat: 'Files',       cmd: 'mv',         syntax: 'mv bot.sh alpha/bot.sh',                desc: 'Move or rename a file or directory.' },
+  { cat: 'Files',       cmd: 'rm',         syntax: 'rm /tmp/session.tmp',                   desc: 'Remove (delete) a file permanently from the filesystem.' },
+  { cat: 'Reading',     cmd: 'cat',        syntax: 'cat /etc/quant.conf',                   desc: 'Concatenate & print the full contents of a file to stdout.' },
+  { cat: 'Reading',     cmd: 'less',       syntax: 'less /var/log/trading.log',             desc: 'Page through long log files without flooding your terminal.' },
+  { cat: 'Reading',     cmd: 'tail',       syntax: 'tail /var/log/trading.log',             desc: 'Inspect the last lines of a file (essential for live server logs!).' },
+  { cat: 'Search',      cmd: 'grep',       syntax: 'grep ERROR /var/log/trading.log',       desc: 'Search lines matching a text pattern inside files or piped output.' },
+  { cat: 'Search',      cmd: '|',          syntax: 'cat /var/log/trading.log | grep ERROR', desc: 'Pipe operator — sends stdout of one command into stdin of the next.' },
+  { cat: 'Search',      cmd: 'find',       syntax: 'find / -name "*.key"',                  desc: 'Recursively search the filesystem tree by filename pattern.' },
+  { cat: 'Permissions', cmd: 'chmod',      syntax: 'chmod 600 /home/quant/.alpha_key',      desc: 'Change Mode — octal (r=4,w=2,x=1) or +x permissions on files.' },
+  { cat: 'Admin',       cmd: 'sudo',       syntax: 'sudo apt update',                       desc: 'Superuser Do — elevate privileges to execute admin commands as root.' },
+  { cat: 'Admin',       cmd: 'apt',        syntax: 'sudo apt update',                       desc: 'Debian/Ubuntu package manager for updating & installing Linux software.' },
+  { cat: 'Monitoring',  cmd: 'ps',         syntax: 'ps aux',                                desc: 'Process Status — snapshot all running processes, PIDs & CPU usage.' },
+  { cat: 'Monitoring',  cmd: 'kill',       syntax: 'kill 4092',                             desc: 'Send a termination signal to stop a misbehaving process by PID.' },
+  { cat: 'Monitoring',  cmd: 'df',         syntax: 'df -h',                                 desc: 'Disk Free — inspect mounted storage capacity in human-readable GB.' },
+  { cat: 'Docs',        cmd: 'man',        syntax: 'man grep',                              desc: 'Manual Pages — open built-in Linux documentation for any command.' },
+  { cat: 'Pro Ops',     cmd: 'free',       syntax: 'free -h',                               desc: 'Inspect ECC RAM usage, buffers & Linux page cache in human units.' },
+  { cat: 'Pro Ops',     cmd: 'ss',         syntax: 'ss -tulnp',                             desc: 'Socket Statistics — audit open TCP/UDP ports & listening daemons.' },
+  { cat: 'Pro Ops',     cmd: 'systemctl',  syntax: 'sudo systemctl restart quant-router',   desc: 'Control systemd daemons (status, restart, enable) on Linux servers.' },
+  { cat: 'Pro Ops',     cmd: 'curl',       syntax: 'curl http://localhost:8080/health',     desc: 'Probe local/remote HTTP APIs & microservice health endpoints from CLI.' },
+  { cat: 'Pro Ops',     cmd: 'wc',         syntax: 'cat /var/log/trading.log | grep ERROR | wc -l', desc: 'Word/Line Count — count matching log entries inside a pipeline.' },
+  { cat: 'Pro Ops',     cmd: '>',          syntax: 'grep ERROR /var/log/trading.log > /tmp/errors.txt', desc: 'Redirect stdout into a file (> overwrite, >> append) for forensics.' }
+];
+
+const ENG_PRO_OPS_CARDS = [
+  {
+    title: '🔐 Octal Permissions Decoder (r=4, w=2, x=1)',
+    color: '#f5c841',
+    body: 'Every Linux file has 3 permission triads: Owner / Group / Others. Add Read (4) + Write (2) + Execute (1) per digit:\n• 600 (-rw-------): Private SSH & trading API keys (owner only!)\n• 644 (-rw-r--r--): Standard config files (/etc/quant.conf)\n• 755 (-rwxr-xr-x): Executable scripts & system binaries (deploy.sh)\n• 700 (-rwx------): Private owner-only scripts & directories',
+    cmd: 'chmod 600 /home/quant/.alpha_key && ls -la /home/quant'
+  },
+  {
+    title: '⛓️ Pipes (|), Redirection (>, >>) & Chaining (&&)',
+    color: '#00f2fe',
+    body: 'The Unix Philosophy chains small single-purpose tools into live data pipelines:\n• cmd1 | cmd2 — streams stdout of cmd1 straight into stdin of cmd2\n• cmd > file — overwrites file with output (great for incident exports)\n• cmd >> file — appends without wiping existing lines\n• cmd1 && cmd2 — runs cmd2 ONLY if cmd1 succeeded (exit 0)',
+    cmd: 'cat /var/log/trading.log | grep ERROR > /tmp/errors.txt && cat /tmp/errors.txt'
+  },
+  {
+    title: '⚡ Why Wall Street Runs PREEMPT_RT Linux',
+    color: '#00e676',
+    body: 'Electronic exchanges (NYSE, Nasdaq, CME) & quant funds run Linux with real-time preemption, CPU core pinning (isolcpus), and 100GbE kernel-bypass NICs to hold tick-to-trade latency under 15 microseconds.\n• /proc/cpuinfo & free -h verify bare-metal CPU/ECC RAM\n• ip a & ping verify 100GbE co-location fiber RTT (11µs)',
+    cmd: 'ip a && ping nyse-colo-feed.internal'
+  },
+  {
+    title: '🛡️ systemd, journalctl & Socket Auditing (ss)',
+    color: '#a855f7',
+    body: 'Modern Linux servers manage background daemons via systemd (PID 1):\n• systemctl status / restart <svc> controls production order routers\n• journalctl -u <svc> inspects structured daemon logs\n• ss -tulnp verifies ONLY authorized ports (22, 443, 8080, 9090) listen\n• curl probes local /health endpoints during incident response',
+    cmd: 'ss -tulnp && curl http://localhost:8080/health'
+  }
 ];
 
 const ENG_TASKS = [
@@ -6223,11 +6258,43 @@ const ENG_TASKS = [
   },
   {
     id: 'cmd_ops', num: 8, video: 'Video 2 • df, sudo apt & man',
-    title: 'Certify 3F Linux Production Cluster',
-    goal: 'Run df -h (disk audit), sudo apt update (security patches), and man grep (Linux docs) for +20% permanent HQ Yield!',
-    hintCmd: 'df -h', altCmd: 'sudo apt update',
-    reward: { scrap: 220, tech: 2, gpu: 2, fiber: 2, cash: 150000 },
+    title: 'Disk Audit, Security Patch & Man Docs',
+    goal: 'Run df -h (disk audit), sudo apt update (security patches), and man grep (Linux docs)!',
+    hintCmd: 'df -h && sudo apt update', altCmd: 'man grep',
+    reward: { scrap: 180, tech: 2, gpu: 1, fiber: 1, cash: 100000 },
     check: st => st.ranDf && st.ranApt && st.ranMan
+  },
+  {
+    id: 'pro_key600', num: 9, video: 'Pro Ops • Octal 600',
+    title: 'Harden Private Key (chmod 600)',
+    goal: 'Lock /home/quant/.alpha_key to owner-only read/write using octal chmod 600 /home/quant/.alpha_key.',
+    hintCmd: 'chmod 600 /home/quant/.alpha_key', altCmd: 'ls -la /home/quant',
+    reward: { scrap: 120, tech: 1, gpu: 0, fiber: 0, cash: 50000 },
+    check: st => st.hardenedKey
+  },
+  {
+    id: 'pro_netram', num: 10, video: 'Pro Ops • free & ss',
+    title: 'Audit ECC RAM & Open TCP Sockets',
+    goal: 'Check 256GB ECC RAM with free -h and verify listening trading ports with ss -tulnp.',
+    hintCmd: 'free -h', altCmd: 'ss -tulnp',
+    reward: { scrap: 130, tech: 0, gpu: 0, fiber: 1, cash: 65000 },
+    check: st => st.ranFree && st.ranSs
+  },
+  {
+    id: 'pro_svc', num: 11, video: 'Pro Ops • curl & systemd',
+    title: 'Health-Check & Restart Order Router',
+    goal: 'Probe curl http://localhost:8080/health and restart the daemon via sudo systemctl restart quant-router.',
+    hintCmd: 'curl http://localhost:8080/health', altCmd: 'sudo systemctl restart quant-router',
+    reward: { scrap: 160, tech: 1, gpu: 1, fiber: 0, cash: 85000 },
+    check: st => st.ranCurl && st.restartedRouter
+  },
+  {
+    id: 'pro_pipeout', num: 12, video: 'Pro Ops • Pipe & Redirect',
+    title: 'Export Incident Forensics (> or wc -l)',
+    goal: 'Pipe errors to count (cat /var/log/trading.log | grep ERROR | wc -l) or redirect to /tmp/errors.txt (>) for +30% permanent HQ Yield!',
+    hintCmd: 'cat /var/log/trading.log | grep ERROR > /tmp/errors.txt', altCmd: 'cat /var/log/trading.log | grep ERROR | wc -l',
+    reward: { scrap: 280, tech: 2, gpu: 2, fiber: 2, cash: 250000 },
+    check: st => st.exportedIncident
   }
 ];
 
@@ -6238,8 +6305,11 @@ const EngFloorSystem = {
   flags: {
     ranPwd: false, ranLsRoot: false, readQuantConf: false, ranMkdir: false, ranTouchOrCp: false,
     foundLogError: false, foundHiddenKey: false, chmodDeploy: false, killedRogue: false,
-    ranDf: false, ranApt: false, ranMan: false
+    ranDf: false, ranApt: false, ranMan: false,
+    hardenedKey: false, ranFree: false, ranSs: false, ranCurl: false, restartedRouter: false, exportedIncident: false
   },
+  envVars: { USER: 'quant', HOME: '/home/quant', SHELL: '/bin/bash', QUANT_ENV: 'PROD_WALLST_3F', PATH: '/usr/local/bin:/usr/bin:/bin' },
+  routerRestarts: 0,
   cmdHistory: [],
   histIdx: -1,
   termLines: [],
@@ -6324,8 +6394,10 @@ const EngFloorSystem = {
     this.flags = {
       ranPwd: false, ranLsRoot: false, readQuantConf: false, ranMkdir: false, ranTouchOrCp: false,
       foundLogError: false, foundHiddenKey: false, chmodDeploy: false, killedRogue: false,
-      ranDf: false, ranApt: false, ranMan: false
+      ranDf: false, ranApt: false, ranMan: false,
+      hardenedKey: false, ranFree: false, ranSs: false, ranCurl: false, restartedRouter: false, exportedIncident: false
     };
+    this.routerRestarts = 0;
     this.cwd = '/home/quant';
     this.vfs = this.makeFreshVFS();
     this.procs = this.makeFreshProcs();
@@ -6341,7 +6413,7 @@ const EngFloorSystem = {
 
   getYieldMultiplier() {
     const c = this.getCompletedCount();
-    if (c >= ENG_TASKS.length) return 1.20;
+    if (c >= ENG_TASKS.length) return 1.30;
     return 1.0 + c * 0.02;
   },
 
@@ -6385,7 +6457,92 @@ const EngFloorSystem = {
     }
 
     if (cmd === 'help') {
-      return { out: 'Available Linux Commands (20+): pwd, ls [-la], cd, mkdir, touch, cp, mv, rm, cat, less, tail, head, grep, | (pipe), find, chmod, sudo, apt, ps [aux], kill, df [-h], man <cmd>, tree, uname, whoami, clear' };
+      return { out: 'Linux & Pro Quant Ops Commands: pwd, ls [-la], cd, mkdir, touch, cp, mv, rm, cat, less, tail, head, grep, | (pipe), > / >> (redirect), find, chmod [600/755/+x], chown, sudo, apt, ps [aux], kill, top, df [-h], du [-sh], free [-h], ip a, ping, ss [-tulnp], curl, ssh, systemctl, journalctl, wc [-l], sort, uniq, echo, env, history, man, tree, uname, whoami, clear' };
+    }
+    if (cmd === 'echo') return { out: args.join(' ') };
+    if (cmd === 'history') return { out: [...this.cmdHistory].reverse().map((c, i) => `${String(i + 1).padStart(3)}  ${c}`).join('\n') || '(empty history)' };
+    if (cmd === 'env') return { out: Object.entries(this.envVars).map(([k, v]) => `${k}=${v}`).join('\n') };
+    if (cmd === 'export') {
+      if (args[0] && args[0].includes('=')) {
+        const [k, ...rest] = args[0].split('=');
+        this.envVars[k] = rest.join('=');
+        return { out: `Exported ${k}=${this.envVars[k]}` };
+      }
+      return { out: 'usage: export KEY=VALUE' };
+    }
+    if (cmd === 'wc') {
+      const targetArg = args.find(a => !a.startsWith('-'));
+      let text = stdinText;
+      if (targetArg) {
+        const node = this.vfs[this.resolvePath(targetArg)];
+        if (!node || node.type !== 'file') return { err: `wc: ${targetArg}: No such file` };
+        text = node.content || '';
+      }
+      if (text == null) return { err: 'wc: provide a file or piped input (e.g. cat /var/log/trading.log | grep ERROR | wc -l)' };
+      const lines = text ? text.split('\n').filter(Boolean) : [];
+      const words = text.trim() ? text.trim().split(/\s+/).length : 0;
+      if (stdinText != null) this.flags.exportedIncident = true;
+      if (args.includes('-l')) return { out: `${lines.length}` };
+      return { out: `${lines.length} lines  ${words} words  ${text.length} bytes` };
+    }
+    if (cmd === 'sort' || cmd === 'uniq') {
+      const text = stdinText != null ? stdinText : (args[0] && this.vfs[this.resolvePath(args[0])] ? this.vfs[this.resolvePath(args[0])].content : null);
+      if (text == null) return { err: `${cmd}: provide a file or piped input` };
+      const arr = text.split('\n');
+      return { out: (cmd === 'sort' ? [...arr].sort() : arr.filter((v, i) => i === 0 || v !== arr[i - 1])).join('\n') };
+    }
+    if (cmd === 'free') {
+      this.flags.ranFree = true;
+      return { out: '               total        used        free      shared  buff/cache   available\nMem:           256Gi        48Gi       164Gi       2.4Gi        44Gi       202Gi\nSwap:           16Gi       0.0Gi        16Gi' };
+    }
+    if (cmd === 'du') {
+      const target = this.resolvePath(args.find(a => !a.startsWith('-')) || this.cwd);
+      const sizes = { '/var/log': '2.4G', '/home/quant': '184M', '/etc': '12M', '/tmp': '4.0K', '/': '1.1T' };
+      return { out: `${sizes[target] || '64K'}\t${target}` };
+    }
+    if (cmd === 'top' || cmd === 'htop') {
+      const cpuPct = this.flags.killedRogue ? '10.8% us' : '99.2% us  [WARN: PID 4092!]';
+      return { out: `top - wallst-hq-3f up 5 days, 14:22 | load avg: ${this.flags.killedRogue ? '0.42, 0.38, 0.35' : '8.94, 6.20, 3.12'}\n%Cpu(s): ${cpuPct} | MiB Mem: 262144 total, 206848 avail\n` + this.procs.map(p => `PID ${String(p.pid).padEnd(5)} ${p.user.padEnd(6)} CPU ${p.cpu.padStart(5)}%  MEM ${p.mem.padStart(4)}%  ${p.cmd}`).join('\n') };
+    }
+    if (cmd === 'ip' || cmd === 'ifconfig') {
+      return { out: '1: lo: <LOOPBACK,UP> inet 127.0.0.1/8\n2: eth0: <BROADCAST,MULTICAST,UP> inet 10.40.0.22/24 (Mgmt 10GbE)\n3: eth1: <BROADCAST,MULTICAST,UP> inet 10.40.11.5/24 (NYSE Co-Lo 100GbE Fiber • Kernel-Bypass RDMA)' };
+    }
+    if (cmd === 'ping') {
+      const host = args.find(a => !a.startsWith('-')) || 'nyse-colo-feed.internal';
+      const rtt = host.includes('nyse') ? '0.011' : '0.420';
+      return { out: `PING ${host} (10.40.0.11): 56 data bytes\n64 bytes from 10.40.0.11: icmp_seq=1 ttl=64 time=${rtt} ms\n64 bytes from 10.40.0.11: icmp_seq=2 ttl=64 time=${rtt} ms\n--- ${host} ping statistics: 0% packet loss, avg RTT ${rtt} ms ---` };
+    }
+    if (cmd === 'ss' || cmd === 'netstat') {
+      this.flags.ranSs = true;
+      return { out: 'Netid  State   Local Address:Port   Process\ntcp    LISTEN  0.0.0.0:22           users:(("sshd",pid=412))\ntcp    LISTEN  127.0.0.1:8080       users:(("quant-router",pid=1042))\ntcp    LISTEN  0.0.0.0:443          users:(("nginx-tls",pid=618))\ntcp    LISTEN  127.0.0.1:9090       users:(("prometheus",pid=814))' };
+    }
+    if (cmd === 'curl') {
+      const url = args.find(a => !a.startsWith('-')) || 'http://localhost:8080/health';
+      this.flags.ranCurl = true;
+      const healthy = this.flags.killedRogue ? 'OPTIMAL' : 'DEGRADED_LATENCY_PID_4092';
+      return { out: `HTTP/1.1 200 OK (${url})\n{"service":"quant-order-router","status":"${healthy}","rtt_us":${this.flags.killedRogue ? 11.2 : 412.6},"restarts":${this.routerRestarts},"gpu_cluster":"ONLINE"}` };
+    }
+    if (cmd === 'ssh') {
+      const dest = args[0] || 'quant@nyse-colo-feed.internal';
+      return { out: `SSH Ed25519 handshake verified (${dest}) — Mutual TLS & Zero-Trust bastion tunnel READY.` };
+    }
+    if (cmd === 'systemctl') {
+      const action = (args[0] || 'status').toLowerCase();
+      const svc = args[1] || 'quant-router';
+      if (action === 'restart' || action === 'reload' || action === 'start') {
+        if (!isSudo) return { err: `systemctl: interactive authentication required — run: sudo systemctl ${action} ${svc}` };
+        this.routerRestarts++;
+        this.flags.restartedRouter = true;
+        return { out: `● ${svc}.service restarted cleanly (systemd exit=0, latency 11.2µs, active running).` };
+      }
+      return { out: `● ${svc}.service - QuantInvests 3F Low-Latency Order Router\n   Active: active (running) since 09:30:00 EST | Main PID: 1042 | Restarts: ${this.routerRestarts}` };
+    }
+    if (cmd === 'journalctl') {
+      return { out: 'Dec 27 09:30:01 wallst-hq-3f quant-router[1042]: Bound 100GbE NIC eth1 (RDMA zero-copy)\nDec 27 09:32:44 wallst-hq-3f quant-router[1042]: WARN CPU contention detected from PID 4092\nDec 27 09:34:10 wallst-hq-3f systemd[1]: quant-router watchdog heartbeat OK' };
+    }
+    if (cmd === 'chown') {
+      if (args.length < 2) return { err: 'chown: usage: chown user:group <file> (e.g. sudo chown quant:quant deploy.sh)' };
+      return { out: `Updated ownership on ${this.resolvePath(args[1])} → ${args[0]}` };
     }
     if (cmd === 'clear') { this.termLines = []; return { out: '' }; }
     if (cmd === 'whoami') return { out: isSudo ? 'root' : 'quant' };
@@ -6540,14 +6697,20 @@ const EngFloorSystem = {
       return { out: matches.length ? matches.join('\n') : `(no files matching ${pat})` };
     }
     if (cmd === 'chmod') {
-      if (args.length < 2) return { err: 'chmod: usage: chmod +x <file> (e.g. chmod +x deploy.sh)' };
+      if (args.length < 2) return { err: 'chmod: usage: chmod +x <file> or chmod 600 <file>' };
       const mode = args[0], target = this.resolvePath(args[1]);
       const node = this.vfs[target];
       if (!node) return { err: `chmod: cannot access '${args[1]}': No such file` };
-      if (mode.includes('x') || mode === '755' || mode === '700' || mode === '777') {
-        node.perm = mode === '700' ? '-rwx------' : '-rwxr-xr-x';
-        if (target === '/home/quant/deploy.sh') this.flags.chmodDeploy = true;
+      const octalMap = { '600': '-rw-------', '644': '-rw-r--r--', '700': '-rwx------', '755': '-rwxr-xr-x', '777': '-rwxrwxrwx' };
+      if (octalMap[mode]) {
+        node.perm = octalMap[mode];
+      } else if (mode.includes('+x')) {
+        node.perm = '-rwxr-xr-x';
+      } else if (mode.includes('-x')) {
+        node.perm = '-rw-r--r--';
       }
+      if (target === '/home/quant/deploy.sh' && (mode.includes('+x') || mode === '755' || mode === '700' || mode === '777')) this.flags.chmodDeploy = true;
+      if (target === '/home/quant/.alpha_key' && (mode === '600' || mode === '400')) this.flags.hardenedKey = true;
       return { out: `Updated permissions on ${target} → ${node.perm}` };
     }
     if (cmd === 'apt' || cmd === 'apt-get') {
@@ -6594,10 +6757,17 @@ const EngFloorSystem = {
     this.histIdx = -1;
     this.termLines.push({ cls: 'cmd', txt: `quant@wallst-hq:${this.cwd === '/home/quant' ? '~' : this.cwd}$ ${line}` });
 
-    // Support Linux pipes (e.g. cat /var/log/trading.log | grep ERROR) and && chaining!
+    // Support Linux pipes (|), stdout redirection (> overwrite, >> append), and && chaining!
     const segments = line.split('&&').map(s => s.trim()).filter(Boolean);
     for (const seg of segments) {
-      const stages = seg.split('|').map(s => s.trim()).filter(Boolean);
+      let cmdPart = seg, redirFile = null, redirAppend = false;
+      const redirM = seg.match(/^(.*?)\s*(>>|>)\s*(\S+)\s*$/);
+      if (redirM) {
+        cmdPart = redirM[1].trim();
+        redirAppend = redirM[2] === '>>';
+        redirFile = redirM[3].replace(/^["']|["']$/g, '');
+      }
+      const stages = cmdPart.split('|').map(s => s.trim()).filter(Boolean);
       let pipeData = null, failed = false;
       for (const st of stages) {
         const res = this.execSingle(st, pipeData);
@@ -6608,7 +6778,20 @@ const EngFloorSystem = {
         }
         pipeData = res.out || '';
       }
-      if (!failed && pipeData) {
+      if (!failed && redirFile) {
+        const dst = this.resolvePath(redirFile);
+        const par = this.parentOf(dst), base = this.baseOf(dst);
+        if (!this.vfs[par] || this.vfs[par].type !== 'dir') {
+          this.termLines.push({ cls: 'err', txt: `bash: ${redirFile}: No such directory` });
+        } else {
+          const prev = (redirAppend && this.vfs[dst] && this.vfs[dst].content) ? this.vfs[dst].content + '\n' : '';
+          const finalText = prev + (pipeData || '');
+          this.vfs[dst] = { type: 'file', perm: '-rw-r--r--', size: finalText.length, content: finalText };
+          if (!this.vfs[par].children.includes(base)) this.vfs[par].children.push(base);
+          this.flags.exportedIncident = true;
+          this.termLines.push({ cls: 'ok', txt: `[REDIRECT] Wrote ${finalText.length} bytes → ${dst}` });
+        }
+      } else if (!failed && pipeData) {
         this.termLines.push({ cls: 'out', txt: pipeData });
       }
     }
@@ -6636,17 +6819,17 @@ const EngFloorSystem = {
         const doneCount = this.getCompletedCount();
         const allDone = doneCount >= ENG_TASKS.length;
         const rStr = `+${r.scrap} Scrap${r.tech ? `, +${r.tech} Tech` : ''}${r.gpu ? `, +${r.gpu} GPU` : ''}${r.fiber ? `, +${r.fiber} Fiber` : ''}, +$${r.cash.toLocaleString()}`;
-        this.termLines.push({ cls: 'ok', txt: `✅ TASK ${t.num}/8 COMPLETE: "${t.title}" (${rStr})${allDone ? ' — 🎓 3F PRINCIPAL LINUX ENGINEER CERTIFIED (+20% PERMANENT HQ YIELD)!' : ''}` });
+        this.termLines.push({ cls: 'ok', txt: `✅ TASK ${t.num}/${ENG_TASKS.length} COMPLETE: "${t.title}" (${rStr})${allDone ? ' — 🎓 PRINCIPAL QUANT SYSTEMS ARCHITECT CERTIFIED (+30% PERMANENT HQ YIELD)!' : ''}` });
         if (typeof SoundFX !== 'undefined') SoundFX.card();
         showToast(allDone
-          ? `🎓 3F ENGINEERING FLOOR MASTERED (8/8)! +20% PERMANENT HQ YIELD + ${rStr}!`
-          : `✅ 3F TASK ${t.num}/8 DONE: ${t.title.toUpperCase()} (${rStr})!`);
+          ? `🎓 3F ENGINEERING FLOOR MASTERED (${ENG_TASKS.length}/${ENG_TASKS.length})! +30% PERMANENT HQ YIELD + ${rStr}!`
+          : `✅ 3F TASK ${t.num}/${ENG_TASKS.length} DONE: ${t.title.toUpperCase()} (${rStr})!`);
         if (typeof CompanionSystem !== 'undefined') {
           CompanionSystem.announce(
             'HQ',
             allDone
-              ? `3F Linux & Systems Engineering Floor Certified (8/8)! Permanent +20% HQ Engineering Yield unlocked!`
-              : `3F Engineering Task ${t.num}/8 Completed: "${t.title}" (${rStr}).`,
+              ? `3F Linux & Quant Systems Engineering Floor Mastered (${ENG_TASKS.length}/${ENG_TASKS.length})! Permanent +30% HQ Engineering Yield unlocked!`
+              : `3F Engineering Task ${t.num}/${ENG_TASKS.length} Completed: "${t.title}" (${rStr}).`,
             allDone ? 'gold' : 'emerald',
             false,
             allDone ? 'high' : 'medium'
@@ -6747,7 +6930,7 @@ const EngFloorSystem = {
       });
     }
 
-    // 3. 20 Must-Know Commands Guide Tab (Video 2: ry4wZH3VYV4)
+    // 3. 20+ Must-Know Commands Guide Tab (Video 2: ry4wZH3VYV4 + Pro Ops)
     const cmdGrid = document.getElementById('eng-cmds-grid');
     if (cmdGrid) {
       cmdGrid.innerHTML = ENG_20_COMMANDS.map(c => `
@@ -6760,6 +6943,21 @@ const EngFloorSystem = {
           <div style="font-size:10.5px; color:#cbd5e1; line-height:1.35;">${c.desc}</div>
         </div>
       `).join('');
+    }
+
+    // 4. Pro Quant Linux Ops & Cheat Sheet Tab (Octal Permissions, Pipes/Redirects, PREEMPT_RT & systemd)
+    const opsGrid = document.getElementById('eng-ops-grid');
+    if (opsGrid) {
+      opsGrid.innerHTML = ENG_PRO_OPS_CARDS.map(card => `
+        <div class="eng-fs-card" style="border-left:3px solid ${card.color};">
+          <b style="font-family:monospace; font-size:12.5px; color:${card.color};">${card.title}</b>
+          <div style="font-size:11px; color:#cbd5e1; line-height:1.45; white-space:pre-line;">${card.body}</div>
+          <button class="eng-chip" data-opsrun="${card.cmd.replace(/"/g, '&quot;')}">▶ Run in Bash: ${card.cmd}</button>
+        </div>
+      `).join('');
+      opsGrid.querySelectorAll('[data-opsrun]').forEach(btn => {
+        btn.onclick = () => { this.tab = 'term'; this.runCommand(btn.dataset.opsrun); };
+      });
     }
   },
 

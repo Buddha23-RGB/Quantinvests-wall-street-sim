@@ -1699,8 +1699,9 @@ function frame(now) {
       }
       if (player.footY >= 8.0 && player.footY < 14.0 && player.x > 26 && player.x < 54 && player.z > 42 && player.z < 68) {
         const done3F = typeof EngFloorSystem !== 'undefined' ? EngFloorSystem.getCompletedCount() : 0;
+        const total3F = typeof ENG_TASKS !== 'undefined' ? ENG_TASKS.length : 12;
         const engPoints = [
-          [40.0, 11.2, 52.0, `LINUX KERNEL HUB (${done3F}/8 TASKS)`, 'TO OPEN TERMINAL', 3.8],
+          [40.0, 11.2, 52.0, `LINUX KERNEL HUB (${done3F}/${total3F} TASKS)`, 'TO OPEN TERMINAL', 3.8],
           [40.0, 11.0, 61.8, 'ROOT (/) FILE SYSTEM TREE', 'TO EXPLORE', 3.8],
           [33.4, 10.6, 55.5, 'BASH COMMAND-LINE DEV POD', 'TO RUN BASH', 3.8],
           [45.3, 10.9, 56.5, 'LINUX OPS & 20-COMMAND GUIDE', 'TO INSPECT', 3.8],

@@ -5,6 +5,17 @@ For plain-English instructions on how to tweak any visual or gameplay setting ad
 
 ---
 
+## Step 55 — Pro Quant Linux Ops Expansion (12 Tasks, Live Pipes & File Redirection `>`/`>>`, `systemd`/`ss`/`curl`/`free`, Pro Cheat Sheet Tab & 4th Curriculum Track)
+- **What changed:**
+  - **Expanded 3F Bash Shell (`EngFloorSystem` in `js/story.js`):** Added real-world Wall Street Quant Linux production commands (`free -h`, `du -sh`, `top`/`htop`, `ip a`/`ifconfig`, `ping`, `ss -tulnp`/`netstat`, `curl`, `ssh`, `systemctl status|restart`, `journalctl`, `wc -l`, `sort`, `uniq`, `echo`, `env`/`export`, `history`, `chown`, octal `chmod 600/644/700/755`) plus live **`>` / `>>` stdout file redirection** writing directly into the virtual Linux filesystem!
+  - **12 Progressive Engineering Floor Tasks (+30% Permanent HQ Yield):** Added 4 advanced Pro Quant Ops tasks (**#9** `chmod 600` private key hardening, **#10** `free -h` ECC RAM + `ss -tulnp` socket audit, **#11** `curl /health` + `sudo systemctl restart quant-router`, and **#12** piped `grep ERROR > /tmp/errors.txt` or `| wc -l` incident export), upgrading 12/12 Principal Quant Systems Architect certification to a permanent **`+30% HQ Engineering Yield`**.
+  - **4th Interactive Study Tab (`⚡ Pro Quant Ops & Cheat Sheet` in `index.html`, `js/story.js`):** Interactive playbooks for Octal Permissions (`r=4,w=2,x=1`), Pipes/Redirection/Chaining, PREEMPT_RT 100GbE Wall Street Linux, and `systemd`/`journalctl`/`ss` auditing with 1-click `▶ Run in Bash` buttons.
+  - **Built-In 4th Curriculum Track (`🐧 Linux Systems & Quant DevOps` in `js/curriculum.js`):** Added an 8-lesson, 5-rank interactive Linux track (`Shell Intern` → `Principal Quant CTO`) directly inside `Roadmap [T]` with defensive rank fallbacks in `RoadmapSystem.syncUI()` (assets bumped to `?v=67`).
+- **Files touched:** `js/story.js`, `js/curriculum.js`, `js/main.js`, `index.html`, `CHANGELOG.md`, `PROJECT_STATUS.md`, `TODO.md`.
+- **How to test:** Hard-refresh **http://127.0.0.1:8123/** (`Ctrl+Shift+R`, `?v=67`), jump to **`HQ 3F Engineering Floor`** (`3F LINUX`), press **`[E]`** on the Kernel Holo-Table to test Tasks #9–#12 & **`⚡ Pro Quant Ops & Cheat Sheet`**, and press **`[T]`** (`Roadmap`) to switch to **`🐧 Linux Systems & Quant DevOps`**!
+
+---
+
 ## Step 54 — Dedicated 3F Linux & Systems Engineering Floor inside QuantInvests HQ (Interactive Bash Terminal, Virtual File System & 8 Engineering Tasks)
 - **What changed:**
   - **Brand-New Walkable 3rd Story inside QuantInvests.com HQ (`Y = 9.0m..13.8m` in `js/world.js`, `js/graphics.js`, `js/main.js`, `js/story.js`)**:

@@ -713,4 +713,160 @@ registerCurriculumSubject({
   ]
 });
 
+// =========================================================================
+// BUILT-IN SUBJECT 4: LINUX SYSTEMS & QUANT DEVOPS ENGINEERING (3F HQ Lab!)
+// =========================================================================
+registerCurriculumSubject({
+  id: 'linux_syseng',
+  name: 'Linux Systems & Quant DevOps',
+  icon: '🐧',
+  tagline: 'Master the Linux Kernel, Root (/) File System, 20 Bash Commands, Octal Permissions, systemd & Low-Latency Networking!',
+  author: 'QuantInvests 3F Engineering Floor',
+  ranks: [
+    { id: 1, short: '1. Shell Intern',  title: 'Rank 1: Junior Shell Intern',       minDone: 0, era: 'Root & Bash' },
+    { id: 2, short: '2. Linux Eng',     title: 'Rank 2: Linux Systems Engineer',    minDone: 2, era: 'File Systems' },
+    { id: 3, short: '3. SRE Lead',      title: 'Rank 3: SRE Incident Commander',    minDone: 4, era: 'Log Forensics' },
+    { id: 4, short: '4. Kernel Arch',   title: 'Rank 4: Kernel & Network Architect',minDone: 6, era: 'PREEMPT_RT' },
+    { id: 5, short: '5. Quant CTO',     title: 'Rank 5: Principal Quant CTO',       minDone: 8, era: '100GbE Cluster' }
+  ],
+  tasks: [
+    {
+      id: 'lin1', stage: 1, lesson: 'Lesson 1: Linux Kernel, Shell & Distros',
+      spot: 'qiHQ3F', monument: 'QuantInvests HQ — 3F Engineering Floor',
+      worldGoal: 'Visit the 3F Engineering Floor inside QuantInvests HQ and open the Linux Kernel Hub [E]',
+      worldTrigger: 'visit_hq',
+      rewardScrap: 60, rewardCash: 10000, badge: 'Kernel Explorer',
+      quiz: {
+        q: 'In Linux, what is the role of the Kernel compared to the Shell (Bash) and a Distro (Ubuntu/Debian)?',
+        opts: [
+          'The Kernel manages CPU/RAM/hardware directly; the Shell translates your text commands to the Kernel; a Distro bundles Kernel + tools + package manager',
+          'The Kernel is just a desktop wallpaper theme while Bash is the physical CPU',
+          'A Distro replaces the Linux Kernel with Windows Registry keys'
+        ],
+        ans: 0,
+        why: 'Linux is technically the Kernel itself — the Shell (like Bash) is your command interface to it, and Distros package them with apt/systemd/apps.'
+      }
+    },
+    {
+      id: 'lin2', stage: 2, lesson: 'Lesson 2: Inverted Root (/) Tree — /etc, /var, /home, /proc',
+      spot: 'qiHQ3F', monument: '3F South Linux File System Wallboard',
+      worldGoal: 'Inspect the 3F South Root (/) Wallboard and audit /etc/quant.conf in Bash',
+      worldTrigger: 'always_ready',
+      rewardScrap: 75, rewardCash: 15000, badge: 'Filesystem Navigator',
+      quiz: {
+        q: 'Where do Linux servers store system configuration files vs. continuously growing server logs?',
+        opts: [
+          'Configs in /tmp and logs in /bin',
+          'System configs in /etc (e.g. /etc/quant.conf) and growing logs in /var/log (e.g. /var/log/trading.log)',
+          'Both are stored inside C:\\Program Files\\Linux'
+        ],
+        ans: 1,
+        why: '/etc holds host-specific Editable Text Configs, while /var holds Variable runtime data such as /var/log.'
+      }
+    },
+    {
+      id: 'lin3', stage: 3, lesson: 'Lesson 3: Navigation & File Ops (pwd, ls, cd, mkdir, touch, cp, mv, rm)',
+      spot: 'qiHQ3F', monument: '3F West Bash Command-Line Dev Pod',
+      worldGoal: 'Practice pwd, ls -la, cd .., mkdir, touch & cp at the 3F Bash Workbench [E]',
+      worldTrigger: 'always_ready',
+      rewardScrap: 85, rewardCash: 20000, badge: 'Shell Craftsman',
+      quiz: {
+        q: 'What does running `ls -la` inside `/home/quant` show that plain `ls` hides?',
+        opts: [
+          'It deletes every file starting with a dot',
+          'Long details (permissions, owner, byte size) PLUS hidden dotfiles starting with `.` (like `.alpha_key` or `.bashrc`)',
+          'Only files larger than 1 Gigabyte'
+        ],
+        ans: 1,
+        why: '`-l` enables long permission/size formatting and `-a` reveals hidden dotfiles beginning with a period.'
+      }
+    },
+    {
+      id: 'lin4', stage: 4, lesson: 'Lesson 4: Log Forensics with cat, tail, grep, find & Pipes (|)',
+      spot: 'qiHQ3F', monument: '3F Production Cluster Logs',
+      worldGoal: 'Filter `/var/log/trading.log` using pipes (`cat /var/log/trading.log | grep ERROR`) on 3F',
+      worldTrigger: 'always_ready',
+      rewardScrap: 100, rewardCash: 25000, badge: 'Log Forensics Analyst',
+      quiz: {
+        q: 'What does the pipe operator (`|`) do in `cat /var/log/trading.log | grep ERROR | wc -l`?',
+        opts: [
+          'Runs all three commands in random order with no data shared',
+          'Streams the standard output (stdout) of each command directly into the standard input (stdin) of the next command',
+          'Reboots the Linux server immediately'
+        ],
+        ans: 1,
+        why: 'Unix pipes let you compose simple utilities into instant real-time data pipelines without temporary files.'
+      }
+    },
+    {
+      id: 'lin5', stage: 5, lesson: 'Lesson 5: Permissions & Octal Security (chmod +x, 755, 600 & sudo)',
+      spot: 'qiHQ3F', monument: '3F Security & Permissions Bay',
+      worldGoal: 'Practice `chmod +x deploy.sh` and `chmod 600 /home/quant/.alpha_key` on 3F',
+      worldTrigger: 'always_ready',
+      rewardScrap: 115, rewardCash: 30000, badge: 'Unix Security Officer',
+      quiz: {
+        q: 'Why must private SSH keys and trading API secrets use `chmod 600` (`-rw-------`) instead of `chmod 777`?',
+        opts: [
+          '600 = Owner Read(4)+Write(2), Group(0), Others(0) — preventing any other user or compromised service from reading your private key',
+          '600 makes the file executable by everyone on the internet',
+          '777 compresses the key to save disk space'
+        ],
+        ans: 0,
+        why: 'Least-privilege octal `600` restricts sensitive credentials strictly to the owning account; OpenSSH even refuses overly open keys.'
+      }
+    },
+    {
+      id: 'lin6', stage: 6, lesson: 'Lesson 6: Process Control & Incident Response (ps aux, top & kill)',
+      spot: 'qiHQ3F', monument: '3F East Production Server Blades',
+      worldGoal: 'Locate runaway PID 4092 via `ps aux` and terminate it with `kill 4092` on 3F',
+      worldTrigger: 'always_ready',
+      rewardScrap: 130, rewardCash: 40000, badge: 'SRE Responder',
+      quiz: {
+        q: 'When a runaway trading bot spikes a server CPU core to 99%, what is the standard Linux diagnosis & recovery sequence?',
+        opts: [
+          'Unplug the power cord from the entire Wall Street building',
+          'Identify the offending PID via `ps aux` or `top`, inspect logs in `/var/log`, and send `kill <PID>` (SIGTERM) to terminate it cleanly',
+          'Run `mkdir` until the CPU cools down'
+        ],
+        ans: 1,
+        why: '`ps aux` / `top` exposes exact PIDs & CPU%, and `kill <PID>` sends SIGTERM so the process exits without corrupting state.'
+      }
+    },
+    {
+      id: 'lin7', stage: 7, lesson: 'Lesson 7: Storage, ECC RAM, Sockets & systemd (df -h, free -h, ss, systemctl)',
+      spot: 'qiHQ3F', monument: '3F Production Cluster Monitoring',
+      worldGoal: 'Run `df -h`, `free -h`, `ss -tulnp`, and `sudo systemctl restart quant-router` on 3F',
+      worldTrigger: 'always_ready',
+      rewardScrap: 150, rewardCash: 55000, badge: 'Production Ops Lead',
+      quiz: {
+        q: 'What is the difference between `df -h` and `free -h` on a Linux trading host?',
+        opts: [
+          '`df -h` reports mounted Disk / NVMe storage usage, while `free -h` reports system RAM & Linux page-cache availability',
+          'Both commands report only GPU fan speeds',
+          '`free -h` deletes unused files from `/tmp`'
+        ],
+        ans: 0,
+        why: 'Disk Full (`/var/log` 100%) and OOM RAM exhaustion are the two #1 production outages — `df -h` and `free -h` catch them in 1 second.'
+      }
+    },
+    {
+      id: 'lin8', stage: 8, lesson: 'Lesson 8: Low-Latency Co-Lo Networking & Redirection (ip a, ping, curl, >)',
+      spot: 'qiHQ3F', monument: 'QuantInvests HQ — 3F Engineering Floor',
+      worldGoal: 'Complete your 3F Linux Systems certification and probe `curl http://localhost:8080/health`!',
+      worldTrigger: 'always_ready',
+      rewardScrap: 220, rewardCash: 80000, badge: 'Principal Quant CTO',
+      quiz: {
+        q: 'In production incident forensics, what is the difference between `cmd > report.txt` and `cmd >> report.txt`?',
+        opts: [
+          '`>` overwrites (creates/replaces) `report.txt`, whereas `>>` appends new lines to the end without erasing previous entries',
+          '`>>` sends the file over Bluetooth while `>` emails it',
+          'There is no difference'
+        ],
+        ans: 0,
+        why: 'Knowing `>` vs `>>` prevents accidentally wiping an existing audit log or config file during live maintenance.'
+      }
+    }
+  ]
+});
+
 CurriculumRegistry.loadCustomSubjects();
