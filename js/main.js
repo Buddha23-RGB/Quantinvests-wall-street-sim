@@ -756,7 +756,7 @@ function frame(now) {
   gl.uniform3f(loc.uSunDir, p.sunDir[0]/sl, p.sunDir[1]/sl, p.sunDir[2]/sl);
   gl.uniform3fv(loc.uSunCol, p.sunCol); gl.uniform3fv(loc.uSkyCol, p.skyCol);
   gl.uniform3fv(loc.uGroundCol, p.groundCol); gl.uniform3fv(loc.uFogCol, p.fogCol);
-  gl.uniform3fv(loc.uWaterCol, p.waterCol);
+  gl.uniform3fv(loc.uSunGlowCol, p.sunGlowCol);
   gl.uniform1f(loc.uFogDensity, p.fogDensity); gl.uniform1f(loc.uNightFactor, p.night);
   gl.uniform1f(loc.uTime, timeSec);
   gl.uniform1i(loc.uTex, 0);

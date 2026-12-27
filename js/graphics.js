@@ -345,7 +345,7 @@ const FS_SRC = `
   uniform sampler2D uTex;
   uniform vec3 uCamPos; uniform vec3 uSunDir; uniform vec3 uSunCol;
   uniform vec3 uSkyCol; uniform vec3 uGroundCol; uniform vec3 uFogCol;
-  uniform vec3 uWaterCol;
+  uniform vec3 uSunGlowCol;
   uniform float uFogDensity; uniform float uNightFactor; uniform float uAlpha; uniform float uTime;
   varying vec3 vWorldPos; varying vec3 vNorm; varying vec2 vUV; varying vec3 vCol; varying float vEmissive;
   void main() {
@@ -358,31 +358,18 @@ const FS_SRC = `
     float isSubway = (1.0 - smoothstep(-2.4, -0.7, vWorldPos.y)) * inSubwayArea * (1.0 - isSewer);
     float isUnderground = max(isSubway, isSewer);
     float isSewerWater = isSewer * step(vWorldPos.y, -10.20) * step(0.9, n.y);
-    float isWater = (1.0 - inSubwayArea) * (1.0 - isSewer) * step(vWorldPos.y, -1.5) * step(-3.2, vWorldPos.y) * step(0.9, n.y);
     float inNYSE = step(-29.0, vWorldPos.x) * step(vWorldPos.x, 25.0) * step(-25.0, vWorldPos.z) * step(vWorldPos.z, 15.0) * step(vWorldPos.y, 23.0);
     float inQIHQ = step(26.0, vWorldPos.x) * step(vWorldPos.x, 54.0) * step(42.0, vWorldPos.z) * step(vWorldPos.z, 68.0) * step(vWorldPos.y, 12.0);
     float inCafe = step(-45.5, vWorldPos.x) * step(vWorldPos.x, -22.5) * step(44.5, vWorldPos.z) * step(vWorldPos.z, 67.5) * step(vWorldPos.y, 10.5);
     float inFed  = step(72.0, vWorldPos.x) * step(vWorldPos.x, 116.0) * step(-135.5, vWorldPos.z) * step(vWorldPos.z, -104.5) * step(vWorldPos.y, 14.0);
     float inFul  = step(-33.5, vWorldPos.x) * step(vWorldPos.x, -6.5) * step(-194.5, vWorldPos.z) * step(vWorldPos.z, -169.5) * step(vWorldPos.y, 24.0);
     float inApt  = step(4.5, vWorldPos.x) * step(vWorldPos.x, 23.5) * step(75.5, vWorldPos.z) * step(vWorldPos.z, 96.5) * step(13.0, vWorldPos.y) * step(vWorldPos.y, 19.5);
+    float inAnyInt = max(max(inNYSE, inQIHQ), max(max(inCafe, inFed), max(inFul, inApt)));
 
     vec3 viewDir = normalize(uCamPos - vWorldPos);
     vec3 lit;
 
-    if (isWater > 0.5) {
-      float w1 = sin(vWorldPos.x * 0.085 + uTime * 1.25 + vWorldPos.z * 0.03);
-      float w2 = cos(vWorldPos.z * 0.105 - uTime * 0.95 + vWorldPos.x * 0.035);
-      float w3 = sin((vWorldPos.x - vWorldPos.z) * 0.17 + uTime * 1.75);
-      vec3 wn = normalize(vec3(w1 * 0.06 + w3 * 0.028, 1.0, w2 * 0.06 - w3 * 0.028));
-      vec3 halfW = normalize(uSunDir + viewDir);
-      float fresnel = pow(1.0 - max(dot(wn, viewDir), 0.0), 3.0);
-      float ndlW = max(dot(wn, uSunDir), 0.0);
-      float specW = pow(max(dot(wn, halfW), 0.0), 68.0) * (0.95 - uNightFactor * 0.35);
-      float rippleTint = 0.92 + 0.08 * (w1 * w2);
-      vec3 waterBase = uWaterCol * rippleTint * (uGroundCol * 0.8 + uSkyCol * 0.75 + uSunCol * ndlW * 0.55);
-      vec3 skyRefl = mix(uFogCol, uSkyCol, 0.35);
-      lit = mix(waterBase, skyRefl, clamp(0.18 + fresnel * 0.65, 0.0, 0.85)) + uSunCol * specW;
-    } else if (isSewerWater > 0.5) {
+    if (isSewerWater > 0.5) {
       // Flowing subterranean storm-water channel ripples moving South toward NY Harbor
       float sw1 = sin(vWorldPos.z * 0.75 - uTime * 2.6 + vWorldPos.x * 0.35);
       float sw2 = cos(vWorldPos.x * 0.85 + uTime * 1.9 - vWorldPos.z * 0.40);
@@ -397,10 +384,13 @@ const FS_SRC = `
     } else {
       float ndl = max(dot(n, uSunDir), 0.0);
       float hemi = n.y * 0.5 + 0.5;
-      // Soft height-based contact AO so street-level walls, curbs & columns feel grounded
+      float ndv = max(dot(n, viewDir), 0.0);
+      // Deeper height-based contact AO so bridge piers, curbs & skyscraper plinths feel anchored
       float wallMask = 1.0 - abs(n.y);
-      float contactAO = mix(1.0, mix(0.76, 1.0, smoothstep(0.0, 2.4, max(0.0, vWorldPos.y))), wallMask * (1.0 - isUnderground));
-      vec3 ambient = mix(uGroundCol, uSkyCol, hemi) * contactAO;
+      float contactAO = mix(1.0, mix(0.58, 1.0, smoothstep(0.0, 3.0, max(0.0, vWorldPos.y))), wallMask * (1.0 - isUnderground));
+      // Subtle cool-sky shadow-side bounce tint contrasting warm sunlit faces
+      vec3 shadowTint = mix(vec3(0.86, 0.90, 1.06), vec3(1.0), smoothstep(0.0, 0.35, ndl));
+      vec3 ambient = mix(uGroundCol, uSkyCol, hemi) * contactAO * mix(shadowTint, vec3(1.0), isUnderground);
       vec3 intFill = vec3(0.42, 0.37, 0.30) * inNYSE * (1.0 - isUnderground)
                    + vec3(0.24, 0.44, 0.42) * inQIHQ * (1.0 - isUnderground)
                    + vec3(0.48, 0.28, 0.15) * inCafe * (1.0 - isUnderground)
@@ -413,20 +403,43 @@ const FS_SRC = `
       vec3 sewerFill = mix(vec3(0.18, 0.30, 0.24), vec3(0.56, 0.38, 0.20), sewLamp) * isSewer;
 
       vec3 halfV = normalize(uSunDir + viewDir);
-      float spec = pow(max(dot(n, halfV), 0.0), 26.0) * 0.17;
-      // Subtle architectural & character Fresnel rim highlight for richer 3D silhouette depth
-      float rim = pow(1.0 - max(dot(n, viewDir), 0.0), 3.2) * (1.0 - isUnderground) * (0.10 + uNightFactor * 0.08);
+      float spec = pow(max(dot(n, halfV), 0.0), 28.0) * 0.18;
+      // Crisp sunlit architectural & character Fresnel rim highlight for richer 3D silhouette depth
+      float fres = pow(1.0 - ndv, 3.0);
+      float rim = fres * (1.0 - isUnderground) * (0.12 + uNightFactor * 0.07 + ndl * 0.10);
+
+      // Step 53: Skyscraper dark glass Fresnel sky/sunset reflections + vibrant warm office window glow
+      float maxTex = max(tex.r, max(tex.g, tex.b));
+      float isGlassPane = (1.0 - smoothstep(0.30, 0.58, maxTex)) * wallMask * step(3.2, vWorldPos.y) * (1.0 - isUnderground) * (1.0 - inAnyInt);
+      vec3 glassRefl = mix(uSkyCol, uSunGlowCol, 0.34 * (1.0 - uNightFactor * 0.62)) * (0.10 + fres * 0.52) * isGlassPane;
+      float glassSpec = pow(max(dot(n, halfV), 0.0), 56.0) * 0.36 * isGlassPane;
+
+      // Step 53: Wet-asphalt specular sheen & organic micro-puddle sunset/sky reflections on outdoor streets & bridge decks
+      float isRoadY = step(-0.15, vWorldPos.y) * step(vWorldPos.y, 0.14);
+      float isBridgeY = step(14.5, vWorldPos.y) * step(vWorldPos.y, 16.8) * step(140.0, vWorldPos.x);
+      float isRoadSurf = max(isRoadY, isBridgeY) * step(0.92, n.y) * (1.0 - isUnderground) * (1.0 - inAnyInt);
+      float p1 = sin(vWorldPos.x * 0.16 + sin(vWorldPos.z * 0.12) * 1.45) * cos(vWorldPos.z * 0.18 - cos(vWorldPos.x * 0.11) * 1.25);
+      float p2 = sin((vWorldPos.x * 0.41 - vWorldPos.z * 0.35) + p1 * 1.7);
+      float puddle = smoothstep(-0.08, 0.55, p1 * 0.62 + p2 * 0.38);
+      float darkSurf = 1.0 - smoothstep(0.48, 0.85, (base.r + base.g + base.b) * 0.333);
+      float wetMask = isRoadSurf * (0.24 + 0.76 * puddle) * (0.38 + 0.62 * darkSurf);
+      float roadFres = pow(1.0 - ndv, 3.4);
+      float sunAlign = pow(max(dot(reflect(-viewDir, n), uSunDir), 0.0), 3.0);
+      vec3 roadReflCol = mix(uFogCol * 0.95, uSunGlowCol, 0.22 + 0.62 * sunAlign * (1.0 - uNightFactor * 0.68));
+      float roadSpec = pow(max(dot(n, halfV), 0.0), mix(36.0, 96.0, puddle)) * (0.42 + 0.38 * puddle) * (1.0 - uNightFactor * 0.32);
+      vec3 wetRoadGlow = (roadReflCol * roadFres * (0.34 + 0.36 * puddle) + uSunCol * roadSpec) * wetMask;
 
       // Warm lit office windows & QuantInvests teal glass glow at dusk/night
-      float warmGlow = smoothstep(0.48, 0.82, tex.r - tex.b * 0.45) * (0.12 + uNightFactor * 0.88) * (1.0 - isSewer);
-      float tealGlow = smoothstep(0.45, 0.85, tex.g + tex.b * 0.7 - tex.r * 1.6) * (0.18 + uNightFactor * 0.95) * (1.0 - isSewer);
+      float warmGlow = smoothstep(0.45, 0.80, tex.r - tex.b * 0.45) * (0.18 + uNightFactor * 0.92) * (1.0 - isSewer);
+      float tealGlow = smoothstep(0.45, 0.85, tex.g + tex.b * 0.7 - tex.r * 1.6) * (0.20 + uNightFactor * 0.95) * (1.0 - isSewer);
 
-      // Warm streetlamp ground pools along Wall St, Broad St & Broadway at dusk/night
-      float duskAmt = smoothstep(0.12, 0.85, uNightFactor) * (1.0 - isUnderground) * step(vWorldPos.y, 9.0);
-      float onWall = exp(-pow((vWorldPos.z - 31.0) * 0.065, 2.0)) * step(-115.0, vWorldPos.x) * step(vWorldPos.x, 120.0);
-      float onBroad = exp(-pow((vWorldPos.x + 6.0) * 0.055, 2.0)) * step(12.0, vWorldPos.z) * step(vWorldPos.z, 130.0);
-      float lampPulse = 0.55 + 0.45 * cos(vWorldPos.x * 0.175) * cos(vWorldPos.z * 0.175);
-      vec3 lampPool = vec3(0.44, 0.31, 0.15) * max(onWall, onBroad) * lampPulse * duskAmt;
+      // Warm streetlamp ground pools along Wall St, Broad St, Water St, Bridges & DUMBO at golden hour/night
+      float duskAmt = smoothstep(0.08, 0.68, uNightFactor) * (1.0 - isUnderground) * step(vWorldPos.y, 18.0);
+      float onWall = exp(-pow((vWorldPos.z - 31.0) * 0.062, 2.0)) * step(-115.0, vWorldPos.x) * step(vWorldPos.x, 125.0);
+      float onBroad = exp(-pow((vWorldPos.x + 6.0) * 0.052, 2.0)) * step(10.0, vWorldPos.z) * step(vWorldPos.z, 135.0);
+      float onDumbo = exp(-pow((vWorldPos.x - 458.0) * 0.048, 2.0)) * step(-275.0, vWorldPos.z) * step(vWorldPos.z, -110.0);
+      float lampPulse = 0.54 + 0.46 * cos(vWorldPos.x * 0.175) * cos(vWorldPos.z * 0.175);
+      vec3 lampPool = vec3(0.46, 0.32, 0.15) * max(max(onWall, onBroad), onDumbo) * lampPulse * duskAmt;
 
       // Soft QuantInvests #00F2FE Electric Cyan plaza neon rim wash at dusk/night
       float qiDist = length(vWorldPos.xz - vec2(40.0, 46.0));
@@ -438,17 +451,22 @@ const FS_SRC = `
 
       vec3 sunTerm = uSunCol * ndl * (1.0 - isUnderground * 0.90);
       lit = base * (ambient * (1.0 - isUnderground * 0.62) + sunTerm + intFill + subFill + sewerFill + lampPool + qiGlow + cafeGlow)
-          + uSunCol * spec * (1.0 - isUnderground)
-          + mix(uSkyCol, uSunCol, 0.35) * rim * 0.45
+          + uSunCol * (spec * (1.0 - isUnderground) + glassSpec)
+          + glassRefl + wetRoadGlow
+          + mix(uSkyCol, uSunGlowCol, 0.42) * rim * 0.48
           + base * (vEmissive * (1.0 + uNightFactor * 0.35) + warmGlow + tealGlow);
       // Gentle filmic highlight rolloff for richer contrast while preserving vibrant emissive signs
-      lit = mix(lit, (lit * 1.38) / (lit + vec3(0.68)), 0.32);
+      lit = mix(lit, (lit * 1.40) / (lit + vec3(0.66)), 0.34);
     }
 
     float dist = length(uCamPos - vWorldPos);
     float fDens = mix(mix(uFogDensity, 0.008, isSubway), 0.014, isSewer);
-    vec3 fCol = mix(mix(uFogCol, vec3(0.05, 0.07, 0.09), isSubway), vec3(0.03, 0.055, 0.048), isSewer);
-    float fogF = 1.0 - exp(-pow(dist * fDens, 1.6));
+    // Step 53: Directional Golden-Hour Aerial Perspective & gentle altitude fog falloff
+    float sunView = max(dot(-viewDir, uSunDir), 0.0);
+    vec3 atmFogCol = mix(uFogCol, uSunGlowCol * 0.94, pow(sunView, 3.2) * 0.48 * (1.0 - uNightFactor * 0.78));
+    vec3 fCol = mix(mix(atmFogCol, vec3(0.05, 0.07, 0.09), isSubway), vec3(0.03, 0.055, 0.048), isSewer);
+    float hFade = mix(mix(1.0, 0.74, smoothstep(10.0, 115.0, max(0.0, vWorldPos.y))), 1.0, isUnderground);
+    float fogF = 1.0 - exp(-pow(dist * fDens * hFade, 1.55));
     gl_FragColor = vec4(mix(lit, fCol, clamp(fogF, 0.0, 1.0)), uAlpha);
   }
 `;
@@ -492,15 +510,20 @@ const SKY_FS_SRC = `
     float disc = smoothstep(0.9984, 0.9993, sunDot) * (1.25 - uNightFactor * 0.35);
     sky += uSunGlowCol * (wideHalo + tightHalo + disc);
 
-    // Procedural drifting cloud wisps above horizon
+    // Step 53: Stylized layered sunset cloud ribbons with warm backlit undersides & cool violet tops
     if (dir.y > 0.015) {
-      vec2 cuv = dir.xz / (dir.y + 0.24) * 0.55 + vec2(uTime * 0.007, uTime * 0.003);
-      float c1 = sin(cuv.x * 2.1 + sin(cuv.y * 1.7)) * cos(cuv.y * 1.9 - cos(cuv.x * 1.4));
-      float c2 = sin(cuv.x * 4.3 - cuv.y * 3.1 + uTime * 0.015) * 0.5;
-      float cloud = smoothstep(0.18, 0.85, (c1 + c2) * 0.5 + 0.42);
-      float cloudMask = smoothstep(0.015, 0.22, dir.y) * (1.0 - smoothstep(0.68, 0.98, dir.y) * 0.5);
-      vec3 cloudCol = mix(uFogCol * 1.15, uSunGlowCol, 0.18 + 0.45 * pow(sunDot, 3.0)) * (1.0 - uNightFactor * 0.72);
-      sky = mix(sky, cloudCol, cloud * cloudMask * (0.42 - uNightFactor * 0.20));
+      vec2 cuv = dir.xz / (dir.y + 0.22) * 0.52 + vec2(uTime * 0.006, uTime * 0.0025);
+      float ribbon1 = sin(cuv.x * 1.45 + cuv.y * 0.95 + sin(cuv.y * 1.6) * 0.85);
+      float ribbon2 = cos(cuv.x * 2.85 - cuv.y * 1.90 + sin(cuv.x * 1.1) * 0.75);
+      float wisp = sin(cuv.x * 5.2 + cuv.y * 3.6 + uTime * 0.014) * 0.32;
+      float rawC = (ribbon1 * 0.58 + ribbon2 * 0.42 + wisp) * 0.5 + 0.46;
+      float cloudBody = smoothstep(0.36, 0.62, rawC);
+      float cloudTop  = smoothstep(0.56, 0.82, rawC);
+      float cloudMask = smoothstep(0.015, 0.16, dir.y) * (1.0 - smoothstep(0.62, 0.96, dir.y) * 0.58);
+      vec3 underLit = mix(uFogCol * 1.14, uSunGlowCol * 1.08, 0.28 + 0.56 * pow(sunDot, 2.5));
+      vec3 topShade = mix(uSkyMid * 1.06, uSkyTop * 1.18, 0.42);
+      vec3 cloudCol = mix(underLit, topShade, cloudTop * 0.65) * (1.0 - uNightFactor * 0.76);
+      sky = mix(sky, cloudCol, cloudBody * cloudMask * (0.50 - uNightFactor * 0.26));
     }
 
     // Crisp circular twinkling starfield in Blackout (Night) mode
@@ -537,7 +560,7 @@ gl.linkProgram(prog); gl.useProgram(prog);
 
 const loc = {};
 ['aPos','aNorm','aUV','aCol','aEmissive'].forEach(k => loc[k] = gl.getAttribLocation(prog, k));
-['uVP','uTex','uCamPos','uSunDir','uSunCol','uSkyCol','uGroundCol','uFogCol','uWaterCol','uFogDensity','uNightFactor','uAlpha','uTime'].forEach(k => loc[k] = gl.getUniformLocation(prog, k));
+['uVP','uTex','uCamPos','uSunDir','uSunCol','uSkyCol','uGroundCol','uFogCol','uSunGlowCol','uFogDensity','uNightFactor','uAlpha','uTime'].forEach(k => loc[k] = gl.getUniformLocation(prog, k));
 
 const skyProg = gl.createProgram();
 gl.attachShader(skyProg, mkShader(gl.VERTEX_SHADER, SKY_VS_SRC));
@@ -959,6 +982,9 @@ function mat4Mul(a, b) {
 // =========================================================================
 // 3. PROCEDURAL TEXTURES
 // =========================================================================
+const anisoExt = gl.getExtension('EXT_texture_filter_anisotropic') || gl.getExtension('MOZ_EXT_texture_filter_anisotropic') || gl.getExtension('WEBKIT_EXT_texture_filter_anisotropic');
+const maxAniso = anisoExt ? Math.min(8, gl.getParameter(anisoExt.MAX_TEXTURE_MAX_ANISOTROPY_EXT) || 4) : 1;
+
 function makeTex(c, clamp = false) {
   const t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t);
   gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true);
@@ -967,6 +993,7 @@ function makeTex(c, clamp = false) {
   gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, clamp ? gl.CLAMP_TO_EDGE : gl.REPEAT);
   gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
   gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+  if (anisoExt && maxAniso > 1) gl.texParameterf(gl.TEXTURE_2D, anisoExt.TEXTURE_MAX_ANISOTROPY_EXT, maxAniso);
   gl.generateMipmap(gl.TEXTURE_2D);
   return t;
 }

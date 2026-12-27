@@ -5,6 +5,18 @@ For plain-English instructions on how to tweak any visual or gameplay setting ad
 
 ---
 
+## Step 53 — Nano Banana Look-Dev WebGL1 Graphics & Shader Upgrade (Anisotropic Filtering, Wet-Asphalt Reflections, Aerial Scattering, Stylized Cloud Ribbons & Glass Fresnel)
+- **What changed:**
+  - **Anisotropic Texture Filtering (`makeTex()` in `js/graphics.js`):** Enabled `EXT_texture_filter_anisotropic` (up to `8×`) across all procedural textures, eliminating grazing-angle blur on asphalt lane lines, zebra crosswalks, granite sidewalks, and bridge decks.
+  - **Wet-Asphalt Specular Sheen & Micro-Puddle Reflections (`FS_SRC` in `js/graphics.js`):** Added an organic 2-octave procedural puddle roughness mask on outdoor streets & bridge decks (excluded cleanly from all interiors) with grazing Schlick Fresnel sky/sunset reflections and tight sun glints.
+  - **Directional Golden-Hour Aerial Perspective & Height Fog (`FS_SRC`, `js/main.js`):** Uploaded `uSunGlowCol` to the main world shader so distant fog scatters warmly toward the sun with subtle altitude falloff—giving One WTC and the Lower Manhattan skyline a backlit golden-hour atmosphere.
+  - **Stylized Layered Sunset Cloud Ribbons (`SKY_FS_SRC`):** Upgraded sky-dome clouds into sweeping terraced cloud ribbons with bright backlit golden undersides and dusky violet shaded tops.
+  - **Skyscraper Glass Fresnel, Deeper Contact AO & Dead-Branch Removal (`FS_SRC`):** Added grazing sky/sunset Fresnel reflections + specular glints on dark window glass panes, deepened base wall/pier contact AO (`0.76 → 0.58`) with cool shadow-side bounce contrast, expanded Golden Hour streetlamp pools, and removed the unused legacy `isWater` fragment branch (superseded by Step 50 `oceanProg`) for lower per-pixel GPU register pressure (assets bumped to `?v=64`).
+- **Files touched:** `js/graphics.js`, `js/main.js`, `index.html`, `CHANGELOG.md`, `PROJECT_STATUS.md`, `TODO.md`.
+- **How to test:** Hard-refresh **http://127.0.0.1:8123/** (`Ctrl+Shift+R`, `?v=64`), jump to **`Brooklyn DUMBO Plaza`** or **`QuantInvests.com HQ`**, and toggle **`Golden`**, **`Overcast`**, and **`Blackout`** to inspect the glistening wet-asphalt reflections, backlit golden-hour skyline haze, crisp anisotropic street markings, stylized sunset cloud ribbons, and glass reflections!
+
+---
+
 ## Step 52 — Tiered AI Companion iPad Event Sound Alerts & 3D/HUD Urgency Pulses
 - **What changed:**
   - **4 Distinct Procedural Web Audio iPad Alert Chimes (`SoundFX.ipadAlert(level, delayOffset)` in `js/graphics.js`)**:
