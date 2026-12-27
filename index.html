@@ -612,8 +612,8 @@ out body; >; out skel qt;</textarea>
             <button id="pl-trace-gold" class="pl-pill gold">● Boost Trace</button>
             <button id="pl-shock-btn" class="pl-pill">⚡ SHOCK: OFF</button>
             <div class="pl-seg">
-              <button id="pl-view-2d" class="pl-seg-btn active">2D Studio Flow</button>
-              <button id="pl-view-3d" class="pl-seg-btn">3D Brain Space</button>
+              <button id="pl-view-3d" class="pl-seg-btn active">3D Brain Space</button>
+              <button id="pl-view-2d" class="pl-seg-btn">2D Studio Flow</button>
               <button id="pl-view-safety" class="pl-seg-btn">Safety Net HUD</button>
             </div>
             <div class="pl-stream-pill"><span id="pl-stream-dot" class="pl-dot"></span><span id="pl-stream-lbl">Telemetry Active</span></div>
@@ -697,15 +697,15 @@ out body; >; out skel qt;</textarea>
         </div>
 
         <!-- VIEW 1: 2D Studio Flow -->
-        <div id="pl-pane-2d" class="pl-pane">
+        <div id="pl-pane-2d" class="pl-pane" style="display:none;">
           <div id="pl-2d-plane">
             <canvas id="pl-2d-canvas" width="1880" height="880"></canvas>
             <div id="pl-2d-nodes"></div>
           </div>
         </div>
 
-        <!-- VIEW 2: 3D Brain Space -->
-        <div id="pl-pane-3d" class="pl-pane" style="display:none;">
+        <!-- VIEW 2: 3D Brain Space (Default!) -->
+        <div id="pl-pane-3d" class="pl-pane">
           <canvas id="pl-3d-canvas"></canvas>
           <div id="pl-3d-badges"></div>
           <div class="pl-3d-toolbar">
@@ -1141,7 +1141,7 @@ out body; >; out skel qt;</textarea>
   <script src="js/movement.js?v=66"></script>
   <script src="js/curriculum.js?v=67"></script>
   <script src="js/story.js?v=67"></script>
-  <script src="js/pipeline.js?v=66"></script>
+  <script src="js/pipeline.js?v=68"></script>
   <script src="js/companion.js?v=66"></script>
   <script src="js/main.js?v=66"></script>
 </body>

@@ -138,7 +138,7 @@ const TOUR_STOPS = [
 
 const PipelineApp = {
   open: false,
-  view: '2d',             // '2d' | '3d' | 'safety'
+  view: '3d',             // '3d' (default) | '2d' | 'safety'
   topology: 'conveyor',   // 'conveyor' | 'sphere'
   scope: 'ALL',           // 'ALL' | 'HUBS' | 'CORE' | 'ENERGY' | 'DEFENSE' | 'AGENTS'
   campaignMode: false,    // false = Baseline Mock | true = Campaign Loadout
@@ -1094,6 +1094,7 @@ const PipelineApp = {
       this.lastT = performance.now();
       this.renderAllStatic();
       this.setView(this.view);
+      requestAnimationFrame(() => { if (this.open && this.view === '3d') this.resize3D(); });
       this.rafId = requestAnimationFrame(t => this.loop(t));
     } else if (this.rafId) {
       cancelAnimationFrame(this.rafId);
