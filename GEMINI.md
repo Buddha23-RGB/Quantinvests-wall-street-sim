@@ -14,7 +14,7 @@ Welcome! This file gives Gemini (and any AI coding assistant) the exact architec
   - `docs/ADD_CURRICULUM_SUBJECT.md` — Schema & 15 zero-code `WORLD_TRIGGERS` for adding learning tracks
   - `docs/AI_COMPANION_IPAD.md` — AI Companion iPad OS internals
   - `docs/PERSONAL_AI_HARDWARE_BLUEPRINT.md` — 26-item 4-tier Personal AI hardware specs
-  - `PROJECT_STATUS.md` & `TODO.md` — Current completed milestones (`Steps 1–45`) & open backlog
+  - `PROJECT_STATUS.md` & `TODO.md` — Current completed milestones (`Steps 1–52`) & open backlog
 
 ---
 
@@ -24,8 +24,8 @@ All 8 scripts share global scope in this exact order — keep helper definitions
 
 | Order | File | Responsibility & Key Symbols |
 | :---: | :--- | :--- |
-| 1 | `js/graphics.js` | WebGL1 context, `VS_SRC` / `FS_SRC` / `SKY_FS_SRC` shaders, `PRESETS` lighting, `buildTextures()` (`TEX`), geometry batchers (`addBox`, `addCylinder`, `addLimbSegment`, `addEllipsoid`), vehicle models (`drawSculptedVehicle`, `drawSculptedRHIB`, `drawSculptedMinicopter`), `SoundFX` Web Audio, `showToast()`, `formatHotkeys()` / `setHotkeyText()` |
-| 2 | `js/world.js` | Lower Manhattan orthogonal 16-road grid (`ROADS`), `HERO_EXCLUSIONS`, `SIDEWALK_CUTOUTS`, `MONUMENTS`, `SPOTS`, `SEWER_ACCESS`, enterable landmarks (Apt 4B, NYSE, Café Bellini, 2-Story QuantHQ & 2F Glass Catwalk, Fed Vault, Fulton Oculus, NYPD, FDNY, ConEd Substation, B1 Subway, 622m B2 Sewers), `buildRustHeroCompounds()`, GeoJSON Importer, `G`-key 2D Blueprint Map, `isModalOpen()` / `closeAllModals()` |
+| 1 | `js/graphics.js` | WebGL1 context, `VS_SRC` / `FS_SRC` / `SKY_FS_SRC` & Rust Gerstner `oceanProg` shaders, `PRESETS` lighting, `buildTextures()` (`TEX`), geometry batchers (`addBox`, `addCylinder`, `addLimbSegment`, `addEllipsoid`), vehicle models (`drawSculptedVehicle`, `drawSculptedRHIB`, `drawSculptedMinicopter`), `SoundFX` Web Audio (compressor bus, 4-tier `ipadAlert`, optional `ambient` soundscape), `showToast()`, `formatHotkeys()` / `setHotkeyText()` |
+| 2 | `js/world.js` | Lower Manhattan orthogonal 16-road grid (`ROADS`) + Chambers St, Battery Loop & continuous two-bridge Brooklyn DUMBO loop, `HERO_EXCLUSIONS`, `SIDEWALK_CUTOUTS`, `MONUMENTS`, `SPOTS`, `SEWER_ACCESS`, enterable landmarks (Apt 4B, NYSE, Café Bellini, 2-Story QuantHQ & 2F Glass Catwalk, Fed Vault, Fulton Oculus, NYPD, FDNY, ConEd Substation, B1 Subway, 622m B2 Sewers), `buildRustHeroCompounds()`, 32-landmark Offline FiDi GeoJSON Importer, Official NYC Planning `G`-key 2D Blueprint Map, `isModalOpen()` / `closeAllModals()` |
 | 3 | `js/movement.js` | `RUST_MOVE` physics (walk/sprint/crouch/air-control/free-look/coyote-time/smooth stairs), `HEAD_GLANCE`, `player` & `orbit` state, `getFloorHeight()`, `collidesAt()`, `computeCamera()`, `DRIVABLE_CAR_SPAWNS` & `DriveSystem` (Land cars, Harbor RHIB Speedboat, Minicopters & Low-Grade Fuel `[R]`) |
 | 4 | `js/curriculum.js` | Plug-and-play `CurriculumRegistry`, `registerCurriculumSubject()`, 15 `WORLD_TRIGGERS`, built-in Finance / Coding / Personal AI Hardware tracks, JSON import/export |
 | 5 | `js/story.js` | `STORY_MISSIONS` & `MissionSystem`, `MonumentSystem`, `NPCSystem` (Mobsters + Hazmats + HQ Analysts), `StoryDialogue` & `VOICE_CAST`, `BriefcaseSystem` (`[Tab]`/`[I]`), `SurvivalSystem` & `GEAR_PRESETS`, `WorldEventSystem` (Airdrop, Cargo Ship, Patrol Heli, Satellite), `PowerGridSystem` (Solar/Wind/Batteries/Turret/HBHF/ConEd Heavy Fuses), `FishingSystem` (`FISH_SPECIES`), `SafehouseSystem` (Respawn Bags, Code Lock, Team Auth), `QuantHQSystem` (`HQ_BUILDS`, `AI_HW_PARTS`, `DESIGN_CATALOG`), `MarketEventSystem`, `SaveSystem`, `getInteractable()` / `doInteract()` |

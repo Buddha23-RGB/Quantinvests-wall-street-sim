@@ -5,17 +5,20 @@ See [PROJECT_STATUS.md](PROJECT_STATUS.md) for current health & resume notes, [C
 
 ---
 
-## Priority Queue
+## Next Up / Resume Queue
 
-### 1. Map, World & Audio Polish (Completed in Step 51!)
-- [x] **Official NYC Planning Drafting Style for `G`-Key 2D Blueprint Map**: Tax block numbers (`BLK 23`–`BLK 96`, `BK BLK 36`), mapped street widths in feet, 45° diagonal parkland hatching (Battery Park, Zuccotti Park & Trinity Churchyard), architectural North arrow, dynamic graphic scale bar, and NYC Dept. of City Planning topographical title block.
-- [x] **Expanded Offline Financial District GeoJSON**: Bundled 32 real Lower Manhattan landmarks + 10 real street centerlines inside `Geo` (`#geo-modal`) with 1-click toggle back to Procedural Manhattan.
-- [x] **Interactive B1 Subway Destination Picker**: MTA `(4)(5)` Express modal (`#subway-modal`) letting players pick from 6 stops (Trinity Safe Zone, Fulton Center Oculus, Battery Park Harbor, QuantInvests HQ, Federal Reserve Vault, or Brooklyn DUMBO Plaza).
-- [x] **Optional Ambient City Soundscape Toggle**: Zero-asset procedural Web Audio ambient mixer (`#btn-ambient`, default OFF) crossfading Wall Street traffic hum, harbor surf, B1 subway rumble, and B2 sewer echoes + water drips.
+### Quick Check When You Return
+- [ ] **Live Speaker Audio Check (`?v=63`)**: Open **http://127.0.0.1:8123/** directly in **Chrome or Edge** (hard-refresh `Ctrl+Shift+R`), press **`[C]`** → **`≋ Voice HUD`**, and test **`• Low`**, **`● Med`**, **`★ High`**, **`⚠ Crit`** + **`🎧 Amb: OFF/ON`** (note: embedded IDE preview tabs may mute browser audio).
+
+### Future v2 Exploration Ideas (Optional)
+- [ ] **Pop-Out Second-Monitor AI Companion Window**: Optional `window.open()` Companion HUD for dual-monitor setups + printable session debrief log.
+- [ ] **Enterable Brooklyn DUMBO Interior**: Open up Empire Stores Loft / Waterfront Café on the Brooklyn side of the two-bridge loop with a DUMBO Roof Helipad.
+- [ ] **Dynamic Weather Overlay**: Optional Manhattan rain / night wet-asphalt reflections / winter snow toggle alongside Overcast, Golden & Blackout.
+- [ ] **Sound Volume Mixer Sliders**: Independent master / SFX / iPad Chimes / Ambient volume sliders inside `≋ Voice HUD`.
 
 ---
 
-## Completed Milestones (`Steps 1–51`)
+## Completed Milestones (`Steps 1–52`)
 - [x] **Step 1 (`8c31239`)** — Isolated standalone Git baseline & `.gitignore`
 - [x] **Step 2 (`572ee9c`)** — Playtest audit polish (modal exclusivity, safe FPS spawn, horizon fog, two-row compass, sticky headers)
 - [x] **Step 3 (`cae0443`)** — Procedural sky dome, animated shimmering river water, streetlamps, night glow & NYC traffic
@@ -65,4 +68,5 @@ See [PROJECT_STATUS.md](PROJECT_STATUS.md) for current health & resume notes, [C
 - [x] **Step 48** — **Cohesive Lower Manhattan Skyline, Floating-Structure Cleanup, Seawall-Anchored Piers & 5-Min Pausing Fuse (`js/world.js`, `js/main.js`, `js/story.js`)** — Removed all 9 floating river-horizon boxes, grounded Trinity Church Safe-Zone beacon, mathematically anchored every Hudson & East River pier flush to `MANHATTAN_POLY`, upgraded procedural skyscrapers into Art-Deco stepped setbacks / glass curtain walls / Beaux-Arts mid-rises, and extended B1 Fuse power to `300s` (paused in menus)!
 - [x] **Step 49** — **Continuous Two-Bridge Manhattan ↔ Brooklyn DUMBO Loop & Zero-Dead-End Road Continuity (`js/world.js`, `js/movement.js`, `js/main.js`, `index.html`)** — Built arched granite approach viaducts on all 4 ends of Brooklyn Bridge & Manhattan Bridge, added drivable **Brooklyn DUMBO Waterfront Plaza & Boulevard** (`Empire Stores` / Clocktower + reward crate/GPU), and connected Chambers St & Battery Loop with zero dangling road stubs!
 - [x] **Step 50** — **Rust-Inspired WebGL1 3D Gerstner Ocean, Coastal Subsurface Scattering, Surf Foam & RHIB Buoyancy (`js/graphics.js`, `js/world.js`, `js/movement.js`, `js/main.js`)** — Replaced flat river quad with dedicated `oceanProg` 4-wave trochoidal Gerstner LOD mesh featuring Beer–Lambert depth absorption, shallow caustics, backlit emerald SSS, Schlick Fresnel reflections, night skyline shimmer, whitecaps, seawall/pier surf foam & RHIB hull buoyancy!
-- [x] **Step 51** — **Map, World & Audio Polish (`js/graphics.js`, `js/world.js`, `js/movement.js`, `js/story.js`, `js/main.js`, `index.html`, `styles.css`)** — Official NYC Planning drafting Blueprint Map (tax blocks, street widths in feet, 45° hatched parks, North arrow & title block + scale bar), 32-landmark / 10-street Offline FiDi GeoJSON preset with 1-click toggle, interactive MTA `(4)(5)` B1 Subway Destination Picker (`#subway-modal`, 6 stops), and optional procedural Ambient City Soundscape (`#btn-ambient`)!
+- [x] **Step 51 (`98f3fef`)** — **Map, World & Audio Polish (`js/graphics.js`, `js/world.js`, `js/movement.js`, `js/story.js`, `js/main.js`, `index.html`, `styles.css`)** — Official NYC Planning drafting Blueprint Map (27 tax blocks, street widths in feet, 45° hatched parks, North arrow & title block + dynamic scale bar), 32-landmark / 10-street Offline FiDi GeoJSON preset with 1-click toggle, interactive MTA `(4)(5)` B1 Subway Destination Picker (`#subway-modal`, 6 stops), optional procedural Ambient City Soundscape (`#btn-ambient`), and flush 7-row left HUD alignment!
+- [x] **Step 52 (`f66f3e4`, `0249a9d`)** — **Tiered AI Companion iPad Event Sound Alerts & Web Audio Master Bus Upgrade (`js/graphics.js`, `js/companion.js`, `js/story.js`, `index.html`, `styles.css`)** — 4 distinct importance-tiered Web Audio iPad chimes (`low` glass ping, `medium` 3-note tri-chime, `high` 4-note executive fanfare, `critical` dual-burst red-alert klaxon), `DynamicsCompressorNode` master bus + async `AudioContext.resume()` unlock + boosted chime/ambient gain (`?v=63`), auto-classification & anti-spam preemption, `INFO`/`MED`/`HIGH`/`CRIT` badges, pulsing 3D `TEX.ipadScreen` + corner pill urgency rings, persisted `🔔 Alert Chimes: ON/OFF` toggle, and 4 one-click chime previews in `≋ Voice HUD`!

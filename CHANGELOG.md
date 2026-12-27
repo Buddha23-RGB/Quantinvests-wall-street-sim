@@ -15,9 +15,12 @@ For plain-English instructions on how to tweak any visual or gameplay setting ad
   - **Smart Auto-Classification, Anti-Spam Guard & Visual Urgency Feedback (`js/companion.js`, `js/story.js`, `styles.css`, `index.html`)**:
     - Added `CompanionSystem.classifyAlertImportance()` and `triggerAlertChime()` with a `1.25s` anti-duplicate cooldown (higher-priority alerts immediately preempt lower-priority chimes).
     - Added color-coded **`INFO` / `MED` / `HIGH` / `CRIT`** priority pills to the iPad live ticker, Announcements History Drawer, and Feed cards; animated urgency glow rings on the minimized **`AI iPAD [C]`** launcher pill; and real-time pulsing alert borders/banners on the live **3D held iPad screen (`TEX.ipadScreen`)** and HQ Founder's Desk dock.
-    - Added a persisted **`🔔 Alert Chimes: ON/OFF`** toggle (in both `#cmp-hist-drawer` and **`≋ Voice HUD`**) plus **4 one-click preview buttons (`• Low`, `● Med`, `★ High`, `⚠ Crit`)** inside **`≋ Voice HUD`** (assets bumped to `?v=62`).
-- **Files touched:** `js/graphics.js`, `js/companion.js`, `js/story.js`, `index.html`, `styles.css`, `CHANGELOG.md`, `PROJECT_STATUS.md`.
-- **How to test:** Hard-refresh **http://127.0.0.1:8123/** (`Ctrl+Shift+R`, `?v=62`), press **`[C]`** → **`≋ Voice HUD`** to audition all 4 **`• Low` / `● Med` / `★ High` / `⚠ Crit`** chimes, or press **`[N]`** / trigger World Events to hear the live iPad chimes and watch both your 3D held iPad screen and corner iPad pill pulse in the event's urgency color!
+    - Added a persisted **`🔔 Alert Chimes: ON/OFF`** toggle (in both `#cmp-hist-drawer` and **`≋ Voice HUD`**) plus **4 one-click preview buttons (`• Low`, `● Med`, `★ High`, `⚠ Crit`)** inside **`≋ Voice HUD`**.
+  - **Web Audio Reliability & Output Upgrade (`0249a9d`, `?v=63`)**:
+    - Added global user-gesture `AudioContext` unlock (`pointerdown`/`mousedown`/`keydown`/`touchstart`) and async `ctx.resume().then(...)` scheduling inside `SoundFX.tone()` so tones never drop on the first click/keypress.
+    - Routed all SFX, iPad chimes, and ambient stems through a `1.85×` master gain + `DynamicsCompressorNode` limiter, boosted iPad chime & ambient soundscape volumes for crisp speaker playback, and made chime preview buttons auto-unmute `SFX: ON`.
+- **Files touched:** `js/graphics.js`, `js/companion.js`, `js/story.js`, `index.html`, `styles.css`, `CHANGELOG.md`, `PROJECT_STATUS.md`, `TODO.md`, `README.md`, `docs/AI_COMPANION_IPAD.md`.
+- **How to test:** Hard-refresh **http://127.0.0.1:8123/** in Chrome/Edge (`Ctrl+Shift+R`, `?v=63`), press **`[C]`** → **`≋ Voice HUD`** to audition all 4 **`• Low` / `● Med` / `★ High` / `⚠ Crit`** chimes, or press **`[N]`** / trigger World Events to hear the live iPad chimes and watch both your 3D held iPad screen and corner iPad pill pulse in the event's urgency color!
 
 ---
 
