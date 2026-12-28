@@ -8,7 +8,7 @@
 //   landing knee-dip & natural body/hip pivot follow (plus ←/→ arrow turning!)
 // ============================================================================
 
-let activePreset = 'overcast', showRustProps = true, camMode = 'fps';
+let activePreset = 'overcast', activeWeather = 'clear', showRustProps = true, camMode = 'fps';
 const orbit = { targetX: 14, targetY: 16, targetZ: 86, yaw: 0.72, pitch: 0.28, dist: 56 };
 
 // Rust-Style Movement & Turning Feel (edit freely to tune!)
@@ -86,7 +86,8 @@ const DRIVABLE_CAR_SPAWNS = [
   // Step 37 — Authentic Rust Water & Air Vehicles (Low-Grade Fuel!)
   { id: 'boat_harbor_rhib', name: 'Rust Harbor RHIB Speedboat', category: 'water', type: 'rhib',       bodyCol: [0.22, 0.24, 0.26], x: -35.0, y: -0.34, z: 334.2, yaw: 0.0,        maxSpd: 26, accel: 15.0, seatH: 1.92, fuelBurn: 1.05 },
   { id: 'heli_harbor_mini', name: 'Waterfront Rust Minicopter', category: 'air',   type: 'minicopter', bodyCol: [0.42, 0.32, 0.24], x: -10.0, y: 0.36,  z: 258.0, yaw: Math.PI,    maxSpd: 34, accel: 18.0, seatH: 1.52, fuelBurn: 1.30 },
-  { id: 'heli_16f_mini',    name: '16F Rooftop Rust Minicopter',category: 'air',   type: 'minicopter', bodyCol: [0.42, 0.32, 0.24], x:  19.2, y: 62.62, z: 5.2,   yaw: 0.0,        maxSpd: 34, accel: 18.0, seatH: 1.52, fuelBurn: 1.30 }
+  { id: 'heli_16f_mini',    name: '16F Rooftop Rust Minicopter',category: 'air',   type: 'minicopter', bodyCol: [0.42, 0.32, 0.24], x:  19.2, y: 62.62, z: 5.2,   yaw: 0.0,        maxSpd: 34, accel: 18.0, seatH: 1.52, fuelBurn: 1.30 },
+  { id: 'heli_dumbo_mini',  name: 'DUMBO Roof Rust Minicopter', category: 'air',   type: 'minicopter', bodyCol: [0.42, 0.32, 0.24], x: 491.0, y: 22.48, z: -193.0,yaw: -Math.PI/2, maxSpd: 34, accel: 18.0, seatH: 1.52, fuelBurn: 1.30 }
 ];
 const DRIVABLE_CARS = DRIVABLE_CAR_SPAWNS.map(c => ({
   ...c, speed: 0, steer: 0, braking: false, boost: false,
@@ -821,6 +822,30 @@ document.getElementById('btn-reset-hero').onclick = () => {
     if (typeof SaveSystem !== 'undefined') SaveSystem.save();
   };
 });
+function setWeatherMode(mode, silent = false) {
+  activeWeather = (mode === 'rain' || mode === 'snow') ? mode : 'clear';
+  const wb = document.getElementById('btn-weather');
+  if (wb) {
+    wb.textContent = activeWeather === 'rain' ? '🌧️ Rain' : activeWeather === 'snow' ? '❄️ Snow' : '⛅ Clear';
+    wb.classList.toggle('active', activeWeather !== 'clear');
+  }
+  try { localStorage.setItem('wallst3d_weather_v1', activeWeather); } catch (_) {}
+  if (!silent) {
+    showToast(activeWeather === 'rain'
+      ? '🌧️ MANHATTAN RAINSTORM: Wet-asphalt reflections boosted & cold chill active!'
+      : activeWeather === 'snow'
+        ? '❄️ WINTER SNOWFALL: Street/roof snow cover & freezing chill active!'
+        : '⛅ CLEAR SKIES: Precipitation cleared across Lower Manhattan & Brooklyn DUMBO.');
+  }
+}
+const weatherBtn = document.getElementById('btn-weather');
+if (weatherBtn) {
+  try { const savedW = localStorage.getItem('wallst3d_weather_v1'); if (savedW) setWeatherMode(savedW, true); } catch (_) {}
+  weatherBtn.onclick = () => {
+    const order = ['clear', 'rain', 'snow'];
+    setWeatherMode(order[(order.indexOf(activeWeather) + 1) % order.length], false);
+  };
+}
 document.getElementById('toggle-rust').onchange = e => { showRustProps = e.target.checked; };
 
 document.querySelectorAll('.jump-btn').forEach(btn => {

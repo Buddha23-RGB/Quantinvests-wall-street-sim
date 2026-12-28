@@ -349,7 +349,9 @@ const SPOTS = {
   fedHall:     { x: 48,   y: 0.0,  z: 24,   yaw: 0.0,     pitch: 0.14, orbit: [48, 14, 2, 0.5, 0.3, 56],     label: 'Federal Hall National Memorial', mode: 'fps' },
   substation:  { x: 78.0, y: 0.24, z: 18.2, yaw: 0.0,     pitch: 0.04, orbit: [78, 12, 4, 0.55, 0.34, 52],   label: 'ConEd Powergrid Substation (Heavy Fuses)', mode: 'fps' },
   bridge:      { x: 202,  y: 16.02,z: -143, yaw: -1.57,   pitch: 0.04, orbit: [240, 32, -146, 0.7, 0.35, 130],label: 'Brooklyn Bridge Deck', mode: 'fps' },
-  dumbo:       { x: 458,  y: 0.16, z: -165, yaw: 1.57,    pitch: 0.06, orbit: [432, 26, -185, -0.85, 0.36, 98],label: 'Brooklyn DUMBO Waterfront Plaza', mode: 'fps' }
+  dumbo:       { x: 458,  y: 0.16, z: -165, yaw: 1.57,    pitch: 0.06, orbit: [432, 26, -185, -0.85, 0.36, 98],label: 'Brooklyn DUMBO Waterfront Plaza', mode: 'fps' },
+  dumboLoft:   { x: 480.5,y: 0.24, z: -195, yaw: -1.57,   pitch: 0.02, orbit: [492, 10, -195, -0.80, 0.42, 46],label: 'DUMBO Empire Stores Loft & Café', mode: 'fps' },
+  dumboHeli:   { x: 483.5,y: 22.4, z: -193, yaw: -1.57,   pitch: -0.04,orbit: [492, 28, -195, -0.78, 0.36, 44],label: 'DUMBO Empire Roof Helipad (Mini)', mode: 'fps' }
 };
 
 const getGridCoord = (x, z) => {
@@ -1097,27 +1099,104 @@ function buildManhattanWorld() {
     // Flush Asphalt Landing Junction Pads where BOTH Bridge East Ramps meet DUMBO Waterfront Blvd (X=458)
     addBox(baseWorld, 'solid', 458.0, 0.168, -146.0, 18.4, 0.04, 16.4, [0.19, 0.20, 0.22]);
     addBox(baseWorld, 'solid', 458.0, 0.168, -245.0, 18.4, 0.04, 16.4, [0.19, 0.20, 0.22]);
-    // 3 Grounded Classic Red-Brick DUMBO Empire Stores & Clocktower Lofts facing Manhattan across the East River!
-    const dumboBuildings = [
-      { x: 492, z: -245, w: 32, d: 34, h: 24, col: brickD, clock: false },
-      { x: 492, z: -195, w: 34, d: 44, h: 32, col: brickW, clock: true  },
-      { x: 492, z: -144, w: 32, d: 36, h: 22, col: brickD, clock: false }
+    // 3 Grounded Classic Red-Brick DUMBO Warehouses: North & South solid + Centerpiece ENTERABLE Empire Stores Loft, Café & Roof Helipad!
+    const dumboSolid = [
+      { x: 492, z: -245, w: 32, d: 34, h: 24, col: brickD },
+      { x: 492, z: -144, w: 32, d: 36, h: 22, col: brickD }
     ];
-    for (const db of dumboBuildings) {
+    for (const db of dumboSolid) {
       addBox(baseWorld, 'marble',    db.x, 2.0, db.z, db.w + 0.5, 4.0, db.d + 0.5, [0.36, 0.34, 0.32], { uvTile: 8 });
       addBox(baseWorld, 'cafeBrick', db.x, db.h * 0.5 + 0.24, db.z, db.w, db.h, db.d, db.col, { collide: true, uvTile: 8 });
       addBox(baseWorld, 'marble',    db.x, db.h + 0.64, db.z, db.w + 0.8, 0.85, db.d + 0.8, stoneD);
-      // Warm illuminated Brooklyn loft windows facing West toward Manhattan
       for (let wy = 7.0; wy < db.h - 2.5; wy += 4.6) {
         addBox(baseWorld, 'solid', db.x - db.w * 0.5 - 0.06, wy, db.z, 0.10, 1.85, db.d - 5.0, [1.0, 0.86, 0.56], { emissive: 0.42 });
       }
-      if (db.clock) {
-        // Iconic DUMBO Clocktower Crown & Glowing Cyan/Gold Beacon facing the East River!
-        addBox(baseWorld, 'cafeBrick', db.x - 4, db.h + 6.2, db.z, 12.0, 11.5, 12.0, brickD, { uvTile: 6 });
-        addBox(baseWorld, 'solid',     db.x - 10.08, db.h + 6.5, db.z, 0.16, 4.2, 4.2, [1.0, 0.94, 0.78], { emissive: 0.95 }); // Illuminated Clock Face!
-        addBox(baseWorld, 'solid',     db.x - 4, db.h + 12.6, db.z, 12.6, 1.2, 12.6, [0.22, 0.26, 0.30]);
-        addCylinder(baseWorld, 'solid', db.x - 4, db.h + 16.5, db.z, 0.12, 0.45, 7.0, 6, [0.70, 0.74, 0.78]);
-        addEllipsoid(baseWorld, 'solid', db.x - 4, db.h + 20.2, db.z, 0.48, 0.48, 0.48, 0, [0.00, 0.94, 1.00], 1.0, 6, 4);
+    }
+
+    // Step 59: Enterable Brooklyn DUMBO Empire Stores Loft, Waterfront Espresso Café, 2F Gallery & Roof Helipad (X: 475..509, Z: -217..-173)
+    {
+      const lx = 492, lz = -195, roofY = 22.4;
+      // 1F Warm Timber Loft Floor & Open Arched West Facade (5.6m entrance at Z = -197.8..-192.2!)
+      addBox(baseWorld, 'wood', lx, 0.26, lz, 33.4, 0.08, 43.4, [0.54, 0.38, 0.24], { uvTile: 4 });
+      floorZones.push({ minX: 475.5, maxX: 508.5, minZ: -216.5, maxZ: -173.5, y0: 0.24, y1: 0.24, axis: null });
+      addBox(baseWorld, 'cafeBrick', 475.4, 2.94, -207.4, 0.8, 5.4, 19.2, brickW, { collide: true, uvTile: 5 });
+      addBox(baseWorld, 'cafeBrick', 475.4, 2.94, -182.6, 0.8, 5.4, 19.2, brickW, { collide: true, uvTile: 5 });
+      addBox(baseWorld, 'marble',    475.4, 5.10, -195.0, 1.0, 1.1, 6.2,  stoneD); // Entrance arch lintel
+      addBox(baseWorld, 'solid',     474.9, 5.15, -195.0, 0.14, 0.72, 5.4, [0.98, 0.78, 0.26], { emissive: 0.92 }); // Illuminated "EMPIRE STORES LOFT" marquee
+      // Perimeter 1F Solid Brick Walls (North, South, East)
+      addBox(baseWorld, 'cafeBrick', lx, 2.94, -216.6, 34.0, 5.4, 0.8, brickW, { collide: true, uvTile: 6 });
+      addBox(baseWorld, 'cafeBrick', lx, 2.94, -173.4, 34.0, 5.4, 0.8, brickW, { collide: true, uvTile: 6 });
+      addBox(baseWorld, 'cafeBrick', 508.6, 2.94, lz, 0.8, 5.4, 44.0, brickW, { collide: true, uvTile: 6 });
+
+      // DUMBO Roasters Waterfront Espresso Bar (South-Center of 1F Loft)
+      addBox(baseWorld, 'marble', 490.5, 0.78, -181.8, 7.6, 1.08, 1.4, [0.22, 0.18, 0.16], { collide: true });
+      addBox(baseWorld, 'wood',   490.5, 1.36, -181.8, 7.9, 0.12, 1.6, [0.68, 0.46, 0.26]);
+      addBox(baseWorld, 'solid',  489.2, 1.72, -181.8, 1.3, 0.62, 0.7, [0.84, 0.68, 0.30]); // Brass espresso machine
+      addBox(baseWorld, 'solid',  490.5, 3.15, -179.4, 5.4, 1.15, 0.16, [0.10, 0.14, 0.18]); // Chalkboard menu
+      addBox(baseWorld, 'solid',  490.5, 3.85, -179.4, 4.8, 0.22, 0.18, [0.98, 0.78, 0.24], { emissive: 0.95 }); // Café glow bar
+      // Waterfront Lounge Sofas & Warm Pendant Lights overlooking the East River
+      for (const tz of [-206.0, -198.0, -188.0]) {
+        addBox(baseWorld, 'wood',  482.5, 0.68, tz, 2.4, 0.12, 1.6, [0.58, 0.38, 0.22]);
+        addCylinder(baseWorld, 'solid', 482.5, 0.38, tz, 0.12, 0.16, 0.62, 6, [0.14, 0.16, 0.18]);
+        addBox(baseWorld, 'solid', 482.5, 0.62, tz - 1.5, 2.3, 0.68, 0.85, [0.46, 0.24, 0.16]);
+        addBox(exteriorShell, 'solid', 482.5, 4.95, tz, 0.65, 0.22, 0.65, [1.0, 0.88, 0.60], { emissive: 0.95 });
+      }
+
+      // 2F Timber Loft Gallery Mezzanine (East Wing Y = 5.6m) + Industrial Steel Staircase
+      addBox(baseWorld, 'wood', 501.0, 5.52, -195.0, 14.8, 0.24, 42.2, [0.48, 0.34, 0.22], { uvTile: 4 });
+      addBox(baseWorld, 'solid', 493.7, 6.20, -195.0, 0.14, 1.10, 41.6, [0.22, 0.82, 0.94], { emissive: 0.35 }); // Glass balustrade
+      floorZones.push({ minX: 493.6, maxX: 508.2, minZ: -216.2, maxZ: -173.8, y0: 5.64, y1: 5.64, axis: null });
+      // Walkable 1F -> 2F Staircase (X = 497..501, Z = -211..-199, ascending South -> North or North -> South cleanly)
+      for (let st = 0; st < 12; st++) {
+        const sy = 0.24 + (st + 0.5) * (5.40 / 12);
+        const sz = -199.0 - st * 1.0;
+        addBox(baseWorld, 'solid', 499.0, sy, sz, 3.6, 0.22, 1.0, [0.24, 0.27, 0.32]);
+      }
+      floorZones.push({ minX: 497.0, maxX: 501.2, minZ: -211.0, maxZ: -198.5, y0: 5.64, y1: 0.24, axis: 'z' });
+      addCrate(504.5, 5.64, -206.0, 3);
+      addPickup('fiber', 504.5, 6.50, -200.0, 'DUMBO LOFT FIBER RELAY');
+
+      // Glowing Cyan Express Roof Elevator Shaft (1F Y=0.24 <-> Roof Helipad Y=22.4 at SE Corner X=504.5, Z=-177.5)
+      addBox(baseWorld, 'solid', 504.5, 2.94, -177.5, 3.2, 5.4, 3.2, [0.12, 0.17, 0.24]);
+      addBox(baseWorld, 'solid', 502.85, 2.20, -177.5, 0.14, 2.8, 1.8, [0.00, 0.94, 1.00], { emissive: 0.95 });
+
+      // Upper Facade Shell & Roof Deck (in exteriorShell so Int Cutaway reveals 1F & 2F Loft!)
+      addBox(exteriorShell, 'cafeBrick', 475.4, 14.0, lz, 0.8, 16.8, 44.0, brickW, { uvTile: 8 });
+      addBox(exteriorShell, 'cafeBrick', 508.6, 14.0, lz, 0.8, 16.8, 44.0, brickW, { uvTile: 8 });
+      addBox(exteriorShell, 'cafeBrick', lx, 14.0, -216.6, 34.0, 16.8, 0.8, brickW, { uvTile: 8 });
+      addBox(exteriorShell, 'cafeBrick', lx, 14.0, -173.4, 34.0, 16.8, 0.8, brickW, { uvTile: 8 });
+      for (let wy = 9.0; wy < roofY - 2.0; wy += 4.6) {
+        addBox(exteriorShell, 'solid', 474.94, wy, lz, 0.10, 1.85, 38.0, [1.0, 0.86, 0.56], { emissive: 0.45 });
+      }
+      // Walkable Roof Deck Slab & Safety Parapets (Y = 22.4m)
+      addBox(exteriorShell, 'marble', lx, roofY - 0.30, lz, 34.8, 0.60, 44.8, stoneD, { uvTile: 8 });
+      addBox(exteriorShell, 'cafeBrick', 475.4, roofY + 0.55, lz, 0.7, 1.1, 44.0, brickD, { collide: true });
+      addBox(exteriorShell, 'cafeBrick', 508.6, roofY + 0.55, lz, 0.7, 1.1, 44.0, brickD, { collide: true });
+      addBox(exteriorShell, 'cafeBrick', lx, roofY + 0.55, -216.6, 34.0, 1.1, 0.7, brickD, { collide: true });
+      addBox(exteriorShell, 'cafeBrick', lx, roofY + 0.55, -173.4, 34.0, 1.1, 0.7, brickD, { collide: true });
+      floorZones.push({ minX: 475.8, maxX: 508.2, minZ: -216.2, maxZ: -173.8, y0: roofY, y1: roofY, axis: null });
+
+      // Roof Elevator Penthouse Kiosk (SE Corner X=504.5, Z=-177.5, Y=22.4)
+      addBox(exteriorShell, 'solid', 504.5, roofY + 1.65, -177.5, 3.2, 3.3, 3.2, [0.14, 0.19, 0.26], { collide: true });
+      addBox(exteriorShell, 'solid', 502.85, roofY + 1.50, -177.5, 0.14, 2.4, 1.6, [0.00, 0.94, 1.00], { emissive: 0.95 });
+
+      // Iconic Illuminated DUMBO Clocktower Crown positioned on North Roof Terrace (Z = -211) leaving Helipad 100% clear!
+      addBox(exteriorShell, 'cafeBrick', 491.0, roofY + 5.6, -211.0, 10.4, 11.2, 9.6, brickD, { collide: true, uvTile: 6 });
+      addBox(exteriorShell, 'solid',     485.72, roofY + 6.0, -211.0, 0.16, 4.0, 4.0, [1.0, 0.94, 0.78], { emissive: 0.95 });
+      addBox(exteriorShell, 'solid',     491.0, roofY + 11.8, -211.0, 11.0, 1.1, 10.2, [0.22, 0.26, 0.30]);
+      addCylinder(exteriorShell, 'solid', 491.0, roofY + 15.6, -211.0, 0.12, 0.42, 6.8, 6, [0.70, 0.74, 0.78]);
+      addEllipsoid(exteriorShell, 'solid', 491.0, roofY + 19.2, -211.0, 0.46, 0.46, 0.46, 0, [0.00, 0.94, 1.00], 1.0, 6, 4);
+
+      // Illuminated Brooklyn DUMBO Roof Helipad ("H") at (491.0, 22.44, -193.0) for the 3rd Rust Minicopter!
+      const hx = 491.0, hz = -193.0, hy = roofY + 0.04;
+      addCylinder(exteriorShell, 'solid', hx, hy, hz, 6.2, 6.4, 0.08, 18, [0.15, 0.18, 0.22]);
+      addCylinder(exteriorShell, 'solid', hx, hy + 0.05, hz, 5.5, 5.5, 0.03, 18, [0.96, 0.76, 0.16], 0.55);
+      addCylinder(exteriorShell, 'solid', hx, hy + 0.06, hz, 4.9, 4.9, 0.03, 18, [0.15, 0.18, 0.22]);
+      addBox(exteriorShell, 'solid', hx - 1.5, hy + 0.07, hz, 0.55, 0.04, 4.2, [0.98, 0.84, 0.22], { emissive: 0.85 });
+      addBox(exteriorShell, 'solid', hx + 1.5, hy + 0.07, hz, 0.55, 0.04, 4.2, [0.98, 0.84, 0.22], { emissive: 0.85 });
+      addBox(exteriorShell, 'solid', hx,       hy + 0.07, hz, 3.0,  0.04, 0.55,[0.98, 0.84, 0.22], { emissive: 0.85 });
+      for (const [bx, bz] of [[-5.6, -5.6], [5.6, -5.6], [-5.6, 5.6], [5.6, 5.6]]) {
+        addEllipsoid(exteriorShell, 'solid', hx + bx, hy + 0.24, hz + bz, 0.26, 0.22, 0.26, 0, [0.00, 0.95, 1.00], 1.0, 6, 4);
       }
     }
     // DUMBO Streetlamps along Waterfront Blvd + Destination Reward Loot Crate & Bonus Tensor GPU!

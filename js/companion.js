@@ -1903,6 +1903,28 @@ const CompanionSystem = {
         showToast(`🔔 iPAD ${meta.label} CHIME PREVIEW`);
       };
     });
+
+    // Step 57: Independent Sound Volume Mixer Sliders inside Voice HUD
+    const bindMixer = (ch) => {
+      const inp = document.getElementById('mix-' + ch);
+      const valEl = document.getElementById('mix-' + ch + '-val');
+      if (!inp || typeof SoundFX === 'undefined' || !SoundFX.mixer) return;
+      const cur = Math.round((SoundFX.mixer[ch] ?? 1.0) * 100);
+      inp.value = String(cur);
+      if (valEl) valEl.textContent = `${cur}%`;
+      inp.oninput = () => {
+        const pct = Math.max(0, Math.min(150, Number(inp.value) || 0));
+        if (valEl) valEl.textContent = `${pct}%`;
+        SoundFX.setVolume(ch, pct / 100);
+      };
+    };
+    ['master', 'sfx', 'chimes', 'ambient'].forEach(bindMixer);
+
+    // Step 57: Pop-Out Second-Monitor Companion Window & Printable Session Debrief
+    const popBtn = document.getElementById('cmp-popout-btn');
+    if (popBtn) popBtn.onclick = () => this.openPopoutWindow();
+    const debBtn = document.getElementById('cmp-debrief-btn');
+    if (debBtn) debBtn.onclick = () => this.openPrintableDebrief();
     const clearUnreadBtn = document.getElementById('cmp-clear-unread');
     if (clearUnreadBtn) {
       clearUnreadBtn.onclick = () => {
@@ -1975,5 +1997,156 @@ const CompanionSystem = {
       if (dragMode) { dragMode = null; this.saveFloatRect(); }
     });
     window.addEventListener('resize', () => { if (this.mode === 'floating') this.applyFloatRect(); });
+  },
+
+  // Step 57: Live-Synced Second-Monitor Pop-Out Companion Window
+  popoutWin: null,
+  popoutTimer: null,
+  openPopoutWindow() {
+    try {
+      if (this.popoutWin && !this.popoutWin.closed) {
+        this.popoutWin.focus();
+        this.syncPopoutWindow();
+        return;
+      }
+      const w = window.open('', 'quantinvests_companion_popout', 'width=540,height=760,resizable=yes,scrollbars=yes');
+      if (!w) {
+        showToast('⚠️ Pop-up blocked by browser — allow pop-ups for this page to open the 2nd-Monitor Companion!');
+        return;
+      }
+      this.popoutWin = w;
+      w.document.open();
+      w.document.write(`<!DOCTYPE html><html><head><meta charset="utf-8"><title>QuantInvests AI Companion // 2nd Monitor HUD</title>
+<style>
+  *{box-sizing:border-box} body{margin:0;background:#060c14;color:#e2e8f0;font-family:system-ui,-apple-system,Segoe UI,sans-serif;padding:14px;display:flex;flex-direction:column;gap:10px}
+  .hdr{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid rgba(0,242,254,.35);padding-bottom:8px}
+  .badge{font-family:monospace;font-size:10px;font-weight:900;padding:3px 7px;border-radius:4px;background:rgba(0,242,254,.14);border:1px solid #00f2fe;color:#67e8f9}
+  .grid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
+  .card{background:rgba(13,22,34,.94);border:1px solid rgba(255,255,255,.11);border-radius:6px;padding:9px 10px}
+  .lbl{font-family:monospace;font-size:9.5px;color:#94a3b8;text-transform:uppercase;letter-spacing:.7px}
+  .val{font-size:15px;font-weight:900;margin-top:3px;color:#f8fafc}
+  .log{display:flex;flex-direction:column;gap:5px;max-height:310px;overflow-y:auto;font-family:monospace;font-size:11px}
+  .item{padding:6px 8px;border-radius:4px;background:rgba(255,255,255,.03);border-left:3px solid #00f2fe}
+</style></head><body>
+  <div class="hdr"><div><b style="color:#00f2fe;letter-spacing:.8px;">QUANTINVESTS AI COMPANION</b><div style="font-size:10px;color:#94a3b8;font-family:monospace;">LIVE 2ND-MONITOR TELEMETRY LINK</div></div><span id="p-time" class="badge">LIVE</span></div>
+  <div class="grid" id="p-kpis"></div>
+  <div class="card"><div class="lbl">ACTIVE OBJECTIVE &amp; MARKET REGIME</div><div id="p-mission" style="margin-top:5px;font-size:12px;line-height:1.4;"></div></div>
+  <div class="card"><div class="lbl">SURVIVAL VITALS &amp; RUST_HUMAN BIO</div><div id="p-vitals" style="margin-top:5px;font-size:11.5px;font-family:monospace;line-height:1.5;"></div></div>
+  <div class="card" style="flex:1;"><div class="lbl" style="margin-bottom:6px;">LIVE ANNOUNCEMENTS FEED</div><div id="p-log" class="log"></div></div>
+</body></html>`);
+      w.document.close();
+      this.syncPopoutWindow();
+      if (this.popoutTimer) clearInterval(this.popoutTimer);
+      this.popoutTimer = setInterval(() => this.syncPopoutWindow(), 900);
+      showToast('↗ Second-Monitor AI Companion HUD opened (live synced)!');
+    } catch (_) {
+      showToast('⚠️ Unable to open pop-out window in this browser context.');
+    }
+  },
+  syncPopoutWindow() {
+    if (!this.popoutWin || this.popoutWin.closed) {
+      if (this.popoutTimer) { clearInterval(this.popoutTimer); this.popoutTimer = null; }
+      this.popoutWin = null;
+      return;
+    }
+    try {
+      const d = this.popoutWin.document;
+      const aum = typeof RoadmapSystem !== 'undefined' ? RoadmapSystem.netWorth : 10000;
+      const rank = typeof RoadmapSystem !== 'undefined' ? RoadmapSystem.getCurrentRank().title : 'Street Intern';
+      const reg = typeof MarketEventSystem !== 'undefined' ? MarketEventSystem.getActive() : { title: 'Steady Session', effect: '1.0x' };
+      const surv = typeof SurvivalSystem !== 'undefined' ? SurvivalSystem : null;
+      const curM = typeof MissionSystem !== 'undefined' && MissionSystem.getCurrent ? MissionSystem.getCurrent() : null;
+      const engDone = typeof EngFloorSystem !== 'undefined' ? Object.keys(EngFloorSystem.done || {}).length : 0;
+      const hp = typeof player !== 'undefined' ? Math.round(player.hp) : 100;
+      const scrap = typeof player !== 'undefined' ? Math.round(player.scrap) : 0;
+      const tEl = d.getElementById('p-time');
+      if (tEl) tEl.textContent = new Date().toLocaleTimeString();
+      const kEl = d.getElementById('p-kpis');
+      if (kEl) {
+        kEl.innerHTML = `
+          <div class="card"><div class="lbl">FUND AUM</div><div class="val" style="color:#4ade80;">$${aum.toLocaleString()}</div></div>
+          <div class="card"><div class="lbl">EVOLUTION RANK</div><div class="val" style="color:#f5c841;font-size:13px;">${rank}</div></div>
+          <div class="card"><div class="lbl">SCRAP / 3F LINUX</div><div class="val" style="color:#38bdf8;">${scrap} SCRAP • ${engDone}/12</div></div>
+          <div class="card"><div class="lbl">WEATHER / TIME</div><div class="val" style="color:#c084fc;font-size:13px;">${(typeof activeWeather !== 'undefined' ? activeWeather : 'clear').toUpperCase()} • ${(typeof activePreset !== 'undefined' ? activePreset : 'overcast').toUpperCase()}</div></div>
+        `;
+      }
+      const mEl = d.getElementById('p-mission');
+      if (mEl) {
+        mEl.innerHTML = `<b style="color:#67e8f9;">${curM ? `Mission ${curM.step}: ${curM.title}` : 'Free-Roam Sovereign Empire'}</b><br><span style="color:#cbd5e1;">Regime: ${reg.title} (${reg.effect || ''})</span>`;
+      }
+      const vEl = d.getElementById('p-vitals');
+      if (vEl && surv) {
+        const tempStr = Number.isFinite(surv.bodyTemp) ? `${surv.bodyTemp.toFixed(1)}°C` : '21.0°C';
+        const beh = (typeof HumanSimSystem !== 'undefined') ? HumanSimSystem.autoBehLabel : 'Idle';
+        vEl.innerHTML = `HP: <b>${hp}/100</b> • CAL: <b>${Math.round(surv.calories)}/500</b> • H2O: <b>${Math.round(surv.hydration)}/250</b><br>TEMP: <b>${tempStr}</b> • COMFORT: <b>${Math.round(surv.comfort)}%</b> • RAD: <b>${Math.round(surv.radiation)}</b> • GEAR: <b>${surv.getGear().name}</b><br>BIO: <span style="color:#5eead4;">${beh}</span>`;
+      }
+      const lEl = d.getElementById('p-log');
+      if (lEl) {
+        lEl.innerHTML = (this.announcements || []).slice(0, 14).map(a =>
+          `<div class="item"><b>[${a.tag || 'INFO'}]</b> ${a.text || ''}</div>`
+        ).join('');
+      }
+    } catch (_) {}
+  },
+
+  // Step 57: Printable Wall Street Session Debrief Log
+  openPrintableDebrief() {
+    try {
+      const w = window.open('', 'quantinvests_debrief', 'width=820,height=920,resizable=yes,scrollbars=yes');
+      if (!w) {
+        showToast('⚠️ Pop-up blocked — allow pop-ups to open the Printable Session Debrief!');
+        return;
+      }
+      const aum = typeof RoadmapSystem !== 'undefined' ? RoadmapSystem.netWorth : 10000;
+      const rank = typeof RoadmapSystem !== 'undefined' ? RoadmapSystem.getCurrentRank().title : 'Street Intern';
+      const ms = typeof MonumentSystem !== 'undefined' ? MonumentSystem : { solved: {}, inv: {} };
+      const solvedCount = Object.values(ms.solved || {}).filter(Boolean).length;
+      const hq = typeof QuantHQSystem !== 'undefined' ? QuantHQSystem : { built: {}, getHardwareStats: () => ({ mounted: 0, vramGB: 0, tokPerSec: 0 }) };
+      const hw = hq.getHardwareStats ? hq.getHardwareStats() : { mounted: 0, vramGB: 0, tokPerSec: 0 };
+      const engDone = typeof EngFloorSystem !== 'undefined' ? Object.keys(EngFloorSystem.done || {}).length : 0;
+      const td = typeof TradeDeskSystem !== 'undefined' ? TradeDeskSystem : { history: [] };
+      const wins = (td.history || []).filter(h => h.pnl > 0).length;
+      const totalTrades = (td.history || []).length;
+      const surv = typeof SurvivalSystem !== 'undefined' ? SurvivalSystem : null;
+      const bioDump = (typeof HumanSimSystem !== 'undefined') ? HumanSimSystem.buildAssemblyReport(HumanSimSystem.getActiveSubject()) : 'HumanSimSystem offline';
+      const anns = (this.announcements || []).slice(0, 20).map(a => `<li><b>[${a.tag || 'INFO'}]</b> ${a.text || ''}</li>`).join('');
+      w.document.open();
+      w.document.write(`<!DOCTYPE html><html><head><meta charset="utf-8"><title>Wall Street 3D — Session Debrief Report</title>
+<style>
+  body{font-family:system-ui,-apple-system,Segoe UI,sans-serif;color:#0f172a;background:#f8fafc;margin:0;padding:24px;line-height:1.5}
+  .sheet{max-width:760px;margin:0 auto;background:#fff;border:1px solid #cbd5e1;border-radius:8px;padding:24px 28px}
+  h1{margin:0 0 4px;font-size:20px;color:#0f172a} h2{font-size:13px;text-transform:uppercase;letter-spacing:.8px;color:#0369a1;border-bottom:1px solid #e2e8f0;padding-bottom:4px;margin-top:18px}
+  .meta{font-family:monospace;font-size:11px;color:#64748b;margin-bottom:14px}
+  .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+  .box{background:#f1f5f9;border-radius:6px;padding:10px 12px}
+  .box small{display:block;font-family:monospace;font-size:10px;color:#475569} .box b{font-size:15px}
+  pre{background:#0f172a;color:#a7f3d0;padding:12px;border-radius:6px;font-size:11px;overflow-x:auto}
+  .noprint{margin-bottom:14px;display:flex;gap:8px}
+  .noprint button{padding:7px 14px;border-radius:5px;border:1px solid #0284c7;background:#0284c7;color:#fff;font-weight:700;cursor:pointer}
+  @media print{.noprint{display:none} body{background:#fff;padding:0} .sheet{border:none;padding:0}}
+</style></head><body><div class="sheet">
+  <div class="noprint"><button onclick="window.print()">🖨️ Print / Save as PDF</button></div>
+  <h1>QuantInvests // Wall Street 3D — Session Debrief Report</h1>
+  <div class="meta">Generated: ${new Date().toLocaleString()} • 100% Offline Fictional Simulation Telemetry</div>
+  <div class="grid">
+    <div class="box"><small>FUND AUM</small><b>$${aum.toLocaleString()}</b></div>
+    <div class="box"><small>EVOLUTION RANK</small><b>${rank}</b></div>
+    <div class="box"><small>MONUMENTS CRACKED</small><b>${solvedCount} / 5</b></div>
+    <div class="box"><small>AI HARDWARE LAB</small><b>${hw.mounted}/18 • ${hw.vramGB}GB VRAM</b></div>
+    <div class="box"><small>3F LINUX OPS</small><b>${engDone} / 12 Tasks</b></div>
+    <div class="box"><small>LIVE TRADE DESK</small><b>${totalTrades ? `${wins}/${totalTrades} Wins` : 'No Settled Trades'}</b></div>
+  </div>
+  <h2>Survival Vitals &amp; Environment</h2>
+  <p>HP: <b>${typeof player !== 'undefined' ? Math.round(player.hp) : 100}/100</b> • Calories: <b>${surv ? Math.round(surv.calories) : 380}/500</b> • Hydration: <b>${surv ? Math.round(surv.hydration) : 210}/250</b> • Body Temp: <b>${surv && Number.isFinite(surv.bodyTemp) ? surv.bodyTemp.toFixed(1) : '21.0'}°C</b> • Comfort: <b>${surv ? Math.round(surv.comfort) : 0}%</b> • Radiation: <b>${surv ? Math.round(surv.radiation) : 0}</b> • Equipped Gear: <b>${surv ? surv.getGear().name : 'Tactical'}</b></p>
+  <h2>Rust_Human ShowBodyAssembly Snapshot</h2>
+  <pre>${bioDump.replace(/</g, '&lt;')}</pre>
+  <h2>Recent AI Companion Event Log</h2>
+  <ul>${anns || '<li>No recorded session events yet.</li>'}</ul>
+</div></body></html>`);
+      w.document.close();
+      showToast('🖨️ Printable Session Debrief Report opened!');
+    } catch (_) {
+      showToast('⚠️ Unable to open printable debrief window.');
+    }
   }
 };

@@ -63,9 +63,55 @@ function resize() {
   glCanvas.width = Math.floor(window.innerWidth * dpr);
   glCanvas.height = Math.floor(window.innerHeight * dpr);
   gl.viewport(0, 0, glCanvas.width, glCanvas.height);
+  const wc = document.getElementById('weather-canvas');
+  if (wc) { wc.width = window.innerWidth; wc.height = window.innerHeight; }
   if (mapOpen) { resizeMap(); drawRustMap(); }
 }
 window.addEventListener('resize', resize); resize();
+
+// Step 58: Dynamic Manhattan Weather Particle Overlay (Rain Streaks & Winter Snowflakes)
+const WeatherFX = {
+  drops: Array.from({ length: 170 }, () => ({
+    x: Math.random(), y: Math.random(), z: 0.45 + Math.random() * 0.95, ph: Math.random() * 6.28
+  })),
+  render(dt, mode, isIndoors, isUnderground, timeSec) {
+    const cv = document.getElementById('weather-canvas');
+    if (!cv) return;
+    const ctx = cv.getContext('2d');
+    const W = cv.width, H = cv.height;
+    ctx.clearRect(0, 0, W, H);
+    if (mode === 'clear' || isUnderground) return;
+    const alphaScale = isIndoors ? 0.16 : 1.0;
+    ctx.save();
+    if (mode === 'rain') {
+      ctx.lineCap = 'round';
+      for (const d of this.drops) {
+        d.y += dt * (1.55 + d.z * 0.95);
+        d.x -= dt * (0.14 + d.z * 0.06);
+        if (d.y > 1.05) { d.y = -0.05; d.x = Math.random(); }
+        if (d.x < -0.05) d.x += 1.1;
+        const sx = d.x * W, sy = d.y * H;
+        const len = 14 + d.z * 18;
+        ctx.strokeStyle = `rgba(186, 230, 253, ${(0.22 + d.z * 0.24) * alphaScale})`;
+        ctx.lineWidth = 0.8 + d.z * 0.7;
+        ctx.beginPath(); ctx.moveTo(sx, sy); ctx.lineTo(sx - len * 0.18, sy + len); ctx.stroke();
+      }
+    } else if (mode === 'snow') {
+      for (const d of this.drops) {
+        d.y += dt * (0.12 + d.z * 0.14);
+        d.x += dt * (Math.sin(timeSec * 1.4 + d.ph) * 0.045 - 0.015);
+        if (d.y > 1.04) { d.y = -0.04; d.x = Math.random(); }
+        if (d.x < -0.04) d.x += 1.08;
+        if (d.x > 1.04) d.x -= 1.08;
+        const sx = d.x * W, sy = d.y * H;
+        const r = 1.1 + d.z * 2.1;
+        ctx.fillStyle = `rgba(241, 248, 255, ${(0.38 + d.z * 0.36) * alphaScale})`;
+        ctx.beginPath(); ctx.arc(sx, sy, r, 0, Math.PI * 2); ctx.fill();
+      }
+    }
+    ctx.restore();
+  }
+};
 
 let lastT = performance.now(), fpsF = 0, fpsT = 0, lastSubwayStop = false;
 
@@ -762,6 +808,7 @@ function frame(now) {
   gl.uniform3fv(loc.uSunGlowCol, p.sunGlowCol);
   gl.uniform1f(loc.uFogDensity, p.fogDensity); gl.uniform1f(loc.uNightFactor, p.night);
   gl.uniform1f(loc.uTime, timeSec);
+  if (loc.uWeatherWet) gl.uniform1f(loc.uWeatherWet, activeWeather === 'rain' ? 1.0 : (activeWeather === 'snow' ? -1.0 : 0.0));
   gl.uniform1i(loc.uTex, 0);
 
   for (const d of baseDraws) bindDraw(d.buf, d.tex, d.count, 1.0);
@@ -1495,6 +1542,13 @@ function frame(now) {
     else if (rx > -32.8 && rx < -7.2 && rz > -194.0 && rz < -170.0 && player.footY >= 0 && player.footY < 14) {
       roomName = player.footY > 3.0 ? 'FULTON OCULUS — UPPER VIEWING MEZZANINE' : 'FULTON TRANSIT HUB — OCULUS CONCOURSE (2·3 4·5 A·C J·Z)';
     }
+    else if (rx > 475.0 && rx < 509.0 && rz > -217.0 && rz < -173.0) {
+      roomName = player.footY >= 20.5
+        ? 'BROOKLYN DUMBO — EMPIRE STORES ROOFTOP HELIPAD (MINICOPTER)'
+        : (player.footY >= 4.5
+          ? 'BROOKLYN DUMBO — EMPIRE STORES 2F GALLERY MEZZANINE'
+          : 'BROOKLYN DUMBO — EMPIRE STORES LOFT & WATERFRONT CAFÉ (SAFE)');
+    }
     else if (player.footY > 55.0) roomName = '16F 11 WALL ROOF TERRACE (CHINOOK CRATE)';
     else if (player.footY < -7.2) {
       if (rz > 244) roomName = rx < -24 ? 'B2 SEWER — BATTERY PARK HARBOR OUTFALL CULVERT' : 'B2 SEWER — HARBOR OUTFALL SPUR';
@@ -1517,9 +1571,12 @@ function frame(now) {
     else if (rx >= 4 && rx < 24 && rz > -24 && rz <= -11) roomName = '1F NYSE GOLD VAULT (BLUE CARD)';
     else if (rx >= 4 && rx < 24 && rz > -11 && rz < 14) roomName = '1F 11 WALL SECURITY LOBBY';
   }
+  const isIndoorsNow = !!(roomName && player.footY >= -1.0 && player.footY < 50.0 && !roomName.includes('ROOF') && !roomName.includes('HELIPAD'));
   if (typeof SoundFX !== 'undefined' && SoundFX.updateAmbient) {
-    const isIndoors = !!(roomName && player.footY >= -1.0 && player.footY < 50.0);
-    SoundFX.updateAmbient(dt, rx, camMode === 'fps' ? player.footY : orbit.targetY, rz, isIndoors);
+    SoundFX.updateAmbient(dt, rx, camMode === 'fps' ? player.footY : orbit.targetY, rz, isIndoorsNow, activeWeather);
+  }
+  if (typeof WeatherFX !== 'undefined') {
+    WeatherFX.render(dt, activeWeather, isIndoorsNow, bgSub || bgSewer, timeSec);
   }
 
   let activeMon = null;

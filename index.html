@@ -4,10 +4,11 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>QuantInvests // Wall Street 3D Survival &amp; Hedge Fund Game</title>
-  <link rel="stylesheet" href="styles.css?v=67" />
+  <link rel="stylesheet" href="styles.css?v=69" />
 </head>
 <body>
   <canvas id="gl"></canvas>
+  <canvas id="weather-canvas" aria-hidden="true"></canvas>
 
   <!-- Rust Compass -->
   <div id="compass-wrap">
@@ -92,6 +93,7 @@
       </div>
       <div class="row">
         <button id="btn-fish" class="btn btn-sm" style="background:#0c4a6e; border-color:#38bdf8; color:#e0f2fe;" title="Cast Handmade Fishing Rod near Battery Harbor, piers, or RHIB [Y]">🎣 Fish [Y]</button>
+        <button id="btn-weather" class="btn btn-sm" style="background:#163044; border-color:#38bdf8; color:#e0f2fe;" title="Cycle Dynamic Manhattan Weather Overlay (Clear / Rain / Winter Snow)">⛅ Clear</button>
         <button id="btn-reset-hero" class="btn btn-sm">Hero 3/4</button>
         <button id="btn-reset-mon" class="btn btn-sm" title="Respawn crates, keycards, fuses, scientists and lock doors">Reset</button>
       </div>
@@ -196,6 +198,8 @@
       <button class="jump-btn" data-spot="substation" style="border-color:rgba(0,242,254,0.55); background:rgba(8,52,74,0.32);"><span style="color:#cffafe;">ConEd Powergrid Substation</span><span class="jump-tag" style="background:#00f2fe;color:#070b14;">GRID</span></button>
       <button class="jump-btn" data-spot="bridge"><span>Brooklyn Bridge Deck</span><span class="jump-tag" style="background:#7a5a26;color:#fff0cc;">WALK</span></button>
       <button class="jump-btn" data-spot="dumbo"><span>Brooklyn DUMBO Plaza</span><span class="jump-tag" style="background:#6d2e20;color:#ffe6d6;">DUMBO</span></button>
+      <button class="jump-btn" data-spot="dumboLoft" style="border-color:rgba(251,146,60,0.55); background:rgba(124,45,18,0.28);"><span style="color:#ffedd5;">DUMBO Empire Loft &amp; Café</span><span class="jump-tag" style="background:#ea580c;color:#fff;">LOFT</span></button>
+      <button class="jump-btn" data-spot="dumboHeli" style="border-color:rgba(250,204,21,0.55); background:rgba(120,86,12,0.28);"><span style="color:#fef9c3;">DUMBO Roof Helipad (Mini)</span><span class="jump-tag" style="background:#facc15;color:#090b0e;">HELI</span></button>
     </div>
   </div>
 
@@ -281,6 +285,7 @@
   <div id="hud-bars">
     <div id="vital-badges">
       <span id="vb-gear" class="vbadge gear">🦺 TACTICAL (20% PROJ • 10% RAD)</span>
+      <span id="vb-temp" class="vbadge temp">🌡️ 20°C</span>
       <span id="vb-comfort" class="vbadge comfort" style="display:none;">🔥 COMFORT 100%</span>
       <span id="vb-bleed" class="vbadge bleed" style="display:none;">🩸 BLEEDING 0</span>
       <span id="vb-rad" class="vbadge rad" style="display:none;">☢️ RAD 0</span>
@@ -865,6 +870,8 @@ out body; >; out skel qt;</textarea>
           <button class="cmp-voc-btn active" data-voc="quant" title="Institutional Quant Terminology">🔬 Quant</button>
           <button class="cmp-voc-btn" data-voc="retail" title="Plain-English Game Tips">🗣️ Retail</button>
         </div>
+        <button id="cmp-popout-btn" class="cmp-mini-btn green" title="Open live-synced Second-Monitor Companion HUD window">↗ Pop-Out</button>
+        <button id="cmp-debrief-btn" class="cmp-mini-btn" style="border-color:#f5c841; color:#fef3c7;" title="Open printable Wall Street Session Debrief Report">🖨️ Debrief</button>
         <button id="cmp-detach-btn" class="cmp-mini-btn cyan" title="Switch between Full iPad & Draggable Floating HUD">❐ Float HUD</button>
         <button id="cmp-close-btn" class="cmp-mini-btn rose" title="Minimize to Corner Pill [ESC / C]">✕</button>
       </div>
@@ -1022,6 +1029,15 @@ out body; >; out skel qt;</textarea>
               <button class="cmp-chime-test" data-test-chime="medium" title="Preview Medium Opportunity Tri-Chime">● Med</button>
               <button class="cmp-chime-test" data-test-chime="high" title="Preview High-Priority Milestone Fanfare">★ High</button>
               <button class="cmp-chime-test" data-test-chime="critical" title="Preview Critical Threat / Crash Red-Alert">⚠ Crit</button>
+            </div>
+          </div>
+          <div class="cmp-vgroup cmp-mixer-box" style="flex-basis:100%;">
+            <span class="cmp-vlbl">AUDIO VOLUME MIXER (MASTER • SFX • CHIMES • AMBIENT)</span>
+            <div class="cmp-mixer-grid">
+              <label class="cmp-mix-row"><span>🔊 Master</span><input id="mix-master" type="range" min="0" max="150" value="100" /><b id="mix-master-val">100%</b></label>
+              <label class="cmp-mix-row"><span>🎮 Game SFX</span><input id="mix-sfx" type="range" min="0" max="150" value="100" /><b id="mix-sfx-val">100%</b></label>
+              <label class="cmp-mix-row"><span>🔔 iPad Chimes</span><input id="mix-chimes" type="range" min="0" max="150" value="100" /><b id="mix-chimes-val">100%</b></label>
+              <label class="cmp-mix-row"><span>🎧 Ambient</span><input id="mix-ambient" type="range" min="0" max="150" value="100" /><b id="mix-ambient-val">100%</b></label>
             </div>
           </div>
         </div>
@@ -1255,13 +1271,13 @@ out body; >; out skel qt;</textarea>
   </div>
 
   <!-- Modular Zero-CDN Standalone 3D Game Scripts (works on file:// and http://) -->
-  <script src="js/graphics.js?v=66"></script>
-  <script src="js/world.js?v=67"></script>
-  <script src="js/movement.js?v=66"></script>
+  <script src="js/graphics.js?v=69"></script>
+  <script src="js/world.js?v=69"></script>
+  <script src="js/movement.js?v=69"></script>
   <script src="js/curriculum.js?v=67"></script>
-  <script src="js/story.js?v=68"></script>
+  <script src="js/story.js?v=69"></script>
   <script src="js/pipeline.js?v=68"></script>
-  <script src="js/companion.js?v=66"></script>
-  <script src="js/main.js?v=67"></script>
+  <script src="js/companion.js?v=69"></script>
+  <script src="js/main.js?v=69"></script>
 </body>
 </html>

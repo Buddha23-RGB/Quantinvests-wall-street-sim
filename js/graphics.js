@@ -81,6 +81,35 @@ const SoundFX = {
   ctx: null,
   master: null,
   enabled: true,
+  mixer: { master: 1.0, sfx: 1.0, chimes: 1.0, ambient: 1.0 },
+  loadMixer() {
+    try {
+      const raw = localStorage.getItem('wallst3d_audio_mixer_v1');
+      if (!raw) return;
+      const d = JSON.parse(raw);
+      for (const k of ['master', 'sfx', 'chimes', 'ambient']) {
+        if (Number.isFinite(d[k])) this.mixer[k] = Math.max(0, Math.min(1.5, d[k]));
+      }
+    } catch (_) {}
+  },
+  saveMixer() {
+    try { localStorage.setItem('wallst3d_audio_mixer_v1', JSON.stringify(this.mixer)); } catch (_) {}
+  },
+  setVolume(channel, val) {
+    if (!['master', 'sfx', 'chimes', 'ambient'].includes(channel)) return;
+    this.mixer[channel] = Math.max(0, Math.min(1.5, Number(val) || 0));
+    this.saveMixer();
+    this.applyMixer();
+  },
+  applyMixer() {
+    if (this.master && this.ctx) {
+      this.master.gain.setTargetAtTime(1.85 * this.mixer.master, this.ctx.currentTime, 0.04);
+    }
+    if (this.amb && this.ctx) {
+      const target = (this.ambientEnabled && this.enabled) ? (0.55 * this.mixer.ambient) : 0.0001;
+      this.amb.master.gain.setTargetAtTime(Math.max(0.0001, target), this.ctx.currentTime, 0.08);
+    }
+  },
   ensure() {
     if (!this.enabled) return null;
     try {
@@ -95,7 +124,7 @@ const SoundFX = {
         comp.attack.value = 0.003;
         comp.release.value = 0.12;
         const mg = this.ctx.createGain();
-        mg.gain.value = 1.85;
+        mg.gain.value = 1.85 * this.mixer.master;
         mg.connect(comp);
         comp.connect(this.ctx.destination);
         this.master = mg;
@@ -109,8 +138,11 @@ const SoundFX = {
     const ctx = this.ensure();
     if (ctx && ctx.state === 'suspended') ctx.resume().catch(() => {});
   },
-  tone(freq, endFreq, dur, type = 'sine', vol = 0.08, delay = 0) {
+  tone(freq, endFreq, dur, type = 'sine', vol = 0.08, delay = 0, channel = 'sfx') {
     const ctx = this.ensure(); if (!ctx) return;
+    const chGain = channel === 'chimes' ? this.mixer.chimes : this.mixer.sfx;
+    const finalVol = vol * chGain;
+    if (finalVol <= 0.0004) return;
     const schedule = () => {
       try {
         const t0 = ctx.currentTime + delay;
@@ -120,7 +152,7 @@ const SoundFX = {
         osc.frequency.setValueAtTime(freq, t0);
         if (endFreq && endFreq !== freq) osc.frequency.exponentialRampToValueAtTime(Math.max(20, endFreq), t0 + dur);
         g.gain.setValueAtTime(0.0001, t0);
-        g.gain.linearRampToValueAtTime(vol, t0 + 0.008);
+        g.gain.linearRampToValueAtTime(finalVol, t0 + 0.008);
         g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
         osc.connect(g); g.connect(this.master || ctx.destination);
         osc.start(t0); osc.stop(t0 + dur + 0.03);
@@ -188,29 +220,25 @@ const SoundFX = {
   ipadAlert(level = 'medium', delayOffset = 0) {
     const d = Math.max(0, delayOffset || 0);
     if (level === 'low') {
-      // Soft crystal glass ping (routine info / tip / track switch)
-      this.tone(1046.5, 1046.5, 0.16, 'sine',     0.15, d + 0.00);
-      this.tone(1568.0, 1568.0, 0.22, 'sine',     0.12, d + 0.08);
+      this.tone(1046.5, 1046.5, 0.16, 'sine',     0.15, d + 0.00, 'chimes');
+      this.tone(1568.0, 1568.0, 0.22, 'sine',     0.12, d + 0.08, 'chimes');
     } else if (level === 'high') {
-      // Bold ascending 4-note executive harmonic chime (major milestone / vault / squeeze / satellite)
-      this.tone(784.0,  784.0,  0.13, 'triangle', 0.20, d + 0.00);
-      this.tone(987.8,  987.8,  0.13, 'triangle', 0.21, d + 0.09);
-      this.tone(1174.7, 1174.7, 0.15, 'triangle', 0.22, d + 0.18);
-      this.tone(1568.0, 1568.0, 0.34, 'sine',     0.24, d + 0.27);
-      this.tone(784.0,  784.0,  0.34, 'sine',     0.14, d + 0.27); // Warm octave root
+      this.tone(784.0,  784.0,  0.13, 'triangle', 0.20, d + 0.00, 'chimes');
+      this.tone(987.8,  987.8,  0.13, 'triangle', 0.21, d + 0.09, 'chimes');
+      this.tone(1174.7, 1174.7, 0.15, 'triangle', 0.22, d + 0.18, 'chimes');
+      this.tone(1568.0, 1568.0, 0.34, 'sine',     0.24, d + 0.27, 'chimes');
+      this.tone(784.0,  784.0,  0.34, 'sine',     0.14, d + 0.27, 'chimes');
     } else if (level === 'critical') {
-      // Urgent dual-burst tactical red-alert klaxon ping (Flash Crash / Patrol Heli / Wounded / Radiation)
       for (const burst of [0.00, 0.26]) {
-        this.tone(932.3, 880.0, 0.11, 'square',   0.18, d + burst);
-        this.tone(622.3, 587.3, 0.14, 'sawtooth', 0.19, d + burst + 0.09);
-        this.tone(130.8, 98.0,  0.18, 'triangle', 0.24, d + burst); // Tactile low thump
+        this.tone(932.3, 880.0, 0.11, 'square',   0.18, d + burst, 'chimes');
+        this.tone(622.3, 587.3, 0.14, 'sawtooth', 0.19, d + burst + 0.09, 'chimes');
+        this.tone(130.8, 98.0,  0.18, 'triangle', 0.24, d + burst, 'chimes');
       }
-      this.tone(932.3, 622.3, 0.22, 'triangle', 0.20, d + 0.52);
+      this.tone(932.3, 622.3, 0.22, 'triangle', 0.20, d + 0.52, 'chimes');
     } else {
-      // 'medium' — Clean modern iPad rising 3-note tri-chime (GPU / HQ / Airdrop / Cargo Ship / Earnings)
-      this.tone(659.3,  659.3,  0.13, 'triangle', 0.18, d + 0.00);
-      this.tone(880.0,  880.0,  0.14, 'triangle', 0.19, d + 0.085);
-      this.tone(1108.7, 1108.7, 0.24, 'sine',     0.20, d + 0.17);
+      this.tone(659.3,  659.3,  0.13, 'triangle', 0.18, d + 0.00, 'chimes');
+      this.tone(880.0,  880.0,  0.14, 'triangle', 0.19, d + 0.085, 'chimes');
+      this.tone(1108.7, 1108.7, 0.24, 'sine',     0.20, d + 0.17, 'chimes');
     }
   },
 
@@ -257,7 +285,8 @@ const SoundFX = {
         city:   mkStem('lowpass',  190, 0.7),
         harbor: mkStem('bandpass', 460, 0.65),
         subway: mkStem('lowpass',   88, 1.4),
-        sewer:  mkStem('bandpass', 240, 2.2)
+        sewer:  mkStem('bandpass', 240, 2.2),
+        rain:   mkStem('bandpass', 1180, 0.55)
       };
       return true;
     } catch (_) { return false; }
@@ -275,7 +304,8 @@ const SoundFX = {
     if (this.amb && this.ctx) {
       const t = this.ctx.currentTime;
       this.amb.master.gain.cancelScheduledValues(t);
-      this.amb.master.gain.setTargetAtTime(this.ambientEnabled && this.enabled ? 0.55 : 0.0001, t, 0.25);
+      const ambTarget = (this.ambientEnabled && this.enabled) ? Math.max(0.0001, 0.55 * this.mixer.ambient) : 0.0001;
+      this.amb.master.gain.setTargetAtTime(ambTarget, t, 0.25);
     }
     const aBtn = document.getElementById('btn-ambient');
     if (aBtn) {
@@ -288,7 +318,7 @@ const SoundFX = {
     this.tone(f, f * 1.48, 0.065, 'sine', 0.028);
     this.tone(f * 0.72, f * 0.92, 0.09, 'sine', 0.014, 0.085);
   },
-  updateAmbient(dt, px, py, pz, inIndoors) {
+  updateAmbient(dt, px, py, pz, inIndoors, weatherMode = 'clear') {
     if (!this.ambientEnabled || !this.enabled || !this.amb || !this.ctx) return;
     if (this.ctx.state === 'suspended') return;
     const t = this.ctx.currentTime;
@@ -301,12 +331,14 @@ const SoundFX = {
     const harborG = nearWater ? (0.46 * indScale) : 0.005;
     const subG    = isSubway ? 0.65 : 0.005;
     const sewG    = isSewer ? 0.58 : 0.005;
+    const rainG   = (!isSewer && !isSubway && weatherMode === 'rain') ? (inIndoors ? 0.14 : 0.52) : 0.002;
 
-    this.amb.master.gain.setTargetAtTime(0.55, t, 0.3);
+    this.amb.master.gain.setTargetAtTime(Math.max(0.0001, 0.55 * this.mixer.ambient), t, 0.3);
     this.amb.city.gain.gain.setTargetAtTime(cityG, t, 0.35);
     this.amb.harbor.gain.gain.setTargetAtTime(harborG, t, 0.40);
     this.amb.subway.gain.gain.setTargetAtTime(subG, t, 0.35);
     this.amb.sewer.gain.gain.setTargetAtTime(sewG, t, 0.35);
+    if (this.amb.rain) this.amb.rain.gain.gain.setTargetAtTime(rainG, t, 0.35);
 
     if (isSewer) {
       this.ambDripTimer -= dt;
@@ -317,6 +349,7 @@ const SoundFX = {
     }
   }
 };
+SoundFX.loadMixer();
 
 // Unlock Web Audio context immediately on the user's very first click/tap/keypress
 ['pointerdown', 'mousedown', 'keydown', 'touchstart'].forEach(ev => {
@@ -346,7 +379,7 @@ const FS_SRC = `
   uniform vec3 uCamPos; uniform vec3 uSunDir; uniform vec3 uSunCol;
   uniform vec3 uSkyCol; uniform vec3 uGroundCol; uniform vec3 uFogCol;
   uniform vec3 uSunGlowCol;
-  uniform float uFogDensity; uniform float uNightFactor; uniform float uAlpha; uniform float uTime;
+  uniform float uFogDensity; uniform float uNightFactor; uniform float uAlpha; uniform float uTime; uniform float uWeatherWet;
   varying vec3 vWorldPos; varying vec3 vNorm; varying vec2 vUV; varying vec3 vCol; varying float vEmissive;
   void main() {
     vec4 tex = texture2D(uTex, vUV);
@@ -364,7 +397,8 @@ const FS_SRC = `
     float inFed  = step(72.0, vWorldPos.x) * step(vWorldPos.x, 116.0) * step(-135.5, vWorldPos.z) * step(vWorldPos.z, -104.5) * step(vWorldPos.y, 14.0);
     float inFul  = step(-33.5, vWorldPos.x) * step(vWorldPos.x, -6.5) * step(-194.5, vWorldPos.z) * step(vWorldPos.z, -169.5) * step(vWorldPos.y, 24.0);
     float inApt  = step(4.5, vWorldPos.x) * step(vWorldPos.x, 23.5) * step(75.5, vWorldPos.z) * step(vWorldPos.z, 96.5) * step(13.0, vWorldPos.y) * step(vWorldPos.y, 19.5);
-    float inAnyInt = max(max(inNYSE, inQIHQ), max(max(inCafe, inFed), max(inFul, inApt)));
+    float inDumbo = step(475.0, vWorldPos.x) * step(vWorldPos.x, 509.0) * step(-217.0, vWorldPos.z) * step(vWorldPos.z, -173.0) * step(vWorldPos.y, 21.8);
+    float inAnyInt = max(max(max(inNYSE, inQIHQ), inDumbo), max(max(inCafe, inFed), max(inFul, inApt)));
 
     vec3 viewDir = normalize(uCamPos - vWorldPos);
     vec3 lit;
@@ -396,7 +430,8 @@ const FS_SRC = `
                    + vec3(0.48, 0.28, 0.15) * inCafe * (1.0 - isUnderground)
                    + vec3(0.44, 0.35, 0.20) * inFed * (1.0 - isUnderground)
                    + vec3(0.36, 0.44, 0.50) * inFul * (1.0 - isUnderground)
-                   + vec3(0.44, 0.36, 0.26) * inApt;
+                   + vec3(0.44, 0.36, 0.26) * inApt
+                   + vec3(0.46, 0.34, 0.22) * inDumbo * (1.0 - isUnderground);
       vec3 subFill = vec3(0.26, 0.34, 0.36) * isSubway;
       // Subterranean B2 Brick Sewer ambient + alternating warm amber & mossy emerald tunnel lamp pools
       float sewLamp = 0.45 + 0.55 * max(cos(vWorldPos.z * 0.39), cos(vWorldPos.x * 0.39));
@@ -422,12 +457,17 @@ const FS_SRC = `
       float p2 = sin((vWorldPos.x * 0.41 - vWorldPos.z * 0.35) + p1 * 1.7);
       float puddle = smoothstep(-0.08, 0.55, p1 * 0.62 + p2 * 0.38);
       float darkSurf = 1.0 - smoothstep(0.48, 0.85, (base.r + base.g + base.b) * 0.333);
-      float wetMask = isRoadSurf * (0.24 + 0.76 * puddle) * (0.38 + 0.62 * darkSurf);
+      float rainBoost = max(0.0, uWeatherWet);
+      float snowAmt = max(0.0, -uWeatherWet);
+      float wetMask = isRoadSurf * (0.24 + 0.76 * puddle + rainBoost * 0.55) * (0.38 + 0.62 * darkSurf);
       float roadFres = pow(1.0 - ndv, 3.4);
       float sunAlign = pow(max(dot(reflect(-viewDir, n), uSunDir), 0.0), 3.0);
       vec3 roadReflCol = mix(uFogCol * 0.95, uSunGlowCol, 0.22 + 0.62 * sunAlign * (1.0 - uNightFactor * 0.68));
-      float roadSpec = pow(max(dot(n, halfV), 0.0), mix(36.0, 96.0, puddle)) * (0.42 + 0.38 * puddle) * (1.0 - uNightFactor * 0.32);
-      vec3 wetRoadGlow = (roadReflCol * roadFres * (0.34 + 0.36 * puddle) + uSunCol * roadSpec) * wetMask;
+      float roadSpec = pow(max(dot(n, halfV), 0.0), mix(36.0, 96.0, puddle)) * (0.42 + 0.38 * puddle + rainBoost * 0.45) * (1.0 - uNightFactor * 0.32);
+      vec3 wetRoadGlow = (roadReflCol * roadFres * (0.34 + 0.36 * puddle + rainBoost * 0.48) + uSunCol * roadSpec) * wetMask;
+      // Optional Winter Snow dusting on upward-facing outdoor surfaces (streets, roofs, sidewalks & bridges)
+      float snowCover = snowAmt * step(0.78, n.y) * (1.0 - isUnderground) * (1.0 - inAnyInt) * (0.35 + 0.35 * puddle);
+      base = mix(base, vec3(0.86, 0.91, 0.97), clamp(snowCover, 0.0, 0.68));
 
       // Warm lit office windows & QuantInvests teal glass glow at dusk/night
       float warmGlow = smoothstep(0.45, 0.80, tex.r - tex.b * 0.45) * (0.18 + uNightFactor * 0.92) * (1.0 - isSewer);
@@ -560,7 +600,7 @@ gl.linkProgram(prog); gl.useProgram(prog);
 
 const loc = {};
 ['aPos','aNorm','aUV','aCol','aEmissive'].forEach(k => loc[k] = gl.getAttribLocation(prog, k));
-['uVP','uTex','uCamPos','uSunDir','uSunCol','uSkyCol','uGroundCol','uFogCol','uSunGlowCol','uFogDensity','uNightFactor','uAlpha','uTime'].forEach(k => loc[k] = gl.getUniformLocation(prog, k));
+['uVP','uTex','uCamPos','uSunDir','uSunCol','uSkyCol','uGroundCol','uFogCol','uSunGlowCol','uFogDensity','uNightFactor','uAlpha','uTime','uWeatherWet'].forEach(k => loc[k] = gl.getUniformLocation(prog, k));
 
 const skyProg = gl.createProgram();
 gl.attachShader(skyProg, mkShader(gl.VERTEX_SHADER, SKY_VS_SRC));

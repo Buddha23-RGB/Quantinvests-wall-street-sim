@@ -265,6 +265,17 @@ function getInteractable() {
     consider(4.2, 86.0, 0.40, { type: 'apt-up', label: 'RIDE APARTMENT ELEVATOR UP → MY LOFT (APT 4B)' });
   }
 
+  // 10D-2. Brooklyn DUMBO Empire Stores Loft Espresso Bar & Express Roof Elevator (Y=0.24 <-> Roof Helipad Y=22.4)
+  if (Math.hypot(px - 490.5, pz - (-182.6)) < 3.8 && Math.abs(py - 0.24) < 2.2) {
+    consider(490.5, -182.6, 0.55, { type: 'dumbo-cafe', label: 'DUMBO ROASTERS — DRINK ARTISAN ESPRESSO (+20 HP, WARMTH, CAL/H2O) [E]' });
+  }
+  if (Math.hypot(px - 502.5, pz - (-177.5)) < 3.6 && Math.abs(py - 0.24) < 2.2) {
+    consider(502.5, -177.5, 0.55, { type: 'dumbo-elev-up', label: 'RIDE EXPRESS ELEVATOR UP → DUMBO ROOF HELIPAD (MINICOPTER) [E]' });
+  }
+  if (Math.hypot(px - 502.5, pz - (-177.5)) < 3.6 && py > 20.0 && py < 25.0) {
+    consider(502.5, -177.5, 0.55, { type: 'dumbo-elev-down', label: 'RIDE EXPRESS ELEVATOR DOWN → DUMBO EMPIRE STORES LOFT [E]' });
+  }
+
   // 10E. Lower Manhattan B2 Sewer Network — 9 Cross-District Manholes, Cellar Hatch, Subway Bypass & Sub-Basements!
   if (typeof SEWER_ACCESS !== 'undefined') {
     for (const acc of SEWER_ACCESS) {
@@ -485,6 +496,22 @@ function doInteract() {
     rideElevator(3.2, 0.24, 86.0, 0.35, '40 BROAD ST — GROUND FLOOR LOBBY');
   } else if (t.type === 'apt-up') {
     rideElevator(11.5, 14.0, 91.0, -0.34, '40 BROAD ST — APARTMENT 4B LOFT');
+  } else if (t.type === 'dumbo-elev-up') {
+    rideElevator(499.2, 22.4, -178.5, -1.2, 'BROOKLYN DUMBO — EMPIRE STORES ROOF HELIPAD');
+  } else if (t.type === 'dumbo-elev-down') {
+    rideElevator(499.2, 0.24, -178.5, -1.57, 'BROOKLYN DUMBO — EMPIRE STORES LOFT & CAFÉ');
+  } else if (t.type === 'dumbo-cafe') {
+    player.hp = Math.min(100, player.hp + 20);
+    player.stamina = 100;
+    if (typeof SurvivalSystem !== 'undefined') {
+      SurvivalSystem.calories = Math.min(500, SurvivalSystem.calories + 85);
+      SurvivalSystem.hydration = Math.min(250, SurvivalSystem.hydration + 65);
+      SurvivalSystem.comfort = 100;
+      if (Number.isFinite(SurvivalSystem.bodyTemp)) SurvivalSystem.bodyTemp = Math.max(SurvivalSystem.bodyTemp, 24.0);
+      SurvivalSystem.syncHUD();
+    }
+    if (typeof SoundFX !== 'undefined' && SoundFX.drink) SoundFX.drink();
+    showToast('☕ DUMBO ROASTERS WATERFRONT ESPRESSO: +20 HP, +85 CAL, +65 H2O, 100% COMFORT & WARMTH!');
   } else if (t.type === 'sewer-down' || t.type === 'sewer-up') {
     const goingDown = t.type === 'sewer-down';
     if (typeof useSewerAccess === 'function') useSewerAccess(t.acc, goingDown);
@@ -4530,6 +4557,9 @@ const SurvivalSystem = {
   radiation: 0,
   bleeding: 0,
   comfort: 0,
+  bodyTemp: 20.0,
+  lastDamageAt: -99,
+  tempWarnCd: 0,
   water: 3,
   medkits: 2,
   gearId: 'tactical',
@@ -4560,7 +4590,7 @@ const SurvivalSystem = {
   },
   reset() {
     this.calories = 380; this.hydration = 210; this.radiation = 0; this.bleeding = 0;
-    this.comfort = 0; this.water = 3; this.medkits = 2; this.wounded = false;
+    this.comfort = 0; this.bodyTemp = 20.0; this.lastDamageAt = -99; this.water = 3; this.medkits = 2; this.wounded = false;
     this.sciLootBags = [];
     this.save(); this.syncHUD();
   },
@@ -4614,6 +4644,7 @@ const SurvivalSystem = {
     const g = this.getGear();
     const prot = dmgType === 'rad' ? g.rad : g.proj;
     const dmg = rawAmt * (1.0 - prot);
+    if (dmg > 0.05) this.lastDamageAt = performance.now() * 0.001;
     player.hp = Math.max(0, player.hp - dmg);
     if (addBleed > 0) this.bleeding = Math.min(100, this.bleeding + addBleed * (1.0 - prot * 0.5));
     if (player.hp <= 10 && !this.wounded) {
@@ -4634,26 +4665,70 @@ const SurvivalSystem = {
   },
   tick(dt, activeMon) {
     if (isModalOpen() || camMode !== 'fps') { this.syncHUD(); return; }
+    const nowSec = performance.now() * 0.001;
     const g = this.getGear();
     const sprinting = !!(keys['ShiftLeft'] || keys['ShiftRight']) && Math.hypot(player.vx || 0, player.vz || 0) > 7.5;
     const sprintMult = sprinting ? 1.10 : 1.0; // Authentic Rust Nov 2026 Printed & Polished +10% sprint drain!
 
-    // 1. Gentle Calories & Hydration drain (slow enough to feel immersive, never tedious!)
-    this.calories = Math.max(0, this.calories - 0.16 * sprintMult * dt);
-    this.hydration = Math.max(0, this.hydration - 0.12 * sprintMult * dt);
+    // 1. Authentic Rust Calories & Thirst drain (Thirst drops faster than hunger!)
+    this.calories = Math.max(0, this.calories - 0.13 * sprintMult * dt);
+    this.hydration = Math.max(0, this.hydration - 0.18 * sprintMult * dt);
 
-    // 2. Comfort Calculation (Safe Zones, Apt 4B, Café Bellini, QuantInvests HQ, Zuccotti Campfire!)
+    // 2. Comfort & Environmental Body Temperature (°C) wired to Weather, Time-of-Day, Shelter & Gear Cold Rating!
     const inSafe = !!(activeMon && activeMon.safe);
     const inApt = player.x > 4.5 && player.x < 23.5 && player.z > 75.5 && player.z < 96.5 && player.footY >= 12.0;
+    const inHQ = player.x > 27.0 && player.x < 53.0 && player.z > 43.0 && player.z < 67.0 && player.footY >= 0 && player.footY < 14.2;
+    const inDumboLoft = player.x > 475.0 && player.x < 509.0 && player.z > -217.0 && player.z < -173.0 && player.footY >= 0 && player.footY < 20.0;
+    const inShelter = inSafe || inApt || inHQ || inDumboLoft;
     const nearFire = Math.hypot(player.x - (-115), player.z - (-72)) < 16;
-    let targetComfort = (inSafe || inApt) ? 100 : (nearFire ? 65 : 0);
+    const inSewer = player.footY < -7.2;
+    const inSubway = !inSewer && player.footY < -2.4;
+    const nearWater = !inShelter && !inSewer && !inSubway && (player.z > 235 || (typeof DriveSystem !== 'undefined' && DriveSystem.activeCar && DriveSystem.activeCar.category === 'water'));
+
+    let targetComfort = inShelter ? 100 : (nearFire ? 65 : 0);
     if (g.id === 'suit') targetComfort = Math.min(100, targetComfort + 35);
     this.comfort += (targetComfort - this.comfort) * Math.min(1, dt * 2.5);
-    if (this.comfort >= 40 && this.calories > 50 && this.hydration > 25 && !this.wounded && this.bleeding <= 0) {
-      player.hp = Math.min(100, player.hp + 2.2 * (this.comfort / 100) * dt);
+
+    const tod = typeof activePreset !== 'undefined' ? activePreset : 'overcast';
+    const wth = typeof activeWeather !== 'undefined' ? activeWeather : 'clear';
+    let targetTemp = tod === 'night' ? -3.0 : (tod === 'sunset' ? 17.5 : 14.0);
+    if (wth === 'rain') targetTemp -= 7.0;
+    else if (wth === 'snow') targetTemp -= 15.0;
+    if (nearWater) targetTemp -= 5.0;
+    if (inSubway) targetTemp = 12.5;
+    if (inSewer) targetTemp = 8.0;
+    if (inShelter) targetTemp = Math.max(21.5, targetTemp + 14.0);
+    if (nearFire) targetTemp = Math.max(targetTemp + 18.0, 26.0);
+    if (!inShelter && targetTemp < 16.0) {
+      targetTemp += (g.cold || 0) * 18.0; // Authentic Rust gear cold stat (Metal Plate -16% chills; Hazmat +50% insulates!)
+    }
+    targetTemp = Math.max(-18.0, Math.min(36.0, targetTemp));
+    this.bodyTemp += (targetTemp - this.bodyTemp) * Math.min(1, dt * 0.9);
+
+    // 3. Authentic Rust Healing Rules: Cal > 100, H2O > 40, Rad < 25%, Temp >= 10°C, No Bleed, >= 10s since last combat damage
+    const timeSinceDmg = nowSec - this.lastDamageAt;
+    if (this.calories > 100 && this.hydration > 40 && this.radiation < 25 && this.bodyTemp >= 10.0 && this.bleeding <= 0 && !this.wounded && timeSinceDmg >= 10.0) {
+      const calBonus = 1.0 + 0.5 * Math.min(1, Math.max(0, (this.calories - 100) / 400));
+      const comfMult = 1.0 + 6.0 * (this.comfort / 100); // Full comfort heals ~7x faster!
+      player.hp = Math.min(100, player.hp + 0.34 * calBonus * comfMult * dt);
     }
 
-    // 3. Monument Radiation (Hazmat Suit provides 100% immunity in standard monuments, matching authentic Rust!)
+    // Starvation (0 Cal), Dehydration (<25 H2O) & Freezing (<0°C) HP drain
+    if (!this.wounded) {
+      if (this.calories <= 0) player.hp = Math.max(10, player.hp - 0.45 * dt);
+      if (this.hydration < 25) player.hp = Math.max(10, player.hp - 0.65 * dt);
+      if (this.bodyTemp < 0.0) {
+        const coldDmg = Math.min(1.1, 0.35 + Math.abs(this.bodyTemp) * 0.06);
+        player.hp = Math.max(10, player.hp - coldDmg * dt);
+        this.tempWarnCd -= dt;
+        if (this.tempWarnCd <= 0) {
+          this.tempWarnCd = 18.0;
+          showToast(`🥶 FREEZING (${this.bodyTemp.toFixed(1)}°C)! Step inside HQ/Café/DUMBO Loft, visit a campfire, or swap gear [K]!`);
+        }
+      }
+    }
+
+    // 4. Monument Radiation (Hazmat Suit provides 100% immunity in standard monuments, matching authentic Rust!)
     const inRadZone = !!(activeMon && activeMon.rad > 0 && showRustProps && player.footY >= -2.5);
     if (inRadZone && g.rad < 0.99) {
       const radGain = activeMon.rad * 2.6 * (1.0 - g.rad);
@@ -4661,7 +4736,7 @@ const SurvivalSystem = {
     } else {
       this.radiation = Math.max(0, this.radiation - (inSafe ? 16.0 : 6.5) * dt);
     }
-    if (this.radiation > 8 && !this.wounded && g.rad < 0.99) {
+    if (this.radiation > 25 && !this.wounded && g.rad < 0.99) {
       player.hp = Math.max(15, player.hp - (this.radiation * 0.036) * dt);
     }
 
@@ -4702,6 +4777,12 @@ const SurvivalSystem = {
 
     const vbGear = document.getElementById('vb-gear');
     if (vbGear) vbGear.textContent = g.short;
+    const vbTemp = document.getElementById('vb-temp');
+    if (vbTemp) {
+      const tVal = Math.round(this.bodyTemp);
+      vbTemp.className = 'vbadge temp' + (this.bodyTemp < 0 ? ' freezing' : this.bodyTemp < 10 ? ' cold' : this.bodyTemp >= 24 ? ' warm' : '');
+      vbTemp.textContent = this.bodyTemp < 0 ? `🥶 ${tVal}°C FREEZING` : this.bodyTemp < 10 ? `❄️ ${tVal}°C COLD` : `🌡️ ${tVal}°C`;
+    }
     const vbComf = document.getElementById('vb-comfort');
     if (vbComf) {
       vbComf.style.display = this.comfort >= 35 ? 'inline-block' : 'none';
@@ -7209,7 +7290,9 @@ const HumanSimSystem = {
       const bpm = Math.max(48, Math.min(185, Math.round(baseBpm + this.bpmBias)));
       const resp = Math.max(10, Math.min(42, Math.round(12 + (bpm - 60) * 0.22 + (sprinting ? 6 : 0))));
       const cort = Math.max(4, Math.min(99, Math.round(18 + (100 - hp) * 0.5 + rad * 0.6 + bleed * 0.7 - comfort * 0.15 + this.cortBias)));
-      const tempC = (36.8 + (sprinting ? 0.5 : 0) + (rad * 0.015) - (gear.cold < 0 ? 0.4 : 0)).toFixed(1);
+      const tempC = (surv && Number.isFinite(surv.bodyTemp))
+        ? surv.bodyTemp.toFixed(1)
+        : (36.8 + (sprinting ? 0.5 : 0) + (rad * 0.015) - (gear.cold < 0 ? 0.4 : 0)).toFixed(1);
       const spo2 = Math.max(84, Math.min(100, Math.round(99 - rad * 0.08 - (wounded ? 6 : 0) - (100 - stam) * 0.04)));
       const held = (typeof DriveSystem !== 'undefined' && DriveSystem.activeCar)
         ? `Steering (${DriveSystem.activeCar.name})`
@@ -7477,15 +7560,16 @@ const HumanSimSystem = {
     // 6. Survival Sync Tab
     const survEl = document.getElementById('hsim-survival-panel');
     if (survEl) {
-      const canHeal = s.cal > 100 && s.hyd > 40 && s.rad < 25 && s.bleed <= 0 && !s.wounded;
+      const envT = Number(s.tempC);
+      const canHeal = s.cal > 100 && s.hyd > 40 && s.rad < 25 && envT >= 10 && s.bleed <= 0 && !s.wounded;
       survEl.innerHTML = `
         <div class="hsim-surv-card" style="border-left:3px solid #00f2c3;">
           <b style="color:#5eead4; font-family:monospace;">LIVE SURVIVAL COUPLING (${s.name})</b>
-          <div>❤️ Health: <b style="color:#4ade80;">${Math.round(s.hp)}/100</b> &nbsp;•&nbsp; ⚡ Stamina: <b style="color:#38bdf8;">${Math.round(s.stam)}%</b></div>
+          <div>❤️ Health: <b style="color:#4ade80;">${Math.round(s.hp)}/100</b> &nbsp;•&nbsp; ⚡ Stamina: <b style="color:#38bdf8;">${Math.round(s.stam)}%</b> &nbsp;•&nbsp; 🌡️ Env Temp: <b style="color:${envT < 0 ? '#ff4d5a' : envT < 10 ? '#60a5fa' : '#4ade80'};">${s.tempC}°C</b></div>
           <div>🍗 Stomach Calories: <b style="color:#fbbf24;">${Math.round(s.cal)}/500</b> &nbsp;•&nbsp; 💧 Hydration: <b style="color:#38bdf8;">${Math.round(s.hyd)}/250</b></div>
-          <div>☢️ Radiation: <b style="color:${s.rad > 10 ? '#ff4d5a' : '#4ade80'};">${Math.round(s.rad)}</b> &nbsp;•&nbsp; 🩸 Bleeding: <b style="color:${s.bleed > 0 ? '#ff4d5a' : '#4ade80'};">${Math.round(s.bleed)}</b> &nbsp;•&nbsp; 🔥 Comfort: <b style="color:#f5c841;">${Math.round(s.comfort)}%</b></div>
+          <div>☢️ Radiation: <b style="color:${s.rad > 25 ? '#ff4d5a' : '#4ade80'};">${Math.round(s.rad)}</b> &nbsp;•&nbsp; 🩸 Bleeding: <b style="color:${s.bleed > 0 ? '#ff4d5a' : '#4ade80'};">${Math.round(s.bleed)}</b> &nbsp;•&nbsp; 🔥 Comfort: <b style="color:#f5c841;">${Math.round(s.comfort)}%</b></div>
           <div style="font-family:monospace; font-size:10px; color:${canHeal ? '#4ade80' : '#fca5a5'}; margin-top:2px;">
-            Rust Healing Gate: ${canHeal ? '✓ READY (Cal > 100, H2O > 40, Low Rad, No Bleed)' : '✕ BLOCKED — Restore Calories/H2O or clear Rad/Bleeding'}
+            Rust Healing Gate: ${canHeal ? '✓ READY (Cal > 100, H2O > 40, Temp ≥ 10°C, Rad < 25, No Bleed)' : '✕ BLOCKED — Restore Calories/H2O, Warm ≥ 10°C, or clear Rad/Bleed'}
           </div>
         </div>
         <div class="hsim-surv-card" style="border-left:3px solid #f5c841;">

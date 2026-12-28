@@ -7,24 +7,20 @@ See [PROJECT_STATUS.md](PROJECT_STATUS.md) for current health & resume notes, [C
 
 ## Next Up / Resume Queue
 
-### Quick Check (`Step 56`, `?v=68`)
-- [ ] **Live Chrome/Edge Walkthrough**: Launch `http://127.0.0.1:8123/` directly in **Chrome or Edge** (`Ctrl+Shift+R`) to verify:
+### Quick Check (`Steps 56–60`, `?v=69`)
+- [ ] **Live Chrome/Edge Playtest Sweep**: Launch `http://127.0.0.1:8123/` directly in **Chrome or Edge** (`Ctrl+Shift+R`) to verify:
   - **`🧬 Bio [O]` (`HumanSimSystem`)**: Orbit the 3D hologram, click anatomical parts (`Cranium`, `Heart`, `R. Fingers`), inspect **`📜 ShowBodyAssembly`**, trigger **`360° 3D Spatial Bio-Scan`**, switch subjects (Player / NPCs), and pin the **Mini Bio-HUD**.
-  - **`[C]` → `≋ Voice HUD`**: Test all 4 boosted iPad alert chimes (`• Low`, `● Med`, `★ High`, `⚠ Crit`) & **`🎧 Amb: ON`** (note: embedded IDE preview tabs may mute browser speakers).
-  - **`HQ 3F Engineering Floor`** (`3F LINUX`): Walk the 3rd floor, press **`[E]`** on the Kernel Hub, try the 12 Linux/Pro Quant Ops tasks & **`⚡ Pro Quant Ops & Cheat Sheet`**.
-  - **`Pipeline [P]`**: Confirm it opens straight into **`3D Brain Space`**.
-  - **`Golden` / `Overcast` / `Blackout`**: Enjoy the Nano Banana look-dev WebGL1 wet-asphalt reflections, `8×` anisotropic street markings, and golden-hour aerial scattering.
+  - **`[C]` → `≋ Voice HUD` & Top Bar**: Adjust the 4 **Volume Mixer Sliders** (`Master`, `Game SFX`, `iPad Chimes`, `Ambient`), test all 4 chimes, click **`↗ Pop-Out`** (2nd-Monitor HUD) & **`🖨️ Debrief`** (Printable Report).
+  - **`⛅ Clear` / `🌧️ Rain` / `❄️ Snow`**: Cycle dynamic weather to verify rain streaks + wet-asphalt reflection boost, winter snowfall + snow dusting, and live **`#vb-temp`** cold/freezing survival temperature rules (`Metal Plate` vs `Hazmat`).
+  - **`DUMBO Empire Loft & Café` & `DUMBO Roof Helipad (Mini)`**: Walk inside Empire Stores Loft, drink waterfront espresso (`[E]`), climb to the 2F Gallery, ride the Express Roof Elevator (`[E]`), and fly the 3rd Minicopter over the East River!
+  - **`HQ 3F Engineering Floor`** (`3F LINUX`) & **`Pipeline [P]`**: Confirm `3D Brain Space` default and all 12 Linux Ops tasks.
 
-### Future v2 Exploration Ideas (Optional)
-- [ ] **Full Rust Temperature, Cold/Wetness & Strict Healing Rules**: Wire `GEAR_PRESETS[].cold` to live body temperature (`°C`), `< 0°C` cold drain, `10s` post-damage healing cooldown, starvation/dehydration damage & cooked/raw food items.
-- [ ] **Pop-Out Second-Monitor AI Companion Window**: Optional `window.open()` Companion HUD for dual-monitor setups + printable session debrief log.
-- [ ] **Enterable Brooklyn DUMBO Interior**: Open up Empire Stores Loft / Waterfront Café on the Brooklyn side of the two-bridge loop with a DUMBO Roof Helipad.
-- [ ] **Dynamic Weather Overlay**: Optional Manhattan rain / night wet-asphalt reflections / winter snow toggle alongside Overcast, Golden & Blackout.
-- [ ] **Sound Volume Mixer Sliders**: Independent master / SFX / iPad Chimes / Ambient volume sliders inside `≋ Voice HUD`.
+### All v2 Backlog Items Completed! (Ready for v3 Ideas)
+- *(All 5 v2 backlog milestones — Steps 56–60 — are now complete and checked off below!)*
 
 ---
 
-## Completed Milestones (`Steps 1–56`)
+## Completed Milestones (`Steps 1–60`)
 - [x] **Step 1 (`8c31239`)** — Isolated standalone Git baseline & `.gitignore`
 - [x] **Step 2 (`572ee9c`)** — Playtest audit polish (modal exclusivity, safe FPS spawn, horizon fog, two-row compass, sticky headers)
 - [x] **Step 3 (`cae0443`)** — Procedural sky dome, animated shimmering river water, streetlamps, night glow & NYC traffic
@@ -79,4 +75,8 @@ See [PROJECT_STATUS.md](PROJECT_STATUS.md) for current health & resume notes, [C
 - [x] **Step 53 (`ce5e876`)** — **Nano Banana Look-Dev WebGL1 Graphics & Shader Upgrade (`js/graphics.js`, `js/main.js`, `index.html`)** — Enabled `8×` anisotropic texture filtering (`EXT_texture_filter_anisotropic`), organic wet-asphalt & micro-puddle specular reflections, directional golden-hour aerial fog scattering (`uSunGlowCol`) + altitude falloff, stylized layered sunset cloud ribbons, skyscraper dark-glass Fresnel sky reflections, deeper contact AO (`0.58`) + cool shadow bounce contrast, extended Golden Hour streetlamp pools, and removed the dead legacy `isWater` fragment branch!
 - [x] **Step 54 (`04989a2`)** — **QuantInvests HQ 3F Linux & Systems Engineering Floor (`js/graphics.js`, `js/world.js`, `js/story.js`, `js/main.js`, `index.html`, `styles.css`)** — Added a dedicated walkable 3rd story (`Y = 9.0m`) inside QuantInvests HQ with 2F NE stairs, `1F ↔ 3F` Express Glass Elevator, 4 interactive engineering bays (Giant Linux File System Tree Wallboard, West Bash Dev Pod, East Production Server Blades & Central Kernel Holo-Table), 2 live 3F Systems Engineers, and `#eng-modal` (`EngFloorSystem`)!
 - [x] **Step 55 (`e7271d0`, `9830c45`)** — **Pro Quant Linux Ops Expansion, 4th Curriculum Track & 3D Pipeline Default (`js/story.js`, `js/curriculum.js`, `js/pipeline.js`, `js/main.js`, `index.html`)** — Added 15+ production sysadmin/networking commands (`free`, `ss`, `ip a`, `ping`, `curl`, `systemctl`, `journalctl`, `top`, `du`, `wc -l`, octal `chmod 600` + live `>`/`>>` file redirection), expanded 3F to **12 progressive tasks (+30% permanent HQ Yield)**, added **`⚡ Pro Quant Ops & Cheat Sheet`** tab, registered **`🐧 Linux Systems & Quant DevOps`** inside `Roadmap [T]`, and made **`3D Brain Space`** the default view for **`Pipeline [P]`** (`?v=68`)!
-- [x] **Step 56** — **3D/HUD Human Anatomy & Behavior Inspector (`HumanSimSystem`, `[O]` + Dockable Mini Bio-HUD in `js/story.js`, `js/world.js`, `js/main.js`, `index.html`, `styles.css`)** — Added an interactive orbitable/clickable 3D holographic human inspector inspired by `Rust_Human` (X-Ray organs, live BPM-synced ECG, Gear shell, Pose modes), full `struct Human` tree (`Head`/`Torso`/`Hands`/`Legs`) & `ShowBodyAssembly` dump, live **Survival Sync** tab, 18 actions across 6 `HumanBehavior` categories, Player/NPC subject switcher, live 3D holographic Bio-Scan ring in Lower Manhattan, and a dockable **Mini Bio-HUD**!
+- [x] **Step 56 (`751f6ee`)** — **3D/HUD Human Anatomy & Behavior Inspector (`HumanSimSystem`, `[O]` + Dockable Mini Bio-HUD in `js/story.js`, `js/world.js`, `js/main.js`, `index.html`, `styles.css`)** — Added an interactive orbitable/clickable 3D holographic human inspector inspired by `Rust_Human` (X-Ray organs, live BPM-synced ECG, Gear shell, Pose modes), full `struct Human` tree (`Head`/`Torso`/`Hands`/`Legs`) & `ShowBodyAssembly` dump, live **Survival Sync** tab, 18 actions across 6 `HumanBehavior` categories, Player/NPC subject switcher, live 3D holographic Bio-Scan ring in Lower Manhattan, and a dockable **Mini Bio-HUD**!
+- [x] **Step 57** — **Independent Sound Volume Mixer Sliders (`≋ Voice HUD`), Pop-Out Second-Monitor AI Companion Window & Printable Session Debrief (`js/graphics.js`, `js/companion.js`, `index.html`, `styles.css`)** — Added 4 persisted mixer sliders (`Master`, `Game SFX`, `iPad Chimes`, `City Ambient`), **`↗ Pop-Out`** live-synced second-monitor HUD window, and **`🖨️ Debrief`** printable/PDF session summary report!
+- [x] **Step 58** — **Dynamic Manhattan Weather Overlay (`⛅ Clear` / `🌧️ Rain` / `❄️ Snow`) + Wet-Asphalt/Snow Shader Boost & Rain Ambience (`js/graphics.js`, `js/movement.js`, `js/main.js`, `index.html`, `styles.css`)** — Added `#weather-canvas` precipitation streaks/snowflakes, `uWeatherWet` shader boost (amplified rain puddles & winter snow frosting on outdoor surfaces), and a live Rain stem in `SoundFX.amb`!
+- [x] **Step 59** — **Enterable Brooklyn DUMBO Empire Stores Loft, Waterfront Espresso Café, 2F Gallery & Illuminated Roof Helipad + 3rd Minicopter (`js/world.js`, `js/movement.js`, `js/story.js`, `js/main.js`, `index.html`)** — Opened the centerpiece DUMBO Empire Stores building into a 2-story enterable waterfront café/loft with `[E]` espresso bar, Express Roof Elevator to the illuminated `"H"` Roof Helipad (`Y = 22.4m`), and a 3rd drivable Rust Minicopter (`12` total drivable vehicles)!
+- [x] **Step 60** — **Full Rust Temperature (`°C`), Cold/Wetness & Strict Healing / Starvation / Dehydration Rules (`js/story.js`, `index.html`, `styles.css`)** — Wired `GEAR_PRESETS[].cold`, weather/time-of-day/harbor chill & indoor/campfire warmth to `#vb-temp`, `< 0°C` freezing drain, `10s` post-damage healing cooldown, `~7×` comfort scaling, faster thirst drain, and live `HumanSimSystem` sync (`?v=69`)!
