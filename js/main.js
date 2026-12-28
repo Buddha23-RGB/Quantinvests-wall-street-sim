@@ -71,16 +71,24 @@ window.addEventListener('resize', resize); resize();
 
 // Step 58: Dynamic Manhattan Weather Particle Overlay (Rain Streaks & Winter Snowflakes)
 const WeatherFX = {
+  _dirty: false,
   drops: Array.from({ length: 170 }, () => ({
     x: Math.random(), y: Math.random(), z: 0.45 + Math.random() * 0.95, ph: Math.random() * 6.28
   })),
   render(dt, mode, isIndoors, isUnderground, timeSec) {
     const cv = document.getElementById('weather-canvas');
     if (!cv) return;
+    if (mode === 'clear' || isUnderground) {
+      if (this._dirty) {
+        cv.getContext('2d').clearRect(0, 0, cv.width, cv.height);
+        this._dirty = false;
+      }
+      return;
+    }
+    this._dirty = true;
     const ctx = cv.getContext('2d');
     const W = cv.width, H = cv.height;
     ctx.clearRect(0, 0, W, H);
-    if (mode === 'clear' || isUnderground) return;
     const alphaScale = isIndoors ? 0.16 : 1.0;
     ctx.save();
     if (mode === 'rain') {
@@ -392,7 +400,7 @@ function drawVehicleInterior(car, timeSec) {
     const lHelm = rhibRimPt(wAng + 0.12, 0.17), rHelm = rhibRimPt(wAng + Math.PI - 0.12, 0.17);
     addEllipsoid(cabG, 'solid', lHelm[0], lHelm[1], lHelm[2], 0.04, 0.035, 0.04, car.yaw, glove, 0, 6, 4);
     addEllipsoid(cabG, 'solid', rHelm[0], rHelm[1], rHelm[2], 0.04, 0.035, 0.04, car.yaw, glove, 0, 6, 4);
-    if (cab.length) { gl.bindBuffer(gl.ARRAY_BUFFER, dynBuf); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(cab), gl.DYNAMIC_DRAW); bindDraw(dynBuf, TEX.solid, cab.length / 12, 1.0); }
+    if (cab.length) drawDynamic(dynBuf, cab, TEX.solid, 1.0);
     return;
   }
 
@@ -419,7 +427,7 @@ function drawVehicleInterior(car, timeSec) {
     // Overhead Spinning Rotor Blades visible above the open roll cage!
     const [mhx, mhy, mhz] = wp3(0, 2.48, -0.55);
     addBox(cabG, 'solid', mhx, mhy, mhz, 6.4, 0.05, 0.28, [0.12, 0.14, 0.18], { rotY: car.rotorAngle || 0 });
-    if (cab.length) { gl.bindBuffer(gl.ARRAY_BUFFER, dynBuf); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(cab), gl.DYNAMIC_DRAW); bindDraw(dynBuf, TEX.solid, cab.length / 12, 1.0); }
+    if (cab.length) drawDynamic(dynBuf, cab, TEX.solid, 1.0);
     return;
   }
 
@@ -546,16 +554,8 @@ function drawVehicleInterior(car, timeSec) {
   addBox(cabG, 'solid', psx, psy, psz, 0.48, 0.62, 0.16, leather, { rotY: car.yaw });
   addEllipsoid(cabG, 'solid', psx, psy + 0.40, psz, 0.15, 0.12, 0.08, car.yaw, leather, 0, 7, 4);
 
-  if (cab.length) {
-    gl.bindBuffer(gl.ARRAY_BUFFER, dynBuf);
-    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(cab), gl.DYNAMIC_DRAW);
-    bindDraw(dynBuf, TEX.solid, cab.length / 12, 1.0);
-  }
-  if (scr.length) {
-    gl.bindBuffer(gl.ARRAY_BUFFER, dynBuf);
-    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(scr), gl.DYNAMIC_DRAW);
-    bindDraw(dynBuf, TEX.qiScreen, scr.length / 12, 1.0);
-  }
+  if (cab.length) drawDynamic(dynBuf, cab, TEX.solid, 1.0);
+  if (scr.length) drawDynamic(dynBuf, scr, TEX.qiScreen, 1.0);
 }
 
 // Sculpted Anatomical First-Person Forearms, Fingered Gloved Hands & Live QuantInvests AI iPad!
@@ -688,13 +688,8 @@ function drawFPSViewmodel(camPos, activeYaw, pitch, timeSec, ms) {
 
   if (vm.length) {
     gl.clear(gl.DEPTH_BUFFER_BIT);
-    gl.bindBuffer(gl.ARRAY_BUFFER, dynBuf);
-    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(vm), gl.DYNAMIC_DRAW);
-    bindDraw(dynBuf, TEX.solid, vm.length / 12, 1.0);
-    if (scr.length && TEX.ipadScreen) {
-      gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(scr), gl.DYNAMIC_DRAW);
-      bindDraw(dynBuf, TEX.ipadScreen, scr.length / 12, 1.0);
-    }
+    drawDynamic(dynBuf, vm, TEX.solid, 1.0);
+    if (scr.length && TEX.ipadScreen) drawDynamic(dynBuf, scr, TEX.ipadScreen, 1.0);
   }
 }
 
@@ -794,6 +789,7 @@ function frame(now) {
   gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
   if (!bgSub) drawSkyDome(camPos, camTgt, p, timeSec);
   gl.useProgram(prog);
+  resetMainDrawState();
   gl.enable(gl.DEPTH_TEST); gl.disable(gl.CULL_FACE);
 
   const nearClip = (typeof DriveSystem !== 'undefined' && DriveSystem.activeCar && !player.thirdPerson) ? 0.12 : 0.25;
@@ -905,10 +901,11 @@ function frame(now) {
     });
   }
 
-  // Patrolling Hostile Hazmat Scientists (Full Articulated Rust Hazmat Suit + Oxygen Tanks + Rifle!)
-  if (showRustProps) {
+  // Patrolling Hostile Hazmat Scientists (Distance & Underground Culled for 60 FPS!)
+  const camX = camPos[0], camZ = camPos[2];
+  if (showRustProps && !bgSewer) {
     for (const s of NPCSystem.scientists) {
-      if (!s.alive) continue;
+      if (!s.alive || Math.hypot(s.x - camX, s.z - camZ) > 180) continue;
       const yawS = Math.atan2(s.bx - s.ax, s.bz - s.az) + (s.dir < 0 ? Math.PI : 0);
       drawRustHumanoid(dynG, s.x, s.y, s.z, yawS, {
         isHazmat: true,
@@ -928,8 +925,9 @@ function frame(now) {
   }
 
   // Café Bellini Wall Street Mobsters (Don Sal, Marco & Vinny — Pinstripe Suits, Crimson Ties & Fedoras!)
-  if (NPCSystem.mobsters) {
+  if (NPCSystem.mobsters && !bgSub && !bgSewer) {
     for (const m of NPCSystem.mobsters) {
+      if (Math.hypot(m.x - camX, m.z - camZ) > 155) continue;
       const rotM = m.patrol ? (Math.atan2(m.bx - m.ax, m.bz - m.az) + (m.dir < 0 ? Math.PI : 0)) : m.rotY;
       drawRustHumanoid(dynG, m.x, m.y, m.z, rotM, {
         isMobster: true,
@@ -946,8 +944,9 @@ function frame(now) {
     }
   }
   // QuantInvests.com HQ Quantitative Analysts & 2F Glass Catwalk Operators (Ref #1 & #2!)
-  if (NPCSystem.hqTraders) {
+  if (NPCSystem.hqTraders && !bgSub && !bgSewer) {
     for (const q of NPCSystem.hqTraders) {
+      if (Math.hypot(q.x - camX, q.z - camZ) > 145) continue;
       const rotQ = q.patrol ? (Math.atan2(q.bx - q.ax, q.bz - q.az) + (q.dir < 0 ? Math.PI : 0)) : q.rotY;
       drawRustHumanoid(dynG, q.x, q.y, q.z, rotQ, {
         stride: q.patrol ? Math.sin(timeSec * 5.4 + q.x) * 0.60 : 0,
@@ -1054,6 +1053,9 @@ function frame(now) {
     lastSubwayStop = atPlatform;
     window.subwayTrainState = { x: trainX, atPlatform };
 
+    // Skip rebuilding underground B1 subway meshes when on street/upper floors in FPS!
+    const drawSubwayNow = (camMode !== 'fps') || (player.footY < 1.5 && player.footY > -7.2);
+    if (drawSubwayNow) {
     // Live 3-Aspect Track Signal Bulbs at West & East Tunnel Mouths (Green=Clear, Yellow=Approaching/Boarding, Red=Departing!)
     const sigCol = (cyc >= 10.5 && cyc < 16.5) ? [1.0, 0.16, 0.12] : (cyc < 10.5 ? [1.0, 0.80, 0.14] : [0.14, 0.98, 0.45]);
     const sigY   = (cyc >= 10.5 && cyc < 16.5) ? -2.85 : (cyc < 10.5 ? -3.20 : -3.55);
@@ -1099,14 +1101,16 @@ function frame(now) {
       addEllipsoid(dynG, 'solid', trainX + 20.48, -5.22, 9.32, 0.14, 0.20, 0.20, 0, [1.0, 0.16, 0.12], 1.0, 7, 4);
       addEllipsoid(dynG, 'solid', trainX + 20.48, -5.22, 10.88, 0.14, 0.20, 0.20, 0, [1.0, 0.16, 0.12], 1.0, 7, 4);
     }
+    }
   }
 
-  // Live Changing NYC Traffic Signals (12s Wall St E-W vs Broad St N-S cycle!)
-  {
+  // Live Changing NYC Traffic Signals (Culled when underground in B1/B2!)
+  if (!bgSub && !bgSewer) {
     const phase = timeSec % 12.0;
     const ewState = phase < 5.0 ? 'G' : phase < 6.0 ? 'Y' : 'R';
     const nsState = phase < 6.0 ? 'R' : phase < 11.0 ? 'G' : 'Y';
     for (const s of TRAFFIC_SIGNALS) {
+      if (Math.hypot(s.x - camX, s.z - camZ) > 220) continue;
       const st = s.axis === 'ew' ? ewState : nsState;
       const tx = s.x + s.armDx, tz = s.z + s.armDz;
       const bulbY = st === 'R' ? 5.82 : st === 'Y' ? 5.45 : 5.08;
@@ -1118,21 +1122,25 @@ function frame(now) {
     }
   }
 
-  // Ambient Realistic NYC Traffic Stream (Yellow Cabs, Black SUVs, MTA Buses & Box Trucks)
-  for (const tr of TRAFFIC_LANES) {
-    const dx = tr.x2 - tr.x1, dz = tr.z2 - tr.z1, len = Math.hypot(dx, dz) || 1;
-    const t = ((timeSec * tr.spd) / len + tr.phase) % 1.0;
-    const vx = tr.x1 + dx * t, vz = tr.z1 + dz * t;
-    const rotY = Math.atan2(dx, dz);
-    drawVehicle(dynG, vx, tr.y, vz, rotY, tr.type);
+  // Ambient Realistic NYC Traffic Stream (Distance & Underground Culled for 60 FPS!)
+  if (!bgSub && !bgSewer) {
+    for (const tr of TRAFFIC_LANES) {
+      const dx = tr.x2 - tr.x1, dz = tr.z2 - tr.z1, len = Math.hypot(dx, dz) || 1;
+      const t = ((timeSec * tr.spd) / len + tr.phase) % 1.0;
+      const vx = tr.x1 + dx * t, vz = tr.z1 + dz * t;
+      if (Math.hypot(vx - camX, vz - camZ) > 260) continue;
+      const rotY = Math.atan2(dx, dz);
+      drawVehicle(dynG, vx, tr.y, vz, rotY, tr.type);
+    }
   }
 
-  // Live Drivable NYC Land, Water & Air Vehicles (Cars, Harbor RHIB Speedboat & Rust Minicopters!)
-  if (typeof DRIVABLE_CARS !== 'undefined') {
+  // Live Drivable NYC Land, Water & Air Vehicles (Distance & Underground Culled!)
+  if (typeof DRIVABLE_CARS !== 'undefined' && !bgSub && !bgSewer) {
     const activeCar = (typeof DriveSystem !== 'undefined') ? DriveSystem.activeCar : null;
     for (const car of DRIVABLE_CARS) {
       const isCockpit = (car === activeCar && camMode === 'fps' && !player.thirdPerson);
       if (isCockpit) continue; // Rendered with detailed 3D interior cockpit instead of opaque exterior windshield!
+      if (car !== activeCar && car.category !== 'air' && Math.hypot(car.x - camX, car.z - camZ) > 260) continue;
       if (car.type === 'rhib') {
         drawSculptedRHIB(dynG, car.x, car.y, car.z, car.yaw, {
           speed: car.speed, pitchTilt: car.pitchTilt, rollTilt: car.rollTilt, timeSec
@@ -1373,11 +1381,7 @@ function frame(now) {
     addBox(dynG, 'solid', sb.x, sb.y + 0.22, sb.z, 0.72, 0.14, 0.44, [0.84, 0.86, 0.82], { rotY: sb.yaw || 0 });
   }
 
-  if (dyn.length) {
-    gl.bindBuffer(gl.ARRAY_BUFFER, dynBuf);
-    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(dyn), gl.DYNAMIC_DRAW);
-    bindDraw(dynBuf, TEX.solid, dyn.length / 12, 1.0);
-  }
+  if (dyn.length) drawDynamic(dynBuf, dyn, TEX.solid, 1.0);
 
   // Animated Live Scrolling LED Stock Ticker Marquees (NYSE Exterior Portico, NYSE 2F Balcony & QuantInvests HQ)
   {
@@ -1399,11 +1403,7 @@ function frame(now) {
     // 3. QuantInvests.com HQ North Street Marquee facing Wall St & NYSE
     pushTicker(31.0, 49.0, 5.15, 6.05, 42.75, -1);
 
-    if (tv.length) {
-      gl.bindBuffer(gl.ARRAY_BUFFER, dynBuf);
-      gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(tv), gl.DYNAMIC_DRAW);
-      bindDraw(dynBuf, TEX.ticker, tv.length / 12, 1.0);
-    }
+    if (tv.length) drawDynamic(dynBuf, tv, TEX.ticker, 1.0);
   }
 
   // Waypoint Light Beam + Pulsing 3D Destination Target Ring + Soft Translucent ConEd Street & B2 Sewer Steam
@@ -1419,9 +1419,7 @@ function frame(now) {
       const pulseR = 1.05 + Math.sin(timeSec * 4.5) * 0.22;
       addCylinder({ solid: bv }, 'solid', activeWaypoint.x, wy + 0.18, activeWaypoint.z, pulseR, pulseR, 0.14, 14, bc, 1.0);
       addBox({ solid: bv }, 'solid', activeWaypoint.x, wy + 2.0 + Math.sin(timeSec * 3.8) * 0.24, activeWaypoint.z, 0.45, 0.45, 0.45, bc, { rotY: timeSec * 2.2, emissive: 1.0 });
-      gl.bindBuffer(gl.ARRAY_BUFFER, dynBuf);
-      gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(bv), gl.DYNAMIC_DRAW);
-      bindDraw(dynBuf, TEX.solid, bv.length / 12, 0.28);
+      drawDynamic(dynBuf, bv, TEX.solid, 0.28);
     }
     const sv = [], svG = { solid: sv };
     const steamVents = inSewerNow
@@ -1439,11 +1437,7 @@ function frame(now) {
         addBox(svG, 'solid', sx + driftX, wy, sz + driftZ, szW, szW * 0.72, szW, sCol, { rotY: timeSec * 0.35 + wi, emissive: 0.22 });
       }
     }
-    if (sv.length) {
-      gl.bindBuffer(gl.ARRAY_BUFFER, dynBuf);
-      gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(sv), gl.DYNAMIC_DRAW);
-      bindDraw(dynBuf, TEX.solid, sv.length / 12, inSewerNow ? 0.18 : 0.22);
-    }
+    if (sv.length) drawDynamic(dynBuf, sv, TEX.solid, inSewerNow ? 0.18 : 0.22);
     // Translucent World Event Smoke Plumes (Purple Supply Signals / Airdrops, Satellite Wreck Smoke & Patrol Heli Spotlight!)
     if (!inSewerNow && typeof WorldEventSystem !== 'undefined') {
       const evV = [], evG = { solid: evV };
@@ -1473,11 +1467,7 @@ function frame(now) {
         addLimbSegment(evG, 'solid', [hl.x, hl.y - 1.2, hl.z], [hl.spotX, 0.2, hl.spotZ], 0.6, 12.0, 10, beamCol, 1.0);
         addCylinder(evG, 'solid', hl.spotX, 0.28, hl.spotZ, 12.0, 12.0, 0.12, 14, beamCol, 1.0);
       }
-      if (evV.length) {
-        gl.bindBuffer(gl.ARRAY_BUFFER, dynBuf);
-        gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(evV), gl.DYNAMIC_DRAW);
-        bindDraw(dynBuf, TEX.solid, evV.length / 12, 0.24);
-      }
+      if (evV.length) drawDynamic(dynBuf, evV, TEX.solid, 0.24);
     }
     gl.depthMask(true); gl.disable(gl.BLEND);
   }
@@ -1493,9 +1483,7 @@ function frame(now) {
       const hv = [];
       addBox({ solid: hv }, 'solid', b.cx, b.cy, b.cz, b.rx * 2 + 0.04, b.ry * 2 + 0.04, b.rz * 2 + 0.04, hit.empty ? [0.98, 0.80, 0.24] : [0.00, 0.96, 1.00], { emissive: 1.0 });
       gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA); gl.depthMask(false);
-      gl.bindBuffer(gl.ARRAY_BUFFER, dynBuf);
-      gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(hv), gl.DYNAMIC_DRAW);
-      bindDraw(dynBuf, TEX.solid, hv.length / 12, pulse);
+      drawDynamic(dynBuf, hv, TEX.solid, pulse);
       gl.depthMask(true); gl.disable(gl.BLEND);
     }
   }

@@ -2,7 +2,7 @@
 
 **Last Updated:** 2026-12-28  
 **Repository:** `quantinvests-wall-street-3d` *(MIT Open-Source — zero external CDNs, zero backend dependencies, 100% fictional mock telemetry)*  
-**Current Milestone:** **Steps 1–60 Complete (`?v=69`) — Full v2 Backlog Complete: Audio Volume Mixer + 2nd-Monitor Pop-Out & Printable Debrief, Dynamic Rain/Snow Weather Overlay & Shader Boost, Enterable Brooklyn DUMBO Empire Stores Loft + Roof Helipad (3rd Minicopter), Full Rust Temperature/Cold & Healing Rules, 3D/HUD Human Anatomy & Behavior Inspector (`[O]`), & 3F Linux Engineering Floor!**  
+**Current Milestone:** **Steps 1–61 Complete (`?v=70`) — Nano Banana Look-Dev & 60-FPS WebGL1 Optimization Pass (Zero-GC `drawDynamic()` scratch buffer, `bindDraw()` state cache, distance/underground culling, rain neon puddle reflections, snow haze, DUMBO panoramic windows & dual beacons) + Full v2 Backlog Complete!**  
 **Runtime & Security Verification:**
 - All `8` classic JS modules (`graphics.js`, `world.js`, `movement.js`, `curriculum.js`, `story.js`, `pipeline.js`, `companion.js`, `main.js`) pass `node -c` with zero errors.
 - Full IP, secret, and external-CDN audit passed (`0` API keys, `0` credentials, `0` private endpoints, `0` proprietary trading algorithms).
@@ -49,9 +49,10 @@
     - **Step 58:** **Dynamic Manhattan Weather Overlay** (`⛅ Clear` / `🌧️ Rain` / `❄️ Snow`, `#weather-canvas` streaks/flakes, `uWeatherWet` wet-asphalt reflection boost & snow dusting, plus procedural Rain ambient audio stem).
     - **Step 59:** **Enterable Brooklyn DUMBO Empire Stores Loft, Waterfront Espresso Bar (`[E]`), 2F Gallery Mezzanine, Express Roof Elevator (`[E]`) & Illuminated Roof Helipad (`Y = 22.4m`)** with a **3rd Drivable Rust Minicopter** (`heli_dumbo_mini`, `12` total drivable vehicles).
     - **Step 60:** **Full Rust Temperature (`°C`), Cold/Wetness & Strict Healing / Starvation / Dehydration Rules** wiring `GEAR_PRESETS[].cold`, weather/time-of-day/shelter/campfire temperatures (`#vb-temp`), freezing `< 0°C` drain, `10s` post-damage healing cooldown, `~7×` comfort heal multiplier, and live sync into `HumanSimSystem`.
+  - **Step 61 (Complete — Nano Banana Look-Dev & 60-FPS WebGL1 Optimization Pass, `?v=70`):** Replaced all 10 per-frame `Float32Array` allocations with reusable `drawDynamic()` + `bufferSubData()`, added `bindDraw()` texture/alpha/attrib state caching, added distance & underground culling for traffic/subway/NPCs + idle `WeatherFX` canvas skip, mirrored cyan HQ neon & streetlamp pools into rainy wet-asphalt puddles, refined winter snow mist/frost, and upgraded DUMBO Empire Stores Loft with panoramic mullioned riverfront windows, timber ceiling rafters, and dual cyan+amber roof helipad beacons!
   - **Resume Handoff (see [TODO.md](TODO.md)):**
-    1. All `Steps 1–60` (and every item in the v2 backlog) are complete, verified (`ALL_JS_OK`, 0 missing DOM IDs), and synced at `?v=69`.
-    2. Start local server (`npx serve -l 8123 .` or `python -m http.server 8123`) and hard-refresh **http://127.0.0.1:8123/** directly in **Chrome/Edge** (`Ctrl+Shift+R`) to playtest all new Steps 56–60 features!
+    1. All `Steps 1–61` are complete, verified (`ALL_JS_OK`, `0` per-frame `Float32Array` allocations in `js/main.js`), and synced at `?v=70`.
+    2. Start local server (`npx serve -l 8123 .` or `python -m http.server 8123`) and hard-refresh **http://127.0.0.1:8123/** directly in **Chrome/Edge** (`Ctrl+Shift+R`) to playtest all Steps 56–61 features & optimizations!
 
 ## 3. Quick Launch & Community Onboarding
 - **Play Offline:** Double-click `index.html`.

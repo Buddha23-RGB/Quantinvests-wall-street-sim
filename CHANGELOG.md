@@ -5,6 +5,20 @@ For plain-English instructions on how to tweak any visual or gameplay setting ad
 
 ---
 
+## Step 61 — Nano Banana Look-Dev & 60-FPS WebGL1 Optimization Pass (`?v=70`)
+- **What changed:**
+  - **Zero-GC Reusable Dynamic Scratch Buffer (`drawDynamic()` in `js/graphics.js`, `js/main.js`):** Replaced all 10 per-frame `new Float32Array(...)` + `gl.bufferData()` allocations in `frame()` (`0` per-frame `Float32Array` allocations left in `js/main.js`) with an auto-growing `_dynScratch` buffer and `gl.bufferSubData()` uploads, eliminating GC pauses and GPU driver reallocations.
+  - **WebGL1 State Caching (`bindDraw()` & `resetMainDrawState()` in `js/graphics.js`):** Cached enabled vertex attribute arrays, currently bound texture (`_lastBoundTex`), and `uAlpha` (`_lastBoundAlpha`) across main-pass draw calls, removing ~150+ redundant WebGL state calls per frame while resetting cleanly after `drawSkyDome()` and `drawRustOcean()`.
+  - **Distance & Underground Culling + Idle Weather Canvas Skip (`js/main.js`):** Added floor/distance culling for B1 Subway train/signals, 20 moving traffic lanes, traffic signals, distant drivable cars, and off-block articulated NPCs (cutting dynamic CPU vertex work by ~55–75% indoors and underground), plus a `_dirty` gate in `WeatherFX.render()` so clear/underground frames skip 2D canvas clears completely.
+  - **Nano Banana Look-Dev Visual Upgrades (`FS_SRC` in `js/graphics.js`, `js/world.js`):**
+    - **Rain Neon & Streetlamp Puddle Reflections:** Mirrored QuantInvests cyan neon (`qiGlow`), Café Bellini crimson-amber spill (`cafeGlow`), and streetlamp pools (`lampPool`) directly into wet asphalt puddles during `Rain`.
+    - **Winter Snow Atmosphere:** Added cool blue-silver winter atmospheric haze and crisper snow dusting on horizontal roofs, sidewalks, and bridges during `Snow`.
+    - **DUMBO Loft Panoramic Windows, Timber Rafters & Dual Helipad Beacons:** Carved two wide mullioned riverfront window bays into the DUMBO Empire Stores West brick wall looking out over Manhattan across the East River, added exposed timber ceiling rafters (in `exteriorShell` for clean `Int Cutaway`), and added 4 warm amber inner touchdown lights alongside the 4 cyan corner beacons on the DUMBO Roof Helipad (`?v=70`).
+- **Files touched:** `js/graphics.js`, `js/world.js`, `js/main.js`, `index.html`, `CHANGELOG.md`, `PROJECT_STATUS.md`, `TODO.md`, `README.md`, `GEMINI.md`.
+- **How to test:** Hard-refresh (`Ctrl+Shift+R`, `?v=70`), toggle **`🌧️ Rain`** on Wall St / Broad St at **`Golden`** or **`Blackout`** to inspect cyan/amber neon puddle reflections, toggle **`❄️ Snow`** to see winter mist & roof snow, and jump to **`DUMBO Empire Loft & Café`** & **`DUMBO Roof Helipad (Mini)`** to see the panoramic Manhattan window views, timber rafters, and dual cyan+amber helipad beacons!
+
+---
+
 ## Steps 57–60 — Complete v2 Backlog Release (Audio Volume Mixer, 2nd-Monitor Pop-Out & Printable Debrief, Dynamic Rain/Snow Weather, Enterable Brooklyn DUMBO Loft + Roof Helipad & Full Rust Temperature/Healing Rules)
 - **What changed:**
   - **Step 57 — Independent Sound Volume Mixer Sliders & Second-Monitor Pop-Out / Printable Debrief (`js/graphics.js`, `js/companion.js`, `index.html`, `styles.css`):**

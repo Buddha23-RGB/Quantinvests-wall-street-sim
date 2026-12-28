@@ -7,7 +7,7 @@ See [PROJECT_STATUS.md](PROJECT_STATUS.md) for current health & resume notes, [C
 
 ## Next Up / Resume Queue
 
-### Quick Check (`Steps 56–60`, `?v=69`)
+### Quick Check (`Steps 56–61`, `?v=70`)
 - [ ] **Live Chrome/Edge Playtest Sweep**: Launch `http://127.0.0.1:8123/` directly in **Chrome or Edge** (`Ctrl+Shift+R`) to verify:
   - **`🧬 Bio [O]` (`HumanSimSystem`)**: Orbit the 3D hologram, click anatomical parts (`Cranium`, `Heart`, `R. Fingers`), inspect **`📜 ShowBodyAssembly`**, trigger **`360° 3D Spatial Bio-Scan`**, switch subjects (Player / NPCs), and pin the **Mini Bio-HUD**.
   - **`[C]` → `≋ Voice HUD` & Top Bar**: Adjust the 4 **Volume Mixer Sliders** (`Master`, `Game SFX`, `iPad Chimes`, `Ambient`), test all 4 chimes, click **`↗ Pop-Out`** (2nd-Monitor HUD) & **`🖨️ Debrief`** (Printable Report).
@@ -20,7 +20,7 @@ See [PROJECT_STATUS.md](PROJECT_STATUS.md) for current health & resume notes, [C
 
 ---
 
-## Completed Milestones (`Steps 1–60`)
+## Completed Milestones (`Steps 1–61`)
 - [x] **Step 1 (`8c31239`)** — Isolated standalone Git baseline & `.gitignore`
 - [x] **Step 2 (`572ee9c`)** — Playtest audit polish (modal exclusivity, safe FPS spawn, horizon fog, two-row compass, sticky headers)
 - [x] **Step 3 (`cae0443`)** — Procedural sky dome, animated shimmering river water, streetlamps, night glow & NYC traffic
@@ -79,4 +79,5 @@ See [PROJECT_STATUS.md](PROJECT_STATUS.md) for current health & resume notes, [C
 - [x] **Step 57** — **Independent Sound Volume Mixer Sliders (`≋ Voice HUD`), Pop-Out Second-Monitor AI Companion Window & Printable Session Debrief (`js/graphics.js`, `js/companion.js`, `index.html`, `styles.css`)** — Added 4 persisted mixer sliders (`Master`, `Game SFX`, `iPad Chimes`, `City Ambient`), **`↗ Pop-Out`** live-synced second-monitor HUD window, and **`🖨️ Debrief`** printable/PDF session summary report!
 - [x] **Step 58** — **Dynamic Manhattan Weather Overlay (`⛅ Clear` / `🌧️ Rain` / `❄️ Snow`) + Wet-Asphalt/Snow Shader Boost & Rain Ambience (`js/graphics.js`, `js/movement.js`, `js/main.js`, `index.html`, `styles.css`)** — Added `#weather-canvas` precipitation streaks/snowflakes, `uWeatherWet` shader boost (amplified rain puddles & winter snow frosting on outdoor surfaces), and a live Rain stem in `SoundFX.amb`!
 - [x] **Step 59** — **Enterable Brooklyn DUMBO Empire Stores Loft, Waterfront Espresso Café, 2F Gallery & Illuminated Roof Helipad + 3rd Minicopter (`js/world.js`, `js/movement.js`, `js/story.js`, `js/main.js`, `index.html`)** — Opened the centerpiece DUMBO Empire Stores building into a 2-story enterable waterfront café/loft with `[E]` espresso bar, Express Roof Elevator to the illuminated `"H"` Roof Helipad (`Y = 22.4m`), and a 3rd drivable Rust Minicopter (`12` total drivable vehicles)!
-- [x] **Step 60** — **Full Rust Temperature (`°C`), Cold/Wetness & Strict Healing / Starvation / Dehydration Rules (`js/story.js`, `index.html`, `styles.css`)** — Wired `GEAR_PRESETS[].cold`, weather/time-of-day/harbor chill & indoor/campfire warmth to `#vb-temp`, `< 0°C` freezing drain, `10s` post-damage healing cooldown, `~7×` comfort scaling, faster thirst drain, and live `HumanSimSystem` sync (`?v=69`)!
+- [x] **Step 60 (`bb094be`)** — **Full Rust Temperature (`°C`), Cold/Wetness & Strict Healing / Starvation / Dehydration Rules (`js/story.js`, `index.html`, `styles.css`)** — Wired `GEAR_PRESETS[].cold`, weather/time-of-day/harbor chill & indoor/campfire warmth to `#vb-temp`, `< 0°C` freezing drain, `10s` post-damage healing cooldown, `~7×` comfort scaling, faster thirst drain, and live `HumanSimSystem` sync!
+- [x] **Step 61** — **Nano Banana Look-Dev & 60-FPS WebGL1 Optimization Pass (`js/graphics.js`, `js/world.js`, `js/main.js`, `index.html`, `?v=70`)** — Zero-GC reusable `drawDynamic()` scratch buffer (`0` per-frame `Float32Array` allocs), `bindDraw()` WebGL state caching, distance/underground culling for traffic/subway/NPCs, idle `WeatherFX` canvas skip, rain neon & streetlamp puddle reflections, cool winter snow haze, and DUMBO Loft panoramic riverfront windows + timber rafters + dual cyan/amber roof helipad beacons!

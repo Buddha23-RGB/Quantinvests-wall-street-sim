@@ -1116,13 +1116,29 @@ function buildManhattanWorld() {
     // Step 59: Enterable Brooklyn DUMBO Empire Stores Loft, Waterfront Espresso Café, 2F Gallery & Roof Helipad (X: 475..509, Z: -217..-173)
     {
       const lx = 492, lz = -195, roofY = 22.4;
-      // 1F Warm Timber Loft Floor & Open Arched West Facade (5.6m entrance at Z = -197.8..-192.2!)
+      // 1F Warm Timber Loft Floor & Open Arched West Facade w/ Two Panoramic Riverfront Window Bays (Nano Banana Look-Dev!)
       addBox(baseWorld, 'wood', lx, 0.26, lz, 33.4, 0.08, 43.4, [0.54, 0.38, 0.24], { uvTile: 4 });
       floorZones.push({ minX: 475.5, maxX: 508.5, minZ: -216.5, maxZ: -173.5, y0: 0.24, y1: 0.24, axis: null });
-      addBox(baseWorld, 'cafeBrick', 475.4, 2.94, -207.4, 0.8, 5.4, 19.2, brickW, { collide: true, uvTile: 5 });
-      addBox(baseWorld, 'cafeBrick', 475.4, 2.94, -182.6, 0.8, 5.4, 19.2, brickW, { collide: true, uvTile: 5 });
+      // West Brick Piers framing the 5.6m center entrance + North (-211..-201) & South (-189..-179) panoramic windows!
+      addBox(baseWorld, 'cafeBrick', 475.4, 2.94, -214.0, 0.8, 5.4, 6.0, brickW, { collide: true, uvTile: 4 });
+      addBox(baseWorld, 'cafeBrick', 475.4, 2.94, -199.4, 0.8, 5.4, 3.2, brickW, { collide: true, uvTile: 4 });
+      addBox(baseWorld, 'cafeBrick', 475.4, 2.94, -190.6, 0.8, 5.4, 3.2, brickW, { collide: true, uvTile: 4 });
+      addBox(baseWorld, 'cafeBrick', 475.4, 2.94, -176.0, 0.8, 5.4, 6.0, brickW, { collide: true, uvTile: 4 });
+      // Panoramic Window Sills, Headers & Crisp Dark-Iron Mullions overlooking Manhattan across the East River!
+      for (const wz of [-206.0, -184.0]) {
+        addBox(baseWorld, 'cafeBrick', 475.4, 0.72, wz, 0.8, 0.96, 10.0, brickW, { collide: true, uvTile: 4 });
+        addBox(baseWorld, 'cafeBrick', 475.4, 5.14, wz, 0.8, 1.00, 10.0, brickW, { uvTile: 4 });
+        addBox(baseWorld, 'solid',     475.4, 2.92, wz, 0.14, 0.10, 10.0, [0.12, 0.15, 0.18]);
+        for (const mz of [-3.3, 0.0, 3.3]) {
+          addBox(baseWorld, 'solid',   475.4, 2.92, wz + mz, 0.14, 3.45, 0.10, [0.12, 0.15, 0.18]);
+        }
+      }
       addBox(baseWorld, 'marble',    475.4, 5.10, -195.0, 1.0, 1.1, 6.2,  stoneD); // Entrance arch lintel
       addBox(baseWorld, 'solid',     474.9, 5.15, -195.0, 0.14, 0.72, 5.4, [0.98, 0.78, 0.26], { emissive: 0.92 }); // Illuminated "EMPIRE STORES LOFT" marquee
+      // Exposed Warm Timber Ceiling Rafters across 1F Waterfront Café (visible from inside, pops off cleanly in Cutaway!)
+      for (let rz = -212.0; rz <= -178.0; rz += 5.5) {
+        addBox(exteriorShell, 'wood', 484.5, 5.36, rz, 17.5, 0.26, 0.34, [0.34, 0.22, 0.13]);
+      }
       // Perimeter 1F Solid Brick Walls (North, South, East)
       addBox(baseWorld, 'cafeBrick', lx, 2.94, -216.6, 34.0, 5.4, 0.8, brickW, { collide: true, uvTile: 6 });
       addBox(baseWorld, 'cafeBrick', lx, 2.94, -173.4, 34.0, 5.4, 0.8, brickW, { collide: true, uvTile: 6 });
@@ -1197,6 +1213,10 @@ function buildManhattanWorld() {
       addBox(exteriorShell, 'solid', hx,       hy + 0.07, hz, 3.0,  0.04, 0.55,[0.98, 0.84, 0.22], { emissive: 0.85 });
       for (const [bx, bz] of [[-5.6, -5.6], [5.6, -5.6], [-5.6, 5.6], [5.6, 5.6]]) {
         addEllipsoid(exteriorShell, 'solid', hx + bx, hy + 0.24, hz + bz, 0.26, 0.22, 0.26, 0, [0.00, 0.95, 1.00], 1.0, 6, 4);
+      }
+      // Warm Amber Inner Touchdown Lights framing the "H" pad (Nano Banana Dusk Helipad Look-Dev!)
+      for (const [ax, az] of [[0, -5.8], [0, 5.8], [-5.8, 0], [5.8, 0]]) {
+        addEllipsoid(exteriorShell, 'solid', hx + ax, hy + 0.20, hz + az, 0.22, 0.18, 0.22, 0, [1.00, 0.76, 0.20], 1.0, 6, 4);
       }
     }
     // DUMBO Streetlamps along Waterfront Blvd + Destination Reward Loot Crate & Bonus Tensor GPU!

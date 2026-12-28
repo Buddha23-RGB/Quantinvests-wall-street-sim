@@ -449,26 +449,6 @@ const FS_SRC = `
       vec3 glassRefl = mix(uSkyCol, uSunGlowCol, 0.34 * (1.0 - uNightFactor * 0.62)) * (0.10 + fres * 0.52) * isGlassPane;
       float glassSpec = pow(max(dot(n, halfV), 0.0), 56.0) * 0.36 * isGlassPane;
 
-      // Step 53: Wet-asphalt specular sheen & organic micro-puddle sunset/sky reflections on outdoor streets & bridge decks
-      float isRoadY = step(-0.15, vWorldPos.y) * step(vWorldPos.y, 0.14);
-      float isBridgeY = step(14.5, vWorldPos.y) * step(vWorldPos.y, 16.8) * step(140.0, vWorldPos.x);
-      float isRoadSurf = max(isRoadY, isBridgeY) * step(0.92, n.y) * (1.0 - isUnderground) * (1.0 - inAnyInt);
-      float p1 = sin(vWorldPos.x * 0.16 + sin(vWorldPos.z * 0.12) * 1.45) * cos(vWorldPos.z * 0.18 - cos(vWorldPos.x * 0.11) * 1.25);
-      float p2 = sin((vWorldPos.x * 0.41 - vWorldPos.z * 0.35) + p1 * 1.7);
-      float puddle = smoothstep(-0.08, 0.55, p1 * 0.62 + p2 * 0.38);
-      float darkSurf = 1.0 - smoothstep(0.48, 0.85, (base.r + base.g + base.b) * 0.333);
-      float rainBoost = max(0.0, uWeatherWet);
-      float snowAmt = max(0.0, -uWeatherWet);
-      float wetMask = isRoadSurf * (0.24 + 0.76 * puddle + rainBoost * 0.55) * (0.38 + 0.62 * darkSurf);
-      float roadFres = pow(1.0 - ndv, 3.4);
-      float sunAlign = pow(max(dot(reflect(-viewDir, n), uSunDir), 0.0), 3.0);
-      vec3 roadReflCol = mix(uFogCol * 0.95, uSunGlowCol, 0.22 + 0.62 * sunAlign * (1.0 - uNightFactor * 0.68));
-      float roadSpec = pow(max(dot(n, halfV), 0.0), mix(36.0, 96.0, puddle)) * (0.42 + 0.38 * puddle + rainBoost * 0.45) * (1.0 - uNightFactor * 0.32);
-      vec3 wetRoadGlow = (roadReflCol * roadFres * (0.34 + 0.36 * puddle + rainBoost * 0.48) + uSunCol * roadSpec) * wetMask;
-      // Optional Winter Snow dusting on upward-facing outdoor surfaces (streets, roofs, sidewalks & bridges)
-      float snowCover = snowAmt * step(0.78, n.y) * (1.0 - isUnderground) * (1.0 - inAnyInt) * (0.35 + 0.35 * puddle);
-      base = mix(base, vec3(0.86, 0.91, 0.97), clamp(snowCover, 0.0, 0.68));
-
       // Warm lit office windows & QuantInvests teal glass glow at dusk/night
       float warmGlow = smoothstep(0.45, 0.80, tex.r - tex.b * 0.45) * (0.18 + uNightFactor * 0.92) * (1.0 - isSewer);
       float tealGlow = smoothstep(0.45, 0.85, tex.g + tex.b * 0.7 - tex.r * 1.6) * (0.20 + uNightFactor * 0.95) * (1.0 - isSewer);
@@ -479,15 +459,36 @@ const FS_SRC = `
       float onBroad = exp(-pow((vWorldPos.x + 6.0) * 0.052, 2.0)) * step(10.0, vWorldPos.z) * step(vWorldPos.z, 135.0);
       float onDumbo = exp(-pow((vWorldPos.x - 458.0) * 0.048, 2.0)) * step(-275.0, vWorldPos.z) * step(vWorldPos.z, -110.0);
       float lampPulse = 0.54 + 0.46 * cos(vWorldPos.x * 0.175) * cos(vWorldPos.z * 0.175);
-      vec3 lampPool = vec3(0.46, 0.32, 0.15) * max(max(onWall, onBroad), onDumbo) * lampPulse * duskAmt;
+      vec3 lampPool = vec3(0.46, 0.32, 0.15) * max(max(onWall, onBroad), onDumbo) * lampPulse * max(duskAmt, max(0.0, uWeatherWet) * 0.42);
 
-      // Soft QuantInvests #00F2FE Electric Cyan plaza neon rim wash at dusk/night
+      // Soft QuantInvests #00F2FE Electric Cyan plaza neon rim wash at dusk/night/rain
       float qiDist = length(vWorldPos.xz - vec2(40.0, 46.0));
-      vec3 qiGlow = vec3(0.0, 0.38, 0.45) * exp(-qiDist * 0.055) * (0.22 + uNightFactor * 0.82) * (1.0 - isUnderground);
+      vec3 qiGlow = vec3(0.0, 0.38, 0.45) * exp(-qiDist * 0.055) * (0.22 + uNightFactor * 0.82 + max(0.0, uWeatherWet) * 0.35) * (1.0 - isUnderground);
 
       // Warm crimson-amber neon & patio spill outside Café Bellini (SW corner of Broad & Wall)
       float cafeDist = length(vWorldPos.xz - vec2(-23.0, 56.0));
-      vec3 cafeGlow = vec3(0.48, 0.22, 0.10) * exp(-cafeDist * 0.065) * (0.28 + uNightFactor * 0.78) * (1.0 - isUnderground);
+      vec3 cafeGlow = vec3(0.48, 0.22, 0.10) * exp(-cafeDist * 0.065) * (0.28 + uNightFactor * 0.78 + max(0.0, uWeatherWet) * 0.30) * (1.0 - isUnderground);
+
+      // Step 53 + Nano Banana Optimization: Wet-asphalt specular sheen, neon/streetlamp puddle reflections & winter snow dusting
+      float isRoadY = step(-0.15, vWorldPos.y) * step(vWorldPos.y, 0.14);
+      float isBridgeY = step(14.5, vWorldPos.y) * step(vWorldPos.y, 16.8) * step(140.0, vWorldPos.x);
+      float isRoadSurf = max(isRoadY, isBridgeY) * step(0.92, n.y) * (1.0 - isUnderground) * (1.0 - inAnyInt);
+      float p1 = sin(vWorldPos.x * 0.16 + sin(vWorldPos.z * 0.12) * 1.45) * cos(vWorldPos.z * 0.18 - cos(vWorldPos.x * 0.11) * 1.25);
+      float p2 = sin((vWorldPos.x * 0.41 - vWorldPos.z * 0.35) + p1 * 1.7);
+      float puddle = smoothstep(-0.08, 0.55, p1 * 0.62 + p2 * 0.38);
+      float darkSurf = 1.0 - smoothstep(0.48, 0.85, (base.r + base.g + base.b) * 0.333);
+      float rainBoost = max(0.0, uWeatherWet);
+      float snowAmt = max(0.0, -uWeatherWet);
+      float wetMask = isRoadSurf * (0.24 + 0.76 * puddle + rainBoost * 0.55) * (0.38 + 0.62 * darkSurf);
+      float roadFres = pow(1.0 - ndv, 3.2);
+      float sunAlign = pow(max(dot(reflect(-viewDir, n), uSunDir), 0.0), 3.0);
+      vec3 roadReflCol = mix(uFogCol * 0.95, uSunGlowCol, 0.22 + 0.62 * sunAlign * (1.0 - uNightFactor * 0.68));
+      vec3 neonPuddleRefl = (lampPool * 1.35 + qiGlow * 2.15 + cafeGlow * 1.55) * (0.35 + 0.65 * puddle) * (0.35 + rainBoost * 0.95);
+      float roadSpec = pow(max(dot(n, halfV), 0.0), mix(36.0, 96.0, puddle)) * (0.42 + 0.38 * puddle + rainBoost * 0.48) * (1.0 - uNightFactor * 0.30);
+      vec3 wetRoadGlow = ((roadReflCol + neonPuddleRefl) * roadFres * (0.34 + 0.36 * puddle + rainBoost * 0.50) + neonPuddleRefl * 0.24 + uSunCol * roadSpec) * wetMask;
+      // Optional Winter Snow dusting on upward-facing outdoor surfaces (streets, roofs, sidewalks & bridges)
+      float snowCover = snowAmt * step(0.76, n.y) * (1.0 - isUnderground) * (1.0 - inAnyInt) * (0.42 + 0.38 * puddle);
+      base = mix(base, vec3(0.88, 0.93, 0.99), clamp(snowCover, 0.0, 0.76));
 
       vec3 sunTerm = uSunCol * ndl * (1.0 - isUnderground * 0.90);
       lit = base * (ambient * (1.0 - isUnderground * 0.62) + sunTerm + intFill + subFill + sewerFill + lampPool + qiGlow + cafeGlow)
@@ -501,9 +502,10 @@ const FS_SRC = `
 
     float dist = length(uCamPos - vWorldPos);
     float fDens = mix(mix(uFogDensity, 0.008, isSubway), 0.014, isSewer);
-    // Step 53: Directional Golden-Hour Aerial Perspective & gentle altitude fog falloff
+    // Step 53 + Nano Banana: Directional Golden-Hour Aerial Perspective + Cool Blue-Silver Winter Snow Mist
     float sunView = max(dot(-viewDir, uSunDir), 0.0);
     vec3 atmFogCol = mix(uFogCol, uSunGlowCol * 0.94, pow(sunView, 3.2) * 0.48 * (1.0 - uNightFactor * 0.78));
+    atmFogCol = mix(atmFogCol, vec3(0.72, 0.80, 0.90), max(0.0, -uWeatherWet) * (0.30 - uNightFactor * 0.16));
     vec3 fCol = mix(mix(atmFogCol, vec3(0.05, 0.07, 0.09), isSubway), vec3(0.03, 0.055, 0.048), isSewer);
     float hFade = mix(mix(1.0, 0.74, smoothstep(10.0, 115.0, max(0.0, vWorldPos.y))), 1.0, isUnderground);
     float fogF = 1.0 - exp(-pow(dist * fDens * hFade, 1.55));
@@ -644,6 +646,7 @@ function drawSkyDome(camPos, camTgt, preset, timeSec) {
   gl.drawArrays(gl.TRIANGLES, 0, 6);
   gl.disableVertexAttribArray(skyLoc.aQuad);
   gl.depthMask(true);
+  resetMainDrawState();
   gl.enable(gl.DEPTH_TEST);
   gl.useProgram(prog);
 }
@@ -1001,6 +1004,7 @@ function drawRustOcean(vp, camPos, preset, timeSec) {
   if (oceanLoc.aOceanXZ >= 0) gl.disableVertexAttribArray(oceanLoc.aOceanXZ);
   if (oceanLoc.aShoreDist >= 0) gl.disableVertexAttribArray(oceanLoc.aShoreDist);
   gl.useProgram(prog);
+  resetMainDrawState();
 }
 
 function mat4Perspective(fovy, aspect, near, far) {
@@ -2189,16 +2193,63 @@ function uploadGroup(group, addToBase = true) {
   return draws;
 }
 
+// Step 61 (Nano Banana Optimization): WebGL1 State Caching & Zero-GC Reusable Dynamic Scratch Buffer
+let _mainAttribsEnabled = false;
+let _lastBoundTex = null;
+let _lastBoundAlpha = -1;
+let _dynScratch = new Float32Array(32768);
+let _dynGpuCapacity = 0;
+
+function resetMainDrawState() {
+  _mainAttribsEnabled = false;
+  _lastBoundTex = null;
+  _lastBoundAlpha = -1;
+}
+
 function bindDraw(buf, tex, count, alpha = 1.0) {
-  gl.bindTexture(gl.TEXTURE_2D, tex);
+  if (tex !== _lastBoundTex) {
+    gl.bindTexture(gl.TEXTURE_2D, tex);
+    _lastBoundTex = tex;
+  }
   gl.bindBuffer(gl.ARRAY_BUFFER, buf);
-  gl.enableVertexAttribArray(loc.aPos);      gl.vertexAttribPointer(loc.aPos, 3, gl.FLOAT, false, 48, 0);
-  gl.enableVertexAttribArray(loc.aNorm);     gl.vertexAttribPointer(loc.aNorm, 3, gl.FLOAT, false, 48, 12);
-  gl.enableVertexAttribArray(loc.aUV);       gl.vertexAttribPointer(loc.aUV, 2, gl.FLOAT, false, 48, 24);
-  gl.enableVertexAttribArray(loc.aCol);      gl.vertexAttribPointer(loc.aCol, 3, gl.FLOAT, false, 48, 32);
-  gl.enableVertexAttribArray(loc.aEmissive); gl.vertexAttribPointer(loc.aEmissive, 1, gl.FLOAT, false, 48, 44);
-  gl.uniform1f(loc.uAlpha, alpha);
+  if (!_mainAttribsEnabled) {
+    gl.enableVertexAttribArray(loc.aPos);
+    gl.enableVertexAttribArray(loc.aNorm);
+    gl.enableVertexAttribArray(loc.aUV);
+    gl.enableVertexAttribArray(loc.aCol);
+    gl.enableVertexAttribArray(loc.aEmissive);
+    _mainAttribsEnabled = true;
+  }
+  gl.vertexAttribPointer(loc.aPos, 3, gl.FLOAT, false, 48, 0);
+  gl.vertexAttribPointer(loc.aNorm, 3, gl.FLOAT, false, 48, 12);
+  gl.vertexAttribPointer(loc.aUV, 2, gl.FLOAT, false, 48, 24);
+  gl.vertexAttribPointer(loc.aCol, 3, gl.FLOAT, false, 48, 32);
+  gl.vertexAttribPointer(loc.aEmissive, 1, gl.FLOAT, false, 48, 44);
+  if (alpha !== _lastBoundAlpha) {
+    gl.uniform1f(loc.uAlpha, alpha);
+    _lastBoundAlpha = alpha;
+  }
   gl.drawArrays(gl.TRIANGLES, 0, count);
+}
+
+// Zero-GC Dynamic Upload Helper (reuses _dynScratch & gl.bufferSubData to avoid 600+/sec Float32Array allocations!)
+function drawDynamic(buf, arr, tex, alpha = 1.0) {
+  const n = arr.length;
+  if (!n) return;
+  if (n > _dynScratch.length) {
+    let nextCap = _dynScratch.length;
+    while (nextCap < n) nextCap *= 2;
+    _dynScratch = new Float32Array(nextCap);
+  }
+  for (let i = 0; i < n; i++) _dynScratch[i] = arr[i];
+  gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+  if (n > _dynGpuCapacity) {
+    _dynGpuCapacity = _dynScratch.length;
+    gl.bufferData(gl.ARRAY_BUFFER, _dynScratch, gl.DYNAMIC_DRAW);
+  } else {
+    gl.bufferSubData(gl.ARRAY_BUFFER, 0, _dynScratch.subarray(0, n));
+  }
+  bindDraw(buf, tex, n / 12, alpha);
 }
 
 // =========================================================================
