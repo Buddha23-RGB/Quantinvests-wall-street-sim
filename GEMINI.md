@@ -14,7 +14,7 @@ Welcome! This file gives Gemini (and any AI coding assistant) the exact architec
   - `docs/ADD_CURRICULUM_SUBJECT.md` — Schema & 15 zero-code `WORLD_TRIGGERS` for adding learning tracks
   - `docs/AI_COMPANION_IPAD.md` — AI Companion iPad OS internals
   - `docs/PERSONAL_AI_HARDWARE_BLUEPRINT.md` — 26-item 4-tier Personal AI hardware specs
-  - `PROJECT_STATUS.md` & `TODO.md` — Current completed milestones (`Steps 1–55`) & open backlog
+  - `PROJECT_STATUS.md` & `TODO.md` — Current completed milestones (`Steps 1–56`) & open backlog
 
 ---
 
@@ -28,7 +28,7 @@ All 8 scripts share global scope in this exact order — keep helper definitions
 | 2 | `js/world.js` | Lower Manhattan orthogonal 16-road grid (`ROADS`) + Chambers St, Battery Loop & continuous two-bridge Brooklyn DUMBO loop, `HERO_EXCLUSIONS`, `SIDEWALK_CUTOUTS`, `MONUMENTS`, `SPOTS`, `SEWER_ACCESS`, enterable landmarks (Apt 4B, NYSE, Café Bellini, 3-Story QuantHQ w/ 2F Glass Catwalk & 3F Linux Engineering Floor, Fed Vault, Fulton Oculus, NYPD, FDNY, ConEd Substation, B1 Subway, 622m B2 Sewers), `buildRustHeroCompounds()`, 32-landmark Offline FiDi GeoJSON Importer, Official NYC Planning `G`-key 2D Blueprint Map, `isModalOpen()` / `closeAllModals()` |
 | 3 | `js/movement.js` | `RUST_MOVE` physics (walk/sprint/crouch/air-control/free-look/coyote-time/smooth stairs), `HEAD_GLANCE`, `player` & `orbit` state, `getFloorHeight()`, `collidesAt()`, `computeCamera()`, `DRIVABLE_CAR_SPAWNS` & `DriveSystem` (Land cars, Harbor RHIB Speedboat, Minicopters & Low-Grade Fuel `[R]`) |
 | 4 | `js/curriculum.js` | Plug-and-play `CurriculumRegistry`, `registerCurriculumSubject()`, 15 `WORLD_TRIGGERS`, 4 built-in tracks (Finance / Coding / Personal AI Hardware / Linux Systems & Quant DevOps), JSON import/export |
-| 5 | `js/story.js` | `STORY_MISSIONS` & `MissionSystem`, `MonumentSystem`, `NPCSystem` (Mobsters + Hazmats + HQ Analysts & 3F Engineers), `StoryDialogue` & `VOICE_CAST`, `BriefcaseSystem` (`[Tab]`/`[I]`), `SurvivalSystem` & `GEAR_PRESETS`, `WorldEventSystem` (Airdrop, Cargo Ship, Patrol Heli, Satellite), `PowerGridSystem`, `FishingSystem`, `SafehouseSystem`, `QuantHQSystem`, `TradeDeskSystem`, `SubwayPicker`, `EngFloorSystem` (3F Linux Bash Terminal & 12 Tasks), `MarketEventSystem`, `SaveSystem`, `getInteractable()` / `doInteract()` |
+| 5 | `js/story.js` | `STORY_MISSIONS` & `MissionSystem`, `MonumentSystem`, `NPCSystem` (Mobsters + Hazmats + HQ Analysts & 3F Engineers), `StoryDialogue` & `VOICE_CAST`, `BriefcaseSystem` (`[Tab]`/`[I]`), `SurvivalSystem` & `GEAR_PRESETS`, `HumanSimSystem` (`[O]` 3D Anatomy & Behavior Inspector + Mini Bio-HUD), `WorldEventSystem` (Airdrop, Cargo Ship, Patrol Heli, Satellite), `PowerGridSystem`, `FishingSystem`, `SafehouseSystem`, `QuantHQSystem`, `TradeDeskSystem`, `SubwayPicker`, `EngFloorSystem` (3F Linux Bash Terminal & 12 Tasks), `MarketEventSystem`, `SaveSystem`, `getInteractable()` / `doInteract()` |
 | 6 | `js/pipeline.js` | Interactive `3D Brain Space` (Default), `2D Studio Flow`, `Safety Net HUD`, Shock Sandbox, War Room & Time-Travel DVR (`PIPELINE_NODES`, `SHOCK_PRESETS`, `TOUR_STOPS`) |
 | 7 | `js/companion.js` | AI Companion iPad OS (`[C]`), 7-layer 60 FPS `AgentFace`, `COMPANION_PALETTES`, `COMPANION_PERSONAS`, `MIND_NODES_TEMPLATE`, Voice HUD & live `TEX.ipadScreen` |
 | 8 | `js/main.js` | Keyboard/mouse input, `frame()` render loop, `drawRustHumanoid()`, `drawFPSViewmodel()`, `drawVehicleInterior()`, `TRAFFIC_LANES`, world-event/vehicle/HUD rendering, compass & room banner |
@@ -69,7 +69,7 @@ All 8 scripts share global scope in this exact order — keep helper definitions
 | **New drivable car, boat, aircraft, or cockpit** | `js/graphics.js` (`drawSculptedVehicle` / custom builder), `js/movement.js` (`DRIVABLE_CAR_SPAWNS` & `DriveSystem`), `js/main.js` (`drawVehicleInterior` & draw loop) |
 | **Walk/sprint speed, jump, crouch, camera, or head-glance** | `js/movement.js` → `RUST_MOVE`, `HEAD_GLANCE`, `computeCamera()` |
 | **New NPC, voiced dialogue, or story mission** | `js/story.js` → `NPCSystem`, `VOICE_CAST`, `StoryDialogue`, `STORY_MISSIONS`, `getInteractable()` / `doInteract()`; custom rendering in `js/main.js` (`drawRustHumanoid`) |
-| **Survival vitals, gear/armor outfits, fishing, or safe-house bags** | `js/story.js` → `SurvivalSystem`, `GEAR_PRESETS`, `FishingSystem` (`FISH_SPECIES`), `SafehouseSystem` |
+| **Survival vitals, 3D Bio-Sim (`[O]`), gear/armor outfits, fishing, or safe-house bags** | `js/story.js` → `SurvivalSystem`, `GEAR_PRESETS`, `HumanSimSystem` (`HUMAN_ANATOMY_GROUPS` / `HUMAN_BEHAVIORS`), `FishingSystem` (`FISH_SPECIES`), `SafehouseSystem` |
 | **Dynamic world events (Airdrop, Cargo Ship, Heli, Satellite)** | `js/story.js` → `WorldEventSystem`; 3D event visuals in `js/main.js` |
 | **HQ upgrades, Personal AI Hardware, Interior Designer, or Electricity** | `js/story.js` → `HQ_BUILDS`, `AI_HW_PARTS`, `DESIGN_THEMES` / `DESIGN_CATALOG`, `PowerGridSystem`, `QuantHQSystem.rebuild3D()` |
 | **New learning subject / interactive curriculum track** | `js/curriculum.js` → `registerCurriculumSubject({ id, name, icon, tagline, ranks, tasks })` (see `docs/ADD_CURRICULUM_SUBJECT.md`) |

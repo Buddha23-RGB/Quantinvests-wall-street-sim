@@ -2663,7 +2663,10 @@ const BriefcaseSystem = {
         <div>❤️ Health: <b style="color:#4ade80;">${Math.round(player.hp)}/100</b> &nbsp;•&nbsp; ⚡ Stam: <b style="color:#38bdf8;">${Math.round(player.stamina)}</b></div>
         <div>🍗 Calories: <b style="color:#fbbf24;">${Math.round(surv.calories)}/500</b> &nbsp;•&nbsp; 💧 H2O: <b style="color:#38bdf8;">${Math.round(surv.hydration)}/250</b></div>
         <div>☢️ Radiation: <b style="color:${surv.radiation > 5 ? '#ff4d5a' : '#4ade80'};">${Math.round(surv.radiation)}</b> &nbsp;•&nbsp; 🔥 Comfort: <b style="color:#f5c841;">${Math.round(surv.comfort)}%</b></div>
+        <button class="btn btn-sm" id="bc-open-hsim" style="margin-top:4px;width:100%;background:#0c3834;border-color:#00f2c3;color:#ccfbf1;">🧬 Open 3D Human Anatomy &amp; Behavior [O]</button>
       `;
+      const hBtn = document.getElementById('bc-open-hsim');
+      if (hBtn) hBtn.onclick = () => { toggleBriefcaseModal(false); if (typeof toggleHumanSimModal === 'function') toggleHumanSimModal(true); };
     }
 
     // 2. Center Column: 24-Slot Rust Briefcase Grid + Mounted 3D Rig Strip
@@ -6997,6 +7000,1052 @@ const EngFloorSystem = {
   }
 };
 EngFloorSystem.init();
+
+// =========================================================================
+// 9N. RUST_HUMAN 3D ANATOMY & BEHAVIOR INSPECTOR ([O] + DOCKABLE BIO-HUD)
+// Inspired by sisovin/Rust_Human (struct Human, Head/Torso/Hands/Legs,
+// trait ShowBodyAssembly, trait HumanBehavior across 6 behavior categories)
+// deeply linked to Wall Street 3D's live SurvivalSystem, Gear & 3D NPCs!
+// =========================================================================
+const humanSimModal = document.getElementById('human-sim-modal');
+
+const HUMAN_ANATOMY_GROUPS = [
+  {
+    id: 'head', label: 'Head { cranium, eyes, ears, nose, mouth }', rustType: 'Head',
+    parts: [
+      { id: 'cranium', name: 'Cranium / Brain', rustField: 'head.cranium', desc: 'Prefrontal cortex & sensorimotor hub driving cognition, risk assessment, and autonomic stress regulation.' },
+      { id: 'eyes',    name: 'Eyes (×2)',       rustField: 'head.eyes',    desc: 'Binocular vision tracking Wall Street landmarks, synced live to ALT free-look & pupil dilation.' },
+      { id: 'ears',    name: 'Ears (×2)',       rustField: 'head.ears',    desc: 'Binaural auditory cortex monitoring Web Audio SFX, footsteps, heartbeat, and market alerts.' },
+      { id: 'nose',    name: 'Nose / Airway',   rustField: 'head.nose',    desc: 'Upper respiratory intake regulating airflow (L/min) and scent/hazard detection.' },
+      { id: 'mouth',   name: 'Mouth & 32 Teeth',rustField: 'head.mouth',   desc: 'Oral cavity, 32 adult teeth, hydration mucosa, and vocalization / dialogue apparatus.' }
+    ]
+  },
+  {
+    id: 'torso', label: 'Torso { heart, lungs, stomach, spine }', rustType: 'Torso',
+    parts: [
+      { id: 'heart',   name: 'Heart (Cardio)',  rustField: 'torso.heart',   desc: '4-chamber pump; BPM reacts dynamically to sprinting, combat damage, wounded state, and comfort.' },
+      { id: 'lungs',   name: 'Lungs (5 Lobes)', rustField: 'torso.lungs',   desc: 'Alveolar O2 exchange; respiratory rate rises under sprint exertion or monument radiation.' },
+      { id: 'stomach', name: 'Stomach / Metab', rustField: 'torso.stomach', desc: 'Caloric & hydration reservoir directly linked to SurvivalSystem calories (0–500) and H2O (0–250).' },
+      { id: 'spine',   name: 'Spine (33 Vert)', rustField: 'torso.spine',   desc: 'Axial skeleton supporting sprint forward lean, crouch squat compression, and tactical gear load.' }
+    ]
+  },
+  {
+    id: 'left_hand', label: 'LeftHand { arm, palm, fingers[5] }', rustType: 'Hand',
+    parts: [
+      { id: 'l_arm',     name: 'L. Arm & Elbow',    rustField: 'left_hand.arm',     desc: 'Left deltoid, humerus, elbow joint, and forearm counterbalance during stride.' },
+      { id: 'l_palm',    name: 'L. Palm & Wrist',   rustField: 'left_hand.palm',    desc: '5 metacarpals & wrist flexor complex for stabilization, triage, and steering.' },
+      { id: 'l_fingers', name: 'L. Fingers (5)',    rustField: 'left_hand.fingers', desc: 'Thumb, Index, Middle, Ring, Pinky — fine motor grip & tactile feedback.' }
+    ]
+  },
+  {
+    id: 'right_hand', label: 'RightHand { arm, palm, fingers[5] }', rustType: 'Hand',
+    parts: [
+      { id: 'r_arm',     name: 'R. Arm & Elbow',    rustField: 'right_hand.arm',     desc: 'Dominant upper limb powering tool carry, iPad cradle, fishing cast, and EMP pulse.' },
+      { id: 'r_palm',    name: 'R. Palm & Grip',    rustField: 'right_hand.palm',    desc: 'Primary tool interface holding AI Companion iPad, keycards, fishing rod, or steering wheel.' },
+      { id: 'r_fingers', name: 'R. Fingers (5)',    rustField: 'right_hand.fingers', desc: 'Articulated 5-digit actuator for keycard swipes, Linux terminal typing, and precision grip.' }
+    ]
+  },
+  {
+    id: 'left_leg', label: 'LeftLeg { thigh, knee, shin, foot }', rustType: 'Leg',
+    parts: [
+      { id: 'l_thigh', name: 'L. Thigh & Knee', rustField: 'left_leg.upper', desc: 'Left hip flexor, femur, quadriceps, and patellar hinge driving ground propulsion.' },
+      { id: 'l_foot',  name: 'L. Foot & 5 Toes',rustField: 'left_leg.foot',  desc: 'Tarsal arch, ankle, and 5 toes absorbing landing impulse across Manhattan pavement.' }
+    ]
+  },
+  {
+    id: 'right_leg', label: 'RightLeg { thigh, knee, shin, foot }', rustType: 'Leg',
+    parts: [
+      { id: 'r_thigh', name: 'R. Thigh & Knee', rustField: 'right_leg.upper', desc: 'Right hip, femur, and knee joint coordinating bipedal stride cycle & crouch squat.' },
+      { id: 'r_foot',  name: 'R. Foot & 5 Toes',rustField: 'right_leg.foot',  desc: 'Ground contact footplate & 5 toes reporting live stance and jump impulse.' }
+    ]
+  }
+];
+
+const HUMAN_BEHAVIOR_CATS = [
+  { id: 'all',         label: 'All (18)',    color: '#e2e8f0' },
+  { id: 'Instinctual', label: 'Instinctual', color: '#f97316' },
+  { id: 'Emotional',   label: 'Emotional',   color: '#ec4899' },
+  { id: 'Social',      label: 'Social',      color: '#38bdf8' },
+  { id: 'Cognitive',   label: 'Cognitive',   color: '#a855f7' },
+  { id: 'Learned',     label: 'Learned',     color: '#22c55e' },
+  { id: 'Cultural',    label: 'Cultural',    color: '#f5c841' }
+];
+
+const HUMAN_BEHAVIORS = [
+  // 1. Instinctual
+  { id: 'flinch_brace',  cat: 'Instinctual', fn: 'flinch_brace()',     name: 'Flinch & Defensive Brace',    anim: 'brace',  part: 'spine',     bpm: +18, cort: +14, desc: 'Rapid sympathetic reflex tightening core & raising forearms against impact.' },
+  { id: 'deep_breath',   cat: 'Instinctual', fn: 'autonomic_breath()', name: 'Autonomic Box Breath',        anim: 'breath', part: 'lungs',     bpm: -12, cort: -18, stamina: +12, desc: 'Slow vagal inhalation expanding lungs, lowering heart rate & restoring +12 Stamina.' },
+  { id: 'adrenaline',    cat: 'Instinctual', fn: 'adrenaline_surge()', name: 'Fight-or-Flight Adrenaline',  anim: 'sprint', part: 'heart',     bpm: +28, cort: +22, stamina: +20, desc: 'Acute catecholamine spike boosting sprint readiness (+20 Stamina) & heart output.' },
+  // 2. Emotional
+  { id: 'calm_focus',    cat: 'Emotional',   fn: 'regulate_calm()',    name: 'Regulate Calm Focus',         anim: 'idle',   part: 'cranium',   bpm: -10, cort: -20, desc: 'Down-regulates amygdala stress response for steady decision making under volatility.' },
+  { id: 'euphoria',      cat: 'Emotional',   fn: 'market_euphoria()',  name: 'Alpha Bull Euphoria',         anim: 'cheer',  part: 'heart',     bpm: +14, cort: -10, desc: 'Dopaminergic reward surge after a winning quant trade or elite vault crack.' },
+  { id: 'threat_alert',  cat: 'Emotional',   fn: 'survival_alert()',   name: 'Hypervigilant Threat Alert',  anim: 'scan',   part: 'eyes',      bpm: +16, cort: +16, desc: 'Heightened vigilance dilating pupils and scanning Lower Manhattan corridors.' },
+  // 3. Social
+  { id: 'handshake',     cat: 'Social',      fn: 'exec_handshake()',   name: 'Wall St Executive Handshake', anim: 'wave',   part: 'r_palm',    bpm: +3,  cort: -6,  comfort: +6, desc: 'Firm right-hand social greeting building rapport (+6% Comfort).' },
+  { id: 'syndicate_nod', cat: 'Social',      fn: 'syndicate_nod()',    name: 'Café Bellini Respect Nod',    anim: 'nod',    part: 'cranium',   bpm: +2,  cort: -4,  desc: 'Subtle chin nod acknowledging Don Sal & Broad Street syndicate lookouts.' },
+  { id: 'team_brief',    cat: 'Social',      fn: 'brief_analysts()',   name: 'Quant Desk Verbal Briefing',  anim: 'talk',   part: 'mouth',     bpm: +5,  cort: -5,  desc: 'Vocalizes macro strategy to QuantHQ analysts across 1F, 2F & 3F.' },
+  // 4. Cognitive
+  { id: 'quant_alpha',   cat: 'Cognitive',   fn: 'synthesize_alpha()', name: 'Multi-Factor Alpha Analysis', anim: 'think',  part: 'cranium',   bpm: +4,  cort: -8,  desc: 'Engages working memory & prefrontal cortex to model factor spreads & regimes.' },
+  { id: 'threat_scan',   cat: 'Cognitive',   fn: 'spatial_3d_scan()',  name: '360° 3D Spatial Bio-Scan',    anim: 'scan',   part: 'eyes',      bpm: +8,  cort: +4,  scan3d: true, desc: 'Projects a live 3D holographic bio-scan ring in Lower Manhattan around the subject!' },
+  { id: 'risk_audit',    cat: 'Cognitive',   fn: 'audit_risk_state()', name: 'Vitals & Portfolio Audit',    anim: 'tablet', part: 'r_fingers', bpm: +2,  cort: -6,  desc: 'Cross-checks SurvivalSystem HP/Rad/Fuel against active AI Core exposure.' },
+  // 5. Learned
+  { id: 'field_triage',  cat: 'Learned',     fn: 'field_triage()',     name: 'Field Triage & Seal Check',   anim: 'triage', part: 'l_palm',    bpm: -6,  cort: -12, desc: 'Inspects armor seals, bleeding status, and medkit readiness.' },
+  { id: 'stealth_crouch',cat: 'Learned',     fn: 'tactical_crouch()',  name: 'Low-Profile Stealth Stance',  anim: 'crouch', part: 'l_thigh',   bpm: +4,  cort: +2,  desc: 'Lowers center of mass using trained quad & knee stabilization.' },
+  { id: 'fine_motor',    cat: 'Learned',     fn: 'precision_grip()',   name: 'Keycard & Terminal Dexterity',anim: 'tablet', part: 'r_fingers', bpm: -2,  cort: -5,  desc: 'Trained 5-finger fine motor coordination for Linux 3F bash & vault readers.' },
+  // 6. Cultural
+  { id: 'opening_bell',  cat: 'Cultural',    fn: 'opening_bell_salute()', name: 'NYSE Opening Bell Salute', anim: 'cheer',  part: 'r_arm',     bpm: +8,  cort: -8,  desc: 'Traditional 9:30 AM Broad & Wall floor salute celebrating liquidity.' },
+  { id: 'espresso_toast',cat: 'Cultural',    fn: 'espresso_toast()',   name: 'Bellini Espresso Toast',      anim: 'toast',  part: 'mouth',     bpm: +6,  cort: -12, calories: +8, desc: 'Classic downtown Italian espresso ritual (+8 Cal, calmer nerves).' },
+  { id: 'code_review',   cat: 'Cultural',    fn: 'quant_code_review()',name: '3F Kernel Ops Code Review',   anim: 'tablet', part: 'cranium',   bpm: +2,  cort: -6,  desc: 'Peer-reviews Rust & Linux PREEMPT_RT trading infrastructure conventions.' }
+];
+
+const HumanSimSystem = {
+  open: false,
+  tab: 'anatomy',
+  subjectId: 'player',
+  selectedPart: 'cranium',
+  catFilter: 'all',
+  autoSpin: true,
+  xray: true,
+  showGear: true,
+  poseMode: 'live', // 'live' | 'idle' | 'sprint' | 'crouch' | 'action'
+  pinHud: false,
+  yaw: 0.35,
+  pitch: 0.10,
+  dragging: false,
+  dragX: 0,
+  dragY: 0,
+  dragMoved: false,
+  bpmBias: 0,
+  cortBias: 0,
+  activeBeh: null,
+  activeBehTimer: 0,
+  worldScanTimer: 0,
+  autoBehLabel: 'Behavior::Instinctual::Homeostasis',
+  logs: [],
+  _hitPts: [],
+  _ecgHistory: [],
+  _lastHudSync: 0,
+
+  init() {
+    this.load();
+    this.bindUI();
+    this.pushLog('System', 'HumanSimSystem::new() initialized — struct Human + ShowBodyAssembly + 6 HumanBehavior traits ready.', '#00f2c3');
+    this.syncMiniHudVisibility();
+  },
+
+  load() {
+    try {
+      const raw = localStorage.getItem('wallst3d_humansim_v1');
+      if (!raw) return;
+      const d = JSON.parse(raw);
+      if (typeof d.pinHud === 'boolean') this.pinHud = d.pinHud;
+      if (typeof d.xray === 'boolean') this.xray = d.xray;
+      if (typeof d.showGear === 'boolean') this.showGear = d.showGear;
+      if (typeof d.autoSpin === 'boolean') this.autoSpin = d.autoSpin;
+      if (d.selectedPart) this.selectedPart = d.selectedPart;
+    } catch (_) {}
+  },
+
+  save() {
+    try {
+      localStorage.setItem('wallst3d_humansim_v1', JSON.stringify({
+        pinHud: this.pinHud, xray: this.xray, showGear: this.showGear,
+        autoSpin: this.autoSpin, selectedPart: this.selectedPart
+      }));
+    } catch (_) {}
+  },
+
+  getSubjects() {
+    const list = [
+      { id: 'player', label: 'You (Survivor)', role: 'Wall St Quant Survivor', kind: 'player' }
+    ];
+    const nearest = this.findNearestNPC();
+    if (nearest) {
+      list.push({ id: 'nearest', label: `Nearest: ${nearest.name.split(' ')[0]}`, role: `${nearest.role} (${Math.round(nearest.dist)}m)`, kind: 'nearest', npc: nearest });
+    }
+    list.push(
+      { id: 'mob_don',  label: 'Don Sal',     role: 'Syndicate Boss • Café Bellini', kind: 'mobster' },
+      { id: 'qt_1f_w',  label: 'Elena Vance', role: 'Quant PM • HQ 1F',              kind: 'hq' },
+      { id: 'qt_3f_w',  label: 'Linus Reyes', role: 'Kernel Eng • HQ 3F',            kind: 'hq' },
+      { id: 'sci_nyse', label: 'Hazmat Sci',  role: 'Patrolling Guard • NYSE',       kind: 'scientist' }
+    );
+    return list;
+  },
+
+  findNearestNPC() {
+    if (typeof NPCSystem === 'undefined' || typeof player === 'undefined') return null;
+    let best = null, bestD = 1e9;
+    const check = (arr, kind, defRole) => {
+      if (!arr) return;
+      for (const n of arr) {
+        if (kind === 'scientist' && !n.alive) continue;
+        const d = Math.hypot(n.x - player.x, n.z - player.z) + Math.abs((n.y || 0) - (player.footY || 0)) * 2;
+        if (d < bestD) { bestD = d; best = { ...n, kind, role: n.role || defRole, dist: d }; }
+      }
+    };
+    check(NPCSystem.mobsters, 'mobster', 'Café Bellini Mobster');
+    check(NPCSystem.hqTraders, 'hq', 'QuantInvests Analyst');
+    check(NPCSystem.scientists, 'scientist', 'Hazmat Scientist');
+    return best;
+  },
+
+  getActiveSubject() {
+    const surv = typeof SurvivalSystem !== 'undefined' ? SurvivalSystem : null;
+    const gear = surv ? surv.getGear() : { id: 'tactical', name: 'Tactical Survivor', proj: 0.2, rad: 0.1, cold: 0.34, jacketCol: [0.22, 0.26, 0.20], vestCol: [0.16, 0.20, 0.17], pantCol: [0.16, 0.18, 0.21], accentCol: [0.0, 0.95, 0.76] };
+    if (this.subjectId === 'player') {
+      const rank = typeof RoadmapSystem !== 'undefined' ? RoadmapSystem.getCurrentRank() : { title: 'Street Intern' };
+      const spd = typeof player !== 'undefined' ? Math.hypot(player.vx || 0, player.vz || 0) : 0;
+      const sprinting = spd > 7.2;
+      const crouching = typeof player !== 'undefined' && player.crouchAmt > 0.35;
+      const wounded = !!(surv && surv.wounded);
+      const hp = typeof player !== 'undefined' ? player.hp : 100;
+      const stam = typeof player !== 'undefined' ? player.stamina : 100;
+      const cal = surv ? surv.calories : 380;
+      const hyd = surv ? surv.hydration : 210;
+      const rad = surv ? surv.radiation : 0;
+      const bleed = surv ? surv.bleeding : 0;
+      const comfort = surv ? surv.comfort : 0;
+      const baseBpm = 66 + (sprinting ? 44 : spd * 3.2) + (100 - hp) * 0.42 + (wounded ? 32 : 0) + (rad * 0.3) - (comfort * 0.10);
+      const bpm = Math.max(48, Math.min(185, Math.round(baseBpm + this.bpmBias)));
+      const resp = Math.max(10, Math.min(42, Math.round(12 + (bpm - 60) * 0.22 + (sprinting ? 6 : 0))));
+      const cort = Math.max(4, Math.min(99, Math.round(18 + (100 - hp) * 0.5 + rad * 0.6 + bleed * 0.7 - comfort * 0.15 + this.cortBias)));
+      const tempC = (36.8 + (sprinting ? 0.5 : 0) + (rad * 0.015) - (gear.cold < 0 ? 0.4 : 0)).toFixed(1);
+      const spo2 = Math.max(84, Math.min(100, Math.round(99 - rad * 0.08 - (wounded ? 6 : 0) - (100 - stam) * 0.04)));
+      const held = (typeof DriveSystem !== 'undefined' && DriveSystem.activeCar)
+        ? `Steering (${DriveSystem.activeCar.name})`
+        : (typeof FishingSystem !== 'undefined' && FishingSystem.open) ? 'Handmade Fishing Rod'
+        : (typeof MonumentSystem !== 'undefined' && MonumentSystem.inv.red) ? 'Red Keycard + AI iPad'
+        : 'QuantInvests AI iPad';
+      return {
+        id: 'player', name: 'Wall St Quant Survivor (You)', role: rank.title || 'Quant Survivor',
+        age: 29, kind: 'player', x: player.x, y: player.footY, z: player.z,
+        hp, stam, cal, hyd, rad, bleed, comfort, wounded, sprinting, crouching,
+        bpm, resp, cort, tempC, spo2, gear, held,
+        isHazmat: !!gear.isHazmat, isMobster: !!gear.isMobster,
+        jacketCol: gear.jacketCol, vestCol: gear.vestCol, pantCol: gear.pantCol, accentCol: gear.accentCol,
+        tieCol: gear.tieCol, fedoraCol: gear.fedoraCol
+      };
+    }
+
+    let npc = null, kind = 'hq';
+    if (this.subjectId === 'nearest') {
+      npc = this.findNearestNPC();
+      if (npc) kind = npc.kind;
+    } else if (typeof NPCSystem !== 'undefined') {
+      npc = (NPCSystem.mobsters || []).find(n => n.id === this.subjectId);
+      if (npc) kind = 'mobster';
+      if (!npc) { npc = (NPCSystem.hqTraders || []).find(n => n.id === this.subjectId); if (npc) kind = 'hq'; }
+      if (!npc) { npc = (NPCSystem.scientists || []).find(n => n.id === this.subjectId); if (npc) kind = 'scientist'; }
+    }
+    if (!npc) {
+      this.subjectId = 'player';
+      return this.getActiveSubject();
+    }
+    const isHaz = kind === 'scientist';
+    const isMob = kind === 'mobster';
+    const patrol = !!npc.patrol || isHaz;
+    const hp = isHaz ? (npc.alive ? 100 : 0) : 100;
+    const bpm = Math.max(52, Math.min(165, Math.round((isHaz ? 86 : isMob ? 68 : 74) + (patrol ? 10 : 0) + this.bpmBias)));
+    const resp = Math.max(10, Math.min(34, Math.round(13 + (bpm - 62) * 0.18)));
+    const cort = Math.max(5, Math.min(95, Math.round((isHaz ? 48 : isMob ? 24 : 30) + this.cortBias)));
+    const gearObj = isHaz
+      ? { id: 'hazmat', name: 'Blue Hazmat Tactical Suit', proj: 0.30, rad: 1.0, cold: 0.50 }
+      : isMob
+        ? { id: 'suit', name: 'Tailored Pinstripe Suit & Fedora', proj: 0.12, rad: 0.05, cold: 0.22 }
+        : { id: 'quant', name: 'QuantInvests Executive Blazer', proj: 0.15, rad: 0.10, cold: 0.25 };
+    return {
+      id: npc.id, name: npc.name, role: npc.role || (isHaz ? 'Monument Hazmat Guard' : 'QuantInvests Specialist'),
+      age: isMob ? 52 : isHaz ? 34 : 31, kind, x: npc.x, y: npc.y || 0, z: npc.z,
+      hp, stam: 92, cal: 420, hyd: 220, rad: isHaz ? 14 : 0, bleed: 0, comfort: isHaz ? 20 : 88,
+      wounded: false, sprinting: false, crouching: false,
+      bpm, resp, cort, tempC: isHaz ? '37.4' : '36.9', spo2: isHaz ? 98 : 99,
+      gear: gearObj, held: isHaz ? 'Hazmat Pulse Carbine' : isMob ? 'Bellini Espresso / Ledger' : 'Quant Telemetry Tablet',
+      isHazmat: isHaz, isMobster: isMob,
+      jacketCol: npc.suit || (isHaz ? [0.16, 0.44, 0.78] : [0.12, 0.16, 0.24]),
+      vestCol: npc.suit || (isHaz ? [0.13, 0.34, 0.62] : [0.10, 0.14, 0.22]),
+      pantCol: isHaz ? [0.14, 0.38, 0.68] : [0.09, 0.11, 0.14],
+      accentCol: npc.accent || (isHaz ? [0.95, 0.82, 0.16] : [0.00, 0.95, 0.76]),
+      tieCol: npc.tie, fedoraCol: npc.fedora
+    };
+  },
+
+  findPartMeta(partId) {
+    for (const g of HUMAN_ANATOMY_GROUPS) {
+      const p = g.parts.find(x => x.id === partId);
+      if (p) return { group: g, part: p };
+    }
+    return { group: HUMAN_ANATOMY_GROUPS[0], part: HUMAN_ANATOMY_GROUPS[0].parts[0] };
+  },
+
+  getPartIntegrity(partId, s) {
+    let pct = Math.round(s.hp);
+    if (partId === 'stomach') pct = Math.round(Math.min(100, (s.cal / 500) * 55 + (s.hyd / 250) * 45));
+    else if (partId === 'lungs') pct = Math.round(Math.max(40, s.spo2 - s.rad * 0.2));
+    else if (partId === 'heart') pct = Math.round(Math.max(30, 100 - Math.max(0, s.bpm - 110) * 0.45 - (s.wounded ? 35 : 0)));
+    else if (partId === 'cranium' || partId === 'eyes') pct = Math.round(Math.max(35, 100 - s.cort * 0.35 - s.rad * 0.25));
+    else if (partId === 'l_thigh' || partId === 'r_thigh' || partId === 'l_foot' || partId === 'r_foot') pct = Math.round(Math.max(30, s.stam * 0.5 + s.hp * 0.5));
+    else if (s.bleed > 0) pct = Math.max(20, Math.round(pct - s.bleed * 0.4));
+    return Math.max(0, Math.min(100, pct));
+  },
+
+  buildAssemblyReport(s) {
+    const g = s.gear;
+    const glanceDeg = (typeof HEAD_GLANCE !== 'undefined' && s.id === 'player') ? Math.round((HEAD_GLANCE.yaw || 0) * 57.3) : 0;
+    return [
+`// trait ShowBodyAssembly — Rust_Human Simulation Dump`,
+`Human {`,
+`  name: "${s.name}",`,
+`  role: "${s.role}", age: ${s.age},`,
+`  head: Head {`,
+`    cranium: Cranium { stress: ${s.cort}%, focus: "${s.cort < 35 ? 'HIGH' : s.cort < 65 ? 'ELEVATED' : 'STRAINED'}" },`,
+`    eyes: Eyes { count: 2, glance_yaw_deg: ${glanceDeg}, pupil_mm: ${(3.0 + s.cort * 0.035).toFixed(1)} },`,
+`    ears: Ears { count: 2, spatial_audio: true },`,
+`    nose: Nose { airflow_lpm: ${(s.resp * 0.52).toFixed(1)} },`,
+`    mouth: Mouth { teeth: 32, hydrated: ${s.hyd > 40} }`,
+`  },`,
+`  torso: Torso {`,
+`    heart: Heart { bpm: ${s.bpm}, wounded: ${s.wounded} },`,
+`    lungs: Lungs { lobes: 5, spo2: ${s.spo2}%, resp_rpm: ${s.resp} },`,
+`    stomach: Stomach { calories: ${Math.round(s.cal)}/500, hydration: ${Math.round(s.hyd)}/250 },`,
+`    spine: Spine { vertebrae: 33, posture: "${s.crouching ? 'CROUCH' : s.sprinting ? 'SPRINT_LEAN' : 'UPRIGHT'}" }`,
+`  },`,
+`  left_hand:  Hand { arm: "articulated", palm: true, fingers: [Thumb, Index, Middle, Ring, Pinky] },`,
+`  right_hand: Hand { arm: "articulated", palm: true, fingers: [Thumb, Index, Middle, Ring, Pinky], held: "${s.held}" },`,
+`  left_leg:   Leg  { thigh: true, knee: true, shin: true, foot_toes: 5 },`,
+`  right_leg:  Leg  { thigh: true, knee: true, shin: true, foot_toes: 5 },`,
+`  attire: Gear { name: "${g.name}", proj_prot: ${Math.round(g.proj * 100)}%, rad_prot: ${Math.round(g.rad * 100)}%, cold: ${Math.round((g.cold || 0) * 100)}% },`,
+`  behavior_state: "${this.activeBeh ? `Behavior::${this.activeBeh.cat}::${this.activeBeh.fn}` : this.autoBehLabel}"`,
+`}`
+    ].join('\n');
+  },
+
+  performBehavior(behId) {
+    const b = HUMAN_BEHAVIORS.find(x => x.id === behId);
+    if (!b) return;
+    const s = this.getActiveSubject();
+    this.activeBeh = b;
+    this.activeBehTimer = 3.4;
+    this.selectedPart = b.part;
+    this.bpmBias = Math.max(-22, Math.min(45, this.bpmBias + (b.bpm || 0)));
+    this.cortBias = Math.max(-35, Math.min(45, this.cortBias + (b.cort || 0)));
+
+    // Apply subtle real in-game feedback when running behaviors on yourself!
+    const notes = [];
+    if (s.id === 'player') {
+      if (b.stamina && typeof player !== 'undefined') {
+        player.stamina = Math.min(100, player.stamina + b.stamina);
+        notes.push(`+${b.stamina} Stamina`);
+      }
+      if (b.comfort && typeof SurvivalSystem !== 'undefined') {
+        SurvivalSystem.comfort = Math.min(100, SurvivalSystem.comfort + b.comfort);
+        notes.push(`+${b.comfort}% Comfort`);
+      }
+      if (b.calories && typeof SurvivalSystem !== 'undefined') {
+        SurvivalSystem.calories = Math.min(500, SurvivalSystem.calories + b.calories);
+        notes.push(`+${b.calories} Cal`);
+      }
+    }
+    if (b.scan3d) {
+      this.worldScanTimer = 4.5;
+      notes.push('3D World Bio-Scan Ring Active!');
+    }
+    if (typeof SoundFX !== 'undefined' && SoundFX.click) SoundFX.click();
+
+    const catMeta = HUMAN_BEHAVIOR_CATS.find(c => c.id === b.cat) || { color: '#00f2c3' };
+    const extra = notes.length ? ` • ${notes.join(', ')}` : '';
+    this.pushLog(
+      b.cat,
+      `<${s.name.split(' ')[0]} as HumanBehavior>::${b.fn} -> HR ${b.bpm >= 0 ? '+' : ''}${b.bpm} bpm, Stress ${b.cort >= 0 ? '+' : ''}${b.cort}%${extra}`,
+      catMeta.color
+    );
+    showToast(`🧬 ${b.cat.toUpperCase()}: ${b.name}${extra}`);
+    this.render();
+  },
+
+  pushLog(cat, msg, color = '#00f2c3') {
+    const now = new Date();
+    const ts = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}:${String(now.getSeconds()).padStart(2, '0')}`;
+    this.logs.unshift({ ts, cat, msg, color });
+    if (this.logs.length > 24) this.logs.length = 24;
+  },
+
+  toggle(force) {
+    const next = typeof force === 'boolean' ? force : !this.open;
+    if (next) {
+      closeAllModals('humansim');
+      clearHeldKeys();
+    }
+    this.open = next;
+    if (humanSimModal) humanSimModal.classList.toggle('open', next);
+    if (next) this.render();
+  },
+
+  syncMiniHudVisibility() {
+    const mini = document.getElementById('human-mini-hud');
+    if (mini) mini.classList.toggle('open', this.pinHud);
+    const pinBtn = document.getElementById('hsim-pin-btn');
+    if (pinBtn) {
+      pinBtn.textContent = this.pinHud ? '📌 Bio-HUD: PINNED' : '📌 Pin Mini Bio-HUD';
+      pinBtn.classList.toggle('active', this.pinHud);
+    }
+  },
+
+  render() {
+    if (!this.open) return;
+    const s = this.getActiveSubject();
+
+    // 1. Subject pills
+    const pillsEl = document.getElementById('hsim-subject-pills');
+    if (pillsEl) {
+      const subs = this.getSubjects();
+      pillsEl.innerHTML = subs.map(su => `
+        <button class="hsim-subj-btn ${this.subjectId === su.id ? 'active' : ''}" data-sid="${su.id}" title="${su.role}">${su.label}</button>
+      `).join('');
+      pillsEl.querySelectorAll('.hsim-subj-btn').forEach(btn => {
+        btn.onclick = () => {
+          this.subjectId = btn.dataset.sid;
+          this.bpmBias = 0; this.cortBias = 0;
+          this.render();
+        };
+      });
+    }
+
+    // 2. Stage control toggles
+    const sp = document.getElementById('hsim-toggle-spin');
+    if (sp) sp.classList.toggle('active', this.autoSpin);
+    const xr = document.getElementById('hsim-toggle-xray');
+    if (xr) xr.classList.toggle('active', this.xray);
+    const gr = document.getElementById('hsim-toggle-gear');
+    if (gr) gr.classList.toggle('active', this.showGear);
+    const pb = document.getElementById('hsim-pose-btn');
+    if (pb) pb.textContent = `🏃 Pose: ${this.poseMode.toUpperCase()}`;
+
+    // 3. Tabs
+    document.querySelectorAll('.hsim-tab').forEach(b => b.classList.toggle('active', b.dataset.htab === this.tab));
+    ['anatomy', 'assembly', 'survival'].forEach(k => {
+      const p = document.getElementById('hsim-pane-' + k);
+      if (p) p.classList.toggle('active', this.tab === k);
+    });
+
+    // 4. Anatomy Tree + Selected Part Detail
+    const treeEl = document.getElementById('hsim-part-tree');
+    if (treeEl) {
+      treeEl.innerHTML = HUMAN_ANATOMY_GROUPS.map(g => `
+        <div class="hsim-group">
+          <div class="hsim-group-hdr">
+            <span>struct ${g.rustType}</span>
+            <span style="font-size:9px; color:#64748b;">${g.parts.length} parts</span>
+          </div>
+          <div class="hsim-subparts">
+            ${g.parts.map(p => `<button class="hsim-part-btn ${this.selectedPart === p.id ? 'active' : ''}" data-pid="${p.id}">${p.name}</button>`).join('')}
+          </div>
+        </div>
+      `).join('');
+      treeEl.querySelectorAll('.hsim-part-btn').forEach(btn => {
+        btn.onclick = () => { this.selectedPart = btn.dataset.pid; this.save(); this.render(); };
+      });
+    }
+
+    const { group, part } = this.findPartMeta(this.selectedPart);
+    const integ = this.getPartIntegrity(part.id, s);
+    const integCol = integ >= 75 ? '#4ade80' : integ >= 45 ? '#f5c841' : '#ff4d5a';
+    const ov = document.getElementById('hsim-part-overlay');
+    if (ov) ov.textContent = `${group.rustType.toUpperCase()} :: ${part.name.toUpperCase()} (${integ}%)`;
+
+    const detEl = document.getElementById('hsim-part-detail');
+    if (detEl) {
+      const protTxt = (part.id === 'cranium' || part.id === 'eyes' || part.id === 'heart' || part.id === 'lungs' || part.id === 'spine')
+        ? `${Math.round(s.gear.proj * 100)}% Ballistic • ${Math.round(s.gear.rad * 100)}% Rad`
+        : `${Math.round(s.gear.proj * 70)}% Ballistic • ${Math.round(s.gear.rad * 100)}% Rad`;
+      detEl.innerHTML = `
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:6px;">
+          <b style="color:#f8fafc; font-size:12px;">${part.name}</b>
+          <span style="font-family:monospace; font-size:10px; color:${integCol}; font-weight:900;">INTEGRITY ${integ}%</span>
+        </div>
+        <div style="font-family:monospace; font-size:9.5px; color:#38bdf8;">Human.${part.rustField} &nbsp;•&nbsp; Gear: ${protTxt}</div>
+        <div style="font-size:11px; color:#cbd5e1; line-height:1.4;">${part.desc}</div>
+        <div style="height:5px; background:rgba(255,255,255,0.08); border-radius:3px; overflow:hidden;">
+          <div style="height:100%; width:${integ}%; background:${integCol};"></div>
+        </div>
+      `;
+    }
+
+    // 5. ShowBodyAssembly Code Tab
+    const asmEl = document.getElementById('hsim-assembly-out');
+    if (asmEl) asmEl.textContent = this.buildAssemblyReport(s);
+
+    // 6. Survival Sync Tab
+    const survEl = document.getElementById('hsim-survival-panel');
+    if (survEl) {
+      const canHeal = s.cal > 100 && s.hyd > 40 && s.rad < 25 && s.bleed <= 0 && !s.wounded;
+      survEl.innerHTML = `
+        <div class="hsim-surv-card" style="border-left:3px solid #00f2c3;">
+          <b style="color:#5eead4; font-family:monospace;">LIVE SURVIVAL COUPLING (${s.name})</b>
+          <div>❤️ Health: <b style="color:#4ade80;">${Math.round(s.hp)}/100</b> &nbsp;•&nbsp; ⚡ Stamina: <b style="color:#38bdf8;">${Math.round(s.stam)}%</b></div>
+          <div>🍗 Stomach Calories: <b style="color:#fbbf24;">${Math.round(s.cal)}/500</b> &nbsp;•&nbsp; 💧 Hydration: <b style="color:#38bdf8;">${Math.round(s.hyd)}/250</b></div>
+          <div>☢️ Radiation: <b style="color:${s.rad > 10 ? '#ff4d5a' : '#4ade80'};">${Math.round(s.rad)}</b> &nbsp;•&nbsp; 🩸 Bleeding: <b style="color:${s.bleed > 0 ? '#ff4d5a' : '#4ade80'};">${Math.round(s.bleed)}</b> &nbsp;•&nbsp; 🔥 Comfort: <b style="color:#f5c841;">${Math.round(s.comfort)}%</b></div>
+          <div style="font-family:monospace; font-size:10px; color:${canHeal ? '#4ade80' : '#fca5a5'}; margin-top:2px;">
+            Rust Healing Gate: ${canHeal ? '✓ READY (Cal > 100, H2O > 40, Low Rad, No Bleed)' : '✕ BLOCKED — Restore Calories/H2O or clear Rad/Bleeding'}
+          </div>
+        </div>
+        <div class="hsim-surv-card" style="border-left:3px solid #f5c841;">
+          <b style="color:#fde68a; font-family:monospace;">EQUIPPED ATTIRE COVERAGE: ${s.gear.name.toUpperCase()}</b>
+          <div>🛡️ Projectile Mitigation: <b>${Math.round(s.gear.proj * 100)}%</b> &nbsp;•&nbsp; ☢️ Radiation Shield: <b>${Math.round(s.gear.rad * 100)}%</b></div>
+          <div>❄️ Cold Thermal Rating: <b>${s.gear.cold >= 0 ? '+' : ''}${Math.round((s.gear.cold || 0) * 100)}%</b> &nbsp;•&nbsp; 🖐️ Held Tool: <b>${s.held}</b></div>
+          ${s.id === 'player' ? `<div style="display:flex; gap:6px; flex-wrap:wrap; margin-top:4px;">
+            <button class="hsim-chip" id="hsim-act-gear">🦺 Cycle Gear [K]</button>
+            <button class="hsim-chip" id="hsim-act-water">💧 Drink Water [U]</button>
+            <button class="hsim-chip" id="hsim-act-med">💉 Use Medkit [H]</button>
+          </div>` : ''}
+        </div>
+      `;
+      const bg = document.getElementById('hsim-act-gear');
+      if (bg) bg.onclick = () => { if (typeof SurvivalSystem !== 'undefined') SurvivalSystem.cycleGear(); this.render(); };
+      const bw = document.getElementById('hsim-act-water');
+      if (bw) bw.onclick = () => { if (typeof SurvivalSystem !== 'undefined') SurvivalSystem.drinkWater(); this.render(); };
+      const bm = document.getElementById('hsim-act-med');
+      if (bm) bm.onclick = () => { if (typeof SurvivalSystem !== 'undefined') SurvivalSystem.useMedkit(); this.render(); };
+    }
+
+    // 7. HumanBehavior Categories & Action List
+    const catsEl = document.getElementById('hsim-beh-cats');
+    if (catsEl) {
+      catsEl.innerHTML = HUMAN_BEHAVIOR_CATS.map(c => `
+        <button class="hsim-cat-btn ${this.catFilter === c.id ? 'active' : ''}" data-cat="${c.id}" style="${this.catFilter === c.id ? `border-color:${c.color};color:${c.color};` : ''}">${c.label}</button>
+      `).join('');
+      catsEl.querySelectorAll('.hsim-cat-btn').forEach(btn => {
+        btn.onclick = () => { this.catFilter = btn.dataset.cat; this.render(); };
+      });
+    }
+
+    const behEl = document.getElementById('hsim-beh-list');
+    if (behEl) {
+      const items = this.catFilter === 'all' ? HUMAN_BEHAVIORS : HUMAN_BEHAVIORS.filter(b => b.cat === this.catFilter);
+      behEl.innerHTML = items.map(b => {
+        const cm = HUMAN_BEHAVIOR_CATS.find(c => c.id === b.cat) || { color: '#00f2c3' };
+        const running = this.activeBeh && this.activeBeh.id === b.id && this.activeBehTimer > 0;
+        return `
+          <button class="hsim-beh-card ${running ? 'running' : ''}" data-bid="${b.id}" style="border-left:3px solid ${cm.color};">
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:5px; width:100%;">
+              <b style="font-size:11px; color:#f8fafc;">${b.name}</b>
+              <span style="font-family:monospace; font-size:8.5px; color:${cm.color}; font-weight:900;">${b.cat.toUpperCase()}</span>
+            </div>
+            <div style="font-family:monospace; font-size:9px; color:#67e8f9;">HumanBehavior::${b.fn}</div>
+            <div style="font-size:10px; color:#94a3b8; line-height:1.3;">${b.desc}</div>
+          </button>
+        `;
+      }).join('');
+      behEl.querySelectorAll('.hsim-beh-card').forEach(btn => {
+        btn.onclick = () => this.performBehavior(btn.dataset.bid);
+      });
+    }
+
+    const actEl = document.getElementById('hsim-beh-active');
+    if (actEl) actEl.textContent = (this.activeBeh && this.activeBehTimer > 0) ? `${this.activeBeh.cat.toUpperCase()} :: ${this.activeBeh.fn}` : 'AUTO-SIM';
+
+    // 8. Telemetry Log
+    const logEl = document.getElementById('hsim-beh-log');
+    if (logEl) {
+      logEl.innerHTML = this.logs.map(l => `
+        <div class="hsim-log-line" style="border-left-color:${l.color};"><span style="color:#64748b;">[${l.ts}]</span> ${l.msg}</div>
+      `).join('');
+    }
+    this.syncMiniHudVisibility();
+  },
+
+  tick(dt, nowMs) {
+    // Decay temporary behavior boosts smoothly back toward homeostasis
+    this.bpmBias *= Math.max(0, 1 - dt * 0.14);
+    this.cortBias *= Math.max(0, 1 - dt * 0.12);
+    if (this.activeBehTimer > 0) {
+      this.activeBehTimer = Math.max(0, this.activeBehTimer - dt);
+      if (this.activeBehTimer === 0) { this.activeBeh = null; if (this.open) this.render(); }
+    }
+    if (this.worldScanTimer > 0) this.worldScanTimer = Math.max(0, this.worldScanTimer - dt);
+
+    // Derive live context-aware automatic behavior label from world state
+    const s = this.getActiveSubject();
+    if (this.activeBeh && this.activeBehTimer > 0) {
+      this.autoBehLabel = `Behavior::${this.activeBeh.cat}::${this.activeBeh.fn}`;
+    } else if (s.wounded) {
+      this.autoBehLabel = 'Behavior::Instinctual::WoundedShock';
+    } else if (s.sprinting) {
+      this.autoBehLabel = 'Behavior::Instinctual::SprintExertion';
+    } else if (s.crouching) {
+      this.autoBehLabel = 'Behavior::Learned::StealthCrouch';
+    } else if (s.rad > 5) {
+      this.autoBehLabel = 'Behavior::Instinctual::RadAvoidance';
+    } else if (s.comfort >= 80) {
+      this.autoBehLabel = 'Behavior::Emotional::SafeZoneCalm';
+    } else if (typeof DriveSystem !== 'undefined' && DriveSystem.activeCar && s.id === 'player') {
+      this.autoBehLabel = 'Behavior::Learned::VehicleControl';
+    } else {
+      this.autoBehLabel = 'Behavior::Cognitive::UrbanPatrol';
+    }
+
+    const tSec = (nowMs || performance.now()) * 0.001;
+    if (this.open) {
+      if (this.autoSpin && !this.dragging) this.yaw += dt * 0.52;
+      this.render3DCanvas(tSec, s);
+      this.renderECG(tSec, s);
+      const kb = document.getElementById('hsim-kpi-bpm'); if (kb) kb.textContent = s.bpm;
+      const kr = document.getElementById('hsim-kpi-resp'); if (kr) kr.textContent = s.resp;
+      const kt = document.getElementById('hsim-kpi-temp'); if (kt) kt.textContent = s.tempC;
+      const kc = document.getElementById('hsim-kpi-cort'); if (kc) kc.textContent = `${s.cort}%`;
+    }
+    if (this.pinHud && !this.open) {
+      this.renderMiniHUD(tSec, s);
+    }
+  },
+
+  render3DCanvas(t, s) {
+    const cv = document.getElementById('hsim-3d-canvas');
+    if (!cv) return;
+    const ctx = cv.getContext('2d');
+    const W = cv.width, H = cv.height;
+    ctx.clearRect(0, 0, W, H);
+
+    // Determine active animation pose
+    let anim = this.poseMode === 'live'
+      ? (s.sprinting ? 'sprint' : s.crouching ? 'crouch' : 'idle')
+      : this.poseMode;
+    if (this.activeBeh && this.activeBehTimer > 0) anim = this.activeBeh.anim;
+
+    const cy = Math.cos(this.yaw), sy = Math.sin(this.yaw);
+    const cp = Math.cos(this.pitch), sp = Math.sin(this.pitch);
+    const proj = (x, y, z) => {
+      // Center vertical around pelvis/chest (y=0.96)
+      const yy = y - 0.96;
+      const rx = x * cy + z * sy;
+      const rz = -x * sy + z * cy;
+      const ry = yy * cp - rz * sp;
+      const rz2 = yy * sp + rz * cp + 3.05;
+      const f = 315 / Math.max(0.8, rz2);
+      return { x: W * 0.5 + rx * f, y: H * 0.51 - ry * f, z: rz2, s: f };
+    };
+
+    // 1. Rotating holographic floor ring + radial grid
+    ctx.save();
+    ctx.strokeStyle = 'rgba(0, 242, 195, 0.18)';
+    ctx.lineWidth = 1;
+    for (const r of [0.35, 0.65, 0.95]) {
+      ctx.beginPath();
+      for (let i = 0; i <= 32; i++) {
+        const a = (i / 32) * Math.PI * 2;
+        const p = proj(Math.cos(a) * r, 0.0, Math.sin(a) * r);
+        if (i === 0) ctx.moveTo(p.x, p.y); else ctx.lineTo(p.x, p.y);
+      }
+      ctx.stroke();
+    }
+    ctx.restore();
+
+    // 2. Compute articulated 3D joint positions for current pose/behavior
+    const stride = anim === 'sprint' ? Math.sin(t * 7.2) * 0.85 : (anim === 'idle' ? Math.sin(t * 1.4) * 0.06 : 0);
+    const crouchAmt = (anim === 'crouch' || anim === 'brace') ? 0.24 : 0;
+    const breath = Math.sin(t * (anim === 'breath' ? 1.8 : (s.resp / 60) * Math.PI * 2)) * (anim === 'breath' ? 0.036 : 0.012);
+    const hipY = 0.92 - crouchAmt + Math.abs(stride) * 0.025;
+    const chestY = 1.42 - crouchAmt + breath;
+    const headY = 1.72 - crouchAmt + (anim === 'nod' ? Math.sin(t * 7.5) * 0.04 : 0);
+    const headTurn = anim === 'scan' ? Math.sin(t * 2.6) * 0.22 : (anim === 'talk' ? Math.sin(t * 5.0) * 0.06 : 0);
+
+    const J = {
+      pelvis:   [0, hipY, 0],
+      spineMid: [0, (hipY + chestY) * 0.5, anim === 'sprint' ? 0.06 : 0],
+      chest:    [0, chestY, anim === 'sprint' ? 0.09 : 0],
+      neck:     [0, chestY + 0.14, anim === 'sprint' ? 0.08 : 0],
+      head:     [headTurn * 0.12, headY, anim === 'sprint' ? 0.10 : 0],
+      lHip:     [-0.14, hipY - 0.02, 0],
+      rHip:     [ 0.14, hipY - 0.02, 0],
+      lKnee:    [-0.15, 0.50 - crouchAmt * 0.4,  stride * 0.24 + crouchAmt * 0.55],
+      rKnee:    [ 0.15, 0.50 - crouchAmt * 0.4, -stride * 0.24 + crouchAmt * 0.55],
+      lFoot:    [-0.15, 0.06 + Math.max(0, stride) * 0.11,  stride * 0.32],
+      rFoot:    [ 0.15, 0.06 + Math.max(0, -stride) * 0.11, -stride * 0.32],
+      lSh:      [-0.25, chestY + 0.05, 0],
+      rSh:      [ 0.25, chestY + 0.05, 0],
+      lElb:     [-0.31, chestY - 0.22, -stride * 0.18],
+      rElb:     [ 0.31, chestY - 0.22,  stride * 0.18],
+      lWri:     [-0.30, chestY - 0.46, -stride * 0.26 + 0.06],
+      rWri:     [ 0.30, chestY - 0.46,  stride * 0.26 + 0.06]
+    };
+
+    // Pose-specific upper limb choreography
+    if (anim === 'wave') {
+      J.rElb = [0.36, chestY + 0.02, 0.16];
+      J.rWri = [0.34 + Math.sin(t * 7.0) * 0.09, chestY + 0.26, 0.28];
+    } else if (anim === 'cheer') {
+      const p = Math.sin(t * 6.0) * 0.06;
+      J.lElb = [-0.36, chestY + 0.12, 0.06]; J.lWri = [-0.40, chestY + 0.38 + p, 0.08];
+      J.rElb = [ 0.36, chestY + 0.12, 0.06]; J.rWri = [ 0.40, chestY + 0.38 - p, 0.08];
+    } else if (anim === 'brace') {
+      J.lElb = [-0.26, chestY - 0.12, 0.24]; J.lWri = [-0.10, chestY + 0.10, 0.30];
+      J.rElb = [ 0.26, chestY - 0.12, 0.24]; J.rWri = [ 0.10, chestY + 0.10, 0.30];
+    } else if (anim === 'tablet' || anim === 'triage') {
+      J.lElb = [-0.26, chestY - 0.20, 0.16]; J.lWri = [-0.10, chestY - 0.16, 0.36];
+      J.rElb = [ 0.26, chestY - 0.20, 0.16]; J.rWri = [ 0.10, chestY - 0.16, 0.36];
+    } else if (anim === 'think') {
+      J.rElb = [0.26, chestY - 0.06, 0.22]; J.rWri = [0.06, headY - 0.11, 0.18];
+    } else if (anim === 'toast') {
+      J.rElb = [0.30, chestY - 0.08, 0.22]; J.rWri = [0.16, chestY + 0.16 + Math.sin(t * 4) * 0.03, 0.32];
+    }
+
+    const rgbCss = (arr, a = 1) => `rgba(${Math.round((arr[0] || 0.2) * 255)},${Math.round((arr[1] || 0.6) * 255)},${Math.round((arr[2] || 0.6) * 255)},${a})`;
+    const accCss = rgbCss(s.accentCol || [0, 0.95, 0.76], 0.92);
+    const jktCss = rgbCss(s.jacketCol || [0.22, 0.26, 0.20], 0.58);
+    const pntCss = rgbCss(s.pantCol || [0.16, 0.18, 0.21], 0.62);
+
+    const drawSeg = (a, b, r, col, partId) => {
+      const pa = proj(a[0], a[1], a[2]), pb = proj(b[0], b[1], b[2]);
+      const sel = this.selectedPart === partId;
+      ctx.save();
+      ctx.lineCap = 'round';
+      ctx.strokeStyle = sel ? '#00f2c3' : col;
+      ctx.lineWidth = Math.max(2, r * (pa.s + pb.s) * 0.5);
+      if (sel) { ctx.shadowColor = '#00f2c3'; ctx.shadowBlur = 14; }
+      ctx.beginPath(); ctx.moveTo(pa.x, pa.y); ctx.lineTo(pb.x, pb.y); ctx.stroke();
+      ctx.restore();
+    };
+
+    const drawNode = (pt, r, fill, stroke, partId) => {
+      const p = proj(pt[0], pt[1], pt[2]);
+      const sel = this.selectedPart === partId;
+      const rad = Math.max(2.5, r * p.s);
+      ctx.save();
+      ctx.fillStyle = fill;
+      ctx.strokeStyle = sel ? '#ffffff' : stroke;
+      ctx.lineWidth = sel ? 2.2 : 1.1;
+      if (sel) { ctx.shadowColor = '#00f2c3'; ctx.shadowBlur = 14; }
+      ctx.beginPath(); ctx.arc(p.x, p.y, rad, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.restore();
+      return { x: p.x, y: p.y, r: Math.max(12, rad + 6), z: p.z, partId };
+    };
+
+    this._hitPts = [];
+    const regHit = (pt, partId, r = 16) => {
+      const p = proj(pt[0], pt[1], pt[2]);
+      this._hitPts.push({ x: p.x, y: p.y, r, z: p.z, partId });
+    };
+
+    // 3. Outer Gear / Muscular Silhouette Capsules
+    const shellAlpha = this.xray ? 0.34 : 0.78;
+    const limbCol = this.showGear ? jktCss : `rgba(38, 166, 154, ${shellAlpha})`;
+    const legCol  = this.showGear ? pntCss : `rgba(38, 166, 154, ${shellAlpha})`;
+
+    drawSeg(J.lHip, J.lKnee, 0.088, legCol, 'l_thigh');
+    drawSeg(J.lKnee, J.lFoot, 0.070, legCol, 'l_thigh');
+    drawSeg(J.rHip, J.rKnee, 0.088, legCol, 'r_thigh');
+    drawSeg(J.rKnee, J.rFoot, 0.070, legCol, 'r_thigh');
+    drawSeg(J.pelvis, J.chest, 0.165, limbCol, 'spine');
+    drawSeg(J.lSh, J.lElb, 0.064, limbCol, 'l_arm');
+    drawSeg(J.lElb, J.lWri, 0.052, limbCol, 'l_arm');
+    drawSeg(J.rSh, J.rElb, 0.064, limbCol, 'r_arm');
+    drawSeg(J.rElb, J.rWri, 0.052, limbCol, 'r_arm');
+    drawSeg(J.chest, J.head, 0.058, `rgba(180, 220, 215, ${shellAlpha})`, 'spine');
+
+    // Articulated 5-Finger Fans on Left & Right Hands + 5-Toe Foot Indicators!
+    for (const [wri, elb, side, fPart, pPart] of [
+      [J.lWri, J.lElb, -1, 'l_fingers', 'l_palm'],
+      [J.rWri, J.rElb,  1, 'r_fingers', 'r_palm']
+    ]) {
+      const dx = wri[0] - elb[0], dy = wri[1] - elb[1], dz = wri[2] - elb[2];
+      const len = Math.hypot(dx, dy, dz) || 1;
+      const ux = dx / len, uy = dy / len, uz = dz / len;
+      const palm = [wri[0] + ux * 0.055, wri[1] + uy * 0.055, wri[2] + uz * 0.055];
+      drawNode(palm, 0.036, 'rgba(0, 242, 195, 0.35)', '#5eead4', pPart);
+      regHit(palm, pPart, 14);
+      const selF = this.selectedPart === fPart;
+      for (let fi = -2; fi <= 2; fi++) {
+        const spread = fi * 0.022;
+        const flen = fi === -2 * side ? 0.055 : (0.078 - Math.abs(fi) * 0.008);
+        const tip = [palm[0] + ux * flen + spread, palm[1] + uy * flen - 0.015, palm[2] + uz * flen + Math.abs(fi) * 0.008];
+        drawSeg(palm, tip, 0.011, selF ? '#00f2c3' : 'rgba(94, 234, 212, 0.85)', fPart);
+      }
+      regHit([palm[0] + ux * 0.07, palm[1] + uy * 0.07, palm[2] + uz * 0.07], fPart, 16);
+    }
+
+    // Feet + Toes
+    for (const [ft, partId] of [[J.lFoot, 'l_foot'], [J.rFoot, 'r_foot']]) {
+      const toe = [ft[0], ft[1] - 0.02, ft[2] + 0.14];
+      drawSeg(ft, toe, 0.044, this.selectedPart === partId ? '#00f2c3' : 'rgba(94, 234, 212, 0.55)', partId);
+      regHit(toe, partId, 16);
+    }
+
+    // 4. X-Ray Internal Skeleton & Animated Organs (Brain, Eyes, Ears, Nose, Mouth, Heart, Lungs, Stomach, Spine)
+    if (this.xray) {
+      // Spine vertebrae dots
+      for (let i = 0; i <= 7; i++) {
+        const f = i / 7;
+        const vx = J.pelvis[0] + (J.neck[0] - J.pelvis[0]) * f;
+        const vy = J.pelvis[1] + (J.neck[1] - J.pelvis[1]) * f;
+        const vz = J.pelvis[2] + (J.neck[2] - J.pelvis[2]) * f - 0.03;
+        drawNode([vx, vy, vz], 0.016, 'rgba(226, 232, 240, 0.72)', '#94a3b8', 'spine');
+      }
+      // Expanding Lungs (left & right lobes)
+      const lungScale = 1 + breath * 4.5;
+      drawNode([-0.085, chestY - 0.03, 0.02], 0.062 * lungScale, 'rgba(56, 189, 248, 0.34)', '#38bdf8', 'lungs');
+      drawNode([ 0.085, chestY - 0.03, 0.02], 0.062 * lungScale, 'rgba(56, 189, 248, 0.34)', '#38bdf8', 'lungs');
+      regHit([0.085, chestY - 0.03, 0.02], 'lungs', 16);
+
+      // Beating Heart synced to live BPM!
+      const beatPhase = (t * (s.bpm / 60)) % 1;
+      const beatPulse = beatPhase < 0.18 ? 1 + Math.sin((beatPhase / 0.18) * Math.PI) * 0.28 : 1.0;
+      const heartPt = [-0.035, chestY - 0.05, 0.05];
+      drawNode(heartPt, 0.046 * beatPulse, 'rgba(244, 63, 94, 0.85)', '#fda4af', 'heart');
+      regHit(heartPt, 'heart', 16);
+
+      // Stomach (color-coded to live calories!)
+      const stCol = s.cal > 150 ? 'rgba(245, 200, 65, 0.62)' : 'rgba(248, 113, 113, 0.72)';
+      const stPt = [0.02, hipY + 0.18, 0.04];
+      drawNode(stPt, 0.058, stCol, '#fde68a', 'stomach');
+      regHit(stPt, 'stomach', 16);
+    }
+
+    // 5. Head Cranium + Facial Anatomy (Eyes, Ears, Nose, Mouth/Teeth) + Gear Helmet/Fedora
+    const h = J.head;
+    drawNode(h, 0.135, this.showGear && s.isHazmat ? 'rgba(234, 179, 8, 0.45)' : 'rgba(94, 234, 212, 0.22)', accCss, 'cranium');
+    regHit([h[0], h[1] + 0.07, h[2]], 'cranium', 18);
+
+    // Neural glow inside cranium when thinking/scanning
+    if (this.xray) {
+      const brainPulse = 0.75 + Math.sin(t * 4.2) * 0.2;
+      drawNode([h[0], h[1] + 0.03, h[2]], 0.082, `rgba(168, 85, 247, ${0.42 * brainPulse})`, '#c084fc', 'cranium');
+    }
+    // Eyes (x2)
+    drawNode([h[0] - 0.045, h[1] + 0.02, h[2] + 0.115], 0.018, '#00f2fe', '#ffffff', 'eyes');
+    drawNode([h[0] + 0.045, h[1] + 0.02, h[2] + 0.115], 0.018, '#00f2fe', '#ffffff', 'eyes');
+    regHit([h[0], h[1] + 0.02, h[2] + 0.12], 'eyes', 14);
+    // Ears (x2)
+    drawNode([h[0] - 0.135, h[1] + 0.00, h[2]], 0.020, 'rgba(56, 189, 248, 0.5)', '#38bdf8', 'ears');
+    drawNode([h[0] + 0.135, h[1] + 0.00, h[2]], 0.020, 'rgba(56, 189, 248, 0.5)', '#38bdf8', 'ears');
+    regHit([h[0] + 0.135, h[1], h[2]], 'ears', 12);
+    // Nose & Mouth/Teeth
+    drawNode([h[0], h[1] - 0.015, h[2] + 0.132], 0.014, '#5eead4', '#ccfbf1', 'nose');
+    regHit([h[0], h[1] - 0.015, h[2] + 0.132], 'nose', 10);
+    drawNode([h[0], h[1] - 0.055, h[2] + 0.118], 0.022, 'rgba(254, 243, 199, 0.78)', '#fde68a', 'mouth');
+    regHit([h[0], h[1] - 0.055, h[2] + 0.118], 'mouth', 12);
+
+    // Optional Fedora brim or Hazmat visor silhouette when Gear shell is enabled
+    if (this.showGear && s.isMobster) {
+      ctx.save();
+      ctx.strokeStyle = 'rgba(245, 200, 65, 0.72)'; ctx.lineWidth = 2;
+      ctx.beginPath();
+      for (let i = 0; i <= 20; i++) {
+        const a = (i / 20) * Math.PI * 2;
+        const p = proj(h[0] + Math.cos(a) * 0.22, h[1] + 0.12, h[2] + Math.sin(a) * 0.22);
+        if (i === 0) ctx.moveTo(p.x, p.y); else ctx.lineTo(p.x, p.y);
+      }
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    // Register remaining limb hit points
+    regHit(J.spineMid, 'spine', 18);
+    regHit(J.lElb, 'l_arm', 16);
+    regHit(J.rElb, 'r_arm', 16);
+    regHit(J.lKnee, 'l_thigh', 18);
+    regHit(J.rKnee, 'r_thigh', 18);
+
+    // 6. Selected Part Callout Reticle & Scan Line
+    const selHit = this._hitPts.find(hp => hp.partId === this.selectedPart);
+    if (selHit) {
+      ctx.save();
+      const pulse = 1 + Math.sin(t * 6) * 0.16;
+      ctx.strokeStyle = '#00f2c3'; ctx.lineWidth = 1.6;
+      ctx.beginPath(); ctx.arc(selHit.x, selHit.y, 13 * pulse, 0, Math.PI * 2); ctx.stroke();
+      ctx.beginPath();
+      ctx.moveTo(selHit.x + 13 * pulse, selHit.y);
+      ctx.lineTo(Math.min(W - 14, selHit.x + 48), Math.max(24, selHit.y - 18));
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    // Subtle horizontal holographic scan beam
+    const scanY = ((t * 58) % H);
+    const grad = ctx.createLinearGradient(0, scanY - 14, 0, scanY + 14);
+    grad.addColorStop(0, 'rgba(0, 242, 195, 0)');
+    grad.addColorStop(0.5, 'rgba(0, 242, 195, 0.12)');
+    grad.addColorStop(1, 'rgba(0, 242, 195, 0)');
+    ctx.fillStyle = grad;
+    ctx.fillRect(0, scanY - 14, W, 28);
+  },
+
+  renderECG(t, s) {
+    const cv = document.getElementById('hsim-ecg-canvas');
+    if (!cv) return;
+    const ctx = cv.getContext('2d');
+    const W = cv.width, H = cv.height;
+    ctx.clearRect(0, 0, W, H);
+    const freq = s.bpm / 60;
+    const col = s.wounded ? '#ff4d5a' : s.bpm > 110 ? '#f5c841' : '#00f2c3';
+    ctx.strokeStyle = col;
+    ctx.lineWidth = 1.6;
+    ctx.beginPath();
+    for (let x = 0; x < W; x++) {
+      const ph = ((t * freq) - (W - x) * 0.011 * freq) % 1;
+      const p = ph < 0 ? ph + 1 : ph;
+      let y = 0;
+      if (p > 0.10 && p < 0.18) y = -0.18 * Math.sin(((p - 0.10) / 0.08) * Math.PI);
+      else if (p >= 0.22 && p < 0.25) y = 0.22;
+      else if (p >= 0.25 && p < 0.29) y = -0.95;
+      else if (p >= 0.29 && p < 0.33) y = 0.35;
+      else if (p >= 0.42 && p < 0.56) y = -0.28 * Math.sin(((p - 0.42) / 0.14) * Math.PI);
+      const sy = H * 0.58 + y * (H * 0.42);
+      if (x === 0) ctx.moveTo(x, sy); else ctx.lineTo(x, sy);
+    }
+    ctx.stroke();
+  },
+
+  renderMiniHUD(t, s) {
+    const now = performance.now();
+    if (now - this._lastHudSync > 120) {
+      this._lastHudSync = now;
+      const sn = document.getElementById('hmh-subj'); if (sn) sn.textContent = s.name.toUpperCase();
+      const hb = document.getElementById('hmh-bpm');
+      if (hb) {
+        hb.textContent = `${s.bpm} BPM`;
+        hb.style.color = s.wounded ? '#ff4d5a' : s.bpm > 110 ? '#f5c841' : '#4ade80';
+      }
+      const ho = document.getElementById('hmh-o2'); if (ho) ho.textContent = `${s.spo2}%`;
+      const hf = document.getElementById('hmh-focus');
+      if (hf) {
+        hf.textContent = s.cort < 30 ? 'CALM' : s.cort < 60 ? 'ALERT' : 'STRESS';
+        hf.style.color = s.cort < 30 ? '#4ade80' : s.cort < 60 ? '#f5c841' : '#ff4d5a';
+      }
+      const hbeh = document.getElementById('hmh-beh'); if (hbeh) hbeh.textContent = this.autoBehLabel;
+    }
+
+    const cv = document.getElementById('hmh-canvas');
+    if (!cv) return;
+    const ctx = cv.getContext('2d');
+    const W = cv.width, H = cv.height;
+    ctx.clearRect(0, 0, W, H);
+    const colFor = (pct) => pct >= 75 ? '#00f2c3' : pct >= 45 ? '#f5c841' : '#ff4d5a';
+    const seg = (x1, y1, x2, y2, w, col) => {
+      ctx.strokeStyle = col; ctx.lineWidth = w; ctx.lineCap = 'round';
+      ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke();
+    };
+    const hc = colFor(this.getPartIntegrity('cranium', s));
+    const tc = colFor(this.getPartIntegrity('heart', s));
+    const lc = colFor(this.getPartIntegrity('l_thigh', s));
+    const ac = colFor(this.getPartIntegrity('r_arm', s));
+    // Head
+    ctx.fillStyle = hc; ctx.beginPath(); ctx.arc(38, 17, 9, 0, Math.PI * 2); ctx.fill();
+    // Torso & Spine
+    seg(38, 28, 38, 58, 14, tc);
+    // Arms
+    seg(28, 34, 16, 56, 5, ac); seg(48, 34, 60, 56, 5, ac);
+    // Legs
+    seg(33, 60, 28, 96, 6, lc); seg(43, 60, 48, 96, 6, lc);
+    // Beating heart dot
+    const pulse = 2.4 + Math.sin(t * (s.bpm / 60) * Math.PI * 2) * 1.1;
+    ctx.fillStyle = '#ff4d5a'; ctx.beginPath(); ctx.arc(35, 38, Math.max(1.5, pulse), 0, Math.PI * 2); ctx.fill();
+  },
+
+  bindUI() {
+    const closeBtn = document.getElementById('hsim-close');
+    if (closeBtn) closeBtn.onclick = () => this.toggle(false);
+    if (humanSimModal) humanSimModal.onclick = e => { if (e.target === humanSimModal) this.toggle(false); };
+
+    const hudBtn = document.getElementById('btn-humansim');
+    if (hudBtn) hudBtn.onclick = () => this.toggle();
+
+    const pinBtn = document.getElementById('hsim-pin-btn');
+    if (pinBtn) pinBtn.onclick = () => {
+      this.pinHud = !this.pinHud;
+      this.save();
+      this.syncMiniHudVisibility();
+      showToast(this.pinHud ? '📌 Mini Bio-HUD pinned on screen!' : '📌 Mini Bio-HUD unpinned.');
+    };
+    const mOpen = document.getElementById('hmh-open-btn');
+    if (mOpen) mOpen.onclick = () => this.toggle(true);
+    const mClose = document.getElementById('hmh-close-btn');
+    if (mClose) mClose.onclick = () => { this.pinHud = false; this.save(); this.syncMiniHudVisibility(); };
+
+    const tpBtn = document.getElementById('hsim-3p-btn');
+    if (tpBtn) tpBtn.onclick = () => {
+      this.toggle(false);
+      if (typeof toggleBodyView === 'function') {
+        if (typeof player !== 'undefined' && !player.thirdPerson) toggleBodyView();
+        else showToast('👁️ 3rd-Person 3D Body Camera active — press [V] anytime to toggle!');
+      }
+      this.worldScanTimer = 4.0;
+    };
+
+    const spBtn = document.getElementById('hsim-toggle-spin');
+    if (spBtn) spBtn.onclick = () => { this.autoSpin = !this.autoSpin; this.save(); this.render(); };
+    const xrBtn = document.getElementById('hsim-toggle-xray');
+    if (xrBtn) xrBtn.onclick = () => { this.xray = !this.xray; this.save(); this.render(); };
+    const grBtn = document.getElementById('hsim-toggle-gear');
+    if (grBtn) grBtn.onclick = () => { this.showGear = !this.showGear; this.save(); this.render(); };
+    const poseBtn = document.getElementById('hsim-pose-btn');
+    if (poseBtn) poseBtn.onclick = () => {
+      const modes = ['live', 'idle', 'sprint', 'crouch'];
+      this.poseMode = modes[(modes.indexOf(this.poseMode) + 1) % modes.length];
+      this.render();
+    };
+
+    document.querySelectorAll('.hsim-tab').forEach(b => {
+      b.onclick = () => { this.tab = b.dataset.htab; this.render(); };
+    });
+
+    const copyBtn = document.getElementById('hsim-copy-assembly');
+    if (copyBtn) copyBtn.onclick = () => {
+      const txt = this.buildAssemblyReport(this.getActiveSubject());
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(txt).then(() => showToast('📋 Copied ShowBodyAssembly Rust struct output!')).catch(() => showToast('📋 Highlight & copy from code box!'));
+      } else {
+        showToast('📋 Highlight & copy from code box!');
+      }
+    };
+
+    const clrLog = document.getElementById('hsim-clear-log');
+    if (clrLog) clrLog.onclick = () => { this.logs = []; this.render(); };
+
+    // Interactive 3D Orbit Drag & Click-to-Select Body Part on #hsim-3d-canvas
+    const cv = document.getElementById('hsim-3d-canvas');
+    if (cv) {
+      cv.addEventListener('pointerdown', e => {
+        this.dragging = true; this.dragMoved = false;
+        this.dragX = e.clientX; this.dragY = e.clientY;
+        try { cv.setPointerCapture(e.pointerId); } catch (_) {}
+      });
+      cv.addEventListener('pointermove', e => {
+        if (!this.dragging) return;
+        const dx = e.clientX - this.dragX, dy = e.clientY - this.dragY;
+        if (Math.hypot(dx, dy) > 3) this.dragMoved = true;
+        this.yaw += dx * 0.012;
+        this.pitch = Math.max(-0.55, Math.min(0.55, this.pitch + dy * 0.009));
+        this.dragX = e.clientX; this.dragY = e.clientY;
+      });
+      const endDrag = e => {
+        if (!this.dragging) return;
+        this.dragging = false;
+        if (!this.dragMoved && this._hitPts.length) {
+          const rect = cv.getBoundingClientRect();
+          const mx = (e.clientX - rect.left) * (cv.width / Math.max(1, rect.width));
+          const my = (e.clientY - rect.top) * (cv.height / Math.max(1, rect.height));
+          let best = null, bestD = 32;
+          for (const hp of this._hitPts) {
+            const d = Math.hypot(mx - hp.x, my - hp.y);
+            if (d < Math.max(bestD, hp.r) && (!best || d < bestD)) { best = hp; bestD = d; }
+          }
+          if (best) {
+            this.selectedPart = best.partId;
+            this.save();
+            if (typeof SoundFX !== 'undefined' && SoundFX.click) SoundFX.click();
+            this.render();
+          }
+        }
+      };
+      cv.addEventListener('pointerup', endDrag);
+      cv.addEventListener('pointercancel', endDrag);
+    }
+  }
+};
+
+function toggleHumanSimModal(force) {
+  if (typeof HumanSimSystem !== 'undefined') HumanSimSystem.toggle(force);
+}
+HumanSimSystem.init();
 
 
 

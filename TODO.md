@@ -7,14 +7,16 @@ See [PROJECT_STATUS.md](PROJECT_STATUS.md) for current health & resume notes, [C
 
 ## Next Up / Resume Queue
 
-### Quick Check Tomorrow Morning (`?v=68`)
+### Quick Check (`Step 56`, `?v=68`)
 - [ ] **Live Chrome/Edge Walkthrough**: Launch `http://127.0.0.1:8123/` directly in **Chrome or Edge** (`Ctrl+Shift+R`) to verify:
+  - **`🧬 Bio [O]` (`HumanSimSystem`)**: Orbit the 3D hologram, click anatomical parts (`Cranium`, `Heart`, `R. Fingers`), inspect **`📜 ShowBodyAssembly`**, trigger **`360° 3D Spatial Bio-Scan`**, switch subjects (Player / NPCs), and pin the **Mini Bio-HUD**.
   - **`[C]` → `≋ Voice HUD`**: Test all 4 boosted iPad alert chimes (`• Low`, `● Med`, `★ High`, `⚠ Crit`) & **`🎧 Amb: ON`** (note: embedded IDE preview tabs may mute browser speakers).
   - **`HQ 3F Engineering Floor`** (`3F LINUX`): Walk the 3rd floor, press **`[E]`** on the Kernel Hub, try the 12 Linux/Pro Quant Ops tasks & **`⚡ Pro Quant Ops & Cheat Sheet`**.
   - **`Pipeline [P]`**: Confirm it opens straight into **`3D Brain Space`**.
   - **`Golden` / `Overcast` / `Blackout`**: Enjoy the Nano Banana look-dev WebGL1 wet-asphalt reflections, `8×` anisotropic street markings, and golden-hour aerial scattering.
 
 ### Future v2 Exploration Ideas (Optional)
+- [ ] **Full Rust Temperature, Cold/Wetness & Strict Healing Rules**: Wire `GEAR_PRESETS[].cold` to live body temperature (`°C`), `< 0°C` cold drain, `10s` post-damage healing cooldown, starvation/dehydration damage & cooked/raw food items.
 - [ ] **Pop-Out Second-Monitor AI Companion Window**: Optional `window.open()` Companion HUD for dual-monitor setups + printable session debrief log.
 - [ ] **Enterable Brooklyn DUMBO Interior**: Open up Empire Stores Loft / Waterfront Café on the Brooklyn side of the two-bridge loop with a DUMBO Roof Helipad.
 - [ ] **Dynamic Weather Overlay**: Optional Manhattan rain / night wet-asphalt reflections / winter snow toggle alongside Overcast, Golden & Blackout.
@@ -22,7 +24,7 @@ See [PROJECT_STATUS.md](PROJECT_STATUS.md) for current health & resume notes, [C
 
 ---
 
-## Completed Milestones (`Steps 1–55`)
+## Completed Milestones (`Steps 1–56`)
 - [x] **Step 1 (`8c31239`)** — Isolated standalone Git baseline & `.gitignore`
 - [x] **Step 2 (`572ee9c`)** — Playtest audit polish (modal exclusivity, safe FPS spawn, horizon fog, two-row compass, sticky headers)
 - [x] **Step 3 (`cae0443`)** — Procedural sky dome, animated shimmering river water, streetlamps, night glow & NYC traffic
@@ -77,3 +79,4 @@ See [PROJECT_STATUS.md](PROJECT_STATUS.md) for current health & resume notes, [C
 - [x] **Step 53 (`ce5e876`)** — **Nano Banana Look-Dev WebGL1 Graphics & Shader Upgrade (`js/graphics.js`, `js/main.js`, `index.html`)** — Enabled `8×` anisotropic texture filtering (`EXT_texture_filter_anisotropic`), organic wet-asphalt & micro-puddle specular reflections, directional golden-hour aerial fog scattering (`uSunGlowCol`) + altitude falloff, stylized layered sunset cloud ribbons, skyscraper dark-glass Fresnel sky reflections, deeper contact AO (`0.58`) + cool shadow bounce contrast, extended Golden Hour streetlamp pools, and removed the dead legacy `isWater` fragment branch!
 - [x] **Step 54 (`04989a2`)** — **QuantInvests HQ 3F Linux & Systems Engineering Floor (`js/graphics.js`, `js/world.js`, `js/story.js`, `js/main.js`, `index.html`, `styles.css`)** — Added a dedicated walkable 3rd story (`Y = 9.0m`) inside QuantInvests HQ with 2F NE stairs, `1F ↔ 3F` Express Glass Elevator, 4 interactive engineering bays (Giant Linux File System Tree Wallboard, West Bash Dev Pod, East Production Server Blades & Central Kernel Holo-Table), 2 live 3F Systems Engineers, and `#eng-modal` (`EngFloorSystem`)!
 - [x] **Step 55 (`e7271d0`, `9830c45`)** — **Pro Quant Linux Ops Expansion, 4th Curriculum Track & 3D Pipeline Default (`js/story.js`, `js/curriculum.js`, `js/pipeline.js`, `js/main.js`, `index.html`)** — Added 15+ production sysadmin/networking commands (`free`, `ss`, `ip a`, `ping`, `curl`, `systemctl`, `journalctl`, `top`, `du`, `wc -l`, octal `chmod 600` + live `>`/`>>` file redirection), expanded 3F to **12 progressive tasks (+30% permanent HQ Yield)**, added **`⚡ Pro Quant Ops & Cheat Sheet`** tab, registered **`🐧 Linux Systems & Quant DevOps`** inside `Roadmap [T]`, and made **`3D Brain Space`** the default view for **`Pipeline [P]`** (`?v=68`)!
+- [x] **Step 56** — **3D/HUD Human Anatomy & Behavior Inspector (`HumanSimSystem`, `[O]` + Dockable Mini Bio-HUD in `js/story.js`, `js/world.js`, `js/main.js`, `index.html`, `styles.css`)** — Added an interactive orbitable/clickable 3D holographic human inspector inspired by `Rust_Human` (X-Ray organs, live BPM-synced ECG, Gear shell, Pose modes), full `struct Human` tree (`Head`/`Torso`/`Hands`/`Legs`) & `ShowBodyAssembly` dump, live **Survival Sync** tab, 18 actions across 6 `HumanBehavior` categories, Player/NPC subject switcher, live 3D holographic Bio-Scan ring in Lower Manhattan, and a dockable **Mini Bio-HUD**!

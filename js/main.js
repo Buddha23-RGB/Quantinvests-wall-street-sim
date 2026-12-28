@@ -30,6 +30,7 @@ document.addEventListener('keydown', e => {
   if (e.code === 'KeyB') { e.preventDefault(); toggleHQModal(); return; }
   if (e.code === 'KeyP') { e.preventDefault(); togglePipelineModal(); return; }
   if (e.code === 'KeyJ') { e.preventDefault(); if (typeof StoryDialogue !== 'undefined') StoryDialogue.toggleJournal(); return; }
+  if (e.code === 'KeyO') { e.preventDefault(); if (typeof toggleHumanSimModal === 'function') toggleHumanSimModal(); return; }
   if (isModalOpen()) return;
   if (e.code === 'KeyF') { player.actionKick = 1.0; NPCSystem.fireEMP(); return; }
   if (e.code === 'KeyH') {
@@ -732,6 +733,7 @@ function frame(now) {
   if (typeof PowerGridSystem !== 'undefined') PowerGridSystem.tick(dt);
   if (typeof FishingSystem !== 'undefined') FishingSystem.tick(dt);
   if (typeof SafehouseSystem !== 'undefined') SafehouseSystem.tick(dt);
+  if (typeof HumanSimSystem !== 'undefined') HumanSimSystem.tick(dt, now);
 
   // 1. Update Movement & Camera (js/movement.js)
   updatePlayerMovement(dt);
@@ -912,6 +914,16 @@ function frame(now) {
         accentCol: q.accent,
         accentGlow: 0.92
       });
+    }
+  }
+
+  // Live 3D Holographic Bio-Scan Ring around inspected Rust_Human subject!
+  if (typeof HumanSimSystem !== 'undefined' && HumanSimSystem.worldScanTimer > 0) {
+    const subj = HumanSimSystem.getActiveSubject();
+    if (subj && Number.isFinite(subj.x) && Number.isFinite(subj.z)) {
+      const scanH = (Math.sin(timeSec * 4.5) * 0.5 + 0.5) * 1.85;
+      addCylinder(dynG, 'solid', subj.x, subj.y + scanH, subj.z, 0.72, 0.72, 0.06, 16, [0.00, 0.95, 0.76], 1.0);
+      addCylinder(dynG, 'solid', subj.x, subj.y + 0.05, subj.z, 0.95, 0.95, 0.04, 16, [0.22, 0.74, 0.97], 0.85);
     }
   }
 
@@ -1779,7 +1791,7 @@ function frame(now) {
 
 // Style all static HUD buttons, hotbar slots & hints with bold high-contrast [KEY] badges on boot!
 function upgradeStaticHotkeys() {
-  document.querySelectorAll('#hud-left .btn, #hud-right .btn, #mission-hud .btn, #inv-strip .inv-slot, #interior-jumps .jump-tag, #fishing-hud .btn, #briefcase-card .btn').forEach(el => {
+  document.querySelectorAll('#hud-left .btn, #hud-right .btn, #mission-hud .btn, #inv-strip .inv-slot, #interior-jumps .jump-tag, #fishing-hud .btn, #briefcase-card .btn, #human-mini-hud .btn, #human-sim-card .btn').forEach(el => {
     if (el.querySelector('.hk')) return;
     if (HOTKEY_RE.test(el.textContent)) {
       HOTKEY_RE.lastIndex = 0;

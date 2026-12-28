@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>QuantInvests // Wall Street 3D Survival &amp; Hedge Fund Game</title>
-  <link rel="stylesheet" href="styles.css?v=66" />
+  <link rel="stylesheet" href="styles.css?v=67" />
 </head>
 <body>
   <canvas id="gl"></canvas>
@@ -88,6 +88,7 @@
         <button id="btn-sfx" class="btn btn-sm active" style="background:#264653; border-color:#4fb3eb;" title="Toggle procedural Web Audio SFX">SFX: ON</button>
         <button id="btn-ambient" class="btn btn-sm" style="background:#1c3240; border-color:#38bdf8; color:#bae6fd;" title="Toggle optional Ambient City Soundscape (Traffic hum, Harbor surf, B1 Subway rumble & B2 Sewer drips)">🎧 Amb: OFF</button>
         <button id="btn-briefcase" class="btn btn-sm" style="background:#4f350d; border-color:#f5c841; color:#fef3c7;" title="Open Rust-Style Wall Street Briefcase Inventory [Tab / I]">💼 Bag [Tab]</button>
+        <button id="btn-humansim" class="btn btn-sm" style="background:#0c3834; border-color:#00f2c3; color:#ccfbf1;" title="Open 3D Rust_Human Anatomy &amp; Behavior Inspector [O]">🧬 Bio [O]</button>
       </div>
       <div class="row">
         <button id="btn-fish" class="btn btn-sm" style="background:#0c4a6e; border-color:#38bdf8; color:#e0f2fe;" title="Cast Handmade Fishing Rod near Battery Harbor, piers, or RHIB [Y]">🎣 Fish [Y]</button>
@@ -1135,14 +1136,132 @@ out body; >; out skel qt;</textarea>
     </div>
   </div>
 
+  <!-- Compact Dockable Live Bio-HUD (Pin from [O] Human Anatomy Inspector) -->
+  <div id="human-mini-hud" class="panel" aria-live="polite">
+    <div class="hmh-top">
+      <span id="hmh-title">🧬 RUST_HUMAN BIO</span>
+      <div style="display:flex; gap:4px;">
+        <button id="hmh-open-btn" class="btn btn-sm" style="padding:1px 6px; font-size:9px; border-color:#00f2c3; color:#ccfbf1;">Inspect [O]</button>
+        <button id="hmh-close-btn" class="btn btn-sm" style="padding:1px 5px; font-size:9px;">✕</button>
+      </div>
+    </div>
+    <div class="hmh-body">
+      <canvas id="hmh-canvas" width="76" height="106"></canvas>
+      <div class="hmh-stats">
+        <div id="hmh-subj" class="hmh-subj">SURVIVOR (YOU)</div>
+        <div class="hmh-row"><span>♥ HR</span><b id="hmh-bpm" style="color:#4ade80;">72 BPM</b></div>
+        <div class="hmh-row"><span>🫁 O2</span><b id="hmh-o2" style="color:#38bdf8;">99%</b></div>
+        <div class="hmh-row"><span>🧠 LOAD</span><b id="hmh-focus" style="color:#c084fc;">CALM</b></div>
+        <div id="hmh-beh" class="hmh-beh">Behavior::Instinctual::Idle</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Rust_Human 3D Anatomy & Behavior Inspector Modal ([O]) -->
+  <div id="human-sim-modal">
+    <div id="human-sim-card">
+      <div class="hsim-hdr">
+        <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+          <span class="hsim-badge">RUST_HUMAN // 3D BIO-SIM</span>
+          <div>
+            <div style="font-size:14px; font-weight:900; color:#f8fafc; letter-spacing:0.6px;">3D HUMAN ANATOMY &amp; BEHAVIOR INSPECTOR</div>
+            <div id="hsim-sub" style="font-size:10px; color:#5eead4; font-family:monospace;">struct Human • trait ShowBodyAssembly • trait HumanBehavior (6 Categories) • Live Survival Sync</div>
+          </div>
+        </div>
+        <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
+          <button id="hsim-pin-btn" class="btn btn-sm" style="background:#0c3834; border-color:#00f2c3; color:#ccfbf1;" title="Pin compact live Bio-HUD overlay on screen while exploring Lower Manhattan">📌 Pin Mini Bio-HUD</button>
+          <button id="hsim-3p-btn" class="btn btn-sm" style="background:#3a2f24; border-color:#d98b38; color:#fef3c7;" title="Jump to 3rd-Person 3D Body Camera [V]">👁️ 3D Body [V]</button>
+          <button id="hsim-close" class="btn btn-sm">Close [ESC]</button>
+        </div>
+      </div>
+
+      <!-- Subject Switcher Strip -->
+      <div class="hsim-subject-bar">
+        <span style="font-family:monospace; font-size:9.5px; font-weight:900; color:#94a3b8; letter-spacing:0.8px;">SUBJECT:</span>
+        <div id="hsim-subject-pills" class="hsim-subject-pills"></div>
+      </div>
+
+      <!-- Main 3-Column Layout: 3D Hologram | Struct Anatomy & ShowBodyAssembly | HumanBehavior Engine -->
+      <div class="hsim-body">
+        <!-- Left: Interactive 3D Humanoid Hologram Viewport -->
+        <div class="hsim-col hsim-stage-col">
+          <div class="hsim-sec-lbl">
+            <span>3D ANATOMY HOLOGRAM</span>
+            <span id="hsim-stage-meta" style="color:#67e8f9;">DRAG TO ORBIT • CLICK PART</span>
+          </div>
+          <div class="hsim-canvas-wrap">
+            <canvas id="hsim-3d-canvas" width="320" height="400"></canvas>
+            <div id="hsim-part-overlay" class="hsim-part-overlay">HEAD :: CRANIUM</div>
+          </div>
+          <div class="hsim-stage-ctrls">
+            <button id="hsim-toggle-spin" class="hsim-chip active">↻ Spin</button>
+            <button id="hsim-toggle-xray" class="hsim-chip active">🦴 X-Ray</button>
+            <button id="hsim-toggle-gear" class="hsim-chip active">🦺 Gear</button>
+            <button id="hsim-pose-btn" class="hsim-chip">🏃 Pose: Live</button>
+          </div>
+          <div class="hsim-ecg-bar">
+            <canvas id="hsim-ecg-canvas" width="290" height="36"></canvas>
+            <div class="hsim-bio-kpis">
+              <span>♥ <b id="hsim-kpi-bpm">72</b> bpm</span>
+              <span>🫁 <b id="hsim-kpi-resp">14</b>/m</span>
+              <span>🌡️ <b id="hsim-kpi-temp">37.0</b>°C</span>
+              <span>⚡ <b id="hsim-kpi-cort">18%</b> stress</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Center: Struct Anatomy Tree, Part Inspector & ShowBodyAssembly -->
+        <div class="hsim-col hsim-mid-col">
+          <div class="hsim-tabs">
+            <button class="hsim-tab active" data-htab="anatomy">🦴 Struct Anatomy</button>
+            <button class="hsim-tab" data-htab="assembly">📜 ShowBodyAssembly</button>
+            <button class="hsim-tab" data-htab="survival">❤️ Survival Sync</button>
+          </div>
+
+          <div id="hsim-pane-anatomy" class="hsim-pane active">
+            <div id="hsim-part-tree" class="hsim-part-tree"></div>
+            <div id="hsim-part-detail" class="hsim-part-detail"></div>
+          </div>
+
+          <div id="hsim-pane-assembly" class="hsim-pane">
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; margin-bottom:6px;">
+              <span style="font-family:monospace; font-size:10px; color:#5eead4;">impl ShowBodyAssembly for Human</span>
+              <button id="hsim-copy-assembly" class="hsim-chip">📋 Copy Output</button>
+            </div>
+            <pre id="hsim-assembly-out" class="hsim-code-out"></pre>
+          </div>
+
+          <div id="hsim-pane-survival" class="hsim-pane">
+            <div id="hsim-survival-panel" class="hsim-survival-panel"></div>
+          </div>
+        </div>
+
+        <!-- Right: HumanBehavior 6-Category Trait Runner & Live Telemetry Log -->
+        <div class="hsim-col hsim-beh-col">
+          <div class="hsim-sec-lbl">
+            <span>IMPL HUMANBEHAVIOR</span>
+            <span id="hsim-beh-active" style="color:#f5c841;">IDLE</span>
+          </div>
+          <div id="hsim-beh-cats" class="hsim-beh-cats"></div>
+          <div id="hsim-beh-list" class="hsim-beh-list"></div>
+          <div class="hsim-sec-lbl" style="margin-top:4px;">
+            <span>BEHAVIOR TRACE LOG</span>
+            <button id="hsim-clear-log" class="hsim-chip" style="padding:1px 6px;">Clear</button>
+          </div>
+          <div id="hsim-beh-log" class="hsim-beh-log"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <!-- Modular Zero-CDN Standalone 3D Game Scripts (works on file:// and http://) -->
   <script src="js/graphics.js?v=66"></script>
-  <script src="js/world.js?v=66"></script>
+  <script src="js/world.js?v=67"></script>
   <script src="js/movement.js?v=66"></script>
   <script src="js/curriculum.js?v=67"></script>
-  <script src="js/story.js?v=67"></script>
+  <script src="js/story.js?v=68"></script>
   <script src="js/pipeline.js?v=68"></script>
   <script src="js/companion.js?v=66"></script>
-  <script src="js/main.js?v=66"></script>
+  <script src="js/main.js?v=67"></script>
 </body>
 </html>
