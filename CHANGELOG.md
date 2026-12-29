@@ -5,6 +5,16 @@ For plain-English instructions on how to tweak any visual or gameplay setting ad
 
 ---
 
+## Step 64 — Sculpted Tactical RHIB Speedboat & High-Detail Waterfront Piers / Seawall (`?v=77`)
+- **What changed:**
+  - **256×256 Weathered Timber Pier Deck Texture (`TEX.pierDeck` in `js/graphics.js`):** Added a power-of-two weathered boardwalk timber plank texture with wood grain, nail heads, and plank seams for the Battery Park Main Harbor Pier and all 15 Hudson/East River finger piers.
+  - **Sculpted Tactical Harbor RHIB Speedboat (`drawSculptedRHIB()` in `js/graphics.js`, `js/main.js`):** Rebuilt the Rust Harbor RHIB with conical stern pontoon end-caps, multi-section charcoal Hypalon sponsons with double black + rescue-orange rub-strakes, white grab-lines & D-ring patches, deep-V navy fiberglass hull & white chine, bow anchor locker, contoured center console with raked stainless-framed windshield, dual glowing cyan chartplotter MFDs, steering wheel + red throttle lever, twin bolster seats + seated live pilot when occupied in `3RD CHASE`, swept-back aluminum A-frame radar arch with spinning white marine radar dome, twin VHF whip antennas, Port/Starboard navigation lamp housings, orange rescue lifebuoy ring, twin sculpted 250HP outboards with cyan racing stripes & cavitation plates, and dynamic multi-ribbon foaming planing V-wake + central prop roostertail.
+  - **High-Detail Waterfront Piers & Seawall Promenade (`buildCoastlineDetails()` & Battery Park Main Harbor Pier in `js/world.js`):** Upgraded the Battery Park Main Harbor Pier with `TEX.pierDeck` planking, a historic verdigris green-copper **Battery Park Pier Entrance Arch Pavilion** with warm lanterns, rubber dock fender bumpers, twin-horn cast-iron mooring bollards, timber boardwalk railings, bundled 3-pile timber fender dolphins wrapped in steel cable collars, ornate NYC cast-iron harbor globe lamps, orange rescue lifebuoy rings, brick + copper pier warehouse sheds on major finger piers, and layered granite shoreline rip-rap boulders.
+- **Files touched:** `js/graphics.js`, `js/world.js`, `js/main.js`, `index.html`, `CHANGELOG.md`, `PROJECT_STATUS.md`, `TODO.md`, `README.md`, `GEMINI.md`.
+- **How to test:** Hard-refresh **http://127.0.0.1:8123/** (`Ctrl+Shift+R`, `?v=77`), jump to **`Battery Pier, RHIB Boat & Ship`** (`RHIB`), inspect the upgraded pier pavilion/bollards/fender dolphins, press **`[E]`** on the South finger dock to board the RHIB, and press **`[V]`** (`3RD CHASE`) + **`W` + `Shift`** to cruise at `43–51 KTS PLANING` — verified live with `0` console errors!
+
+---
+
 ## Step 63 — Architectural Brooklyn Bridge & Brooklyn DUMBO Skyline Overhaul (`?v=75`)
 - **What changed:**
   - **Architectural Brooklyn Bridge (`js/world.js`):**

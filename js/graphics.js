@@ -1850,6 +1850,34 @@ function buildTextures() {
     }
     out.cargoCrate = makeTex(c);
   }
+  // 256x256 Weathered Harbor Pier Timber Boardwalk Decking Texture (Step 64!)
+  {
+    const c = document.createElement('canvas'); c.width = 256; c.height = 256;
+    const x = c.getContext('2d');
+    x.fillStyle = '#5f4936'; x.fillRect(0, 0, 256, 256);
+    for (let py = 0; py < 256; py += 16) {
+      const tone = 82 + ((py * 19) % 24);
+      x.fillStyle = `rgb(${tone + 18}, ${tone + 2}, ${tone - 14})`;
+      x.fillRect(0, py, 256, 14);
+      // Subtle weathered wood grain streaks
+      x.fillStyle = 'rgba(255,235,205,0.06)';
+      x.fillRect(0, py + 3, 256, 2);
+      x.fillStyle = 'rgba(22,15,9,0.22)';
+      x.fillRect(0, py + 10, 256, 2);
+      // Deep plank gap seam
+      x.fillStyle = '#241a12';
+      x.fillRect(0, py + 14, 256, 2);
+      // Staggered butt-joint + galvanized deck nail pairs
+      const jx = ((py * 43) % 192) + 32;
+      x.fillStyle = '#241a12'; x.fillRect(jx, py, 2, 14);
+      x.fillStyle = '#333840';
+      for (const nx of [jx - 7, jx + 7]) {
+        x.fillRect(nx, py + 3, 2, 2);
+        x.fillRect(nx, py + 9, 2, 2);
+      }
+    }
+    out.pierDeck = makeTex(c);
+  }
   return out;
 }
 let tickerCanvas = null;
@@ -2619,7 +2647,7 @@ function drawSculptedVehicle(targetG, vx, vy, vz, rotY, type = 'cab', opts = {})
 }
 
 // =========================================================================
-// 3D SCULPTED RUST HARBOR RHIB SPEEDBOAT (Rigid-Hulled Inflatable Boat!)
+// Step 64: HIGH-DETAIL 3D SCULPTED RUST HARBOR RHIB SPEEDBOAT (Tactical Rigid-Hulled Inflatable Boat!)
 // =========================================================================
 function drawSculptedRHIB(targetG, x, y, z, rotY, opts = {}) {
   const ca = Math.cos(rotY), sa = Math.sin(rotY);
@@ -2629,65 +2657,154 @@ function drawSculptedRHIB(targetG, x, y, z, rotY, opts = {}) {
     const py = ly + lz * Math.sin(pitch) - lx * Math.sin(roll);
     return [x + lx * ca + lz * sa, y + py, z - lx * sa + lz * ca];
   };
-  const hullCol = [0.16, 0.20, 0.25];
-  const tubeCol = [0.22, 0.24, 0.26];
-  const deckCol = [0.40, 0.44, 0.48];
-  const accent  = [0.00, 0.92, 0.98];
-  const chrome  = [0.76, 0.80, 0.85];
+  const hullNavy  = [0.11, 0.16, 0.24];
+  const hullWhite = [0.88, 0.91, 0.94];
+  const tubeDark  = [0.18, 0.20, 0.23];
+  const tubeBand  = [0.10, 0.12, 0.15];
+  const deckGray  = [0.34, 0.38, 0.43];
+  const deckTread = [0.24, 0.28, 0.33];
+  const rescueOrg = [0.94, 0.34, 0.12];
+  const accent    = [0.00, 0.94, 1.00];
+  const chrome    = [0.80, 0.84, 0.88];
+  const cowlDark  = [0.13, 0.15, 0.19];
   const spd = Math.abs(opts.speed || 0);
+  const tSec = opts.timeSec || 0;
 
-  // Deep-V Fiberglass Hull & Non-Skid Deck
-  const [hx, hy, hz] = wp3(0, 0.32, -0.2);
-  addBox(targetG, 'solid', hx, hy, hz, 2.35, 0.68, 6.2, hullCol, { rotY });
-  const [dx, dy, dz] = wp3(0, 0.72, -0.2);
-  addBox(targetG, 'solid', dx, dy, dz, 2.15, 0.14, 5.8, deckCol, { rotY });
-  // Tapered Bow Nose
-  const [bnx, bny, bnz] = wp3(0, 0.54, 3.35);
-  addEllipsoid(targetG, 'solid', bnx, bny, bnz, 1.12, 0.56, 1.35, rotY, hullCol, 0, 8, 5);
+  // 1. Deep-V Fiberglass Hull, Crisp White Waterline Chine & Recessed Non-Skid Deck
+  const [hx, hy, hz] = wp3(0, 0.30, -0.20);
+  addBox(targetG, 'solid', hx, hy, hz, 2.28, 0.62, 6.20, hullNavy, { rotY });
+  const [wlx, wly, wlz] = wp3(0, 0.56, -0.20);
+  addBox(targetG, 'solid', wlx, wly, wlz, 2.36, 0.10, 6.10, hullWhite, { rotY });
+  const [dx, dy, dz] = wp3(0, 0.72, -0.20);
+  addBox(targetG, 'solid', dx, dy, dz, 2.12, 0.14, 5.85, deckGray, { rotY });
+  const [tx, ty, tz] = wp3(0, 0.80, -0.35);
+  addBox(targetG, 'solid', tx, ty, tz, 1.72, 0.04, 4.90, deckTread, { rotY });
+  // Sculpted Bow Locker & Tapered Deep-V Bow Stem
+  const [bnx, bny, bnz] = wp3(0, 0.52, 3.35);
+  addEllipsoid(targetG, 'solid', bnx, bny, bnz, 1.08, 0.54, 1.38, rotY, hullNavy, 0, 10, 5);
+  const [blx, bly, blz] = wp3(0, 0.96, 2.35);
+  addBox(targetG, 'solid', blx, bly, blz, 1.48, 0.36, 1.35, hullWhite, { rotY });
 
-  // Iconic Thick Black/Charcoal Inflatable Rubber Pontoon Tubes wrapping Port, Starboard & Bow!
+  // 2. Sculpted Multi-Section Hypalon Inflatable Pontoons + Conical End-Caps + Rescue Rub-Strake & Safety Grab-Lines!
   for (const sgn of [-1, 1]) {
-    addLimbSegment(targetG, 'solid', wp3(sgn * 1.24, 0.86, -3.15), wp3(sgn * 1.20, 0.92, 1.85), 0.40, 0.38, 10, tubeCol);
-    addLimbSegment(targetG, 'solid', wp3(sgn * 1.20, 0.92, 1.85),  wp3(sgn * 0.45, 1.04, 3.65), 0.38, 0.34, 8, tubeCol);
-    // Orange/Red Maritime Rescue Rub-Strake Stripe along inflatable tubes
-    addLimbSegment(targetG, 'solid', wp3(sgn * 1.56, 0.88, -2.75), wp3(sgn * 1.50, 0.94, 1.70), 0.06, 0.06, 5, [0.92, 0.32, 0.14], 0.35);
-  }
-  const [btx, bty, btz] = wp3(0, 1.06, 3.85);
-  addEllipsoid(targetG, 'solid', btx, bty, btz, 0.62, 0.34, 0.48, rotY, tubeCol, 0, 8, 4);
-
-  // Center Helm Console, Tinted Windshield, Cyan GPS Sonar & Steering Wheel
-  const [cx, cy, cz] = wp3(0, 1.32, 0.35);
-  addBox(targetG, 'solid', cx, cy, cz, 1.10, 1.08, 0.92, [0.84, 0.87, 0.90], { rotY });
-  const [wsx, wsy, wsz] = wp3(0, 2.02, 0.66);
-  addBox(targetG, 'solid', wsx, wsy, wsz, 1.04, 0.48, 0.08, [0.10, 0.24, 0.34], { rotY, emissive: 0.32 });
-  const [gx, gy, gz] = wp3(0, 1.66, 0.02);
-  addBox(targetG, 'solid', gx, gy, gz, 0.54, 0.26, 0.08, accent, { rotY, emissive: 0.92 });
-  // Low-Grade Fuel Red Jerrycan strapped inside deck!
-  const [fx, fy, fz] = wp3(0.68, 1.04, -1.65);
-  addBox(targetG, 'solid', fx, fy, fz, 0.36, 0.52, 0.26, [0.88, 0.16, 0.12], { rotY });
-
-  // Aft Stainless Radar Arch + Glowing Amber Marine Mast Light + Red/Green Nav Lights
-  for (const sgn of [-1, 1]) {
-    addLimbSegment(targetG, 'solid', wp3(sgn * 1.08, 1.05, -2.15), wp3(sgn * 0.86, 2.62, -2.55), 0.065, 0.055, 6, chrome);
-    const [nx, ny, nz] = wp3(sgn * 0.96, 2.68, -2.55);
-    addEllipsoid(targetG, 'solid', nx, ny, nz, 0.09, 0.09, 0.09, 0, sgn > 0 ? [1.0, 0.18, 0.14] : [0.16, 0.98, 0.42], 1.0, 6, 4);
-  }
-  addLimbSegment(targetG, 'solid', wp3(-0.88, 2.62, -2.55), wp3(0.88, 2.62, -2.55), 0.055, 0.055, 6, chrome);
-  const [ax, ay, az] = wp3(0, 2.85, -2.55);
-  addEllipsoid(targetG, 'solid', ax, ay, az, 0.14, 0.14, 0.14, 0, [1.0, 0.82, 0.20], 1.0, 6, 4);
-
-  // Twin High-Output Black Outboard Engines at Transom
-  for (const sgn of [-0.52, 0.52]) {
-    const [mx, my, mz] = wp3(sgn, 1.02, -3.48);
-    addBox(targetG, 'solid', mx, my, mz, 0.42, 0.72, 0.54, [0.10, 0.11, 0.14], { rotY });
-    addBox(targetG, 'solid', mx, my - 0.65, mz, 0.18, 0.78, 0.26, [0.16, 0.18, 0.22], { rotY });
-  }
-  // White Foaming Water Wake Ribbons behind transom when cruising!
-  if (spd > 1.8) {
-    const wLen = Math.min(9.5, spd * 0.36);
-    for (const sgn of [-0.85, 0.85]) {
-      addLimbSegment(targetG, 'solid', wp3(sgn, 0.06, -3.6), wp3(sgn * 1.9, 0.04, -3.6 - wLen), 0.22, 0.62, 5, [0.88, 0.96, 1.0], 0.55);
+    // Stern conical end-cap -> main aft/mid pontoon -> upward-swept bow collar
+    const stTip = wp3(sgn * 1.24, 0.86, -3.55);
+    const stBase = wp3(sgn * 1.24, 0.86, -3.05);
+    const midFwd = wp3(sgn * 1.20, 0.94, 1.85);
+    const bowTip = wp3(sgn * 0.44, 1.08, 3.68);
+    addLimbSegment(targetG, 'solid', stTip, stBase, 0.12, 0.41, 10, tubeBand);
+    addLimbSegment(targetG, 'solid', stBase, midFwd, 0.41, 0.39, 12, tubeDark);
+    addLimbSegment(targetG, 'solid', midFwd, bowTip, 0.39, 0.34, 10, tubeDark);
+    // Double Rub-Strake Bumper Bands (black fender + vibrant marine rescue orange stripe!)
+    addLimbSegment(targetG, 'solid', wp3(sgn * 1.60, 0.86, -2.90), wp3(sgn * 1.56, 0.94, 1.80), 0.085, 0.085, 6, tubeBand);
+    addLimbSegment(targetG, 'solid', wp3(sgn * 1.63, 0.90, -2.75), wp3(sgn * 1.58, 0.98, 1.72), 0.045, 0.045, 5, rescueOrg, 0.35);
+    // White Nylon Marine Grab-Lines & Stainless D-Ring Patches along top of pontoons
+    addLimbSegment(targetG, 'solid', wp3(sgn * 1.22, 1.28, -2.40), wp3(sgn * 1.18, 1.35, 1.65), 0.024, 0.024, 5, hullWhite);
+    for (const gz of [-2.35, -1.05, 0.25, 1.55]) {
+      const [px, py, pz] = wp3(sgn * 1.20, 1.26, gz);
+      addBox(targetG, 'solid', px, py, pz, 0.14, 0.05, 0.18, tubeBand, { rotY });
     }
+    // Reinforced Bow Fender Patch
+    const [fpX, fpY, fpZ] = wp3(sgn * 0.92, 1.02, 2.82);
+    addEllipsoid(targetG, 'solid', fpX, fpY, fpZ, 0.24, 0.22, 0.42, rotY, rescueOrg, 0.22, 6, 4);
+  }
+  const [btx, bty, btz] = wp3(0, 1.10, 3.88);
+  addEllipsoid(targetG, 'solid', btx, bty, btz, 0.62, 0.34, 0.48, rotY, tubeDark, 0, 10, 5);
+  const [bbx, bby, bbz] = wp3(0, 1.12, 4.24);
+  addBox(targetG, 'solid', bbx, bby, bbz, 0.54, 0.18, 0.14, rescueOrg, { rotY, emissive: 0.25 });
+
+  // 3. Sculpted Center Helm Console, Raked Acrylic Windshield, Dual Glowing Chartplotters, Bolster Seats & Optional Seated Pilot!
+  const [cx, cy, cz] = wp3(0, 1.28, 0.48);
+  addBox(targetG, 'solid', cx, cy, cz, 1.12, 0.96, 0.96, hullWhite, { rotY });
+  const [cbx, cby, cbz] = wp3(0, 1.78, 0.54);
+  addBox(targetG, 'solid', cbx, cby, cbz, 1.16, 0.12, 0.86, [0.14, 0.18, 0.23], { rotY }); // Dark anti-glare dash brow
+  // Sloped Dark-Tinted Windshield + Stainless Grab-Rail Frame
+  const [wsx, wsy, wsz] = wp3(0, 2.10, 0.72);
+  addBox(targetG, 'solid', wsx, wsy, wsz, 1.06, 0.54, 0.08, [0.08, 0.22, 0.32], { rotY, emissive: 0.32 });
+  for (const sgn of [-0.55, 0.55]) {
+    addLimbSegment(targetG, 'solid', wp3(sgn, 1.78, 0.84), wp3(sgn, 2.38, 0.62), 0.028, 0.028, 6, chrome);
+  }
+  addLimbSegment(targetG, 'solid', wp3(-0.55, 2.38, 0.62), wp3(0.55, 2.38, 0.62), 0.028, 0.028, 6, chrome);
+  // Dual Glowing Cyan Marine Radar / Chartplotter MFDs (crisp from 3RD stern view!) + Helm Wheel & Red Throttle
+  const [g1x, g1y, g1z] = wp3( 0.24, 1.62, -0.02);
+  const [g2x, g2y, g2z] = wp3(-0.24, 1.62, -0.02);
+  addBox(targetG, 'solid', g1x, g1y, g1z, 0.40, 0.24, 0.06, accent, { rotY, emissive: 0.94 });
+  addBox(targetG, 'solid', g2x, g2y, g2z, 0.36, 0.22, 0.06, [0.12, 0.92, 0.58], { rotY, emissive: 0.88 });
+  const [whx, why, whz] = wp3(-0.22, 1.44, -0.14);
+  addEllipsoid(targetG, 'solid', whx, why, whz, 0.16, 0.16, 0.04, rotY, chrome, 0, 8, 4);
+  addLimbSegment(targetG, 'solid', wp3(0.38, 1.42, -0.06), wp3(0.42, 1.62, -0.02), 0.022, 0.026, 5, rescueOrg);
+
+  // Twin Cushioned Marine Leaning-Bolster Seats + Stainless Backrest Bar + Compact Stowed LGF Jerrycan
+  const [bsx, bsy, bsz] = wp3(0, 1.12, -0.92);
+  addBox(targetG, 'solid', bsx, bsy, bsz, 1.14, 0.64, 0.54, hullWhite, { rotY });
+  const [bcx, bcy, bcz] = wp3(0, 1.50, -0.92);
+  addBox(targetG, 'solid', bcx, bcy, bcz, 1.16, 0.18, 0.56, [0.12, 0.16, 0.24], { rotY });
+  addLimbSegment(targetG, 'solid', wp3(-0.56, 1.48, -1.16), wp3(-0.56, 1.88, -1.24), 0.028, 0.028, 5, chrome);
+  addLimbSegment(targetG, 'solid', wp3( 0.56, 1.48, -1.16), wp3( 0.56, 1.88, -1.24), 0.028, 0.028, 5, chrome);
+  addLimbSegment(targetG, 'solid', wp3(-0.56, 1.88, -1.24), wp3( 0.56, 1.88, -1.24), 0.042, 0.042, 6, [0.12, 0.16, 0.24]);
+  // Compact Low-Grade Fuel Marine Tank strapped securely on Port Aft Deck
+  const [fx, fy, fz] = wp3(0.76, 0.98, -1.85);
+  addBox(targetG, 'solid', fx, fy, fz, 0.30, 0.38, 0.44, [0.84, 0.16, 0.12], { rotY });
+  addCylinder(targetG, 'solid', fx, fy + 0.22, fz, 0.05, 0.06, 0.08, 6, chrome);
+
+  // Seated Survivor Pilot visible at the helm in 3RD CHASE view!
+  if (opts.occupied) {
+    const pCol = opts.pilotJacket || [0.18, 0.24, 0.22];
+    const [ptx, pty, ptz] = wp3(-0.18, 1.92, -0.78);
+    addEllipsoid(targetG, 'solid', ptx, pty, ptz, 0.22, 0.28, 0.16, rotY, pCol, 0, 8, 5);
+    const [phx, phy, phz] = wp3(-0.18, 2.34, -0.76);
+    addEllipsoid(targetG, 'solid', phx, phy, phz, 0.14, 0.16, 0.14, rotY, [0.22, 0.26, 0.24], 0, 8, 5);
+    addLimbSegment(targetG, 'solid', wp3(-0.36, 2.02, -0.76), wp3(-0.34, 1.48, -0.16), 0.06, 0.048, 6, pCol);
+    addLimbSegment(targetG, 'solid', wp3( 0.00, 2.02, -0.76), wp3(-0.08, 1.48, -0.16), 0.06, 0.048, 6, pCol);
+  }
+
+  // 4. Swept-Back Brushed-Aluminum Marine Radar Arch, Spinning Radar Dome, Twin VHF Antennas & Rescue Lifebuoy!
+  for (const sgn of [-1, 1]) {
+    addLimbSegment(targetG, 'solid', wp3(sgn * 1.06, 1.08, -2.05), wp3(sgn * 0.84, 2.72, -2.52), 0.055, 0.048, 7, chrome);
+    addLimbSegment(targetG, 'solid', wp3(sgn * 1.06, 1.08, -2.52), wp3(sgn * 0.86, 2.24, -2.58), 0.040, 0.036, 6, chrome); // Rear A-frame brace
+    // Sleek Port (Red) & Starboard (Green) Marine Navigation Light Housings
+    const [nhx, nhy, nhz] = wp3(sgn * 0.92, 2.72, -2.52);
+    addBox(targetG, 'solid', nhx, nhy, nhz, 0.16, 0.12, 0.18, cowlDark, { rotY });
+    const [nx, ny, nz] = wp3(sgn * 0.96, 2.74, -2.44);
+    addEllipsoid(targetG, 'solid', nx, ny, nz, 0.065, 0.065, 0.065, 0, sgn > 0 ? [1.0, 0.18, 0.14] : [0.14, 0.98, 0.44], 1.0, 6, 4);
+    // Slender White Fiberglass VHF Marine Whip Antennas sweeping aft!
+    addLimbSegment(targetG, 'solid', wp3(sgn * 0.72, 2.74, -2.52), wp3(sgn * 0.92, 3.85, -2.95), 0.016, 0.008, 4, hullWhite);
+  }
+  addLimbSegment(targetG, 'solid', wp3(-0.86, 2.72, -2.52), wp3(0.86, 2.72, -2.52), 0.052, 0.052, 7, chrome);
+  addLimbSegment(targetG, 'solid', wp3(-0.89, 2.50, -2.52), wp3(0.89, 2.50, -2.52), 0.032, 0.032, 6, chrome);
+  // White Marine Radar Dome Pedestal + Spinning Radar Scanner Bar + Masthead Beacon
+  const [rdx, rdy, rdz] = wp3(0, 2.86, -2.52);
+  addCylinder(targetG, 'solid', rdx, rdy, rdz, 0.28, 0.30, 0.20, 10, hullWhite);
+  addBox(targetG, 'solid', rdx, rdy + 0.15, rdz, 0.78, 0.08, 0.12, hullWhite, { rotY: rotY + tSec * 3.8 });
+  addCylinder(targetG, 'solid', rdx, rdy + 0.34, rdz, 0.03, 0.04, 0.32, 6, chrome);
+  addEllipsoid(targetG, 'solid', rdx, rdy + 0.52, rdz, 0.08, 0.08, 0.08, 0, [1.0, 0.96, 0.78], 1.0, 6, 4);
+  // Bright Orange-White Marine Rescue Lifebuoy Ring strapped on Starboard Arch!
+  const [lbx, lby, lbz] = wp3(-0.98, 1.88, -2.26);
+  addEllipsoid(targetG, 'solid', lbx, lby, lbz, 0.10, 0.30, 0.30, rotY, rescueOrg, 0.25, 8, 5);
+  addEllipsoid(targetG, 'solid', lbx, lby, lbz, 0.11, 0.14, 0.14, rotY, hullWhite, 0.15, 6, 4);
+
+  // 5. Twin Sculpted 250HP Aerodynamic Marine Outboard Motors (Contoured Hoods, Cyan Trim Stripes & Skegs!)
+  for (const sgn of [-0.54, 0.54]) {
+    const [mx, my, mz] = wp3(sgn, 1.06, -3.44);
+    addBox(targetG, 'solid', mx, my, mz, 0.38, 0.58, 0.54, cowlDark, { rotY });
+    addEllipsoid(targetG, 'solid', mx, my + 0.30, mz + 0.02, 0.20, 0.18, 0.30, rotY, cowlDark, 0, 8, 5); // Sculpted aero hood
+    addBox(targetG, 'solid', mx, my + 0.12, mz - 0.26, 0.32, 0.10, 0.06, accent, { rotY, emissive: 0.72 }); // 250HP cyan stripe
+    addBox(targetG, 'solid', mx, my - 0.06, mz - 0.26, 0.30, 0.06, 0.05, chrome, { rotY });
+    addLimbSegment(targetG, 'solid', wp3(sgn, 0.76, -3.44), wp3(sgn, 0.06, -3.52), 0.12, 0.07, 6, [0.22, 0.25, 0.30]); // Lower unit leg
+    addBox(targetG, 'solid', mx, my - 0.82, mz - 0.08, 0.26, 0.05, 0.36, chrome, { rotY }); // Cavitation plate
+    const [ppx, ppy, ppz] = wp3(sgn, 0.14, -3.70);
+    addEllipsoid(targetG, 'solid', ppx, ppy, ppz, 0.09, 0.09, 0.14, rotY, chrome, 0, 6, 4); // Prop hub
+  }
+
+  // 6. Dynamic Multi-Ribbon Planing V-Wake & Central Prop Wash Roostertail!
+  if (spd > 1.2) {
+    const wLen = Math.min(11.5, 2.2 + spd * 0.42);
+    const pulse = 0.85 + Math.sin(tSec * 14.0) * 0.15;
+    for (const sgn of [-0.92, 0.92]) {
+      addLimbSegment(targetG, 'solid', wp3(sgn, 0.08, -3.55), wp3(sgn * (1.85 + spd * 0.04), 0.04, -3.55 - wLen), 0.18, 0.54 * pulse, 5, [0.90, 0.97, 1.0], 0.58);
+      addLimbSegment(targetG, 'solid', wp3(sgn * 0.55, 0.09, -3.65), wp3(sgn * 0.95, 0.04, -3.65 - wLen * 0.72), 0.12, 0.32 * pulse, 5, [0.80, 0.93, 0.99], 0.48);
+    }
+    addLimbSegment(targetG, 'solid', wp3(0, 0.14, -3.68), wp3(0, 0.05, -3.68 - wLen * 0.55), 0.16 * pulse, 0.36, 5, [0.95, 0.99, 1.0], 0.65);
   }
 }
 

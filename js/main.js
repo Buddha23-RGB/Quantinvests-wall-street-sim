@@ -1165,8 +1165,11 @@ function frame(now) {
       if (isCockpit) continue; // Rendered with detailed 3D interior cockpit instead of opaque exterior windshield!
       if (car !== activeCar && car.category !== 'air' && Math.hypot(car.x - camX, car.z - camZ) > 260) continue;
       if (car.type === 'rhib') {
+        const gPilot = (typeof SurvivalSystem !== 'undefined' && SurvivalSystem.getGear) ? SurvivalSystem.getGear() : null;
         drawSculptedRHIB(dynG, car.x, car.y, car.z, car.yaw, {
-          speed: car.speed, pitchTilt: car.pitchTilt, rollTilt: car.rollTilt, timeSec
+          speed: car.speed, pitchTilt: car.pitchTilt, rollTilt: car.rollTilt, timeSec,
+          occupied: car === activeCar,
+          pilotJacket: gPilot ? gPilot.jacketCol : undefined
         });
       } else if (car.type === 'minicopter') {
         drawSculptedMinicopter(dynG, car.x, car.y, car.z, car.yaw, {

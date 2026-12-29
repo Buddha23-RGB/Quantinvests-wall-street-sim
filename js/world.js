@@ -2229,15 +2229,42 @@ function buildManhattanWorld() {
   addPickup('green', bull.x + 8, 0.85, bull.z + 3, 'STARTER GREEN KEYCARD');
   addCrate(bull.x + 10, 0, bull.z + 6, 1);
 
-  // Battery Park Harbor Promenade, Ferry Slip Dolphins, Buoys & Moored NY Harbor Ferry!
+  // Step 64: Upgraded Battery Park Harbor Promenade, Weathered Timber Pier Decking, Copper Ferry Pavilion, Dolphins & Detailed NY Harbor Ferry!
   const bat = MONUMENTS.find(m => m.id === 'battery');
-  addBox(baseWorld, 'woodPanel', bat.x, 0.52, bat.z + 24, 22, 1.35, 62, [0.76, 0.72, 0.66], { uvTile: 5 });
-  // White concrete pier edge curbs & timber support pilings into NY Harbor
+  addBox(baseWorld, 'solid',    bat.x, 0.06, bat.z + 24, 22.8, 0.92, 62.6, [0.28, 0.30, 0.33]); // Reinforced pier substructure
+  addBox(baseWorld, 'pierDeck', bat.x, 0.72, bat.z + 24, 22.0, 0.55, 62.0, [0.96, 0.94, 0.90], { uvTile: 4 });
+  // Pier Edge Curbs, Heavy Timber Rub-Rails, Rubber Dock Fenders, Twin-Horn Iron Bollards & Warm Pier Deck Lamps!
   for (const px of [bat.x - 10.6, bat.x + 10.6]) {
-    addBox(baseWorld, 'solid', px, 1.24, bat.z + 24, 0.8, 0.22, 62, [0.84, 0.83, 0.79]);
-    for (let pz = bat.z - 4; pz <= bat.z + 52; pz += 9) {
-      addCylinder(baseWorld, 'solid', px, -0.7, pz, 0.38, 0.42, 3.8, 7, [0.28, 0.22, 0.16]);
-      addCylinder(baseWorld, 'solid', px, 1.56, pz, 0.20, 0.24, 0.48, 7, [0.20, 0.22, 0.25]); // Mooring bollards
+    const outS = px < bat.x ? -1 : 1;
+    addBox(baseWorld, 'solid', px, 1.16, bat.z + 24, 0.85, 0.26, 62.2, [0.82, 0.80, 0.75]);
+    addBox(baseWorld, 'solid', px + outS * 0.48, 0.38, bat.z + 24, 0.22, 0.44, 61.5, [0.14, 0.16, 0.18]); // Rubber dock fender strip
+    // Boardwalk side timber-and-cable safety railing along the North half of the pier
+    addBox(baseWorld, 'solid', px - outS * 0.22, 2.02, bat.z + 10, 0.10, 0.08, 30.0, [0.22, 0.24, 0.27]);
+    addBox(baseWorld, 'solid', px - outS * 0.22, 1.62, bat.z + 10, 0.06, 0.05, 30.0, [0.68, 0.72, 0.76]);
+    for (let pz = bat.z - 4; pz <= bat.z + 52; pz += 7) {
+      addCylinder(baseWorld, 'solid', px + outS * 0.25, -0.75, pz, 0.36, 0.42, 4.0, 8, [0.28, 0.22, 0.16]); // Heavy timber piling
+      // Twin-horn cast-iron mooring bollard
+      addCylinder(baseWorld, 'solid', px, 1.48, pz, 0.20, 0.25, 0.44, 8, [0.18, 0.20, 0.23]);
+      addBox(baseWorld, 'solid', px, 1.66, pz, 0.18, 0.10, 0.56, [0.18, 0.20, 0.23]);
+      // Warm cast-iron harbor pier lantern posts every 14m + orange rescue lifebuoy rings!
+      if (Math.round(pz - bat.z) % 14 === 3) {
+        addCylinder(baseWorld, 'solid', px - outS * 0.35, 2.75, pz, 0.07, 0.12, 3.1, 6, [0.15, 0.17, 0.20]);
+        addEllipsoid(baseWorld, 'solid', px - outS * 0.35, 4.42, pz, 0.24, 0.30, 0.24, 0, [1.0, 0.88, 0.56], 0.96, 8, 5);
+        addEllipsoid(baseWorld, 'solid', px - outS * 0.16, 1.85, pz + 0.5, 0.08, 0.28, 0.28, 0, [0.95, 0.34, 0.12], 0.25, 7, 4);
+      }
+    }
+  }
+  // Historic Green-Copper Battery Park Pier Entrance Arch Pavilion (Z = bat.z - 2)
+  {
+    const pavZ = bat.z - 2.0;
+    for (const px of [bat.x - 8.2, bat.x + 8.2]) {
+      addBox(baseWorld, 'marble', px, 2.4, pavZ, 1.1, 4.2, 1.1, [0.78, 0.76, 0.71]);
+      addCylinder(baseWorld, 'solid', px, 5.2, pavZ, 0.18, 0.22, 2.2, 8, [0.18, 0.22, 0.24]);
+    }
+    addBox(baseWorld, 'copper', bat.x, 6.25, pavZ, 18.6, 0.85, 3.2, [0.34, 0.62, 0.54], { uvTile: 6 }); // Verdigris copper roof
+    addBox(baseWorld, 'solid',  bat.x, 5.65, pavZ, 17.6, 0.36, 2.6, [0.16, 0.20, 0.24]);
+    for (const lx of [bat.x - 5.2, bat.x, bat.x + 5.2]) {
+      addEllipsoid(baseWorld, 'solid', lx, 5.28, pavZ, 0.26, 0.22, 0.26, 0, [1.0, 0.88, 0.55], 0.98, 7, 4); // Warm pavilion lanterns
     }
   }
   // Waterfront Promenade Benches along Battery Park Esplanade
@@ -2281,8 +2308,13 @@ function buildManhattanWorld() {
   addPickup('hw_ram', bat.x, 1.65, bat.z + 18, 'SALVAGE DROP: 256GB ECC DDR5 RAM KIT (FREE HQ LAB INSTALL!)');
   addCrate(bat.x, 0, bat.z + 8, 1);
 
-  // Floating Timber Boat-Launch Finger Dock at South Tip of Battery Pier (for boarding the Rust RHIB Speedboat!)
-  addBox(baseWorld, 'woodPanel', bat.x, 0.38, bat.z + 57.5, 6.2, 0.42, 4.8, [0.66, 0.56, 0.44], { uvTile: 3 });
+  // Floating Timber Boat-Launch Finger Dock at South Tip of Battery Pier (Weathered Planks + Rubber Bumpers + Cleats!)
+  addBox(baseWorld, 'pierDeck', bat.x, 0.42, bat.z + 57.5, 6.4, 0.42, 5.2, [0.94, 0.90, 0.84], { uvTile: 3 });
+  addBox(baseWorld, 'solid', bat.x, 0.40, bat.z + 60.15, 6.4, 0.34, 0.18, [0.12, 0.14, 0.16]);
+  for (const cx of [bat.x - 2.6, bat.x + 2.6]) {
+    addCylinder(baseWorld, 'solid', cx, 0.74, bat.z + 59.6, 0.12, 0.15, 0.26, 6, [0.20, 0.22, 0.26]);
+    addEllipsoid(baseWorld, 'solid', cx, 0.72, bat.z + 55.3, 0.14, 0.14, 0.14, 0, [0.00, 0.95, 1.00], 0.95, 6, 4);
+  }
   floorZones.push({ minX: bat.x - 3.2, maxX: bat.x + 3.2, minZ: bat.z + 54.8, maxZ: bat.z + 60.2, y0: 0.62, y1: 0.62, axis: null });
   // Battery Park Waterfront Asphalt Helipad ("H") East of Pier (X=-10.0, Z=258.0) for the Waterfront Minicopter!
   {
@@ -2654,64 +2686,91 @@ function buildCoastlineDetails() {
     // Outward normal (pointing toward river) & inward normal (onto promenade)
     const outX = dz / len, outZ = -dx / len;
     const midX = (a[0] + b[0]) * 0.5, midZ = (a[1] + b[1]) * 0.5;
-    // Raised granite waterfront esplanade coping + weathered masonry bulkhead cap
+    // Raised granite waterfront esplanade coping + weathered masonry bulkhead cap + waterline rubber fender strip
     addBox(baseWorld, 'sidewalk', midX - outX * 1.9, 0.16, midZ - outZ * 1.9, 3.8, 0.32, len + 1.0, copingCol, { rotY: ang, uvTile: 5 });
-    addBox(baseWorld, 'solid',    midX - outX * 0.25, 0.26, midZ - outZ * 0.25, 0.65, 0.44, len + 0.6, [0.80, 0.79, 0.75], { rotY: ang });
-    // Continuous cast-iron waterfront promenade railing (top bar + mid bar)
-    addBox(baseWorld, 'solid', midX - outX * 0.42, 1.24, midZ - outZ * 0.42, 0.10, 0.08, len, ironCol, { rotY: ang });
-    addBox(baseWorld, 'solid', midX - outX * 0.42, 0.80, midZ - outZ * 0.42, 0.08, 0.06, len, ironCol, { rotY: ang });
-    // Vertical railing posts every 12m + classic waterfront promenade lamps every 42m + timber fender pilings & boulders
-    const postCount = Math.max(2, Math.floor(len / 12));
+    addBox(baseWorld, 'marble',   midX - outX * 0.25, 0.26, midZ - outZ * 0.25, 0.70, 0.48, len + 0.6, [0.80, 0.79, 0.75], { rotY: ang, uvTile: 6 });
+    addBox(baseWorld, 'solid',    midX + outX * 0.22, -0.35, midZ + outZ * 0.22, 0.26, 0.38, len, [0.14, 0.16, 0.18], { rotY: ang }); // Dark waterline fender
+    // Continuous architectural cast-iron waterfront promenade railing (top rail + mid rail + base shoe)
+    addBox(baseWorld, 'solid', midX - outX * 0.42, 1.28, midZ - outZ * 0.42, 0.12, 0.08, len, ironCol, { rotY: ang });
+    addBox(baseWorld, 'solid', midX - outX * 0.42, 0.86, midZ - outZ * 0.42, 0.08, 0.06, len, ironCol, { rotY: ang });
+    addBox(baseWorld, 'solid', midX - outX * 0.42, 0.54, midZ - outZ * 0.42, 0.08, 0.05, len, ironCol, { rotY: ang });
+    // Architectural iron posts every 8m, ornate NYC harbor globe lamps, mooring cleats, timber pilings & multi-rock granite rip-rap!
+    const postCount = Math.max(3, Math.floor(len / 8));
     for (let k = 0; k <= postCount; k++) {
       const t = k / postCount;
       const px = a[0] + dx * t, pz = a[1] + dz * t;
-      addCylinder(baseWorld, 'solid', px - outX * 0.42, 0.82, pz - outZ * 0.42, 0.05, 0.06, 0.92, 5, ironCol);
+      addCylinder(baseWorld, 'solid', px - outX * 0.42, 0.86, pz - outZ * 0.42, 0.055, 0.07, 0.94, 6, ironCol);
       if (k % 3 === 1) {
-        // Timber bulkhead fender piling + granite rip-rap shoreline boulder along the water's edge
-        addCylinder(baseWorld, 'solid', px + outX * 0.75, -0.75, pz + outZ * 0.75, 0.28, 0.32, 3.2, 6, pilingCol);
-        addEllipsoid(baseWorld, 'solid', px + outX * 1.6, -1.45, pz + outZ * 1.6, 1.85, 0.95, 1.45, ang, rockCol, 0, 7, 4);
+        // Bundled timber bulkhead fender piling + layered granite rip-rap boulder cluster (more organic than lone brown orbs!)
+        addCylinder(baseWorld, 'solid', px + outX * 0.72, -0.68, pz + outZ * 0.72, 0.26, 0.31, 3.3, 7, pilingCol);
+        addCylinder(baseWorld, 'solid', px + outX * 0.72,  0.96, pz + outZ * 0.72, 0.29, 0.29, 0.14, 7, [0.18, 0.20, 0.22]); // Iron pile band
+        addBox(baseWorld, 'marble', px + outX * 1.45, -1.30, pz + outZ * 1.45, 1.8, 1.05, 1.6, [0.46, 0.45, 0.42], { rotY: ang + k * 0.6, uvTile: 4 });
+        addBox(baseWorld, 'marble', px + outX * 2.05, -1.55, pz + outZ * 2.05, 1.4, 0.82, 1.3, [0.36, 0.38, 0.35], { rotY: ang - k * 0.8, uvTile: 4 });
       }
-      if (k % 4 === 2) {
-        // Classic NYC waterfront promenade streetlamp with warm glowing lantern globe!
-        const lx = px - outX * 2.6, lz = pz - outZ * 2.6;
-        addCylinder(baseWorld, 'solid', lx, 2.1, lz, 0.08, 0.14, 4.1, 6, ironCol);
-        addEllipsoid(baseWorld, 'solid', lx, 4.25, lz, 0.28, 0.36, 0.28, 0, [1.0, 0.90, 0.62], 0.92, 7, 4);
+      if (k % 5 === 2) {
+        // Ornate NYC cast-iron waterfront harbor streetlamp (pedestal base, tapered post, lantern collar & glowing warm globe!)
+        const lx = px - outX * 2.5, lz = pz - outZ * 2.5;
+        addCylinder(baseWorld, 'solid', lx, 0.55, lz, 0.18, 0.26, 0.82, 8, ironCol);
+        addCylinder(baseWorld, 'solid', lx, 2.35, lz, 0.08, 0.14, 3.6, 7, ironCol);
+        addCylinder(baseWorld, 'solid', lx, 4.18, lz, 0.24, 0.14, 0.18, 8, ironCol);
+        addEllipsoid(baseWorld, 'solid', lx, 4.52, lz, 0.28, 0.36, 0.28, 0, [1.0, 0.90, 0.60], 0.96, 8, 5);
+        addCylinder(baseWorld, 'solid', lx, 4.88, lz, 0.04, 0.22, 0.16, 8, ironCol); // Lantern finial cap
       }
     }
   }
 
-  // 2. Upgraded Hudson & East River Finger Piers (Wood Plank Decks, Pilings, Bollards & Harbor Beacons!)
+  // 2. Upgraded Hudson & East River Finger Piers (Weathered Boardwalk Timber Decking, Fender Dolphins, Rubber Bumpers, Bollards & Harbor Lamps!)
   WATERFRONT_PIERS.forEach((p, idx) => {
     const rotY = p.rotY || 0;
     const ca = Math.cos(rotY), sa = Math.sin(rotY);
     const wp = (lx, lz) => [p.x + lx * ca + lz * sa, p.z - lx * sa + lz * ca];
-    // Concrete pier sub-apron + weathered wooden plank deck + white safety edge curbs
-    addBox(baseWorld, 'solid',     p.x, -0.15, p.z, p.w, 1.0, p.d, wallDark, { rotY });
-    addBox(baseWorld, 'woodPanel', p.x,  0.48, p.z, p.w - 0.6, 0.32, p.d - 0.6, [0.78, 0.74, 0.68], { rotY, uvTile: 5 });
+    // Concrete pier sub-apron + weathered timber boardwalk deck (TEX.pierDeck!) + safety edge curbs & black rubber dock fenders
+    addBox(baseWorld, 'solid',    p.x, -0.15, p.z, p.w, 1.0, p.d, wallDark, { rotY });
+    addBox(baseWorld, 'pierDeck', p.x,  0.50, p.z, p.w - 0.5, 0.34, p.d - 0.5, [0.96, 0.94, 0.90], { rotY, uvTile: 4 });
     for (const side of [-p.d * 0.48, p.d * 0.48]) {
       const [cx, cz] = wp(0, side);
-      addBox(baseWorld, 'solid', cx, 0.74, cz, p.w, 0.22, 0.45, [0.85, 0.84, 0.80], { rotY });
+      const sgn = side < 0 ? -1 : 1;
+      addBox(baseWorld, 'solid', cx, 0.76, cz, p.w, 0.22, 0.45, [0.84, 0.82, 0.78], { rotY });
+      const [fx, fz] = wp(0, side + sgn * 0.28);
+      addBox(baseWorld, 'solid', fx, 0.30, fz, p.w - 1.2, 0.38, 0.18, [0.13, 0.15, 0.17], { rotY }); // Rubber bumper fender
     }
-    // Timber support pilings driven into river water + mooring bollards along pier edges
-    const stepX = Math.max(10, p.w / 5);
+    // Timber support pilings + twin-horn iron mooring bollards + warm pier deck lamps along pier flanks
+    const stepX = Math.max(9, p.w / 6);
+    let pIdx = 0;
     for (let lx = -p.w * 0.45; lx <= p.w * 0.46; lx += stepX) {
       for (const lz of [-p.d * 0.46, p.d * 0.46]) {
         const [px, pz] = wp(lx, lz);
-        addCylinder(baseWorld, 'solid', px, -0.85, pz, 0.34, 0.38, 3.6, 6, pilingCol);
-        addCylinder(baseWorld, 'solid', px,  0.98, pz, 0.18, 0.22, 0.38, 6, ironCol); // Iron mooring cleat
+        addCylinder(baseWorld, 'solid', px, -0.82, pz, 0.34, 0.38, 3.7, 7, pilingCol);
+        addCylinder(baseWorld, 'solid', px,  1.00, pz, 0.16, 0.21, 0.36, 7, ironCol);
+        addBox(baseWorld, 'solid', px, 1.16, pz, 0.44, 0.08, 0.14, ironCol, { rotY }); // Twin-horn mooring cleat
       }
+      if (pIdx % 2 === 1) {
+        const [lxW, lzW] = wp(lx, -p.d * 0.40);
+        addCylinder(baseWorld, 'solid', lxW, 2.25, lzW, 0.06, 0.10, 2.9, 6, ironCol);
+        addEllipsoid(baseWorld, 'solid', lxW, 3.82, lzW, 0.22, 0.26, 0.22, 0, [1.0, 0.88, 0.54], 0.94, 7, 4);
+      }
+      pIdx++;
     }
-    // Maritime Harbor Navigation Beacon at the outer river tip (+lx aligns along outward river normal!)
+    // Bundled 3-Pile Timber Fender Dolphins guarding both outer river corners of each pier!
+    for (const side of [-p.d * 0.54, p.d * 0.54]) {
+      const [dxW, dzW] = wp(p.w * 0.49, side);
+      for (const [ox, oz] of [[0,0],[0.48,0.28],[-0.42,0.34]]) {
+        addCylinder(baseWorld, 'solid', dxW + ox, 0.12, dzW + oz, 0.24, 0.28, 4.6, 6, pilingCol);
+      }
+      addCylinder(baseWorld, 'solid', dxW, 1.75, dzW + 0.18, 0.72, 0.72, 0.18, 8, [0.22, 0.24, 0.26]); // Steel cable collar
+    }
+    // Maritime Harbor Navigation Beacon at the outer river tip + Orange Rescue Lifebuoy post!
     const isWest = (p.outX !== undefined) ? (p.outX < 0) : (p.x < 0);
     const [bx, bz] = wp(p.w * 0.47, 0);
-    const beaconCol = isWest ? [0.14, 0.94, 0.46] : [1.0, 0.28, 0.22];
-    addCylinder(baseWorld, 'solid', bx, 2.2, bz, 0.12, 0.18, 3.2, 6, [0.86, 0.86, 0.84]);
-    addEllipsoid(baseWorld, 'solid', bx, 3.95, bz, 0.32, 0.32, 0.32, 0, beaconCol, 1.0, 7, 4);
-    // Occasional maritime pier warehouse shed anchored near the landward seawall end (-lx)!
+    const beaconCol = isWest ? [0.14, 0.96, 0.48] : [1.0, 0.26, 0.20];
+    addCylinder(baseWorld, 'solid', bx, 0.95, bz, 0.36, 0.44, 0.65, 8, ironCol);
+    addCylinder(baseWorld, 'solid', bx, 2.45, bz, 0.11, 0.16, 3.2, 7, [0.88, 0.88, 0.86]);
+    addEllipsoid(baseWorld, 'solid', bx, 4.22, bz, 0.32, 0.34, 0.32, 0, beaconCol, 1.0, 8, 5);
+    // Occasional maritime pier warehouse shed with pitched copper roof & warm windows anchored near landward end (-lx)!
     if (idx % 3 === 1) {
       const [sx, sz] = wp(-p.w * 0.22, 0);
-      addBox(baseWorld, 'solid', sx, 2.8, sz, p.w * 0.34, 4.2, p.d * 0.64, [0.46, 0.49, 0.52], { rotY });
-      addBox(baseWorld, 'solid', sx, 5.05, sz, p.w * 0.36, 0.35, p.d * 0.68, [0.28, 0.32, 0.36], { rotY });
+      addBox(baseWorld, 'cafeBrick', sx, 2.75, sz, p.w * 0.34, 4.2, p.d * 0.64, [0.56, 0.42, 0.36], { rotY, uvTile: 6 });
+      addBox(baseWorld, 'copper',    sx, 5.02, sz, p.w * 0.37, 0.42, p.d * 0.70, [0.34, 0.58, 0.50], { rotY, uvTile: 6 });
     }
   });
 }
