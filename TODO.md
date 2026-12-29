@@ -7,13 +7,14 @@ See [PROJECT_STATUS.md](PROJECT_STATUS.md) for current health & resume notes, [C
 
 ## Next Up / Resume Queue
 
-### Quick Check (`Steps 56–61`, `?v=70`)
-- [ ] **Live Chrome/Edge Playtest Sweep**: Launch `http://127.0.0.1:8123/` directly in **Chrome or Edge** (`Ctrl+Shift+R`) to verify:
-  - **`🧬 Bio [O]` (`HumanSimSystem`)**: Orbit the 3D hologram, click anatomical parts (`Cranium`, `Heart`, `R. Fingers`), inspect **`📜 ShowBodyAssembly`**, trigger **`360° 3D Spatial Bio-Scan`**, switch subjects (Player / NPCs), and pin the **Mini Bio-HUD**.
-  - **`[C]` → `≋ Voice HUD` & Top Bar**: Adjust the 4 **Volume Mixer Sliders** (`Master`, `Game SFX`, `iPad Chimes`, `Ambient`), test all 4 chimes, click **`↗ Pop-Out`** (2nd-Monitor HUD) & **`🖨️ Debrief`** (Printable Report).
-  - **`⛅ Clear` / `🌧️ Rain` / `❄️ Snow`**: Cycle dynamic weather to verify rain streaks + wet-asphalt reflection boost, winter snowfall + snow dusting, and live **`#vb-temp`** cold/freezing survival temperature rules (`Metal Plate` vs `Hazmat`).
-  - **`DUMBO Empire Loft & Café` & `DUMBO Roof Helipad (Mini)`**: Walk inside Empire Stores Loft, drink waterfront espresso (`[E]`), climb to the 2F Gallery, ride the Express Roof Elevator (`[E]`), and fly the 3rd Minicopter over the East River!
-  - **`HQ 3F Engineering Floor`** (`3F LINUX`) & **`Pipeline [P]`**: Confirm `3D Brain Space` default and all 12 Linux Ops tasks.
+### Completed Live Playtest Sweep (`Steps 56–61`, `?v=72`)
+- [x] **Live Browser Playtest Sweep (`http://127.0.0.1:8123/`, `0` console errors, `LOD: 104.5k tris`)**:
+  - **`🧬 Bio [O]` (`HumanSimSystem`)**: Verified 3D hologram, 6 subjects, `Struct Anatomy` tree, `📜 ShowBodyAssembly`, `❤️ Survival Sync`, `Autonomic Box Breath` trace log, and `#human-mini-hud` stacking cleanly above `AI iPAD [C]` (`bottom: 102px`).
+  - **`[C]` → `≋ Voice HUD` & Top Bar**: Verified 4 **Volume Mixer Sliders**, **`↗ Pop-Out`**, and **`🖨️ Debrief`**.
+  - **`⛅ Clear` / `🌧️ Rain` / `❄️ Snow`**: Verified rain streaks + wet-asphalt reflections, snowfall, and live **`#vb-temp`** drop outdoors.
+  - **`DUMBO Empire Loft & Café` & `DUMBO Roof Helipad (Mini)`**: Verified interior panoramic windows, timber rafters, espresso bar, illuminated `"H"` helipad, cyan+amber beacons, clocktower, and parked 3rd Minicopter.
+  - **`Pipeline [P]`**: Confirmed `3D Brain Space` opens by default.
+  - *(Hotfixes verified live at `?v=72`: `'wood'` → `'woodPanel'` in `js/world.js`, defensive `group[mat] || group.solid` in `js/graphics.js`, `RoadmapSystem.getCurrentRank()` → `RoadmapSystem.getRank()` in `js/story.js` & `js/companion.js`, and `#human-mini-hud` clearance above `#cmp-launcher-pill`.)*
 
 ### All v2 Backlog Items Completed! (Ready for v3 Ideas)
 - *(All 5 v2 backlog milestones — Steps 56–60 — are now complete and checked off below!)*

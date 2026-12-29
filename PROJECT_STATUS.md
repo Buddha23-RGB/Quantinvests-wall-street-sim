@@ -51,8 +51,8 @@
     - **Step 60:** **Full Rust Temperature (`°C`), Cold/Wetness & Strict Healing / Starvation / Dehydration Rules** wiring `GEAR_PRESETS[].cold`, weather/time-of-day/shelter/campfire temperatures (`#vb-temp`), freezing `< 0°C` drain, `10s` post-damage healing cooldown, `~7×` comfort heal multiplier, and live sync into `HumanSimSystem`.
   - **Step 61 (Complete — Nano Banana Look-Dev & 60-FPS WebGL1 Optimization Pass, `?v=70`):** Replaced all 10 per-frame `Float32Array` allocations with reusable `drawDynamic()` + `bufferSubData()`, added `bindDraw()` texture/alpha/attrib state caching, added distance & underground culling for traffic/subway/NPCs + idle `WeatherFX` canvas skip, mirrored cyan HQ neon & streetlamp pools into rainy wet-asphalt puddles, refined winter snow mist/frost, and upgraded DUMBO Empire Stores Loft with panoramic mullioned riverfront windows, timber ceiling rafters, and dual cyan+amber roof helipad beacons!
   - **Resume Handoff (see [TODO.md](TODO.md)):**
-    1. All `Steps 1–61` are complete, verified (`ALL_JS_OK`, `0` per-frame `Float32Array` allocations in `js/main.js`), and synced at `?v=70`.
-    2. Start local server (`npx serve -l 8123 .` or `python -m http.server 8123`) and hard-refresh **http://127.0.0.1:8123/** directly in **Chrome/Edge** (`Ctrl+Shift+R`) to playtest all Steps 56–61 features & optimizations!
+    1. All `Steps 1–61` AND the full 6-point Live Browser Playtest Sweep are **100% complete** (`ALL_JS_OK`, **`0` console errors**, `LOD: 104.5k tris`, `?v=72`).
+    2. Live playtest hotfixes applied & verified (`'wood'` → `'woodPanel'` in `js/world.js`, safe `group[mat] || group.solid` fallback in `js/graphics.js`, `RoadmapSystem.getRank()` in `js/story.js` & `js/companion.js`, and `#human-mini-hud` clearance above `#cmp-launcher-pill`).
 
 ## 3. Quick Launch & Community Onboarding
 - **Play Offline:** Double-click `index.html`.

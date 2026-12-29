@@ -1878,7 +1878,7 @@ function pushQ(arr, p0, p1, p2, p3, n, uv0, uv1, uv2, uv3, c, em = 0) {
 }
 
 function addBox(group, mat, cx, cy, cz, w, h, d, col = [1,1,1], opts = {}) {
-  const arr = group[mat], hw = w/2, hh = h/2, hd = d/2;
+  const arr = group[mat] || group.solid, hw = w/2, hh = h/2, hd = d/2;
   const rotY = opts.rotY || 0, ca = Math.cos(rotY), sa = Math.sin(rotY);
   const em = opts.emissive || 0, tile = opts.uvTile || 12;
   const uW = opts.uvStretch ? 1 : Math.max(0.25, w/tile), uH = opts.uvStretch ? 1 : Math.max(0.25, h/tile), uD = opts.uvStretch ? 1 : Math.max(0.25, d/tile);

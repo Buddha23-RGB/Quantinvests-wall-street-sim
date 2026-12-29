@@ -7274,7 +7274,7 @@ const HumanSimSystem = {
     const surv = typeof SurvivalSystem !== 'undefined' ? SurvivalSystem : null;
     const gear = surv ? surv.getGear() : { id: 'tactical', name: 'Tactical Survivor', proj: 0.2, rad: 0.1, cold: 0.34, jacketCol: [0.22, 0.26, 0.20], vestCol: [0.16, 0.20, 0.17], pantCol: [0.16, 0.18, 0.21], accentCol: [0.0, 0.95, 0.76] };
     if (this.subjectId === 'player') {
-      const rank = typeof RoadmapSystem !== 'undefined' ? RoadmapSystem.getCurrentRank() : { title: 'Street Intern' };
+      const rank = (typeof RoadmapSystem !== 'undefined' && RoadmapSystem.getRank) ? RoadmapSystem.getRank() : { title: 'Street Intern' };
       const spd = typeof player !== 'undefined' ? Math.hypot(player.vx || 0, player.vz || 0) : 0;
       const sprinting = spd > 7.2;
       const crouching = typeof player !== 'undefined' && player.crouchAmt > 0.35;

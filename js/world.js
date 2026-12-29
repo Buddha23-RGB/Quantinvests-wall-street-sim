@@ -1117,7 +1117,7 @@ function buildManhattanWorld() {
     {
       const lx = 492, lz = -195, roofY = 22.4;
       // 1F Warm Timber Loft Floor & Open Arched West Facade w/ Two Panoramic Riverfront Window Bays (Nano Banana Look-Dev!)
-      addBox(baseWorld, 'wood', lx, 0.26, lz, 33.4, 0.08, 43.4, [0.54, 0.38, 0.24], { uvTile: 4 });
+      addBox(baseWorld, 'woodPanel', lx, 0.26, lz, 33.4, 0.08, 43.4, [0.54, 0.38, 0.24], { uvTile: 4 });
       floorZones.push({ minX: 475.5, maxX: 508.5, minZ: -216.5, maxZ: -173.5, y0: 0.24, y1: 0.24, axis: null });
       // West Brick Piers framing the 5.6m center entrance + North (-211..-201) & South (-189..-179) panoramic windows!
       addBox(baseWorld, 'cafeBrick', 475.4, 2.94, -214.0, 0.8, 5.4, 6.0, brickW, { collide: true, uvTile: 4 });
@@ -1137,7 +1137,7 @@ function buildManhattanWorld() {
       addBox(baseWorld, 'solid',     474.9, 5.15, -195.0, 0.14, 0.72, 5.4, [0.98, 0.78, 0.26], { emissive: 0.92 }); // Illuminated "EMPIRE STORES LOFT" marquee
       // Exposed Warm Timber Ceiling Rafters across 1F Waterfront Café (visible from inside, pops off cleanly in Cutaway!)
       for (let rz = -212.0; rz <= -178.0; rz += 5.5) {
-        addBox(exteriorShell, 'wood', 484.5, 5.36, rz, 17.5, 0.26, 0.34, [0.34, 0.22, 0.13]);
+        addBox(exteriorShell, 'woodPanel', 484.5, 5.36, rz, 17.5, 0.26, 0.34, [0.34, 0.22, 0.13]);
       }
       // Perimeter 1F Solid Brick Walls (North, South, East)
       addBox(baseWorld, 'cafeBrick', lx, 2.94, -216.6, 34.0, 5.4, 0.8, brickW, { collide: true, uvTile: 6 });
@@ -1146,20 +1146,20 @@ function buildManhattanWorld() {
 
       // DUMBO Roasters Waterfront Espresso Bar (South-Center of 1F Loft)
       addBox(baseWorld, 'marble', 490.5, 0.78, -181.8, 7.6, 1.08, 1.4, [0.22, 0.18, 0.16], { collide: true });
-      addBox(baseWorld, 'wood',   490.5, 1.36, -181.8, 7.9, 0.12, 1.6, [0.68, 0.46, 0.26]);
+      addBox(baseWorld, 'woodPanel', 490.5, 1.36, -181.8, 7.9, 0.12, 1.6, [0.68, 0.46, 0.26]);
       addBox(baseWorld, 'solid',  489.2, 1.72, -181.8, 1.3, 0.62, 0.7, [0.84, 0.68, 0.30]); // Brass espresso machine
       addBox(baseWorld, 'solid',  490.5, 3.15, -179.4, 5.4, 1.15, 0.16, [0.10, 0.14, 0.18]); // Chalkboard menu
       addBox(baseWorld, 'solid',  490.5, 3.85, -179.4, 4.8, 0.22, 0.18, [0.98, 0.78, 0.24], { emissive: 0.95 }); // Café glow bar
       // Waterfront Lounge Sofas & Warm Pendant Lights overlooking the East River
       for (const tz of [-206.0, -198.0, -188.0]) {
-        addBox(baseWorld, 'wood',  482.5, 0.68, tz, 2.4, 0.12, 1.6, [0.58, 0.38, 0.22]);
+        addBox(baseWorld, 'woodPanel', 482.5, 0.68, tz, 2.4, 0.12, 1.6, [0.58, 0.38, 0.22]);
         addCylinder(baseWorld, 'solid', 482.5, 0.38, tz, 0.12, 0.16, 0.62, 6, [0.14, 0.16, 0.18]);
         addBox(baseWorld, 'solid', 482.5, 0.62, tz - 1.5, 2.3, 0.68, 0.85, [0.46, 0.24, 0.16]);
         addBox(exteriorShell, 'solid', 482.5, 4.95, tz, 0.65, 0.22, 0.65, [1.0, 0.88, 0.60], { emissive: 0.95 });
       }
 
       // 2F Timber Loft Gallery Mezzanine (East Wing Y = 5.6m) + Industrial Steel Staircase
-      addBox(baseWorld, 'wood', 501.0, 5.52, -195.0, 14.8, 0.24, 42.2, [0.48, 0.34, 0.22], { uvTile: 4 });
+      addBox(baseWorld, 'woodPanel', 501.0, 5.52, -195.0, 14.8, 0.24, 42.2, [0.48, 0.34, 0.22], { uvTile: 4 });
       addBox(baseWorld, 'solid', 493.7, 6.20, -195.0, 0.14, 1.10, 41.6, [0.22, 0.82, 0.94], { emissive: 0.35 }); // Glass balustrade
       floorZones.push({ minX: 493.6, maxX: 508.2, minZ: -216.2, maxZ: -173.8, y0: 5.64, y1: 5.64, axis: null });
       // Walkable 1F -> 2F Staircase (X = 497..501, Z = -211..-199, ascending South -> North or North -> South cleanly)

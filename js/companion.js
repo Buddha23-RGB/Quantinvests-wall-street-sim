@@ -2052,7 +2052,7 @@ const CompanionSystem = {
     try {
       const d = this.popoutWin.document;
       const aum = typeof RoadmapSystem !== 'undefined' ? RoadmapSystem.netWorth : 10000;
-      const rank = typeof RoadmapSystem !== 'undefined' ? RoadmapSystem.getCurrentRank().title : 'Street Intern';
+      const rank = (typeof RoadmapSystem !== 'undefined' && RoadmapSystem.getRank) ? (RoadmapSystem.getRank().title || 'Street Intern') : 'Street Intern';
       const reg = typeof MarketEventSystem !== 'undefined' ? MarketEventSystem.getActive() : { title: 'Steady Session', effect: '1.0x' };
       const surv = typeof SurvivalSystem !== 'undefined' ? SurvivalSystem : null;
       const curM = typeof MissionSystem !== 'undefined' && MissionSystem.getCurrent ? MissionSystem.getCurrent() : null;
@@ -2098,7 +2098,7 @@ const CompanionSystem = {
         return;
       }
       const aum = typeof RoadmapSystem !== 'undefined' ? RoadmapSystem.netWorth : 10000;
-      const rank = typeof RoadmapSystem !== 'undefined' ? RoadmapSystem.getCurrentRank().title : 'Street Intern';
+      const rank = (typeof RoadmapSystem !== 'undefined' && RoadmapSystem.getRank) ? (RoadmapSystem.getRank().title || 'Street Intern') : 'Street Intern';
       const ms = typeof MonumentSystem !== 'undefined' ? MonumentSystem : { solved: {}, inv: {} };
       const solvedCount = Object.values(ms.solved || {}).filter(Boolean).length;
       const hq = typeof QuantHQSystem !== 'undefined' ? QuantHQSystem : { built: {}, getHardwareStats: () => ({ mounted: 0, vramGB: 0, tokPerSec: 0 }) };

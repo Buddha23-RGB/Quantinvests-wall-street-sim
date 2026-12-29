@@ -1408,7 +1408,7 @@ body.driving #toast { bottom: 172px; }
    RUST_HUMAN 3D ANATOMY & BEHAVIOR INSPECTOR ([O]) & DOCKABLE MINI BIO-HUD
    ========================================================================= */
 #human-mini-hud {
-  position: fixed; left: 12px; bottom: 52px; width: 236px; z-index: 26;
+  position: fixed; left: 12px; bottom: 102px; width: 236px; z-index: 26;
   display: none; flex-direction: column; gap: 6px; padding: 8px 9px;
   background: rgba(8, 15, 22, 0.90); border: 1px solid rgba(0, 242, 195, 0.48);
   border-top: 2px solid #00f2c3; box-shadow: 0 12px 28px rgba(0, 0, 0, 0.62);
