@@ -842,9 +842,32 @@ function frame(now) {
   const bLed = ms.blueOpen ? [0.18,0.98,0.42] : (powered ? [0.24,0.72,1.0] : [0.95,0.20,0.18]);
   addBox(dynG, 'solid', 10.6, 3.15, -10.25, 0.22, 0.22, 0.1, bLed, { emissive: 1.0 });
 
-  // Fed Reserve Sliding Armored Vault Door + Red Reader LED + Live Biometric Red Laser Grid!
-  addBox(dynG, 'solid', 94.0 + ms.fedSlide, 3.5, -105.5, 8.2, 7.0, 0.75, [0.28, 0.24, 0.22]);
-  addBox(dynG, 'solid', 88.8, 1.9, -104.2, 0.25, 0.25, 0.12, ms.fedCracked ? [0.18,0.98,0.42] : [1.0,0.22,0.18], { emissive: 1.0 });
+  // Fed Reserve Sliding Armored Bank Vault Door (Sculpted Titanium Plates, Circular 8-Spoke Locking Wheel, Locking Bolts & Red/Green Status Bar!)
+  {
+    const fdx = 94.0 + ms.fedSlide, fdz = -105.7;
+    const fStatusCol = ms.fedCracked ? [0.18, 0.98, 0.42] : [1.0, 0.18, 0.14];
+    addBox(dynG, 'solid', fdx, 3.5, fdz, 8.2, 7.0, 0.65, [0.22, 0.25, 0.29]); // Heavy brushed-titanium blast slab
+    // Recessed armored panel framing & gold-bronze vault border
+    addBox(dynG, 'solid', fdx, 3.5, fdz + 0.34, 7.4, 6.2, 0.08, [0.15, 0.18, 0.22]);
+    addBox(dynG, 'solid', fdx, 6.65, fdz + 0.38, 7.8, 0.22, 0.10, [0.84, 0.68, 0.26]); // Top brass trim
+    addBox(dynG, 'solid', fdx, 0.38, fdz + 0.38, 7.8, 0.28, 0.10, [0.84, 0.68, 0.26]); // Bottom threshold plate
+    // Glowing Lock Status Bar across upper vault door (Red = Sealed / Green = Open!)
+    addBox(dynG, 'solid', fdx, 5.95, fdz + 0.40, 5.8, 0.22, 0.08, fStatusCol, { emissive: 1.0 });
+    // Heavy Horizontal Chrome Locking Bolts on Left & Right edges of the blast door
+    for (const by of [1.6, 2.8, 4.0, 5.2]) {
+      addBox(dynG, 'solid', fdx - 3.65, by, fdz + 0.38, 0.72, 0.24, 0.14, [0.72, 0.76, 0.80]);
+      addBox(dynG, 'solid', fdx + 3.65, by, fdz + 0.38, 0.72, 0.24, 0.14, [0.72, 0.76, 0.80]);
+    }
+    // Iconic Circular Bank Vault Locking Wheel (Chrome Outer Ring, Brass Hub & 6 Spokes rotating as door opens!)
+    const wSpin = ms.fedSlide * 0.85;
+    addEllipsoid(dynG, 'solid', fdx, 3.35, fdz + 0.42, 1.55, 1.55, 0.12, 0, [0.30, 0.34, 0.40], 0, 14, 6);
+    addEllipsoid(dynG, 'solid', fdx, 3.35, fdz + 0.50, 0.42, 0.42, 0.16, 0, [0.88, 0.72, 0.26], 0.35, 10, 5);
+    for (let si = 0; si < 6; si++) {
+      const a = wSpin + (si / 6) * Math.PI * 2;
+      addLimbSegment(dynG, 'solid', [fdx, 3.35, fdz + 0.52], [fdx + Math.cos(a) * 1.48, 3.35 + Math.sin(a) * 1.48, fdz + 0.52], 0.08, 0.06, 5, [0.82, 0.86, 0.90]);
+    }
+  }
+  addBox(dynG, 'solid', 88.8, 1.9, -104.1, 0.30, 0.30, 0.14, ms.fedCracked ? [0.18,0.98,0.42] : [1.0,0.22,0.18], { emissive: 1.0 });
   // Emitter tower status pods (crimson armed -> emerald disarmed when Red Keycard is swiped!)
   const laserPodCol = ms.fedCracked ? [0.00, 0.90, 0.46] : [1.0, 0.12, 0.18];
   for (const lx of [89.5, 98.5]) {
@@ -1715,6 +1738,16 @@ function frame(now) {
         if (d > 16) continue;
         const inRange = d < 3.0 && Math.abs(player.footY - (pk.y - 1.0)) < 2.2;
         projTag(pk.x, pk.y + 0.62, pk.z, d, true, inRange, inRange ? `${pk.label}` : `${pk.label} • ${Math.round(d)}m`);
+      }
+      if (!ms.fedCracked) {
+        const df = Math.hypot(94.0 - player.x, -104.0 - player.z);
+        if (df < 26 && Math.abs(player.footY) < 3.5) {
+          const inR = df < 5.0;
+          const lbl = ms.inv.red
+            ? `FED VAULT ENTRANCE — SWIPE RED KEYCARD • ${Math.round(df)}m`
+            : `FED VAULT ENTRANCE (SEALED) — NEEDS RED KEYCARD (NYSE 1F VAULT) OR B2 SEWER • ${Math.round(df)}m`;
+          projTag(94.0, 3.85, -104.4, df, !!ms.inv.red, inR, lbl, ms.inv.red ? 'SWIPE [E]' : 'LOCKED');
+        }
       }
       if (typeof WorldEventSystem !== 'undefined') {
         for (const ad of WorldEventSystem.airdrops) {

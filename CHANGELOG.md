@@ -14,7 +14,8 @@ For plain-English instructions on how to tweak any visual or gameplay setting ad
   - **Backsight Brooklyn DUMBO Warehouses & Layered Brooklyn Skyline (`js/world.js`):**
     - Removed the flat horizontal yellow stripe slabs on all 3 DUMBO red-brick warehouses and replaced them with **`addDumboLoftWindows()`** (individual recessed cast-iron mullioned industrial loft windows, limestone sills & lintels, varied warm/neutral interior panes, plus rooftop brick bulkheads & cedar NYC water towers).
     - Added a 12-building layered **Brooklyn Heights & Downtown Brooklyn skyline backdrop** behind DUMBO Waterfront Blvd (waterfront brick annexes, mid-rise stepped towers, modern glass high-rises, and a slender dark-bronze **Brooklyn Tower** spire silhouette framed straight through the Gothic arches, `?v=75`).
-- **Files touched:** `js/world.js`, `index.html`, `CHANGELOG.md`, `PROJECT_STATUS.md`, `TODO.md`, `README.md`, `GEMINI.md`.
+  - **Federal Reserve Bank Entrance Clarity & Sculpted Bank Vault Door (`js/world.js`, `js/main.js`, `?v=76`):** Raised the `FEDERAL RESERVE BANK` plaque above the overhead blast canopy so it is 100% unobstructed from Liberty St, replaced the flat brown vault door slab with a sculpted brushed-titanium bank vault door (circular 6-spoke chrome/brass locking wheel, 8 horizontal chrome locking bolts, gold-bronze archway trim & glowing Red/Green lock status bar), and added a live floating 3D vault-entrance status tag explaining both entry paths (Red Keycard from NYSE 1F Gold Vault or stealth B2 Sewer Drainage Infiltration Grate).
+- **Files touched:** `js/world.js`, `js/main.js`, `index.html`, `CHANGELOG.md`, `PROJECT_STATUS.md`, `TODO.md`, `README.md`, `GEMINI.md`.
 - **How to test:** Hard-refresh **http://127.0.0.1:8123/** (`Ctrl+Shift+R`, `?v=75`) and click **`Brooklyn Bridge Deck`** in the Jump List (`Golden` + `Clear` or `Rain`) — verified live at `55–57 FPS` with `0` console errors!
 
 ---

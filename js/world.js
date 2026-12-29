@@ -2017,10 +2017,15 @@ function buildManhattanWorld() {
       addBox(baseWorld, 'solid', px, 3.8, fz + 14.5, 1.15, 7.6, 2.2, darkIron);
       addCylinder(baseWorld, 'solid', px, 3.4, fz + 13.0, 0.24, 0.24, 6.2, 8, [0.28, 0.30, 0.34]); // Biometric laser emitter tower!
     }
-    // Monumental Federal Reserve Depository Plaques (Outer Blast Header + Inner North Back Wall)
-    addBox(baseWorld, 'fedSign', fx, 8.4, fz + 15.42, 10.6, 2.5, 0.18, [1, 1, 1], { uvStretch: true, emissive: 0.85 });
-    addBox(baseWorld, 'fedSign', fx, 6.0, fz - 13.02, 12.0, 2.8, 0.18, [1, 1, 1], { uvStretch: true, emissive: 0.75 });
-    addBox(baseWorld, 'solid', fx - 5.2, 1.8, fz + 15.6, 0.55, 0.85, 0.28, [0.35,0.14,0.14]); // Red keycard reader box
+    // Monumental Federal Reserve Depository Plaques (Raised cleanly above the Blast-Portico canopy so Liberty St view is 100% unobstructed!)
+    addBox(baseWorld, 'fedSign', fx, 9.75, fz + 15.42, 11.4, 2.5, 0.18, [1, 1, 1], { uvStretch: true, emissive: 0.90 });
+    addBox(baseWorld, 'fedSign', fx, 6.0,  fz - 13.02, 12.0, 2.8, 0.18, [1, 1, 1], { uvStretch: true, emissive: 0.75 });
+    // Sculpted Architectural Bronze-Framed Entrance Archway & Illuminated Red Keycard Security Pedestal (X=88.8, Z=-104.2)
+    addBox(baseWorld, 'marble', fx - 4.75, 3.8, fz + 15.35, 1.4, 7.6, 1.2, [0.74, 0.70, 0.62], { uvTile: 6 });
+    addBox(baseWorld, 'marble', fx + 4.75, 3.8, fz + 15.35, 1.4, 7.6, 1.2, [0.74, 0.70, 0.62], { uvTile: 6 });
+    addBox(baseWorld, 'solid',  fx,        7.25, fz + 15.45, 9.6, 0.45, 0.9, [0.68, 0.54, 0.24]); // Bronze vault arch lintel
+    addBox(baseWorld, 'solid',  fx - 5.2,  1.65, fz + 15.65, 0.68, 1.25, 0.36, [0.22, 0.10, 0.12]); // Red keycard reader pedestal
+    addBox(baseWorld, 'solid',  fx - 5.2,  2.36, fz + 15.72, 0.62, 0.14, 0.30, [1.0, 0.20, 0.18], { emissive: 1.0 }); // Glowing red scanner bar
     colliders.push({ minX: fx - 4.4, maxX: fx + 4.4, minZ: fz + 13.8, maxZ: fz + 15.4, minY: 0, maxY: 7.0, doorId: 'fed-vault-door' });
 
     // Armored Security Control Booth (SW Interior Corner X=80.2, Z=-109.2)
