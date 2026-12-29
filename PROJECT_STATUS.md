@@ -1,8 +1,8 @@
 # Project Status — Wall Street 3D (Open-Source Standalone Game)
 
-**Last Updated:** 2026-12-28  
+**Last Updated:** 2026-12-29  
 **Repository:** `quantinvests-wall-street-3d` *(MIT Open-Source — zero external CDNs, zero backend dependencies, 100% fictional mock telemetry)*  
-**Current Milestone:** **Steps 1–61 Complete (`?v=70`) — Nano Banana Look-Dev & 60-FPS WebGL1 Optimization Pass (Zero-GC `drawDynamic()` scratch buffer, `bindDraw()` state cache, distance/underground culling, rain neon puddle reflections, snow haze, DUMBO panoramic windows & dual beacons) + Full v2 Backlog Complete!**  
+**Current Milestone:** **Steps 1–62 Complete (`?v=74`, Live-Verified w/ `0` Console Errors) — All 30 3D Item Crates Upgraded to Rust Cargo Crates (`TEX.cargoCrate`, `Cargo.toml`, `src/lib.rs` vs `src/main.rs`, `crates.io` Publishing & 3F `cargo` CLI) + Nano Banana 60-FPS Optimization Pass + Full v2 Backlog Complete!**  
 **Runtime & Security Verification:**
 - All `8` classic JS modules (`graphics.js`, `world.js`, `movement.js`, `curriculum.js`, `story.js`, `pipeline.js`, `companion.js`, `main.js`) pass `node -c` with zero errors.
 - Full IP, secret, and external-CDN audit passed (`0` API keys, `0` credentials, `0` private endpoints, `0` proprietary trading algorithms).
@@ -49,9 +49,10 @@
     - **Step 58:** **Dynamic Manhattan Weather Overlay** (`⛅ Clear` / `🌧️ Rain` / `❄️ Snow`, `#weather-canvas` streaks/flakes, `uWeatherWet` wet-asphalt reflection boost & snow dusting, plus procedural Rain ambient audio stem).
     - **Step 59:** **Enterable Brooklyn DUMBO Empire Stores Loft, Waterfront Espresso Bar (`[E]`), 2F Gallery Mezzanine, Express Roof Elevator (`[E]`) & Illuminated Roof Helipad (`Y = 22.4m`)** with a **3rd Drivable Rust Minicopter** (`heli_dumbo_mini`, `12` total drivable vehicles).
     - **Step 60:** **Full Rust Temperature (`°C`), Cold/Wetness & Strict Healing / Starvation / Dehydration Rules** wiring `GEAR_PRESETS[].cold`, weather/time-of-day/shelter/campfire temperatures (`#vb-temp`), freezing `< 0°C` drain, `10s` post-damage healing cooldown, `~7×` comfort heal multiplier, and live sync into `HumanSimSystem`.
-  - **Step 61 (Complete — Nano Banana Look-Dev & 60-FPS WebGL1 Optimization Pass, `?v=70`):** Replaced all 10 per-frame `Float32Array` allocations with reusable `drawDynamic()` + `bufferSubData()`, added `bindDraw()` texture/alpha/attrib state caching, added distance & underground culling for traffic/subway/NPCs + idle `WeatherFX` canvas skip, mirrored cyan HQ neon & streetlamp pools into rainy wet-asphalt puddles, refined winter snow mist/frost, and upgraded DUMBO Empire Stores Loft with panoramic mullioned riverfront windows, timber ceiling rafters, and dual cyan+amber roof helipad beacons!
+  - **Step 61 (`784b0f1` — Nano Banana Look-Dev & 60-FPS WebGL1 Optimization Pass, `?v=70`):** Replaced all 10 per-frame `Float32Array` allocations with reusable `drawDynamic()` + `bufferSubData()`, added `bindDraw()` texture/alpha/attrib state caching, added distance & underground culling for traffic/subway/NPCs + idle `WeatherFX` canvas skip, mirrored cyan HQ neon & streetlamp pools into rainy wet-asphalt puddles, refined winter snow mist/frost, and upgraded DUMBO Empire Stores Loft with panoramic mullioned riverfront windows, timber ceiling rafters, and dual cyan+amber roof helipad beacons!
+  - **Step 62 (Complete & Live-Verified — Rust Cargo Crates, Workspace `Cargo.toml` Inspector & 3F `cargo` CLI, `?v=74`):** Upgraded all 30 3D item crates with a `256×256` `TEX.cargoCrate` shipping crate texture and authentic Rust Library (`src/lib.rs`) & Binary (`src/main.rs`) crate specs (`rand`, `serde`, `tokio`, `quant_alpha`, `wallst_engine`, etc.), added `CargoCrateSystem` (`#cargo-modal` via Briefcase `[Tab]` with `Cargo.toml` export, 3D pinning & `crates.io` publishing rewards), and added live `cargo new [--lib]`, `cargo build`, `cargo run`, `cargo publish`, and `cargo list` commands to the 3F Bash Terminal (`0` console errors).
   - **Resume Handoff (see [TODO.md](TODO.md)):**
-    1. All `Steps 1–61` AND the full 6-point Live Browser Playtest Sweep are **100% complete** (`ALL_JS_OK`, **`0` console errors**, `LOD: 104.5k tris`, `?v=72`).
+    1. All `Steps 1–62` AND live browser verification are **100% complete** (`ALL_JS_OK`, **`0` console errors**, `?v=74`).
     2. Live playtest hotfixes applied & verified (`'wood'` → `'woodPanel'` in `js/world.js`, safe `group[mat] || group.solid` fallback in `js/graphics.js`, `RoadmapSystem.getRank()` in `js/story.js` & `js/companion.js`, and `#human-mini-hud` clearance above `#cmp-launcher-pill`).
 
 ## 3. Quick Launch & Community Onboarding

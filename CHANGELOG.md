@@ -5,6 +5,16 @@ For plain-English instructions on how to tweak any visual or gameplay setting ad
 
 ---
 
+## Step 62 — Rust Cargo Crates (`TEX.cargoCrate`, Library `src/lib.rs` & Binary `src/main.rs` 3D Crates, Workspace `Cargo.toml` Modal & 3F `cargo` CLI) (`?v=74`)
+- **What changed:**
+  - **256×256 Rust Cargo Shipping Crate Texture & Catalog (`TEX.cargoCrate`, `CARGO_CRATE_CATALOG` in `js/graphics.js`, `js/main.js`):** Turned all 30 3D `lootCrates` across Lower Manhattan, NYSE, Fed Vault, B1 Subway, B2 Sewers, Café Bellini, QuantHQ & Brooklyn DUMBO into textured **Rust Cargo Crates** (`RUST CARGO` red stencil, golden `R` cog emblem, `Cargo.toml • CRATE`, `crates.io` barcode) with color-coded glowing top seals (**Amber** = Library `src/lib.rs`, **Cyan** = Binary `src/main.rs`, **Emerald** = Tier-3 Elite `crates.io`) and real crates (`rand`, `serde`, `chrono`, `thiserror`, `log`, `tokio`, `reqwest`, `clap`, `rayon`, `quant_feed`, `orderbook_cli`, `fix_parser`, `market_sim`, `quant_alpha`, `wallst_engine`, `nvda_tensor_rs`, `hft_router`, `fed_vault_crypto`, `dumbo_node`).
+  - **Interactive Cargo Crates Registry & Workspace `Cargo.toml` Inspector (`CargoCrateSystem` / `#cargo-modal` in `js/story.js`, `js/world.js`, `index.html`, `styles.css`):** Looting any 3D Cargo Crate (`[E]`) automatically adds it to your live Workspace `Cargo.toml` (`[dependencies]`) alongside all Scrap/Tech/GPU/Fiber/LGF/Water rewards. Open `#cargo-modal` via the new **`Cargo.toml`** Briefcase (`[Tab]`) slot to filter crates (`Library`, `Binary`, `Collected`, `In 3D World`), inspect `Cargo.toml` & `src/lib.rs`/`src/main.rs` snippets, pin uncollected crates in 3D, copy your live `Cargo.toml`, or run **`🚀 cargo publish`** to `crates.io` (`+15 Scrap`, `+$2,500 AUM` per crate, persisted in `wallst3d_cargo_v1`).
+  - **Live `cargo` CLI Commands in 3F Bash Terminal (`EngFloorSystem` in `js/story.js`):** Added working `cargo --version`, `cargo new <name> [--lib]` (scaffolding real `Cargo.toml` + `src/lib.rs` / `src/main.rs` inside `this.vfs`), `cargo build` (compiling all collected world crates), `cargo run`, `cargo publish`, and `cargo list` — live-verified on `http://127.0.0.1:8123/` with **0 console errors** (`?v=74`).
+- **Files touched:** `js/graphics.js`, `js/world.js`, `js/story.js`, `js/main.js`, `index.html`, `styles.css`, `CHANGELOG.md`, `PROJECT_STATUS.md`, `TODO.md`, `README.md`, `GEMINI.md`.
+- **How to test:** Hard-refresh **http://127.0.0.1:8123/** (`Ctrl+Shift+R`, `?v=74`), walk up to any 3D `RUST CARGO` crate (e.g., `tokio v1.41.0` on Brooklyn Bridge Deck or `dumbo` plaza) and press **`[E]`**, open Briefcase **`[Tab]`** → **`Cargo.toml`** → **`📦 Open Cargo Crates & crates.io`**, or run `cargo new my_library --lib && cargo build` in the 3F Bash Terminal!
+
+---
+
 ## Step 61 — Nano Banana Look-Dev & 60-FPS WebGL1 Optimization Pass (`?v=70`)
 - **What changed:**
   - **Zero-GC Reusable Dynamic Scratch Buffer (`drawDynamic()` in `js/graphics.js`, `js/main.js`):** Replaced all 10 per-frame `new Float32Array(...)` + `gl.bufferData()` allocations in `frame()` (`0` per-frame `Float32Array` allocations left in `js/main.js`) with an auto-growing `_dynScratch` buffer and `gl.bufferSubData()` uploads, eliminating GC pauses and GPU driver reallocations.

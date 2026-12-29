@@ -572,7 +572,11 @@ function doInteract() {
     if (Math.hypot(t.crate.x - (-35), t.crate.z - 272) < 40) RoadmapSystem.markEvent('harborLoot');
     const extras = [t.crate.tech?`+${t.crate.tech} Tech`:'', t.crate.gpu?`+${t.crate.gpu} GPU`:'', t.crate.fiber?`+${t.crate.fiber} Fiber`:'', '+35 LGF'].filter(Boolean).join(', ');
     const bonusTag = scrapMult > 1.01 ? ` [${Math.round((scrapMult - 1) * 100)}% BONUS]` : '';
-    showToast(`LOOTED ${t.crate.label}: +${scrapGain} SCRAP${bonusTag}${extras ? ` (${extras})` : ''}`);
+    const crTag = t.crate.crateName ? `📦 CARGO ${(t.crate.crateKind || 'lib').toUpperCase()} CRATE: ${t.crate.crateName} = "${t.crate.crateVer}" (${t.crate.entryFile})` : `LOOTED ${t.crate.label}`;
+    showToast(`${crTag} • +${scrapGain} SCRAP${bonusTag}${extras ? ` (${extras})` : ''} — Added to Cargo.toml!`);
+    if (typeof CompanionSystem !== 'undefined' && t.crate.crateName) {
+      CompanionSystem.announce('CARGO', `Added ${t.crate.crateName} v${t.crate.crateVer} (${t.crate.entryFile}) to Workspace Cargo.toml! Inspect or publish to crates.io via Briefcase [Tab].`, 'amber', false, 'low');
+    }
     if (typeof SurvivalSystem !== 'undefined') { SurvivalSystem.water += 1; SurvivalSystem.syncHUD(); }
     if (typeof MarketEventSystem !== 'undefined') MarketEventSystem.recordAction('loot_crate');
   } else if (t.type === 'we-airdrop' || t.type === 'we-sat' || t.type === 'we-cargo-crate' || t.type === 'we-cargo-locked') {
@@ -2631,6 +2635,21 @@ const BriefcaseSystem = {
         ]
       });
     });
+
+    if (typeof CargoCrateSystem !== 'undefined') {
+      const st = CargoCrateSystem.getStats();
+      push({
+        id: 'cargo_ws', name: 'Rust Cargo Workspace (Cargo.toml)', short: 'Cargo.toml', icon: '📦',
+        qty: `${st.collected}/${st.total}`, cat: 'Rust Crates & crates.io', color: '#fb923c',
+        desc: `Collected ${st.collected} of ${st.total} Rust Cargo Crates (${st.libs} Library src/lib.rs • ${st.bins} Binary src/main.rs • ${st.published} published to crates.io). Inspect Cargo.toml [dependencies], view Rust code, or run cargo build / cargo publish!`,
+        where: 'Live Workspace Manifest • Open below or run `cargo` in 3F Terminal',
+        actions: [
+          { lbl: '📦 Open Cargo Crates & crates.io', style: 'background:#7c2d12;border-color:#fb923c;color:#ffedd5;', fn: () => { toggleBriefcaseModal(false); toggleCargoModal(true, 'crates'); } },
+          { lbl: '📄 Inspect Live Cargo.toml', style: 'border-color:#38bdf8;color:#e0f2fe;', fn: () => { toggleBriefcaseModal(false); toggleCargoModal(true, 'toml'); } },
+          { lbl: '🔨 Run cargo build in 3F Bash', style: 'border-color:#00e676;color:#d1fae5;', fn: () => { toggleBriefcaseModal(false); if (typeof EngFloorSystem !== 'undefined') { EngFloorSystem.open('term'); EngFloorSystem.runCommand('cargo build'); } } }
+        ]
+      });
+    }
 
     if (sh) push({
       id: 'sleep_bag', name: 'Field Sleeping Bag Kit', short: 'Sleep Bag', icon: '🏕️', qty: sh.customBag ? 'PLACED' : '1',
@@ -6822,6 +6841,61 @@ const EngFloorSystem = {
       this.flags.ranDf = true;
       return { out: 'Filesystem      Size  Used Avail Use% Mounted on\n/dev/nvme0n1p1  4.0T  1.1T  2.9T  28% /\n/dev/nvme1n1    8.0T  2.4T  5.6T  30% /var/log\ntmpfs           128G  1.2G  127G   1% /tmp' };
     }
+    if (cmd === 'cargo') {
+      const sub = (args[0] || 'help').toLowerCase();
+      if (sub === '--version' || sub === '-v') {
+        return { out: 'cargo 1.84.0 (quantinvests-wallst-rt 2026-12-29)' };
+      }
+      if (sub === 'new') {
+        const isLib = args.includes('--lib');
+        const pkgName = (args.find(a => a !== 'new' && !a.startsWith('-')) || (isLib ? 'my_library' : 'my_binary')).replace(/[^a-zA-Z0-9_-]/g, '_');
+        const dirPath = `/home/quant/${pkgName}`;
+        const tomlContent = `[package]\nname = "${pkgName}"\nversion = "0.1.0"\nedition = "2021"\nlicense = "MIT"\n\n[dependencies]\nrand = "0.8.5"\n`;
+        const entry = isLib ? 'src/lib.rs' : 'src/main.rs';
+        const srcFile = isLib ? 'lib.rs' : 'main.rs';
+        const srcContent = isLib
+          ? `pub fn greet(name: &str) -> String {\n    format!("Hello, {}!", name)\n}\n`
+          : `use rand::Rng;\nfn main() {\n    let n = rand::thread_rng().gen_range(1..=10);\n    println!("{} online • rand = {}", "${pkgName}", n);\n}\n`;
+        if (this.vfs && this.vfs['/home/quant']) {
+          if (!this.vfs['/home/quant'].children.includes(pkgName)) this.vfs['/home/quant'].children.push(pkgName);
+          this.vfs[dirPath] = { type: 'dir', children: ['Cargo.toml', 'src'] };
+          this.vfs[`${dirPath}/src`] = { type: 'dir', children: [srcFile] };
+          this.vfs[`${dirPath}/Cargo.toml`] = { type: 'file', perm: '-rw-r--r--', size: tomlContent.length, content: tomlContent };
+          this.vfs[`${dirPath}/${entry}`] = { type: 'file', perm: '-rw-r--r--', size: srcContent.length, content: srcContent };
+        }
+        if (typeof CargoCrateSystem !== 'undefined') CargoCrateSystem.recordCreated(pkgName, isLib ? 'lib' : 'bin');
+        return { out: `     Created ${isLib ? 'library' : 'binary (application)'} \`${pkgName}\` package\n   -> ${dirPath}/Cargo.toml\n   -> ${dirPath}/${entry}` };
+      }
+      if (sub === 'build') {
+        const collected = (typeof lootCrates !== 'undefined') ? lootCrates.filter(c => c.looted && c.crateName) : [];
+        const uniq = [];
+        const seen = new Set();
+        for (const c of collected) { if (!seen.has(c.crateName)) { seen.add(c.crateName); uniq.push(c); } }
+        const lines = uniq.length
+          ? uniq.map(c => `   Compiling ${c.crateName} v${c.crateVer} (${c.entryFile})`)
+          : ['   Compiling rand v0.8.5 (crates.io)', '   Compiling wallst_workspace v0.1.0 (/home/quant)'];
+        lines.push(`    Finished \`dev\` profile [unoptimized + debuginfo] target(s) in 0.42s (${uniq.length} world crates linked)`);
+        if (typeof SoundFX !== 'undefined') SoundFX.pickup();
+        return { out: lines.join('\n') };
+      }
+      if (sub === 'run') {
+        const roll = Math.floor(Math.random() * 10) + 1;
+        return { out: `    Finished \`dev\` profile [unoptimized + debuginfo] target(s) in 0.08s\n     Running \`target/debug/wallst_engine\`\nHello, QuantInvests HQ! Random number: ${roll}` };
+      }
+      if (sub === 'publish') {
+        if (typeof CargoCrateSystem !== 'undefined') {
+          const target = args[1] || '';
+          const msg = CargoCrateSystem.publishFromCLI(target);
+          return { out: msg };
+        }
+        return { out: '   Uploading crate to https://crates.io — Published!' };
+      }
+      if (sub === 'list' || sub === 'crates') {
+        const st = typeof CargoCrateSystem !== 'undefined' ? CargoCrateSystem.getStats() : { collected: 0, total: 0 };
+        return { out: `Workspace Cargo Crates: ${st.collected}/${st.total} collected in 3D Lower Manhattan.\nTip: Open Briefcase [Tab] -> Cargo.toml to inspect/publish or pin uncollected crates!` };
+      }
+      return { out: 'Rust Cargo CLI:\n  cargo new <name> [--lib]   Create binary (src/main.rs) or library (src/lib.rs) crate\n  cargo build                Compile collected Cargo.toml [dependencies]\n  cargo run                  Execute binary crate src/main.rs\n  cargo publish [crate]      Publish collected crate to crates.io (+15 Scrap, +$2,500 AUM)\n  cargo list                 Show collected 3D Cargo Crates summary' };
+    }
     if (cmd === 'man') {
       const topic = (args[0] || 'linux').toLowerCase();
       this.flags.ranMan = true;
@@ -8130,6 +8204,271 @@ function toggleHumanSimModal(force) {
   if (typeof HumanSimSystem !== 'undefined') HumanSimSystem.toggle(force);
 }
 HumanSimSystem.init();
+
+// =========================================================================
+// 9O. RUST CARGO CRATES REGISTRY & WORKSPACE Cargo.toml INSPECTOR (Step 62!)
+// =========================================================================
+const cargoModal = document.getElementById('cargo-modal');
+
+const CargoCrateSystem = {
+  open: false,
+  tab: 'crates',
+  filter: 'all',
+  selectedId: null,
+  published: {},
+  created: [],
+
+  init() {
+    this.load();
+    this.bindUI();
+  },
+  load() {
+    try {
+      const raw = localStorage.getItem('wallst3d_cargo_v1');
+      if (!raw) return;
+      const d = JSON.parse(raw);
+      if (d.published && typeof d.published === 'object') this.published = d.published;
+      if (Array.isArray(d.created)) this.created = d.created;
+    } catch (_) {}
+  },
+  save() {
+    try { localStorage.setItem('wallst3d_cargo_v1', JSON.stringify({ published: this.published, created: this.created })); } catch (_) {}
+  },
+  recordCreated(name, kind) {
+    if (!this.created.some(x => x.name === name)) {
+      this.created.push({ name, kind, ver: '0.1.0', entryFile: kind === 'lib' ? 'src/lib.rs' : 'src/main.rs' });
+      this.save();
+    }
+  },
+  getStats() {
+    const all = (typeof lootCrates !== 'undefined') ? lootCrates : [];
+    const col = all.filter(c => c.looted);
+    return {
+      total: all.length,
+      collected: col.length,
+      libs: col.filter(c => c.crateKind === 'lib').length,
+      bins: col.filter(c => c.crateKind === 'bin').length,
+      published: Object.keys(this.published).filter(k => this.published[k]).length
+    };
+  },
+  buildWorkspaceToml() {
+    const collected = (typeof lootCrates !== 'undefined') ? lootCrates.filter(c => c.looted && c.crateName) : [];
+    const seen = new Set();
+    const depLines = [];
+    for (const c of collected) {
+      if (seen.has(c.crateName)) continue;
+      seen.add(c.crateName);
+      if (c.crateName === 'quant_alpha') {
+        depLines.push(`quant_alpha = { path = "../quant_alpha" } # Library crate (src/lib.rs)`);
+      } else {
+        depLines.push(`${c.crateName} = "${c.crateVer}" # ${c.crateKind === 'bin' ? 'Binary (src/main.rs)' : 'Library (src/lib.rs)'}`);
+      }
+    }
+    for (const cr of this.created) {
+      if (!seen.has(cr.name)) {
+        seen.add(cr.name);
+        depLines.push(`${cr.name} = { path = "./${cr.name}" } # Created via cargo new`);
+      }
+    }
+    if (!depLines.length) {
+      depLines.push('# Loot any 3D Cargo Crate across Lower Manhattan or DUMBO to populate [dependencies]!');
+      depLines.push('rand = "0.8.5"');
+    }
+    return [
+      `[package]`,
+      `name = "wall_street_quant_workspace"`,
+      `version = "0.1.0"`,
+      `edition = "2021"`,
+      `authors = ["QuantInvests Wall St Survivor <quant@wallst3d.local>"]`,
+      `description = "Lower Manhattan Rust Cargo Workspace compiled from 3D looted crates."`,
+      `license = "MIT"`,
+      ``,
+      `[dependencies]`,
+      ...depLines
+    ].join('\n');
+  },
+  publishCrate(crateObj) {
+    if (!crateObj || !crateObj.looted) {
+      showToast('📦 Collect this 3D Cargo Crate in Lower Manhattan first before publishing to crates.io!');
+      return false;
+    }
+    const key = crateObj.crateName || crateObj.id;
+    if (this.published[key]) {
+      showToast(`✅ ${key} v${crateObj.crateVer} is already published on crates.io!`);
+      return false;
+    }
+    this.published[key] = true;
+    this.save();
+    if (typeof player !== 'undefined') player.scrap += 15;
+    if (typeof RoadmapSystem !== 'undefined') { RoadmapSystem.netWorth += 2500; RoadmapSystem.syncUI(); }
+    if (typeof SoundFX !== 'undefined') SoundFX.card();
+    showToast(`🚀 cargo publish: ${key} v${crateObj.crateVer} PUBLISHED TO CRATES.IO! (+15 SCRAP, +$2,500 AUM)`);
+    this.render();
+    return true;
+  },
+  publishFromCLI(nameArg) {
+    const col = (typeof lootCrates !== 'undefined') ? lootCrates.filter(c => c.looted && c.crateName) : [];
+    const pick = nameArg
+      ? col.find(c => c.crateName.toLowerCase() === nameArg.toLowerCase())
+      : col.find(c => !this.published[c.crateName]);
+    if (!pick) {
+      return col.length
+        ? 'All collected Cargo Crates are already published to crates.io! Loot more 3D Cargo Crates in Manhattan.'
+        : 'error: no collected Cargo Crates ready to publish — press [E] on any 3D Cargo Crate in the world first!';
+    }
+    const ok = this.publishCrate(pick);
+    return ok
+      ? `    Updating crates.io index\n   Packaging ${pick.crateName} v${pick.crateVer}\n   Uploading ${pick.crateName} v${pick.crateVer} to crates.io\n   Published ${pick.crateName} v${pick.crateVer} (+15 SCRAP, +$2,500 AUM)!`
+      : `crate \`${pick.crateName}\` v${pick.crateVer} is already published on crates.io.`;
+  },
+  toggle(force, tab) {
+    const next = typeof force === 'boolean' ? force : !this.open;
+    if (tab) this.tab = tab;
+    if (next) {
+      closeAllModals('cargo');
+      clearHeldKeys();
+    }
+    this.open = next;
+    if (cargoModal) cargoModal.classList.toggle('open', next);
+    if (next) this.render();
+  },
+  render() {
+    if (!this.open) return;
+    const st = this.getStats();
+    const sub = document.getElementById('crg-sub');
+    if (sub) sub.textContent = `COLLECTED ${st.collected}/${st.total} 3D CARGO CRATES • ${st.libs} LIB (src/lib.rs) • ${st.bins} BIN (src/main.rs) • ${st.published} PUBLISHED TO CRATES.IO`;
+
+    document.querySelectorAll('.crg-tab').forEach(b => b.classList.toggle('active', b.dataset.ctab === this.tab));
+    ['crates', 'toml', 'guide'].forEach(k => {
+      const p = document.getElementById('crg-pane-' + k);
+      if (p) p.classList.toggle('active', this.tab === k);
+    });
+
+    const flts = [
+      { id: 'all', lbl: `All (${st.total})` },
+      { id: 'lib', lbl: 'Library (src/lib.rs)' },
+      { id: 'bin', lbl: 'Binary (src/main.rs)' },
+      { id: 'collected', lbl: `Collected (${st.collected})` },
+      { id: 'uncollected', lbl: `In 3D World (${st.total - st.collected})` }
+    ];
+    const fltEl = document.getElementById('crg-filters');
+    if (fltEl) {
+      fltEl.innerHTML = flts.map(f => `<button class="crg-flt ${this.filter === f.id ? 'active' : ''}" data-flt="${f.id}">${f.lbl}</button>`).join('');
+      fltEl.querySelectorAll('.crg-flt').forEach(b => { b.onclick = () => { this.filter = b.dataset.flt; this.render(); }; });
+    }
+
+    const all = (typeof lootCrates !== 'undefined') ? lootCrates : [];
+    const list = all.filter(c => {
+      if (this.filter === 'lib') return c.crateKind === 'lib';
+      if (this.filter === 'bin') return c.crateKind === 'bin';
+      if (this.filter === 'collected') return c.looted;
+      if (this.filter === 'uncollected') return !c.looted;
+      return true;
+    });
+    if (!this.selectedId || !list.some(c => c.id === this.selectedId)) {
+      this.selectedId = list.length ? list[0].id : null;
+    }
+
+    const listEl = document.getElementById('crg-list');
+    if (listEl) {
+      listEl.innerHTML = list.map(c => {
+        const isBin = c.crateKind === 'bin';
+        const isPub = !!this.published[c.crateName];
+        const tagCol = isBin ? '#38bdf8' : '#fb923c';
+        return `
+          <button class="crg-row ${this.selectedId === c.id ? 'selected' : ''}" data-cid="${c.id}" style="border-left:3px solid ${tagCol};">
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; width:100%;">
+              <b style="font-family:monospace; font-size:11.5px; color:#fff7ed;">${c.crateName || c.id} <span style="color:#94a3b8; font-weight:600;">v${c.crateVer || '0.1.0'}</span></b>
+              <span style="font-family:monospace; font-size:9px; color:${c.looted ? '#4ade80' : '#f5c841'}; font-weight:900;">${isPub ? '🚀 PUBLISHED' : (c.looted ? '✓ COLLECTED' : '📍 IN 3D')}</span>
+            </div>
+            <div style="display:flex; justify-content:space-between; font-family:monospace; font-size:9.5px; color:${tagCol};">
+              <span>${isBin ? 'BIN • src/main.rs' : 'LIB • src/lib.rs'}</span>
+              <span style="color:#94a3b8;">Tier ${c.tier} • +${c.scrap} Scrap</span>
+            </div>
+          </button>
+        `;
+      }).join('') || '<div style="font-family:monospace;font-size:11px;color:#94a3b8;padding:10px;">No crates match this filter.</div>';
+      listEl.querySelectorAll('.crg-row').forEach(b => { b.onclick = () => { this.selectedId = b.dataset.cid; this.render(); }; });
+    }
+
+    const detEl = document.getElementById('crg-detail');
+    const sel = list.find(c => c.id === this.selectedId);
+    if (detEl && sel) {
+      const isBin = sel.crateKind === 'bin';
+      const isPub = !!this.published[sel.crateName];
+      const depsStr = (sel.deps && sel.deps.length)
+        ? sel.deps.map(([k, v]) => `${k} = ${v.startsWith('{') ? v : `"${v}"`}`).join('\n')
+        : '# zero external dependencies (std only)';
+      const tomlCard = `[package]\nname = "${sel.crateName}"\nversion = "${sel.crateVer}"\nedition = "2021"\nlicense = "MIT"\n\n[dependencies]\n${depsStr}`;
+      detEl.innerHTML = `
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
+          <div>
+            <b style="font-size:15px; color:#fff7ed; font-family:monospace;">📦 ${sel.crateName} v${sel.crateVer}</b>
+            <div style="font-family:monospace; font-size:10px; color:${isBin ? '#38bdf8' : '#fb923c'};">${isBin ? 'BINARY CRATE (Executable Entry Point: src/main.rs)' : 'LIBRARY CRATE (Reusable Module: src/lib.rs)'}</div>
+          </div>
+          <span style="font-family:monospace; font-size:10px; padding:3px 7px; border-radius:4px; background:rgba(255,255,255,0.06); color:${sel.looted ? '#4ade80' : '#f5c841'};">${isPub ? '🚀 ON CRATES.IO' : (sel.looted ? '✓ IN CARGO.TOML' : `XYZ (${Math.round(sel.x)}, ${sel.y.toFixed(1)}, ${Math.round(sel.z)})`)}</span>
+        </div>
+        <div style="font-size:11.5px; color:#cbd5e1; line-height:1.45;">${sel.summary || ''}</div>
+        <div style="font-family:monospace; font-size:9.5px; color:#fdba74; font-weight:800;">Cargo.toml</div>
+        <pre class="hsim-code-out" style="min-height:92px; max-height:130px; color:#fed7aa;">${tomlCard.replace(/</g, '&lt;')}</pre>
+        <div style="font-family:monospace; font-size:9.5px; color:#5eead4; font-weight:800;">${sel.entryFile}</div>
+        <pre class="hsim-code-out" style="min-height:80px; max-height:130px; color:#a7f3d0;">${(sel.snippet || '').replace(/</g, '&lt;')}</pre>
+        <div style="display:flex; gap:7px; flex-wrap:wrap; margin-top:2px;">
+          ${!sel.looted ? `<button class="btn btn-sm" id="crg-pin-btn" style="background:#0b3142;border-color:#00f2fe;color:#cffafe;">📍 Pin Crate in 3D</button>` : ''}
+          ${sel.looted && !isPub ? `<button class="btn btn-sm" id="crg-pub-btn" style="background:#7c2d12;border-color:#fb923c;color:#ffedd5;">🚀 cargo publish (+15 Scrap, +$2.5K)</button>` : ''}
+          <button class="btn btn-sm" id="crg-cli-btn" style="background:#065f46;border-color:#00e676;color:#ecfdf5;">🔨 cargo build in 3F Bash</button>
+        </div>
+      `;
+      const pinBtn = document.getElementById('crg-pin-btn');
+      if (pinBtn) pinBtn.onclick = () => {
+        activeWaypoint = { x: sel.x, y: sel.y, z: sel.z, name: `CARGO: ${sel.crateName}`, color: '#fb923c' };
+        this.toggle(false);
+        showToast(`📍 Pinned 3D Cargo Crate: ${sel.crateName} v${sel.crateVer} (${sel.entryFile})!`);
+      };
+      const pubBtn = document.getElementById('crg-pub-btn');
+      if (pubBtn) pubBtn.onclick = () => this.publishCrate(sel);
+      const cliBtn = document.getElementById('crg-cli-btn');
+      if (cliBtn) cliBtn.onclick = () => {
+        this.toggle(false);
+        if (typeof EngFloorSystem !== 'undefined') { EngFloorSystem.open('term'); EngFloorSystem.runCommand('cargo build'); }
+      };
+    }
+
+    const tomlOut = document.getElementById('crg-toml-out');
+    if (tomlOut) tomlOut.textContent = this.buildWorkspaceToml();
+  },
+  bindUI() {
+    const closeBtn = document.getElementById('crg-close');
+    if (closeBtn) closeBtn.onclick = () => this.toggle(false);
+    if (cargoModal) cargoModal.onclick = e => { if (e.target === cargoModal) this.toggle(false); };
+    document.querySelectorAll('.crg-tab').forEach(b => {
+      b.onclick = () => { this.tab = b.dataset.ctab; this.render(); };
+    });
+    const openTerm = document.getElementById('crg-open-term');
+    if (openTerm) openTerm.onclick = () => {
+      this.toggle(false);
+      if (typeof EngFloorSystem !== 'undefined') { EngFloorSystem.open('term'); EngFloorSystem.runCommand('cargo list'); }
+    };
+    const buildBtn = document.getElementById('crg-build-btn');
+    if (buildBtn) buildBtn.onclick = () => {
+      this.toggle(false);
+      if (typeof EngFloorSystem !== 'undefined') { EngFloorSystem.open('term'); EngFloorSystem.runCommand('cargo build'); }
+    };
+    const copyBtn = document.getElementById('crg-copy-toml');
+    if (copyBtn) copyBtn.onclick = () => {
+      const txt = this.buildWorkspaceToml();
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(txt).then(() => showToast('📋 Copied live Workspace Cargo.toml!')).catch(() => showToast('📋 Select & copy Cargo.toml text!'));
+      } else {
+        showToast('📋 Select & copy Cargo.toml text!');
+      }
+    };
+  }
+};
+function toggleCargoModal(force, tab) {
+  if (typeof CargoCrateSystem !== 'undefined') CargoCrateSystem.toggle(force, tab);
+}
+CargoCrateSystem.init();
 
 
 

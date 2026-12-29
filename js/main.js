@@ -1270,15 +1270,18 @@ function frame(now) {
     }
   }
 
-  // Loot Crates (sculpted lid rim + glowing amber/emerald status latch so item boxes pop cleanly in 3D!)
+  // Step 62: Rust Cargo Crates (textured w/ TEX.cargoCrate + glowing LIB/BIN/Tier-3 top seal!)
+  const cargoBodyVerts = [], cargoBodyG = { solid: cargoBodyVerts };
   if (showRustProps) {
     for (const c of lootCrates) {
       if (c.looted) continue;
+      if (Math.hypot(c.x - camX, c.z - camZ) > 220) continue;
       const rot = (c.x + c.z) * 0.2;
-      const latchCol = c.tier === 3 ? [0.18, 0.96, 0.52] : (c.tier === 2 ? [1.00, 0.78, 0.20] : [0.95, 0.62, 0.22]);
-      addBox(dynG, 'solid', c.x, c.y + 0.55, c.z, 1.5, 1.1, 1.05, c.col, { rotY: rot });
-      addBox(dynG, 'solid', c.x, c.y + 1.12, c.z, 1.56, 0.08, 1.10, [c.col[0]*0.78, c.col[1]*0.78, c.col[2]*0.78], { rotY: rot });
-      addBox(dynG, 'solid', c.x, c.y + 1.17, c.z, 0.42, 0.06, 0.22, latchCol, { rotY: rot, emissive: 0.95 });
+      const isBin = c.crateKind === 'bin';
+      const latchCol = c.tier === 3 ? [0.18, 0.96, 0.52] : (isBin ? [0.00, 0.92, 1.00] : [0.98, 0.64, 0.16]);
+      addBox(cargoBodyG, 'solid', c.x, c.y + 0.56, c.z, 1.48, 1.10, 1.12, c.col, { rotY: rot, uvStretch: true });
+      addBox(dynG, 'solid', c.x, c.y + 1.14, c.z, 1.54, 0.08, 1.18, [0.22, 0.16, 0.12], { rotY: rot });
+      addBox(dynG, 'solid', c.x, c.y + 1.20, c.z, 0.56, 0.06, 0.24, latchCol, { rotY: rot, emissive: 0.96 });
     }
     // Dropped Hazmat Scientist Loot Bags (36.3% Green Keycard glow!)
     if (typeof SurvivalSystem !== 'undefined') {
@@ -1382,6 +1385,7 @@ function frame(now) {
   }
 
   if (dyn.length) drawDynamic(dynBuf, dyn, TEX.solid, 1.0);
+  if (cargoBodyVerts.length && TEX.cargoCrate) drawDynamic(dynBuf, cargoBodyVerts, TEX.cargoCrate, 1.0);
 
   // Animated Live Scrolling LED Stock Ticker Marquees (NYSE Exterior Portico, NYSE 2F Balcony & QuantInvests HQ)
   {

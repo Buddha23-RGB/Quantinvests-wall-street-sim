@@ -3738,6 +3738,7 @@ function isModalOpen() {
     (typeof subwayModal !== 'undefined' && subwayModal && subwayModal.classList.contains('open')) ||
     (typeof engModal !== 'undefined' && engModal && engModal.classList.contains('open')) ||
     (typeof humanSimModal !== 'undefined' && humanSimModal && humanSimModal.classList.contains('open')) ||
+    (typeof cargoModal !== 'undefined' && cargoModal && cargoModal.classList.contains('open')) ||
     (typeof pipelineModal !== 'undefined' && pipelineModal && pipelineModal.classList.contains('open')) ||
     (typeof CompanionSystem !== 'undefined' && CompanionSystem.mode === 'ipad') ||
     (typeof StoryDialogue !== 'undefined' && StoryDialogue.open)
@@ -3752,6 +3753,7 @@ function closeAllModals(except) {
   if (except !== 'subway' && typeof subwayModal !== 'undefined' && subwayModal && subwayModal.classList.contains('open')) subwayModal.classList.remove('open');
   if (except !== 'eng' && typeof engModal !== 'undefined' && engModal && engModal.classList.contains('open')) engModal.classList.remove('open');
   if (except !== 'humansim' && typeof humanSimModal !== 'undefined' && humanSimModal && humanSimModal.classList.contains('open')) toggleHumanSimModal(false);
+  if (except !== 'cargo' && typeof cargoModal !== 'undefined' && cargoModal && cargoModal.classList.contains('open')) toggleCargoModal(false);
   if (except !== 'pipeline' && typeof pipelineModal !== 'undefined' && pipelineModal && pipelineModal.classList.contains('open')) togglePipelineModal(false);
   if (except !== 'companion' && typeof CompanionSystem !== 'undefined' && CompanionSystem.mode === 'ipad') CompanionSystem.setMode('minimized');
   if (except !== 'story' && typeof StoryDialogue !== 'undefined' && StoryDialogue.open) StoryDialogue.close();

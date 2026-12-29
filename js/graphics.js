@@ -1804,6 +1804,52 @@ function buildTextures() {
     });
     out.linuxTermScreen = makeTex(c, true);
   }
+  // 256x256 Rust Cargo Shipping Crate Texture (Cargo.toml, Rust gear emblem, crates.io stencil & wood slats)
+  {
+    const c = document.createElement('canvas'); c.width = 256; c.height = 256;
+    const x = c.getContext('2d');
+    // Warm timber/cardboard Cargo shipping crate base
+    x.fillStyle = '#8b5e34'; x.fillRect(0, 0, 256, 256);
+    for (let y = 0; y < 256; y += 32) {
+      x.fillStyle = (y / 32) % 2 === 0 ? 'rgba(255,220,170,0.08)' : 'rgba(20,12,6,0.12)';
+      x.fillRect(0, y, 256, 30);
+      x.fillStyle = 'rgba(25,14,6,0.45)';
+      x.fillRect(0, y + 30, 256, 2);
+    }
+    // Reinforced dark steel outer frame & corner brackets
+    x.strokeStyle = '#2b2017'; x.lineWidth = 14; x.strokeRect(7, 7, 242, 242);
+    x.fillStyle = '#3a2d22';
+    [[4,4],[228,4],[4,228],[228,228]].forEach(([bx,by]) => x.fillRect(bx, by, 24, 24));
+    // Crisp dark shipping label panel
+    x.fillStyle = '#181410'; x.fillRect(24, 26, 208, 204);
+    x.strokeStyle = '#dea584'; x.lineWidth = 3; x.strokeRect(27, 29, 202, 198);
+    // Rust orange/copper header bar
+    x.fillStyle = '#ce422b'; x.fillRect(30, 32, 196, 36);
+    x.fillStyle = '#fff7ed'; x.font = '900 22px monospace'; x.textAlign = 'center'; x.textBaseline = 'middle';
+    x.fillText('RUST CARGO', 128, 51);
+    // Stylized Rust Cog Wheel emblem
+    x.save(); x.translate(128, 118);
+    x.strokeStyle = '#f59e0b'; x.lineWidth = 7;
+    x.beginPath(); x.arc(0, 0, 28, 0, Math.PI * 2); x.stroke();
+    for (let i = 0; i < 10; i++) {
+      const a = (i / 10) * Math.PI * 2;
+      x.fillStyle = '#f59e0b';
+      x.save(); x.rotate(a); x.fillRect(-4, -38, 8, 12); x.restore();
+    }
+    x.fillStyle = '#fef3c7'; x.font = '900 26px monospace'; x.fillText('R', 0, 2);
+    x.restore();
+    // Cargo.toml & crates.io stencil footer
+    x.fillStyle = '#00f2fe'; x.font = '800 16px monospace';
+    x.fillText('Cargo.toml • CRATE', 128, 174);
+    x.fillStyle = '#94a3b8'; x.font = '700 13px monospace';
+    x.fillText('crates.io // [dependencies]', 128, 198);
+    // Shipping barcode ticks
+    x.fillStyle = '#e2e8f0';
+    for (let bx = 46; bx < 210; bx += 6) {
+      x.fillRect(bx, 210, (bx % 12 === 0) ? 3 : 1.5, 10);
+    }
+    out.cargoCrate = makeTex(c);
+  }
   return out;
 }
 let tickerCanvas = null;
@@ -2056,14 +2102,56 @@ function addStairs(group, mat, x1, x2, zStart, zEnd, yStart, yEnd, steps, col) {
   floorZones.push({ minX: Math.min(x1,x2), maxX: Math.max(x1,x2), minZ, maxZ, y0: zStart<zEnd?yStart:yEnd, y1: zStart<zEnd?yEnd:yStart, axis: 'z' });
 }
 
+// Step 62: Authentic Rust Cargo Crates Catalog (Library Crates src/lib.rs & Binary Crates src/main.rs!)
+const CARGO_CRATE_CATALOG = {
+  1: [
+    { name: 'rand',      ver: '0.8.5',  kind: 'lib', deps: [], summary: 'Random number generators & Monte Carlo sampling for quant simulations.', snippet: 'use rand::Rng;\nfn main() {\n    let n = rand::thread_rng().gen_range(1..=10);\n    println!("Random number: {}", n);\n}' },
+    { name: 'serde',     ver: '1.0.210',kind: 'lib', deps: [['serde_derive', '1.0']], summary: 'Zero-overhead Rust serialization/deserialization for market JSON & binary ticks.', snippet: 'use serde::{Serialize, Deserialize};\n#[derive(Serialize, Deserialize)]\npub struct Tick { pub sym: String, pub px: f64 }' },
+    { name: 'chrono',    ver: '0.4.38', kind: 'lib', deps: [], summary: 'Timezone-aware NYSE market clock timestamps & settlement calendars.', snippet: 'use chrono::Utc;\npub fn market_now() -> String {\n    Utc::now().to_rfc3339()\n}' },
+    { name: 'thiserror', ver: '2.0.3',  kind: 'lib', deps: [], summary: 'Ergonomic derive macro for typed order-routing & risk error enums.', snippet: 'use thiserror::Error;\n#[derive(Error, Debug)]\npub enum DeskErr { #[error("risk cap exceeded")] RiskCap }' },
+    { name: 'log',       ver: '0.4.22', kind: 'lib', deps: [], summary: 'Lightweight structured logging facade for Wall St production daemons.', snippet: 'use log::info;\npub fn boot() { info!("Quant daemon initialized"); }' }
+  ],
+  2: [
+    { name: 'tokio',         ver: '1.41.0', kind: 'lib', deps: [['mio', '1.0']], summary: 'Multi-threaded async runtime powering low-latency order & socket streams.', snippet: '#[tokio::main]\nasync fn main() {\n    println!("Async order feed online");\n}' },
+    { name: 'reqwest',       ver: '0.12.9', kind: 'lib', deps: [['tokio', '1.41.0'], ['serde', '1.0.210']], summary: 'Ergonomic async HTTP/TLS client for market telemetry & health probes.', snippet: 'pub async fn check_health(url: &str) -> bool {\n    reqwest::get(url).await.is_ok()\n}' },
+    { name: 'clap',          ver: '4.5.20', kind: 'lib', deps: [], summary: 'Fast CLI argument parser for 3F Linux quant engineering tools.', snippet: 'use clap::Parser;\n#[derive(Parser)]\nstruct Args { #[arg(short)] symbol: String }' },
+    { name: 'rayon',         ver: '1.10.0', kind: 'lib', deps: [], summary: 'Data-parallelism library turning iterators into multi-core backtests.', snippet: 'use rayon::prelude::*;\npub fn sum_sq(v: &[f64]) -> f64 {\n    v.par_iter().map(|x| x * x).sum()\n}' },
+    { name: 'quant_feed',    ver: '0.3.2',  kind: 'bin', deps: [['tokio', '1.41.0'], ['serde', '1.0.210']], summary: 'Binary crate executable streaming real-time NYSE/NASDAQ L2 orderbook ticks.', snippet: 'use quant_feed::stream;\nfn main() {\n    println!("Streaming Wall St L2 feed...");\n}' },
+    { name: 'orderbook_cli', ver: '0.4.0',  kind: 'bin', deps: [['clap', '4.5.20'], ['rand', '0.8.5']], summary: 'Binary crate CLI inspecting bid/ask depth and VWAP fills on Broad St.', snippet: 'fn main() {\n    println!("VWAP NVDA: 138.42 | Spread: 0.01");\n}' },
+    { name: 'fix_parser',    ver: '0.5.0',  kind: 'lib', deps: [['thiserror', '2.0.3']], summary: 'Zero-copy FIX 4.4 protocol library crate for institutional execution.', snippet: 'pub fn parse_tag(msg: &str, tag: &str) -> Option<&str> {\n    msg.split(\'|\').find(|p| p.starts_with(tag))\n}' },
+    { name: 'market_sim',    ver: '0.2.1',  kind: 'bin', deps: [['rand', '0.8.5'], ['chrono', '0.4.38']], summary: 'Binary crate running offline Monte Carlo stress shocks & liquidity cycles.', snippet: 'use rand::Rng;\nfn main() {\n    let shock = rand::thread_rng().gen_range(-4.5..4.5);\n    println!("Sim shock: {:+.2}%", shock);\n}' }
+  ],
+  3: [
+    { name: 'quant_alpha',      ver: '1.0.0', kind: 'lib', deps: [['rayon', '1.10.0'], ['serde', '1.0.210']], summary: 'Reusable workspace library crate computing multi-factor alpha & Sharpe signals.', snippet: 'pub fn greet_desk(name: &str) -> String {\n    format!("Quant Alpha v1.0 ready for {}!", name)\n}' },
+    { name: 'wallst_engine',    ver: '1.2.0', kind: 'bin', deps: [['quant_alpha', '{ path = "../quant_alpha" }'], ['tokio', '1.41.0']], summary: 'Flagship binary crate importing local path library quant_alpha for HQ execution.', snippet: 'use quant_alpha::greet_desk;\nfn main() {\n    println!("{}", greet_desk("QuantInvests HQ"));\n}' },
+    { name: 'nvda_tensor_rs',   ver: '0.9.4', kind: 'lib', deps: [['rayon', '1.10.0']], summary: 'Safe Rust FFI bindings for Tensor GPU matrix inference inside HQ AI Lab.', snippet: 'pub fn infer_regime(vix: f32) -> &\'static str {\n    if vix > 30.0 { "CRASH" } else { "BULL" }\n}' },
+    { name: 'hft_router',       ver: '2.1.0', kind: 'bin', deps: [['tokio', '1.41.0'], ['fix_parser', '0.5.0']], summary: 'Ultra-low-latency PREEMPT_RT binary crate routing orders over 100GbE fiber.', snippet: 'fn main() {\n    println!("HFT Router armed: 14us p99 latency");\n}' },
+    { name: 'fed_vault_crypto', ver: '1.4.2', kind: 'lib', deps: [['thiserror', '2.0.3']], summary: 'Zero-allocation cryptographic signing library protecting bullion settlements.', snippet: 'pub fn verify_seal(sig: u64) -> bool {\n    sig ^ 0x9999_AU00 != 0\n}' },
+    { name: 'dumbo_node',       ver: '0.8.0', kind: 'bin', deps: [['tokio', '1.41.0'], ['reqwest', '0.12.9']], summary: 'Brooklyn DUMBO edge relay binary syncing East River bridge telemetry.', snippet: 'fn main() {\n    println!("DUMBO Empire Edge Node synced!");\n}' }
+  ]
+};
+const _cargoTierIdx = { 1: 0, 2: 0, 3: 0 };
+
 function addCrate(x, y, z, tier) {
-  const col = tier === 3 ? [0.24, 0.40, 0.22] : tier === 2 ? [0.54, 0.40, 0.22] : [0.44, 0.30, 0.20];
-  const scrap = tier === 3 ? 50 : tier === 2 ? 25 : 12;
-  const tech = tier === 3 ? 2 : tier === 2 ? 1 : 0;
-  const gpu = tier === 3 ? 1 : 0;
-  const fiber = tier >= 2 ? 1 : 0;
-  const label = tier === 3 ? 'ELITE MILITARY CRATE' : tier === 2 ? 'MILITARY TOOL CRATE' : 'SCRAP BARREL';
-  lootCrates.push({ id: `crate-${lootCrates.length}`, x, y, z, tier, col, scrap, tech, gpu, fiber, label, looted: false });
+  const t = tier === 3 ? 3 : (tier === 2 ? 2 : 1);
+  const pool = CARGO_CRATE_CATALOG[t] || CARGO_CRATE_CATALOG[1];
+  const spec = pool[_cargoTierIdx[t] % pool.length];
+  _cargoTierIdx[t]++;
+  const isBin = spec.kind === 'bin';
+  // Warm Cargo copper/wood tint for lib crates, sleek cyan-steel tint for bin crates, emerald-gold tint for tier 3!
+  const col = t === 3 ? [0.76, 0.96, 0.80] : (isBin ? [0.76, 0.92, 1.00] : [1.00, 0.90, 0.76]);
+  const scrap = t === 3 ? 50 : t === 2 ? 25 : 12;
+  const tech = t === 3 ? 2 : t === 2 ? 1 : 0;
+  const gpu = t === 3 ? 1 : 0;
+  const fiber = t >= 2 ? 1 : 0;
+  const entryFile = isBin ? 'src/main.rs' : 'src/lib.rs';
+  const kindTag = isBin ? 'BIN' : 'LIB';
+  const label = `CARGO ${kindTag} CRATE: ${spec.name} v${spec.ver} (${entryFile})`;
+  lootCrates.push({
+    id: `crate-${lootCrates.length}`, x, y, z, tier: t, col, scrap, tech, gpu, fiber, label, looted: false,
+    crateName: spec.name, crateVer: spec.ver, crateKind: spec.kind, entryFile,
+    deps: spec.deps, summary: spec.summary, snippet: spec.snippet
+  });
 }
 
 function addPickup(kind, x, y, z, label) {

@@ -1596,3 +1596,63 @@ body.driving #toast { bottom: 172px; }
 .vbadge.temp.cold { background: rgba(30, 58, 138, 0.92); border-color: #60a5fa; color: #dbeafe; }
 .vbadge.temp.freezing { background: rgba(153, 27, 27, 0.94); border-color: #f87171; color: #fee2e2; }
 .vbadge.temp.warm { background: rgba(146, 64, 14, 0.90); border-color: #fbbf24; color: #fef3c7; }
+
+/* Step 62: Rust Cargo Crates Registry & Cargo.toml Workspace Modal */
+#cargo-modal {
+  position: fixed; inset: 0; background: rgba(6, 9, 14, 0.86); backdrop-filter: blur(8px);
+  display: none; align-items: center; justify-content: center; z-index: 58; padding: 12px;
+}
+#cargo-modal.open { display: flex; }
+#cargo-card {
+  width: min(1040px, 96vw); max-height: 92vh; overflow: hidden;
+  background: linear-gradient(180deg, rgba(22, 16, 13, 0.98), rgba(11, 12, 17, 0.99));
+  border: 1px solid rgba(251, 146, 60, 0.45); border-top: 3px solid #ce422b;
+  box-shadow: 0 24px 68px rgba(0, 0, 0, 0.84); border-radius: 6px;
+  padding: 13px 15px; display: flex; flex-direction: column; gap: 9px;
+}
+.crg-hdr {
+  display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.12); padding-bottom: 8px;
+}
+.crg-badge {
+  font-family: monospace; font-size: 10px; font-weight: 900; padding: 3px 8px; border-radius: 4px;
+  background: rgba(206, 66, 43, 0.24); border: 1px solid #fb923c; color: #ffedd5; letter-spacing: 0.9px;
+}
+.crg-tabs { display: flex; gap: 6px; flex-wrap: wrap; }
+.crg-tab {
+  padding: 4px 10px; border-radius: 4px; font-family: monospace; font-size: 10px; font-weight: 800;
+  background: rgba(18, 22, 30, 0.9); border: 1px solid rgba(255, 255, 255, 0.12); color: #94a3b8; cursor: pointer;
+}
+.crg-tab.active { background: rgba(206, 66, 43, 0.22); border-color: #fb923c; color: #ffedd5; }
+.crg-pane { display: none; flex-direction: column; gap: 8px; min-height: 0; flex: 1; overflow-y: auto; }
+.crg-pane.active { display: flex; }
+.crg-filters { display: flex; gap: 5px; flex-wrap: wrap; }
+.crg-flt {
+  padding: 3px 8px; border-radius: 3px; font-family: monospace; font-size: 9.5px; font-weight: 800;
+  background: rgba(15, 20, 28, 0.9); border: 1px solid rgba(255, 255, 255, 0.12); color: #cbd5e1; cursor: pointer;
+}
+.crg-flt.active { border-color: #fb923c; background: rgba(251, 146, 60, 0.18); color: #fff7ed; }
+.crg-split { display: grid; grid-template-columns: 340px 1fr; gap: 10px; min-height: 0; flex: 1; }
+@media (max-width: 820px) { .crg-split { grid-template-columns: 1fr; } }
+.crg-list {
+  display: flex; flex-direction: column; gap: 5px; overflow-y: auto; max-height: 410px; padding-right: 3px;
+}
+.crg-row {
+  text-align: left; padding: 7px 9px; border-radius: 5px; cursor: pointer;
+  background: rgba(12, 16, 24, 0.92); border: 1px solid rgba(255, 255, 255, 0.10);
+  display: flex; flex-direction: column; gap: 3px;
+}
+.crg-row:hover { border-color: #fb923c; }
+.crg-row.selected { border-color: #fb923c; background: rgba(251, 146, 60, 0.14); }
+.crg-detail {
+  background: rgba(8, 12, 19, 0.94); border: 1px solid rgba(251, 146, 60, 0.30);
+  border-radius: 5px; padding: 11px 12px; display: flex; flex-direction: column; gap: 8px; overflow-y: auto; max-height: 410px;
+}
+.crg-guide-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px; }
+@media (max-width: 680px) { .crg-guide-grid { grid-template-columns: 1fr; } }
+.crg-guide-card {
+  background: rgba(12, 17, 25, 0.92); border: 1px solid rgba(255, 255, 255, 0.10);
+  border-radius: 5px; padding: 10px 12px; font-size: 11.5px; color: #cbd5e1; line-height: 1.48;
+}
+.crg-guide-card p { margin: 5px 0 0; }
+.crg-guide-card code { color: #fde68a; background: rgba(255, 255, 255, 0.06); padding: 1px 4px; border-radius: 3px; }

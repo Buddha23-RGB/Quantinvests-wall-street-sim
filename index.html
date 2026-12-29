@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>QuantInvests // Wall Street 3D Survival &amp; Hedge Fund Game</title>
-  <link rel="stylesheet" href="styles.css?v=72" />
+  <link rel="stylesheet" href="styles.css?v=73" />
 </head>
 <body>
   <canvas id="gl"></canvas>
@@ -1270,14 +1270,79 @@ out body; >; out skel qt;</textarea>
     </div>
   </div>
 
+  <!-- Step 62: Rust Cargo Crates Registry & Cargo.toml Workspace Modal -->
+  <div id="cargo-modal">
+    <div id="cargo-card">
+      <div class="crg-hdr">
+        <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+          <span class="crg-badge">RUST CARGO // CRATES.IO</span>
+          <div>
+            <div style="font-size:14px; font-weight:900; color:#fff7ed; letter-spacing:0.6px;">CARGO CRATES WORKSPACE &amp; MANIFEST INSPECTOR</div>
+            <div id="crg-sub" style="font-size:10px; color:#fdba74; font-family:monospace;">Binary Crates (src/main.rs) • Library Crates (src/lib.rs) • Cargo.toml [dependencies] • crates.io Publishing</div>
+          </div>
+        </div>
+        <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
+          <button id="crg-open-term" class="btn btn-sm" style="background:#065f46; border-color:#00e676; color:#ecfdf5;">&gt;_ 3F Cargo CLI</button>
+          <button id="crg-close" class="btn btn-sm">Close [ESC]</button>
+        </div>
+      </div>
+
+      <div class="crg-tabs">
+        <button class="crg-tab active" data-ctab="crates">📦 3D Cargo Crates Catalog</button>
+        <button class="crg-tab" data-ctab="toml">📄 Workspace Cargo.toml</button>
+        <button class="crg-tab" data-ctab="guide">📚 Rust Crates &amp; Cargo Guide</button>
+      </div>
+
+      <div id="crg-pane-crates" class="crg-pane active">
+        <div class="crg-filters" id="crg-filters"></div>
+        <div class="crg-split">
+          <div id="crg-list" class="crg-list"></div>
+          <div id="crg-detail" class="crg-detail"></div>
+        </div>
+      </div>
+
+      <div id="crg-pane-toml" class="crg-pane">
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:6px;">
+          <span style="font-family:monospace; font-size:10.5px; color:#fdba74;">Auto-generated from every 3D Cargo Crate you loot across Lower Manhattan &amp; DUMBO</span>
+          <div style="display:flex; gap:6px;">
+            <button id="crg-build-btn" class="btn btn-sm" style="background:#7c2d12; border-color:#fb923c; color:#ffedd5;">🔨 Run cargo build</button>
+            <button id="crg-copy-toml" class="btn btn-sm">📋 Copy Cargo.toml</button>
+          </div>
+        </div>
+        <pre id="crg-toml-out" class="hsim-code-out" style="color:#fed7aa; border-color:rgba(251,146,60,0.35);"></pre>
+      </div>
+
+      <div id="crg-pane-guide" class="crg-pane">
+        <div class="crg-guide-grid">
+          <div class="crg-guide-card">
+            <b style="color:#fb923c;">📦 Creating Crates (cargo new)</b>
+            <p>Crates are Rust's fundamental compilation &amp; packaging unit. Run <code>cargo new my_binary</code> for an executable (<code>src/main.rs</code>) or <code>cargo new my_library --lib</code> for a reusable library (<code>src/lib.rs</code>).</p>
+          </div>
+          <div class="crg-guide-card">
+            <b style="color:#38bdf8;">🔗 Cargo.toml [dependencies]</b>
+            <p>Declare external crates like <code>rand = "0.8.5"</code> or local workspace libraries like <code>quant_alpha = { path = "../quant_alpha" }</code>, then run <code>cargo build</code> to fetch &amp; compile them.</p>
+          </div>
+          <div class="crg-guide-card">
+            <b style="color:#4ade80;">📚 Library vs Binary Crates</b>
+            <p><b>Library crates</b> (amber seals in 3D) expose <code>pub fn</code> APIs in <code>src/lib.rs</code>. <b>Binary crates</b> (cyan seals in 3D) define <code>fn main()</code> in <code>src/main.rs</code> and import library crates via <code>use</code>.</p>
+          </div>
+          <div class="crg-guide-card">
+            <b style="color:#f5c841;">🚀 Publishing to crates.io</b>
+            <p>Add <code>[package]</code> metadata (<code>name</code>, <code>version</code>, <code>license = "MIT"</code>), authenticate with <code>cargo login</code>, and run <code>cargo publish</code> to share your crate and earn bonus Scrap &amp; AUM!</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <!-- Modular Zero-CDN Standalone 3D Game Scripts (works on file:// and http://) -->
-  <script src="js/graphics.js?v=71"></script>
-  <script src="js/world.js?v=71"></script>
+  <script src="js/graphics.js?v=73"></script>
+  <script src="js/world.js?v=73"></script>
   <script src="js/movement.js?v=69"></script>
   <script src="js/curriculum.js?v=67"></script>
-  <script src="js/story.js?v=72"></script>
+  <script src="js/story.js?v=74"></script>
   <script src="js/pipeline.js?v=68"></script>
   <script src="js/companion.js?v=72"></script>
-  <script src="js/main.js?v=70"></script>
+  <script src="js/main.js?v=73"></script>
 </body>
 </html>
