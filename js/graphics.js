@@ -1878,6 +1878,79 @@ function buildTextures() {
     }
     out.pierDeck = makeTex(c);
   }
+  // 256x256 Industrial Grey Acoustic Office Cubicle Fabric + Aluminum Frame + Sprint Sticky Notes (Step 66!)
+  {
+    const c = document.createElement('canvas'); c.width = 256; c.height = 256;
+    const x = c.getContext('2d');
+    x.fillStyle = '#5c636e'; x.fillRect(0, 0, 256, 256);
+    // Fine woven acoustic fabric grain
+    for (let y = 0; y < 256; y += 3) {
+      x.fillStyle = (y % 6 === 0) ? 'rgba(255,255,255,0.045)' : 'rgba(0,0,0,0.055)';
+      x.fillRect(0, y, 256, 2);
+    }
+    for (let gx = 0; gx < 256; gx += 4) {
+      x.fillStyle = (gx % 8 === 0) ? 'rgba(255,255,255,0.03)' : 'rgba(0,0,0,0.035)';
+      x.fillRect(gx, 0, 2, 256);
+    }
+    // Lower darker kickplate rail & upper brushed-aluminum cubicle cap frame
+    x.fillStyle = '#2d323a'; x.fillRect(0, 224, 256, 32);
+    x.fillStyle = '#9aa3b2'; x.fillRect(0, 0, 256, 12);
+    x.fillStyle = '#3b424d'; x.fillRect(0, 12, 256, 5);
+    x.fillStyle = '#737c8c'; x.fillRect(0, 0, 8, 256); x.fillRect(248, 0, 8, 256);
+    // Mid-height tack strip & subtle pinned dev sprint sticky notes
+    x.fillStyle = '#3e4550'; x.fillRect(8, 124, 240, 6);
+    const notes = [
+      [26, 36, 34, 34, '#fde047'], [68, 42, 30, 30, '#67e8f9'],
+      [112, 34, 36, 32, '#f9a8d4'], [166, 40, 32, 32, '#86efac'], [206, 36, 28, 30, '#fde047']
+    ];
+    for (const [nx, ny, nw, nh, col] of notes) {
+      x.fillStyle = 'rgba(0,0,0,0.22)'; x.fillRect(nx + 2, ny + 2, nw, nh);
+      x.fillStyle = col; x.fillRect(nx, ny, nw, nh);
+      x.fillStyle = 'rgba(15,23,42,0.45)';
+      x.fillRect(nx + 5, ny + 9, nw - 10, 3);
+      x.fillRect(nx + 5, ny + 16, nw - 14, 3);
+      x.fillRect(nx + 5, ny + 23, nw - 12, 2);
+    }
+    out.cubicleFabric = makeTex(c);
+  }
+  // 256x256 Live AI Coding Agent IDE & Terminal Monitor Screen (VS Code / Claude Code / Agent Telemetry!)
+  {
+    const c = document.createElement('canvas'); c.width = 256; c.height = 256;
+    const x = c.getContext('2d');
+    x.fillStyle = '#090e17'; x.fillRect(0, 0, 256, 256);
+    // Top IDE tab bar
+    x.fillStyle = '#111827'; x.fillRect(0, 0, 256, 24);
+    x.fillStyle = '#00f2fe'; x.fillRect(6, 21, 74, 3);
+    x.fillStyle = '#e2e8f0'; x.font = 'bold 11px monospace';
+    x.fillText('agent_main.rs', 10, 16);
+    x.fillStyle = '#4ade80'; x.fillText('● AI ACTIVE', 168, 16);
+    // Left File Explorer sidebar
+    x.fillStyle = '#0d1420'; x.fillRect(0, 24, 52, 168);
+    for (let i = 0; i < 9; i++) {
+      x.fillStyle = i === 2 ? '#1e3a5f' : '#1e293b';
+      x.fillRect(6, 32 + i * 16, 40, 9);
+    }
+    // Main syntax-highlighted code editor lines
+    const codeCols = ['#38bdf8', '#a855f7', '#4ade80', '#f5c841', '#e2e8f0', '#fb7185'];
+    for (let r = 0; r < 11; r++) {
+      const y = 34 + r * 14;
+      const indent = (r % 4) * 10;
+      x.fillStyle = codeCols[r % codeCols.length];
+      x.fillRect(60 + indent, y, 36 + ((r * 29) % 44), 6);
+      x.fillStyle = codeCols[(r + 2) % codeCols.length];
+      x.fillRect(114 + indent, y, 28 + ((r * 19) % 58), 6);
+    }
+    // Bottom AI Agent Terminal & Build Progress Bar
+    x.fillStyle = '#060a10'; x.fillRect(0, 192, 256, 64);
+    x.fillStyle = '#1f2937'; x.fillRect(0, 192, 256, 2);
+    x.fillStyle = '#4ade80'; x.font = 'bold 10px monospace';
+    x.fillText('> cargo build --release [OK]', 8, 210);
+    x.fillStyle = '#38bdf8';
+    x.fillText('> AGENT SYNC: 142 tok/s • 0 ERR', 8, 226);
+    x.fillStyle = '#1e293b'; x.fillRect(8, 236, 240, 10);
+    x.fillStyle = '#00e676'; x.fillRect(8, 236, 196, 10);
+    out.agentDeskCode = makeTex(c, true);
+  }
   return out;
 }
 let tickerCanvas = null;

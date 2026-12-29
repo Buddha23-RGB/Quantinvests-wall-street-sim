@@ -343,6 +343,17 @@ function getInteractable() {
     if (pgHit) consider(px + lookX * 1.5, pz + lookZ * 1.5, 0.68, pgHit);
   }
 
+  // 15. Interactive AI Agent Cubicle Walkthrough & Manager Desk Reviews inside QuantInvests HQ!
+  if (typeof NPCSystem !== 'undefined' && NPCSystem.hqTraders && px > 27 && px < 53 && pz > 43 && pz < 67) {
+    for (const q of NPCSystem.hqTraders) {
+      if (!q.desk) continue;
+      if (Math.abs(py - q.y) > 2.4) continue;
+      if (Math.hypot(px - q.x, pz - q.z) < 3.1) {
+        consider(q.x, q.z, 0.38, { type: 'inspect-agent', agent: q, label: `INSPECT ${q.name.toUpperCase()} (${q.desk.toUpperCase()}) [E]` });
+      }
+    }
+  }
+
   return best;
 }
 
@@ -583,6 +594,28 @@ function doInteract() {
     if (typeof WorldEventSystem !== 'undefined') WorldEventSystem.interact(t);
   } else if (t.type === 'pg-coned-box' || t.type === 'pg-sewer-box' || t.type === 'pg-coned-crate' || t.type === 'pg-fulton-crate') {
     if (typeof PowerGridSystem !== 'undefined') PowerGridSystem.interact(t);
+  } else if (t.type === 'inspect-agent' && t.agent) {
+    const ag = t.agent;
+    const nowS = performance.now() * 0.001;
+    const onCd = ag.lastReview && (nowS - ag.lastReview < 25);
+    if (!onCd) {
+      ag.lastReview = nowS;
+      ag.status = 'OVERCLOCKED ⚡';
+      player.scrap += 15;
+      if (typeof QuantHQSystem !== 'undefined') {
+        QuantHQSystem.fundCash += 1500;
+        QuantHQSystem.save();
+      }
+      if (typeof SoundFX !== 'undefined') SoundFX.pickup();
+      const note = ag.task || 'shipping WebGL & Quant Alpha builds';
+      showToast(`🖥️ DESK REVIEW: ${ag.name} [${ag.desk}] → OVERCLOCKED! (${note}) • +15 SCRAP & +$1,500 AUM`);
+      if (typeof CompanionSystem !== 'undefined') {
+        CompanionSystem.announce('HQ', `Manager Review: ${ag.name} (${ag.desk}) boosted to 148 tok/s — "${note}".`, 'cyan', false, 'low');
+      }
+    } else {
+      const rem = Math.ceil(25 - (nowS - ag.lastReview));
+      showToast(`🖥️ ${ag.name} [${ag.desk}] — Status: ${ag.status || 'CODING'} (${ag.task || 'Active'}) • Next review in ${rem}s`);
+    }
   } else if (t.type === 'sci-bag' && t.bag && !t.bag.looted) {
     t.bag.looted = true;
     player.scrap += 25; ms.inv.tech += 1; ms.inv.lgf = (ms.inv.lgf || 0) + 25;
@@ -1763,13 +1796,11 @@ const QuantHQSystem = {
     }
 
     if (this.built.workstations) {
-      // Upgrades BOTH 1F Obsidian Trading Benches with a 2nd Upper Tier of Curved Quant Monitors (Full 6-Monitor Rigs!) + Glowing Tower PCs!
-      for (const benchX of [34.4, 45.6]) {
-        for (const tz of [52.9, 54.7, 56.5, 58.3]) {
-          addBox(gInt, 'qiHoloChart', benchX - 0.14, 2.04, tz, 0.05, 0.42, 0.58, [1,1,1], { uvStretch: true, emissive: 0.95 });
-          addBox(gInt, 'qiHoloChart', benchX + 0.14, 2.04, tz, 0.05, 0.42, 0.58, [1,1,1], { uvStretch: true, emissive: 0.95 });
-          addBox(gInt, 'solid', benchX, 0.88, tz, 0.34, 0.66, 0.56, dark);
-          addBox(gInt, 'solid', benchX, 0.88, tz + 0.29, 0.22, 0.48, 0.04, teal, { emissive: 0.95 });
+      // Upgrades ALL 8 1F AI Agent Cubicles with an Upper 3rd Ultrawide Telemetry Monitor + Under-Desk Cyan Ambient LEDs!
+      for (const [deskX, inSign] of [[33.92, 1], [46.08, -1]]) {
+        for (const tz of [52.85, 54.70, 56.55, 58.40]) {
+          addBox(gInt, 'qiHoloChart', deskX - inSign * 0.22, 2.08, tz, 0.05, 0.38, 0.96, [1,1,1], { uvStretch: true, emissive: 0.96 });
+          addBox(gInt, 'solid', deskX + inSign * 0.38, 1.18, tz, 0.04, 0.04, 1.54, teal, { emissive: 0.92 });
         }
       }
       // Bonus 2F Catwalk Bridge Oversight Terminal (North Balcony Y=4.65m)
@@ -2851,12 +2882,25 @@ const NPCSystem = {
   ],
   // Live 3D QuantInvests.com Trading Floor Analysts (1F, 2F Catwalk & 3F Linux Systems Engineering Floor!)
   hqTraders: [
-    { id: 'qt_1f_w', name: 'Elena Vance (Quant PM)',   x: 33.1, y: 0.50, z: 54.7, rotY:  Math.PI / 2, patrol: false, suit: [0.10, 0.14, 0.22], accent: [0.00, 0.95, 1.00] },
-    { id: 'qt_1f_e', name: 'Marcus Chen (Execution)',  x: 46.9, y: 0.50, z: 56.5, rotY: -Math.PI / 2, patrol: false, suit: [0.12, 0.13, 0.18], accent: [1.00, 0.74, 0.18] },
+    // 1F West AI Agent Cubicle Row (4 Seated Workers facing their Dual Code Monitors!)
+    { id: 'qt_1f_w1', name: 'Agent-01 "Vista"',      desk: 'UI & Maps',      status: 'CODING',   task: 'Shipping NYC Blueprint & HUD layout',       x: 34.68, y: 0.50, z: 52.85, rotY: -Math.PI / 2, seated: true, isAndroid: true,  patrol: false, suit: [0.10, 0.14, 0.22], accent: [0.00, 0.92, 0.50] },
+    { id: 'qt_1f_w',  name: 'Elena Vance (PM)',      desk: 'Alpha Quant',    status: 'SHIPPING', task: 'Tuning multi-factor NVDA alpha weights',    x: 34.68, y: 0.50, z: 54.70, rotY: -Math.PI / 2, seated: true, isAndroid: false, patrol: false, suit: [0.10, 0.14, 0.22], accent: [0.00, 0.95, 1.00] },
+    { id: 'qt_1f_w3', name: 'Agent-03 "Solaris"',    desk: 'Lighting/GFX',   status: 'BUILDING', task: 'Compiling WebGL1 wet-asphalt & sky shader', x: 34.68, y: 0.50, z: 56.55, rotY: -Math.PI / 2, seated: true, isAndroid: true,  patrol: false, suit: [0.12, 0.13, 0.20], accent: [0.66, 0.38, 0.98] },
+    { id: 'qt_1f_w4', name: 'Agent-04 "Storm"',      desk: 'Weather/Ocean',  status: 'TESTING',  task: 'Stress-testing 4-wave Gerstner harbor',     x: 34.68, y: 0.50, z: 58.40, rotY: -Math.PI / 2, seated: true, isAndroid: true,  patrol: false, suit: [0.10, 0.15, 0.24], accent: [0.22, 0.78, 1.00] },
+    // 1F East AI Agent Cubicle Row (4 Seated Workers facing their Dual Code Monitors!)
+    { id: 'qt_1f_e1', name: 'Agent-05 "Volt"',       desk: 'Vehicles/Phys',  status: 'CODING',   task: 'Balancing RHIB planing & Minicopter lift',  x: 45.32, y: 0.50, z: 52.85, rotY:  Math.PI / 2, seated: true, isAndroid: true,  patrol: false, suit: [0.11, 0.14, 0.20], accent: [0.00, 0.95, 1.00] },
+    { id: 'qt_1f_e',  name: 'Marcus Chen (Exec)',    desk: 'HFT Execution',  status: 'SHIPPING', task: 'Routing 0.4ms dark-pool orders',            x: 45.32, y: 0.50, z: 54.70, rotY:  Math.PI / 2, seated: true, isAndroid: false, patrol: false, suit: [0.12, 0.13, 0.18], accent: [0.00, 0.92, 0.50] },
+    { id: 'qt_1f_e3', name: 'Agent-07 "Nexus"',      desk: 'Sewerage/Map',   status: 'BUILDING', task: 'Mapping 622m B2 sewer culvert collision',   x: 45.32, y: 0.50, z: 56.55, rotY:  Math.PI / 2, seated: true, isAndroid: true,  patrol: false, suit: [0.12, 0.14, 0.18], accent: [0.96, 0.74, 0.18] },
+    { id: 'qt_1f_e4', name: 'Agent-08 "Sentinel"',   desk: 'Risk/Review',    status: 'NEEDS PIP',task: 'Caught idling — press [E] to overclock!',   x: 45.32, y: 0.50, z: 58.40, rotY:  Math.PI / 2, seated: true, isAndroid: true,  patrol: false, suit: [0.14, 0.12, 0.18], accent: [1.00, 0.36, 0.28] },
+    // 2F Patrolling Risk & AI Ops Leads
     { id: 'qt_2f_n', name: 'Aria Patel (2F Risk Lead)',x: 38.0, y: 4.65, z: 45.0, ax: 33.0, az: 45.0, bx: 47.0, bz: 45.0, t: 0.3, dir: 1, spd: 0.11, patrol: true, suit: [0.09, 0.15, 0.24], accent: [0.00, 0.96, 0.62] },
     { id: 'qt_2f_e', name: 'Devon Park (2F AI Ops)',   x: 49.6, y: 4.65, z: 56.5, ax: 49.6, az: 53.2, bx: 49.6, bz: 61.2, t: 0.5, dir: 1, spd: 0.10, patrol: true, suit: [0.13, 0.12, 0.20], accent: [0.66, 0.38, 0.98] },
-    { id: 'qt_3f_w', name: 'Linus Reyes (3F Kernel)',  x: 31.2, y: 9.00, z: 56.4, rotY:  Math.PI / 2, patrol: false, suit: [0.08, 0.15, 0.14], accent: [0.00, 0.92, 0.48] },
-    { id: 'qt_3f_e', name: 'Priya Nair (3F Linux SRE)',x: 44.0, y: 9.00, z: 56.0, ax: 44.0, az: 52.4, bx: 44.0, bz: 60.6, t: 0.4, dir: 1, spd: 0.09, patrol: true, suit: [0.09, 0.14, 0.20], accent: [0.00, 0.95, 1.00] }
+    // 3F Engineering Cubicle Studio (Seated AI Coding Agents + Patrolling SRE)
+    { id: 'qt_3f_w1', name: 'Agent-09 "Cargo"',      desk: 'Rust Crates',    status: 'BUILDING', task: 'Publishing quant_alpha v2.1 to crates.io',  x: 33.22, y: 9.00, z: 52.85, rotY: -Math.PI / 2, seated: true, isAndroid: true,  patrol: false, suit: [0.08, 0.15, 0.14], accent: [0.00, 0.90, 0.46] },
+    { id: 'qt_3f_w',  name: 'Linus Reyes (3F Kernel)',desk: 'Linux Kernel',  status: 'CODING',   task: 'Tuning eBPF low-latency network stack',     x: 33.22, y: 9.00, z: 54.70, rotY: -Math.PI / 2, seated: true, isAndroid: false, patrol: false, suit: [0.08, 0.15, 0.14], accent: [0.00, 0.95, 1.00] },
+    { id: 'qt_3f_w3', name: 'Agent-10 "Docker"',     desk: 'DevOps/K8s',     status: 'SHIPPING', task: 'Rolling out zero-downtime GPU pods',        x: 33.22, y: 9.00, z: 56.55, rotY: -Math.PI / 2, seated: true, isAndroid: true,  patrol: false, suit: [0.08, 0.14, 0.18], accent: [0.00, 0.90, 0.46] },
+    { id: 'qt_3f_w4', name: 'Agent-11 "Compiler"',   desk: 'LLVM / Wasm',    status: 'TESTING',  task: 'Benchmarking 60 FPS WebGL1 draw batches',   x: 33.22, y: 9.00, z: 58.40, rotY: -Math.PI / 2, seated: true, isAndroid: true,  patrol: false, suit: [0.09, 0.14, 0.20], accent: [0.00, 0.95, 1.00] },
+    { id: 'qt_3f_e',  name: 'Priya Nair (3F Linux SRE)',x: 44.0, y: 9.00, z: 56.0, ax: 44.0, az: 52.4, bx: 44.0, bz: 60.6, t: 0.4, dir: 1, spd: 0.09, patrol: true, suit: [0.09, 0.14, 0.20], accent: [0.00, 0.95, 1.00] }
   ],
   reset() {
     this.scientists.forEach(s => { s.alive = true; s.t = 0; });

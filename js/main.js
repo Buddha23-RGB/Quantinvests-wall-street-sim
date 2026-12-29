@@ -172,13 +172,15 @@ const hackBanner = document.getElementById('hack-banner');
 // gunmetal carbon-weave & polished-chrome hydraulic endoskeleton with wasp-narrow articulated spine & glowing ice-blue positronic core!
 function drawAndroidHumanoid(dynG, x, y, z, rotY, cfg) {
   const stride = cfg.stride || 0;
+  const seated = !!cfg.seated;
+  const typing = cfg.typing || 0;
   const crouch = cfg.crouch || 0;
   const lean = cfg.lean || 0;
   const landDip = cfg.landDip || 0;
   const inAir = !!cfg.inAir;
-  const hipDrop = crouch * 0.34 + landDip * 0.52;
-  const walkBounce = Math.abs(stride) * 0.030;
-  const leanZ = lean * 0.13 + crouch * 0.13;
+  const hipDrop = seated ? 0.38 : (crouch * 0.34 + landDip * 0.52);
+  const walkBounce = seated ? 0 : (Math.abs(stride) * 0.030);
+  const leanZ = seated ? 0.07 : (lean * 0.13 + crouch * 0.13);
 
   const hipRotY = rotY + stride * 0.12;
   const upperRotY = rotY - stride * 0.14;
@@ -207,10 +209,10 @@ function drawAndroidHumanoid(dynG, x, y, z, rotY, cfg) {
   for (const [side, sw] of [[-0.135, stride], [0.135, -stride]]) {
     const sgn = side > 0 ? 1 : -1;
     const hipPt = wpHip(side, hipY, 0.0);
-    const kneeZ = sw * 0.27 + crouch * 0.24 + (inAir ? 0.18 : 0.04);
-    const kneeY = 0.50 - hipDrop * 0.46 + Math.max(0, sw) * 0.09 + (inAir ? 0.12 : 0);
-    const footZ = sw * 0.37 + (inAir ? -0.08 : 0);
-    const footLift = Math.max(0, sw) * 0.14 + (inAir ? 0.18 : 0);
+    const kneeZ = seated ? 0.34 : (sw * 0.27 + crouch * 0.24 + (inAir ? 0.18 : 0.04));
+    const kneeY = seated ? 0.49 : (0.50 - hipDrop * 0.46 + Math.max(0, sw) * 0.09 + (inAir ? 0.12 : 0));
+    const footZ = seated ? 0.36 : (sw * 0.37 + (inAir ? -0.08 : 0));
+    const footLift = seated ? 0 : (Math.max(0, sw) * 0.14 + (inAir ? 0.18 : 0));
 
     const kneePt  = wpHip(side * 1.03, kneeY, kneeZ);
     const anklePt = wpHip(side * 1.00, 0.13 + footLift, footZ - 0.03);
@@ -327,7 +329,12 @@ function drawAndroidHumanoid(dynG, x, y, z, rotY, cfg) {
       const sgn = side > 0 ? 1 : -1;
       const shPt = wpUp(side, shY, leanZ * 0.82);
       let elPt, wrPt, palmPt;
-      if (cfg.heldColor && isRight) {
+      if (seated) {
+        const tap = Math.sin(typing + (isRight ? 0 : 2.1)) * 0.022;
+        elPt   = wpUp(side * 1.04, shY - 0.24, leanZ * 0.85 + 0.14);
+        wrPt   = wpUp(side * 0.58, shY - 0.30 + tap, leanZ * 0.90 + 0.42);
+        palmPt = wpUp(side * 0.52, shY - 0.31 + tap, leanZ * 0.92 + 0.50);
+      } else if (cfg.heldColor && isRight) {
         elPt   = wpUp(side + 0.03, shY - 0.25, leanZ * 0.85 + 0.08 + sw * 0.08);
         wrPt   = wpUp(side - 0.02, shY - 0.30, leanZ * 0.90 + 0.30 + sw * 0.10);
         palmPt = wpUp(side - 0.03, shY - 0.28, leanZ * 0.92 + 0.38 + sw * 0.10);
@@ -434,13 +441,15 @@ function drawAndroidHumanoid(dynG, x, y, z, rotY, cfg) {
 function drawRustHumanoid(dynG, x, y, z, rotY, cfg) {
   if (cfg.isAndroid) { drawAndroidHumanoid(dynG, x, y, z, rotY, cfg); return; }
   const stride = cfg.stride || 0; // -1..+1 walking/sprinting cycle
+  const seated = !!cfg.seated;
+  const typing = cfg.typing || 0;
   const crouch = cfg.crouch || 0; // 0..1 crouch squat blend
   const lean = cfg.lean || 0;     // 0..1 forward sprint lean
   const landDip = cfg.landDip || 0;
   const inAir = !!cfg.inAir;
-  const hipDrop = crouch * 0.34 + landDip * 0.52;
-  const walkBounce = Math.abs(stride) * 0.032;
-  const leanZ = lean * 0.13 + crouch * 0.13;
+  const hipDrop = seated ? 0.36 : (crouch * 0.34 + landDip * 0.52);
+  const walkBounce = seated ? 0 : (Math.abs(stride) * 0.032);
+  const leanZ = seated ? 0.07 : (lean * 0.13 + crouch * 0.13);
 
   // Natural human hip & shoulder counter-rotation during stride!
   const hipRotY = rotY + stride * 0.13;
@@ -467,10 +476,10 @@ function drawRustHumanoid(dynG, x, y, z, rotY, cfg) {
   // 1. Organic Angled 2-Segment Legs (Hip -> Tapered Thigh -> Rounded Knee -> Tapered Shin -> Sculpted Boot!)
   for (const [side, sw] of [[-0.145, stride], [0.145, -stride]]) {
     const hipPt = wpHip(side, hipY, 0.0);
-    const kneeZ = sw * 0.26 + crouch * 0.24 + (inAir ? 0.18 : 0.04);
-    const kneeY = 0.49 - hipDrop * 0.46 + Math.max(0, sw) * 0.09 + (inAir ? 0.12 : 0);
-    const footZ = sw * 0.36 + (inAir ? -0.08 : 0);
-    const footLift = Math.max(0, sw) * 0.14 + (inAir ? 0.18 : 0);
+    const kneeZ = seated ? 0.34 : (sw * 0.26 + crouch * 0.24 + (inAir ? 0.18 : 0.04));
+    const kneeY = seated ? 0.48 : (0.49 - hipDrop * 0.46 + Math.max(0, sw) * 0.09 + (inAir ? 0.12 : 0));
+    const footZ = seated ? 0.36 : (sw * 0.36 + (inAir ? -0.08 : 0));
+    const footLift = seated ? 0 : (Math.max(0, sw) * 0.14 + (inAir ? 0.18 : 0));
 
     const kneePt  = wpHip(side * 1.04, kneeY, kneeZ);
     const anklePt = wpHip(side * 1.02, 0.14 + footLift, footZ - 0.03);
@@ -532,7 +541,12 @@ function drawRustHumanoid(dynG, x, y, z, rotY, cfg) {
     for (const [side, sw, isRight] of [[-0.275, -stride, false], [0.275, stride, true]]) {
       const shPt = wpUp(side, shY, leanZ * 0.82);
       let elPt, wrPt, palmPt;
-      if (cfg.isHazmat && isRight) {
+      if (seated) {
+        const tap = Math.sin(typing + (isRight ? 0 : 2.1)) * 0.022;
+        elPt   = wpUp(side * 1.04, shY - 0.24, leanZ * 0.85 + 0.14);
+        wrPt   = wpUp(side * 0.58, shY - 0.30 + tap, leanZ * 0.90 + 0.42);
+        palmPt = wpUp(side * 0.52, shY - 0.31 + tap, leanZ * 0.92 + 0.50);
+      } else if (cfg.isHazmat && isRight) {
         elPt   = wpUp(side + 0.02, shY - 0.24, leanZ * 0.85 + 0.12);
         wrPt   = wpUp(side - 0.04, shY - 0.26, leanZ * 0.90 + 0.36);
         palmPt = wpUp(side - 0.05, shY - 0.25, leanZ * 0.92 + 0.44);
@@ -1247,8 +1261,11 @@ function frame(now) {
       if (Math.hypot(q.x - camX, q.z - camZ) > 145) continue;
       const rotQ = q.patrol ? (Math.atan2(q.bx - q.ax, q.bz - q.az) + (q.dir < 0 ? Math.PI : 0)) : q.rotY;
       drawRustHumanoid(dynG, q.x, q.y, q.z, rotQ, {
+        isAndroid: !!q.isAndroid,
+        seated: !!q.seated,
+        typing: q.seated ? (timeSec * 14.0 + q.z * 3.1) : 0,
         stride: q.patrol ? Math.sin(timeSec * 5.4 + q.x) * 0.60 : 0,
-        headYaw: Math.sin(timeSec * 0.95 + q.z) * 0.30,
+        headYaw: Math.sin(timeSec * (q.seated ? 1.55 : 0.95) + q.z * 1.7) * (q.seated ? 0.34 : 0.30),
         jacketCol: q.suit,
         vestCol: q.suit,
         pantCol: [0.08, 0.10, 0.14],
@@ -2082,6 +2099,17 @@ function frame(now) {
         for (const [ex, ey, ez, lbl, verb, rng] of engPoints) {
           const d = Math.hypot(ex - player.x, ez - player.z);
           if (d <= 16) projTag(ex, ey, ez, d, true, d < rng, d < rng ? lbl : `${lbl} • ${Math.round(d)}m`, verb);
+        }
+      }
+      // Live Floating 3D AI Agent Cubicle Nameplates & Status Badges inside QuantInvests HQ (1F & 3F!)
+      if (typeof NPCSystem !== 'undefined' && NPCSystem.hqTraders && player.x > 27 && player.x < 53 && player.z > 43 && player.z < 67) {
+        for (const q of NPCSystem.hqTraders) {
+          if (!q.desk) continue;
+          if (Math.abs(q.y - player.footY) > 2.6) continue;
+          const d = Math.hypot(q.x - player.x, q.z - player.z);
+          if (d > 14) continue;
+          const st = q.status || 'CODING';
+          projTag(q.x, q.y + 1.82, q.z, d, st.includes('OVERCLOCK') || st === 'SHIPPING', d < 3.1, `${q.name} • ${q.desk} • ● ${st}`, 'TO REVIEW');
         }
       }
       if (typeof SurvivalSystem !== 'undefined') {

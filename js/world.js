@@ -1655,33 +1655,99 @@ function buildManhattanWorld() {
     addBox(baseWorld, 'qiScreen', 38.4, 2.32, 48.65, 1.20, 0.78, 0.08, [1,1,1], { rotY:  0.26, uvStretch: true, emissive: 0.82 });
     addBox(baseWorld, 'qiScreen', 41.6, 2.32, 48.65, 1.20, 0.78, 0.08, [1,1,1], { rotY: -0.26, uvStretch: true, emissive: 0.82 });
 
-    // REF #1 — TWIN CONTINUOUS OBSIDIAN QUANT TRADING BENCHES WITH GLOWING LAPTOPS, MONITORS & LEATHER SWIVEL CHAIRS!
-    for (const benchX of [34.4, 45.6]) {
-      const innerSign = benchX < 40 ? 1 : -1;
-      // Sleek matte-obsidian continuous bench desk (7.2m long, 1.6m wide) + glowing recessed cyan desk spine
-      addBox(baseWorld, 'solid', benchX, 1.22, 55.6, 1.62, 0.10, 7.2, [0.06, 0.08, 0.11], { collide: true });
-      addBox(baseWorld, 'solid', benchX, 0.86, 52.3, 1.48, 0.68, 0.16, [0.10, 0.12, 0.16]);
-      addBox(baseWorld, 'solid', benchX, 0.86, 55.6, 1.48, 0.68, 0.16, [0.10, 0.12, 0.16]);
-      addBox(baseWorld, 'solid', benchX, 0.86, 58.9, 1.48, 0.68, 0.16, [0.10, 0.12, 0.16]);
-      addBox(baseWorld, 'solid', benchX, 1.28, 55.6, 0.08, 0.03, 7.0, qiTeal, { emissive: 0.95 });
-      addBox(baseWorld, 'solid', benchX + innerSign * 0.80, 1.15, 55.6, 0.04, 0.05, 7.1, qiAmber, { emissive: 0.65 });
-      // 4 Double-Sided Trading Stations along each bench (angled laptops + cyan monitors + black leather executive swivel chairs!)
-      for (const tz of [52.9, 54.7, 56.5, 58.3]) {
-        // Angled cyan-glowing laptops & monitors facing both West and East traders
-        addBox(baseWorld, 'solid',    benchX - 0.34, 1.30, tz, 0.44, 0.03, 0.34, [0.12, 0.14, 0.18]);
-        addBox(baseWorld, 'qiScreen', benchX - 0.14, 1.54, tz, 0.05, 0.42, 0.56, [1,1,1], { uvStretch: true, emissive: 0.92 });
-        addBox(baseWorld, 'solid',    benchX + 0.34, 1.30, tz, 0.44, 0.03, 0.34, [0.12, 0.14, 0.18]);
-        addBox(baseWorld, 'qiScreen', benchX + 0.14, 1.54, tz, 0.05, 0.42, 0.56, [1,1,1], { uvStretch: true, emissive: 0.92 });
-        // Warm amber executive espresso mug accent on desk
-        addCylinder(baseWorld, 'solid', benchX - innerSign * 0.54, 1.33, tz + 0.36, 0.045, 0.04, 0.11, 6, qiAmber, 0.35);
-        // Sculpted Black Leather Executive Swivel Chair on the outer trader side
-        const chX = benchX - innerSign * 1.18;
-        addCylinder(baseWorld, 'solid', chX, 0.58, tz, 0.34, 0.38, 0.06, 6, qiSteel); // 5-star caster base
-        addCylinder(baseWorld, 'solid', chX, 0.78, tz, 0.045, 0.045, 0.36, 6, [0.55, 0.58, 0.62]); // Chrome pneumatic stalk
-        addBox(baseWorld, 'solid', chX, 0.98, tz, 0.62, 0.12, 0.60, leather); // Cushioned seat
-        addBox(baseWorld, 'solid', chX - innerSign * 0.28, 1.44, tz, 0.12, 0.84, 0.56, leather); // Tall leather backrest
-        addBox(baseWorld, 'solid', chX - innerSign * 0.26, 1.92, tz, 0.11, 0.18, 0.36, [0.15, 0.17, 0.20]); // Sculpted headrest
+    // STEP 66 — TWIN ROWS OF INDUSTRIAL GREY AI AGENT CUBICLES (8 Labeled Workstations w/ Dual Code Screens, RGB Tower PCs, Plants & Swivel Chairs!)
+    const cubAlum = [0.64, 0.68, 0.74], deskOak = [0.76, 0.70, 0.62], deskLeg = [0.18, 0.21, 0.26];
+    const cubZList = [52.85, 54.70, 56.55, 58.40];
+    const cubStatusCols = [
+      [[0.00, 0.92, 0.50], [0.00, 0.95, 1.00], [0.66, 0.38, 0.98], [0.22, 0.78, 1.00]],
+      [[0.00, 0.95, 1.00], [0.00, 0.92, 0.50], [0.96, 0.74, 0.18], [1.00, 0.36, 0.28]]
+    ];
+    for (let rowIdx = 0; rowIdx < 2; rowIdx++) {
+      const isWest = rowIdx === 0;
+      const wallX = isWest ? 33.36 : 46.64;  // Outer cubicle spine wall (away from central runway)
+      const inSign = isWest ? 1 : -1;        // +1 points inward toward X=40 runway
+      const deskX = wallX + inSign * 0.56;   // Desk worktop X (33.92 West / 46.08 East)
+      const chairX = wallX + inSign * 1.44;  // Swivel chair X (34.80 West / 45.20 East)
+
+      // Continuous industrial grey acoustic back spine wall + brushed aluminum top cap rail (7.6m long!)
+      addBox(baseWorld, 'cubicleFabric', wallX, 1.24, 55.62, 0.14, 1.48, 7.62, [1, 1, 1], { collide: true, uvTile: 3 });
+      addBox(baseWorld, 'solid', wallX, 2.00, 55.62, 0.17, 0.06, 7.66, cubAlum);
+
+      // 5 Side Cubicle Partition Dividers forming 4 distinct enclosed bays opening onto the central boss walkway!
+      for (let d = 0; d < 5; d++) {
+        const dz = 51.92 + d * 1.85;
+        const divX = wallX + inSign * 0.96;
+        addBox(baseWorld, 'cubicleFabric', divX, 1.24, dz, 1.92, 1.46, 0.12, [1, 1, 1], { uvTile: 2 });
+        addBox(baseWorld, 'solid', divX, 1.99, dz, 1.96, 0.06, 0.15, cubAlum);
+        // Brushed aluminum corner end-post facing the central runway + glowing status beacon cap!
+        const postX = wallX + inSign * 1.92;
+        addBox(baseWorld, 'solid', postX, 1.26, dz, 0.10, 1.52, 0.14, cubAlum);
+        const capCol = cubStatusCols[rowIdx][Math.min(3, d)];
+        addBox(baseWorld, 'solid', postX, 2.05, dz, 0.11, 0.07, 0.15, capCol, { emissive: 0.95 });
       }
+
+      // 4 Fully Equipped AI Agent Desks inside each Cubicle Bay!
+      for (let ci = 0; ci < 4; ci++) {
+        const tz = cubZList[ci];
+        const stCol = cubStatusCols[rowIdx][ci];
+        // Glowing status LED strip along the back top rail of this cubicle + aisle nameplate sign
+        addBox(baseWorld, 'solid', wallX + inSign * 0.08, 1.94, tz, 0.04, 0.05, 1.58, stCol, { emissive: 0.95 });
+        addBox(baseWorld, 'solid', wallX + inSign * 1.88, 1.72, tz - 0.84, 0.08, 0.22, 0.14, qiObs);
+        addBox(baseWorld, 'solid', wallX + inSign * 1.93, 1.72, tz - 0.84, 0.02, 0.14, 0.10, stCol, { emissive: 0.92 });
+
+        // Warm matte-oak L-Desk worktop + steel frame legs + under-desk rolling file pedestal!
+        addBox(baseWorld, 'solid', deskX, 1.24, tz, 0.92, 0.07, 1.68, deskOak, { collide: true });
+        addBox(baseWorld, 'solid', deskX + inSign * 0.42, 0.86, tz - 0.72, 0.06, 0.72, 0.06, deskLeg);
+        addBox(baseWorld, 'solid', deskX + inSign * 0.42, 0.86, tz + 0.72, 0.06, 0.72, 0.06, deskLeg);
+        addBox(baseWorld, 'solid', deskX - inSign * 0.10, 0.84, tz + 0.56, 0.48, 0.68, 0.44, [0.24, 0.27, 0.32]); // Drawer unit
+        addBox(baseWorld, 'solid', deskX + inSign * 0.15, 1.02, tz + 0.56, 0.03, 0.03, 0.22, cubAlum);
+        addBox(baseWorld, 'solid', deskX + inSign * 0.15, 0.82, tz + 0.56, 0.03, 0.03, 0.22, cubAlum);
+
+        // Dual Widescreen Monitors (Live AI Code IDE + Quant Terminal) on chrome stands!
+        const monX = deskX - inSign * 0.20;
+        for (const [mOff, mTex, mRot] of [[-0.36, 'agentDeskCode', inSign * 0.18], [0.30, isWest ? 'qiScreen' : 'qiHoloChart', -inSign * 0.18]]) {
+          addBox(baseWorld, 'solid', monX - inSign * 0.05, 1.44, tz + mOff, 0.05, 0.34, 0.05, deskLeg);
+          addBox(baseWorld, 'solid', monX, 1.62, tz + mOff, 0.05, 0.44, 0.64, [0.08, 0.10, 0.14], { rotY: mRot });
+          addBox(baseWorld, mTex, monX + inSign * 0.03, 1.62, tz + mOff, 0.02, 0.39, 0.58, [1, 1, 1], { rotY: mRot, uvStretch: true, emissive: 0.96 });
+        }
+
+        // Glowing RGB Glass-Panel Mid-Tower PC right on the desk corner (signature AI studio rig!)
+        const pcX = deskX - inSign * 0.14, pcZ = tz - 0.68;
+        addBox(baseWorld, 'solid', pcX, 1.52, pcZ, 0.48, 0.48, 0.22, [0.09, 0.11, 0.15]);
+        addBox(baseWorld, 'solid', pcX + inSign * 0.245, 1.52, pcZ, 0.02, 0.40, 0.16, stCol, { emissive: 0.96 }); // RGB Front Fans
+        addBox(baseWorld, 'solid', pcX, 1.52, pcZ + 0.115, 0.36, 0.34, 0.02, [0.16, 0.24, 0.34], { emissive: 0.45 }); // Tempered Glass Window
+
+        // Dark Desk Mat, Backlit Mechanical Keyboard, Wireless Mouse, Coffee Mug & Mini Desk Plant!
+        addBox(baseWorld, 'solid', deskX + inSign * 0.18, 1.28, tz - 0.02, 0.36, 0.015, 0.86, [0.10, 0.12, 0.16]);
+        addBox(baseWorld, 'solid', deskX + inSign * 0.18, 1.298, tz - 0.08, 0.16, 0.024, 0.42, [0.16, 0.18, 0.22]);
+        addBox(baseWorld, 'solid', deskX + inSign * 0.18, 1.292, tz - 0.08, 0.17, 0.012, 0.43, stCol, { emissive: 0.72 }); // RGB Keyboard glow
+        addEllipsoid(baseWorld, 'solid', deskX + inSign * 0.20, 1.30, tz + 0.26, 0.055, 0.024, 0.036, 0, [0.18, 0.20, 0.24], 0, 6, 4);
+        // Mini potted desk succulent plant + warm ceramic mug
+        const plX = deskX - inSign * 0.16, plZ = tz + 0.66;
+        addCylinder(baseWorld, 'solid', plX, 1.35, plZ, 0.075, 0.060, 0.14, 7, [0.76, 0.78, 0.80]);
+        addEllipsoid(baseWorld, 'solid', plX, 1.47, plZ, 0.105, 0.10, 0.105, 0, [0.14, 0.54, 0.26], 0, 7, 4);
+        addCylinder(baseWorld, 'solid', deskX + inSign * 0.22, 1.33, tz + 0.54, 0.042, 0.038, 0.10, 6, qiAmber, 0.25);
+
+        // Sculpted Ergonomic Office Swivel Chair positioned cleanly for the seated typing AI agent!
+        addCylinder(baseWorld, 'solid', chairX, 0.56, tz, 0.32, 0.36, 0.06, 6, qiSteel);
+        addCylinder(baseWorld, 'solid', chairX, 0.76, tz, 0.042, 0.042, 0.34, 6, cubAlum);
+        addBox(baseWorld, 'solid', chairX, 0.94, tz, 0.56, 0.10, 0.56, leather);
+        addBox(baseWorld, 'solid', chairX + inSign * 0.26, 1.38, tz, 0.10, 0.82, 0.52, [0.16, 0.18, 0.22]);
+        addBox(baseWorld, 'solid', chairX + inSign * 0.24, 1.84, tz, 0.09, 0.16, 0.34, leather);
+      }
+    }
+
+    // Playful Wall St "Performance Review Armory" Glass Display Case (North-West Wall X=28.05, Z=49.6 — nods to viral AI Agent Studio!)
+    {
+      const ax = 28.05, az = 49.6;
+      addBox(baseWorld, 'solid', ax, 2.05, az, 0.36, 1.85, 2.10, qiObs);
+      addBox(baseWorld, 'solid', ax + 0.16, 2.05, az, 0.04, 1.68, 1.92, [0.12, 0.15, 0.20]);
+      addBox(baseWorld, 'solid', ax + 0.18, 2.94, az, 0.08, 0.14, 1.98, [0.96, 0.26, 0.22], { emissive: 0.92 }); // Red "AGENT REVIEW ARMORY" top LED bar
+      // Stylized Chrome/Wood "Motivation Bat" mounted horizontally + Neon EMP Wand + Gold Whistle!
+      addLimbSegment(baseWorld, 'solid', [ax + 0.22, 2.42, az - 0.68], [ax + 0.22, 2.42, az + 0.62], 0.028, 0.054, 7, [0.76, 0.58, 0.34]);
+      addLimbSegment(baseWorld, 'solid', [ax + 0.22, 1.98, az - 0.42], [ax + 0.22, 1.98, az + 0.42], 0.032, 0.032, 6, [0.00, 0.95, 1.00], 0.85);
+      addBox(baseWorld, 'solid', ax + 0.22, 1.56, az, 0.06, 0.28, 0.44, [0.96, 0.78, 0.20], { emissive: 0.35 }); // "PIP / Review Clipboard"
+      addBox(baseWorld, 'porticoGlass', ax + 0.28, 2.05, az, 0.04, 1.72, 1.96, [0.72, 0.92, 1.00]);
     }
 
     // REF #1 — LEFT (WEST) WALL: 2-STORY SPLIT HOLOGRAPHIC CYAN TELEMETRY WALLS (ZERO CLIPPING WITH 2F CATWALK!)
@@ -1931,21 +1997,37 @@ function buildManhattanWorld() {
     addBox(baseWorld, 'linuxTermScreen', 40.0, engY + 1.56, 61.8, 1.85, 0.86, 0.08, [1,1,1], { uvStretch: true, emissive: 0.96 });
     addBox(baseWorld, 'solid',           40.0, engY + 0.04, 61.8, 2.8, 0.04, 1.4, engGreen, { emissive: 0.85 });
 
-    // BAY 2 (West Wing X=31.6..34.8, Z=52..60): Linux Command-Line Dev Pod (6 Dual-Monitor Bash Workstations!)
-    addBox(baseWorld, 'solid', 33.0, engY + 0.72, 55.6, 1.65, 0.10, 7.6, [0.06, 0.09, 0.13], { collide: true });
-    addBox(baseWorld, 'solid', 33.0, engY + 0.36, 52.2, 1.45, 0.68, 0.16, qiSteel);
-    addBox(baseWorld, 'solid', 33.0, engY + 0.36, 55.6, 1.45, 0.68, 0.16, qiSteel);
-    addBox(baseWorld, 'solid', 33.0, engY + 0.36, 59.0, 1.45, 0.68, 0.16, qiSteel);
-    addBox(baseWorld, 'solid', 33.0, engY + 0.79, 55.6, 0.08, 0.03, 7.4, engGreen, { emissive: 1.0 });
-    for (const tz of [52.8, 54.6, 56.4, 58.2]) {
-      addBox(baseWorld, 'linuxTermScreen', 33.0, engY + 1.12, tz, 0.08, 0.48, 0.82, [1,1,1], { uvStretch: true, emissive: 0.96 });
-      addBox(baseWorld, 'solid', 33.48, engY + 0.80, tz, 0.36, 0.03, 0.48, [0.14, 0.18, 0.22]); // Mechanical keyboard
-      addBox(baseWorld, 'solid', 32.52, engY + 0.80, tz, 0.36, 0.03, 0.48, [0.14, 0.18, 0.22]);
-      // Executive ergonomic engineering chairs
-      for (const chX of [31.55, 34.45]) {
-        addCylinder(baseWorld, 'solid', chX, engY + 0.22, tz, 0.04, 0.28, 0.42, 6, qiSteel);
-        addBox(baseWorld, 'solid', chX, engY + 0.46, tz, 0.56, 0.10, 0.54, leather);
-        addBox(baseWorld, 'solid', chX + (chX < 33 ? -0.24 : 0.24), engY + 0.88, tz, 0.10, 0.76, 0.48, leather);
+    // BAY 2 (West Wing X=31.6..35.0, Z=51.8..59.4): 4 Industrial Grey AI Coding Agent Cubicles (Dual Code/Linux Screens, RGB PCs & Plants!)
+    {
+      const cAlum = [0.64, 0.68, 0.74], cOak = [0.74, 0.68, 0.60];
+      const wX3 = 31.85, dX3 = 32.42, chX3 = 33.32;
+      addBox(baseWorld, 'cubicleFabric', wX3, engY + 0.74, 55.62, 0.14, 1.48, 7.62, [1, 1, 1], { collide: true, uvTile: 3 });
+      addBox(baseWorld, 'solid', wX3, engY + 1.50, 55.62, 0.17, 0.06, 7.66, cAlum);
+      for (let d = 0; d < 5; d++) {
+        const dz = 51.92 + d * 1.85;
+        addBox(baseWorld, 'cubicleFabric', wX3 + 0.96, engY + 0.74, dz, 1.92, 1.46, 0.12, [1, 1, 1], { uvTile: 2 });
+        addBox(baseWorld, 'solid', wX3 + 0.96, engY + 1.49, dz, 1.96, 0.06, 0.15, cAlum);
+        addBox(baseWorld, 'solid', wX3 + 1.92, engY + 0.76, dz, 0.10, 1.52, 0.14, cAlum);
+        addBox(baseWorld, 'solid', wX3 + 1.92, engY + 1.55, dz, 0.11, 0.07, 0.15, d % 2 === 0 ? engGreen : qiTeal, { emissive: 0.95 });
+      }
+      for (const [ci, tz] of [[0, 52.85], [1, 54.70], [2, 56.55], [3, 58.40]]) {
+        const stCol = ci % 2 === 0 ? engGreen : qiTeal;
+        addBox(baseWorld, 'solid', wX3 + 0.08, engY + 1.44, tz, 0.04, 0.05, 1.58, stCol, { emissive: 0.95 });
+        addBox(baseWorld, 'solid', dX3, engY + 0.74, tz, 0.92, 0.07, 1.68, cOak, { collide: true });
+        addBox(baseWorld, 'solid', dX3 + 0.42, engY + 0.36, tz - 0.72, 0.06, 0.72, 0.06, qiSteel);
+        addBox(baseWorld, 'solid', dX3 + 0.42, engY + 0.36, tz + 0.72, 0.06, 0.72, 0.06, qiSteel);
+        // Dual Monitors (Live Code IDE + Linux Bash Terminal) + RGB PC Tower + Mechanical Keyboard + Mini Succulent
+        addBox(baseWorld, 'agentDeskCode',   dX3 - 0.18, engY + 1.12, tz - 0.36, 0.04, 0.42, 0.62, [1,1,1], { rotY: 0.16, uvStretch: true, emissive: 0.96 });
+        addBox(baseWorld, 'linuxTermScreen', dX3 - 0.18, engY + 1.12, tz + 0.30, 0.04, 0.42, 0.62, [1,1,1], { rotY: -0.16, uvStretch: true, emissive: 0.96 });
+        addBox(baseWorld, 'solid', dX3 - 0.14, engY + 1.02, tz - 0.68, 0.46, 0.46, 0.22, [0.09, 0.11, 0.15]);
+        addBox(baseWorld, 'solid', dX3 + 0.10, engY + 1.02, tz - 0.68, 0.02, 0.38, 0.16, stCol, { emissive: 0.95 });
+        addBox(baseWorld, 'solid', dX3 + 0.18, engY + 0.79, tz - 0.06, 0.16, 0.024, 0.42, [0.16, 0.18, 0.22]);
+        addCylinder(baseWorld, 'solid', dX3 - 0.14, engY + 0.85, tz + 0.66, 0.07, 0.06, 0.13, 6, [0.76, 0.78, 0.80]);
+        addEllipsoid(baseWorld, 'solid', dX3 - 0.14, engY + 0.96, tz + 0.66, 0.095, 0.09, 0.095, 0, [0.14, 0.54, 0.26], 0, 6, 4);
+        // Ergonomic Swivel Chair
+        addCylinder(baseWorld, 'solid', chX3, engY + 0.22, tz, 0.04, 0.28, 0.42, 6, qiSteel);
+        addBox(baseWorld, 'solid', chX3, engY + 0.44, tz, 0.54, 0.10, 0.54, leather);
+        addBox(baseWorld, 'solid', chX3 + 0.25, engY + 0.86, tz, 0.10, 0.78, 0.48, [0.16, 0.18, 0.22]);
       }
     }
 
