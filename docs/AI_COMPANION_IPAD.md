@@ -19,6 +19,8 @@ Dedicated documentation, architecture index, customization cookbook, and feature
 | **Glassmorphic Dimmer** | Click **`Solid`** \| **`Glass`** \| **`Clear`** | Adjusts backdrop opacity so you can see the 3D Wall Street scene behind the tablet. |
 | **Vocabulary Switcher** | Click **`🔬 Quant`** \| **`🗣️ Retail`** | Switches Companion analysis, prompt placeholder, and quick chips between institutional quant language (`Cyan`) and plain-English game tips (`Emerald`). |
 | **Cycle Avatar Mood** | Click the rotating **Holographic `AgentFace`** (header or `FACE` showcase) | Cycles live preview moods: **Auto-Sync** → **Bullish (`#00E676`)** → **Bearish (`#FF5252`)** → **Neutral (`#00F2FE`)**. |
+| **Pop-Out 2nd-Monitor HUD** | Click **`↗ Pop-Out`** in the iPad top bar | Opens a live-synced companion HUD window on a second monitor displaying real-time AUM, HP/Temperature, active Market Catalyst, pinned mission, and live announcements stream (`openPopoutWindow()`). |
+| **Printable Session Debrief** | Click **`🖨️ Debrief`** in the iPad top bar | Generates a clean, formatted printable/PDF Wall Street Session Debrief Report summarizing rank, AUM, monument clears, HQ upgrades, Cargo crates, and recent announcements (`openPrintableDebrief()`). |
 | **Close / Minimize** | Press **`ESC`** or click **`✕`** | Minimizes iPad/Floating HUD back to the corner launcher pill without losing chat history. |
 
 ---
@@ -65,6 +67,7 @@ Rendered dynamically on 4 live canvases at once (**Minimized Launcher Pill `48px
 - **`32` Rounded-Top Neon Frequency Bars** + smooth glowing **Oscilloscope Sine Wave** over a `16px` cyber grid.
 - Switch cleanly between **`Hybrid`** | **`Bars`** | **`Wave`**.
 - **Web Speech TTS (`🔊 Play Voice` / `■ Stop Speech`):** Reads the latest AI Companion verdict card aloud with OS Voice Persona selection, `4` cadence speeds (`Deep 0.85x`, `Std 1.0x`, `Crisp 1.1x`, `Fast 1.25x`), and `3` pitch settings (`Deep 0.85`, `Natural 1.0`, `Crisp 1.15`).
+- **Independent 4-Channel Audio Volume Mixer (`SoundFX.mixer`):** Adjust **`Master`**, **`Game SFX`**, **`iPad Chimes`**, and **`City Ambient`** sliders independently (`0–100%`), persisted automatically in `localStorage` and routed through the Web Audio `DynamicsCompressorNode` master bus.
 - **Tiered iPad Event Sound Alerts (`🔔 Alert Chimes: ON/OFF` + 4 Live Previews):** Plays distinct procedural Web Audio chimes (`SoundFX.ipadAlert`) scaled by event urgency — **`• Low`** (`INFO` crystal glass ping), **`● Med`** (`MED` rising 3-note tri-chime), **`★ High`** (`HIGH` 4-note executive harmonic fanfare), and **`⚠ Crit`** (`CRIT` dual-burst tactical red-alert klaxon) — while pulsing both the live **3D held iPad screen (`TEX.ipadScreen`)** and the minimized **`AI iPAD [C]`** corner pill.
 - **Live Browser Mic FFT (`🎙 Audio Input`):** Requests microphone access strictly inside the button click handler (autoplay-safe) and drives the 32 bars + wave directly from your live voice!
 
@@ -116,5 +119,7 @@ Rendered dynamically on 4 live canvases at once (**Minimized Launcher Pill `48px
 - [x] **Step 46** — **AI Companion iPad OS — Iteration 2**: Added collapsible **Announcements History Filter Drawer (`📋 Log`)** (`ALL` | `CATALYSTS` | `GPU / LOOT` | `PUZZLES` | `HQ`, 1-click `✓ Clear Unread`, persisted `Auto-Speak Catalysts`), **OS Voice Persona Dropdown** (`speechSynthesis.getVoices()` + `🔊 Test`) in `≋ Voice HUD`, **NVDA Tensor GPU Overclock (`+15%` HQ AI yield) & Lower Manhattan Hardware Radar** (`📍 Pin` 3D waypoints) in `◈ Core & Personas`, and the physical **3D Companion iPad Desk Dock (`[E]`)** on the QuantInvests HQ Founder's Desk.
 - [x] **Step 52 (`f66f3e4`, `0249a9d`)** — **Tiered Event Sound Alerts & Urgency Pulses**: Added 4 importance-tiered procedural Web Audio chimes (`low`, `medium`, `high`, `critical`) routed through a `DynamicsCompressorNode` master bus with async `AudioContext.resume()` unlock, smart auto-classification + anti-spam preemption, `INFO`/`MED`/`HIGH`/`CRIT` priority pills across the ticker/log/feed, real-time pulsing 3D `TEX.ipadScreen` & `#cmp-launcher-pill` glow rings, persisted `🔔 Alert Chimes: ON/OFF` toggle, and 4 one-click audition buttons inside `≋ Voice HUD`.
 
-### Planned Companion Upgrades (Next Iterations)
-- [ ] **Pop-Out Second-Monitor Companion Window:** Optional `window.open()` mode for dual-monitor setups + printable session debrief log.
+- [x] **Step 57 (`bb094be`)** — **Second-Monitor Pop-Out HUD, Printable Debrief & 4-Channel Volume Mixer**: Added **`↗ Pop-Out`** live-synced 2nd-monitor Companion HUD (`openPopoutWindow()`), **`🖨️ Debrief`** printable/PDF Wall Street Session Debrief Report (`openPrintableDebrief()`), and 4 independent persisted audio mixer sliders (**`Master`**, **`Game SFX`**, **`iPad Chimes`**, **`City Ambient`**) inside `≋ Voice HUD`.
+
+### Planned Companion Upgrades (v3 Ideas)
+- *(All v1 & v2 Companion iPad milestones are complete! Community ideas welcome via GitHub Issues/PRs.)*

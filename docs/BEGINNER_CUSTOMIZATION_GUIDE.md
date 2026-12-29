@@ -30,7 +30,7 @@ This guide explains **where every visual and gameplay setting lives** in `quanti
 
 ## 0. Your 3-Step Workflow for Making Safe Personal Adjustments
 
-1. **Edit any file** (`index.html`, `styles.css`, or one of the 5 files inside `js/`) and press **`Ctrl + S`** to save.
+1. **Edit any file** (`index.html`, `styles.css`, or one of the 8 classic scripts inside `js/`) and press **`Ctrl + S`** to save.
 2. **Hard-refresh your browser** (`Ctrl + Shift + R` on Windows) to see your change immediately.
    - If you run from a local server: open `http://127.0.0.1:8123/`.
    - You can also double-click `index.html` directly to run offline (`file://`).
@@ -66,12 +66,14 @@ This guide explains **where every visual and gameplay setting lives** in `quanti
 | :--- | :--- |
 | **`index.html`** | HUD buttons, jump-list monument entries, modal text/layout, hotbar slot names |
 | **`styles.css`** | HUD colors, button sizes, compass position, panel transparency, modal widths |
-| **`js/graphics.js`** | Sky dome, sun/moon/stars, fog density, lighting presets (`Overcast`/`Golden`/`Blackout`), water ripples, procedural textures (marble, sidewalks, MTA sign, LED ticker), sound effects (`SoundFX`) |
-| **`js/world.js`** | Lower Manhattan layout, roads, crosswalks, sidewalks, streetlamps, MTA subway entrances, Brooklyn Bridge, skyscraper height/density, monument radiation/safe zones, fast-travel `SPOTS`, 2D `G`-key map |
-| **`js/movement.js`** | Walking/sprint speed, jump height, gravity, head-bob intensity, mouse sensitivity, starting player spawn, Pointer Lock (`L`) |
-| **`js/story.js`** | Market Catalysts (`MARKET_REGIMES`), 3D LED ticker headlines, QuantInvests HQ build costs & AI Core trading P&L, 10 Lesson Tasks & quizzes, Hazmat Scientists, `SaveSystem` |
-| **`js/pipeline.js`** | Full-screen QuantInvests Cyberpunk Tactical Pipeline Visualizer (`2D Studio Flow`, `3D Brain Space` Conveyor/Sphere + 60s Tour + War Room, `Safety Net HUD`, Shock Sandbox, Time-Travel DVR & Forensic Inspector) |
-| **`js/main.js`** | Main animation loop, NYC traffic lanes/cars, animated `4/5` B1 subway train timing, keyboard shortcuts (`G`, `T`, `B`, `P`, `V`, `N`, `L`, `E`, `F`, `H`), HUD updates |
+| **`js/graphics.js`** | Sky dome, sun/moon/stars, fog density, lighting presets (`Overcast`/`Golden`/`Blackout`), Rust 3D Gerstner ocean (`oceanProg`), rain puddles & snow mist (`uWeatherWet`), sculpted vehicles (`drawSculptedVehicle`, `drawSculptedRHIB`, `drawSculptedMinicopter`), procedural textures (`TEX`, incl. `cargoCrate` & `pierDeck`), 4-channel `SoundFX` mixer & ambient soundscape |
+| **`js/world.js`** | Lower Manhattan 16-road orthogonal grid, crosswalks, sidewalks, streetlamps, MTA subway entrances, B2 sewers, Architectural Brooklyn Bridge, Enterable Brooklyn DUMBO Loft/Helipad, Battery Pier & 15 finger piers, Fed Vault entrance, skyscrapers, monument radiation/safe zones, fast-travel `SPOTS`, 32-landmark FiDi GeoJSON, Official NYC Planning `G`-key map |
+| **`js/movement.js`** | Walking/sprint/crouch speed, jump height, gravity, `HEAD_GLANCE`, mouse sensitivity, starting player spawn, Pointer Lock (`L`), and `DriveSystem` (8 NYC cars, Harbor RHIB Speedboat, 3 Minicopters & Low-Grade Fuel `[R]`) |
+| **`js/curriculum.js`** | Plug-and-play `CurriculumRegistry`, `registerCurriculumSubject()`, 15 `WORLD_TRIGGERS`, 4 built-in learning tracks (Finance, Coding/WebGL/AI, Personal AI Hardware, Linux Systems & Quant DevOps) & JSON import/export |
+| **`js/story.js`** | Market Catalysts (`MARKET_REGIMES`), 3D LED ticker headlines, QuantInvests HQ builds/Trade Desk/Powergrid/3F Linux & `cargo` CLI (`EngFloorSystem`), Rust Cargo Crates (`CargoCrateSystem`), 3D Human Bio-Sim (`HumanSimSystem`), Rust temperature & survival (`SurvivalSystem`), Briefcase (`[Tab]`), World Events, Fishing, Safehouses, Mobsters/Hazmats & `SaveSystem` |
+| **`js/pipeline.js`** | Full-screen QuantInvests Cyberpunk Tactical Pipeline Visualizer (**`3D Brain Space` Default** Conveyor/Sphere + 60s Tour + War Room, `2D Studio Flow`, `Safety Net HUD`, Shock Sandbox, Time-Travel DVR & Forensic Inspector) |
+| **`js/companion.js`** | AI Companion iPad OS (`[C]`), 7-layer 60 FPS `AgentFace`, live Hints/Announcements/`📋 Log`, `MIND` constellation, `VOICE` HUD (4-channel Volume Mixer + 4-tier chime previews), `↗ Pop-Out` 2nd-monitor HUD, `🖨️ Debrief`, and live `TEX.ipadScreen` |
+| **`js/main.js`** | Main animation loop (distance/underground culling), `WeatherFX` (`Clear`/`Rain`/`Snow`), NYC traffic lanes, animated `4/5` B1 subway train, 3D cockpits, world events, keyboard shortcuts (`Tab`, `O`, `C`, `G`, `T`, `B`, `P`, `V`, `N`, `L`, `E`, `F`, `H`, `U`, `K`, `R`, `X`, `Y`) & HUD updates |
 
 ---
 
@@ -95,11 +97,13 @@ This guide explains **where every visual and gameplay setting lives** in `quanti
   ```
 - **Try it:** Lower `fogDensity` from `0.0022` to `0.0014` to see farther across the Hudson & East Rivers, or raise `sunDir[1]` from `0.26` to `0.45` to move the golden sun higher in the sky.
 
-### B. Clouds, Stars & River Wave Speed
+### B. Clouds, Stars, Dynamic Weather & Rust 3D Gerstner Ocean Waves
 - **File:** `js/graphics.js`:
-  - **Water ripple speed & height:** search for `if (isWater > 0.5)` inside `FS_SRC`. Change `uTime * 1.25` to a smaller number (`0.6`) for calmer water, or larger (`2.0`) for choppier waves.
-  - **Cloud drift speed:** search for `cuv` inside `SKY_FS_SRC`. Change `uTime * 0.007` to speed up or slow down clouds.
+  - **Rust 3D Gerstner Ocean wave speed & height:** search for `const OCEAN_VS_SRC` and `const OCEAN_FS_SRC` (`oceanProg`). Adjust Gerstner wave amplitudes/speeds, Beer–Lambert coastal depth tint, whitecaps, or surf foam!
+  - **Rain neon puddle reflections & Snow frosting:** search for `uWeatherWet` inside `FS_SRC` (positive values boost rain wet-asphalt/neon reflections; negative values dust outdoor horizontal surfaces with winter snow & cool mist).
+  - **Cloud drift speed:** search for `cuv` inside `SKY_FS_SRC`. Change `uTime * 0.007` to speed up or slow down sunset cloud ribbons.
   - **Star density in Blackout mode:** search for `if (r > 0.986)` inside `SKY_FS_SRC`. Lower `0.986` to `0.975` for MORE stars, or raise to `0.992` for fewer stars.
+- **File:** `js/main.js` → search for `const WeatherFX = {` to adjust Rain streak count, Snow flake speed, or default starting weather (`'clear' | 'rain' | 'snow'`).
 
 ### C. 3D Scrolling LED Stock Ticker Quotes & Speed
 - **File:** `js/story.js` → search for `const MARKET_REGIMES = {` (near line 1130).
@@ -230,8 +234,10 @@ All street props are grouped cleanly inside **`function buildStreetDetails()`** 
 - **Edit or Add Guided Story Missions & Destination Markers:** `js/story.js` → search for `const STORY_MISSIONS = [`. Each mission has `{ title, instruction, dest: { x, y, z, name, color }, rewardScrap, rewardCash, check() }`.
 - **Customize Mission Bar & 3D Marker Appearance:** `styles.css` → search for `#mission-hud` and `#dest-marker`.
 
-### Q. Coastline Promenade, High-Detail Roads/Sidewalks & Sculpted 3D NYC Vehicles
-- **Coastline Seawall, Finger Piers & Moored NY Harbor Ferry:** `js/world.js` → search for `function buildCoastlineDetails()` (edit seawall coping, cast-iron railings, shoreline rip-rap boulders, pier beacon colors) and `Moored 2-Deck NY Harbor Ferry` (customize the ferry colors or position).
+### Q. Coastline Promenade, Upgraded Piers, Sculpted Harbor RHIB & NYC Vehicles
+- **Coastline Seawall, Battery Park Main Pier Pavilion, 15 Finger Piers & Fender Dolphins:** `js/graphics.js` → `out.pierDeck` (`256×256` weathered boardwalk timber plank texture); `js/world.js` → search for `function buildCoastlineDetails()` and `Battery Park Main Harbor Pier` to customize the verdigris green-copper entrance arch pavilion, bundled 3-pile timber fender dolphins, cast-iron mooring bollards, ornate NYC harbor globe lamps, rubber bumpers, brick+copper pier sheds, layered shoreline rip-rap boulders, or the **Moored 2-Deck NY Harbor Ferry**.
+- **Sculpted Tactical Harbor RHIB Speedboat:** `js/graphics.js` → search for `function drawSculptedRHIB(` to tweak Hypalon pontoon/orange rub-strake colors, radar arch & spinning dome speed, twin 250HP outboard accents, or planing V-wake & central roostertail foam!
+- **Architectural Brooklyn Bridge, Brooklyn DUMBO Empire Stores Loft & Skyline:** `js/world.js` → search for `BROOKLYN BRIDGE`, `addDumboLoftWindows()`, and `buildDumboPlaza()` to customize the Pointed Neo-Gothic twin-arch granite bridge towers, open steel X-braced trusses, diagonal fan-stay cables, mullioned DUMBO warehouses, the enterable 2-story Empire Stores Loft/Café + Roof Helipad (`Y = 22.4m`), or the 12-building Brooklyn Heights / Downtown Brooklyn skyline.
 - **NYC Bike Lanes, ADA Curb Mats, LinkNYC Kiosks, Manholes & ConEd Roadwork:** `js/world.js` → search for `function buildStreetDetails()` (grouped cleanly into sections `1A`–`7`).
 - **Sculpted 3D Cars, SUVs, Sedans, Police Cruisers, Fire Trucks & Buses:** `js/graphics.js` → search for `function drawSculptedVehicle(`. Shared by both live traffic (`TRAFFIC_LANES` in `js/main.js`) and all 8 live drivable curbside vehicles (types: `'cab' | 'suv' | 'sedan' | 'police' | 'fire' | 'bus' | 'truck'`)!
 - **NYPD 1st Precinct & FDNY Engine 10 / Ladder 10 Firehouse:** `js/world.js` → search for `function buildEmergencyStations()` (plus `out.nypdSign` / `out.fdnySign` in `js/graphics.js`) to customize station signs, precinct lobby, brass fireman's pole, or apparatus bays.
@@ -246,6 +252,11 @@ All street props are grouped cleanly inside **`function buildStreetDetails()`** 
 - **3D Crosshair Hardware Inspector & Specialty Port/Sewer Salvage Drops:** `js/story.js` → edit `HW_3D_HITBOXES` or `QuantHQSystem.raycastHardware()` to tune inline 3D inspection ranges/priorities; `js/world.js` → search for `hw_ram`, `hw_nvme`, and `hw_240v` to reposition or add new free-install field hardware drops!
 - **Orthogonal 16-Road City-Block Grid, Intersections & Block Sidewalks:** `js/world.js` → edit `ROADS` (straight N–S / E–W street definitions), `SIDEWALK_CUTOUTS` (stairwell/low-floor cutouts), `zBands` (`STRUCTURED_BLOCKS`), and `HERO_EXCLUSIONS` (guaranteed clearance boxes so procedural skyscrapers never overlap roads, intersections, or hero landmarks).
 - **Rust Dynamic World Events (Airdrops, Cargo Ship, Patrol Helicopter & Satellite Crash):** `js/story.js` → search for `const WorldEventSystem = {` to adjust drop zones (`AIRDROP_ZONES`, `SAT_ZONES`), Cargo Ship round timers (`roundTimer = 45`), Patrol Heli damage/EMP jam range, or airdrop loot rewards; `js/main.js` → search for `3D Sculpted Rust Dynamic World Events` to restyle the C-130, Cargo Ship containers, Patrol Helicopter, or Satellite Wreck!
+
+### S. Rust Cargo Crates (`Cargo.toml`), 3F Linux Engineering Floor & 3D Human Bio-Sim (`[O]`)
+- **Rust Cargo Crates (`TEX.cargoCrate`, Library & Binary Crates):** `js/graphics.js` → search for `out.cargoCrate` (`256×256` shipping crate texture) and `const CARGO_CRATE_CATALOG = [` (edit/add Library `src/lib.rs` or Binary `src/main.rs` crate metadata); `js/story.js` → `const CargoCrateSystem = {` (`#cargo-modal` and `cargo publish` Scrap/AUM rewards).
+- **3F Linux Engineering Floor & Bash/`cargo` CLI:** `js/story.js` → search for `const EngFloorSystem = {` to add custom virtual files (`this.vfs`), shell/`cargo` commands, or progressive engineering tasks.
+- **3D Human Anatomy & Behavior Inspector (`[O]`):** `js/story.js` → search for `const HUMAN_ANATOMY_GROUPS = [` and `const HUMAN_BEHAVIORS = [` (`HumanSimSystem`) to add anatomical struct nodes, physiological behaviors, or inspectable NPCs.
 
 ---
 
@@ -262,7 +273,7 @@ All street props are grouped cleanly inside **`function buildStreetDetails()`** 
   - `bodyTurnLimit: 0.62` (`~35°`) & `bodyFollowSpeed: 10.0` → how far your head turns before your standing feet/hips pivot to follow!
 - **Unlocked Hover Glance (`HEAD_GLANCE`):** right below `RUST_MOVE` in `js/movement.js` — tune `enabled`, `maxYaw`, `maxPitch`, `deadzone`, and `smooth`.
 - **Land, Water (RHIB) & Air (Minicopter) Vehicles + Low-Grade Fuel:** `js/movement.js` → search for `const DRIVABLE_CAR_SPAWNS = [`.
-  - Edit `maxSpd`, `accel`, `fuelBurn` (set `fuelBurn: 0` for infinite fuel!), or spawn positions `(x, y, z)` for any of the 8 NYC cars, the **Rust Harbor RHIB Speedboat**, or the **2 Rust Minicopters** (`Battery Park Helipad` & `16F 11 Wall Roof Terrace`). Press **`[R]`** anytime inside a vehicle to refuel with Low-Grade Fuel (`LGF`)!
+  - Edit `maxSpd`, `accel`, `fuelBurn` (set `fuelBurn: 0` for infinite fuel!), or spawn positions `(x, y, z)` for any of the 8 NYC cars, the **Rust Harbor RHIB Speedboat**, or the **3 Rust Minicopters** (`Battery Park Helipad`, `16F 11 Wall Roof Terrace`, and `Brooklyn DUMBO Empire Roof Helipad`). Press **`[R]`** anytime inside a vehicle to refuel with Low-Grade Fuel (`LGF`)!
 
 ### B. Starting Spawn Point & Fast-Travel Jump Spots
 - **Starting FPS Spawn:** `js/movement.js` → search for `const player = {`:
@@ -275,9 +286,9 @@ All street props are grouped cleanly inside **`function buildStreetDetails()`** 
   3. Add a matching `<button class="jump-btn" data-spot="mySpot">...</button>` inside `#interior-jumps` in `index.html`.
 
 ### C. Radiation, Survival Vitals, Wearable Gear & Market Catalysts
-- **Survival Vitals, Armor Presets & Scientist Keycard Drop Chance:** `js/story.js` → search for `const GEAR_PRESETS = [` and `const SurvivalSystem = {`.
-  - Tune any gear preset's `radProt` (e.g., Hazmat Suit `0.50` = 50% radiation mitigation), `projProt` (Metal Plate `0.55` = 55% projectile armor), `yieldBonus` (Wall St Exec Suit `0.15` = +15% HQ yield), or its 3D outfit colors (`jacket`, `vest`, `pants`, `isHazmat`, `isMobster`).
-  - Adjust starting `calories` (`380/500`), `hydration` (`210/250`), `water` (`3`), `medkits` (`3`), or the Scientist Green Keycard drop rate (`Math.random() < 0.363` inside `SurvivalSystem.dropScientistLoot()`).
+- **Survival Vitals, Body Temperature (`°C`), Armor Presets & Scientist Keycard Drop Chance:** `js/story.js` → search for `const GEAR_PRESETS = [` and `const SurvivalSystem = {`.
+  - Tune any gear preset's `radProt` (e.g., Hazmat Suit `1.0` = **100% rad immune**), `projProt` (Metal Plate `0.55` = 55% projectile armor), `cold` (cold weather insulation), `yieldBonus` (Wall St Exec Suit `0.15` = +15% HQ yield), or its 3D outfit colors (`jacket`, `vest`, `pants`, `isHazmat`, `isMobster`).
+  - Adjust starting `calories` (`380/500`), `hydration` (`210/250`), `temperature` (`°C`), strict Rust healing thresholds (`CAL > 100`, `H2O > 40`, `temp ≥ 10°C`, `10s` damage cooldown, `~7×` comfort multiplier), `water` (`3`), `medkits` (`3`), or the Scientist Green Keycard drop rate (`Math.random() < 0.363` inside `SurvivalSystem.dropScientistLoot()`).
 - **Monument Radiation & Safe Zones:** `js/world.js` → `const MONUMENTS = [ ... ]`.
   - Set `rad: 0` on any monument to remove radiation, or `safe: true` to turn it into a healing Safe Zone.
 - **Liquidity Event Timers, Playbook Instructions & Perpetual Buffs:** `js/story.js` → search for `const MARKET_REGIMES = {`.
@@ -289,10 +300,10 @@ All street props are grouped cleanly inside **`function buildStreetDetails()`** 
   - `const HQ_BUILDS = [ ... ]` → change `cost: { scrap, tech, gpu, fiber, fuse }` to make HQ progression faster or harder.
   - Search for `if (this.aiTickTimer >= 2.4)` → lower `2.4` to `1.0` for rapid-fire Autonomous AI Core trades!
 
-### D. Sound Effects Volume & Pitch
+### D. Sound Effects, 4-Channel Volume Mixer & Ambient City Soundscape
 - **File:** `js/graphics.js` → search for `const SoundFX = {`.
-  - Every sound calls `this.tone(startHz, endHz, durationSec, waveType, volume)`.
-  - Lower the `volume` parameter (e.g., `0.045` → `0.02`) to make footsteps quieter, or change `enabled: true` to `enabled: false` if you prefer starting muted.
+  - **4-Channel Volume Mixer (`SoundFX.mixer`):** Adjust defaults for `master`, `sfx`, `chime`, and `ambient` (also tunable live via sliders inside **`AI iPad [C]` → `≋ Voice HUD`**).
+  - Every sound effect calls `this.tone(startHz, endHz, durationSec, waveType, volume)`. Lower `volume` (e.g., `0.045` → `0.02`) for quieter footsteps, or toggle `ambient` (`🎧 Amb` in HUD) for Wall St traffic, harbor surf, Rain, B1 subway, and B2 sewer ambience.
 
 ### E. HUD Colors, Fonts & Layout
 - **File:** `styles.css`:
