@@ -4544,27 +4544,33 @@ if (weNextBtn) weNextBtn.onclick = () => WorldEventSystem.triggerNext();
 // =========================================================================
 const GEAR_PRESETS = [
   {
-    id: 'tactical', name: 'Tactical Survivor', short: '🦺 TACTICAL (20% PROJ • 10% RAD)',
-    proj: 0.20, rad: 0.10, cold: 0.34,
-    isHazmat: false, isMobster: false,
-    jacketCol: [0.22, 0.26, 0.20], vestCol: [0.16, 0.20, 0.17], pantCol: [0.16, 0.18, 0.21], accentCol: [0.00, 0.95, 0.76]
+    id: 'ns5', name: 'NS-5 Positronic Android', short: '🤖 NS-5 ANDROID (100% RAD • 45% PROJ)',
+    proj: 0.45, rad: 1.00, cold: 0.75,
+    isAndroid: true, isHazmat: false, isMobster: false,
+    jacketCol: [0.85, 0.91, 0.97], vestCol: [0.16, 0.18, 0.22], pantCol: [0.82, 0.89, 0.95], accentCol: [0.16, 0.82, 1.00]
   },
   {
-    id: 'hazmat', name: 'Hazmat Quant Suit', short: '☣️ HAZMAT (100% RAD • 30% PROJ)',
-    proj: 0.30, rad: 1.00, cold: 0.50,
-    isHazmat: true, isMobster: false,
-    jacketCol: [0.88, 0.70, 0.14], vestCol: [0.16, 0.36, 0.64], pantCol: [0.84, 0.66, 0.12], accentCol: [0.98, 0.84, 0.18]
+    id: 'hazmat', name: 'NS-5 Rad-Sealed Android', short: '🤖 NS-5 RAD-SEALED (100% RAD • 35% PROJ)',
+    proj: 0.35, rad: 1.00, cold: 0.65,
+    isAndroid: true, isHazmat: false, isMobster: false,
+    jacketCol: [0.86, 0.92, 0.98], vestCol: [0.15, 0.18, 0.22], pantCol: [0.83, 0.90, 0.96], accentCol: [0.00, 0.95, 1.00]
+  },
+  {
+    id: 'tactical', name: 'Tactical Survivor', short: '🦺 TACTICAL (20% PROJ • 10% RAD)',
+    proj: 0.20, rad: 0.10, cold: 0.34,
+    isAndroid: false, isHazmat: false, isMobster: false,
+    jacketCol: [0.22, 0.26, 0.20], vestCol: [0.16, 0.20, 0.17], pantCol: [0.16, 0.18, 0.21], accentCol: [0.00, 0.95, 0.76]
   },
   {
     id: 'metal', name: 'Metal Facemask & Plate', short: '🛡️ METAL PLATE (55% PROJ • -16% COLD)',
     proj: 0.55, rad: 0.15, cold: -0.16,
-    isHazmat: false, isMobster: false,
+    isAndroid: false, isHazmat: false, isMobster: false,
     jacketCol: [0.24, 0.27, 0.32], vestCol: [0.46, 0.50, 0.56], pantCol: [0.20, 0.22, 0.26], accentCol: [0.38, 0.85, 1.00]
   },
   {
     id: 'suit', name: 'Wall St Executive Suit', short: '👔 EXEC SUIT (+15% HQ YIELD • +35% CMFT)',
     proj: 0.10, rad: 0.05, cold: 0.22,
-    isHazmat: false, isMobster: true,
+    isAndroid: false, isHazmat: false, isMobster: true,
     jacketCol: [0.09, 0.13, 0.24], vestCol: [0.09, 0.13, 0.24], pantCol: [0.08, 0.11, 0.20],
     tieCol: [0.82, 0.14, 0.18], fedoraCol: [0.10, 0.12, 0.18], accentCol: [0.96, 0.78, 0.22]
   }
@@ -4581,7 +4587,7 @@ const SurvivalSystem = {
   tempWarnCd: 0,
   water: 3,
   medkits: 2,
-  gearId: 'tactical',
+  gearId: 'ns5',
   wounded: false,
   woundedTimer: 0,
   hbTimer: 0,
@@ -7378,7 +7384,7 @@ const HumanSimSystem = {
         age: 29, kind: 'player', x: player.x, y: player.footY, z: player.z,
         hp, stam, cal, hyd, rad, bleed, comfort, wounded, sprinting, crouching,
         bpm, resp, cort, tempC, spo2, gear, held,
-        isHazmat: !!gear.isHazmat, isMobster: !!gear.isMobster,
+        isAndroid: !!gear.isAndroid, isHazmat: !!gear.isHazmat, isMobster: !!gear.isMobster,
         jacketCol: gear.jacketCol, vestCol: gear.vestCol, pantCol: gear.pantCol, accentCol: gear.accentCol,
         tieCol: gear.tieCol, fedoraCol: gear.fedoraCol
       };
@@ -7959,7 +7965,7 @@ const HumanSimSystem = {
 
     // 5. Head Cranium + Facial Anatomy (Eyes, Ears, Nose, Mouth/Teeth) + Gear Helmet/Fedora
     const h = J.head;
-    drawNode(h, 0.135, this.showGear && s.isHazmat ? 'rgba(234, 179, 8, 0.45)' : 'rgba(94, 234, 212, 0.22)', accCss, 'cranium');
+    drawNode(h, 0.135, this.showGear && s.isAndroid ? 'rgba(226, 240, 255, 0.42)' : (this.showGear && s.isHazmat ? 'rgba(234, 179, 8, 0.45)' : 'rgba(94, 234, 212, 0.22)'), s.isAndroid ? '#bae6fd' : accCss, 'cranium');
     regHit([h[0], h[1] + 0.07, h[2]], 'cranium', 18);
 
     // Neural glow inside cranium when thinking/scanning

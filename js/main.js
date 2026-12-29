@@ -167,7 +167,272 @@ const hackBanner = document.getElementById('hack-banner');
 
 // Organic Sculpted Multi-Jointed Humanoid Renderer (User Survivor, Hazmat Scientists & Mobsters!)
 // Uses smooth-shaded angled limb capsules (addLimbSegment) & rounded joints/head (addEllipsoid) — ZERO boxy limbs!
+// Sculpted I, Robot NS-5 Positronic Android Renderer!
+// Translucent pearlescent white/ice-blue cranial, thoracic, forearm & shin shells over an exposed
+// gunmetal carbon-weave & polished-chrome hydraulic endoskeleton with wasp-narrow articulated spine & glowing ice-blue positronic core!
+function drawAndroidHumanoid(dynG, x, y, z, rotY, cfg) {
+  const stride = cfg.stride || 0;
+  const crouch = cfg.crouch || 0;
+  const lean = cfg.lean || 0;
+  const landDip = cfg.landDip || 0;
+  const inAir = !!cfg.inAir;
+  const hipDrop = crouch * 0.34 + landDip * 0.52;
+  const walkBounce = Math.abs(stride) * 0.030;
+  const leanZ = lean * 0.13 + crouch * 0.13;
+
+  const hipRotY = rotY + stride * 0.12;
+  const upperRotY = rotY - stride * 0.14;
+  const hca = Math.cos(hipRotY), hsa = Math.sin(hipRotY);
+  const uca = Math.cos(upperRotY), usa = Math.sin(upperRotY);
+  const wpHip = (lx, ly, lz) => [x + lx * hca + lz * hsa, y + ly, z - lx * hsa + lz * hca];
+  const wpUp  = (lx, ly, lz) => [x + lx * uca + lz * usa, y + ly, z - lx * usa + lz * uca];
+
+  const hideHead = !!cfg.hideHead;
+  const hideArms = !!cfg.hideArms;
+
+  // Authentic NS-5 Translucent Ice-Pearl & Exposed Gunmetal/Chrome Endoskeleton Palette
+  const pearl      = [0.85, 0.91, 0.97];
+  const pearlDim   = [0.72, 0.81, 0.90];
+  const subGlow    = [0.46, 0.82, 1.00];
+  const coreBlue   = cfg.accentCol || [0.16, 0.82, 1.00];
+  const chrome     = [0.64, 0.70, 0.78];
+  const chromeHi   = [0.78, 0.83, 0.90];
+  const myoDark    = [0.15, 0.17, 0.21];
+  const cavity     = [0.08, 0.10, 0.13];
+
+  const hipY   = 0.91 - hipDrop + walkBounce;
+  const chestY = 1.45 - hipDrop + walkBounce;
+
+  // 1. SLEEK MECHANICAL LEGS (Exposed Gunmetal/Chrome Thighs -> Chrome Knee Hinges -> Pearlescent White Shin Greaves -> Articulated Android Feet!)
+  for (const [side, sw] of [[-0.135, stride], [0.135, -stride]]) {
+    const sgn = side > 0 ? 1 : -1;
+    const hipPt = wpHip(side, hipY, 0.0);
+    const kneeZ = sw * 0.27 + crouch * 0.24 + (inAir ? 0.18 : 0.04);
+    const kneeY = 0.50 - hipDrop * 0.46 + Math.max(0, sw) * 0.09 + (inAir ? 0.12 : 0);
+    const footZ = sw * 0.37 + (inAir ? -0.08 : 0);
+    const footLift = Math.max(0, sw) * 0.14 + (inAir ? 0.18 : 0);
+
+    const kneePt  = wpHip(side * 1.03, kneeY, kneeZ);
+    const anklePt = wpHip(side * 1.00, 0.13 + footLift, footZ - 0.03);
+    const heelPt  = wpHip(side * 1.00, 0.075 + footLift, footZ - 0.075);
+    const toePt   = wpHip(side * 1.00, 0.065 + footLift * 0.85, footZ + 0.155);
+
+    // Exposed Chrome Hip Ball-Socket
+    addEllipsoid(dynG, 'solid', hipPt[0], hipPt[1], hipPt[2], 0.068, 0.068, 0.068, hipRotY, chrome, 0.05, 8, 5);
+    // Exposed Dark Carbon-Weave Myofibril Thigh + Outer Chrome Femur Piston + Pearlescent Outer Thigh Contour
+    addLimbSegment(dynG, 'solid', hipPt, kneePt, 0.076, 0.056, 8, myoDark);
+    const femurTop = wpHip(side + sgn * 0.044, hipY - 0.03, 0.01);
+    const femurBot = wpHip(side * 1.03 + sgn * 0.034, kneeY + 0.03, kneeZ + 0.01);
+    addLimbSegment(dynG, 'solid', femurTop, femurBot, 0.020, 0.016, 6, chrome);
+    const thighShellT = wpHip(side + sgn * 0.020, hipY - 0.08, 0.030);
+    const thighShellB = wpHip(side * 1.03 + sgn * 0.014, kneeY + 0.09, kneeZ + 0.034);
+    addLimbSegment(dynG, 'solid', thighShellT, thighShellB, 0.044, 0.030, 7, pearl, 0.12);
+
+    // Polished Chrome Articulated Knee Joint + Dark Rear Hinge Backing
+    addEllipsoid(dynG, 'solid', kneePt[0], kneePt[1], kneePt[2], 0.058, 0.056, 0.062, hipRotY, chromeHi, 0.06, 8, 5);
+    const kneeBack = wpHip(side * 1.03, kneeY, kneeZ - 0.032);
+    addEllipsoid(dynG, 'solid', kneeBack[0], kneeBack[1], kneeBack[2], 0.044, 0.044, 0.040, hipRotY, cavity, 0, 7, 4);
+
+    // Iconic Pearlescent Ice-White Sculpted Shin & Calf Greave + Exposed Dark Rear Achilles Tendon Piston!
+    const shinTop = wpHip(side * 1.03, kneeY - 0.03, kneeZ + 0.012);
+    const shinBot = wpHip(side * 1.00, 0.16 + footLift, footZ - 0.015);
+    addLimbSegment(dynG, 'solid', shinTop, shinBot, 0.064, 0.044, 9, pearl, 0.14);
+    const achTop = wpHip(side * 1.03, kneeY - 0.05, kneeZ - 0.036);
+    const achBot = wpHip(side * 1.00, 0.13 + footLift, footZ - 0.052);
+    addLimbSegment(dynG, 'solid', achTop, achBot, 0.018, 0.014, 6, chrome);
+
+    // Chrome Ankle Gimbal + Sleek Two-Piece Chrome & Pearlescent Android Foot
+    addEllipsoid(dynG, 'solid', anklePt[0], anklePt[1], anklePt[2], 0.042, 0.040, 0.044, hipRotY, chrome, 0.05, 7, 4);
+    addLimbSegment(dynG, 'solid', heelPt, toePt, 0.052, 0.046, 8, myoDark);
+    const footTop = wpHip(side * 1.00, 0.095 + footLift * 0.9, footZ + 0.05);
+    addEllipsoid(dynG, 'solid', footTop[0], footTop[1], footTop[2], 0.052, 0.034, 0.095, hipRotY, pearl, 0.12, 8, 4);
+    addEllipsoid(dynG, 'solid', toePt[0], toePt[1], toePt[2], 0.050, 0.034, 0.055, hipRotY, chromeHi, 0.06, 7, 4);
+  }
+
+  // 2. SCULPTED CHROME PELVIS + ICONIC WASP-NARROW EXPOSED MECHANICAL WAIST & ARTICULATED SPINE!
+  const pelPt = wpHip(0, hipY + 0.01, leanZ * 0.20);
+  addEllipsoid(dynG, 'solid', pelPt[0], pelPt[1], pelPt[2], 0.165, 0.095, 0.115, hipRotY, myoDark, 0, 10, 5);
+  // Front & Rear Pearlescent Pelvic Armor Plates + Chrome Side Hip Brackets
+  const pelF = wpHip(0, hipY - 0.01, leanZ * 0.20 + 0.055);
+  const pelB = wpHip(0, hipY - 0.01, leanZ * 0.20 - 0.055);
+  addEllipsoid(dynG, 'solid', pelF[0], pelF[1], pelF[2], 0.125, 0.088, 0.070, hipRotY, pearlDim, 0.10, 9, 5);
+  addEllipsoid(dynG, 'solid', pelB[0], pelB[1], pelB[2], 0.135, 0.088, 0.072, hipRotY, pearl, 0.12, 9, 5);
+
+  // Wasp-Narrow Exposed Chrome Articulated Spinal Column (4 Vertebrae Discs + Glowing Ice-Blue Dorsal Telemetry!)
+  const spineBot = wpHip(0, hipY + 0.06, leanZ * 0.22 - 0.015);
+  const spineTop = wpUp(0, chestY - 0.14, leanZ * 0.68 - 0.015);
+  addLimbSegment(dynG, 'solid', spineBot, spineTop, 0.038, 0.042, 8, chrome);
+  for (let v = 0; v < 4; v++) {
+    const f = 0.18 + v * 0.22;
+    const vx = spineBot[0] + (spineTop[0] - spineBot[0]) * f;
+    const vy = spineBot[1] + (spineTop[1] - spineBot[1]) * f;
+    const vz = spineBot[2] + (spineTop[2] - spineBot[2]) * f;
+    addEllipsoid(dynG, 'solid', vx, vy, vz, 0.054, 0.022, 0.048, upperRotY, chromeHi, 0.06, 8, 4);
+    const vDot = wpUp(0, vy - y, leanZ * (0.25 + f * 0.45) - 0.058);
+    addEllipsoid(dynG, 'solid', vDot[0], vDot[1], vDot[2], 0.015, 0.012, 0.014, upperRotY, coreBlue, 0.95, 6, 3);
+  }
+  // Dual Angled Chrome Hydraulic Lumbar/Abdomen Pistons + Dark Oblique Myofibril Cables (Negative-Space Waist!)
+  for (const sgn of [-1, 1]) {
+    const pisBot = wpHip(sgn * 0.095, hipY + 0.05, leanZ * 0.24 + 0.025);
+    const pisTop = wpUp(sgn * 0.118, chestY - 0.14, leanZ * 0.66 + 0.030);
+    addLimbSegment(dynG, 'solid', pisBot, pisTop, 0.018, 0.016, 6, chromeHi);
+    const oblBot = wpHip(sgn * 0.088, hipY + 0.05, leanZ * 0.24 - 0.035);
+    const oblTop = wpUp(sgn * 0.108, chestY - 0.15, leanZ * 0.66 - 0.040);
+    addLimbSegment(dynG, 'solid', oblBot, oblTop, 0.024, 0.020, 6, myoDark);
+  }
+
+  // 3. BROAD TRANSLUCENT PEARLESCENT THORAX (Front Breastplate, Soft Ice-Blue Positronic Core & Twin Dorsal Scapula Shells!)
+  const ribCore = wpUp(0, chestY - 0.02, leanZ * 0.78);
+  addEllipsoid(dynG, 'solid', ribCore[0], ribCore[1], ribCore[2], 0.175, 0.185, 0.115, upperRotY, cavity, 0, 10, 6);
+  // Subtle Translucent Ice-Blue Positronic Core Glow inside Thoracic Cavity
+  const corePt = wpUp(0, chestY - 0.01, leanZ * 0.78 + 0.05);
+  addEllipsoid(dynG, 'solid', corePt[0], corePt[1], corePt[2], 0.125, 0.125, 0.095, upperRotY, subGlow, 0.45, 9, 5);
+  // Front Contoured Translucent Pearlescent Breastplate
+  const chestF = wpUp(0, chestY - 0.01, leanZ * 0.78 + 0.068);
+  addEllipsoid(dynG, 'solid', chestF[0], chestF[1], chestF[2], 0.210, 0.195, 0.105, upperRotY, pearl, 0.15, 11, 7);
+  // Soft glowing cyan chest matrix emblem peeking through the translucent breastplate
+  const chestGlow = wpUp(0, chestY + 0.01, leanZ * 0.78 + 0.165);
+  addEllipsoid(dynG, 'solid', chestGlow[0], chestGlow[1], chestGlow[2], 0.052, 0.062, 0.016, upperRotY, subGlow, 0.58, 8, 4);
+
+  // Back Twin Sculpted Pearlescent Dorsal Scapula Shells (HERO SILHOUETTE in 3RD RUST Chase Cam!)
+  for (const sgn of [-1, 1]) {
+    const scapPt = wpUp(sgn * 0.102, chestY + 0.01, leanZ * 0.78 - 0.068);
+    addEllipsoid(dynG, 'solid', scapPt[0], scapPt[1], scapPt[2], 0.112, 0.178, 0.092, upperRotY + sgn * 0.14, pearl, 0.15, 10, 6);
+    // Lower dorsal taper rib hugging into the exposed mechanical waist
+    const lRib = wpUp(sgn * 0.088, chestY - 0.13, leanZ * 0.70 - 0.058);
+    addEllipsoid(dynG, 'solid', lRib[0], lRib[1], lRib[2], 0.072, 0.078, 0.058, upperRotY, pearlDim, 0.12, 8, 4);
+  }
+  // Upper Dorsal Recessed Chrome Spine Strip + 3 Glowing Ice-Blue Positronic Spine Nodes!
+  const upSpB = wpUp(0, chestY - 0.14, leanZ * 0.70 - 0.115);
+  const upSpT = wpUp(0, chestY + 0.14, leanZ * 0.84 - 0.105);
+  addLimbSegment(dynG, 'solid', upSpB, upSpT, 0.032, 0.026, 7, cavity);
+  for (let i = 0; i < 3; i++) {
+    const f = 0.22 + i * 0.28;
+    const spN = wpUp(0, (chestY - 0.14) + f * 0.28, leanZ * (0.70 + f * 0.14) - 0.136);
+    addEllipsoid(dynG, 'solid', spN[0], spN[1], spN[2], 0.016, 0.024, 0.014, upperRotY, coreBlue, 0.92, 6, 3);
+  }
+  // Exposed Polished-Chrome Clavicle / Collarbone Struts connecting Throat Collar -> Both Shoulders!
+  for (const sgn of [-1, 1]) {
+    const clIn  = wpUp(sgn * 0.058, chestY + 0.155, leanZ * 0.84 + 0.015);
+    const clOut = wpUp(sgn * 0.245, chestY + 0.090, leanZ * 0.82 - 0.005);
+    addLimbSegment(dynG, 'solid', clIn, clOut, 0.024, 0.028, 7, chromeHi);
+    const clBackIn = wpUp(sgn * 0.058, chestY + 0.150, leanZ * 0.84 - 0.045);
+    addLimbSegment(dynG, 'solid', clBackIn, clOut, 0.020, 0.024, 6, chrome);
+  }
+
+  // 4. EXPOSED MECHANICAL UPPER ARMS (Dark Myofibrils + Chrome Rods) -> CHROME ELBOWS -> PEARLESCENT FOREARM SHELLS!
+  if (!hideArms) {
+    const shY = chestY + 0.06;
+    for (const [side, sw, isRight] of [[-0.265, -stride, false], [0.265, stride, true]]) {
+      const sgn = side > 0 ? 1 : -1;
+      const shPt = wpUp(side, shY, leanZ * 0.82);
+      let elPt, wrPt, palmPt;
+      if (cfg.heldColor && isRight) {
+        elPt   = wpUp(side + 0.03, shY - 0.25, leanZ * 0.85 + 0.08 + sw * 0.08);
+        wrPt   = wpUp(side - 0.02, shY - 0.30, leanZ * 0.90 + 0.30 + sw * 0.10);
+        palmPt = wpUp(side - 0.03, shY - 0.28, leanZ * 0.92 + 0.38 + sw * 0.10);
+      } else {
+        const elZ = sw * 0.19 - 0.04 + leanZ * 0.75;
+        const elY = shY - 0.27 + Math.max(0, sw) * 0.04;
+        const wrZ = sw * 0.31 + 0.11 + leanZ * 0.85;
+        const wrY = elY - 0.25 + Math.max(0, sw) * 0.11;
+        elPt   = wpUp(side * 1.07, elY, elZ);
+        wrPt   = wpUp(side * 1.01, wrY, wrZ);
+        palmPt = wpUp(side * 0.99, wrY - 0.04, wrZ + 0.06);
+      }
+      // Sculpted Dark-Alloy & Chrome Mechanical Shoulder Cap (NO blocky blue balls!)
+      addEllipsoid(dynG, 'solid', shPt[0], shPt[1], shPt[2], 0.076, 0.072, 0.076, upperRotY, myoDark, 0, 8, 5);
+      const capPt = wpUp(side + sgn * 0.018, shY + 0.028, leanZ * 0.82);
+      addEllipsoid(dynG, 'solid', capPt[0], capPt[1], capPt[2], 0.072, 0.038, 0.068, upperRotY, chromeHi, 0.06, 8, 4);
+
+      // Exposed Dark Carbon-Weave Bicep/Tricep + Dual Slim Chrome Hydraulic Actuator Rods!
+      addLimbSegment(dynG, 'solid', shPt, elPt, 0.056, 0.044, 8, myoDark);
+      const rodOffX = sgn * 0.034 * uca, rodOffZ = -sgn * 0.034 * usa;
+      addLimbSegment(dynG, 'solid', [shPt[0] + rodOffX, shPt[1] - 0.02, shPt[2] + rodOffZ], [elPt[0] + rodOffX * 0.8, elPt[1] + 0.02, elPt[2] + rodOffZ * 0.8], 0.014, 0.012, 5, chrome);
+
+      // Exposed Polished-Chrome Elbow Joint!
+      addEllipsoid(dynG, 'solid', elPt[0], elPt[1], elPt[2], 0.048, 0.048, 0.048, upperRotY, chromeHi, 0.06, 7, 4);
+
+      // Sleek Translucent Pearlescent White Forearm Armor Gauntlet + Glowing Blue Wrist Cuff!
+      addLimbSegment(dynG, 'solid', elPt, wrPt, 0.052, 0.036, 8, pearl, 0.14);
+      addEllipsoid(dynG, 'solid', wrPt[0], wrPt[1], wrPt[2], 0.036, 0.034, 0.036, upperRotY, chrome, 0.05, 6, 4);
+
+      // Articulated Android Hand (Pearlescent Dorsal Shell + Dark Palm + Metallic Thumb & Fingers)
+      addEllipsoid(dynG, 'solid', palmPt[0], palmPt[1], palmPt[2], 0.044, 0.034, 0.052, upperRotY, pearl, 0.12, 7, 4);
+      const fingEnd = [palmPt[0] + (palmPt[0] - wrPt[0]) * 0.65, palmPt[1] - 0.040, palmPt[2] + (palmPt[2] - wrPt[2]) * 0.65];
+      addLimbSegment(dynG, 'solid', palmPt, fingEnd, 0.030, 0.020, 6, chromeHi);
+      const inX = -sgn * 0.042;
+      const thmEnd = [palmPt[0] + inX * uca + (palmPt[0] - wrPt[0]) * 0.45, palmPt[1] + 0.012, palmPt[2] - inX * usa + (palmPt[2] - wrPt[2]) * 0.45];
+      addLimbSegment(dynG, 'solid', palmPt, thmEnd, 0.018, 0.013, 6, chromeHi);
+    }
+
+    if (cfg.heldColor) {
+      // Sleek QuantInvests AI Companion iPad cradled cleanly in the android's right hand!
+      const pPt = wpUp(0.24, chestY - 0.18, leanZ * 0.92 + 0.44);
+      addBox(dynG, 'solid', pPt[0], pPt[1], pPt[2], 0.20, 0.26, 0.032, [0.10, 0.13, 0.18], { rotY: upperRotY });
+      addBox(dynG, 'solid', pPt[0], pPt[1], pPt[2], 0.16, 0.21, 0.038, cfg.heldColor, { rotY: upperRotY, emissive: 0.92 });
+    }
+  }
+
+  // 5. SCULPTED TRANSLUCENT PEARLESCENT HUMANOID CRANIUM, EXPOSED MECHANICAL NECK & POSITRONIC BLUE EYES!
+  if (!hideHead) {
+    const headYaw = Math.max(-1.18, Math.min(1.18, cfg.headYaw || 0));
+    const headPitch = Math.max(-0.42, Math.min(0.42, cfg.headPitch || 0));
+    const headRotY = rotY + headYaw;
+    const hca2 = Math.cos(headRotY), hsa2 = Math.sin(headRotY);
+    const neckBot = wpUp(0, chestY + 0.14, leanZ * 0.84);
+    const headCtr = [neckBot[0], neckBot[1] + 0.22, neckBot[2]];
+    const hwp = (lx, ly, lz) => [headCtr[0] + lx * hca2 + lz * hsa2, headCtr[1] + ly, headCtr[2] - lx * hsa2 + lz * hca2];
+    const nodY = headPitch * 0.055;
+
+    // Exposed Mechanical Neck (Central Chrome Cervical Spine + 4 Angled Dark Hydraulic Tendons + Throat Collar Clips!)
+    addLimbSegment(dynG, 'solid', neckBot, [headCtr[0], headCtr[1] - 0.07, headCtr[2]], 0.036, 0.030, 8, chromeHi);
+    for (const [nx, nz] of [[-0.044, 0.025], [0.044, 0.025], [-0.040, -0.030], [0.040, -0.030]]) {
+      const tBot = wpUp(nx * 1.35, chestY + 0.13, leanZ * 0.84 + nz * 1.2);
+      const tTop = hwp(nx * 0.85, -0.085, nz * 0.85);
+      addLimbSegment(dynG, 'solid', tBot, tTop, 0.015, 0.012, 5, myoDark);
+    }
+    const collarPt = wpUp(0, chestY + 0.16, leanZ * 0.84);
+    addEllipsoid(dynG, 'solid', collarPt[0], collarPt[1], collarPt[2], 0.072, 0.022, 0.068, upperRotY, chrome, 0.05, 8, 4);
+
+    // Smooth Translucent Pearlescent Upper Cranium + Narrower Sculpted Lower Face & Jawline (True Humanoid Oval!)
+    const cranPt = hwp(0, 0.030 + nodY * 0.4, -0.004);
+    addEllipsoid(dynG, 'solid', cranPt[0], cranPt[1], cranPt[2], 0.118, 0.138, 0.134, headRotY, pearl, 0.16, 12, 8);
+    const jawPt = hwp(0, -0.052 + nodY * 0.6, 0.022);
+    addEllipsoid(dynG, 'solid', jawPt[0], jawPt[1], jawPt[2], 0.086, 0.095, 0.106, headRotY, pearl, 0.15, 10, 6);
+    // Side Temple / Ear Acoustic Recessed Plates
+    for (const sgn of [-1, 1]) {
+      const earPt = hwp(sgn * 0.110, 0.005 + nodY * 0.4, -0.006);
+      addEllipsoid(dynG, 'solid', earPt[0], earPt[1], earPt[2], 0.016, 0.044, 0.038, headRotY, chrome, 0.06, 7, 4);
+    }
+    // Rear Occipital Seam + Subtle Glowing Positronic Blue Nape Telemetry Slit (Crisp in 3RD RUST!)
+    const occBot = hwp(0, -0.072 + nodY * 0.2, -0.108);
+    const occTop = hwp(0,  0.115 + nodY * 0.2, -0.100);
+    addLimbSegment(dynG, 'solid', occBot, occTop, 0.012, 0.010, 5, cavity);
+    const napeGlow = hwp(0, -0.055 + nodY * 0.2, -0.118);
+    addEllipsoid(dynG, 'solid', napeGlow[0], napeGlow[1], napeGlow[2], 0.036, 0.012, 0.012, headRotY, coreBlue, 0.92, 6, 3);
+
+    // Front Sculpted Humanoid Facial Features (Brow, Nose Bridge, Icy-Blue NS-5 Eyes & Subtle Lip Seam!)
+    const noseTop = hwp(0, 0.020 + nodY, 0.122);
+    const noseTip = hwp(0, -0.018 + nodY, 0.140);
+    addLimbSegment(dynG, 'solid', noseTop, noseTip, 0.014, 0.012, 6, pearl);
+    for (const sgn of [-1, 1]) {
+      const sockPt = hwp(sgn * 0.044, 0.022 + nodY, 0.114);
+      addEllipsoid(dynG, 'solid', sockPt[0], sockPt[1], sockPt[2], 0.028, 0.018, 0.014, headRotY, pearlDim, 0.05, 6, 4);
+      const eyeW = hwp(sgn * 0.044, 0.022 + nodY, 0.122);
+      addEllipsoid(dynG, 'solid', eyeW[0], eyeW[1], eyeW[2], 0.022, 0.013, 0.010, headRotY, [0.95, 0.98, 1.0], 0.35, 6, 4);
+      const irisPt = hwp(sgn * 0.044, 0.022 + nodY, 0.128);
+      addEllipsoid(dynG, 'solid', irisPt[0], irisPt[1], irisPt[2], 0.012, 0.012, 0.008, headRotY, coreBlue, 0.95, 6, 4);
+      const pupPt = hwp(sgn * 0.044, 0.022 + nodY, 0.132);
+      addEllipsoid(dynG, 'solid', pupPt[0], pupPt[1], pupPt[2], 0.005, 0.005, 0.005, headRotY, cavity, 0, 5, 3);
+    }
+    const mouthPt = hwp(0, -0.062 + nodY, 0.122);
+    addEllipsoid(dynG, 'solid', mouthPt[0], mouthPt[1], mouthPt[2], 0.032, 0.007, 0.008, headRotY, pearlDim, 0, 6, 3);
+  }
+}
+
 function drawRustHumanoid(dynG, x, y, z, rotY, cfg) {
+  if (cfg.isAndroid) { drawAndroidHumanoid(dynG, x, y, z, rotY, cfg); return; }
   const stride = cfg.stride || 0; // -1..+1 walking/sprinting cycle
   const crouch = cfg.crouch || 0; // 0..1 crouch squat blend
   const lean = cfg.lean || 0;     // 0..1 forward sprint lean
@@ -519,15 +784,19 @@ function drawVehicleInterior(car, timeSec) {
     for (const spAng of [0, Math.PI, -Math.PI / 2]) {
       addLimbSegment(cabG, 'solid', hubC, swPt(wheelAngle + spAng, swRad - 0.01), 0.016, 0.014, 6, chrome);
     }
-    // Driver's Left & Right Gloved Hands & Forearms physically gripping the wheel at 9-and-3!
+    // Driver's Left & Right Hands & Forearms physically gripping the wheel at 9-and-3 (Adapts to NS-5 Android Chassis!)
+    const isAndrDrv = (typeof SurvivalSystem !== 'undefined' && SurvivalSystem.getGear && SurvivalSystem.getGear().isAndroid);
+    const drvSleeve = isAndrDrv ? [0.85, 0.91, 0.97] : [0.24, 0.28, 0.23];
+    const drvHand   = isAndrDrv ? [0.64, 0.70, 0.78] : glove;
+    const drvKnuck  = isAndrDrv ? [0.85, 0.91, 0.97] : skin;
     const lGrip = swPt(wheelAngle + 0.10, swRad);         // Left side (+lx)
     const rGrip = swPt(wheelAngle + Math.PI - 0.10, swRad); // Right side (-lx)
-    addLimbSegment(cabG, 'solid', wp3(swX + 0.34, swY - 0.26, swZ - 0.24), lGrip, 0.042, 0.032, 7, [0.24, 0.28, 0.23]);
-    addLimbSegment(cabG, 'solid', wp3(swX - 0.34, swY - 0.26, swZ - 0.24), rGrip, 0.042, 0.032, 7, [0.24, 0.28, 0.23]);
-    addEllipsoid(cabG, 'solid', lGrip[0], lGrip[1], lGrip[2], 0.036, 0.034, 0.040, car.yaw, glove, 0, 7, 4);
-    addEllipsoid(cabG, 'solid', rGrip[0], rGrip[1], rGrip[2], 0.036, 0.034, 0.040, car.yaw, glove, 0, 7, 4);
-    addEllipsoid(cabG, 'solid', lGrip[0], lGrip[1] + 0.015, lGrip[2], 0.022, 0.018, 0.022, car.yaw, skin, 0, 6, 3);
-    addEllipsoid(cabG, 'solid', rGrip[0], rGrip[1] + 0.015, rGrip[2], 0.022, 0.018, 0.022, car.yaw, skin, 0, 6, 3);
+    addLimbSegment(cabG, 'solid', wp3(swX + 0.34, swY - 0.26, swZ - 0.24), lGrip, 0.042, 0.032, 7, drvSleeve, isAndrDrv ? 0.14 : 0);
+    addLimbSegment(cabG, 'solid', wp3(swX - 0.34, swY - 0.26, swZ - 0.24), rGrip, 0.042, 0.032, 7, drvSleeve, isAndrDrv ? 0.14 : 0);
+    addEllipsoid(cabG, 'solid', lGrip[0], lGrip[1], lGrip[2], 0.036, 0.034, 0.040, car.yaw, drvHand, isAndrDrv ? 0.06 : 0, 7, 4);
+    addEllipsoid(cabG, 'solid', rGrip[0], rGrip[1], rGrip[2], 0.036, 0.034, 0.040, car.yaw, drvHand, isAndrDrv ? 0.06 : 0, 7, 4);
+    addEllipsoid(cabG, 'solid', lGrip[0], lGrip[1] + 0.015, lGrip[2], 0.022, 0.018, 0.022, car.yaw, drvKnuck, isAndrDrv ? 0.14 : 0, 6, 3);
+    addEllipsoid(cabG, 'solid', rGrip[0], rGrip[1] + 0.015, rGrip[2], 0.022, 0.018, 0.022, car.yaw, drvKnuck, isAndrDrv ? 0.14 : 0, 6, 3);
   }
 
   // 5. Angled A-Pillars, Roof Headliner, Suspended Rearview Mirror, Side Doors, Wing Mirrors & Passenger Seat!
@@ -604,8 +873,13 @@ function drawFPSViewmodel(camPos, activeYaw, pitch, timeSec, ms) {
     pushQ(vm, pt(-hw,-hh,-hd), pt(hw,-hh,-hd), pt(hw,-hh,hd), pt(-hw,-hh,hd), rn(0,-1,0), [0,0],[1,0],[1,1],[0,1], col, em);
   };
 
-  // Sculpted anatomical fingerless tactical glove hand helper (Palm + Knuckles + Thumb + 4 Curled Fingers!)
-  const sleeve = [0.24, 0.28, 0.23], cuff = [0.15, 0.16, 0.18], glove = [0.15, 0.14, 0.14], skin = [0.78, 0.61, 0.49];
+  // Sculpted anatomical hand helper — switches seamlessly to sleek NS-5 Positronic Android pearlescent armor & chrome joints!
+  const isAndroidVM = (typeof SurvivalSystem !== 'undefined' && SurvivalSystem.getGear && SurvivalSystem.getGear().isAndroid);
+  const sleeve = isAndroidVM ? [0.85, 0.91, 0.97] : [0.24, 0.28, 0.23];
+  const cuff   = isAndroidVM ? [0.16, 0.19, 0.23] : [0.15, 0.16, 0.18];
+  const glove  = isAndroidVM ? [0.64, 0.70, 0.78] : [0.15, 0.14, 0.14];
+  const skin   = isAndroidVM ? [0.86, 0.92, 0.98] : [0.78, 0.61, 0.49];
+  const vmEm   = isAndroidVM ? 0.14 : 0.0;
   const drawGlovedHand = (wx, wy, wz, sideSign, gripTight = 0.0) => {
     // sideSign: -1 for Left Hand, +1 for Right Hand
     const wrist = camPt(wx, wy, wz);
@@ -613,19 +887,19 @@ function drawFPSViewmodel(camPos, activeYaw, pitch, timeSec, ms) {
     const knuck = camPt(wx - sideSign * 0.024, wy + 0.036, wz + 0.118);
 
     // Tapered organic palm (wrist -> palm -> knuckle ridge)
-    addLimbSegment(vmG, 'solid', wrist, palm, 0.044, 0.048, 10, glove);
-    addLimbSegment(vmG, 'solid', palm, knuck, 0.047, 0.040, 10, glove);
-    addEllipsoid(vmG, 'solid', palm[0], palm[1], palm[2], 0.046, 0.036, 0.052, activeYaw, glove, 0, 8, 5);
+    addLimbSegment(vmG, 'solid', wrist, palm, 0.044, 0.048, 10, glove, isAndroidVM ? 0.06 : 0);
+    addLimbSegment(vmG, 'solid', palm, knuck, 0.047, 0.040, 10, isAndroidVM ? sleeve : glove, vmEm);
+    addEllipsoid(vmG, 'solid', palm[0], palm[1], palm[2], 0.046, 0.036, 0.052, activeYaw, isAndroidVM ? sleeve : glove, vmEm, 8, 5);
 
-    // Opposable Anatomical Thumb (2 segments + fingerless skin tip)
+    // Opposable Anatomical Thumb (2 segments + articulated tip)
     const thBase = camPt(wx - sideSign * 0.042, wy + 0.026, wz + 0.058);
     const thMid  = camPt(wx - sideSign * 0.072, wy + 0.052, wz + 0.095);
     const thTip  = camPt(wx - sideSign * (0.082 - gripTight * 0.018), wy + 0.072, wz + 0.132);
-    addLimbSegment(vmG, 'solid', thBase, thMid, 0.018, 0.015, 7, glove);
-    addLimbSegment(vmG, 'solid', thMid, thTip, 0.014, 0.011, 7, skin);
-    addEllipsoid(vmG, 'solid', thTip[0], thTip[1], thTip[2], 0.011, 0.011, 0.012, activeYaw, skin, 0, 6, 4);
+    addLimbSegment(vmG, 'solid', thBase, thMid, 0.018, 0.015, 7, glove, isAndroidVM ? 0.06 : 0);
+    addLimbSegment(vmG, 'solid', thMid, thTip, 0.014, 0.011, 7, skin, vmEm);
+    addEllipsoid(vmG, 'solid', thTip[0], thTip[1], thTip[2], 0.011, 0.011, 0.012, activeYaw, skin, vmEm, 6, 4);
 
-    // 4 Individual Curled Fingers (Index, Middle, Ring, Pinky) with fingerless skin tips!
+    // 4 Individual Curled Fingers (Index, Middle, Ring, Pinky)
     const fingerSpecs = [
       { offX: -0.028, len: 0.062, curl: 0.024 + gripTight * 0.020 }, // Index
       { offX: -0.009, len: 0.068, curl: 0.028 + gripTight * 0.022 }, // Middle
@@ -637,9 +911,9 @@ function drawFPSViewmodel(camPos, activeYaw, pitch, timeSec, ms) {
       const pBase = camPt(fx0, wy + 0.038, wz + 0.114);
       const pMid  = camPt(fx0 - sideSign * 0.004, wy + 0.044 - f.curl * 0.45, wz + 0.114 + f.len * 0.55);
       const pTip  = camPt(fx0 - sideSign * (0.010 + gripTight * 0.012), wy + 0.032 - f.curl * 1.15, wz + 0.114 + f.len * 0.92);
-      addLimbSegment(vmG, 'solid', pBase, pMid, 0.0115, 0.0098, 6, glove);
-      addLimbSegment(vmG, 'solid', pMid, pTip, 0.0095, 0.0078, 6, skin);
-      addEllipsoid(vmG, 'solid', pTip[0], pTip[1], pTip[2], 0.0078, 0.0078, 0.0085, activeYaw, skin, 0, 6, 3);
+      addLimbSegment(vmG, 'solid', pBase, pMid, 0.0115, 0.0098, 6, glove, isAndroidVM ? 0.06 : 0);
+      addLimbSegment(vmG, 'solid', pMid, pTip, 0.0095, 0.0078, 6, skin, vmEm);
+      addEllipsoid(vmG, 'solid', pTip[0], pTip[1], pTip[2], 0.0078, 0.0078, 0.0085, activeYaw, skin, vmEm, 6, 3);
     }
   };
 
@@ -648,7 +922,7 @@ function drawFPSViewmodel(camPos, activeYaw, pitch, timeSec, ms) {
   const lElbow = camPt(lxOff - 0.26, lyOff - 0.24, lzOff - 0.32);
   const lCuff  = camPt(lxOff - 0.02, lyOff - 0.02, lzOff - 0.02);
   const lWrist = camPt(lxOff + 0.01, lyOff + 0.01, lzOff + 0.04);
-  addLimbSegment(vmG, 'solid', lElbow, lCuff, 0.068, 0.056, 10, sleeve);
+  addLimbSegment(vmG, 'solid', lElbow, lCuff, 0.068, 0.056, 10, sleeve, vmEm);
   addLimbSegment(vmG, 'solid', lCuff, lWrist, 0.058, 0.047, 10, cuff);
   drawGlovedHand(lxOff + 0.01, lyOff + 0.01, lzOff + 0.04, -1, 0.25);
 
@@ -658,7 +932,7 @@ function drawFPSViewmodel(camPos, activeYaw, pitch, timeSec, ms) {
   const rCuff  = camPt(rxOff + 0.02, ryOff - 0.02, rzOff - 0.02);
   const rWatch = camPt(rxOff + 0.00, ryOff + 0.00, rzOff + 0.025);
   const rWrist = camPt(rxOff - 0.01, ryOff + 0.01, rzOff + 0.05);
-  addLimbSegment(vmG, 'solid', rElbow, rCuff, 0.068, 0.056, 10, sleeve);
+  addLimbSegment(vmG, 'solid', rElbow, rCuff, 0.068, 0.056, 10, sleeve, vmEm);
   addLimbSegment(vmG, 'solid', rCuff, rWrist, 0.058, 0.047, 10, cuff);
   // Glowing Cyan Tactical Watch Strip wrapped cleanly around the right wrist!
   addLimbSegment(vmG, 'solid', rWatch, rWrist, 0.052, 0.051, 10, [0.00, 0.95, 1.00], 0.9);
@@ -911,6 +1185,7 @@ function frame(now) {
       headPitch: userHeadPitch,
       hideHead: isFirstPerson,
       hideArms: isFirstPerson,
+      isAndroid: activeGear ? !!activeGear.isAndroid : false,
       isHazmat: activeGear ? activeGear.isHazmat : false,
       isMobster: activeGear ? activeGear.isMobster : false,
       jacketCol: activeGear ? activeGear.jacketCol : undefined,

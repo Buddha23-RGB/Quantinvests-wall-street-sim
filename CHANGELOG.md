@@ -5,6 +5,15 @@ For plain-English instructions on how to tweak any visual or gameplay setting ad
 
 ---
 
+## Step 65 — *I, Robot* NS-5 Positronic Android 3D Character Rig & 1st-Person Hands (`?v=78`)
+- **What changed:**
+  - **Sculpted NS-5 Positronic Android 3D Rig (`drawAndroidHumanoid()` in `js/main.js`):** Built a dedicated high-detail cybernetic android character rig inspired by *I, Robot*'s NS-5 units — featuring a smooth translucent pearlescent white/ice-blue humanoid cranium & sculpted jawline (with recessed icy-blue eyes, brow/nose contour, chrome acoustic ear plates & rear occipital nape telemetry slit), exposed chrome cervical spine & 4 dark hydraulic neck tendons, broad translucent pearlescent front breastplate (w/ glowing soft ice-blue positronic chest core) & twin dorsal scapula shells, an iconic **wasp-narrow exposed mechanical waist** (4-vertebrae articulated chrome spine + glowing blue dorsal telemetry nodes + dual angled hydraulic pistons & dark oblique cables), exposed dark gunmetal carbon-weave upper arms & thighs with slim chrome actuator struts, polished chrome shoulder/elbow/knee/ankle joints, sleek pearlescent white forearm gauntlets & shin greaves, and articulated two-piece android feet.
+  - **Matching 1st-Person Viewmodel, Cockpit Hands & Bio-HUD (`drawFPSViewmodel()`, `drawVehicleInterior()` in `js/main.js`, `GEAR_PRESETS` & `HumanSimSystem` in `js/story.js`):** Added **`🤖 NS-5 Positronic Android`** (`id: 'ns5'`, `100% RAD • 45% PROJ`, default chassis) and upgraded the existing `hazmat` slot to **`🤖 NS-5 Rad-Sealed Android`** (`100% RAD • 35% PROJ`, keeping hostile patrolling blue Hazmat Scientists distinct) so existing saves see the NS-5 Android immediately on refresh. Also upgraded 1st-person hands holding the AI iPad, driver hands gripping vehicle steering wheels, and the `[O]` Bio-HUD hologram to match the pearlescent/chrome NS-5 aesthetic.
+- **Files touched:** `js/main.js`, `js/story.js`, `index.html`, `CHANGELOG.md`, `PROJECT_STATUS.md`, `TODO.md`, `README.md`, `GEMINI.md`.
+- **How to test:** Hard-refresh **http://127.0.0.1:8123/** (`Ctrl+Shift+R`, `?v=78`), press **`[V]`** (`3RD RUST`) to inspect the sculpted NS-5 Positronic Android from behind (and hold **`Alt`** or click `Exterior` to view the front face/chest), press **`[V]`** back to `1ST` to see the pearlescent android hands cradling your AI iPad, or press **`[K]`** (`GEAR`) to cycle all 5 outfits — verified live on Broad St in front of NYSE with `0` console errors!
+
+---
+
 ## Step 64 — Sculpted Tactical RHIB Speedboat & High-Detail Waterfront Piers / Seawall (`?v=77`)
 - **What changed:**
   - **256×256 Weathered Timber Pier Deck Texture (`TEX.pierDeck` in `js/graphics.js`):** Added a power-of-two weathered boardwalk timber plank texture with wood grain, nail heads, and plank seams for the Battery Park Main Harbor Pier and all 15 Hudson/East River finger piers.
