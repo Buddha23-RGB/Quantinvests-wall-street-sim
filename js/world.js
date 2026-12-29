@@ -972,59 +972,130 @@ function buildManhattanWorld() {
   // Detailed Lower Manhattan Coastline, Granite Seawall Promenade, Railings, Rip-Rap & Finger Piers!
   buildCoastlineDetails();
 
-  // Brooklyn Bridge & Manhattan Bridge spanning the East River (Unified Axis-Aligned Decks, Open Twin-Arch Gothic Towers & Catenary Cables!)
+  // Step 63: Architectural Brooklyn Bridge (Pointed Gothic Twin-Arch Towers, Open Steel X-Braced Side Trusses, 4 Catenary Cables & Diagonal Fan-Stay Web) + Manhattan Bridge!
   BRIDGES.forEach((b, idx) => {
     const len = b.x2 - b.x1, mx = (b.x1 + b.x2) / 2, mz = b.z1, deckY = b.deckY;
     const isBK = (idx === 0);
-    const towerCol = isBK ? [0.68, 0.63, 0.56] : [0.34, 0.48, 0.58];
-    const capCol   = isBK ? [0.46, 0.44, 0.40] : [0.24, 0.36, 0.46];
-    const cableCol = isBK ? [0.62, 0.64, 0.66] : [0.44, 0.54, 0.62];
+    const towerCol  = isBK ? [0.68, 0.63, 0.56] : [0.34, 0.48, 0.58];
+    const trimCol   = isBK ? [0.78, 0.74, 0.67] : [0.44, 0.58, 0.68];
+    const capCol    = isBK ? [0.46, 0.43, 0.39] : [0.24, 0.36, 0.46];
+    const steelCol  = isBK ? [0.36, 0.38, 0.40] : [0.28, 0.42, 0.52];
+    const cableCol  = isBK ? [0.64, 0.66, 0.68] : [0.46, 0.56, 0.64];
 
-    // Single clean elevated asphalt roadway deck rotated 90° so double-yellow & dashed white lanes run LENGTHWISE (never sideways!)
+    // Single clean elevated asphalt roadway deck rotated 90° so double-yellow & dashed white lanes run LENGTHWISE
     addBox(baseWorld, 'asphalt', mx, deckY - 0.6, mz, b.w, 1.2, len, [0.88, 0.88, 0.88], { rotY: Math.PI / 2, uvTile: b.w });
-    // Continuous bridge steel truss side railings (collidable on BOTH walkable & drivable bridges!)
-    addBox(baseWorld, 'solid', mx, deckY + 0.8, mz - b.w / 2 + 0.25, len, 1.6, 0.5, [0.52, 0.54, 0.56], { collide: true });
-    addBox(baseWorld, 'solid', mx, deckY + 0.8, mz + b.w / 2 - 0.25, len, 1.6, 0.5, [0.52, 0.54, 0.56], { collide: true });
+    // Underside steel box-girder deck apron
+    addBox(baseWorld, 'solid', mx, deckY - 1.45, mz, len, 0.65, b.w - 0.4, steelCol);
 
-    // Twin Open-Arch Gothic Suspension Towers at 28% & 72% span (drive & walk THROUGH the twin arches — zero solid wall blocking the road!)
-    const t1X = b.x1 + len * 0.28, t2X = b.x1 + len * 0.72, topY = 54.0;
-    for (const tx of [t1X, t2X]) {
-      // 3 Vertical Granite/Steel Piers (North outer, slim Center median, South outer) from East River water to topY
-      addBox(baseWorld, 'marble', tx, topY * 0.5 - 1.0, mz - b.w / 2 - 1.7, 6.2, topY + 2.0, 3.2, towerCol, { collide: true, uvTile: 10 });
-      addBox(baseWorld, 'marble', tx, topY * 0.5 - 1.0, mz,                 5.8, topY + 2.0, 1.1, towerCol, { collide: true, uvTile: 10 });
-      addBox(baseWorld, 'marble', tx, topY * 0.5 - 1.0, mz + b.w / 2 + 1.7, 6.2, topY + 2.0, 3.2, towerCol, { collide: true, uvTile: 10 });
-      // Solid lower underwater caisson base below deckY - 1.2
-      addBox(baseWorld, 'marble', tx, (deckY - 1.2) * 0.5 - 1.0, mz, 7.2, deckY + 0.8, b.w + 7.2, towerCol, { uvTile: 10 });
-      // Upper Gothic Arch Spandrel & Crown STRICTLY ABOVE Y = 30m (leaves 14m clear driving/walking headroom!)
-      addBox(baseWorld, 'marble', tx, 42.0, mz, 6.2, 24.0, b.w + 6.6, towerCol, { uvTile: 10 });
-      addBox(baseWorld, 'solid',  tx, topY + 1.0, mz, 7.0, 2.0, b.w + 7.6, capCol);
-      // Aviation warning red beacon lights atop each bridge tower
-      addEllipsoid(baseWorld, 'solid', tx, topY + 2.5, mz, 0.55, 0.55, 0.55, 0, [1.0, 0.16, 0.12], 1.0, 6, 4);
+    // Open Architectural Steel X-Braced Side Trusses (replaces opaque solid wall so East River & skyline shine through!)
+    for (const sgn of [-1, 1]) {
+      const rz = mz + sgn * (b.w / 2 - 0.22);
+      // Low granite/steel curb + bottom & top steel truss chords
+      addBox(baseWorld, 'marble', mx, deckY + 0.22, rz, len, 0.44, 0.44, trimCol, { uvTile: 10 });
+      addBox(baseWorld, 'solid',  mx, deckY + 2.02, rz, len, 0.16, 0.24, steelCol);
+      addBox(baseWorld, 'solid',  mx, deckY + 1.18, rz, len, 0.08, 0.14, steelCol);
+      // Invisible safety guardrail collider along full span so cars/players never fall off
+      colliders.push({ minX: b.x1, maxX: b.x2, minZ: rz - 0.28, maxZ: rz + 0.28, minY: deckY, maxY: deckY + 2.2 });
+      const bays = isBK ? 30 : 26;
+      const bayW = len / bays;
+      for (let bi = 0; bi <= bays; bi++) {
+        const px = b.x1 + bi * bayW;
+        addBox(baseWorld, 'solid', px, deckY + 1.22, rz, 0.16, 1.65, 0.20, steelCol);
+        if (bi < bays) {
+          const xNext = px + bayW;
+          addLimbSegment(baseWorld, 'solid', [px, deckY + 0.44, rz], [xNext, deckY + 1.98, rz], 0.055, 0.055, 4, steelCol);
+          addLimbSegment(baseWorld, 'solid', [px, deckY + 1.98, rz], [xNext, deckY + 0.44, rz], 0.055, 0.055, 4, steelCol);
+        }
+      }
     }
 
-    // Authentic Swooping Parabolic Catenary Suspension Cables & Vertical Suspender Ropes along both flanks!
+    // Twin Neo-Gothic Pointed-Arch Suspension Towers at 28% & 72% span (drive & walk THROUGH the twin pointed arches!)
+    const t1X = b.x1 + len * 0.28, t2X = b.x1 + len * 0.72, topY = isBK ? 56.5 : 54.0;
+    for (const tx of [t1X, t2X]) {
+      // 3 Vertical Granite/Steel Piers (North outer, Center median spine, South outer) from East River water to topY
+      addBox(baseWorld, 'marble', tx, topY * 0.5 - 1.0, mz - b.w / 2 - 1.8, 6.6, topY + 2.0, 3.6, towerCol, { collide: true, uvTile: 10 });
+      addBox(baseWorld, 'marble', tx, topY * 0.5 - 1.0, mz,                 6.2, topY + 2.0, 1.3, towerCol, { collide: true, uvTile: 10 });
+      addBox(baseWorld, 'marble', tx, topY * 0.5 - 1.0, mz + b.w / 2 + 1.8, 6.6, topY + 2.0, 3.6, towerCol, { collide: true, uvTile: 10 });
+      // Stepped Neo-Gothic buttress pilasters on outer & center piers (adds architectural shadow depth!)
+      if (isBK) {
+        for (const pz of [mz - b.w / 2 - 1.8, mz, mz + b.w / 2 + 1.8]) {
+          addBox(baseWorld, 'marble', tx, topY * 0.48, pz, 7.35, topY * 0.94, 1.15, trimCol, { uvTile: 10 });
+        }
+      }
+      // Solid lower underwater caisson plinth below deckY - 1.2 + stepped granite collar
+      addBox(baseWorld, 'marble', tx, (deckY - 1.2) * 0.5 - 1.0, mz, 8.2, deckY + 0.8, b.w + 8.4, towerCol, { uvTile: 10 });
+      addBox(baseWorld, 'marble', tx, deckY - 1.0, mz, 8.8, 1.4, b.w + 9.2, trimCol, { uvTile: 10 });
+
+      if (isBK) {
+        // Sculpted Pointed Gothic Lancet Arches over BOTH carriageways (Y = 30.0m -> Pointed Apex Y = 44.8m!)
+        const archBaseY = 30.0, archApexY = 44.8, archSteps = 7;
+        for (const aCenter of [mz - 4.25, mz + 4.25]) {
+          const halfSpan = 3.55;
+          for (let ai = 0; ai < archSteps; ai++) {
+            const u0 = ai / archSteps, u1 = (ai + 1) / archSteps;
+            const yBand = archBaseY + (u0 + u1) * 0.5 * (archApexY - archBaseY);
+            const hBand = (archApexY - archBaseY) / archSteps + 0.16;
+            // Pointed Gothic curve: opening narrows gracefully to a sharp lancet apex
+            const openHalf = halfSpan * Math.pow(1.0 - u0 * 0.92, 0.72);
+            const spandrelW = Math.max(0.25, halfSpan - openHalf);
+            if (spandrelW > 0.26) {
+              addBox(baseWorld, 'marble', tx, yBand, aCenter - halfSpan + spandrelW * 0.5, 6.2, hBand, spandrelW, towerCol, { uvTile: 8 });
+              addBox(baseWorld, 'marble', tx, yBand, aCenter + halfSpan - spandrelW * 0.5, 6.2, hBand, spandrelW, towerCol, { uvTile: 8 });
+            }
+          }
+          // Limestone Gothic keystone & recessed arch hood trim
+          addBox(baseWorld, 'marble', tx, archApexY + 0.7, aCenter, 6.7, 1.3, 1.4, trimCol, { uvTile: 6 });
+        }
+        // Upper Spandrel Attics & Tiered Neo-Gothic Cornice Crown (Y = 44.8m .. 58.2m)
+        addBox(baseWorld, 'marble', tx, 50.6, mz, 6.4, 11.8, b.w + 7.2, towerCol, { uvTile: 10 });
+        addBox(baseWorld, 'marble', tx, 54.4, mz, 7.1, 1.1,  b.w + 8.0, trimCol,  { uvTile: 8 });
+        addBox(baseWorld, 'solid',  tx, topY + 0.8, mz, 7.6, 1.8, b.w + 8.6, capCol);
+        addBox(baseWorld, 'marble', tx, topY + 2.0, mz, 6.8, 0.8, b.w + 7.6, trimCol);
+      } else {
+        // Manhattan Bridge steel Beaux-Arts portal beam & crown
+        addBox(baseWorld, 'marble', tx, 42.0, mz, 6.2, 24.0, b.w + 6.6, towerCol, { uvTile: 10 });
+        addBox(baseWorld, 'solid',  tx, topY + 1.0, mz, 7.0, 2.0, b.w + 7.6, capCol);
+      }
+      // Aviation warning red beacon lights atop each bridge tower
+      addEllipsoid(baseWorld, 'solid', tx, topY + 3.0, mz, 0.55, 0.55, 0.55, 0, [1.0, 0.16, 0.12], 1.0, 6, 4);
+    }
+
+    // Authentic Parabolic Catenary Suspension Cables (4 cables on Brooklyn Bridge!), Vertical Suspenders & Iconic Diagonal Fan-Stay Web!
     const cableYAt = (x) => {
       if (x <= t1X) {
         const u = Math.max(0, (x - b.x1) / (t1X - b.x1));
-        return deckY + 2.2 + (topY - deckY - 2.2) * (u * u * 0.65 + u * 0.35);
+        return deckY + 2.4 + (topY - deckY - 2.4) * (u * u * 0.65 + u * 0.35);
       } else if (x <= t2X) {
-        const u = ((x - t1X) / (t2X - t1X)) * 2.0 - 1.0; // -1..+1 across main span
-        return (deckY + 5.5) + (topY - (deckY + 5.5)) * (u * u);
+        const u = ((x - t1X) / (t2X - t1X)) * 2.0 - 1.0;
+        return (deckY + 5.6) + (topY - (deckY + 5.6)) * (u * u);
       } else {
         const u = Math.max(0, (b.x2 - x) / (b.x2 - t2X));
-        return deckY + 2.2 + (topY - deckY - 2.2) * (u * u * 0.65 + u * 0.35);
+        return deckY + 2.4 + (topY - deckY - 2.4) * (u * u * 0.65 + u * 0.35);
       }
     };
-    const steps = 18;
-    for (const side of [-b.w / 2 + 0.45, b.w / 2 - 0.45]) {
+    const steps = isBK ? 28 : 20;
+    const cableSides = isBK ? [-b.w / 2 + 0.35, -1.15, 1.15, b.w / 2 - 0.35] : [-b.w / 2 + 0.45, b.w / 2 - 0.45];
+    for (const side of cableSides) {
       const cz = mz + side;
+      const isOuter = Math.abs(side) > 4.0;
       for (let i = 0; i < steps; i++) {
         const xa = b.x1 + (len * i) / steps;
         const xb = b.x1 + (len * (i + 1)) / steps;
         const ya = cableYAt(xa), yb = cableYAt(xb);
-        addLimbSegment(baseWorld, 'solid', [xa, ya, cz], [xb, yb, cz], 0.34, 0.34, 6, cableCol);
-        if (i > 0 && i < steps && Math.abs(xa - t1X) > 4.5 && Math.abs(xa - t2X) > 4.5) {
-          addLimbSegment(baseWorld, 'solid', [xa, ya, cz], [xa, deckY + 0.8, cz], 0.09, 0.09, 4, cableCol);
+        addLimbSegment(baseWorld, 'solid', [xa, ya, cz], [xb, yb, cz], isOuter ? 0.30 : 0.22, isOuter ? 0.30 : 0.22, 5, cableCol);
+        // Vertical suspender ropes from main cables down to the side trusses
+        if (isOuter && i > 0 && i < steps && Math.abs(xa - t1X) > 4.2 && Math.abs(xa - t2X) > 4.2) {
+          addLimbSegment(baseWorld, 'solid', [xa, ya, cz], [xa, deckY + 2.0, cz], 0.065, 0.065, 4, cableCol);
+        }
+      }
+      // Signature Brooklyn Bridge Diagonal Fan-Stay Cable Web radiating from BOTH Gothic Tower Crowns!
+      if (isBK && isOuter) {
+        for (const tx of [t1X, t2X]) {
+          for (const dOff of [-52, -40, -28, -18, 18, 28, 40, 52]) {
+            const dxTarget = tx + dOff;
+            if (dxTarget <= b.x1 + 3 || dxTarget >= b.x2 - 3) continue;
+            addLimbSegment(baseWorld, 'solid', [tx, topY - 1.5, cz], [dxTarget, deckY + 2.0, cz], 0.045, 0.045, 4, cableCol);
+          }
         }
       }
     }
@@ -1099,18 +1170,43 @@ function buildManhattanWorld() {
     // Flush Asphalt Landing Junction Pads where BOTH Bridge East Ramps meet DUMBO Waterfront Blvd (X=458)
     addBox(baseWorld, 'solid', 458.0, 0.168, -146.0, 18.4, 0.04, 16.4, [0.19, 0.20, 0.22]);
     addBox(baseWorld, 'solid', 458.0, 0.168, -245.0, 18.4, 0.04, 16.4, [0.19, 0.20, 0.22]);
+    // Architectural Mullioned Loft Window Helper (replaces flat yellow stripes with real Brooklyn red-brick warehouse window bays!)
+    const addDumboLoftWindows = (group, faceX, zCenter, spanD, yStart, yEnd, seed = 0) => {
+      const bayCount = Math.max(4, Math.floor((spanD - 4.0) / 4.8));
+      const stepZ = (spanD - 5.2) / bayCount;
+      const z0 = zCenter - (spanD - 5.2) * 0.5 + stepZ * 0.5;
+      for (let wy = yStart; wy < yEnd; wy += 4.3) {
+        // Continuous subtle limestone belt-course sill across each floor
+        addBox(group, 'marble', faceX - 0.08, wy - 1.22, zCenter, 0.24, 0.22, spanD - 1.8, stoneD, { uvTile: 8 });
+        for (let bi = 0; bi < bayCount; bi++) {
+          const wz = z0 + bi * stepZ;
+          const hsh = Math.abs(Math.sin((bi + 1) * 12.9898 + wy * 78.233 + seed * 43.17) * 43758.5453) % 1;
+          const lit = hsh > 0.38;
+          const paneCol = lit ? (hsh > 0.78 ? [0.96, 0.80, 0.52] : [0.74, 0.62, 0.44]) : [0.16, 0.20, 0.26];
+          // Recessed dark cast-iron frame + individual loft window glass + crisp mullions
+          addBox(group, 'solid', faceX - 0.04, wy, wz, 0.14, 2.24, 2.56, [0.14, 0.15, 0.17]);
+          addBox(group, 'solid', faceX - 0.09, wy, wz, 0.08, 1.98, 2.28, paneCol, { emissive: lit ? (hsh > 0.78 ? 0.34 : 0.16) : 0.0 });
+          addBox(group, 'solid', faceX - 0.12, wy, wz, 0.06, 2.02, 0.10, [0.14, 0.15, 0.17]); // Center vertical mullion
+          addBox(group, 'solid', faceX - 0.12, wy + 0.15, wz, 0.06, 0.10, 2.30, [0.14, 0.15, 0.17]); // Transom bar
+          addBox(group, 'marble', faceX - 0.09, wy + 1.24, wz, 0.24, 0.26, 2.74, stoneD); // Limestone lintel header
+        }
+      }
+    };
+
     // 3 Grounded Classic Red-Brick DUMBO Warehouses: North & South solid + Centerpiece ENTERABLE Empire Stores Loft, Café & Roof Helipad!
     const dumboSolid = [
-      { x: 492, z: -245, w: 32, d: 34, h: 24, col: brickD },
-      { x: 492, z: -144, w: 32, d: 36, h: 22, col: brickD }
+      { x: 492, z: -245, w: 32, d: 34, h: 25, col: brickD, seed: 1 },
+      { x: 492, z: -144, w: 32, d: 36, h: 23, col: brickD, seed: 2 }
     ];
     for (const db of dumboSolid) {
-      addBox(baseWorld, 'marble',    db.x, 2.0, db.z, db.w + 0.5, 4.0, db.d + 0.5, [0.36, 0.34, 0.32], { uvTile: 8 });
+      addBox(baseWorld, 'marble',    db.x, 2.0, db.z, db.w + 0.6, 4.0, db.d + 0.6, [0.36, 0.34, 0.32], { uvTile: 8 });
       addBox(baseWorld, 'cafeBrick', db.x, db.h * 0.5 + 0.24, db.z, db.w, db.h, db.d, db.col, { collide: true, uvTile: 8 });
-      addBox(baseWorld, 'marble',    db.x, db.h + 0.64, db.z, db.w + 0.8, 0.85, db.d + 0.8, stoneD);
-      for (let wy = 7.0; wy < db.h - 2.5; wy += 4.6) {
-        addBox(baseWorld, 'solid', db.x - db.w * 0.5 - 0.06, wy, db.z, 0.10, 1.85, db.d - 5.0, [1.0, 0.86, 0.56], { emissive: 0.42 });
-      }
+      addBox(baseWorld, 'marble',    db.x, db.h + 0.64, db.z, db.w + 1.0, 0.92, db.d + 1.0, stoneD);
+      addDumboLoftWindows(baseWorld, db.x - db.w * 0.5, db.z, db.d, 6.8, db.h - 1.8, db.seed);
+      // Rooftop stair bulkhead & classic NYC cedar water tower so the waterfront roofline feels authentic!
+      addBox(baseWorld, 'cafeBrick', db.x + 3, db.h + 2.6, db.z - 4, 8.5, 4.0, 8.5, brickW, { uvTile: 6 });
+      addCylinder(baseWorld, 'woodPanel', db.x - 5, db.h + 4.4, db.z + 6, 1.9, 2.0, 3.6, 10, [0.52, 0.38, 0.25]);
+      addCylinder(baseWorld, 'solid', db.x - 5, db.h + 6.9, db.z + 6, 0.15, 2.2, 1.5, 10, [0.24, 0.26, 0.28]);
     }
 
     // Step 59: Enterable Brooklyn DUMBO Empire Stores Loft, Waterfront Espresso Café, 2F Gallery & Roof Helipad (X: 475..509, Z: -217..-173)
@@ -1181,9 +1277,7 @@ function buildManhattanWorld() {
       addBox(exteriorShell, 'cafeBrick', 508.6, 14.0, lz, 0.8, 16.8, 44.0, brickW, { uvTile: 8 });
       addBox(exteriorShell, 'cafeBrick', lx, 14.0, -216.6, 34.0, 16.8, 0.8, brickW, { uvTile: 8 });
       addBox(exteriorShell, 'cafeBrick', lx, 14.0, -173.4, 34.0, 16.8, 0.8, brickW, { uvTile: 8 });
-      for (let wy = 9.0; wy < roofY - 2.0; wy += 4.6) {
-        addBox(exteriorShell, 'solid', 474.94, wy, lz, 0.10, 1.85, 38.0, [1.0, 0.86, 0.56], { emissive: 0.45 });
-      }
+      addDumboLoftWindows(exteriorShell, 475.0, lz, 43.0, 8.6, roofY - 1.8, 7);
       // Walkable Roof Deck Slab & Safety Parapets (Y = 22.4m)
       addBox(exteriorShell, 'marble', lx, roofY - 0.30, lz, 34.8, 0.60, 44.8, stoneD, { uvTile: 8 });
       addBox(exteriorShell, 'cafeBrick', 475.4, roofY + 0.55, lz, 0.7, 1.1, 44.0, brickD, { collide: true });
@@ -1219,6 +1313,43 @@ function buildManhattanWorld() {
         addEllipsoid(exteriorShell, 'solid', hx + ax, hy + 0.20, hz + az, 0.22, 0.18, 0.22, 0, [1.00, 0.76, 0.20], 1.0, 6, 4);
       }
     }
+    // Step 63: Cohesive Brooklyn DUMBO, Brooklyn Heights & Downtown Brooklyn Skyline Backdrop (fixes empty backsight horizon!)
+    const bkSkyline = [
+      // Waterfront brick loft annexes North & South of DUMBO Plaza
+      { x: 492, z: -292, w: 30, d: 34, h: 28, mat: 'towerWin',   col: [0.66, 0.48, 0.40], setback: false },
+      { x: 492, z: -96,  w: 30, d: 36, h: 26, mat: 'towerWin',   col: [0.62, 0.46, 0.38], setback: false },
+      // Mid-rise Brooklyn Heights & DUMBO Panorama / Watchtower lofts (2nd tier East of waterfront)
+      { x: 540, z: -268, w: 30, d: 34, h: 46, mat: 'towerWin',   col: [0.76, 0.72, 0.66], setback: true  },
+      { x: 542, z: -222, w: 32, d: 36, h: 58, mat: 'skyscraper', col: [0.62, 0.72, 0.80], setback: true  },
+      { x: 540, z: -172, w: 30, d: 36, h: 52, mat: 'towerWin',   col: [0.74, 0.66, 0.58], setback: true  },
+      { x: 542, z: -120, w: 32, d: 38, h: 64, mat: 'skyscraper', col: [0.58, 0.68, 0.78], setback: true  },
+      { x: 540, z: -72,  w: 30, d: 34, h: 42, mat: 'towerWin',   col: [0.70, 0.58, 0.50], setback: false },
+      // Downtown Brooklyn High-Rise Skyline + Slender Neo-Gothic Brooklyn Tower Spire (3rd tier backdrop)
+      { x: 592, z: -285, w: 34, d: 34, h: 74, mat: 'skyscraper', col: [0.54, 0.66, 0.78], setback: true  },
+      { x: 596, z: -236, w: 34, d: 36, h: 92, mat: 'skyscraper', col: [0.64, 0.74, 0.82], setback: true  },
+      { x: 594, z: -186, w: 30, d: 30, h: 126,mat: 'towerWin',   col: [0.34, 0.32, 0.34], setback: true, spire: true }, // Iconic dark-bronze Brooklyn Tower!
+      { x: 596, z: -136, w: 36, d: 36, h: 86, mat: 'skyscraper', col: [0.58, 0.70, 0.80], setback: true  },
+      { x: 592, z: -86,  w: 34, d: 34, h: 70, mat: 'towerWin',   col: [0.72, 0.68, 0.62], setback: true  }
+    ];
+    for (const bk of bkSkyline) {
+      // Grounded stone plinth + main shaft
+      addBox(baseWorld, 'marble', bk.x, 2.2, bk.z, bk.w + 0.8, 4.4, bk.d + 0.8, [0.34, 0.33, 0.31], { uvTile: 8 });
+      const shaftH = bk.setback ? bk.h * 0.72 : bk.h;
+      addBox(baseWorld, bk.mat, bk.x, shaftH * 0.5 + 0.24, bk.z, bk.w, shaftH, bk.d, bk.col, { uvTile: 14 });
+      addBox(baseWorld, 'marble', bk.x, shaftH + 0.45, bk.z, bk.w + 0.7, 0.7, bk.d + 0.7, stoneD);
+      if (bk.setback) {
+        const upH = bk.h - shaftH;
+        const uw = bk.w * 0.72, ud = bk.d * 0.72;
+        addBox(baseWorld, bk.mat, bk.x, shaftH + upH * 0.5, bk.z, uw, upH, ud, bk.col, { uvTile: 12 });
+        addBox(baseWorld, 'marble', bk.x, bk.h + 0.45, bk.z, uw + 0.6, 0.75, ud + 0.6, [0.52, 0.54, 0.58]);
+      }
+      if (bk.spire) {
+        addBox(baseWorld, 'solid', bk.x, bk.h + 5.5, bk.z, 11.0, 10.0, 11.0, [0.24, 0.22, 0.24]);
+        addBox(baseWorld, 'solid', bk.x, bk.h + 8.5, bk.z, 11.4, 1.4, 11.4, [0.98, 0.82, 0.46], { emissive: 0.78 }); // Warm Art-Deco crown glow
+        addCylinder(baseWorld, 'solid', bk.x, bk.h + 18.0, bk.z, 0.16, 0.65, 16.0, 6, [0.68, 0.72, 0.76]);
+      }
+    }
+
     // DUMBO Streetlamps along Waterfront Blvd + Destination Reward Loot Crate & Bonus Tensor GPU!
     for (let lz = -265; lz <= -125; lz += 28) {
       addCylinder(baseWorld, 'solid', 468.2, 3.4, lz, 0.11, 0.18, 6.4, 6, [0.14, 0.17, 0.18]);

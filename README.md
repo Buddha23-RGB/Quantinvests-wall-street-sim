@@ -104,7 +104,7 @@ We wrote detailed guides so anyone can understand, customize, and expand this ga
 - **[docs/BEGINNER_CUSTOMIZATION_GUIDE.md](docs/BEGINNER_CUSTOMIZATION_GUIDE.md)** — Plain-English cookbook showing exact file names & settings to tweak sky colors, traffic, interiors, `HEAD_GLANCE` feel, outfits, market catalysts, audio, and HUD colors.
 - **[docs/AI_COMPANION_IPAD.md](docs/AI_COMPANION_IPAD.md)** — Deep dive into the AI Companion iPad (`AgentFace`, `MIND` constellation, `VOICE` HUD, live announcements, and held 3D tablet).
 - **[docs/PERSONAL_AI_HARDWARE_BLUEPRINT.md](docs/PERSONAL_AI_HARDWARE_BLUEPRINT.md)** — **Build your own Personal AI!** Complete 4-tier real-world parts list covering Motherboards, VRMs, GPUs, 4U Rack Servers, 100GbE Fiber, UPS Power & Datacenter Cooling.
-- **[PROJECT_STATUS.md](PROJECT_STATUS.md)** • **[CHANGELOG.md](CHANGELOG.md)** • **[TODO.md](TODO.md)** — Full step-by-step history (`Steps 1–62`), current status, and open community ideas.
+- **[PROJECT_STATUS.md](PROJECT_STATUS.md)** • **[CHANGELOG.md](CHANGELOG.md)** • **[TODO.md](TODO.md)** — Full step-by-step history (`Steps 1–63`), current status, and open community ideas.
 - **[docs/NYSE_MOCKUP_SPEC.md](docs/NYSE_MOCKUP_SPEC.md)** • **[docs/USER_EVOLUTION_ROADMAP.md](docs/USER_EVOLUTION_ROADMAP.md)** — Architectural dimensions & 6-rank evolution design docs.
 
 ---

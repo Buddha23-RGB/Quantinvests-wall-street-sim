@@ -5,6 +5,20 @@ For plain-English instructions on how to tweak any visual or gameplay setting ad
 
 ---
 
+## Step 63 — Architectural Brooklyn Bridge & Brooklyn DUMBO Skyline Overhaul (`?v=75`)
+- **What changed:**
+  - **Architectural Brooklyn Bridge (`js/world.js`):**
+    - Replaced opaque flat bridge side walls with low granite curbs + **open steel X-braced side trusses** (with invisible deck guardrails) revealing panoramic views of the East River ocean and bridges.
+    - Sculpted **twin Pointed Neo-Gothic Lancet Arches** inside both granite suspension towers (7-step corbelled granite voussoirs, limestone keystones, projecting vertical buttress pilasters, stepped caisson collars & tiered Neo-Gothic cornice crowns).
+    - Upgraded to **4 smooth 28-segment catenary main cables**, vertical suspender rods, and the **signature Brooklyn Bridge diagonal fan-stay cable web** radiating from both tower crowns down to the trusses.
+  - **Backsight Brooklyn DUMBO Warehouses & Layered Brooklyn Skyline (`js/world.js`):**
+    - Removed the flat horizontal yellow stripe slabs on all 3 DUMBO red-brick warehouses and replaced them with **`addDumboLoftWindows()`** (individual recessed cast-iron mullioned industrial loft windows, limestone sills & lintels, varied warm/neutral interior panes, plus rooftop brick bulkheads & cedar NYC water towers).
+    - Added a 12-building layered **Brooklyn Heights & Downtown Brooklyn skyline backdrop** behind DUMBO Waterfront Blvd (waterfront brick annexes, mid-rise stepped towers, modern glass high-rises, and a slender dark-bronze **Brooklyn Tower** spire silhouette framed straight through the Gothic arches, `?v=75`).
+- **Files touched:** `js/world.js`, `index.html`, `CHANGELOG.md`, `PROJECT_STATUS.md`, `TODO.md`, `README.md`, `GEMINI.md`.
+- **How to test:** Hard-refresh **http://127.0.0.1:8123/** (`Ctrl+Shift+R`, `?v=75`) and click **`Brooklyn Bridge Deck`** in the Jump List (`Golden` + `Clear` or `Rain`) — verified live at `55–57 FPS` with `0` console errors!
+
+---
+
 ## Step 62 — Rust Cargo Crates (`TEX.cargoCrate`, Library `src/lib.rs` & Binary `src/main.rs` 3D Crates, Workspace `Cargo.toml` Modal & 3F `cargo` CLI) (`?v=74`)
 - **What changed:**
   - **256×256 Rust Cargo Shipping Crate Texture & Catalog (`TEX.cargoCrate`, `CARGO_CRATE_CATALOG` in `js/graphics.js`, `js/main.js`):** Turned all 30 3D `lootCrates` across Lower Manhattan, NYSE, Fed Vault, B1 Subway, B2 Sewers, Café Bellini, QuantHQ & Brooklyn DUMBO into textured **Rust Cargo Crates** (`RUST CARGO` red stencil, golden `R` cog emblem, `Cargo.toml • CRATE`, `crates.io` barcode) with color-coded glowing top seals (**Amber** = Library `src/lib.rs`, **Cyan** = Binary `src/main.rs`, **Emerald** = Tier-3 Elite `crates.io`) and real crates (`rand`, `serde`, `chrono`, `thiserror`, `log`, `tokio`, `reqwest`, `clap`, `rayon`, `quant_feed`, `orderbook_cli`, `fix_parser`, `market_sim`, `quant_alpha`, `wallst_engine`, `nvda_tensor_rs`, `hft_router`, `fed_vault_crypto`, `dumbo_node`).
