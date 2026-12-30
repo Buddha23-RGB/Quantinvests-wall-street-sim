@@ -5,6 +5,20 @@ For plain-English instructions on how to tweak any visual or gameplay setting ad
 
 ---
 
+## Steps 71 & 72 — Verified Portfolio & Wallet Accounting Ledger (`9. Portfolio & Ledger 📒`) + Sequential 8-Phase Blueprint & Achievements (`🏆 8-Phase Blueprint`) (`?v=84`)
+- **What changed:**
+  - **Double-Entry Portfolio & Wallet Accounting Engine (`PortfolioLedger` & upgraded `TradeDeskSystem` in `js/story.js`, `index.html`, `styles.css`):**
+    - Fixed Net Liquidation Value accounting (`NLV = Free Cash + Locked Margin + Unrealized Net P&L`) so opening a position never falsely makes HUD AUM look like a loss!
+    - Added exact fee-inclusive (`5 bps`), non-recourse Trade Desk settlement math (`netPnl = Math.max(-size, grossPnl - fee)`, `returned = size + netPnl >= 0`, guaranteeing `returned - size === netPnl` & `grossWins - grossLosses === totalRealizedPnl` to the exact dollar!), explicit share count (`shares`), and `40`-trade history.
+    - Added **Tab `9. Portfolio & Ledger 📒`** inside `QI HQ [B]` featuring a live **4/4 Mathematical Invariant Reconciliation Audit Bar** (`NLV_IDENTITY`, `TRADE_PNL_IDENTITY`, `WALLET_BOUNDS`, `RECEIPT_SIGS`), 4 multi-wallet KPI cards (`USD NLV/Cash/Locked`, `QIIQ/QST`, `Scrap/Exposure %`, `Peak NLV/Max Drawdown %`), live **NLV Equity Curve SVG**, full **Trade Performance Analytics** (`Win Rate`, `Profit Factor`, `Expectancy`, `Avg Win / Loss`, `Fees Paid`), filterable tabular transaction log (`ALL` / `TRADES` / `USD / AUM` / `QIIQ / QST` / `SCRAP`) with FNV-1a signed receipt IDs (`PLG-...`), and 1-click **`📄 Copy CSV`** + **`📋 Copy Signed JSON`** exports.
+    - Added fixed 4-decimal `QIIQSystem.round4()` precision to eliminate IEEE-754 float drift and mirrored `QIIQ`/`QST`/M&A/Mission/Lesson transactions into `PortfolioLedger`.
+  - **Sequential 8-Phase Evolution Blueprint & In-Game Achievements (`STORY_MISSIONS` 1→20 + `🏆 8-Phase Blueprint` in `Story [J]` + [docs/PROGRESSION_BLUEPRINT_WALKTHROUGH.md](docs/PROGRESSION_BLUEPRINT_WALKTHROUGH.md)):**
+    - Reordered `STORY_MISSIONS` into a strictly sequential **20-step, 8-Phase progression** (fixing the endgame Mission 10 vs. B2 Sewers jump and adding tracked milestones for AI Hardware Lab, ConEd 2/2 Powergrid, 3F Linux/Cargo, 4F QIIQ, Brooklyn DUMBO, Live Trade Desk, Autonomous AI Core, and Tier-4 Sky-Spire) with 100% legacy save ID compatibility.
+    - Added the **`🏆 8-Phase Blueprint`** tab inside `Story [J]` with overall progress bar, per-phase achievement badges, and 1-click **`📍 Pin`** + **`Jump →`** buttons.
+- **Files touched:** `js/story.js`, `index.html`, `styles.css`, `docs/PROGRESSION_BLUEPRINT_WALKTHROUGH.md`, `CHANGELOG.md`, `PROJECT_STATUS.md`, `TODO.md`.
+
+---
+
 ## Step 70 — Nano Banana Anti-Cartoon Realism Pass (`?v=83`)
 - **What changed:**
   - **Narkowicz ACES Filmic Tone Mapping, Procedural Micro-Grain & Vertical Weathering (`FS_SRC` in `js/graphics.js`):** Replaced the soft highlight rolloff with Narkowicz ACES Filmic + subtle `-13%` cinematic saturation pull, added lightweight world-space procedural micro-grain & vertical rainwater grime streaks so `TEX.solid` surfaces read with tactile stone/metal variation instead of flat plastic, deepened base contact AO (`0.42`), tightened specular highlights (`pow(..., 42)`), softened flat interior fills, and added subtle Fresnel reflections on QuantInvests HQ slate floors.

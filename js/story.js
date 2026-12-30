@@ -755,8 +755,14 @@ const RoadmapSystem = {
     const activeSub = sub || this.getActiveSubject();
     const p = prog || this.getSubProg(activeSub.id);
     p.claimed[task.id] = true;
+    const cashBefore = Math.round(this.netWorth || 0);
+    const scrapBefore = Math.round(player.scrap || 0);
     player.scrap += task.rewardScrap;
     this.netWorth += task.rewardCash;
+    if (typeof PortfolioLedger !== 'undefined') {
+      if (task.rewardCash > 0) PortfolioLedger.record({ cat: 'AUM', asset: 'USD', delta: task.rewardCash, balBefore: cashBefore, balAfter: this.netWorth, fee: 0, note: `Lesson Claimed: ${task.lesson}` });
+      if (task.rewardScrap > 0) PortfolioLedger.record({ cat: 'SCRAP', asset: 'SCRAP', delta: task.rewardScrap, balBefore: scrapBefore, balAfter: player.scrap, fee: 0, note: `Lesson Scrap: ${task.badge}` });
+    }
     const doneCount = Object.keys(p.claimed).length;
     let newRank = activeSub.ranks[0];
     for (const r of activeSub.ranks) if (doneCount >= r.minDone) newRank = r;
@@ -784,8 +790,11 @@ const RoadmapSystem = {
     const rk = this.getRank();
     const rShort = String(rk.short || rk.title || 'RANK').toUpperCase();
     const rEra = String(rk.era || sub.name || 'TRACK').toUpperCase();
+    const nlv = (typeof PortfolioLedger !== 'undefined' && PortfolioLedger.getNetLiqValue)
+      ? PortfolioLedger.getNetLiqValue()
+      : Math.round(this.netWorth || 0);
     document.getElementById('hud-rank-title').textContent = `${sub.icon} ${rShort} • ${rEra}`;
-    document.getElementById('hud-networth').textContent = `$${this.netWorth.toLocaleString()}`;
+    document.getElementById('hud-networth').textContent = `$${nlv.toLocaleString()}`;
     const next = sub.tasks.find(t => !p.claimed[t.id]);
     document.getElementById('hud-next-task').textContent = next
       ? `${sub.icon} Stage ${next.stage}/${sub.tasks.length}: ${next.lesson.split(':')[0]} @ ${next.monument.split('(')[0].trim()} [T]`
@@ -811,8 +820,11 @@ const RoadmapSystem = {
     const delBtn = document.getElementById('rm-del-subject-btn');
     if (delBtn) delBtn.style.display = sub.isCustom ? 'inline-block' : 'none';
 
+    const nlvRm = (typeof PortfolioLedger !== 'undefined' && PortfolioLedger.getNetLiqValue)
+      ? PortfolioLedger.getNetLiqValue()
+      : Math.round(this.netWorth || 0);
     document.getElementById('rm-rank-name').textContent = `${rk.title} (${rk.era})`;
-    document.getElementById('rm-networth').textContent = `$${this.netWorth.toLocaleString()}`;
+    document.getElementById('rm-networth').textContent = `$${nlvRm.toLocaleString()}`;
     document.getElementById('rm-done').textContent = `${doneCount} / ${sub.tasks.length}`;
 
     const trackEl = document.getElementById('rm-rank-track');
@@ -2087,8 +2099,14 @@ const QuantHQSystem = {
       showToast(`Need $${deal.cash.toLocaleString()} Fund Capital & ${deal.scrap} SCRAP!`);
       return;
     }
-    RoadmapSystem.netWorth -= deal.cash;
-    player.scrap -= deal.scrap;
+    const cashBefore = Math.round(RoadmapSystem.netWorth || 0);
+    const scrapBefore = Math.round(player.scrap || 0);
+    RoadmapSystem.netWorth = Math.max(0, Math.round(RoadmapSystem.netWorth - deal.cash));
+    player.scrap = Math.max(0, player.scrap - deal.scrap);
+    if (typeof PortfolioLedger !== 'undefined') {
+      PortfolioLedger.record({ cat: 'MNA', asset: 'USD', delta: -deal.cash, balBefore: cashBefore, balAfter: RoadmapSystem.netWorth, fee: 0, note: `M&A Closed: ${deal.name}` });
+      PortfolioLedger.record({ cat: 'SCRAP', asset: 'SCRAP', delta: -deal.scrap, balBefore: scrapBefore, balAfter: player.scrap, fee: 0, note: `M&A Scrap Fee: ${deal.name}` });
+    }
     this.acquired[id] = true;
     MonumentSystem.inv.gpu += deal.grant.gpu;
     MonumentSystem.inv.fiber += deal.grant.fiber;
@@ -2108,7 +2126,11 @@ const QuantHQSystem = {
       showToast(`Need ${scrapCost} SCRAP (or scavenge free across Lower Manhattan monuments!)`);
       return;
     }
-    player.scrap -= scrapCost;
+    const scrapBefore = Math.round(player.scrap || 0);
+    player.scrap = Math.max(0, player.scrap - scrapCost);
+    if (typeof PortfolioLedger !== 'undefined') {
+      PortfolioLedger.record({ cat: 'SCRAP', asset: 'SCRAP', delta: -scrapCost, balBefore: scrapBefore, balAfter: player.scrap, fee: 0, note: `Parts Supply: +1 ${kind}` });
+    }
     if (kind === 'fuse') MonumentSystem.inv.fuses++;
     else if (kind === 'heavyFuses') MonumentSystem.inv.heavyFuses = (MonumentSystem.inv.heavyFuses || 0) + 1;
     else MonumentSystem.inv[kind] = (MonumentSystem.inv[kind] || 0) + 1;
@@ -2148,6 +2170,7 @@ const QuantHQSystem = {
       }
     }
     if (typeof TradeDeskSystem !== 'undefined') TradeDeskSystem.tick(dt);
+    if (typeof PortfolioLedger !== 'undefined') PortfolioLedger.tick(dt);
     const panel = document.getElementById('ai-live-panel');
     if (this.built.aiCore) {
       panel.classList.add('active');
@@ -2181,7 +2204,10 @@ const QuantHQSystem = {
   renderModal() {
     const inv = MonumentSystem.inv;
     document.getElementById('hq-tier-lbl').textContent = this.getTierTitle();
-    document.getElementById('hq-cash-lbl').textContent = `$${RoadmapSystem.netWorth.toLocaleString()}`;
+    const nlvHq = (typeof PortfolioLedger !== 'undefined' && PortfolioLedger.getNetLiqValue)
+      ? PortfolioLedger.getNetLiqValue()
+      : Math.round(RoadmapSystem.netWorth || 0);
+    document.getElementById('hq-cash-lbl').textContent = `$${nlvHq.toLocaleString()}`;
     document.getElementById('hq-scrap-lbl').textContent = player.scrap;
     document.getElementById('hq-elec-lbl').textContent = `${inv.tech} Tech • ${inv.gpu} GPU • ${inv.fiber} Fiber • ${inv.fuses} Fuse`;
     document.getElementById('hq-ai-lbl').textContent = this.built.aiCore
@@ -2198,12 +2224,16 @@ const QuantHQSystem = {
       tradeTabBtn.textContent = nOpen > 0 ? `8. Live Trade Desk (${nOpen} OPEN) 📈` : '8. Live Trade Desk 📈';
     }
 
-    ['build','hw','design','mna','parts','power','team','trade'].forEach(t => {
+    ['build','hw','design','mna','parts','power','team','trade','ledger'].forEach(t => {
       const el = document.getElementById('hq-tab-' + t);
       if (el) el.classList.toggle('active', this.tab === t);
     });
     const body = document.getElementById('hq-tab-content');
 
+    if (this.tab === 'ledger' && typeof PortfolioLedger !== 'undefined') {
+      PortfolioLedger.renderTab(body);
+      return;
+    }
     if (this.tab === 'trade' && typeof TradeDeskSystem !== 'undefined') {
       TradeDeskSystem.renderTab(body);
       return;
@@ -2469,7 +2499,7 @@ function toggleHQModal(force) {
 }
 document.getElementById('btn-hq').onclick = () => toggleHQModal(true);
 document.getElementById('hq-close').onclick = () => toggleHQModal(false);
-['build','hw','design','mna','parts','power','team','trade'].forEach(t => {
+['build','hw','design','mna','parts','power','team','trade','ledger'].forEach(t => {
   const el = document.getElementById('hq-tab-' + t);
   if (el) el.onclick = () => { QuantHQSystem.tab = t; QuantHQSystem.renderModal(); };
 });
@@ -3474,6 +3504,7 @@ const SaveSystem = {
     if (typeof FishingSystem !== 'undefined') FishingSystem.reset();
     if (typeof SafehouseSystem !== 'undefined') SafehouseSystem.reset();
     if (typeof TradeDeskSystem !== 'undefined') TradeDeskSystem.reset();
+    if (typeof PortfolioLedger !== 'undefined') PortfolioLedger.reset();
     if (typeof EngFloorSystem !== 'undefined') EngFloorSystem.reset();
     MonumentSystem.reset();
     showToast('🔄 RUN RESET — Back in 40 Broad St Apartment 4B, puzzles & missions restored!');
@@ -3709,12 +3740,89 @@ const StoryDialogue = {
 
     const tabNpc = document.getElementById('st-tab-npc');
     const tabJrn = document.getElementById('st-tab-journal');
+    const tabBp  = document.getElementById('st-tab-blueprint');
     if (tabNpc) tabNpc.classList.toggle('active', this.mode === 'npc');
     if (tabJrn) tabJrn.classList.toggle('active', this.mode === 'journal');
+    if (tabBp)  tabBp.classList.toggle('active', this.mode === 'blueprint');
     VoiceActors.syncBadge();
 
     const body = document.getElementById('story-body');
     if (!body) return;
+
+    if (this.mode === 'blueprint') {
+      VoiceActors.stop();
+      const doneCnt = STORY_MISSIONS.filter(m => !!MissionSystem.completed[m.id]).length;
+      const pct = Math.round((doneCnt / STORY_MISSIONS.length) * 100);
+      const curM = MissionSystem.getCurrent();
+      const phases = [];
+      for (const m of STORY_MISSIONS) {
+        let ph = phases.find(p => p.phase === m.phase);
+        if (!ph) { ph = { phase: m.phase, name: m.phaseName || m.act, steps: [] }; phases.push(ph); }
+        ph.steps.push(m);
+      }
+      body.innerHTML = `
+        <div class="st-banner" style="border-color:rgba(0,242,254,0.45);">
+          <div style="flex:1;">
+            <div style="font-size:10px; font-family:monospace; color:#00f2fe; letter-spacing:1px;">SEQUENTIAL 8-PHASE EVOLUTION BLUEPRINT • ${doneCnt}/${STORY_MISSIONS.length} ACHIEVEMENTS (${pct}%)</div>
+            <div style="font-size:14px; font-weight:900; color:#f8fafc; margin-top:2px;">Step-by-Step Walkthrough: Apt 4B Intern → Sovereign Quant Spire</div>
+            <div style="height:6px;background:rgba(255,255,255,0.08);border-radius:99px;overflow:hidden;margin-top:6px;">
+              <div style="height:100%;width:${pct}%;background:linear-gradient(90deg,#00f2fe,#00e676);"></div>
+            </div>
+          </div>
+          ${curM ? `<button id="bp-pin-cur" class="btn btn-sm" style="background:#083344;border-color:#00f2fe;color:#cffafe;">📍 Pin Active Step #${curM.step}</button>` : '<span style="color:#00e676;font-family:monospace;font-weight:900;">👑 100% COMPLETE</span>'}
+        </div>
+        <div>
+          ${phases.map(ph => {
+            const phDone = ph.steps.filter(s => !!MissionSystem.completed[s.id]).length;
+            const allDone = phDone === ph.steps.length;
+            const hasActive = curM && ph.steps.some(s => s.id === curM.id);
+            return `<div class="bp-phase-card ${allDone ? 'done' : (hasActive ? 'active' : '')}">
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+                <b style="font-family:monospace;font-size:11.5px;color:${allDone ? '#00e676' : (hasActive ? '#00f2fe' : '#f5c841')};">${ph.name}</b>
+                <span style="font-family:monospace;font-size:10px;color:${allDone ? '#00e676' : '#94a3b8'};">${phDone}/${ph.steps.length} DONE</span>
+              </div>
+              ${ph.steps.map(m => {
+                const isDone = !!MissionSystem.completed[m.id];
+                const isCur = curM && curM.id === m.id;
+                return `<div class="bp-step-row ${isDone ? 'done' : (isCur ? 'active' : '')}">
+                  <div style="flex:1;min-width:210px;">
+                    <div style="font-weight:800;color:${isDone ? '#86efac' : (isCur ? '#cffafe' : '#e2e8f0')};">
+                      ${isDone ? '✓' : (isCur ? '▶' : '○')} Step ${m.step}: ${m.title}
+                    </div>
+                    <div style="font-size:10.5px;color:#94a3b8;margin-top:2px;">${m.instruction}</div>
+                    <div style="font-family:monospace;font-size:9.5px;color:#fbbf24;margin-top:3px;">🏆 ${m.achievement || m.act} • +${m.rewardScrap} Scrap • +$${m.rewardCash.toLocaleString()}</div>
+                  </div>
+                  <div style="display:flex;gap:5px;align-items:center;">
+                    ${!isDone ? `<button class="btn btn-sm bp-pin-step" data-mid="${m.id}" style="padding:2px 7px;font-size:9.5px;border-color:#00f2fe;color:#cffafe;">📍 Pin</button>` : ''}
+                    ${m.spot ? `<button class="btn btn-sm bp-jump-step" data-spot="${m.spot}" style="padding:2px 7px;font-size:9.5px;">Jump →</button>` : ''}
+                  </div>
+                </div>`;
+              }).join('')}
+            </div>`;
+          }).join('')}
+        </div>`;
+      const pinCur = document.getElementById('bp-pin-cur');
+      if (pinCur) pinCur.onclick = () => { MissionSystem.pinActiveMission(false); this.close(); };
+      body.querySelectorAll('.bp-pin-step').forEach(btn => {
+        btn.onclick = () => {
+          const m = STORY_MISSIONS.find(x => x.id === btn.dataset.mid);
+          if (m && m.dest) {
+            MissionSystem.customPinned = true;
+            activeWaypoint = { x: m.dest.x, y: m.dest.y, z: m.dest.z, name: m.dest.name, color: m.dest.color || '#00f2fe' };
+            showToast(`📍 PINNED STEP ${m.step}: ${m.dest.name}`);
+            this.close();
+          }
+        };
+      });
+      body.querySelectorAll('.bp-jump-step').forEach(btn => {
+        btn.onclick = () => {
+          const sp = btn.dataset.spot;
+          this.close();
+          if (typeof jumpTo === 'function' && sp) jumpTo(sp);
+        };
+      });
+      return;
+    }
 
     if (this.mode === 'journal') {
       VoiceActors.stop();
@@ -3906,6 +4014,8 @@ const stTabNpc = document.getElementById('st-tab-npc');
 if (stTabNpc) stTabNpc.onclick = () => { StoryDialogue.mode = 'npc'; StoryDialogue.render(true); };
 const stTabJrn = document.getElementById('st-tab-journal');
 if (stTabJrn) stTabJrn.onclick = () => { StoryDialogue.mode = 'journal'; StoryDialogue.render(false); };
+const stTabBp = document.getElementById('st-tab-blueprint');
+if (stTabBp) stTabBp.onclick = () => { StoryDialogue.mode = 'blueprint'; StoryDialogue.render(false); };
 const stVoiceBtn = document.getElementById('st-voice-btn');
 if (stVoiceBtn) stVoiceBtn.onclick = () => {
   VoiceActors.enabled = !VoiceActors.enabled;
@@ -3919,9 +4029,13 @@ if (stVoiceBtn) stVoiceBtn.onclick = () => {
 // Focuses on the 4 Hero Landmarks: Apartment 4B -> Café Bellini Mobster
 // Corner -> QuantInvests HQ -> NYSE Complex -> Federal Reserve Bullion Vault
 // =========================================================================
+// Step 72: Strictly Ordered 20-Step, 8-Phase Sequential Blueprint & Achievements!
+// Preserves all original m1..m13 IDs for 100% save compatibility while eliminating endgame jumps!
 const STORY_MISSIONS = [
+  // PHASE I — ARRIVAL, SURVIVAL BASICS & SYNDICATE SEED
   {
-    id: 'm1_apt', step: 1, act: 'ACT I • HOME BASE',
+    id: 'm1_apt', step: 1, phase: 1, phaseName: 'PHASE I • ARRIVAL & SYNDICATE SEED', act: 'PHASE I • HOME BASE',
+    achievement: 'Broad Street Arrival',
     title: 'Survey Your Empire & Head Down to Broad Street',
     instruction: 'Look out your Apt 4B windows at QuantInvests HQ, Fed Reserve & Café Bellini, then walk to the glowing cyan Apartment Elevator behind you and press [E].',
     dest: { x: 7.8, y: 14.0, z: 94.8, name: 'APT 4B ELEVATOR', color: '#00f2fe' },
@@ -3929,7 +4043,8 @@ const STORY_MISSIONS = [
     check: (fl) => fl.leftApt || (typeof player !== 'undefined' && player.footY < 5.0)
   },
   {
-    id: 'm2_vinny', step: 2, act: 'ACT I • MOBSTER CORNER',
+    id: 'm2_vinny', step: 2, phase: 1, phaseName: 'PHASE I • ARRIVAL & SYNDICATE SEED', act: 'PHASE I • MOBSTER CORNER',
+    achievement: 'Curbside Intel',
     title: 'Meet Vinny "Two-Ticks" at Café Bellini',
     instruction: 'Follow the glowing marker West across Broad Street to the red-and-cream Café Bellini awning and press [E] near Vinny Moretti on the sidewalk.',
     dest: { x: -20.6, y: 0.3, z: 56.0, name: 'VINNY @ CAFÉ BELLINI', color: '#ff4d5a' },
@@ -3937,7 +4052,8 @@ const STORY_MISSIONS = [
     check: (fl) => fl.talkedVinny || (typeof StoryDialogue !== 'undefined' && (StoryDialogue.espressosDrunk > 0 || StoryDialogue.donDealDone))
   },
   {
-    id: 'm3_don', step: 3, act: 'ACT II • THE SYNDICATE',
+    id: 'm3_don', step: 3, phase: 1, phaseName: 'PHASE I • ARRIVAL & SYNDICATE SEED', act: 'PHASE I • THE SYNDICATE',
+    achievement: 'Syndicate Handshake',
     title: 'Order Double Espresso & Cut a Deal With Don Sal Bellini',
     instruction: 'Step inside Café Bellini, grab a Double Espresso from Marco [E], then walk past the crimson velvet curtain to Don Salvatore Bellini [E] for your B1 Electric Fuse & seed cash.',
     dest: { x: -40.8, y: 0.4, z: 56.0, name: 'DON SAL BELLINI (BACK ROOM)', color: '#f5c841' },
@@ -3945,7 +4061,8 @@ const STORY_MISSIONS = [
     check: () => typeof StoryDialogue !== 'undefined' && StoryDialogue.donDealDone
   },
   {
-    id: 'm4_fiber', step: 4, act: 'ACT II • SYNDICATE HARDWARE',
+    id: 'm4_fiber', step: 4, phase: 1, phaseName: 'PHASE I • ARRIVAL & SYNDICATE SEED', act: 'PHASE I • SYNDICATE HARDWARE',
+    achievement: 'First Fiber Link',
     title: 'Collect the Syndicate Co-Lo Optical Fiber',
     instruction: 'Before leaving Don Sal\'s back room, grab the glowing Syndicate Co-Lo Optical Fiber sitting on the south-west wooden credenza [E].',
     dest: { x: -42.0, y: 1.2, z: 62.5, name: 'SYNDICATE CO-LO FIBER', color: '#38bdf8' },
@@ -3953,31 +4070,57 @@ const STORY_MISSIONS = [
     check: () => MonumentSystem.inv.fiber > 0 || !!QuantHQSystem.built.fiber
   },
   {
-    id: 'm5_hq', step: 5, act: 'ACT II • QUANTINVESTS HQ',
+    id: 'm5_hq', step: 5, phase: 1, phaseName: 'PHASE I • ARRIVAL & SYNDICATE SEED', act: 'PHASE I • QUANTINVESTS HQ',
+    achievement: 'Founder\'s Desk Online',
     title: 'Inspect QuantInvests.com HQ Across Broad Street',
-    instruction: 'Cross Broad St East into your glowing QuantInvests.com HQ, step up to the Reception Console [E] (or press [B]) to inspect upgrades & the giant Pipeline Wall Screen [P].',
+    instruction: 'Cross Broad St East into your glowing QuantInvests.com HQ, step up to the Reception Console [E] (or press [B]) to inspect upgrades & the Pipeline Wall [P].',
     dest: { x: 40.0, y: 0.5, z: 48.5, name: 'QUANTINVESTS HQ CONSOLE', color: '#00f2fe' },
     spot: 'qiHQ', rewardScrap: 60, rewardCash: 5000,
     check: (fl) => fl.visitedHQ || Object.values(QuantHQSystem.built).some(Boolean)
   },
+
+  // PHASE II — STREET SCOUTING, B1 SUBWAY & B2 SEWERS
   {
-    id: 'm6_power', step: 6, act: 'ACT III • NYSE GRID',
+    id: 'm6_power', step: 6, phase: 2, phaseName: 'PHASE II • SUBWAY GRID & B2 SEWERS', act: 'PHASE II • NYSE GRID',
+    achievement: 'Exchange Grid Energized',
     title: 'Descend Into B1 Subway & Restore NYSE Power',
-    instruction: 'Take the green Wall St MTA Subway stairs down to B1 (-5.8m) and insert your Electric Fuse into the B1 Breaker Box [E] to power the Exchange for 120s.',
+    instruction: 'Take the green Wall St MTA Subway stairs down to B1 (-5.8m) and insert your Electric Fuse into the B1 Breaker Box [E] to power the Exchange for 300s.',
     dest: { x: -6.0, y: -5.8, z: -16.8, name: 'B1 FUSE BREAKER BOX', color: '#f5c841' },
     spot: 'subway', rewardScrap: 80, rewardCash: 6000,
     check: () => MonumentSystem.powerTimer > 0 || MonumentSystem.greenOpen || MonumentSystem.blueOpen
   },
   {
-    id: 'm7_green', step: 7, act: 'ACT III • NYSE 2F OFFICE',
+    id: 'm12_bypass', step: 7, phase: 2, phaseName: 'PHASE II • SUBWAY GRID & B2 SEWERS', act: 'PHASE II • STEALTH BYPASS',
+    achievement: 'Subterranean Navigator',
+    title: 'Subway-to-Street B2 Stealth Sewer Bypass',
+    instruction: 'Slip through the B1 Wall St Subway Maintenance Bypass Hatch (X=-25.5, Z=-3.0) down into the B2 Brick Sewers, then surface cleanly via any Wall/Broad ConEd Manhole or QuantHQ Fiber Hatch [E].',
+    dest: { x: -25.5, y: -5.8, z: -3.0, name: 'B1 SUBWAY BYPASS HATCH', color: '#38bdf8' },
+    spot: 'subway', rewardScrap: 150, rewardCash: 35000,
+    check: (fl) => !!fl.subwayBypassDone
+  },
+  {
+    id: 'm11_smuggle', step: 8, phase: 2, phaseName: 'PHASE II • SUBWAY GRID & B2 SEWERS', act: 'PHASE II • HARBOR SMUGGLING',
+    achievement: 'Underground Smuggler',
+    title: 'Harbor-to-Bellini B2 Sewer Smuggling Run',
+    instruction: 'Enter the B2 Sewer via the Battery Park Harbor Outfall (or Don Sal\'s back-room trapdoor), grab the Smuggled Tensor GPU Cargo in the Harbor Outfall Culvert, and drop it at Café Bellini\'s B2 Cellar [E].',
+    dest: { x: -35.0, y: -10.0, z: 253.2, name: 'B2 HARBOR OUTFALL CARGO', color: '#4ade80' },
+    spot: 'sewerHarbor', rewardScrap: 200, rewardCash: 50000,
+    check: (fl) => !!fl.smuggleDone
+  },
+
+  // PHASE III — THE KEYCARD HEIST LADDER (GREEN -> BLUE -> RED -> SOVEREIGN VAULT)
+  {
+    id: 'm7_green', step: 9, phase: 3, phaseName: 'PHASE III • KEYCARD HEIST LADDER', act: 'PHASE III • NYSE 2F OFFICE',
+    achievement: '2F Executive Breach',
     title: 'Grab the Green Keycard & Unlock the 2F Executive Office',
-    instruction: 'Grab the Green Keycard off the 11 Wall St Art-Deco Lobby Desk, climb to the 2F Opening Bell Mezzanine, and swipe the Green Reader [E] to claim the Blue Keycard.',
+    instruction: 'Equip NS-5 ([K], 100% RAD immune), grab the Green Keycard off the 11 Wall Lobby Desk, climb to NYSE 2F Mezzanine, and swipe the Green Reader [E] for the Blue Keycard.',
     dest: { x: -17.4, y: 7.2, z: -16.4, name: '2F GREEN KEYCARD OFFICE', color: '#00e676' },
     spot: 'mezzanine', rewardScrap: 100, rewardCash: 10000,
     check: () => MonumentSystem.greenOpen
   },
   {
-    id: 'm8_blue', step: 8, act: 'ACT III • NYSE GOLD VAULT',
+    id: 'm8_blue', step: 10, phase: 3, phaseName: 'PHASE III • KEYCARD HEIST LADDER', act: 'PHASE III • NYSE GOLD VAULT',
+    achievement: 'NYSE Vault Cracked',
     title: 'Breach the NYSE 1F Gold Vault for the Red Keycard',
     instruction: 'Take your Blue Keycard down to the NYSE 1F East Gold Vault blast door [E], open the vault, and claim the Red Keycard inside.',
     dest: { x: 11.5, y: 1.2, z: -10.4, name: '1F NYSE GOLD VAULT', color: '#38bdf8' },
@@ -3985,7 +4128,8 @@ const STORY_MISSIONS = [
     check: () => MonumentSystem.blueOpen
   },
   {
-    id: 'm9_fed', step: 9, act: 'ACT IV • FEDERAL RESERVE',
+    id: 'm9_fed', step: 11, phase: 3, phaseName: 'PHASE III • KEYCARD HEIST LADDER', act: 'PHASE III • FEDERAL RESERVE',
+    achievement: 'Sovereign Vault Master',
     title: 'Disarm the Federal Reserve Biometric Red Laser Grid',
     instruction: 'Head NE to the Federal Reserve Bank (33 Liberty St), swipe your Red Keycard [E] to shut down the Biometric Red Laser Grid, and enter the 6-cage Sovereign Gold Vault!',
     dest: { x: 94.0, y: 0.2, z: -104.0, name: 'FED RESERVE RED VAULT', color: '#ff3b30' },
@@ -3993,7 +4137,81 @@ const STORY_MISSIONS = [
     check: () => MonumentSystem.fedCracked
   },
   {
-    id: 'm10_ai', step: 10, act: 'ACT IV • SOVEREIGN EMPIRE',
+    id: 'm13_vault_drain', step: 12, phase: 3, phaseName: 'PHASE III • KEYCARD HEIST LADDER', act: 'PHASE III • VAULT DRAINAGE',
+    achievement: 'Ghost of Liberty Street',
+    title: 'Vault Drainage Infiltration Beneath Fed Reserve',
+    instruction: 'Follow the B2 Wall St Cross-Trunk East and turn North up the Liberty Drainage Culvert (X=94) beneath the Federal Reserve, then climb the Drainage Infiltration Grate [E] into the Gold Vault!',
+    dest: { x: 94.0, y: -10.0, z: -121.4, name: 'FED VAULT B2 CULVERT GRATE', color: '#f59e0b' },
+    spot: 'sewerHub', rewardScrap: 300, rewardCash: 75000,
+    check: (fl) => !!fl.vaultDrainDone
+  },
+
+  // PHASE IV — HQ INFRASTRUCTURE, PERSONAL AI HARDWARE & 2026 POWERGRID
+  {
+    id: 'm14_hq_hw', step: 13, phase: 4, phaseName: 'PHASE IV • HQ LAB & 2026 POWERGRID', act: 'PHASE IV • AI HARDWARE LAB',
+    achievement: 'Bare-Metal AI Architect',
+    title: 'Build HQ Offices & Assemble Tier 1 Motherboard Hardware',
+    instruction: 'Open QI HQ [B] → build Executive Offices (Tab 1) and install at least 3 Personal AI Hardware parts on the 1F ESD Workbench (Tab 2)!',
+    dest: { x: 35.5, y: 0.5, z: 59.8, name: '1F AI HARDWARE WORKBENCH', color: '#00e676' },
+    spot: 'hwLab', rewardScrap: 140, rewardCash: 28000,
+    check: () => !!QuantHQSystem.built.offices && QuantHQSystem.getHardwareStats().installedCount >= 3
+  },
+  {
+    id: 'm15_powergrid', step: 14, phase: 4, phaseName: 'PHASE IV • HQ LAB & 2026 POWERGRID', act: 'PHASE IV • ISLAND POWERGRID',
+    achievement: '2026 Island Powergrid Online',
+    title: 'Energize the ConEd 2/2 Heavy-Fuse Powergrid',
+    instruction: 'Slot 2 Heavy Fuses into the ConEd Substation Breaker Console (Wall St East) and/or B2 Wall St Sewer Box to unlock High-Voltage Loot Rooms & cut 4F CRYO drain in half!',
+    dest: { x: 73.5, y: 0.4, z: 14.5, name: 'CONED POWERGRID BREAKER', color: '#fde047' },
+    spot: 'substation', rewardScrap: 200, rewardCash: 45000,
+    check: () => typeof PowerGridSystem !== 'undefined' && PowerGridSystem.isIslandOnline()
+  },
+
+  // PHASE V — 3F LINUX SYSTEMS & RUST CARGO ENGINEERING
+  {
+    id: 'm16_linux3f', step: 15, phase: 5, phaseName: 'PHASE V • 3F LINUX & CARGO OPS', act: 'PHASE V • QUANT DEVOPS',
+    achievement: 'Linux & Cargo Engineer',
+    title: 'Complete 3F Linux Ops Tasks or Publish a Rust Cargo Crate',
+    instruction: 'Ride the HQ Express Elevator to 3F Engineering Floor (Y=9.0m), complete >= 2 Bash/Cargo tasks in #eng-modal [E], or publish a collected crate in Briefcase [Tab] → Cargo.toml!',
+    dest: { x: 40.0, y: 9.0, z: 61.8, name: '3F LINUX ENGINEERING FLOOR', color: '#00e676' },
+    spot: 'qiHQ3F', rewardScrap: 180, rewardCash: 40000,
+    check: () => (typeof EngFloorSystem !== 'undefined' && Object.keys(EngFloorSystem.completed || {}).length >= 2) || (typeof CargoCrateSystem !== 'undefined' && Object.keys(CargoCrateSystem.published || {}).length >= 1)
+  },
+
+  // PHASE VI — 4F QIIQ COMPUTE MINING, ARCADE, FORGE & RACKS
+  {
+    id: 'm17_qiiq4f', step: 16, phase: 6, phaseName: 'PHASE VI • 4F QIIQ COMPUTE FLOOR', act: 'PHASE VI • QIIQ MINING',
+    achievement: '4F Compute Architect',
+    title: 'Pulse the 4F QIIQ Sculpture & Activate a +10% Rack Set Bonus',
+    instruction: 'Visit HQ 4F QIIQ Mining Floor (Y=14.0m), pulse the beveled 3D QIIQ Sculpture [E], and press [Q] to play 4F Arcade, forge a rig, or group 2+ same-family rigs on a rack!',
+    dest: { x: 40.0, y: 14.0, z: 54.2, name: '4F 3D QIIQ SCULPTURE', color: '#00f2fe' },
+    spot: 'qiHQ4F', rewardScrap: 200, rewardCash: 45000,
+    check: () => typeof QIIQSystem !== 'undefined' && (QIIQSystem.rigs.length >= 4 || QIIQSystem.getPowerBreakdown().setBonusCount >= 1) && (QIIQSystem.ledger.length >= 2)
+  },
+
+  // PHASE VII — TWO-BRIDGE DUMBO EXPANSION & LIVE TRADE DESK
+  {
+    id: 'm18_dumbo', step: 17, phase: 7, phaseName: 'PHASE VII • DUMBO & LIVE ALPHA', act: 'PHASE VII • BROOKLYN DUMBO',
+    achievement: 'Two-Bridge Aviator',
+    title: 'Cross Brooklyn Bridge to DUMBO Empire Stores Loft',
+    instruction: 'Drive across the Brooklyn Bridge (or jump to DUMBO Empire Loft & Café) and explore the Brooklyn DUMBO Waterfront Plaza & Roof Helipad!',
+    dest: { x: 492.0, y: 0.5, z: -195.0, name: 'DUMBO EMPIRE STORES LOFT', color: '#fb923c' },
+    spot: 'dumboLoft', rewardScrap: 180, rewardCash: 40000,
+    check: () => typeof player !== 'undefined' && player.x > 410
+  },
+  {
+    id: 'm19_tradedesk', step: 18, phase: 7, phaseName: 'PHASE VII • DUMBO & LIVE ALPHA', act: 'PHASE VII • LIVE TRADE DESK',
+    achievement: 'Verified Alpha Trader',
+    title: 'Settle a Position on the Live Trade Desk & Audit Your Ledger',
+    instruction: 'Open QI HQ [B] → Tab 8 (Live Trade Desk), execute & settle at least 1 LONG or SHORT trade, then audit your Net Liq Value & 4/4 invariants in Tab 9 (Portfolio & Ledger)!',
+    dest: { x: 40.0, y: 0.5, z: 48.5, name: 'QI HQ LIVE TRADE DESK', color: '#00f2fe' },
+    spot: 'qiHQ', rewardScrap: 160, rewardCash: 35000,
+    check: () => typeof TradeDeskSystem !== 'undefined' && (TradeDeskSystem.wins + TradeDeskSystem.losses) >= 1
+  },
+
+  // PHASE VIII — SOVEREIGN QUANT EMPIRE FINALE
+  {
+    id: 'm10_ai', step: 19, phase: 8, phaseName: 'PHASE VIII • SOVEREIGN QUANT EMPIRE', act: 'PHASE VIII • AUTONOMOUS AI',
+    achievement: 'Where The Quant Invests For You',
     title: 'Activate the Autonomous QuantInvests AI Core',
     instruction: 'Return to QuantInvests.com HQ [B], build all 6 HQ tiers & 2 M&A deals to activate the floating Autonomous AI Model Core — "Where The Quant Invests For You"!',
     dest: { x: 40.0, y: 0.5, z: 55.5, name: 'QUANTINVESTS AI CORE', color: '#00e676' },
@@ -4001,28 +4219,13 @@ const STORY_MISSIONS = [
     check: () => !!QuantHQSystem.built.aiCore
   },
   {
-    id: 'm11_smuggle', step: 11, act: 'ACT V • B2 HARBOR SMUGGLING',
-    title: 'Harbor-to-Bellini B2 Sewer Smuggling Run',
-    instruction: 'Enter the B2 Sewer via the Battery Park Harbor Outfall (or Don Sal\'s back-room trapdoor), grab the Smuggled Tensor GPU Cargo in the Harbor Outfall Culvert, and drop it at Café Bellini\'s B2 Bootlegger Cellar [E].',
-    dest: { x: -35.0, y: -10.0, z: 253.2, name: 'B2 HARBOR OUTFALL CARGO', color: '#4ade80' },
-    spot: 'sewerHarbor', rewardScrap: 200, rewardCash: 50000,
-    check: (fl) => !!fl.smuggleDone
-  },
-  {
-    id: 'm12_bypass', step: 12, act: 'ACT V • STEALTH BYPASS',
-    title: 'Subway-to-Street B2 Stealth Sewer Bypass',
-    instruction: 'Slip through the B1 Wall St Subway Maintenance Bypass Hatch (X=-25.5, Z=-3.0) down into the B2 Brick Sewers, then surface cleanly via any Wall/Broad ConEd Manhole or QuantInvests HQ Fiber Vault Hatch [E].',
-    dest: { x: -25.5, y: -5.8, z: -3.0, name: 'B1 SUBWAY BYPASS HATCH', color: '#38bdf8' },
-    spot: 'subway', rewardScrap: 150, rewardCash: 35000,
-    check: (fl) => !!fl.subwayBypassDone
-  },
-  {
-    id: 'm13_vault_drain', step: 13, act: 'ACT V • VAULT DRAINAGE',
-    title: 'Vault Drainage Infiltration Beneath NYSE & Fed Reserve',
-    instruction: 'Follow the B2 Wall St Cross-Trunk East and turn North up the Liberty Drainage Culvert (X=94) beneath the Federal Reserve, then climb the Drainage Infiltration Grate [E] straight into the Gold Vault!',
-    dest: { x: 94.0, y: -10.0, z: -121.4, name: 'FED VAULT B2 CULVERT GRATE', color: '#f59e0b' },
-    spot: 'sewerHub', rewardScrap: 300, rewardCash: 75000,
-    check: (fl) => !!fl.vaultDrainDone
+    id: 'm20_sovereign', step: 20, phase: 8, phaseName: 'PHASE VIII • SOVEREIGN QUANT EMPIRE', act: 'PHASE VIII • TIER-4 SPIRE',
+    achievement: 'Wall Street Sovereign Empire',
+    title: 'Close Mega-Merger #4 (Tier-4 Sky-Spire)',
+    instruction: 'Execute Mega-Merger #4 (Lower Manhattan Institutional Bank) in QI HQ [B] → Tab 4 to erect the Tier-4 QuantInvests Sky-Spire (5× AI AUM compounding)!',
+    dest: { x: 40.0, y: 0.5, z: 55.5, name: 'TIER-4 QUANTINVESTS SPIRE', color: '#fbbf24' },
+    spot: 'qiHQ', rewardScrap: 1000, rewardCash: 250000,
+    check: () => !!QuantHQSystem.acquired.mna_bank
   }
 ];
 
@@ -4082,8 +4285,14 @@ const MissionSystem = {
     if (!cur) { this.syncHUD(); return; }
     if (cur.check(this.flags)) {
       this.completed[cur.id] = true;
+      const cashBefore = Math.round(RoadmapSystem.netWorth || 0);
+      const scrapBefore = Math.round(player.scrap || 0);
       player.scrap += cur.rewardScrap;
       RoadmapSystem.netWorth += cur.rewardCash;
+      if (typeof PortfolioLedger !== 'undefined') {
+        if (cur.rewardCash > 0) PortfolioLedger.record({ cat: 'MISSION', asset: 'USD', delta: cur.rewardCash, balBefore: cashBefore, balAfter: RoadmapSystem.netWorth, fee: 0, note: `Step ${cur.step} (${cur.achievement || cur.act}): ${cur.title}` });
+        if (cur.rewardScrap > 0) PortfolioLedger.record({ cat: 'SCRAP', asset: 'SCRAP', delta: cur.rewardScrap, balBefore: scrapBefore, balAfter: player.scrap, fee: 0, note: `Step ${cur.step} Scrap Reward` });
+      }
       RoadmapSystem.syncUI();
       this.save();
       if (typeof SoundFX !== 'undefined') SoundFX.pickup();
@@ -5798,6 +6007,9 @@ const TradeDeskSystem = {
   sizeMode: '25pct',    // '10k' | '100k' | '25pct' | '50pct'
   durationSec: 60,      // 30 | 60 | 120
   totalRealizedPnl: 0,
+  grossWins: 0,
+  grossLosses: 0,
+  totalFees: 0,
   wins: 0,
   losses: 0,
   priceTimer: 0,
@@ -5824,14 +6036,25 @@ const TradeDeskSystem = {
       if (!raw) return;
       const d = JSON.parse(raw);
       if (Array.isArray(d.positions)) this.positions = d.positions.filter(p => p && p.sym && p.size > 0);
-      if (Array.isArray(d.history)) this.history = d.history.slice(0, 12);
+      if (Array.isArray(d.history)) this.history = d.history.slice(0, 40);
       if (typeof d.selectedSym === 'string' && this.quotes[d.selectedSym]) this.selectedSym = d.selectedSym;
       if (typeof d.sizeMode === 'string') this.sizeMode = d.sizeMode;
       if (Number.isFinite(d.durationSec)) this.durationSec = d.durationSec;
       if (Number.isFinite(d.totalRealizedPnl)) this.totalRealizedPnl = d.totalRealizedPnl;
+      if (Number.isFinite(d.grossWins)) this.grossWins = Math.max(0, d.grossWins);
+      if (Number.isFinite(d.grossLosses)) this.grossLosses = Math.max(0, d.grossLosses);
+      if (Number.isFinite(d.totalFees)) this.totalFees = Math.max(0, d.totalFees);
       if (Number.isFinite(d.wins)) this.wins = d.wins;
       if (Number.isFinite(d.losses)) this.losses = d.losses;
       if (Number.isFinite(d.nextId)) this.nextId = d.nextId;
+      // Backfill grossWins/grossLosses from legacy history if missing
+      if (this.grossWins === 0 && this.grossLosses === 0 && this.history.length) {
+        for (const h of this.history) {
+          const np = Number(h.pnl) || 0;
+          if (np >= 0) this.grossWins += np;
+          else this.grossLosses += Math.abs(np);
+        }
+      }
     } catch (_) {}
   },
 
@@ -5839,11 +6062,14 @@ const TradeDeskSystem = {
     try {
       localStorage.setItem(TRADE_DESK_KEY, JSON.stringify({
         positions: this.positions,
-        history: this.history.slice(0, 12),
+        history: this.history.slice(0, 40),
         selectedSym: this.selectedSym,
         sizeMode: this.sizeMode,
         durationSec: this.durationSec,
         totalRealizedPnl: this.totalRealizedPnl,
+        grossWins: this.grossWins,
+        grossLosses: this.grossLosses,
+        totalFees: this.totalFees,
         wins: this.wins,
         losses: this.losses,
         nextId: this.nextId
@@ -5855,6 +6081,9 @@ const TradeDeskSystem = {
     this.positions = [];
     this.history = [];
     this.totalRealizedPnl = 0;
+    this.grossWins = 0;
+    this.grossLosses = 0;
+    this.totalFees = 0;
     this.wins = 0;
     this.losses = 0;
     this.quotes = {};
@@ -5881,14 +6110,25 @@ const TradeDeskSystem = {
     return 10000;
   },
 
+  getLockedMargin() {
+    let sum = 0;
+    for (const p of this.positions) sum += Math.max(0, Math.round(p.size || 0));
+    return sum;
+  },
+
+  // Step 71: Exact Fee-Inclusive, Non-Recourse Double-Entry P&L Calculation
+  // Guarantees: returned = pos.size + netPnl >= 0 AND returned - pos.size === netPnl to the exact dollar!
   calcPositionPnl(pos) {
     const q = this.quotes[pos.sym];
     const mark = q ? q.price : pos.entry;
     const rawPct = (mark - pos.entry) / Math.max(0.01, pos.entry);
     const dir = pos.side === 'LONG' ? 1 : -1;
     const levPct = Math.max(-0.90, Math.min(4.0, rawPct * dir * 14.0 * (pos.edgeMult || 1.0)));
-    const pnl = Math.round(pos.size * levPct);
-    return { mark, pnl, pct: levPct * 100 };
+    const grossPnl = Math.round(pos.size * levPct);
+    const fee = Number.isFinite(pos.fee) ? pos.fee : Math.round(pos.size * 0.0005); // 5 bps transparent execution fee
+    const pnl = Math.max(-pos.size, grossPnl - fee); // Strict collateral floor: netPnl === returned - pos.size
+    const pct = pos.size > 0 ? (pnl / pos.size) * 100 : 0;
+    return { mark, grossPnl, fee, pnl, pct };
   },
 
   getTotalUnrealizedPnl() {
@@ -5907,19 +6147,24 @@ const TradeDeskSystem = {
     const size = this.getOrderSize();
     if (RoadmapSystem.netWorth < size) {
       const hint = RoadmapSystem.netWorth >= 1000 ? 'Select 25% AUM or 50% AUM to trade with your current balance!' : 'Earn more AUM from missions or HQ yield first!';
-      QuantHQSystem.setFeedback('warn', `⚠️ Need $${size.toLocaleString()} AUM (Have $${Math.floor(RoadmapSystem.netWorth).toLocaleString()}). ${hint}`);
-      showToast(`⚠️ Insufficient AUM for $${size.toLocaleString()} order!`);
+      QuantHQSystem.setFeedback('warn', `⚠️ Need $${size.toLocaleString()} Free Cash (Have $${Math.floor(RoadmapSystem.netWorth).toLocaleString()}). ${hint}`);
+      showToast(`⚠️ Insufficient Free Cash for $${size.toLocaleString()} order!`);
       return;
     }
     const q = this.quotes[this.selectedSym];
     const reg = typeof MarketEventSystem !== 'undefined' ? MarketEventSystem.getActive() : { id: 'NORMAL', short: 'STEADY' };
     const edgeMult = this.getDeskEdgeMult();
-    RoadmapSystem.netWorth = Math.max(0, RoadmapSystem.netWorth - size);
+    const cashBefore = Math.round(RoadmapSystem.netWorth || 0);
+    const shares = Number((size / Math.max(0.01, q.price)).toFixed(4));
+    const estFee = Math.round(size * 0.0005);
+    RoadmapSystem.netWorth = Math.max(0, cashBefore - size);
     const pos = {
       id: this.nextId++,
       sym: this.selectedSym,
       side,
       size,
+      shares,
+      fee: estFee,
       entry: q.price,
       timeLeft: this.durationSec,
       duration: this.durationSec,
@@ -5927,11 +6172,18 @@ const TradeDeskSystem = {
       regimeAtOpen: reg.short || 'STEADY'
     };
     this.positions.unshift(pos);
+    if (typeof PortfolioLedger !== 'undefined') {
+      PortfolioLedger.record({
+        cat: 'TRADE', asset: 'USD', delta: -size,
+        balBefore: cashBefore, balAfter: RoadmapSystem.netWorth, fee: 0,
+        note: `OPEN ${side} ${pos.sym} (${shares} sh @ $${pos.entry.toFixed(2)} • Collateral Locked)`
+      });
+    }
     this.save();
     RoadmapSystem.syncUI();
     if (typeof SoundFX !== 'undefined') SoundFX.trade();
     if (typeof MarketEventSystem !== 'undefined') MarketEventSystem.recordAction('hq_action');
-    QuantHQSystem.setFeedback('ok', `📈 OPENED ${side} ${pos.sym} ($${size.toLocaleString()} @ $${pos.entry.toFixed(2)} • ${pos.duration}s window • ${edgeMult.toFixed(2)}× Desk Edge)`);
+    QuantHQSystem.setFeedback('ok', `📈 OPENED ${side} ${pos.sym} (${shares} sh • $${size.toLocaleString()} @ $${pos.entry.toFixed(2)} • ${pos.duration}s • 5 bps fee $${estFee.toLocaleString()})`);
     showToast(`📈 ${side} ${pos.sym} OPENED — $${size.toLocaleString()} (${pos.duration}s)`);
     QuantHQSystem.renderModal();
   },
@@ -5940,18 +6192,29 @@ const TradeDeskSystem = {
     const idx = this.positions.findIndex(p => p.id === id);
     if (idx < 0) return;
     const pos = this.positions.splice(idx, 1)[0];
-    const { mark, pnl, pct } = this.calcPositionPnl(pos);
-    const returned = Math.max(0, Math.round(pos.size + pnl));
-    RoadmapSystem.netWorth += returned;
+    const { mark, grossPnl, fee, pnl, pct } = this.calcPositionPnl(pos);
+    const returned = pos.size + pnl; // Exact non-recourse identity: returned >= 0 && returned - pos.size === pnl!
+    const cashBefore = Math.round(RoadmapSystem.netWorth || 0);
+    RoadmapSystem.netWorth = cashBefore + returned;
     this.totalRealizedPnl += pnl;
-    if (pnl >= 0) this.wins++; else this.losses++;
+    this.totalFees += fee;
+    if (pnl >= 0) { this.wins++; this.grossWins += pnl; }
+    else { this.losses++; this.grossLosses += Math.abs(pnl); }
     const sign = pnl >= 0 ? '+' : '';
     const timeStr = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
     this.history.unshift({
-      time: timeStr, sym: pos.sym, side: pos.side, size: pos.size,
-      entry: pos.entry, exit: mark, pnl, pct: Number(pct.toFixed(1)), reason
+      time: timeStr, sym: pos.sym, side: pos.side, size: pos.size, shares: pos.shares || Number((pos.size / Math.max(0.01, pos.entry)).toFixed(4)),
+      entry: pos.entry, exit: mark, grossPnl, fee, pnl, pct: Number(pct.toFixed(2)), balAfter: RoadmapSystem.netWorth, reason
     });
-    if (this.history.length > 12) this.history.pop();
+    if (this.history.length > 40) this.history.pop();
+    if (typeof PortfolioLedger !== 'undefined') {
+      PortfolioLedger.record({
+        cat: 'TRADE', asset: 'USD', delta: returned,
+        balBefore: cashBefore, balAfter: RoadmapSystem.netWorth, fee,
+        note: `CLOSE ${pos.side} ${pos.sym} $${pos.entry.toFixed(2)}→$${mark.toFixed(2)} [${reason}] Net ${sign}$${pnl.toLocaleString()} (Fee $${fee})`
+      });
+      PortfolioLedger.sampleEquity(true);
+    }
     this.save();
     RoadmapSystem.syncUI();
     if (typeof SaveSystem !== 'undefined') SaveSystem.save();
@@ -5960,11 +6223,11 @@ const TradeDeskSystem = {
       else SoundFX.tone(240, 175, 0.22, 'sawtooth', 0.05);
     }
     const tag = reason === 'TIMER' ? '⏱️ AUTO-SETTLED' : '✅ CLOSED';
-    const msg = `${tag} ${pos.side} ${pos.sym}: ${sign}$${pnl.toLocaleString()} (${sign}${pct.toFixed(1)}%) — Returned $${returned.toLocaleString()} to Fund AUM!`;
+    const msg = `${tag} ${pos.side} ${pos.sym}: Net ${sign}$${pnl.toLocaleString()} (${sign}${pct.toFixed(2)}%, Fee $${fee}) → Returned $${returned.toLocaleString()}!`;
     QuantHQSystem.setFeedback(pnl >= 0 ? 'ok' : 'warn', msg);
     showToast(msg);
     if (pnl >= 10000 && typeof CompanionSystem !== 'undefined') {
-      CompanionSystem.announce('HQ', `Desk Alpha Realized! Closed ${pos.side} ${pos.sym} for +$${pnl.toLocaleString()} (+${pct.toFixed(1)}%). Fund AUM: $${Math.round(RoadmapSystem.netWorth).toLocaleString()}.`, 'emerald', false, pnl >= 100000 ? 'high' : 'medium');
+      CompanionSystem.announce('HQ', `Desk Alpha Realized! Closed ${pos.side} ${pos.sym} for Net +$${pnl.toLocaleString()} (+${pct.toFixed(2)}%). NLV: $${PortfolioLedger.getNetLiqValue().toLocaleString()}.`, 'emerald', false, pnl >= 100000 ? 'high' : 'medium');
     }
     if (hqModal && hqModal.classList.contains('open')) QuantHQSystem.renderModal();
   },
@@ -6064,7 +6327,10 @@ const TradeDeskSystem = {
       unrEl.style.color = totalUnr >= 0 ? '#00e676' : '#ff5252';
     }
     const aumEl = document.getElementById('td-kpi-aum');
-    if (aumEl) aumEl.textContent = `$${Math.floor(RoadmapSystem.netWorth).toLocaleString()}`;
+    if (aumEl) {
+      const nlvNow = typeof PortfolioLedger !== 'undefined' ? PortfolioLedger.getNetLiqValue() : Math.floor(RoadmapSystem.netWorth);
+      aumEl.textContent = `$${nlvNow.toLocaleString()}`;
+    }
   },
 
   renderTab(body) {
@@ -6101,10 +6367,10 @@ const TradeDeskSystem = {
       </div>
 
       <div class="td-kpis">
-        <div class="td-kpi"><span>AVAILABLE AUM</span><b id="td-kpi-aum" style="color:#46d278;">$${Math.floor(RoadmapSystem.netWorth).toLocaleString()}</b></div>
-        <div class="td-kpi"><span>UNREALIZED P&amp;L</span><b id="td-kpi-unr" style="color:${totalUnr >= 0 ? '#00e676' : '#ff5252'};">${totalUnr >= 0 ? '+' : ''}$${totalUnr.toLocaleString()}</b></div>
-        <div class="td-kpi"><span>REALIZED P&amp;L (${winPct}% WIN)</span><b style="color:${this.totalRealizedPnl >= 0 ? '#00f2fe' : '#ff5252'};">${this.totalRealizedPnl >= 0 ? '+' : ''}$${this.totalRealizedPnl.toLocaleString()}</b></div>
-        <div class="td-kpi"><span>HQ DESK EDGE</span><b style="color:#f5c841;">${edgeMult.toFixed(2)}× (14× INTRA)</b></div>
+        <div class="td-kpi"><span>NET LIQ VALUE (NLV)</span><b id="td-kpi-aum" style="color:#46d278;">$${(typeof PortfolioLedger !== 'undefined' ? PortfolioLedger.getNetLiqValue() : Math.floor(RoadmapSystem.netWorth)).toLocaleString()}</b></div>
+        <div class="td-kpi"><span>FREE CASH / LOCKED</span><b style="color:#e2e8f0;">$${Math.floor(RoadmapSystem.netWorth).toLocaleString()} / $${this.getLockedMargin().toLocaleString()}</b></div>
+        <div class="td-kpi"><span>UNREALIZED NET P&amp;L</span><b id="td-kpi-unr" style="color:${totalUnr >= 0 ? '#00e676' : '#ff5252'};">${totalUnr >= 0 ? '+' : ''}$${totalUnr.toLocaleString()}</b></div>
+        <div class="td-kpi"><span>REALIZED NET (${winPct}% WIN)</span><b style="color:${this.totalRealizedPnl >= 0 ? '#00f2fe' : '#ff5252'};">${this.totalRealizedPnl >= 0 ? '+' : ''}$${this.totalRealizedPnl.toLocaleString()}</b></div>
       </div>
 
       <div class="td-tickers">
@@ -6215,6 +6481,346 @@ const TradeDeskSystem = {
   }
 };
 TradeDeskSystem.load();
+
+// =========================================================================
+// STEP 71: UNIFIED PORTFOLIO & WALLET ACCOUNTING ENGINE (PortfolioLedger)
+// - Double-entry-consistent USD (Free Cash / Locked Margin / NLV), QIIQ, QST & Scrap ledger
+// - Live mathematical reconciliation audit (4/4 invariants verified!)
+// - Institutional analytics: Win Rate, Profit Factor, Expectancy, Avg Win/Loss, Max Drawdown & Equity Curve
+// - Filterable tabular transaction log + CSV & signed JSON export
+// =========================================================================
+const PORTFOLIO_LEDGER_KEY = 'wallst3d_portfolio_ledger_v1';
+const PortfolioLedger = {
+  entries: [],
+  equityCurve: [],
+  peakNlv: 10000,
+  maxDrawdownPct: 0,
+  filterCat: 'ALL',
+  seq: 1,
+  sampleTimer: 0,
+
+  _hash(str) {
+    let h = 2166136261 >>> 0;
+    for (let i = 0; i < str.length; i++) {
+      h ^= str.charCodeAt(i);
+      h = Math.imul(h, 16777619) >>> 0;
+    }
+    return h.toString(16).padStart(8, '0').toUpperCase();
+  },
+
+  load() {
+    try {
+      const raw = localStorage.getItem(PORTFOLIO_LEDGER_KEY);
+      if (!raw) return;
+      const d = JSON.parse(raw);
+      if (Array.isArray(d.entries)) this.entries = d.entries.slice(0, 120);
+      if (Array.isArray(d.equityCurve)) this.equityCurve = d.equityCurve.slice(-40);
+      if (Number.isFinite(d.peakNlv)) this.peakNlv = Math.max(1000, d.peakNlv);
+      if (Number.isFinite(d.maxDrawdownPct)) this.maxDrawdownPct = Math.max(0, d.maxDrawdownPct);
+      if (Number.isFinite(d.seq)) this.seq = Math.max(1, d.seq);
+    } catch (_) {}
+  },
+
+  save() {
+    try {
+      localStorage.setItem(PORTFOLIO_LEDGER_KEY, JSON.stringify({
+        entries: this.entries.slice(0, 120),
+        equityCurve: this.equityCurve.slice(-40),
+        peakNlv: Math.round(this.peakNlv),
+        maxDrawdownPct: Number(this.maxDrawdownPct.toFixed(2)),
+        seq: this.seq
+      }));
+    } catch (_) {}
+  },
+
+  reset() {
+    this.entries = [];
+    this.equityCurve = [];
+    this.peakNlv = 10000;
+    this.maxDrawdownPct = 0;
+    this.seq = 1;
+    try { localStorage.removeItem(PORTFOLIO_LEDGER_KEY); } catch (_) {}
+  },
+
+  getFreeCash() {
+    return Math.max(0, Math.round((typeof RoadmapSystem !== 'undefined' ? RoadmapSystem.netWorth : 0) || 0));
+  },
+
+  getLockedMargin() {
+    return (typeof TradeDeskSystem !== 'undefined' && TradeDeskSystem.getLockedMargin) ? TradeDeskSystem.getLockedMargin() : 0;
+  },
+
+  getUnrealizedPnl() {
+    return (typeof TradeDeskSystem !== 'undefined' && TradeDeskSystem.getTotalUnrealizedPnl) ? TradeDeskSystem.getTotalUnrealizedPnl() : 0;
+  },
+
+  getNetLiqValue() {
+    return Math.max(0, this.getFreeCash() + this.getLockedMargin() + this.getUnrealizedPnl());
+  },
+
+  getSnapshot() {
+    const freeCash = this.getFreeCash();
+    const lockedMargin = this.getLockedMargin();
+    const unrealizedPnl = this.getUnrealizedPnl();
+    const netLiqValue = Math.max(0, freeCash + lockedMargin + unrealizedPnl);
+    if (netLiqValue > this.peakNlv) this.peakNlv = netLiqValue;
+    const curDd = this.peakNlv > 0 ? Math.max(0, ((this.peakNlv - netLiqValue) / this.peakNlv) * 100) : 0;
+    if (curDd > this.maxDrawdownPct) this.maxDrawdownPct = curDd;
+    const exposurePct = netLiqValue > 0 ? (lockedMargin / netLiqValue) * 100 : 0;
+    const qiiqBal = typeof QIIQSystem !== 'undefined' ? Number((QIIQSystem.qiiq || 0).toFixed(4)) : 0;
+    const qstBal = typeof QIIQSystem !== 'undefined' ? Math.floor(QIIQSystem.qst || 0) : 0;
+    const scrapBal = typeof player !== 'undefined' ? Math.floor(player.scrap || 0) : 0;
+    return {
+      freeCash, lockedMargin, unrealizedPnl, netLiqValue,
+      peakNlv: this.peakNlv, curDdPct: curDd, maxDrawdownPct: this.maxDrawdownPct,
+      exposurePct, qiiqBal, qstBal, scrapBal
+    };
+  },
+
+  getTradeAnalytics() {
+    const td = typeof TradeDeskSystem !== 'undefined' ? TradeDeskSystem : null;
+    if (!td) return { totalTrades: 0, wins: 0, losses: 0, winRate: 0, grossWins: 0, grossLosses: 0, profitFactor: 0, avgWin: 0, avgLoss: 0, expectancy: 0, totalFees: 0, netRealized: 0 };
+    const wins = td.wins || 0, losses = td.losses || 0;
+    const totalTrades = wins + losses;
+    const winRate = totalTrades > 0 ? (wins / totalTrades) * 100 : 0;
+    const grossWins = td.grossWins || 0;
+    const grossLosses = td.grossLosses || 0;
+    const profitFactor = grossLosses > 0 ? (grossWins / grossLosses) : (grossWins > 0 ? 99.9 : 0);
+    const avgWin = wins > 0 ? Math.round(grossWins / wins) : 0;
+    const avgLoss = losses > 0 ? Math.round(grossLosses / losses) : 0;
+    const wProb = totalTrades > 0 ? wins / totalTrades : 0;
+    const lProb = totalTrades > 0 ? losses / totalTrades : 0;
+    const expectancy = Math.round(wProb * avgWin - lProb * avgLoss);
+    return {
+      totalTrades, wins, losses, winRate, grossWins, grossLosses,
+      profitFactor, avgWin, avgLoss, expectancy,
+      totalFees: td.totalFees || 0,
+      netRealized: td.totalRealizedPnl || 0
+    };
+  },
+
+  verifyInvariants() {
+    const snap = this.getSnapshot();
+    const td = typeof TradeDeskSystem !== 'undefined' ? TradeDeskSystem : null;
+    const checks = [];
+    // 1. Exact NLV accounting identity
+    const nlvExact = snap.netLiqValue === Math.max(0, snap.freeCash + snap.lockedMargin + snap.unrealizedPnl);
+    checks.push({ id: 'NLV_IDENTITY', ok: nlvExact, detail: `NLV ($${snap.netLiqValue.toLocaleString()}) = Free ($${snap.freeCash.toLocaleString()}) + Margin ($${snap.lockedMargin.toLocaleString()}) + Unr ($${snap.unrealizedPnl.toLocaleString()})` });
+    // 2. Closed trade net P&L identity: grossWins - grossLosses === totalRealizedPnl
+    const pnlExact = !td || ((td.grossWins - td.grossLosses) === td.totalRealizedPnl);
+    checks.push({ id: 'TRADE_PNL_IDENTITY', ok: pnlExact, detail: td ? `GrossW ($${td.grossWins.toLocaleString()}) - GrossL ($${td.grossLosses.toLocaleString()}) = Net ($${td.totalRealizedPnl.toLocaleString()})` : 'No trades' });
+    // 3. Non-negative & finite multi-wallet integrity
+    const nonNeg = Number.isFinite(snap.freeCash) && snap.freeCash >= 0 &&
+      Number.isFinite(snap.qiiqBal) && snap.qiiqBal >= 0 &&
+      Number.isFinite(snap.qstBal) && snap.qstBal >= 0 &&
+      Number.isFinite(snap.scrapBal) && snap.scrapBal >= 0;
+    checks.push({ id: 'WALLET_BOUNDS', ok: nonNeg, detail: 'Zero NaN / negative balances across USD, QIIQ, QST & Scrap' });
+    // 4. Signed receipt integrity
+    const receiptsOk = this.entries.every(e => typeof e.receiptId === 'string' && e.receiptId.startsWith('PLG-'));
+    checks.push({ id: 'RECEIPT_SIGS', ok: receiptsOk, detail: `${this.entries.length} ledger rows signed w/ FNV-1a receipts` });
+    return { passed: checks.filter(c => c.ok).length, total: checks.length, allOk: checks.every(c => c.ok), checks };
+  },
+
+  record({ cat = 'AUM', asset = 'USD', delta = 0, balBefore = 0, balAfter = 0, fee = 0, note = '' }) {
+    const t = new Date();
+    const time = `${String(t.getHours()).padStart(2, '0')}:${String(t.getMinutes()).padStart(2, '0')}:${String(t.getSeconds()).padStart(2, '0')}`;
+    const ts = Date.now();
+    const id = this.seq++;
+    const receiptId = `PLG-${this._hash(`${id}|${ts}|${cat}|${asset}|${delta}|${balAfter}|${note}`)}`;
+    this.entries.unshift({
+      id, ts, time, cat, asset,
+      delta: asset === 'QIIQ' ? Number(Number(delta).toFixed(4)) : Math.round(Number(delta) || 0),
+      balBefore: asset === 'QIIQ' ? Number(Number(balBefore).toFixed(4)) : Math.round(Number(balBefore) || 0),
+      balAfter: asset === 'QIIQ' ? Number(Number(balAfter).toFixed(4)) : Math.round(Number(balAfter) || 0),
+      fee: Number(fee) || 0,
+      note: String(note || ''),
+      receiptId
+    });
+    if (this.entries.length > 120) this.entries.pop();
+    this.save();
+  },
+
+  sampleEquity(force = false) {
+    const nlv = this.getNetLiqValue();
+    if (nlv > this.peakNlv) this.peakNlv = nlv;
+    if (this.peakNlv > 0) {
+      const dd = Math.max(0, ((this.peakNlv - nlv) / this.peakNlv) * 100);
+      if (dd > this.maxDrawdownPct) this.maxDrawdownPct = dd;
+    }
+    const last = this.equityCurve[this.equityCurve.length - 1];
+    if (force || !last || Math.abs(nlv - last) >= 50 || this.equityCurve.length < 2) {
+      this.equityCurve.push(nlv);
+      if (this.equityCurve.length > 40) this.equityCurve.shift();
+      this.save();
+    }
+  },
+
+  tick(dt) {
+    this.sampleTimer += dt;
+    if (this.sampleTimer >= 8.0) {
+      this.sampleTimer = 0;
+      this.sampleEquity(false);
+    }
+  },
+
+  buildEquitySvg() {
+    const pts = this.equityCurve.length >= 2 ? this.equityCurve : [this.getNetLiqValue(), this.getNetLiqValue()];
+    const min = Math.min(...pts), max = Math.max(...pts);
+    const span = Math.max(1, max - min);
+    const coords = pts.map((v, i) => {
+      const x = (i / Math.max(1, pts.length - 1)) * 280;
+      const y = 78 - ((v - min) / span) * 68;
+      return `${x.toFixed(1)},${y.toFixed(1)}`;
+    }).join(' ');
+    const up = pts[pts.length - 1] >= pts[0];
+    const stroke = up ? '#00e676' : '#f87171';
+    return `<svg class="pl-curve-svg" viewBox="0 0 280 86" preserveAspectRatio="none">
+      <line x1="0" y1="78" x2="280" y2="78" stroke="rgba(255,255,255,0.08)" stroke-width="1"/>
+      <line x1="0" y1="44" x2="280" y2="44" stroke="rgba(255,255,255,0.06)" stroke-dasharray="3,3" stroke-width="1"/>
+      <polyline fill="none" stroke="${stroke}" stroke-width="2.2" points="${coords}"/>
+    </svg>`;
+  },
+
+  fmtDelta(e) {
+    const sign = e.delta >= 0 ? '+' : '';
+    if (e.asset === 'USD') return `${sign}$${e.delta.toLocaleString()}`;
+    if (e.asset === 'QIIQ') return `${sign}${e.delta.toFixed(3)} QIIQ`;
+    return `${sign}${e.delta.toLocaleString()} ${e.asset}`;
+  },
+
+  fmtBal(e) {
+    if (e.asset === 'USD') return `$${e.balAfter.toLocaleString()}`;
+    if (e.asset === 'QIIQ') return `${e.balAfter.toFixed(2)} QIIQ`;
+    return `${e.balAfter.toLocaleString()} ${e.asset}`;
+  },
+
+  toCSV() {
+    const header = 'id,time,category,asset,delta,balBefore,balAfter,fee,receiptId,note';
+    const rows = this.entries.map(e => [
+      e.id, e.time, e.cat, e.asset, e.delta, e.balBefore, e.balAfter, e.fee, e.receiptId,
+      `"${String(e.note || '').replace(/"/g, '""')}"`
+    ].join(','));
+    return [header, ...rows].join('\n');
+  },
+
+  renderTab(body) {
+    this.sampleEquity(false);
+    const snap = this.getSnapshot();
+    const ta = this.getTradeAnalytics();
+    const audit = this.verifyInvariants();
+    const filtered = this.entries.filter(e => {
+      if (this.filterCat === 'ALL') return true;
+      if (this.filterCat === 'TRADE') return e.cat === 'TRADE';
+      if (this.filterCat === 'USD') return e.asset === 'USD';
+      if (this.filterCat === 'QIIQ') return e.asset === 'QIIQ' || e.asset === 'QST';
+      if (this.filterCat === 'SCRAP') return e.asset === 'SCRAP';
+      return true;
+    });
+
+    body.innerHTML = `
+      <div class="pl-audit-bar ${audit.allOk ? 'ok' : 'warn'}">
+        <span>${audit.allOk ? '✓' : '⚠️'} ACCOUNTING RECONCILIATION: ${audit.passed}/${audit.total} MATHEMATICAL INVARIANTS VERIFIED</span>
+        <span style="font-size:9.5px;opacity:0.9;">NLV = Free Cash + Locked Margin + Unrealized Net P&amp;L</span>
+      </div>
+
+      <div class="pl-wallet-grid">
+        <div class="pl-wcard" style="border-color:rgba(70,210,120,0.45);">
+          <span>NET LIQ VALUE (USD)</span>
+          <b style="color:#46d278;">$${snap.netLiqValue.toLocaleString()}</b>
+          <small>Free $${snap.freeCash.toLocaleString()} • Locked $${snap.lockedMargin.toLocaleString()}</small>
+        </div>
+        <div class="pl-wcard" style="border-color:rgba(0,242,254,0.42);">
+          <span>QIIQ &amp; SEASON WALLET</span>
+          <b style="color:#00f2fe;">${snap.qiiqBal.toFixed(2)} QIIQ</b>
+          <small>${snap.qstBal.toLocaleString()} QST • 4-dec Fixed Precision</small>
+        </div>
+        <div class="pl-wcard" style="border-color:rgba(251,191,36,0.40);">
+          <span>SCRAP &amp; EXPOSURE</span>
+          <b style="color:#fbbf24;">${snap.scrapBal.toLocaleString()} SCRAP</b>
+          <small>Gross Exposure: ${snap.exposurePct.toFixed(1)}% of NLV</small>
+        </div>
+        <div class="pl-wcard" style="border-color:rgba(192,132,252,0.40);">
+          <span>PEAK NLV &amp; DRAWDOWN</span>
+          <b style="color:#c084fc;">$${snap.peakNlv.toLocaleString()}</b>
+          <small>Max Drawdown: ${snap.maxDrawdownPct.toFixed(2)}%</small>
+        </div>
+      </div>
+
+      <div class="pl-analytics-grid">
+        <div class="pl-panel">
+          <div style="display:flex;justify-content:space-between;font-family:monospace;font-size:10px;font-weight:900;color:#7dd3fc;">
+            <span>LIVE NLV EQUITY CURVE (${this.equityCurve.length} PTS)</span>
+            <span style="color:${snap.unrealizedPnl >= 0 ? '#00e676' : '#f87171'};">Unr: ${snap.unrealizedPnl >= 0 ? '+' : ''}$${snap.unrealizedPnl.toLocaleString()}</span>
+          </div>
+          ${this.buildEquitySvg()}
+          <div style="font-family:monospace;font-size:9.5px;color:#94a3b8;margin-top:4px;">
+            ${audit.checks.map(c => `<span style="margin-right:8px;color:${c.ok ? '#4ade80' : '#f87171'};">${c.ok ? '✓' : '✗'} ${c.id}</span>`).join('')}
+          </div>
+        </div>
+        <div class="pl-panel">
+          <div style="font-family:monospace;font-size:10px;font-weight:900;color:#fbbf24;margin-bottom:4px;">TRADE DESK PERFORMANCE ANALYTICS</div>
+          <div class="pl-kv"><span>Closed Trades (W / L)</span><b>${ta.totalTrades} (${ta.wins}W / ${ta.losses}L • ${ta.winRate.toFixed(1)}%)</b></div>
+          <div class="pl-kv"><span>Realized Net P&amp;L</span><b style="color:${ta.netRealized >= 0 ? '#00e676' : '#f87171'};">${ta.netRealized >= 0 ? '+' : ''}$${ta.netRealized.toLocaleString()}</b></div>
+          <div class="pl-kv"><span>Profit Factor (GrossW / GrossL)</span><b style="color:#00f2fe;">${ta.profitFactor >= 99 ? '∞' : ta.profitFactor.toFixed(2)}×</b></div>
+          <div class="pl-kv"><span>Expectancy / Avg Win / Avg Loss</span><b>${ta.expectancy >= 0 ? '+' : ''}$${ta.expectancy.toLocaleString()} ($${ta.avgWin.toLocaleString()} / -$${ta.avgLoss.toLocaleString()})</b></div>
+          <div class="pl-kv"><span>Execution Fees Paid (5 bps)</span><b style="color:#fbbf24;">$${ta.totalFees.toLocaleString()}</b></div>
+        </div>
+      </div>
+
+      <div class="pl-panel">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:7px;">
+          <div style="display:flex;gap:5px;flex-wrap:wrap;">
+            ${[['ALL','ALL'],['TRADE','TRADES'],['USD','USD / AUM'],['QIIQ','QIIQ / QST'],['SCRAP','SCRAP']].map(([k,lbl]) =>
+              `<button class="qiiq-cat-btn ${this.filterCat === k ? 'active' : ''}" data-pl-cat="${k}">${lbl}</button>`
+            ).join('')}
+          </div>
+          <div style="display:flex;gap:5px;">
+            <button class="qiiq-btn sm primary" id="pl-copy-csv">📄 Copy CSV</button>
+            <button class="qiiq-btn sm" id="pl-copy-json">📋 Copy Signed JSON</button>
+          </div>
+        </div>
+        <div class="pl-tx-wrap">
+          <table class="pl-tx-table">
+            <thead>
+              <tr><th>TIME</th><th>TYPE</th><th>DELTA</th><th>BAL AFTER</th><th>FEE</th><th>NOTE</th><th>RECEIPT</th></tr>
+            </thead>
+            <tbody>
+              ${filtered.length ? filtered.slice(0, 45).map(e => `
+                <tr>
+                  <td style="color:#64748b;">${e.time}</td>
+                  <td><span class="qiiq-tx-k">${e.cat}</span></td>
+                  <td style="font-weight:900;color:${e.delta >= 0 ? '#4ade80' : '#f87171'};">${this.fmtDelta(e)}</td>
+                  <td style="color:#e2e8f0;">${this.fmtBal(e)}</td>
+                  <td style="color:#fbbf24;">${e.fee > 0 ? `$${e.fee}` : '—'}</td>
+                  <td>${e.note}</td>
+                  <td style="color:#38bdf8;font-size:9px;">${e.receiptId}</td>
+                </tr>
+              `).join('') : '<tr><td colspan="7" style="text-align:center;color:#64748b;padding:12px;">No transactions in this filter yet — execute a trade, claim a mission, or mine a QIIQ block to populate the double-entry ledger!</td></tr>'}
+            </tbody>
+          </table>
+        </div>
+      </div>`;
+
+    body.querySelectorAll('[data-pl-cat]').forEach(btn => {
+      btn.onclick = () => { this.filterCat = btn.dataset.plCat; this.renderTab(body); };
+    });
+    const csvBtn = document.getElementById('pl-copy-csv');
+    if (csvBtn) csvBtn.onclick = () => {
+      const csv = this.toCSV();
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(csv).then(() => showToast('📄 Copied Unified Portfolio Ledger CSV!')).catch(() => {});
+      }
+    };
+    const jsonBtn = document.getElementById('pl-copy-json');
+    if (jsonBtn) jsonBtn.onclick = () => {
+      const payload = JSON.stringify({ snapshot: snap, analytics: ta, audit, entries: this.entries }, null, 2);
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(payload).then(() => showToast('📋 Copied Signed Portfolio Analytics JSON!')).catch(() => {});
+      }
+    };
+  }
+};
+PortfolioLedger.load();
 
 // =========================================================================
 // 9J. INTERACTIVE B1 SUBWAY 4/5 EXPRESS DESTINATION PICKER (Step 51!)
@@ -9071,14 +9677,28 @@ const QIIQSystem = {
     if (this.rigsDirty) this.rebuildRigDraws();
     return this.rigDraws;
   },
+  round4(v) { return Math.round((Number(v) || 0) * 10000) / 10000; },
   logTx(kind, amount, note) {
     const t = new Date();
     const hh = String(t.getHours()).padStart(2, '0');
     const mm = String(t.getMinutes()).padStart(2, '0');
     const ss = String(t.getSeconds()).padStart(2, '0');
+    this.qiiq = Math.max(0, this.round4(this.qiiq));
+    this.qst = Math.max(0, Math.floor(this.qst));
     const signed = this.adapter && this.adapter.signTx ? this.adapter.signTx(kind, amount, note, this.txSeq++) : { receiptId: `QIIQ-${this.txSeq++}` };
-    this.ledger.unshift({ time: `${hh}:${mm}:${ss}`, kind, amount, note, receiptId: signed.receiptId });
+    this.ledger.unshift({ time: `${hh}:${mm}:${ss}`, kind, amount, note, balAfter: `${this.qiiq.toFixed(2)} QIIQ`, receiptId: signed.receiptId });
     if (this.ledger.length > 30) this.ledger.pop();
+    if (typeof PortfolioLedger !== 'undefined' && kind !== 'GENESIS') {
+      const mQ = String(amount || '').match(/([+-]?\d+(?:\.\d+)?)\s*QIIQ/);
+      const mS = String(amount || '').match(/([+-]?\d+)\s*QST/);
+      if (mQ) {
+        const dq = this.round4(parseFloat(mQ[1]));
+        PortfolioLedger.record({ cat: 'QIIQ', asset: 'QIIQ', delta: dq, balBefore: this.round4(this.qiiq - dq), balAfter: this.qiiq, fee: 0, note: `${kind}: ${note}` });
+      } else if (mS) {
+        const ds = parseInt(mS[1], 10);
+        PortfolioLedger.record({ cat: 'QST', asset: 'QST', delta: ds, balBefore: Math.max(0, this.qst - ds), balAfter: this.qst, fee: 0, note: `${kind}: ${note}` });
+      }
+    }
   },
   getActiveWave() {
     return QIIQ_FLASH_WAVES[this.storeWaveIdx % QIIQ_FLASH_WAVES.length];

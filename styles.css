@@ -1805,3 +1805,61 @@ body.driving #toast { bottom: 172px; }
 .qiiq-rack-slot.selected {
   background: rgba(0, 242, 254, 0.22); box-shadow: 0 0 10px rgba(0, 242, 254, 0.55);
 }
+
+/* Step 71 & 72: Unified Portfolio & Wallet Accounting Ledger + 8-Phase Sequential Blueprint */
+.pl-audit-bar {
+  display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
+  padding: 7px 11px; border-radius: 6px; font-family: monospace; font-size: 10.5px; font-weight: 900;
+  margin-bottom: 10px;
+}
+.pl-audit-bar.ok { background: rgba(16, 185, 129, 0.14); border: 1px solid rgba(52, 211, 153, 0.55); color: #6ee7b7; }
+.pl-audit-bar.warn { background: rgba(239, 68, 68, 0.16); border: 1px solid rgba(248, 113, 113, 0.65); color: #fca5a5; }
+.pl-wallet-grid {
+  display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin-bottom: 10px;
+}
+@media (max-width: 780px) { .pl-wallet-grid { grid-template-columns: repeat(2, 1fr); } }
+.pl-wcard {
+  background: rgba(8, 14, 26, 0.92); border: 1px solid rgba(255, 255, 255, 0.11);
+  border-radius: 6px; padding: 9px 10px; font-family: monospace;
+}
+.pl-wcard span { display: block; font-size: 9px; color: #94a3b8; letter-spacing: 0.7px; }
+.pl-wcard b { display: block; font-size: 15px; margin-top: 2px; }
+.pl-wcard small { display: block; font-size: 9.5px; color: #64748b; margin-top: 3px; }
+.pl-analytics-grid {
+  display: grid; grid-template-columns: 1.15fr 1fr; gap: 10px; margin-bottom: 10px;
+}
+@media (max-width: 780px) { .pl-analytics-grid { grid-template-columns: 1fr; } }
+.pl-panel {
+  background: rgba(8, 13, 24, 0.92); border: 1px solid rgba(255, 255, 255, 0.10);
+  border-radius: 6px; padding: 10px 12px;
+}
+.pl-kv {
+  display: flex; justify-content: space-between; font-family: monospace; font-size: 11px;
+  color: #cbd5e1; padding: 3px 0; border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+}
+.pl-kv:last-child { border-bottom: none; }
+.pl-curve-svg { width: 100%; height: 86px; display: block; margin-top: 6px; }
+.pl-tx-table {
+  width: 100%; border-collapse: collapse; font-family: monospace; font-size: 10px;
+}
+.pl-tx-table th {
+  text-align: left; color: #7dd3fc; font-size: 9px; padding: 5px 6px;
+  border-bottom: 1px solid rgba(0, 242, 254, 0.25); letter-spacing: 0.6px;
+}
+.pl-tx-table td {
+  padding: 5px 6px; border-bottom: 1px solid rgba(255, 255, 255, 0.05); color: #cbd5e1;
+}
+.pl-tx-wrap { max-height: 240px; overflow-y: auto; border: 1px solid rgba(255, 255, 255, 0.08); border-radius: 5px; }
+.bp-phase-card {
+  background: rgba(10, 15, 28, 0.92); border: 1px solid rgba(255, 255, 255, 0.11);
+  border-radius: 7px; padding: 10px 12px; margin-bottom: 9px;
+}
+.bp-phase-card.done { border-color: rgba(0, 230, 118, 0.48); background: rgba(8, 28, 22, 0.72); }
+.bp-phase-card.active { border-color: rgba(0, 242, 254, 0.62); box-shadow: inset 0 0 22px rgba(0, 242, 254, 0.07); }
+.bp-step-row {
+  display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
+  padding: 6px 8px; margin-top: 5px; border-radius: 5px; background: rgba(5, 9, 18, 0.75);
+  border-left: 3px solid #334155; font-size: 11px;
+}
+.bp-step-row.done { border-left-color: #00e676; }
+.bp-step-row.active { border-left-color: #00f2fe; background: rgba(0, 42, 58, 0.45); }
