@@ -5,6 +5,13 @@ For plain-English instructions on how to tweak any visual or gameplay setting ad
 
 ---
 
+## Step 74 — Café Bellini Interior Tufted Velvet Banquette Booths, Trestle Tables & Art-Deco Lamps (`?v=86`)
+- **What changed:**
+  - Replaced the placeholder red-brick booths, single-stub tables, rectangular table-lamp blocks, and flat cone pendants inside **Café Bellini** (`js/world.js`) with **sculpted 6-channel tufted crimson-velvet banquette booths** (walnut kickplate, rounded front seat bolster, top crest rail, brass upholstery studs & curved walnut end-wings), **twin cast-iron trestle tables** (flared T-feet, iron stretcher bar, brass-rimmed walnut tops, cream table runner & espresso cups), **sculpted Art-Deco brass bistro table lamps** (stepped base, turned stem, warm amber shade & glowing Edison bulb), **gold-framed wall art**, and **dark-bronze & brass ceiling pendant lamps** with glowing amber Edison globes.
+- **Files touched:** `js/world.js`, `index.html` (`?v=86`), `CHANGELOG.md`.
+
+---
+
 ## Step 73 — Café Bellini Sculpted Italian Sidewalk Bistro Furniture & Terracotta Olive Topiary Planters (`?v=85`)
 - **What changed:**
   - Replaced the placeholder brown cube chairs and green cube planters flanking the **Café Bellini** entrance (`js/world.js`) with sculpted **wrought-iron & crimson-velvet bistro chairs** (4 splayed legs, iron footrest ring, arched spindle backrest), **3-claw brass-rimmed Carrara marble bistro tables** (with porcelain espresso cups, saucers & brass menu easels), and **twin terracotta & brass-banded olive topiary urn planters** (stepped granite plinth, tapered terracotta urn, dark potting soil, woody stems, 9-cluster sculpted olive foliage & warm micro fairy lights).

@@ -2721,10 +2721,18 @@ function buildMobsterCafe() {
       addBox(exteriorShell, 'solid', wx, wy, 45.84, 1.3, 1.9, 0.12, [0.98, 0.82, 0.52], { emissive: 0.42 });
     }
   }
-  // Suspended Warm Brass Pendant Lamps inside Café (auto-hidden in Cutaway)
+  // Step 74: Sculpted Art-Deco Brass & Bronze Ceiling Pendant Lamps inside Café Bellini (auto-hidden in Cutaway)
   for (const [lx, lz] of [[-28.0, 52.0], [-28.0, 60.0], [-39.5, 56.0]]) {
-    addCylinder(exteriorShell, 'solid', lx, 4.15, lz, 0.04, 0.04, 0.9, 6, brass);
-    addCylinder(exteriorShell, 'solid', lx, 3.60, lz, 0.18, 0.42, 0.28, 10, [1.0, 0.84, 0.48], 0.95);
+    const bronze = [0.20, 0.16, 0.13];
+    // Brass ceiling canopy rose + slender downrod + decorative finial + knurled socket
+    addCylinder(exteriorShell, 'solid', lx, 4.50, lz, 0.16, 0.18, 0.08, 12, brass);
+    addCylinder(exteriorShell, 'solid', lx, 4.10, lz, 0.024, 0.024, 0.76, 8, brass);
+    addEllipsoid(exteriorShell, 'solid', lx, 3.74, lz, 0.075, 0.065, 0.075, 0, brass, 0, 8, 5);
+    // Flared dark-bronze dome shade + brushed-brass bottom lip + glowing warm Edison globe nestled beneath!
+    addCylinder(exteriorShell, 'solid', lx, 3.63, lz, 0.13, 0.34, 0.18, 14, bronze);
+    addCylinder(exteriorShell, 'solid', lx, 3.51, lz, 0.34, 0.44, 0.10, 14, bronze);
+    addCylinder(exteriorShell, 'solid', lx, 3.455, lz, 0.445, 0.445, 0.024, 14, brass);
+    addEllipsoid(exteriorShell, 'solid', lx, 3.47, lz, 0.13, 0.11, 0.13, 0, [1.0, 0.86, 0.56], 0.92, 10, 6);
   }
 
   // Step 73: Sculpted Italian Sidewalk Bistro Tables, Wrought-Iron Chairs & Terracotta Olive Topiary Planters (X=-21.4, sidewalk Y=0.24)
@@ -2845,12 +2853,66 @@ function buildMobsterCafe() {
   addBox(baseWorld, 'woodPanel', -34.2, 2.15, 50.8, 0.65, 3.4, 5.2, [0.85, 0.78, 0.72], { uvTile: 2 });
   addBox(baseWorld, 'solid', -33.82, 2.55, 50.8, 0.08, 0.18, 4.4, [1.0, 0.82, 0.42], { emissive: 0.9 });
 
-  // Red-Velvet Corner Booths (South Wall Z=64.0 & North Wall Z=47.8)
-  for (const bx of [-27.2, -31.8]) {
-    addBox(baseWorld, 'solid', bx, 0.98, 64.4, 3.2, 1.15, 1.0, velvet, { collide: true });
-    addBox(baseWorld, 'solid', bx, 0.92, 62.7, 2.2, 0.12, 1.15, mahog);
-    addCylinder(baseWorld, 'solid', bx, 0.65, 62.7, 0.12, 0.18, 0.52, 8, darkTrim);
-    addBox(baseWorld, 'solid', bx, 1.18, 62.7, 0.22, 0.36, 0.22, [1.0, 0.78, 0.36], { emissive: 0.95 }); // Warm brass table lamp
+  // Step 74: Sculpted Tufted Crimson-Velvet Banquette Booths, Cast-Iron Trestle Tables, Art-Deco Lamps & Wall Art (South Wall, floor Y=0.40)
+  {
+    const flY = 0.40, iron = [0.13, 0.14, 0.16], velDark = [0.42, 0.07, 0.10], velBright = [0.62, 0.12, 0.16];
+    for (const bx of [-27.2, -31.8]) {
+      // 1. Tufted Velvet Lounge Booth (recessed mahogany kickplate + contoured seat cushion + front bolster + vertical channeled backrest + walnut end wings!)
+      addBox(baseWorld, 'solid', bx, flY + 0.18, 64.55, 3.06, 0.36, 0.72, mahog);
+      addBox(baseWorld, 'solid', bx, flY + 0.42, 64.45, 3.08, 0.14, 0.84, velvet);
+      // Smooth rounded front seat bolster running horizontally along the booth edge
+      addLimbSegment(baseWorld, 'solid', [bx - 1.52, flY + 0.44, 64.04], [bx + 1.52, flY + 0.44, 64.04], 0.085, 0.085, 8, velBright);
+      // Tall cushioned backrest framed in dark mahogany crown rail & side armrests
+      addBox(baseWorld, 'solid', bx, flY + 0.92, 64.86, 3.16, 0.96, 0.24, velDark);
+      addBox(baseWorld, 'solid', bx, flY + 1.43, 64.86, 3.28, 0.08, 0.30, mahog); // Top walnut crest rail
+      // 6 vertical padded velvet tuft channels across the backrest!
+      for (let ti = 0; ti < 6; ti++) {
+        const tx = bx - 1.25 + ti * 0.50;
+        addEllipsoid(baseWorld, 'solid', tx, flY + 0.94, 64.72, 0.23, 0.43, 0.085, 0, velvet, 0, 8, 5);
+        addEllipsoid(baseWorld, 'solid', tx, flY + 1.38, 64.72, 0.025, 0.025, 0.025, 0, brass, 0.25, 5, 3); // Brass upholstery stud
+      }
+      // Sculpted dark-walnut booth end panels & curved armrests
+      for (const sgn of [-1, 1]) {
+        const ex = bx + sgn * 1.58;
+        addBox(baseWorld, 'solid', ex, flY + 0.48, 64.46, 0.12, 0.96, 0.96, mahog);
+        addLimbSegment(baseWorld, 'solid', [ex, flY + 0.68, 64.02], [ex, flY + 0.68, 64.86], 0.068, 0.068, 7, mahog);
+      }
+      colliders.push({ minX: bx - 1.66, maxX: bx + 1.66, minY: flY, maxY: flY + 1.5, minZ: 63.95, maxZ: 65.10 });
+
+      // 2. Twin Cast-Iron Trestle Booth Table w/ Brass Edge Trim, Linen Runner, Espresso Cups & Sculpted Brass Table Lamp!
+      const tz = 62.72;
+      for (const ox of [-0.66, 0.66]) {
+        // Flared cast-iron T-feet resting flush on the terrazzo floor (flY = 0.40)
+        addBox(baseWorld, 'solid', bx + ox, flY + 0.035, tz, 0.14, 0.07, 0.86, iron);
+        addCylinder(baseWorld, 'solid', bx + ox, flY + 0.38, tz, 0.048, 0.065, 0.68, 10, iron);
+        addBox(baseWorld, 'solid', bx + ox, flY + 0.70, tz, 0.12, 0.05, 0.76, iron);
+      }
+      // Center iron stretcher bar linking the twin trestle pedestals
+      addLimbSegment(baseWorld, 'solid', [bx - 0.66, flY + 0.22, tz], [bx + 0.66, flY + 0.22, tz], 0.026, 0.026, 6, iron);
+      // Thick beveled mahogany tabletop + brushed-brass trim + cream linen runner
+      addBox(baseWorld, 'solid', bx, flY + 0.75, tz, 2.26, 0.06, 1.14, brass);
+      addBox(baseWorld, 'woodPanel', bx, flY + 0.77, tz, 2.20, 0.07, 1.08, [0.58, 0.36, 0.24], { uvTile: 2.0 });
+      addBox(baseWorld, 'solid', bx, flY + 0.808, tz, 2.22, 0.012, 0.36, [0.88, 0.84, 0.76]); // Table runner
+
+      // 3. Sculpted Art-Deco Brass Bistro Table Lamp (stepped brass base + turned stem + warm amber pleated shade + glowing bulb!)
+      const ly = flY + 0.815;
+      addCylinder(baseWorld, 'solid', bx, ly + 0.02, tz, 0.085, 0.115, 0.04, 12, brass);
+      addCylinder(baseWorld, 'solid', bx, ly + 0.14, tz, 0.020, 0.026, 0.22, 8, brass);
+      addEllipsoid(baseWorld, 'solid', bx, ly + 0.24, tz, 0.055, 0.050, 0.055, 0, [1.0, 0.86, 0.54], 0.94, 8, 5);
+      addCylinder(baseWorld, 'solid', bx, ly + 0.30, tz, 0.10, 0.19, 0.15, 14, [0.92, 0.74, 0.40], 0.62);
+      addCylinder(baseWorld, 'solid', bx, ly + 0.38, tz, 0.032, 0.032, 0.03, 8, brass);
+      // Pair of porcelain espresso cups & saucers flanking the lamp
+      for (const [cxOff, czOff] of [[-0.58, 0.22], [0.54, -0.20]]) {
+        addCylinder(baseWorld, 'solid', bx + cxOff, ly + 0.008, tz + czOff, 0.085, 0.068, 0.014, 10, [0.92, 0.91, 0.88]);
+        addCylinder(baseWorld, 'solid', bx + cxOff, ly + 0.048, tz + czOff, 0.050, 0.038, 0.074, 10, [0.95, 0.94, 0.90]);
+        addCylinder(baseWorld, 'solid', bx + cxOff, ly + 0.082, tz + czOff, 0.042, 0.042, 0.008, 8, [0.22, 0.11, 0.06]);
+      }
+
+      // 4. Framed Vintage Gold-Leaf Artwork on the South Brick Wall above each booth
+      addBox(baseWorld, 'solid', bx, flY + 2.35, 65.54, 1.56, 1.12, 0.07, brass);
+      addBox(baseWorld, 'solid', bx, flY + 2.35, 65.51, 1.40, 0.96, 0.05, [0.16, 0.13, 0.11]);
+      addBox(baseWorld, 'solid', bx, flY + 2.35, 65.49, 1.24, 0.80, 0.04, [0.32, 0.24, 0.18]);
+    }
   }
 
   // Divider Partition -> Back-Room Syndicate Poker Lounge (Open archway Z: 53.5..58.5)
