@@ -5,6 +5,16 @@ For plain-English instructions on how to tweak any visual or gameplay setting ad
 
 ---
 
+## Step 78 — 40 Broad St Apartment 4B Luxury Loft Architectural & Furniture Detail Overhaul (`?v=90`)
+- **What changed (`js/world.js`):**
+  - **Architectural Trim & Lighting:** Added dark-walnut baseboards, floor-edge shadow trim, crown molding, warm walnut panoramic window sills, exposed dark-walnut ceiling beams, and suspended brushed-brass linear pendant lights (`exteriorShell` cutaway-safe).
+  - **Master Bedroom Suite:** Replaced the block platform bed with a framed woven bedroom rug, tapered walnut & brass-tipped legs, 5-channel tufted velvet headboard w/ brass reveal, folded duvet cuff, naturally draped crimson cashmere throw blanket (overhanging sides & foot), plump sculpted pillows + crimson/gold bolsters, **twin walnut nightstands** w/ brass drawer pulls, turned-brass drum lamps, glowing amber digital clock, stacked finance books, ceramic mug, and a **3-piece framed Wall Street gallery art triptych** lit by a brushed-brass picture light.
+  - **Executive Trading Desk & Chair:** Added beveled walnut desktop, 3-drawer file pedestal w/ brass pulls, stitched leather desk mat, backlit mechanical keyboard, wireless mouse, dual aluminum monitor arms + slim bezels, obsidian mini-GPU tower, miniature brass bull trophy, espresso mug, and 5-spoke high-back executive swivel chair.
+  - **Living Lounge & Espresso Kitchenette:** Sculpted a 3-seat mid-century sofa w/ walnut plinth, tapered legs & throw pillows, walnut coffee table w/ lower shelf, art books, brass tray & whiskey decanter/glasses, brass arc floor lamp, fluted walnut kitchenette island w/ Carrara marble top, chrome/brass espresso machine, fruit bowl, recessed stainless bar sink w/ brass gooseneck faucet, 2 velvet & brass counter barstools, backlit walnut glassware/spirits wall shelf, elevator foyer runner rug, and full-length brass-framed entryway mirror.
+- **Files touched:** `js/world.js`, `index.html` (`?v=90`), `CHANGELOG.md`.
+
+---
+
 ## Step 77 — Sculpted 40 Broad St Pre-War Residential Entrance Portal, Anchored Marquee Canopy & Apt 4B Loft Polish (`?v=89`)
 - **What changed:**
   - **40 Broad St Ground-Floor Street Entrance (`js/world.js`, `js/graphics.js`):** Replaced the flat tan slab, floating black canopy box, and giant cyan cube at `40 Broad St` (`X=5.0, Z=86.0`) with a grounded pre-war NYC luxury residential entrance: granite threshold step w/ brushed-brass nosing & gold-trimmed welcome mat, fluted limestone pilasters & carved architrave, recessed warm-lit lobby vestibule, twin bronze-framed glass double doors w/ vertical brushed-brass push/pull handles, brass kickplates & 4-pane illuminated Art-Deco transom window, physically supported stepped marquee canopy anchored by twin angled forged-iron tie-rods + under-canopy downlights + procedural `512x128` `"40 BROAD STREET • RESIDENCES"` brass-trimmed marquee plaque (`TEX.apt40Sign`), flanking bronze Art-Deco wall sconces, sleek hand-height brushed-steel RFID/intercom call panel, and twin grounded limestone urn planters w/ sculpted boxwood topiaries.

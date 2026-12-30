@@ -3208,70 +3208,244 @@ function buildPlayerApartment() {
   // Solid Back South Wall (Z=95.8) & Partial West Wall (X=5.2, with NW corner window looking at Café Bellini & NYSE!)
   addBox(baseWorld, 'marble', ax, flY + 2.2, 95.8, 18.2, 4.4, 0.55, cream, { collide: true, uvTile: 6 });
   addBox(baseWorld, 'marble', 5.2, flY + 2.2, 90.0, 0.55, 4.4, 11.8, cream, { collide: true, uvTile: 5 });
+  // Architectural Dark-Walnut Baseboards, Floor-Edge Shadow Trim & Crown Molding along Solid Walls
+  const darkWalnut = [0.22, 0.14, 0.09], softShadow = [0.09, 0.08, 0.08], warmBrass = [0.84, 0.68, 0.30];
+  addBox(baseWorld, 'solid', ax, flY + 0.09, 95.48, 17.6, 0.18, 0.08, darkWalnut); // South baseboard
+  addBox(baseWorld, 'solid', ax, flY + 0.008, 95.40, 17.6, 0.014, 0.14, softShadow); // South floor crease
+  addBox(baseWorld, 'solid', ax, flY + 4.28, 95.46, 17.6, 0.16, 0.12, darkWalnut); // South crown molding
+  addBox(baseWorld, 'solid', 5.52, flY + 0.09, 90.0, 0.08, 0.18, 11.4, darkWalnut); // West baseboard
+  addBox(baseWorld, 'solid', 5.60, flY + 0.008, 90.0, 0.14, 0.014, 11.4, softShadow); // West floor crease
+  addBox(baseWorld, 'solid', 5.54, flY + 4.28, 90.0, 0.12, 0.16, 11.4, darkWalnut); // West crown molding
 
   // Floor-to-Ceiling Panoramic Open Corner View (North Z=76.2 -> NYSE/HQ/Fed Reserve, East X=22.8 -> HQ/Fed, NW X=5.2 -> Café Bellini!)
-  // Low waist-high architectural parapet + slim glass/steel mullions & invisible safety colliders so you never fall out!
+  // Low waist-high architectural parapet + warm walnut window sills + slim steel mullions & invisible safety colliders!
   addBox(baseWorld, 'solid', ax, flY + 0.45, 76.2, 18.2, 0.90, 0.36, darkSteel, { collide: true });
+  addBox(baseWorld, 'solid', ax, flY + 0.92, 76.28, 18.0, 0.06, 0.44, walnut); // North walnut window sill
   addBox(baseWorld, 'solid', 22.8, flY + 0.45, az, 0.36, 0.90, 20.0, darkSteel, { collide: true });
+  addBox(baseWorld, 'solid', 22.72, flY + 0.92, az, 0.44, 0.06, 19.8, walnut); // East walnut window sill
   addBox(baseWorld, 'solid', 5.2, flY + 0.45, 80.2, 0.36, 0.90, 8.2, darkSteel, { collide: true });
-  // Slim vertical corner structural pillars & top window header beam (unobstructed glass panorama!)
+  addBox(baseWorld, 'solid', 5.28, flY + 0.92, 80.2, 0.44, 0.06, 8.0, walnut); // NW walnut window sill
+  // Slim vertical structural pillars + sleek horizontal top window header beams
   for (const [px, pz] of [[5.2, 76.2], [11.2, 76.2], [17.2, 76.2], [22.8, 76.2], [22.8, 82.8], [22.8, 89.4], [22.8, 95.8]]) {
     addBox(baseWorld, 'solid', px, flY + 2.2, pz, 0.36, 4.4, 0.36, darkSteel);
   }
+  addBox(baseWorld, 'solid', ax, flY + 4.22, 76.2, 18.0, 0.22, 0.34, darkSteel);
+  addBox(baseWorld, 'solid', 22.8, flY + 4.22, az, 0.34, 0.22, 19.8, darkSteel);
+  addBox(baseWorld, 'solid', 5.2, flY + 4.22, 80.2, 0.34, 0.22, 8.2, darkSteel);
   colliders.push({ minX: 5.0, maxX: 23.0, minZ: 75.8, maxZ: 76.5, minY: flY, maxY: flY + 4.4 });
   colliders.push({ minX: 22.5, maxX: 23.2, minZ: 76.0, maxZ: 96.0, minY: flY, maxY: flY + 4.4 });
   colliders.push({ minX: 4.8, maxX: 5.5, minZ: 76.0, maxZ: 84.4, minY: flY, maxY: flY + 4.4 });
 
-  // Roof & Warm Loft Ceiling Lights (in exteriorShell so Int Cutaway opens the apartment from above!)
+  // Roof, Exposed Loft Ceiling Beams & Sculpted Brass Linear Pendants (in exteriorShell so Int Cutaway opens the loft!)
   addBox(exteriorShell, 'solid', ax, flY + 4.55, az, 18.8, 0.48, 20.8, [0.22, 0.24, 0.28], { bottomFace: true });
-  for (const [lx, lz] of [[10.5, 82.0], [17.5, 82.0], [14.0, 90.0]]) {
-    addBox(exteriorShell, 'solid', lx, flY + 4.24, lz, 2.2, 0.10, 0.36, [1.0, 0.92, 0.72], { emissive: 0.95 });
+  for (const bz of [80.0, 86.0, 91.5]) {
+    addBox(exteriorShell, 'solid', ax, flY + 4.22, bz, 17.6, 0.22, 0.26, darkWalnut);
+  }
+  for (const [lx, lz] of [[10.5, 82.0], [17.5, 82.0], [14.0, 89.2]]) {
+    // Suspended brushed-brass linear pendant fixture w/ twin suspension rods & warm diffuser
+    addCylinder(exteriorShell, 'solid', lx - 0.78, flY + 4.06, lz, 0.018, 0.018, 0.44, 6, warmBrass);
+    addCylinder(exteriorShell, 'solid', lx + 0.78, flY + 4.06, lz, 0.018, 0.018, 0.44, 6, warmBrass);
+    addBox(exteriorShell, 'solid', lx, flY + 3.84, lz, 2.05, 0.09, 0.16, darkSteel);
+    addBox(exteriorShell, 'solid', lx, flY + 3.84, lz, 2.10, 0.03, 0.18, warmBrass);
+    addBox(exteriorShell, 'solid', lx, flY + 3.79, lz, 1.92, 0.04, 0.11, [1.0, 0.90, 0.68], { emissive: 0.92 });
   }
 
   // Apartment Elevator Portal (SW Interior Wall X=7.8, Z=95.2 -> Ride Down to Broad St [E]!)
-  addBox(baseWorld, 'solid', 7.8, flY + 1.85, 95.38, 3.05, 3.70, 0.40, darkSteel); // Outer dark-steel frame
-  addBox(baseWorld, 'solid', 7.8, flY + 1.72, 95.22, 2.48, 3.32, 0.12, [0.10, 0.11, 0.13]); // Dark inner reveal
-  addBox(baseWorld, 'solid', 7.20, flY + 1.66, 95.14, 1.14, 3.24, 0.08, [0.52, 0.43, 0.24]); // Left brushed-bronze door
-  addBox(baseWorld, 'solid', 8.40, flY + 1.66, 95.14, 1.14, 3.24, 0.08, [0.52, 0.43, 0.24]); // Right brushed-bronze door
-  addBox(baseWorld, 'solid', 7.80, flY + 1.66, 95.11, 0.04, 3.24, 0.04, [0.12, 0.10, 0.08]); // Crisp center sliding seam
-  addBox(baseWorld, 'solid', 7.80, flY + 3.48, 95.12, 2.74, 0.26, 0.14, brass); // Brushed-brass lintel
-  addBox(baseWorld, 'solid', 7.80, flY + 3.48, 95.04, 0.44, 0.12, 0.04, [0.10, 0.14, 0.18]); // Floor readout housing
-  addBox(baseWorld, 'solid', 7.80, flY + 3.48, 95.01, 0.22, 0.06, 0.02, [1.0, 0.78, 0.30], { emissive: 0.90 }); // Floor 4B indicator LED
-  // Sleek hand-height brushed-steel call button plate (replaces raw glowing cyan cube!)
+  addBox(baseWorld, 'solid', 7.8, flY + 1.85, 95.38, 3.05, 3.70, 0.40, darkSteel);
+  addBox(baseWorld, 'solid', 7.8, flY + 1.72, 95.22, 2.48, 3.32, 0.12, [0.10, 0.11, 0.13]);
+  addBox(baseWorld, 'solid', 7.20, flY + 1.66, 95.14, 1.14, 3.24, 0.08, [0.52, 0.43, 0.24]);
+  addBox(baseWorld, 'solid', 8.40, flY + 1.66, 95.14, 1.14, 3.24, 0.08, [0.52, 0.43, 0.24]);
+  addBox(baseWorld, 'solid', 7.80, flY + 1.66, 95.11, 0.04, 3.24, 0.04, [0.12, 0.10, 0.08]);
+  addBox(baseWorld, 'solid', 7.80, flY + 3.48, 95.12, 2.74, 0.26, 0.14, brass);
+  addBox(baseWorld, 'solid', 7.80, flY + 3.48, 95.04, 0.44, 0.12, 0.04, [0.10, 0.14, 0.18]);
+  addBox(baseWorld, 'solid', 7.80, flY + 3.48, 95.01, 0.22, 0.06, 0.02, [1.0, 0.78, 0.30], { emissive: 0.90 });
   addBox(baseWorld, 'solid', 9.48, flY + 1.32, 95.14, 0.18, 0.32, 0.06, [0.62, 0.65, 0.68]);
   addBox(baseWorld, 'solid', 9.48, flY + 1.37, 95.10, 0.06, 0.06, 0.03, [0.05, 0.90, 0.88], { emissive: 0.92 });
   addBox(baseWorld, 'solid', 9.48, flY + 1.26, 95.10, 0.06, 0.06, 0.03, [0.95, 0.75, 0.28], { emissive: 0.65 });
+  // Foyer woven welcome runner & tall brass-framed entryway mirror on West wall
+  addBox(baseWorld, 'solid', 7.8, flY + 0.015, 93.7, 2.6, 0.025, 1.35, [0.22, 0.24, 0.28]);
+  addBox(baseWorld, 'solid', 7.8, flY + 0.019, 93.7, 2.38, 0.025, 1.14, [0.58, 0.46, 0.24]);
+  addBox(baseWorld, 'solid', 7.8, flY + 0.022, 93.7, 2.28, 0.025, 1.04, [0.25, 0.27, 0.31]);
+  addBox(baseWorld, 'solid', 5.52, flY + 1.48, 93.6, 0.07, 2.18, 0.96, warmBrass); // Tall mirror brass frame
+  addBox(baseWorld, 'solid', 5.56, flY + 1.48, 93.6, 0.03, 2.04, 0.84, [0.68, 0.76, 0.82], { emissive: 0.10 }); // Mirror glass
 
   // Wall Street Home Trading Desk & Dual Live Monitors (NE Corner facing QuantInvests HQ & Fed Reserve!)
-  addBox(baseWorld, 'solid', 18.8, flY + 0.78, 80.2, 3.2, 0.12, 1.35, walnut, { collide: true });
-  addBox(baseWorld, 'solid', 17.4, flY + 0.38, 80.2, 0.16, 0.76, 1.2, darkSteel);
-  addBox(baseWorld, 'solid', 20.2, flY + 0.38, 80.2, 0.16, 0.76, 1.2, darkSteel);
-  addBox(baseWorld, 'qiScreen', 18.1, flY + 1.34, 79.85, 1.15, 0.68, 0.08, [1, 1, 1], { uvStretch: true, emissive: 0.95 });
-  addBox(baseWorld, 'nyseBoard', 19.5, flY + 1.34, 79.85, 1.15, 0.68, 0.08, [1, 1, 1], { uvStretch: true, emissive: 0.92 });
-  // Sculpted Executive Swivel Desk Chair (5-star base, stem, seat, armrests & backrest)
-  addCylinder(baseWorld, 'solid', 18.8, flY + 0.06, 81.6, 0.34, 0.36, 0.06, 8, darkSteel);
-  addCylinder(baseWorld, 'solid', 18.8, flY + 0.26, 81.6, 0.05, 0.06, 0.38, 8, [0.46, 0.50, 0.54]);
-  addBox(baseWorld, 'solid', 18.8, flY + 0.48, 81.6, 0.66, 0.10, 0.62, slate);
-  addBox(baseWorld, 'solid', 18.8, flY + 0.84, 81.88, 0.62, 0.68, 0.10, slate);
-  addBox(baseWorld, 'solid', 18.46, flY + 0.66, 81.62, 0.08, 0.07, 0.46, darkSteel);
-  addBox(baseWorld, 'solid', 19.14, flY + 0.66, 81.62, 0.08, 0.07, 0.46, darkSteel);
+  addBox(baseWorld, 'solid', 18.8, flY + 0.008, 80.2, 3.35, 0.014, 1.50, softShadow); // Desk floor shadow
+  addBox(baseWorld, 'solid', 18.8, flY + 0.78, 80.2, 3.24, 0.09, 1.38, walnut, { collide: true }); // Beveled walnut desktop
+  addBox(baseWorld, 'solid', 18.8, flY + 0.73, 80.2, 3.16, 0.03, 1.30, darkWalnut); // Under-bevel trim
+  // Sculpted steel A-frame trestle legs & walnut 3-drawer file pedestal on right side
+  addBox(baseWorld, 'solid', 17.34, flY + 0.38, 80.2, 0.09, 0.74, 1.18, darkSteel);
+  addBox(baseWorld, 'solid', 17.34, flY + 0.06, 80.2, 0.12, 0.06, 1.24, warmBrass);
+  addBox(baseWorld, 'solid', 19.95, flY + 0.38, 80.2, 0.74, 0.70, 1.14, darkWalnut); // 3-drawer file pedestal
+  for (const dy of [0.18, 0.39, 0.59]) {
+    addBox(baseWorld, 'solid', 19.95, flY + dy, 80.78, 0.64, 0.17, 0.03, walnut); // Drawer face
+    addBox(baseWorld, 'solid', 19.95, flY + dy, 80.81, 0.18, 0.025, 0.03, warmBrass); // Brass pull
+  }
+  addBox(baseWorld, 'solid', 18.65, flY + 0.24, 79.72, 2.55, 0.06, 0.06, darkSteel); // Rear cable stretcher
+  // Stitched leather desk blotter, mechanical keyboard, mouse, monitor arms, mini-GPU tower & espresso mug
+  addBox(baseWorld, 'solid', 18.62, flY + 0.832, 80.42, 1.32, 0.014, 0.56, [0.14, 0.15, 0.18]); // Desk mat
+  addBox(baseWorld, 'solid', 18.54, flY + 0.855, 80.42, 0.52, 0.03, 0.18, [0.22, 0.24, 0.28]); // Mechanical keyboard
+  addBox(baseWorld, 'solid', 18.54, flY + 0.872, 80.42, 0.48, 0.012, 0.14, [0.06, 0.76, 0.86], { emissive: 0.32 }); // Subtle backlit keys
+  addBox(baseWorld, 'solid', 18.96, flY + 0.852, 80.44, 0.09, 0.035, 0.14, [0.18, 0.20, 0.24]); // Wireless mouse
+  // Dual monitor aluminum arms + slim dark bezels + live trading displays
+  addCylinder(baseWorld, 'solid', 18.80, flY + 1.04, 79.68, 0.04, 0.05, 0.44, 8, [0.46, 0.50, 0.54]);
+  addBox(baseWorld, 'solid', 18.80, flY + 1.24, 79.72, 1.56, 0.05, 0.05, [0.42, 0.46, 0.50]);
+  addBox(baseWorld, 'solid', 18.10, flY + 1.34, 79.82, 1.22, 0.74, 0.05, darkSteel); // Left bezel
+  addBox(baseWorld, 'solid', 19.50, flY + 1.34, 79.82, 1.22, 0.74, 0.05, darkSteel); // Right bezel
+  addBox(baseWorld, 'qiScreen', 18.10, flY + 1.34, 79.86, 1.14, 0.66, 0.03, [1, 1, 1], { uvStretch: true, emissive: 0.92 });
+  addBox(baseWorld, 'nyseBoard', 19.50, flY + 1.34, 79.86, 1.14, 0.66, 0.03, [1, 1, 1], { uvStretch: true, emissive: 0.90 });
+  // Compact Obsidian Quant Workstation GPU Mini-Tower on left corner of desk
+  addBox(baseWorld, 'solid', 17.52, flY + 1.06, 79.96, 0.26, 0.46, 0.44, [0.11, 0.13, 0.16]);
+  addBox(baseWorld, 'solid', 17.52, flY + 1.06, 80.19, 0.22, 0.40, 0.02, [0.06, 0.08, 0.10]);
+  addCylinder(baseWorld, 'solid', 17.52, flY + 1.14, 80.20, 0.065, 0.065, 0.02, 10, [0.04, 0.86, 0.92], 0.72); // Subtle cyan intake ring
+  // Brass Charging Bull desk sculpture & porcelain coffee mug on right side
+  addBox(baseWorld, 'solid', 20.15, flY + 0.86, 79.92, 0.24, 0.05, 0.14, [0.14, 0.13, 0.12]); // Trophy base
+  addEllipsoid(baseWorld, 'solid', 20.15, flY + 0.95, 79.92, 0.09, 0.06, 0.05, 0.2, warmBrass); // Miniature brass bull
+  addCylinder(baseWorld, 'solid', 19.34, flY + 0.89, 80.52, 0.048, 0.042, 0.11, 10, [0.95, 0.93, 0.88]); // Coffee mug
+  addCylinder(baseWorld, 'solid', 19.34, flY + 0.94, 80.52, 0.040, 0.040, 0.012, 10, [0.22, 0.12, 0.06]); // Espresso inside
+  // Sculpted Executive Swivel Desk Chair (5-star base, gas lift, stitched leather seat, armrests & high headrest)
+  for (let i = 0; i < 5; i++) {
+    const a = i * Math.PI * 0.4;
+    addLimbSegment(baseWorld, 'solid', [18.8, flY + 0.09, 81.6], [18.8 + Math.cos(a) * 0.34, flY + 0.04, 81.6 + Math.sin(a) * 0.34], 0.028, 0.024, 6, darkSteel);
+  }
+  addCylinder(baseWorld, 'solid', 18.8, flY + 0.26, 81.6, 0.045, 0.055, 0.38, 8, [0.54, 0.58, 0.62]);
+  addBox(baseWorld, 'solid', 18.8, flY + 0.48, 81.6, 0.66, 0.10, 0.62, [0.18, 0.20, 0.24]);
+  addBox(baseWorld, 'solid', 18.8, flY + 0.86, 81.88, 0.62, 0.68, 0.10, [0.18, 0.20, 0.24]);
+  addBox(baseWorld, 'solid', 18.8, flY + 1.26, 81.89, 0.42, 0.16, 0.09, [0.22, 0.24, 0.29]); // Headrest cushion
+  for (const axOff of [-0.34, 0.34]) {
+    addBox(baseWorld, 'solid', 18.8 + axOff, flY + 0.58, 81.68, 0.05, 0.20, 0.06, [0.54, 0.58, 0.62]);
+    addBox(baseWorld, 'solid', 18.8 + axOff, flY + 0.69, 81.62, 0.08, 0.05, 0.44, darkSteel);
+  }
 
-  // Cozy Loft Bed & Nightstand Lamp (West Wall X=8.4, Z=89.0)
-  addBox(baseWorld, 'solid', 8.4, flY + 0.34, 89.0, 3.6, 0.44, 2.8, walnut, { collide: true });
-  addBox(baseWorld, 'solid', 8.4, flY + 0.64, 89.0, 3.3, 0.24, 2.5, cream);
-  addBox(baseWorld, 'solid', 9.2, flY + 0.78, 89.0, 1.5, 0.10, 2.52, crimson); // Crimson throw blanket
-  addBox(baseWorld, 'solid', 7.1, flY + 0.84, 88.4, 0.65, 0.22, 0.95, [0.98, 0.97, 0.94]); // Pillow
-  addBox(baseWorld, 'solid', 7.1, flY + 0.84, 89.6, 0.65, 0.22, 0.95, [0.98, 0.97, 0.94]);
-  addBox(baseWorld, 'solid', 7.0, flY + 0.36, 86.7, 0.85, 0.72, 0.85, walnut); // Nightstand
-  // Sculpted Turned-Brass Nightstand Lamp w/ Warm Drum Shade
-  addCylinder(baseWorld, 'solid', 7.0, flY + 0.74, 86.7, 0.12, 0.15, 0.06, 10, brass);
-  addCylinder(baseWorld, 'solid', 7.0, flY + 0.92, 86.7, 0.03, 0.04, 0.32, 8, brass);
-  addCylinder(baseWorld, 'solid', 7.0, flY + 1.14, 86.7, 0.17, 0.21, 0.28, 12, [0.98, 0.86, 0.62], 0.68);
+  // Master Bedroom Suite: Layered Rug, Tufted Headboard Platform Bed, Draped Throw, Twin Nightstands & Wall Art Triptych (West Wall X=8.4, Z=89.0)
+  // 1. Framed Woven Bedroom Area Rug grounding the bed & nightstands
+  addBox(baseWorld, 'solid', 8.75, flY + 0.014, 89.0, 5.4, 0.024, 5.6, [0.24, 0.23, 0.22]); // Charcoal woven rug
+  addBox(baseWorld, 'solid', 8.75, flY + 0.018, 89.0, 5.05, 0.024, 5.25, [0.76, 0.72, 0.64]); // Warm cream inner border
+  addBox(baseWorld, 'solid', 8.75, flY + 0.021, 89.0, 4.86, 0.024, 5.06, [0.28, 0.27, 0.26]); // Inner rug field
+  // 2. Sculpted Walnut Platform Bed lifted on 4 tapered brass-tipped legs (no longer a solid crate!)
+  addBox(baseWorld, 'solid', 8.45, flY + 0.03, 89.0, 3.65, 0.016, 2.85, softShadow); // Under-bed contact shadow
+  for (const [lx, lz] of [[6.78, 87.74], [6.78, 90.26], [10.08, 87.74], [10.08, 90.26]]) {
+    addCylinder(baseWorld, 'solid', lx, flY + 0.10, lz, 0.06, 0.04, 0.18, 8, darkWalnut);
+    addCylinder(baseWorld, 'solid', lx, flY + 0.04, lz, 0.045, 0.04, 0.06, 8, warmBrass); // Brass foot ferrule
+  }
+  addBox(baseWorld, 'solid', 8.45, flY + 0.30, 89.0, 3.56, 0.26, 2.78, walnut, { collide: true }); // Platform side rails
+  addBox(baseWorld, 'solid', 8.45, flY + 0.44, 89.0, 3.62, 0.04, 2.84, darkWalnut); // Beveled frame rail lip
+  // 3. Tall Channel-Tufted Walnut & Slate-Velvet Headboard against West wall
+  addBox(baseWorld, 'solid', 6.56, flY + 1.04, 89.0, 0.18, 1.56, 2.94, darkWalnut); // Walnut outer surround
+  addBox(baseWorld, 'solid', 6.66, flY + 1.08, 89.0, 0.06, 1.38, 2.74, warmBrass); // Recessed brass inlay reveal
+  for (let ti = 0; ti < 5; ti++) {
+    const tz = 87.92 + ti * 0.54;
+    addBox(baseWorld, 'solid', 6.72, flY + 1.08, tz, 0.14, 1.32, 0.49, [0.22, 0.24, 0.28]); // Vertical tufted velvet panel
+  }
+  // 4. Plush Mattress, Layered Cream Duvet & Naturally Draped Crimson Cashmere Throw Blanket
+  addBox(baseWorld, 'solid', 8.48, flY + 0.60, 89.0, 3.30, 0.28, 2.52, [0.93, 0.91, 0.86]); // Plush cream mattress
+  addBox(baseWorld, 'solid', 8.76, flY + 0.74, 89.0, 2.66, 0.10, 2.56, [0.97, 0.95, 0.91]); // Folded top comforter
+  addBox(baseWorld, 'solid', 7.46, flY + 0.78, 89.0, 0.28, 0.08, 2.58, [0.95, 0.93, 0.88]); // Folded duvet cuff
+  // Crimson cashmere throw blanket with natural overhang flaps draping down both sides & foot of bed!
+  addBox(baseWorld, 'solid', 9.34, flY + 0.81, 89.0, 1.48, 0.06, 2.58, crimson); // Top throw surface
+  addBox(baseWorld, 'solid', 9.34, flY + 0.64, 87.70, 1.46, 0.34, 0.05, [0.56, 0.11, 0.15]); // North side drape
+  addBox(baseWorld, 'solid', 9.34, flY + 0.64, 90.30, 1.46, 0.34, 0.05, [0.56, 0.11, 0.15]); // South side drape
+  addBox(baseWorld, 'solid', 10.11, flY + 0.64, 89.0, 0.06, 0.34, 2.60, [0.54, 0.10, 0.14]); // Foot-end drape
+  addBox(baseWorld, 'solid', 8.62, flY + 0.84, 89.0, 0.06, 0.03, 2.58, warmBrass); // Subtle gold woven edge trim
+  // 5. Plump Sculpted Sleeping Pillows + Angled Accent Bolsters (Ellipsoids instead of rigid bricks!)
+  addEllipsoid(baseWorld, 'solid', 7.08, flY + 0.88, 88.36, 0.32, 0.16, 0.50, 0.04, [0.98, 0.97, 0.94]);
+  addEllipsoid(baseWorld, 'solid', 7.08, flY + 0.88, 89.64, 0.32, 0.16, 0.50, -0.04, [0.98, 0.97, 0.94]);
+  addEllipsoid(baseWorld, 'solid', 7.42, flY + 0.88, 88.42, 0.18, 0.14, 0.36, 0.10, [0.64, 0.14, 0.18]); // Crimson accent pillow
+  addEllipsoid(baseWorld, 'solid', 7.42, flY + 0.88, 89.58, 0.18, 0.14, 0.36, -0.10, [0.78, 0.64, 0.32]); // Gold accent pillow
 
-  // Living Lounge Rug, Sectional Sofa, Coffee Table & Sculpted Potted Fiddle-Leaf Tree (SE Corner)
-  addBox(baseWorld, 'solid', 17.5, flY + 0.03, 89.5, 6.4, 0.05, 5.4, [0.22, 0.25, 0.30]);
-  addBox(baseWorld, 'solid', 17.5, flY + 0.45, 92.2, 4.6, 0.90, 1.35, slate, { collide: true });
-  addBox(baseWorld, 'solid', 17.5, flY + 0.42, 89.4, 2.4, 0.14, 1.25, walnut);
+  // 6. Twin Flanking Walnut Nightstands w/ Brass Pulls, Turned-Brass Lamps, Alarm Clock & Books (North Z=86.85 & South Z=91.15)
+  for (const [nsZ, isNorth] of [[86.85, true], [91.15, false]]) {
+    addBox(baseWorld, 'solid', 6.96, flY + 0.03, nsZ, 0.86, 0.014, 0.86, softShadow);
+    for (const [lx, lz] of [[6.64, nsZ - 0.32], [6.64, nsZ + 0.32], [7.28, nsZ - 0.32], [7.28, nsZ + 0.32]]) {
+      addCylinder(baseWorld, 'solid', lx, flY + 0.09, lz, 0.035, 0.025, 0.16, 8, darkWalnut);
+      addCylinder(baseWorld, 'solid', lx, flY + 0.03, lz, 0.028, 0.025, 0.04, 8, warmBrass);
+    }
+    addBox(baseWorld, 'solid', 6.96, flY + 0.44, nsZ, 0.80, 0.56, 0.80, walnut); // Nightstand body
+    addBox(baseWorld, 'solid', 6.96, flY + 0.73, nsZ, 0.84, 0.04, 0.84, darkWalnut); // Overhanging top
+    for (const dy of [0.31, 0.56]) {
+      addBox(baseWorld, 'solid', 7.37, flY + dy, nsZ, 0.03, 0.20, 0.68, [0.30, 0.19, 0.12]); // Drawer front
+      addBox(baseWorld, 'solid', 7.39, flY + dy, nsZ, 0.025, 0.025, 0.16, warmBrass); // Brass drawer pull
+    }
+    // Turned-Brass Nightstand Lamp w/ Warm Drum Shade
+    const lmpZ = isNorth ? nsZ - 0.08 : nsZ + 0.08;
+    addCylinder(baseWorld, 'solid', 6.86, flY + 0.77, lmpZ, 0.11, 0.14, 0.05, 10, brass);
+    addCylinder(baseWorld, 'solid', 6.86, flY + 0.94, lmpZ, 0.028, 0.036, 0.30, 8, brass);
+    addCylinder(baseWorld, 'solid', 6.86, flY + 1.15, lmpZ, 0.16, 0.20, 0.26, 12, [0.98, 0.87, 0.64], 0.68);
+    if (isNorth) {
+      // Digital bedside clock w/ warm amber readout + espresso coaster
+      addBox(baseWorld, 'solid', 7.12, flY + 0.80, nsZ + 0.22, 0.12, 0.09, 0.20, [0.12, 0.14, 0.17]);
+      addBox(baseWorld, 'solid', 7.19, flY + 0.80, nsZ + 0.22, 0.015, 0.045, 0.13, [1.0, 0.68, 0.22], { emissive: 0.90 });
+    } else {
+      // Stacked finance hardcover books (Fibonacci Analysis & Market Wizards) + ceramic mug
+      addBox(baseWorld, 'solid', 7.08, flY + 0.78, nsZ - 0.18, 0.26, 0.05, 0.19, [0.14, 0.24, 0.38]);
+      addBox(baseWorld, 'solid', 7.09, flY + 0.83, nsZ - 0.17, 0.23, 0.045, 0.17, [0.58, 0.14, 0.16], { rotY: 0.18 });
+      addCylinder(baseWorld, 'solid', 7.18, flY + 0.81, nsZ + 0.16, 0.045, 0.04, 0.10, 10, [0.95, 0.93, 0.88]);
+    }
+  }
+  // 7. Framed Wall Art Triptych + Brass Gallery Picture Light above the Headboard (West Wall X=5.52, Z=89.0)
+  const artPalettes = [
+    [[0.12, 0.16, 0.24], [0.84, 0.68, 0.30], [0.20, 0.44, 0.56]],
+    [[0.16, 0.12, 0.14], [0.68, 0.16, 0.18], [0.88, 0.74, 0.40]],
+    [[0.12, 0.18, 0.20], [0.14, 0.62, 0.60], [0.84, 0.68, 0.30]]
+  ];
+  for (let ai = 0; ai < 3; ai++) {
+    const azArt = 87.72 + ai * 1.28;
+    const [bgC, ac1, ac2] = artPalettes[ai];
+    addBox(baseWorld, 'solid', 5.52, flY + 2.52, azArt, 0.06, 1.18, 0.96, darkWalnut); // Outer walnut frame
+    addBox(baseWorld, 'solid', 5.55, flY + 2.52, azArt, 0.03, 1.06, 0.84, [0.94, 0.91, 0.85]); // Cream mat board
+    addBox(baseWorld, 'solid', 5.57, flY + 2.52, azArt, 0.02, 0.86, 0.66, bgC); // Canvas ground
+    addBox(baseWorld, 'solid', 5.585, flY + 2.60, azArt - 0.10, 0.015, 0.38, 0.26, ac1); // Abstract geometric accent 1
+    addBox(baseWorld, 'solid', 5.585, flY + 2.38, azArt + 0.12, 0.015, 0.26, 0.32, ac2); // Abstract geometric accent 2
+  }
+  // Slim brushed-brass gallery picture light bar above triptych
+  addBox(baseWorld, 'solid', 5.66, flY + 3.24, 89.0, 0.24, 0.04, 0.05, warmBrass);
+  addBox(baseWorld, 'solid', 5.76, flY + 3.24, 89.0, 0.07, 0.05, 1.85, warmBrass);
+  addBox(baseWorld, 'solid', 5.76, flY + 3.21, 89.0, 0.04, 0.02, 1.72, [1.0, 0.90, 0.66], { emissive: 0.86 });
+
+  // Living Lounge: Framed Woven Rug, Sculpted 3-Seat Mid-Century Sofa, Walnut Coffee Table, Floor Lamp, Wall Credenza & Potted Tree (SE Corner)
+  addBox(baseWorld, 'solid', 17.6, flY + 0.015, 89.6, 6.2, 0.026, 5.4, [0.20, 0.23, 0.28]);
+  addBox(baseWorld, 'solid', 17.6, flY + 0.019, 89.6, 5.8, 0.026, 5.0, [0.76, 0.72, 0.64]);
+  addBox(baseWorld, 'solid', 17.6, flY + 0.022, 89.6, 5.6, 0.026, 4.8, [0.23, 0.26, 0.31]);
+  // Sculpted 3-Seat Mid-Century Charcoal Sofa (X=17.5, Z=92.2) w/ walnut plinth, tapered legs, 3 plush cushions & throw pillows
+  addBox(baseWorld, 'solid', 17.5, flY + 0.03, 92.2, 4.65, 0.014, 1.38, softShadow);
+  for (const [lx, lz] of [[15.36, 91.68], [15.36, 92.72], [19.64, 91.68], [19.64, 92.72]]) {
+    addCylinder(baseWorld, 'solid', lx, flY + 0.09, lz, 0.045, 0.03, 0.16, 8, darkWalnut);
+    addCylinder(baseWorld, 'solid', lx, flY + 0.03, lz, 0.032, 0.03, 0.04, 8, warmBrass);
+  }
+  addBox(baseWorld, 'solid', 17.5, flY + 0.22, 92.2, 4.56, 0.14, 1.28, walnut, { collide: true }); // Walnut sofa plinth
+  for (let si = 0; si < 3; si++) {
+    const sx = 16.08 + si * 1.42;
+    addBox(baseWorld, 'solid', sx, flY + 0.42, 92.08, 1.36, 0.26, 1.06, [0.24, 0.27, 0.32]); // Plush seat cushion
+    addBox(baseWorld, 'solid', sx, flY + 0.78, 92.64, 1.36, 0.56, 0.28, [0.21, 0.24, 0.29]); // Backrest cushion
+  }
+  addBox(baseWorld, 'solid', 15.26, flY + 0.52, 92.18, 0.24, 0.52, 1.26, [0.20, 0.23, 0.28]); // Left armrest
+  addBox(baseWorld, 'solid', 19.74, flY + 0.52, 92.18, 0.24, 0.52, 1.26, [0.20, 0.23, 0.28]); // Right armrest
+  addEllipsoid(baseWorld, 'solid', 15.72, flY + 0.68, 92.34, 0.24, 0.22, 0.16, 0.35, crimson); // Crimson throw pillow
+  addEllipsoid(baseWorld, 'solid', 19.28, flY + 0.68, 92.34, 0.24, 0.22, 0.16, -0.35, [0.80, 0.66, 0.32]); // Gold throw pillow
+
+  // Sculpted Mid-Century Walnut Coffee Table w/ Lower Shelf, Finance Art Books, Brass Tray & Crystal Decanter (X=17.5, Z=89.4)
+  addBox(baseWorld, 'solid', 17.5, flY + 0.03, 89.4, 2.48, 0.014, 1.32, softShadow);
+  for (const [lx, lz] of [[16.45, 88.88], [16.45, 89.92], [18.55, 88.88], [18.55, 89.92]]) {
+    addCylinder(baseWorld, 'solid', lx, flY + 0.20, lz, 0.038, 0.026, 0.38, 8, darkWalnut);
+    addCylinder(baseWorld, 'solid', lx, flY + 0.04, lz, 0.028, 0.026, 0.06, 8, warmBrass);
+  }
+  addBox(baseWorld, 'solid', 17.5, flY + 0.18, 89.4, 2.16, 0.04, 1.02, darkWalnut); // Lower shelf
+  addBox(baseWorld, 'solid', 17.5, flY + 0.42, 89.4, 2.44, 0.08, 1.26, walnut); // Walnut table top
+  // Art-table books + brass tray w/ whiskey decanter & 2 glasses
+  addBox(baseWorld, 'solid', 16.92, flY + 0.48, 89.44, 0.44, 0.05, 0.32, [0.14, 0.22, 0.34]);
+  addBox(baseWorld, 'solid', 16.94, flY + 0.53, 89.42, 0.38, 0.045, 0.27, [0.88, 0.84, 0.76], { rotY: 0.14 });
+  addBox(baseWorld, 'solid', 18.04, flY + 0.48, 89.38, 0.56, 0.03, 0.38, warmBrass); // Brass tray
+  addBox(baseWorld, 'solid', 18.04, flY + 0.495, 89.38, 0.50, 0.02, 0.32, [0.16, 0.14, 0.13]); // Dark tray inlay
+  addBox(baseWorld, 'solid', 17.92, flY + 0.60, 89.38, 0.12, 0.18, 0.12, [0.76, 0.42, 0.12]); // Amber whiskey decanter
+  addCylinder(baseWorld, 'solid', 17.92, flY + 0.73, 89.38, 0.03, 0.035, 0.08, 8, [0.86, 0.90, 0.94]); // Crystal stopper
+  addCylinder(baseWorld, 'solid', 18.14, flY + 0.55, 89.30, 0.04, 0.036, 0.09, 8, [0.82, 0.88, 0.92]); // Rocks glass 1
+  addCylinder(baseWorld, 'solid', 18.14, flY + 0.55, 89.46, 0.04, 0.036, 0.09, 8, [0.82, 0.88, 0.92]); // Rocks glass 2
+
+  // Brass Arc Floor Lamp beside Sofa (X=20.45, Z=91.85) + Sculpted Potted Fiddle-Leaf Tree (X=21.2, Z=93.4)
+  addCylinder(baseWorld, 'solid', 20.45, flY + 0.04, 91.85, 0.22, 0.24, 0.06, 12, [0.18, 0.19, 0.22]); // Marble base
+  addCylinder(baseWorld, 'solid', 20.45, flY + 0.98, 91.85, 0.024, 0.028, 1.84, 8, warmBrass); // Tall brass stem
+  addLimbSegment(baseWorld, 'solid', [20.45, flY + 1.88, 91.85], [19.95, flY + 1.98, 91.85], 0.022, 0.02, 8, warmBrass); // Lamp arm
+  addCylinder(baseWorld, 'solid', 19.92, flY + 1.84, 91.85, 0.18, 0.24, 0.28, 12, [0.98, 0.87, 0.64], 0.72); // Warm drum shade
   addCylinder(baseWorld, 'solid', 21.2, flY + 0.38, 93.4, 0.44, 0.34, 0.74, 12, [0.64, 0.38, 0.24]);
   addCylinder(baseWorld, 'solid', 21.2, flY + 0.76, 93.4, 0.46, 0.44, 0.06, 12, [0.56, 0.32, 0.20]);
   addCylinder(baseWorld, 'solid', 21.2, flY + 1.16, 93.4, 0.05, 0.07, 0.76, 8, [0.34, 0.22, 0.13]);
@@ -3280,10 +3454,50 @@ function buildPlayerApartment() {
   addEllipsoid(baseWorld, 'solid', 21.48, flY + 1.84, 93.56, 0.34, 0.32, 0.34, -0.3, [0.22, 0.50, 0.24]);
   addEllipsoid(baseWorld, 'solid', 21.18, flY + 2.08, 93.36, 0.30, 0.28, 0.30, 0.2, [0.25, 0.52, 0.25]);
 
-  // Starter Espresso Kitchenette Island (Center-South X=13.2, Z=93.4)
-  addBox(baseWorld, 'solid', 13.2, flY + 0.52, 93.6, 3.6, 1.04, 1.3, darkSteel, { collide: true });
-  addBox(baseWorld, 'marble', 13.2, flY + 1.08, 93.6, 3.8, 0.10, 1.45, cream);
-  addBox(baseWorld, 'solid', 12.6, flY + 1.38, 93.5, 0.52, 0.50, 0.52, [0.76, 0.80, 0.84]); // Countertop espresso maker
+  // Sculpted Espresso Kitchenette Island, Counter Stools, Bar Sink & Floating Backlit Glassware Shelf (Center-South X=13.2, Z=93.6)
+  addBox(baseWorld, 'solid', 13.2, flY + 0.008, 93.6, 3.85, 0.014, 1.50, softShadow);
+  addBox(baseWorld, 'solid', 13.2, flY + 0.52, 93.6, 3.60, 1.00, 1.26, darkWalnut, { collide: true }); // Fluted walnut island body
+  addBox(baseWorld, 'solid', 13.2, flY + 0.06, 93.6, 3.64, 0.10, 1.30, warmBrass); // Brass toe-kick strip
+  for (let fi = 0; fi < 7; fi++) {
+    addBox(baseWorld, 'solid', 11.68 + fi * 0.50, flY + 0.54, 92.95, 0.06, 0.84, 0.04, walnut); // Fluted front slats
+  }
+  addBox(baseWorld, 'marble', 13.2, flY + 1.06, 93.56, 3.84, 0.09, 1.48, cream); // Overhanging Carrara marble top
+  // Sculpted Chrome & Brass Home Espresso Machine (left side) + Recessed Bar Sink & Brass Gooseneck Faucet (right side)
+  addBox(baseWorld, 'solid', 12.18, flY + 1.32, 93.64, 0.54, 0.44, 0.44, [0.76, 0.80, 0.84]); // Brushed stainless body
+  addBox(baseWorld, 'solid', 12.18, flY + 1.55, 93.64, 0.52, 0.04, 0.42, warmBrass); // Brass cup-warmer rail
+  addBox(baseWorld, 'solid', 12.18, flY + 1.13, 93.44, 0.48, 0.04, 0.16, darkSteel); // Drip tray
+  addCylinder(baseWorld, 'solid', 12.18, flY + 1.34, 93.41, 0.055, 0.055, 0.08, 10, warmBrass); // Group head
+  addCylinder(baseWorld, 'solid', 12.04, flY + 1.18, 93.44, 0.04, 0.036, 0.08, 8, [0.96, 0.94, 0.90]); // Demitasse cup
+  addCylinder(baseWorld, 'solid', 12.32, flY + 1.18, 93.44, 0.04, 0.036, 0.08, 8, [0.96, 0.94, 0.90]); // Demitasse cup 2
+  // Wooden fruit/pastry bowl (center)
+  addCylinder(baseWorld, 'solid', 13.22, flY + 1.15, 93.56, 0.22, 0.14, 0.10, 12, walnut);
+  addEllipsoid(baseWorld, 'solid', 13.16, flY + 1.22, 93.54, 0.065, 0.06, 0.065, 0, [0.84, 0.22, 0.16]); // Apple
+  addEllipsoid(baseWorld, 'solid', 13.28, flY + 1.22, 93.58, 0.065, 0.06, 0.065, 0, [0.92, 0.56, 0.14]); // Orange
+  addEllipsoid(baseWorld, 'solid', 13.21, flY + 1.23, 93.62, 0.058, 0.055, 0.058, 0, [0.46, 0.68, 0.22]); // Pear
+  // Recessed stainless sink basin + curved brass faucet (right side)
+  addBox(baseWorld, 'solid', 14.28, flY + 1.11, 93.58, 0.68, 0.02, 0.52, [0.30, 0.34, 0.38]);
+  addCylinder(baseWorld, 'solid', 14.28, flY + 1.28, 93.88, 0.024, 0.028, 0.36, 8, warmBrass);
+  addLimbSegment(baseWorld, 'solid', [14.28, flY + 1.45, 93.88], [14.28, flY + 1.42, 93.68], 0.02, 0.02, 8, warmBrass);
+  // Two Sculpted Velvet & Brass Counter Barstools tucked along North side of island (Z=92.55)
+  for (const sx of [12.45, 13.95]) {
+    addCylinder(baseWorld, 'solid', sx, flY + 0.04, 92.58, 0.22, 0.24, 0.04, 10, darkSteel);
+    addCylinder(baseWorld, 'solid', sx, flY + 0.36, 92.58, 0.032, 0.038, 0.64, 8, warmBrass);
+    addCylinder(baseWorld, 'solid', sx, flY + 0.26, 92.58, 0.16, 0.16, 0.025, 10, warmBrass); // Footrest ring
+    addCylinder(baseWorld, 'solid', sx, flY + 0.72, 92.58, 0.22, 0.21, 0.10, 12, [0.22, 0.25, 0.30]); // Cushioned seat
+    addBox(baseWorld, 'solid', sx, flY + 0.88, 92.38, 0.36, 0.22, 0.07, [0.20, 0.23, 0.28]); // Low backrest
+  }
+  // Floating Backlit Walnut Bar & Glassware Shelf on South Wall behind Island (X=13.2, Z=95.32)
+  addBox(baseWorld, 'solid', 13.2, flY + 2.18, 95.30, 3.4, 0.08, 0.36, walnut);
+  addBox(baseWorld, 'solid', 13.2, flY + 2.13, 95.32, 3.1, 0.02, 0.08, [1.0, 0.86, 0.56], { emissive: 0.75 }); // Under-shelf warm LED
+  addBox(baseWorld, 'solid', 13.2, flY + 2.84, 95.30, 3.4, 0.08, 0.36, walnut);
+  for (const [bx, bc, bh] of [[11.9, [0.16, 0.42, 0.20], 0.34], [12.16, [0.68, 0.36, 0.12], 0.30], [12.42, [0.54, 0.12, 0.16], 0.32], [12.68, [0.84, 0.68, 0.24], 0.28]]) {
+    addCylinder(baseWorld, 'solid', bx, flY + 2.22 + bh * 0.5, 95.28, 0.048, 0.052, bh, 8, bc);
+    addCylinder(baseWorld, 'solid', bx, flY + 2.22 + bh + 0.05, 95.28, 0.02, 0.03, 0.10, 8, bc);
+  }
+  for (let gi = 0; gi < 4; gi++) {
+    addCylinder(baseWorld, 'solid', 13.55 + gi * 0.24, flY + 2.30, 95.26, 0.045, 0.042, 0.14, 8, [0.84, 0.90, 0.94]);
+    addBox(baseWorld, 'solid', 11.95 + gi * 0.72, flY + 3.04, 95.28, 0.44, 0.30, 0.24, gi % 2 === 0 ? [0.16, 0.22, 0.34] : [0.58, 0.16, 0.18]); // Upper shelf books
+  }
 
   buildingFootprints.push({ x: ax, z: az, w: 18, d: 20, h: 19 });
 }
