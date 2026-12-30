@@ -11,18 +11,18 @@
         <img src="assets/trailer.gif" alt="Wall Street 3D — Open World, Vehicles, Bridges & Rust 3D Ocean Trailer" width="100%" />
       </a>
       <br/>
-      <b>🌆 Open World, Vehicles, Bridges &amp; Rust 3D Ocean</b><br/>
-      <sub>Golden Sunset Skyline • Broad St Driving (3RD &amp; 1ST Cockpit) • Minicopter over Brooklyn Bridge &amp; DUMBO • 3D Gerstner Ocean &amp; RHIB • Night Blackout</sub><br/>
-      <a href="assets/wall-street-3d-trailer.mp4"><b>🎬 Watch Full 1280×720 HD MP4 (2.97 MB)</b></a>
+      <b>🌆 Open World, Manhattan Facades, Bridges &amp; Rust 3D Ocean</b><br/>
+      <sub>ACES Filmic Golden Skyline &amp; 1024×1024 Windows • Sculpted 40 Broad St Portal • Café Bellini Bistro Patio • Brooklyn Bridge &amp; Gerstner Ocean • Blackout Rain Neon</sub><br/>
+      <a href="assets/wall-street-3d-trailer.mp4"><b>🎬 Watch Full 1280×720 HD MP4 (3.43 MB)</b></a>
     </td>
     <td align="center" width="50%">
-      <a href="assets/wall-street-3d-interiors-trailer.mp4" title="Watch Full 1280×720 HD MP4 — HQ, AI Datacenter & Interiors">
-        <img src="assets/trailer-interiors.gif" alt="Wall Street 3D — QuantInvests HQ, Personal AI Datacenter & Trading Interiors Trailer" width="100%" />
+      <a href="assets/wall-street-3d-interiors-trailer.mp4" title="Watch Full 1280×720 HD MP4 — Apt 4B Loft, Café Bellini & QuantInvests HQ">
+        <img src="assets/trailer-interiors.gif" alt="Wall Street 3D — Luxury Apt 4B Loft, Café Bellini Espresso Bar & QuantInvests HQ 1F–4F QIIQ Trailer" width="100%" />
       </a>
       <br/>
-      <b>🏢 QuantInvests HQ, AI Datacenter &amp; Enterable Interiors</b><br/>
-      <sub>2F Glass Catwalk • 18-Part 3D AI Hardware Lab &amp; 42U Racks • HQ Cutaway • NYSE Trading Floor • Fed Gold Vault &amp; Fulton Oculus • Café Bellini &amp; Apt 4B</sub><br/>
-      <a href="assets/wall-street-3d-interiors-trailer.mp4"><b>🎬 Watch Full 1280×720 HD MP4 (3.17 MB)</b></a>
+      <b>🏢 Luxury Apt 4B Loft, Café Bellini &amp; 4-Story QuantInvests HQ</b><br/>
+      <sub>40 Broad St Apt 4B Suite &amp; Steel Loft Windows • Café Bellini Espresso Bar, Safe &amp; B2 Cellar Hatch • HQ 1F AI Cubicles • 4F QIIQ Mining Floor &amp; 3D Sculpture • Cutaway</sub><br/>
+      <a href="assets/wall-street-3d-interiors-trailer.mp4"><b>🎬 Watch Full 1280×720 HD MP4 (3.50 MB)</b></a>
     </td>
   </tr>
 </table>
@@ -63,7 +63,7 @@ Open **`http://127.0.0.1:8123/`** in your browser.
 
 ## Learn & Teach ANY Subject (Plug-and-Play Curriculum Engine!)
 Want to learn about **Python, Real Estate, US History, Biology, Medicine, Spanish, Law, or Exam Prep** while exploring 3D Lower Manhattan?
-- **Zero-Code In-Game Builder:** Press **`T`** (`Roadmap [T]`), switch between **4 built-in subjects** (*Wall Street & Quantitative Finance*, *Coding, WebGL & AI Engineering*, *Personal AI: Motherboards, Servers & Datacenters*, or ***🐧 Linux Systems & Quant DevOps***), or click **`+ Add / Import Subject`** to create/paste your own lessons & quizzes right inside the browser (with 1-click **`Export JSON`** to share!).
+- **Zero-Code In-Game Builder:** Press **`T`** (`Roadmap [T]`), switch between **5 built-in subjects** (*Wall Street & Quantitative Finance*, *Coding, WebGL & AI Engineering*, *Personal AI: Motherboards, Servers & Datacenters*, ***🐧 Linux Systems & Quant DevOps***, or ***📐 Constance Brown: Fibonacci Analysis Ch. 1–6***), or click **`+ Add / Import Subject`** to create/paste your own lessons & quizzes right inside the browser (with 1-click **`Export JSON`** to share!).
 - **Full Step-by-Step Guides:** Read **[docs/ADD_CURRICULUM_SUBJECT.md](docs/ADD_CURRICULUM_SUBJECT.md)** for the curriculum schema & AI generator prompt, and **[docs/PERSONAL_AI_HARDWARE_BLUEPRINT.md](docs/PERSONAL_AI_HARDWARE_BLUEPRINT.md)** for the complete 26-item Motherboard, Server & Personal AI Datacenter parts blueprint!
 
 ---
@@ -104,7 +104,7 @@ We wrote detailed guides so anyone can understand, customize, and expand this ga
 - **[docs/BEGINNER_CUSTOMIZATION_GUIDE.md](docs/BEGINNER_CUSTOMIZATION_GUIDE.md)** — Plain-English cookbook showing exact file names & settings to tweak sky colors, traffic, interiors, `HEAD_GLANCE` feel, outfits, market catalysts, audio, and HUD colors.
 - **[docs/AI_COMPANION_IPAD.md](docs/AI_COMPANION_IPAD.md)** — Deep dive into the AI Companion iPad (`AgentFace`, `MIND` constellation, `VOICE` HUD, live announcements, and held 3D tablet).
 - **[docs/PERSONAL_AI_HARDWARE_BLUEPRINT.md](docs/PERSONAL_AI_HARDWARE_BLUEPRINT.md)** — **Build your own Personal AI!** Complete 4-tier real-world parts list covering Motherboards, VRMs, GPUs, 4U Rack Servers, 100GbE Fiber, UPS Power & Datacenter Cooling.
-- **[PROJECT_STATUS.md](PROJECT_STATUS.md)** • **[CHANGELOG.md](CHANGELOG.md)** • **[TODO.md](TODO.md)** — Full step-by-step history (`Steps 1–66`), current status, and open community ideas.
+- **[PROJECT_STATUS.md](PROJECT_STATUS.md)** • **[CHANGELOG.md](CHANGELOG.md)** • **[TODO.md](TODO.md)** — Full step-by-step history (`Steps 1–79`), current status, and open community ideas.
 - **[docs/NYSE_MOCKUP_SPEC.md](docs/NYSE_MOCKUP_SPEC.md)** • **[docs/USER_EVOLUTION_ROADMAP.md](docs/USER_EVOLUTION_ROADMAP.md)** — Architectural dimensions & 6-rank evolution design docs.
 
 ---
