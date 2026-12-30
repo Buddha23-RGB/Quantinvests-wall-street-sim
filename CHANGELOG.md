@@ -5,6 +5,15 @@ For plain-English instructions on how to tweak any visual or gameplay setting ad
 
 ---
 
+## Step 80 — 4F QIIQ Tier-4 Datacenter 42U Server Racks & ESD Server Construction Workbench (`?v=92`)
+- **What changed:**
+  - **Enterprise 4U Server Front Bezel Texture (`TEX.serverFront`, `512×256` in `js/graphics.js`):** Procedural brushed-steel rack ears, 8 hot-swap U.3 NVMe drive sleds w/ release latches & activity LEDs, OLED temp readout (`34°C OK`), hex-slot high-airflow GPU intake grille, and blue/coral liquid quick-disconnect ports.
+  - **Tier-4 42U Datacenter Rack Architecture (`js/world.js`, `js/story.js`, `js/main.js`):** Replaced the open wire shelves & glowing neon blade slabs on HQ 4F (`Y=14.0m`) with 8 grounded 42U cabinets featuring perforated cold-aisle floor grates (`TEX.grate`), matte acoustic side panels, perforated rear exhaust doors, brushed 19-inch vertical U-rails, vertical rear redundant PDU strips, permanently mounted **2U 400GbE InfiniBand Top-of-Rack (ToR) leaf switches** w/ QSFP-DD transceivers, overhead slotted ladder cable trays w/ 480V copper busway ducts & bundled aqua/yellow optical fiber drops, and **chilled-water supply (blue) / warm-return (coral) CDU cooling manifolds** w/ brass shutoff valves piped directly from the twin CRYO cylinders. Mounted QIIQ rigs now render as sculpted 4U blades w/ `TEX.serverFront` bezels, twin chrome rack pull-handles, rear liquid-cooling hoses, and crisp blinking micro NVMe/InfiniBand LEDs.
+  - **4F ESD Datacenter Server Construction & Rig Forge Workbench (`X=40.0, Z=61.4` in `js/world.js`, `js/story.js`, `js/main.js`):** Built a full welded-steel ESD workbench w/ lower storage shelf (spare 2U server chassis, 3000W PSU brick, OM4 fiber spool), anti-static mat w/ brass ground lug, an **open 4U AI server chassis mid-build** (dual-socket PCB, copper fin-stack CPU heatsinks, 8× DDR5 ECC RDIMMs, 4× sculpted GPU accelerators w/ one tilted mid-install, 4× mid-chassis cooling fans, redundant Titanium PSUs & braided EPS leads), multi-drawer SMD/SFP28 parts cabinet, digital multimeter, Rig Forge monitor, digital oscilloscope, soldering rework station, steel tool pegboard, cantilevered 5000K LED task light bar, ESD swivel stool, and floating 3D badges.
+- **Files touched:** `js/graphics.js`, `js/world.js`, `js/story.js`, `js/main.js`, `index.html` (`?v=92`), `CHANGELOG.md`.
+
+---
+
 ## Step 79 — High-Detail 1024×1024 Manhattan Building Facade Windows & Apt 4B Industrial-Luxury Steel Loft Mullions (`?v=91`)
 - **What changed:**
   - **1024×1024 Skyscraper Facades (`TEX.skyscraper` in `js/graphics.js`):** Upgraded every Manhattan procedural skyscraper from flat `256×256` squares (16× pixel boost!) to carved ashlar stone coursing, horizontal spandrel ledges, recessed pier ribs, stone header lintels + protruding windowsills w/ drop shadows, bronze sash frames + cross-mullions, diagonal glass sky reflections, partial venetian blinds & side curtains, warm golden executive offices w/ ceiling light strips & desk silhouettes, and cool fluorescent trading desks w/ glowing monitors.

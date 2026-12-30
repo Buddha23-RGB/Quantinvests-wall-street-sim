@@ -1870,6 +1870,63 @@ function buildTextures() {
     x.fillText('RESIDENCES  •  PRIVATE LOBBY  •  LOFT 4B', 256, 94);
     out.apt40Sign = makeTex(c, true);
   }
+  // Tier-4 Enterprise AI Datacenter 4U Server Front Bezel: Hex Intake Mesh, 8x Hot-Swap NVMe Sleds & OLED Status (512x256)
+  {
+    const c = document.createElement('canvas'); c.width = 512; c.height = 256; const x = c.getContext('2d');
+    x.fillStyle = '#11161e'; x.fillRect(0, 0, 512, 256);
+    // Brushed rack-mount side ears w/ mounting bolt slots
+    x.fillStyle = '#2c3440'; x.fillRect(0, 0, 26, 256); x.fillRect(486, 0, 26, 256);
+    x.fillStyle = '#0c1016';
+    for (const ey of [28, 86, 170, 228]) {
+      x.fillRect(7, ey - 7, 12, 14); x.fillRect(493, ey - 7, 12, 14);
+    }
+    // Top chassis bevel & 400GbE / AI GPU identification strip
+    x.fillStyle = '#1c2430'; x.fillRect(26, 4, 460, 24);
+    x.fillStyle = '#38bdf8'; x.fillRect(34, 12, 14, 8);
+    x.fillStyle = '#cbd5e1'; x.font = '800 13px monospace'; x.textAlign = 'left'; x.textBaseline = 'middle';
+    x.fillText('QIIQ-DGX 4U  //  8x TENSOR HBM3e  •  400GbE IB', 56, 16);
+    // Mini OLED diagnostic status window (top right)
+    x.fillStyle = '#051520'; x.fillRect(392, 7, 86, 18);
+    x.strokeStyle = '#0ea5e9'; x.lineWidth = 1.5; x.strokeRect(392, 7, 86, 18);
+    x.fillStyle = '#38f8ff'; x.font = '700 11px monospace'; x.fillText('34°C  OK', 399, 17);
+    // Left half: 8x Hot-Swap U.3 NVMe Drive Sleds (2 rows x 4 cols) w/ eject latches & tiny activity LEDs
+    for (let r = 0; r < 2; r++) {
+      for (let col = 0; col < 4; col++) {
+        const dx = 34 + col * 58, dy = 38 + r * 102, dw = 52, dh = 92;
+        x.fillStyle = '#1a212c'; x.fillRect(dx, dy, dw, dh);
+        x.strokeStyle = '#334155'; x.lineWidth = 1.5; x.strokeRect(dx, dy, dw, dh);
+        // Ventilated drive carrier slots
+        x.fillStyle = '#0a0e14';
+        for (let gy = dy + 10; gy < dy + dh - 26; gy += 9) x.fillRect(dx + 6, gy, dw - 12, 5);
+        // Brushed-aluminum release latch bar & crimson/cyan latch tab
+        x.fillStyle = '#475569'; x.fillRect(dx + 5, dy + dh - 20, dw - 10, 12);
+        x.fillStyle = (r + col) % 3 === 0 ? '#00e5ff' : '#ef4444'; x.fillRect(dx + 7, dy + dh - 18, 10, 8);
+        // Micro emerald health + amber activity LEDs
+        x.fillStyle = '#22c55e'; x.fillRect(dx + dw - 16, dy + 4, 4, 4);
+        x.fillStyle = (r * 4 + col) % 2 === 0 ? '#f59e0b' : '#1e293b'; x.fillRect(dx + dw - 10, dy + 4, 4, 4);
+      }
+    }
+    // Right half: Perforated Hex/Slot High-Airflow GPU Radiator Intake Grille + Liquid QD Port Cutouts
+    const gx0 = 272, gy0 = 38, gw = 206, gh = 194;
+    x.fillStyle = '#0c1016'; x.fillRect(gx0, gy0, gw, gh);
+    x.strokeStyle = '#2e3846'; x.lineWidth = 2; x.strokeRect(gx0, gy0, gw, gh);
+    x.fillStyle = '#1b2430';
+    for (let py = gy0 + 8; py < gy0 + gh - 8; py += 12) {
+      const off = ((py / 12) % 2) * 8;
+      for (let px = gx0 + 8 + off; px < gx0 + gw - 14; px += 16) {
+        x.fillRect(px, py, 10, 6);
+      }
+    }
+    // Subtle recessed dual GPU turbine silhouettes behind mesh
+    x.strokeStyle = 'rgba(56,189,248,0.22)'; x.lineWidth = 3;
+    for (const cx of [gx0 + 58, gx0 + 148]) {
+      x.beginPath(); x.arc(cx, gy0 + 96, 36, 0, Math.PI * 2); x.stroke();
+    }
+    // Blue cold-inlet & coral warm-return quick-disconnect manifold sockets on bottom-right
+    x.fillStyle = '#0284c7'; x.beginPath(); x.arc(gx0 + 168, gy0 + 174, 8, 0, Math.PI * 2); x.fill();
+    x.fillStyle = '#e11d48'; x.beginPath(); x.arc(gx0 + 190, gy0 + 174, 8, 0, Math.PI * 2); x.fill();
+    out.serverFront = makeTex(c, true);
+  }
   // Classic Polished Black & Cream NYC Bistro Checkered Terrazzo Floor (256x256)
   {
     const c = document.createElement('canvas'); c.width = 256; c.height = 256; const x = c.getContext('2d');

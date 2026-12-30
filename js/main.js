@@ -1419,14 +1419,15 @@ function frame(now) {
           const rx = isWest ? 32.4 : 47.6;
           const inSign = isWest ? 1 : -1;
           const bz = 51.5 + bi * 3.0;
-          const by = mineY + 0.64 + bay * 0.58;
+          const by = mineY + 0.65 + bay * 0.54;
           const rarObj = QIIQ_RARITIES[Math.max(0, Math.min(4, r.rarity || 0))];
-          const pulse = qSys.cryo > 25 ? (0.85 + 0.15 * Math.sin(timeSec * 4.2 + r.uid * 1.3)) : 0.25;
-          // Pulsing rarity LED face strip + CRYO status LED + dual cooling fan hubs (zero static chassis overhead!)
-          addBox(dynG, 'solid', rx + inSign * 0.60, by + 0.11, bz, 0.04, 0.05, 1.38, rarObj.rgb, { emissive: pulse });
-          addBox(dynG, 'solid', rx + inSign * 0.60, by - 0.11, bz, 0.04, 0.04, 1.38, qSys.cryo > 25 ? [0.00, 0.92, 1.00] : [1.0, 0.22, 0.18], { emissive: pulse });
-          for (const fz of [-0.40, 0.40]) {
-            addCylinder(dynG, 'solid', rx + inSign * 0.60, by, bz + fz, 0.11, 0.11, 0.04, 6, rarObj.rgb, pulse);
+          const pulse = qSys.cryo > 25 ? (0.72 + 0.24 * Math.sin(timeSec * 4.2 + r.uid * 1.3)) : 0.25;
+          // Crisp slim rarity-tier bezel accent & staggered micro NVMe/InfiniBand activity LEDs (anti-cartoon!)
+          addBox(dynG, 'solid', rx + inSign * 0.642, by + 0.178, bz, 0.016, 0.022, 1.56, rarObj.rgb, { emissive: pulse * 0.82 });
+          for (let li = 0; li < 4; li++) {
+            const blink = Math.sin(timeSec * (5.2 + li * 1.7) + r.uid * 2.1 + li) > -0.15;
+            const ledC = qSys.cryo <= 25 ? [1.0, 0.22, 0.18] : (li === 3 ? [0.96, 0.68, 0.14] : [0.14, 0.94, 0.56]);
+            addBox(dynG, 'solid', rx + inSign * 0.645, by + 0.12 - li * 0.065, bz - 0.68, 0.016, 0.022, 0.035, ledC, { emissive: blink ? 0.92 : 0.14 });
           }
         }
       }
@@ -2259,6 +2260,13 @@ function frame(now) {
           const d = Math.hypot(ex - player.x, ez - player.z);
           if (d <= 16) projTag(ex, ey, ez, d, true, d < rng, d < rng ? lbl : `${lbl} • ${Math.round(d)}m`, verb);
         }
+      }
+      // Step 80: 4F QIIQ Datacenter & Server Construction Workbench Floating 3D Badges
+      if (player.footY >= 12.6 && player.footY < 19.5 && player.x > 26.8 && player.x < 53.2 && player.z > 42.8 && player.z < 67.2) {
+        const dWb = Math.hypot(40.0 - player.x, 61.4 - player.z);
+        if (dWb <= 14) projTag(40.0, 15.65, 61.4, dWb, true, dWb < 4.2, dWb < 4.2 ? '🛠️ ESD SERVER CONSTRUCTION WORKBENCH & FORGE' : `🛠️ SERVER WORKBENCH • ${Math.round(dWb)}m`, 'TO FORGE');
+        const dNoc = Math.hypot(40.0 - player.x, 49.8 - player.z);
+        if (dNoc <= 14) projTag(40.0, 15.95, 49.8, dNoc, true, dNoc < 3.6, dNoc < 3.6 ? '◈ 4F QIIQ NOC & RACK TERMINAL' : `◈ QIIQ TERMINAL • ${Math.round(dNoc)}m`, 'TO OPEN');
       }
       // Live Floating 3D AI Agent Cubicle Nameplates & Status Badges inside QuantInvests HQ (1F & 3F!)
       if (typeof NPCSystem !== 'undefined' && NPCSystem.hqTraders && player.x > 27 && player.x < 53 && player.z > 43 && player.z < 67) {

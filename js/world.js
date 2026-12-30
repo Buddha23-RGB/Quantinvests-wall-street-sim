@@ -2112,44 +2112,99 @@ function buildManhattanWorld() {
     addCylinder(baseWorld, 'solid', 40.0, mineY + 0.47, 54.2, 1.62, 1.66, 0.04, 16, qiiqIce, 1.0);
     addBox(baseWorld, 'solid', 40.0, mineY + 0.26, 54.2, 2.4, 0.52, 2.4, qiObs, { collide: true }); // Low pedestal collider
 
-    // Interactive QIIQ Mining, Store & Allocation Control Terminal (X=40.0, Z=49.8 — Press [E] or [Q]!)
-    addBox(baseWorld, 'solid',    40.0, mineY + 0.58, 49.8, 2.5, 1.16, 0.78, qiObs, { collide: true });
-    addBox(baseWorld, 'solid',    40.0, mineY + 0.04, 49.8, 3.1, 0.04, 1.45, qiiqCyan, { emissive: 0.92 });
-    addBox(baseWorld, 'qiiqWall', 40.0, mineY + 1.54, 49.8, 2.15, 0.94, 0.08, [1,1,1], { uvStretch: true, emissive: 0.98 });
+    // Interactive QIIQ Mining NOC Control Lectern (X=40.0, Z=49.8 — Press [E] or [Q]!)
+    addBox(baseWorld, 'solid',    40.0, mineY + 0.02, 49.8, 2.7, 0.03, 1.05, [0.06, 0.08, 0.11]); // Floor contact pad
+    addBox(baseWorld, 'solid',    39.1, mineY + 0.50, 49.8, 0.16, 0.96, 0.62, [0.16, 0.20, 0.26]); // Left brushed pillar
+    addBox(baseWorld, 'solid',    40.9, mineY + 0.50, 49.8, 0.16, 0.96, 0.62, [0.16, 0.20, 0.26]); // Right brushed pillar
+    addBox(baseWorld, 'solid',    40.0, mineY + 0.52, 49.8, 1.80, 0.88, 0.44, qiObs, { collide: true }); // Central server pedestal
+    addBox(baseWorld, 'solid',    40.0, mineY + 1.00, 49.8, 2.48, 0.08, 0.78, [0.18, 0.22, 0.28]); // Beveled console deck
+    addBox(baseWorld, 'solid',    40.0, mineY + 1.05, 49.62, 0.78, 0.025, 0.24, [0.10, 0.13, 0.17]); // Operator keyboard
+    addBox(baseWorld, 'solid',    40.0, mineY + 1.50, 49.96, 2.24, 0.98, 0.06, [0.10, 0.13, 0.18]); // Slim monitor bezel
+    addBox(baseWorld, 'qiiqWall', 40.0, mineY + 1.50, 49.92, 2.12, 0.88, 0.03, [1,1,1], { uvStretch: true, emissive: 0.84 });
+    addBox(baseWorld, 'solid',    40.0, mineY + 0.05, 49.8, 2.54, 0.03, 0.84, [0.10, 0.66, 0.78], { emissive: 0.45 });
 
-    // 6. 8 Physical 3D Compute Mining Rack Frames (4 West X=32.4, 4 East X=47.6 — populated live by QIIQSystem!)
+    // 6. 8 Tier-4 Enterprise 42U Datacenter Server Racks (4 West X=32.4, 4 East X=47.6)
+    // Complete w/ Perforated Cold-Aisle Grates, 19" U-Rails, Rear Doors, PDUs, 400GbE ToR Leaf Switches, Overhead Ladder Trays & CDU Cooling Pipes!
+    const rackFrameCol = [0.11, 0.14, 0.19], railSteel = [0.36, 0.41, 0.48], pduCol = [0.16, 0.18, 0.22];
+    const coldPipe = [0.10, 0.52, 0.82], warmPipe = [0.78, 0.30, 0.20], fiberAqua = [0.06, 0.78, 0.86], fiberYel = [0.88, 0.72, 0.18];
     for (const [rx, inSign] of [[32.4, 1], [47.6, -1]]) {
-      // Overhead steel fiber-optic cable ladder connecting all 4 racks in each aisle
-      addBox(baseWorld, 'solid', rx, mineY + 3.15, 56.0, 1.05, 0.10, 11.4, qiSteel);
-      addBox(baseWorld, 'solid', rx + inSign * 0.50, mineY + 3.15, 56.0, 0.05, 0.08, 11.4, qiiqCyan, { emissive: 0.92 });
+      // Cold-aisle raised perforated floor airflow vent strip directly in front of each rack row
+      addBox(baseWorld, 'grate', rx + inSign * 1.38, mineY + 0.014, 56.0, 1.05, 0.02, 11.4, [0.68, 0.74, 0.82], { uvTile: 2.2 });
+      // Overhead steel cable-ladder tray w/ cross-rungs, copper busway power trunk & bundled optical fiber trunks!
+      addBox(baseWorld, 'solid', rx - 0.46, mineY + 3.24, 56.0, 0.06, 0.10, 12.2, [0.22, 0.26, 0.32]); // West ladder rail
+      addBox(baseWorld, 'solid', rx + 0.46, mineY + 3.24, 56.0, 0.06, 0.10, 12.2, [0.22, 0.26, 0.32]); // East ladder rail
+      for (let lz = 50.2; lz <= 61.8; lz += 0.75) {
+        addBox(baseWorld, 'solid', rx, mineY + 3.21, lz, 0.90, 0.04, 0.05, [0.26, 0.30, 0.36]); // Ladder cross-rung
+      }
+      // Copper/obsidian 480V overhead busway duct + aqua OM4 & yellow single-mode fiber bundles
+      addBox(baseWorld, 'solid', rx - inSign * 0.24, mineY + 3.36, 56.0, 0.22, 0.14, 12.2, [0.20, 0.22, 0.26]);
+      addBox(baseWorld, 'solid', rx - inSign * 0.24, mineY + 3.36, 56.0, 0.24, 0.04, 12.2, [0.78, 0.48, 0.24]); // Copper busbar stripe
+      addLimbSegment(baseWorld, 'solid', [rx + inSign * 0.18, mineY + 3.28, 50.0], [rx + inSign * 0.18, mineY + 3.28, 62.2], 0.042, 0.042, 8, fiberAqua);
+      addLimbSegment(baseWorld, 'solid', [rx + inSign * 0.30, mineY + 3.28, 50.0], [rx + inSign * 0.30, mineY + 3.28, 62.2], 0.036, 0.036, 8, fiberYel);
+      // Overhead chilled-water supply (blue) & warm-return (coral) CDU liquid cooling headers along rack row
+      addLimbSegment(baseWorld, 'solid', [rx - inSign * 0.56, mineY + 3.04, 51.0], [rx - inSign * 0.56, mineY + 3.04, 63.4], 0.055, 0.055, 10, coldPipe);
+      addLimbSegment(baseWorld, 'solid', [rx - inSign * 0.72, mineY + 3.04, 51.0], [rx - inSign * 0.72, mineY + 3.04, 63.4], 0.055, 0.055, 10, warmPipe);
+
       for (let bi = 0; bi < 4; bi++) {
         const bz = 51.5 + bi * 3.0;
-        // Open anodized-steel 4-post compute rack frame (4 shelf tiers inside!)
-        addBox(baseWorld, 'solid', rx, mineY + 0.06, bz, 1.48, 0.12, 2.15, qiObs, { collide: true });
-        addBox(baseWorld, 'solid', rx, mineY + 2.68, bz, 1.50, 0.12, 2.18, qiObs);
-        addBox(baseWorld, 'solid', rx + inSign * 0.74, mineY + 2.68, bz, 0.04, 0.08, 1.98, bi % 2 === 0 ? qiiqCyan : qiiqPurple, { emissive: 0.95 });
-        for (const px of [-0.68, 0.68]) for (const pz of [-1.02, 1.02]) {
-          addBox(baseWorld, 'solid', rx + px, mineY + 1.37, bz + pz, 0.08, 2.62, 0.08, qiSteel);
+        // Grounded contact shadow & heavy 42U leveling plinth base
+        addBox(baseWorld, 'solid', rx, mineY + 0.01, bz, 1.66, 0.016, 2.34, [0.05, 0.06, 0.08]);
+        addBox(baseWorld, 'solid', rx, mineY + 0.08, bz, 1.54, 0.16, 2.22, [0.08, 0.10, 0.14], { collide: true });
+        // Solid cabinet roof cap w/ dual cable-entry chimneys + top header trim
+        addBox(baseWorld, 'solid', rx, mineY + 2.74, bz, 1.56, 0.14, 2.24, rackFrameCol);
+        addBox(baseWorld, 'solid', rx + inSign * 0.78, mineY + 2.74, bz, 0.03, 0.045, 2.08, bi % 2 === 0 ? [0.06, 0.78, 0.90] : [0.56, 0.36, 0.86], { emissive: 0.65 });
+        // Heavy corner vertical cabinet columns + recessed brushed-steel 19" U-mounting rails
+        for (const px of [-0.71, 0.71]) for (const pz of [-1.05, 1.05]) {
+          addBox(baseWorld, 'solid', rx + px, mineY + 1.41, bz + pz, 0.10, 2.54, 0.10, rackFrameCol);
         }
+        for (const pz of [-0.94, 0.94]) {
+          addBox(baseWorld, 'solid', rx + inSign * 0.64, mineY + 1.41, bz + pz, 0.04, 2.48, 0.05, railSteel); // Front 19" U-rail
+          addBox(baseWorld, 'solid', rx - inSign * 0.62, mineY + 1.41, bz + pz, 0.04, 2.48, 0.05, [0.24, 0.28, 0.34]); // Rear U-rail
+        }
+        // Solid matte acoustic side panels (North & South flanks) + perforated rear exhaust door!
+        addBox(baseWorld, 'solid', rx, mineY + 1.41, bz - 1.08, 1.40, 2.48, 0.04, [0.10, 0.13, 0.18]);
+        addBox(baseWorld, 'solid', rx, mineY + 1.41, bz + 1.08, 1.40, 2.48, 0.04, [0.10, 0.13, 0.18]);
+        addBox(baseWorld, 'grate', rx - inSign * 0.75, mineY + 1.41, bz, 0.04, 2.48, 2.04, [0.32, 0.36, 0.42], { uvTile: 2.0 });
+        // Vertical Rear Redundant PDU (Power Distribution Strip) w/ amber/green breaker LEDs
+        addBox(baseWorld, 'solid', rx - inSign * 0.56, mineY + 1.41, bz + 0.84, 0.09, 2.36, 0.10, pduCol);
+        addBox(baseWorld, 'solid', rx - inSign * 0.56, mineY + 2.38, bz + 0.84, 0.10, 0.06, 0.06, [0.16, 0.92, 0.46], { emissive: 0.75 });
+        // 4 Brushed-Steel Heavy Telescoping Server Slide Rails (2 side L-brackets per bay, open clean airflow!)
         for (let sh = 0; sh < 4; sh++) {
-          addBox(baseWorld, 'solid', rx, mineY + 0.42 + sh * 0.58, bz, 1.36, 0.04, 2.02, [0.11, 0.15, 0.22]);
+          const sy = mineY + 0.42 + sh * 0.54;
+          addBox(baseWorld, 'solid', rx, sy, bz - 0.92, 1.30, 0.045, 0.08, [0.22, 0.26, 0.32]);
+          addBox(baseWorld, 'solid', rx, sy, bz + 0.92, 1.30, 0.045, 0.08, [0.22, 0.26, 0.32]);
+          addBox(baseWorld, 'solid', rx - inSign * 0.46, sy, bz, 0.36, 0.03, 1.84, [0.13, 0.16, 0.21]); // Rear cable-management tray
         }
-        // Subtle floor under-rack glow strip
-        addBox(baseWorld, 'solid', rx + inSign * 0.76, mineY + 0.02, bz, 0.05, 0.03, 1.95, qiiqCyan, { emissive: 0.78 });
+        // Permanently Installed 2U Top-of-Rack (ToR) 400GbE InfiniBand Leaf Switch at top of every 42U rack!
+        const torY = mineY + 2.55;
+        addBox(baseWorld, 'solid', rx, torY, bz, 1.34, 0.20, 1.94, [0.15, 0.19, 0.25]);
+        addBox(baseWorld, 'solid', rx + inSign * 0.67, torY, bz, 0.04, 0.17, 1.88, [0.26, 0.31, 0.38]); // Brushed switch faceplate
+        for (let pi = 0; pi < 8; pi++) {
+          const portZ = bz - 0.70 + pi * 0.20;
+          addBox(baseWorld, 'solid', rx + inSign * 0.695, torY, portZ, 0.02, 0.08, 0.11, [0.06, 0.08, 0.11]); // QSFP-DD port
+          addBox(baseWorld, 'solid', rx + inSign * 0.70, torY + 0.055, portZ, 0.02, 0.025, 0.05, pi % 3 === 0 ? [0.96, 0.68, 0.14] : [0.14, 0.92, 0.56], { emissive: 0.78 });
+        }
+        // Vertical armored power & fiber patch drops from overhead ladder into each rack chimney + CDU manifold drops!
+        addLimbSegment(baseWorld, 'solid', [rx - inSign * 0.24, mineY + 3.30, bz], [rx - inSign * 0.24, mineY + 2.80, bz], 0.045, 0.045, 8, [0.18, 0.20, 0.24]);
+        addLimbSegment(baseWorld, 'solid', [rx + inSign * 0.22, mineY + 3.26, bz - 0.18], [rx + inSign * 0.22, mineY + 2.80, bz - 0.18], 0.036, 0.036, 8, fiberAqua);
+        addLimbSegment(baseWorld, 'solid', [rx + inSign * 0.32, mineY + 3.26, bz + 0.18], [rx + inSign * 0.32, mineY + 2.80, bz + 0.18], 0.032, 0.032, 8, fiberYel);
+        // Chilled-water supply/return vertical drop pipes into rear rack manifold w/ brass shutoff valve collars
+        addLimbSegment(baseWorld, 'solid', [rx - inSign * 0.56, mineY + 3.04, bz - 0.35], [rx - inSign * 0.56, mineY + 2.74, bz - 0.35], 0.036, 0.036, 8, coldPipe);
+        addLimbSegment(baseWorld, 'solid', [rx - inSign * 0.72, mineY + 3.04, bz + 0.35], [rx - inSign * 0.72, mineY + 2.74, bz + 0.35], 0.036, 0.036, 8, warmPipe);
+        addCylinder(baseWorld, 'solid', rx - inSign * 0.56, mineY + 2.90, bz - 0.35, 0.065, 0.065, 0.05, 8, [0.84, 0.68, 0.28]); // Brass shutoff valve
       }
     }
 
-    // 7. South Hero Wall (X=40, Z=65.85): Giant QIIQ Mining Wallboard + Forge/Cryo Console + Twin Liquid-Immersion CRYO Tanks!
+    // 7. South Hero Wall (X=40, Z=65.85): Giant QIIQ Mining Wallboard + Twin CRYO Tanks w/ CDU Headers + ESD Server Construction Workbench!
     addBox(baseWorld, 'solid',    40.0, mineY + 2.45, 66.05, 15.8, 4.15, 0.30, qiObs);
     addBox(baseWorld, 'qiiqWall', 40.0, mineY + 2.45, 65.86, 15.0, 3.80, 0.06, [0.92,0.95,0.98], { uvStretch: true, emissive: 0.72 });
     addBox(baseWorld, 'solid',    40.0, mineY + 4.54, 65.96, 16.0, 0.08, 0.36, [0.52, 0.88, 0.96], { emissive: 0.72 });
     addBox(baseWorld, 'solid',    40.0, mineY + 0.36, 65.96, 16.0, 0.08, 0.36, [0.68, 0.52, 0.82], { emissive: 0.62 });
-    // Twin Industrial Frosted-Cyan Liquid-Immersion CRYO Coolant Cylinders (Nano Banana AAA look-dev!)
-    for (const tx of [35.4, 44.6]) {
+    // Twin Industrial Frosted-Cyan Liquid-Immersion CRYO Coolant Cylinders + Overhead CDU Bridge Pipes to Both Rack Aisles!
+    for (const [tx, sideX] of [[35.4, 31.84], [44.6, 48.16]]) {
       addCylinder(baseWorld, 'solid', tx, mineY + 0.22, 63.4, 0.86, 0.94, 0.44, 14, qiObs);
       addCylinder(baseWorld, 'solid', tx, mineY + 1.55, 63.4, 0.56, 0.56, 2.25, 14, [0.34, 0.76, 0.88], 0.64);
       addCylinder(baseWorld, 'solid', tx, mineY + 0.62, 63.4, 0.58, 0.58, 0.26, 14, [0.62, 0.90, 0.98], 0.88);
-      // Heavy gunmetal containment collar rings + 4 vertical chrome pressure struts around the frosted CRYO core
       addCylinder(baseWorld, 'solid', tx, mineY + 0.94, 63.4, 0.71, 0.71, 0.12, 14, [0.22, 0.26, 0.31]);
       addCylinder(baseWorld, 'solid', tx, mineY + 2.16, 63.4, 0.71, 0.71, 0.12, 14, [0.22, 0.26, 0.31]);
       for (const a of [0.78, 2.35, 3.92, 5.49]) {
@@ -2157,12 +2212,110 @@ function buildManhattanWorld() {
       }
       addCylinder(baseWorld, 'solid', tx, mineY + 2.84, 63.4, 0.86, 0.86, 0.28, 14, [0.20, 0.24, 0.29]);
       addCylinder(baseWorld, 'solid', tx, mineY + 3.00, 63.4, 0.48, 0.48, 0.05, 12, [0.68, 0.92, 0.98], 0.72);
+      // CDU Overhead Chilled-Water Supply & Return Bridge Pipes linking CRYO tank directly to West/East rack cooling manifolds!
+      addLimbSegment(baseWorld, 'solid', [tx, mineY + 2.96, 63.4], [sideX, mineY + 3.04, 63.4], 0.058, 0.055, 10, coldPipe);
+      addLimbSegment(baseWorld, 'solid', [tx, mineY + 2.82, 63.1], [sideX, mineY + 3.04, 63.1], 0.050, 0.050, 10, warmPipe);
       colliders.push({ minX: tx - 0.82, maxX: tx + 0.82, minY: mineY, maxY: mineY + 3.0, minZ: 62.58, maxZ: 64.22 });
     }
-    // Interactive QIIQ Forge & Cryo Coolant Console (X=40.0, Z=61.8 — Press [E]!)
-    addBox(baseWorld, 'solid',    40.0, mineY + 0.58, 61.8, 2.4, 1.16, 0.74, qiObs, { collide: true });
-    addBox(baseWorld, 'solid',    40.0, mineY + 0.04, 61.8, 2.9, 0.04, 1.40, [0.68, 0.52, 0.82], { emissive: 0.55 });
-    addBox(baseWorld, 'qiScreen', 40.0, mineY + 1.52, 61.8, 1.95, 0.86, 0.08, [0.94,0.96,0.98], { uvStretch: true, emissive: 0.76 });
+
+    // 7B. PRECISION DATACENTER SERVER CONSTRUCTION & ESD RIG FORGE WORKBENCH (X=40.0, Z=61.4 — Press [E]!)
+    {
+      const wbX = 40.0, wbZ = 61.4;
+      const frameSt = [0.15, 0.18, 0.23], benchTop = [0.22, 0.25, 0.30], esdMat = [0.09, 0.34, 0.40];
+      const pcbGreen = [0.08, 0.28, 0.18], copperCol = [0.80, 0.48, 0.24], aluCol = [0.70, 0.75, 0.80], brassCol = [0.86, 0.70, 0.30];
+      // 1. Grounded contact shadow, heavy welded steel workbench legs, rubber feet & lower utility shelf
+      addBox(baseWorld, 'solid', wbX, mineY + 0.01, wbZ, 4.56, 0.016, 1.48, [0.04, 0.05, 0.07]);
+      for (const lx of [-2.08, 2.08]) for (const lz of [-0.56, 0.56]) {
+        addBox(baseWorld, 'solid', wbX + lx, mineY + 0.44, wbZ + lz, 0.09, 0.88, 0.09, frameSt);
+        addCylinder(baseWorld, 'solid', wbX + lx, mineY + 0.025, wbZ + lz, 0.065, 0.07, 0.05, 8, [0.08, 0.09, 0.11]);
+      }
+      addBox(baseWorld, 'solid', wbX, mineY + 0.24, wbZ, 4.18, 0.05, 1.08, [0.12, 0.15, 0.20]); // Lower heavy storage shelf
+      // Under-bench datacenter inventory: 2 spare 2U server chassis boxes, spare 3000W PSU & aqua fiber spool
+      addBox(baseWorld, 'serverFront', wbX - 1.25, mineY + 0.38, wbZ, 1.05, 0.22, 0.78, [0.92, 0.95, 0.98], { uvStretch: true });
+      addBox(baseWorld, 'solid', wbX - 1.25, mineY + 0.58, wbZ + 0.02, 0.96, 0.16, 0.72, [0.16, 0.20, 0.26]); // Stacked spare chassis
+      addBox(baseWorld, 'solid', wbX + 1.28, mineY + 0.38, wbZ + 0.05, 0.54, 0.22, 0.42, [0.18, 0.21, 0.26]); // Spare 3000W PSU brick
+      addBox(baseWorld, 'solid', wbX + 1.28, mineY + 0.38, wbZ - 0.17, 0.42, 0.14, 0.02, [0.86, 0.70, 0.24]); // PSU spec label
+      addCylinder(baseWorld, 'solid', wbX + 0.35, mineY + 0.36, wbZ + 0.05, 0.28, 0.28, 0.16, 12, [0.22, 0.25, 0.30]); // Fiber spool flange
+      addCylinder(baseWorld, 'solid', wbX + 0.35, mineY + 0.36, wbZ + 0.05, 0.24, 0.24, 0.12, 12, fiberAqua); // Wound OM4 fiber coil
+
+      // 2. Heavy ESD Tabletop, Anti-Static Dissipative Work Mat & Brass Ground Lug
+      addBox(baseWorld, 'solid', wbX, mineY + 0.91, wbZ, 4.44, 0.08, 1.34, benchTop, { collide: true });
+      addBox(baseWorld, 'solid', wbX, mineY + 0.87, wbZ - 0.67, 4.44, 0.04, 0.03, [0.10, 0.72, 0.84], { emissive: 0.42 }); // Subtle edge strip
+      addBox(baseWorld, 'solid', wbX - 0.12, mineY + 0.958, wbZ - 0.04, 2.52, 0.014, 0.98, esdMat); // Anti-static ESD work mat
+      addCylinder(baseWorld, 'solid', wbX - 1.28, mineY + 0.97, wbZ - 0.44, 0.035, 0.035, 0.02, 8, brassCol); // ESD wrist-strap ground stud
+
+      // 3. OPEN 4U AI SERVER CHASSIS UNDER ACTIVE CONSTRUCTION right on the ESD Mat (wbX - 0.12, wbZ - 0.04)!
+      const sx = wbX - 0.12, sz = wbZ - 0.04, sy = mineY + 0.965;
+      addBox(baseWorld, 'solid', sx, sy + 0.02, sz, 1.24, 0.04, 0.82, [0.20, 0.24, 0.29]); // 4U aluminum floor pan
+      addBox(baseWorld, 'solid', sx - 0.60, sy + 0.12, sz, 0.04, 0.20, 0.82, aluCol); // Left chassis wall
+      addBox(baseWorld, 'solid', sx + 0.60, sy + 0.12, sz, 0.04, 0.20, 0.82, aluCol); // Right chassis wall
+      addBox(baseWorld, 'solid', sx, sy + 0.12, sz + 0.40, 1.24, 0.20, 0.04, [0.16, 0.19, 0.24]); // Rear I/O bulkhead
+      addBox(baseWorld, 'serverFront', sx, sy + 0.12, sz - 0.40, 1.24, 0.20, 0.04, [0.95, 0.98, 1.0], { uvStretch: true }); // Front NVMe bay wall
+      // Exposed Dual-Socket Server Motherboard PCB + Dual Copper Fin-Stack CPU Heatsinks + 8x DDR5 ECC RDIMMs!
+      addBox(baseWorld, 'solid', sx - 0.08, sy + 0.055, sz + 0.04, 0.82, 0.025, 0.62, pcbGreen);
+      for (const cxOff of [-0.26, 0.02]) {
+        addBox(baseWorld, 'solid', sx + cxOff, sy + 0.08, sz + 0.12, 0.18, 0.03, 0.18, brassCol); // LGA CPU socket frame
+        addBox(baseWorld, 'solid', sx + cxOff, sy + 0.11, sz + 0.12, 0.15, 0.03, 0.15, copperCol); // Copper coldplate
+        for (let fi = -2; fi <= 2; fi++) {
+          addBox(baseWorld, 'solid', sx + cxOff + fi * 0.03, sy + 0.165, sz + 0.12, 0.012, 0.08, 0.15, aluCol); // Fin stack
+        }
+        // 4 vertical DDR5 ECC RDIMM sticks flanking each CPU socket
+        for (let di = 0; di < 4; di++) {
+          const dzOff = sz - 0.05 + di * 0.042;
+          addBox(baseWorld, 'solid', sx + cxOff, sy + 0.115, dzOff, 0.18, 0.09, 0.014, [0.12, 0.14, 0.18]);
+          addBox(baseWorld, 'solid', sx + cxOff, sy + 0.162, dzOff, 0.17, 0.012, 0.016, [0.76, 0.82, 0.88]);
+        }
+      }
+      // 4x Sculpted Enterprise AI GPU Accelerator Cards (3 seated + 1 tilted mid-install!)
+      for (let gi = 0; gi < 4; gi++) {
+        const gx = sx + 0.24 + gi * 0.095;
+        const tilted = gi === 3;
+        addBox(baseWorld, 'solid', gx, sy + (tilted ? 0.19 : 0.145), sz + 0.06, 0.055, 0.15, 0.42, [0.13, 0.16, 0.21], { rotY: tilted ? 0.14 : 0 });
+        addBox(baseWorld, 'solid', gx, sy + (tilted ? 0.268 : 0.222), sz + 0.06, 0.058, 0.016, 0.40, aluCol, { rotY: tilted ? 0.14 : 0 }); // Brushed backplate
+        addBox(baseWorld, 'solid', gx, sy + (tilted ? 0.268 : 0.222), sz - 0.08, 0.060, 0.018, 0.08, [0.06, 0.88, 0.96], { emissive: 0.72, rotY: tilted ? 0.14 : 0 }); // Status LED
+      }
+      // 4x Mid-Chassis High-Static-Pressure Hot-Swap Cooling Fan Row + Dual Redundant Titanium PSUs
+      for (let fni = 0; fni < 4; fni++) {
+        addBox(baseWorld, 'solid', sx - 0.38 + fni * 0.25, sy + 0.13, sz - 0.24, 0.20, 0.16, 0.06, [0.18, 0.21, 0.26]);
+        addCylinder(baseWorld, 'solid', sx - 0.38 + fni * 0.25, sy + 0.13, sz - 0.24, 0.06, 0.06, 0.07, 8, [0.30, 0.35, 0.42]);
+      }
+      addBox(baseWorld, 'solid', sx - 0.49, sy + 0.12, sz + 0.16, 0.15, 0.15, 0.36, [0.24, 0.28, 0.34]); // Dual Titanium PSU bay
+      addLimbSegment(baseWorld, 'solid', [sx - 0.44, sy + 0.14, sz + 0.02], [sx - 0.26, sy + 0.10, sz + 0.02], 0.018, 0.018, 6, [0.88, 0.72, 0.16]); // Braided EPS lead
+
+      // 4. Left Side of Bench: Multi-Drawer ESD Parts Organizer, Digital Multimeter, Torque Driver & Thermal Paste
+      addBox(baseWorld, 'solid', wbX - 1.72, mineY + 1.15, wbZ + 0.18, 0.56, 0.40, 0.34, [0.14, 0.17, 0.22]); // Parts bin cabinet
+      for (let r = 0; r < 3; r++) for (let c = 0; c < 3; c++) {
+        addBox(baseWorld, 'solid', wbX - 1.88 + c * 0.16, mineY + 1.03 + r * 0.11, wbZ + 0.005, 0.13, 0.085, 0.03, [0.42, 0.52, 0.60]);
+      }
+      addBox(baseWorld, 'solid', wbX - 1.66, mineY + 0.985, wbZ - 0.26, 0.16, 0.05, 0.26, [0.88, 0.68, 0.14], { rotY: 0.22 }); // Yellow Fluke multimeter
+      addBox(baseWorld, 'solid', wbX - 1.66, mineY + 1.012, wbZ - 0.29, 0.11, 0.015, 0.10, [0.44, 0.58, 0.48], { rotY: 0.22 }); // LCD readout
+      addCylinder(baseWorld, 'solid', wbX - 1.38, mineY + 0.975, wbZ - 0.22, 0.02, 0.02, 0.28, 6, [0.78, 0.22, 0.20]); // Precision driver
+
+      // 5. Right Side of Bench: Rig Forge Diagnostic Monitor, Digital Oscilloscope & Soldering Rework Station
+      addBox(baseWorld, 'solid', wbX + 1.48, mineY + 1.36, wbZ + 0.16, 1.08, 0.62, 0.05, [0.10, 0.13, 0.18], { rotY: -0.22 }); // Forge monitor bezel
+      addBox(baseWorld, 'qiScreen', wbX + 1.46, mineY + 1.36, wbZ + 0.13, 1.00, 0.54, 0.03, [0.96, 0.98, 1.0], { uvStretch: true, emissive: 0.84, rotY: -0.22 });
+      addCylinder(baseWorld, 'solid', wbX + 1.50, mineY + 1.06, wbZ + 0.20, 0.038, 0.045, 0.24, 8, [0.34, 0.38, 0.44]); // Monitor stand
+      addBox(baseWorld, 'solid', wbX + 1.56, mineY + 1.06, wbZ - 0.30, 0.44, 0.22, 0.26, [0.18, 0.21, 0.26], { rotY: -0.18 }); // Digital oscilloscope
+      addBox(baseWorld, 'solid', wbX + 1.54, mineY + 1.08, wbZ - 0.43, 0.24, 0.14, 0.02, [0.06, 0.78, 0.52], { emissive: 0.76, rotY: -0.18 }); // Scope trace screen
+      addBox(baseWorld, 'solid', wbX + 1.02, mineY + 1.02, wbZ - 0.34, 0.22, 0.14, 0.20, [0.14, 0.28, 0.44]); // Hakko-style soldering station
+      addBox(baseWorld, 'solid', wbX + 1.02, mineY + 1.04, wbZ - 0.445, 0.10, 0.045, 0.02, [0.96, 0.32, 0.18], { emissive: 0.85 }); // 380°C temp LED
+
+      // 6. Overhead Steel ESD Bench Gantry, Perforated Tool Pegboard, Upper Shelf & 5000K Precision Task Light Bar!
+      for (const gx of [-2.06, 2.06]) {
+        addBox(baseWorld, 'solid', wbX + gx, mineY + 1.72, wbZ + 0.56, 0.08, 1.56, 0.08, frameSt);
+        addLimbSegment(baseWorld, 'solid', [wbX + gx, mineY + 2.46, wbZ + 0.56], [wbX + gx, mineY + 2.46, wbZ - 0.24], 0.036, 0.036, 8, frameSt);
+      }
+      addBox(baseWorld, 'grate', wbX, mineY + 1.48, wbZ + 0.54, 4.04, 0.84, 0.03, [0.34, 0.38, 0.44], { uvTile: 1.5 }); // Steel tool pegboard
+      addBox(baseWorld, 'solid', wbX, mineY + 1.98, wbZ + 0.42, 4.12, 0.06, 0.38, [0.16, 0.20, 0.26]); // Upper gantry storage shelf
+      // Cantilevered 5000K cool-white LED precision workbench light bar shining directly onto the open 4U server!
+      addBox(baseWorld, 'solid', wbX, mineY + 2.46, wbZ - 0.18, 4.16, 0.07, 0.18, frameSt);
+      addBox(baseWorld, 'solid', wbX, mineY + 2.42, wbZ - 0.18, 3.92, 0.03, 0.11, [0.92, 0.97, 1.00], { emissive: 0.96 });
+      // Sculpted ESD Engineering Swivel Stool tucked on the working North side (non-colliding!)
+      addCylinder(baseWorld, 'solid', wbX - 0.12, mineY + 0.04, wbZ - 1.08, 0.24, 0.26, 0.04, 10, frameSt);
+      addCylinder(baseWorld, 'solid', wbX - 0.12, mineY + 0.32, wbZ - 1.08, 0.032, 0.04, 0.54, 8, aluCol);
+      addCylinder(baseWorld, 'solid', wbX - 0.12, mineY + 0.22, wbZ - 1.08, 0.17, 0.17, 0.025, 10, aluCol); // Chrome footring
+      addCylinder(baseWorld, 'solid', wbX - 0.12, mineY + 0.62, wbZ - 1.08, 0.22, 0.21, 0.09, 12, [0.16, 0.19, 0.24]);
+    }
 
     // 8. 4F QIIQ Mining Floor Industrial Ceiling Slab, Dark Steel Cross-Trusses & Cool-White Linear LED Fixtures!
     addBox(exteriorShell, 'solid', 40.0, mineY + 5.04, 55.0, 26.6, 0.36, 24.6, [0.07, 0.09, 0.13], { bottomFace: true });

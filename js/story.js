@@ -250,8 +250,8 @@ function getInteractable() {
     if (Math.hypot(px - 40.0, pz - 49.8) < 3.6) {
       consider(40.0, 49.8, 0.72, { type: 'qiiq-hub', label: 'OPEN QIIQ MINING & POWER ALLOCATION TERMINAL [E]' });
     }
-    if (Math.hypot(px - 40.0, pz - 61.8) < 3.6) {
-      consider(40.0, 61.8, 0.72, { type: 'qiiq-forge', label: 'OPEN QIIQ RIG FORGE & CRYO COOLANT CONSOLE [E]' });
+    if (Math.hypot(px - 40.0, pz - 61.4) < 4.2) {
+      consider(40.0, 61.4, 0.78, { type: 'qiiq-forge', label: 'OPEN 4F ESD SERVER CONSTRUCTION WORKBENCH & RIG FORGE [E]' });
     }
     if (Math.hypot(px - 40.0, pz - 54.2) < 3.8) {
       consider(40.0, 54.2, 0.60, { type: 'qiiq-statue', label: 'PULSE 3D QIIQ SCULPTURE (+CALIBRATION HASH BURST) [E]' });
@@ -9632,25 +9632,25 @@ const QIIQSystem = {
   getRackSkin() {
     return QIIQ_RACK_SKINS.find(s => s.id === this.rackSkin) || QIIQ_RACK_SKINS[0];
   },
-  // Step 68: Static GPU Buffer Cache for 4F Mounted ASIC Rig Chassis & Rack Skin Trim (zero per-frame rebuild!)
+  // Step 68 + 80: Static GPU Buffer Cache for Sculpted 4U Enterprise Datacenter Blades & Rack Skin Trim!
   rebuildRigDraws() {
     if (typeof freeDraws === 'function') freeDraws(this.rigDraws);
     this.rigDraws = [];
     this.rigsDirty = false;
     if (typeof uploadGroup !== 'function' || typeof TEX === 'undefined' || !TEX || !TEX.solid) return;
-    const g = { solid: [] };
+    const g = { solid: [], serverFront: [] };
     const skin = this.getRackSkin();
     const mineY = 14.0;
-    // Rack skin anodized side-rail trim overlays on all 8 rack frames
+    // Rack skin anodized front-post trim overlays on all 8 42U rack cabinets
     if (skin.id !== 'obsidian') {
       for (const isWest of [true, false]) {
         const rx = isWest ? 32.4 : 47.6;
         const inSign = isWest ? 1 : -1;
         for (let bi = 0; bi < 4; bi++) {
           const bz = 51.5 + bi * 3.0;
-          addBox(g, 'solid', rx + inSign * 0.72, mineY + 2.74, bz, 0.08, 0.06, 2.18, skin.trim, { emissive: 0.35 });
-          for (const pz of [-1.02, 1.02]) {
-            addBox(g, 'solid', rx + inSign * 0.69, mineY + 1.37, bz + pz, 0.11, 2.60, 0.11, skin.chassis);
+          addBox(g, 'solid', rx + inSign * 0.76, mineY + 2.76, bz, 0.06, 0.06, 2.20, skin.trim, { emissive: 0.30 });
+          for (const pz of [-1.05, 1.05]) {
+            addBox(g, 'solid', rx + inSign * 0.72, mineY + 1.41, bz + pz, 0.12, 2.54, 0.12, skin.chassis);
           }
         }
       }
@@ -9665,13 +9665,24 @@ const QIIQSystem = {
       const rx = isWest ? 32.4 : 47.6;
       const inSign = isWest ? 1 : -1;
       const bz = 51.5 + bi * 3.0;
-      const by = mineY + 0.64 + bay * 0.58;
-      // Static ASIC mining blade chassis + recessed dark faceplate + metallic heatsink rails!
-      addBox(g, 'solid', rx, by, bz, 1.14, 0.34, 1.66, skin.chassis);
-      addBox(g, 'solid', rx + inSign * 0.58, by, bz, 0.05, 0.26, 1.48, skin.face);
-      addBox(g, 'solid', rx, by + 0.18, bz, 1.04, 0.03, 1.54, skin.trim);
+      const by = mineY + 0.65 + bay * 0.54;
+      // Sculpted 4U Enterprise AI Datacenter Server Blade Chassis resting cleanly on 19" slide rails!
+      addBox(g, 'solid', rx, by, bz, 1.24, 0.40, 1.82, skin.chassis); // Matte-steel 4U enclosure
+      addBox(g, 'solid', rx, by + 0.205, bz, 1.20, 0.018, 1.76, [0.16, 0.20, 0.26]); // Ribbed steel top lid (no neon slab!)
+      // Perforated NVMe & GPU Intake Server Front Bezel (TEX.serverFront) + Twin Chrome Rack Pull-Handles!
+      addBox(g, 'serverFront', rx + inSign * 0.625, by, bz, 0.03, 0.38, 1.80, [0.96, 0.98, 1.0], { uvStretch: true });
+      for (const hz of [-0.84, 0.84]) {
+        addBox(g, 'solid', rx + inSign * 0.68, by + 0.11, bz + hz, 0.10, 0.025, 0.028, [0.68, 0.73, 0.79]);
+        addBox(g, 'solid', rx + inSign * 0.68, by - 0.11, bz + hz, 0.10, 0.025, 0.028, [0.68, 0.73, 0.79]);
+        addCylinder(g, 'solid', rx + inSign * 0.725, by, bz + hz, 0.016, 0.016, 0.25, 6, [0.76, 0.80, 0.86]);
+      }
+      // Liquid-cooling quick-disconnect (QD) cold/warm hoses to rear rack manifold on Tier 2+ rigs!
+      if ((r.rarity || 0) >= 1) {
+        addLimbSegment(g, 'solid', [rx - inSign * 0.54, by + 0.08, bz - 0.38], [rx - inSign * 0.62, by + 0.08, bz - 0.52], 0.022, 0.022, 6, [0.10, 0.56, 0.88]);
+        addLimbSegment(g, 'solid', [rx - inSign * 0.54, by - 0.08, bz + 0.38], [rx - inSign * 0.62, by - 0.08, bz + 0.52], 0.022, 0.022, 6, [0.80, 0.30, 0.20]);
+      }
     }
-    if (g.solid.length) this.rigDraws = uploadGroup(g, false);
+    if (g.solid.length || g.serverFront.length) this.rigDraws = uploadGroup(g, false);
   },
   getRigDraws() {
     if (this.rigsDirty) this.rebuildRigDraws();
