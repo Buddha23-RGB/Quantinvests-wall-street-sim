@@ -3225,10 +3225,25 @@ function buildPlayerApartment() {
   addBox(baseWorld, 'solid', 22.72, flY + 0.92, az, 0.44, 0.06, 19.8, walnut); // East walnut window sill
   addBox(baseWorld, 'solid', 5.2, flY + 0.45, 80.2, 0.36, 0.90, 8.2, darkSteel, { collide: true });
   addBox(baseWorld, 'solid', 5.28, flY + 0.92, 80.2, 0.44, 0.06, 8.0, walnut); // NW walnut window sill
-  // Slim vertical structural pillars + sleek horizontal top window header beams
+  // Slim vertical structural pillars + Manhattan industrial-luxury steel window mullions, transom bars & roller-shade valances!
   for (const [px, pz] of [[5.2, 76.2], [11.2, 76.2], [17.2, 76.2], [22.8, 76.2], [22.8, 82.8], [22.8, 89.4], [22.8, 95.8]]) {
     addBox(baseWorld, 'solid', px, flY + 2.2, pz, 0.36, 4.4, 0.36, darkSteel);
   }
+  // Fine vertical loft steel window muntins (between structural columns) so the skyline is framed like real NYC loft windows
+  for (const mx of [8.2, 14.2, 20.0]) {
+    addBox(baseWorld, 'solid', mx, flY + 2.58, 76.22, 0.08, 3.24, 0.12, darkSteel);
+  }
+  for (const mz of [79.5, 86.1, 92.6]) {
+    addBox(baseWorld, 'solid', 22.78, flY + 2.58, mz, 0.12, 3.24, 0.08, darkSteel);
+  }
+  addBox(baseWorld, 'solid', 5.22, flY + 2.58, 80.2, 0.12, 3.24, 0.08, darkSteel);
+  // Horizontal upper transom bar & recessed roller-shade valances at Y=flY+3.32 & Y=flY+4.04
+  addBox(baseWorld, 'solid', ax, flY + 3.34, 76.22, 17.6, 0.07, 0.12, darkSteel);
+  addBox(baseWorld, 'solid', 22.78, flY + 3.34, az, 0.12, 0.07, 19.4, darkSteel);
+  addBox(baseWorld, 'solid', 5.22, flY + 3.34, 80.2, 0.12, 0.07, 8.0, darkSteel);
+  addBox(baseWorld, 'solid', ax, flY + 4.02, 76.34, 17.4, 0.16, 0.14, [0.22, 0.24, 0.27]); // North roller-shade valance
+  addBox(baseWorld, 'solid', 22.66, flY + 4.02, az, 0.14, 0.16, 19.2, [0.22, 0.24, 0.27]); // East roller-shade valance
+  addBox(baseWorld, 'solid', 5.34, flY + 4.02, 80.2, 0.14, 0.16, 7.8, [0.22, 0.24, 0.27]); // NW roller-shade valance
   addBox(baseWorld, 'solid', ax, flY + 4.22, 76.2, 18.0, 0.22, 0.34, darkSteel);
   addBox(baseWorld, 'solid', 22.8, flY + 4.22, az, 0.34, 0.22, 19.8, darkSteel);
   addBox(baseWorld, 'solid', 5.2, flY + 4.22, 80.2, 0.34, 0.22, 8.2, darkSteel);

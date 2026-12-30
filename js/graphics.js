@@ -1087,19 +1087,117 @@ function buildTextures() {
     for (let r=0;r<16;r++) { for (let col=0;col<8;col++) { const s=212+Math.floor((rng()-0.5)*18); x.fillStyle=`rgb(${s},${s-5},${s-14})`; x.fillRect((col*32+(r%2)*16)%256,r*16,31,15); } x.fillStyle='rgba(72,66,56,0.22)'; x.fillRect(0,r*16,256,1.2); }
     out.marble=makeTex(c);
   }
+  // High-Detail Beaux-Arts Limestone Tower Facade w/ Paired 6-over-6 Sash Windows, Keystones, Sills & Interior Depth (1024x1024)
   {
-    const c=document.createElement('canvas'); c.width=256; c.height=256; const x=c.getContext('2d');
-    x.fillStyle='#dbd5c8'; x.fillRect(0,0,256,256); const rng=mulberry32(202);
-    for (let fy=0;fy<4;fy++) { const y0=fy*64; x.fillStyle='rgba(95,88,76,0.28)'; x.fillRect(0,y0+54,256,4); x.fillStyle='#ebe5d8'; x.fillRect(0,y0+51,256,3);
-      for (let bx=0;bx<4;bx++) { const x0=bx*64; for (const sub of [12,34]) { x.fillStyle='#575248'; x.fillRect(x0+sub-2,y0+10,20,41); x.fillStyle=rng()<0.14?'#d9b56a':'#242b31'; x.fillRect(x0+sub,y0+13,16,37); x.fillStyle='#6f6b61'; x.fillRect(x0+sub,y0+30,16,2); } } }
+    const c=document.createElement('canvas'); c.width=1024; c.height=1024; const x=c.getContext('2d');
+    x.fillStyle='#d8d1c2'; x.fillRect(0,0,1024,1024); const rng=mulberry32(202);
+    // Subtle carved Indiana limestone ashlar block coursing
+    for (let ry=0; ry<1024; ry+=32) {
+      for (let rx=0; rx<1024; rx+=64) {
+        const ox = (rx + ((ry/32)%2 ? 32 : 0)) % 1024;
+        const v = 212 + Math.floor((rng()-0.5)*14);
+        x.fillStyle = `rgb(${v},${v-6},${v-15})`;
+        x.fillRect(ox+1, ry+1, 62, 30);
+      }
+      x.fillStyle = 'rgba(72,64,52,0.16)'; x.fillRect(0, ry, 1024, 1.5);
+    }
+    for (let fy=0; fy<4; fy++) {
+      const y0 = fy * 256;
+      // Sculpted floor belt-course cornice & under-cornice drop shadow
+      x.fillStyle = 'rgba(42,36,28,0.34)'; x.fillRect(0, y0 + 226, 1024, 14);
+      x.fillStyle = '#ece5d6'; x.fillRect(0, y0 + 210, 1024, 10);
+      x.fillStyle = '#c4bba8'; x.fillRect(0, y0 + 220, 1024, 7);
+      x.fillStyle = 'rgba(255,252,244,0.38)'; x.fillRect(0, y0 + 210, 1024, 3);
+      for (let bx=0; bx<4; bx++) {
+        const x0 = bx * 256;
+        // Recessed architectural limestone pier fluting between paired bays
+        x.fillStyle = 'rgba(92,84,70,0.14)'; x.fillRect(x0 + 6, y0 + 18, 12, 188);
+        x.fillStyle = 'rgba(255,250,240,0.18)'; x.fillRect(x0 + 18, y0 + 18, 6, 188);
+        for (const sub of [42, 134]) {
+          const wx = x0 + sub, wy = y0 + 36, ww = 76, wh = 158;
+          // Carved stone lintel & central trapezoidal keystone
+          x.fillStyle = '#e8e0cf'; x.fillRect(wx - 7, wy - 14, ww + 14, 13);
+          x.fillStyle = 'rgba(38,32,24,0.32)'; x.fillRect(wx - 6, wy - 1, ww + 12, 6);
+          x.fillStyle = '#f0e9da'; x.fillRect(wx + ww/2 - 11, wy - 18, 22, 18);
+          x.strokeStyle = 'rgba(80,72,58,0.35)'; x.lineWidth = 1.5; x.strokeRect(wx + ww/2 - 11, wy - 18, 22, 18);
+          // Deep recessed outer window reveal & dark bronze frame
+          x.fillStyle = '#36322b'; x.fillRect(wx - 4, wy, ww + 8, wh + 4);
+          x.fillStyle = '#1d2228'; x.fillRect(wx, wy + 3, ww, wh - 2);
+          // Interior office depth: warm amber lit / cool dusk / blinds / sky-reflective glass
+          const r = rng();
+          if (r < 0.17) {
+            const gLit = x.createLinearGradient(wx, wy, wx, wy + wh);
+            gLit.addColorStop(0, '#f3d48c'); gLit.addColorStop(0.55, '#c89242'); gLit.addColorStop(1, '#5c3c1c');
+            x.fillStyle = gLit; x.fillRect(wx + 3, wy + 6, ww - 6, wh - 8);
+            // Interior ceiling fixture & desk silhouette
+            x.fillStyle = 'rgba(255,248,220,0.85)'; x.fillRect(wx + 16, wy + 12, ww - 32, 8);
+            x.fillStyle = 'rgba(42,26,16,0.52)'; x.fillRect(wx + 10, wy + wh - 34, ww - 20, 30);
+          } else if (r < 0.25) {
+            const gCool = x.createLinearGradient(wx, wy, wx, wy + wh);
+            gCool.addColorStop(0, '#9ebac8'); gCool.addColorStop(0.6, '#506c7c'); gCool.addColorStop(1, '#1e2c36');
+            x.fillStyle = gCool; x.fillRect(wx + 3, wy + 6, ww - 6, wh - 8);
+            x.fillStyle = 'rgba(220,245,255,0.65)'; x.fillRect(wx + 14, wy + 14, ww - 28, 6);
+          } else {
+            const gDark = x.createLinearGradient(wx, wy, wx + ww, wy + wh);
+            gDark.addColorStop(0, '#364654'); gDark.addColorStop(0.45, '#1d2730'); gDark.addColorStop(1, '#131920');
+            x.fillStyle = gDark; x.fillRect(wx + 3, wy + 6, ww - 6, wh - 8);
+            // Crisp diagonal sky reflection streak across glass
+            x.fillStyle = 'rgba(175,205,228,0.16)';
+            x.beginPath(); x.moveTo(wx + 4, wy + 52); x.lineTo(wx + 44, wy + 6); x.lineTo(wx + 66, wy + 6); x.lineTo(wx + 4, wy + 80); x.closePath(); x.fill();
+          }
+          // Venetian blinds on ~38% of windows (partial drop)
+          if (rng() < 0.38) {
+            const drop = 24 + Math.floor(rng() * 58);
+            x.fillStyle = 'rgba(218,210,194,0.42)'; x.fillRect(wx + 3, wy + 6, ww - 6, drop);
+            x.fillStyle = 'rgba(38,34,28,0.45)';
+            for (let sy = wy + 10; sy < wy + 6 + drop; sy += 7) x.fillRect(wx + 3, sy, ww - 6, 2);
+          }
+          // Top recessed interior shadow under lintel
+          const gSh = x.createLinearGradient(0, wy + 3, 0, wy + 26);
+          gSh.addColorStop(0, 'rgba(8,10,12,0.65)'); gSh.addColorStop(1, 'rgba(8,10,12,0)');
+          x.fillStyle = gSh; x.fillRect(wx + 3, wy + 3, ww - 6, 23);
+          // Double-hung bronze window sash & fine 6-over-6 muntin bars
+          x.strokeStyle = '#5a5244'; x.lineWidth = 4; x.strokeRect(wx + 2, wy + 4, ww - 4, wh - 6);
+          x.fillStyle = '#4e473b'; x.fillRect(wx + 2, wy + Math.floor(wh * 0.48), ww - 4, 6); // Meeting rail
+          x.fillStyle = 'rgba(220,210,190,0.28)'; x.fillRect(wx + 2, wy + Math.floor(wh * 0.48), ww - 4, 1.5);
+          x.fillStyle = '#4a4338';
+          x.fillRect(wx + Math.floor(ww * 0.34), wy + 4, 3, wh - 6);
+          x.fillRect(wx + Math.floor(ww * 0.66), wy + 4, 3, wh - 6);
+          x.fillRect(wx + 2, wy + Math.floor(wh * 0.24), ww - 4, 2.5);
+          x.fillRect(wx + 2, wy + Math.floor(wh * 0.74), ww - 4, 2.5);
+          // Protruding carved stone windowsill + under-sill weather streak shadow
+          x.fillStyle = '#efe8d8'; x.fillRect(wx - 7, wy + wh, ww + 14, 9);
+          x.fillStyle = 'rgba(42,36,28,0.42)'; x.fillRect(wx - 6, wy + wh + 9, ww + 12, 7);
+        }
+      }
+    }
     out.towerWin=makeTex(c);
   }
+  // Monumental NYSE & Pre-War Lobby Bronze-Mullioned Curtain Glazing (512x512)
   {
-    const c=document.createElement('canvas'); c.width=256; c.height=256; const x=c.getContext('2d');
-    x.fillStyle='#1b2228'; x.fillRect(0,0,256,256);
-    for (let i=0;i<=5;i++) { x.fillStyle='#736c5e'; x.fillRect(i*51-3,0,6,256); }
-    for (let y=0;y<256;y+=32) { x.fillStyle='#5a554a'; x.fillRect(0,y,256,3); }
-    const g=x.createLinearGradient(0,0,0,256); g.addColorStop(0,'rgba(140,175,195,0.24)'); g.addColorStop(1,'rgba(220,180,105,0.22)'); x.fillStyle=g; x.fillRect(0,0,256,256);
+    const c=document.createElement('canvas'); c.width=512; c.height=512; const x=c.getContext('2d');
+    const bg=x.createLinearGradient(0,0,0,512);
+    bg.addColorStop(0,'#202d38'); bg.addColorStop(0.5,'#172028'); bg.addColorStop(1,'#251e16');
+    x.fillStyle=bg; x.fillRect(0,0,512,512);
+    // Warm interior chandelier shimmer behind lower panes & diagonal sky sheen
+    const warm=x.createRadialGradient(256,340,20,256,340,240);
+    warm.addColorStop(0,'rgba(235,186,98,0.34)'); warm.addColorStop(1,'rgba(235,186,98,0)');
+    x.fillStyle=warm; x.fillRect(0,0,512,512);
+    x.fillStyle='rgba(175,210,235,0.14)';
+    x.beginPath(); x.moveTo(0,180); x.lineTo(220,0); x.lineTo(310,0); x.lineTo(0,270); x.closePath(); x.fill();
+    x.beginPath(); x.moveTo(180,512); x.lineTo(512,210); x.lineTo(512,285); x.lineTo(265,512); x.closePath(); x.fill();
+    // Fine steel muntins & heavy cast-bronze pilasters
+    for (let y=0; y<512; y+=64) {
+      x.fillStyle='#4a443a'; x.fillRect(0, y, 512, 6);
+      x.fillStyle='rgba(220,205,170,0.22)'; x.fillRect(0, y, 512, 1.5);
+    }
+    for (let i=0; i<=5; i++) {
+      const px = Math.round(i * 102.4);
+      x.fillStyle='#3c362c'; x.fillRect(px - 7, 0, 14, 512);
+      x.fillStyle='#786d58'; x.fillRect(px - 4, 0, 8, 512);
+      x.fillStyle='rgba(235,220,185,0.24)'; x.fillRect(px - 4, 0, 2, 512);
+      if (i < 5) { x.fillStyle='#3e3932'; x.fillRect(px + 49, 0, 4, 512); }
+    }
     out.porticoGlass=makeTex(c);
   }
   {
@@ -1157,11 +1255,108 @@ function buildTextures() {
     x.fillStyle=gTop; x.fillRect(0,0,512,70);
     out.subwayTile=makeTex(c);
   }
+  // High-Detail Lower Manhattan Art-Deco & Pre-War Skyscraper Facade (1024x1024: recessed mullions, sills, lintels, blinds, reflections & office interiors)
   {
-    const c=document.createElement('canvas'); c.width=256; c.height=256; const x=c.getContext('2d');
-    x.fillStyle='#575a5e'; x.fillRect(0,0,256,256); const rng=mulberry32(404);
-    for (let y=0;y<256;y+=32) { x.fillStyle='rgba(20,22,24,0.28)'; x.fillRect(0,y,256,3);
-      for (let px=8;px<248;px+=32) { const r=rng(); x.fillStyle=r<0.14?'#d9b162':(r<0.30?'#181c20':'#2f3d47'); x.fillRect(px,y+7,20,20); } }
+    const c=document.createElement('canvas'); c.width=1024; c.height=1024; const x=c.getContext('2d');
+    x.fillStyle='#6e6c67'; x.fillRect(0,0,1024,1024); const rng=mulberry32(404);
+    // Subtle carved masonry ashlar courses across stone piers & spandrels
+    for (let ry=0; ry<1024; ry+=16) {
+      for (let rx=0; rx<1024; rx+=32) {
+        const ox = (rx + ((ry/16)%2 ? 16 : 0)) % 1024;
+        const v = 104 + Math.floor((rng()-0.5)*14);
+        x.fillStyle = `rgb(${v+3},${v+1},${v-3})`;
+        x.fillRect(ox+1, ry+1, 30, 14);
+      }
+      x.fillStyle = 'rgba(22,20,18,0.14)'; x.fillRect(0, ry, 1024, 1);
+    }
+    // 8x8 skyscraper bay grid (128x128 px per office window bay!)
+    for (let row=0; row<8; row++) {
+      const y0 = row * 128;
+      // Continuous horizontal spandrel floor ledge w/ top bevel highlight & drop shadow
+      x.fillStyle = '#848078'; x.fillRect(0, y0, 1024, 8);
+      x.fillStyle = 'rgba(245,240,228,0.22)'; x.fillRect(0, y0, 1024, 2);
+      x.fillStyle = 'rgba(18,20,22,0.44)'; x.fillRect(0, y0 + 8, 1024, 6);
+      // Recessed vertical architectural pier ribs between columns
+      for (let col=0; col<8; col++) {
+        const x0 = col * 128;
+        x.fillStyle = 'rgba(28,26,24,0.18)'; x.fillRect(x0 + 2, y0 + 14, 7, 114);
+        x.fillStyle = 'rgba(240,234,222,0.14)'; x.fillRect(x0 + 9, y0 + 14, 4, 114);
+
+        const wx = x0 + 22, wy = y0 + 22, ww = 84, wh = 84;
+        // Protruding carved stone lintel above window
+        x.fillStyle = '#8b867d'; x.fillRect(wx - 5, wy - 7, ww + 10, 7);
+        x.fillStyle = 'rgba(245,240,230,0.24)'; x.fillRect(wx - 5, wy - 7, ww + 10, 2);
+        // Deep recessed dark-iron window opening & jamb shadow
+        x.fillStyle = '#202327'; x.fillRect(wx - 3, wy, ww + 6, wh + 3);
+        x.fillStyle = '#12161b'; x.fillRect(wx, wy + 2, ww, wh - 2);
+
+        // Rich multi-state window glass & interior depth
+        const r = rng();
+        if (r < 0.16) {
+          // Warm lit golden office interior w/ ceiling light strip & desk silhouette
+          const gLit = x.createLinearGradient(wx, wy, wx, wy + wh);
+          gLit.addColorStop(0, '#f4d58a'); gLit.addColorStop(0.55, '#c69346'); gLit.addColorStop(1, '#583b1e');
+          x.fillStyle = gLit; x.fillRect(wx + 3, wy + 4, ww - 6, wh - 6);
+          x.fillStyle = 'rgba(255,250,224,0.88)'; x.fillRect(wx + 14, wy + 9, ww - 28, 6);
+          x.fillStyle = 'rgba(34,22,14,0.52)'; x.fillRect(wx + 8, wy + wh - 22, ww - 16, 18);
+          if (rng() < 0.5) { x.fillStyle = 'rgba(255,232,165,0.65)'; x.fillRect(wx + 18, wy + wh - 30, 14, 10); }
+        } else if (r < 0.25) {
+          // Cool fluorescent quant office w/ twin monitor glow pixels
+          const gCool = x.createLinearGradient(wx, wy, wx, wy + wh);
+          gCool.addColorStop(0, '#8db0c4'); gCool.addColorStop(0.6, '#405b6d'); gCool.addColorStop(1, '#1a2732');
+          x.fillStyle = gCool; x.fillRect(wx + 3, wy + 4, ww - 6, wh - 6);
+          x.fillStyle = 'rgba(218,244,255,0.72)'; x.fillRect(wx + 16, wy + 9, ww - 32, 5);
+          x.fillStyle = 'rgba(40,210,230,0.48)'; x.fillRect(wx + 22, wy + wh - 26, 16, 10);
+          x.fillStyle = 'rgba(80,220,160,0.40)'; x.fillRect(wx + 44, wy + wh - 26, 16, 10);
+        } else if (r < 0.42) {
+          // Deep shadowed dark office glass w/ crisp sky gradient reflection
+          const gD = x.createLinearGradient(wx, wy, wx + ww, wy + wh);
+          gD.addColorStop(0, '#2a3742'); gD.addColorStop(0.5, '#182028'); gD.addColorStop(1, '#10151b');
+          x.fillStyle = gD; x.fillRect(wx + 3, wy + 4, ww - 6, wh - 6);
+        } else {
+          // Reflective steel-blue Manhattan glass pane catching horizon & neighboring tower light
+          const gR = x.createLinearGradient(wx, wy, wx, wy + wh);
+          gR.addColorStop(0, '#4d6170'); gR.addColorStop(0.48, '#2d3c47'); gR.addColorStop(1, '#1d262e');
+          x.fillStyle = gR; x.fillRect(wx + 3, wy + 4, ww - 6, wh - 6);
+        }
+
+        // Angled diagonal glass specular reflection streak
+        x.fillStyle = 'rgba(195,220,240,0.13)';
+        x.beginPath(); x.moveTo(wx + 3, wy + 42); x.lineTo(wx + 40, wy + 4); x.lineTo(wx + 58, wy + 4); x.lineTo(wx + 3, wy + 60); x.closePath(); x.fill();
+
+        // Realistic interior venetian blinds or side drapes on ~44% of windows
+        const bRoll = rng();
+        if (bRoll < 0.34) {
+          const drop = 18 + Math.floor(rng() * 38);
+          x.fillStyle = 'rgba(208,200,184,0.38)'; x.fillRect(wx + 3, wy + 4, ww - 6, drop);
+          x.fillStyle = 'rgba(26,24,22,0.44)';
+          for (let sy = wy + 8; sy < wy + 4 + drop; sy += 6) x.fillRect(wx + 3, sy, ww - 6, 1.6);
+        } else if (bRoll < 0.44) {
+          // Soft dark side curtains framing left & right edges
+          x.fillStyle = 'rgba(34,28,26,0.52)';
+          x.fillRect(wx + 3, wy + 4, 13, wh - 6);
+          x.fillRect(wx + ww - 16, wy + 4, 13, wh - 6);
+        }
+
+        // Deep top-reveal shadow cast by the stone lintel
+        const gTop = x.createLinearGradient(0, wy + 2, 0, wy + 20);
+        gTop.addColorStop(0, 'rgba(6,8,10,0.68)'); gTop.addColorStop(1, 'rgba(6,8,10,0)');
+        x.fillStyle = gTop; x.fillRect(wx + 3, wy + 2, ww - 6, 18);
+
+        // Crisp dark-bronze outer sash, horizontal meeting rail & vertical center mullion
+        x.strokeStyle = '#3b3935'; x.lineWidth = 3.5; x.strokeRect(wx + 1.5, wy + 3, ww - 3, wh - 4);
+        x.fillStyle = '#3b3935';
+        x.fillRect(wx + 2, wy + Math.floor(wh * 0.48), ww - 4, 5); // Horizontal sash bar
+        x.fillRect(wx + Math.floor(ww * 0.5) - 2, wy + 3, 4, wh - 4); // Vertical center mullion
+        x.fillStyle = 'rgba(220,214,200,0.22)';
+        x.fillRect(wx + 2, wy + Math.floor(wh * 0.48), ww - 4, 1.5); // Specular catch on sash
+
+        // Protruding carved stone windowsill + subtle under-sill shadow & rain-weathering streak
+        x.fillStyle = '#928c82'; x.fillRect(wx - 6, wy + wh, ww + 12, 8);
+        x.fillStyle = 'rgba(248,242,230,0.26)'; x.fillRect(wx - 6, wy + wh, ww + 12, 2);
+        x.fillStyle = 'rgba(18,18,20,0.44)'; x.fillRect(wx - 5, wy + wh + 8, ww + 10, 6);
+      }
+    }
     out.skyscraper=makeTex(c);
   }
   // High-Detail Manhattan Asphalt Roadway (512x512: tire wear, double-yellow center, dashed lane lines, gutters & manhole)
@@ -1322,18 +1517,44 @@ function buildTextures() {
     }
     out.qiAmberBoard=makeTex(c, true);
   }
-  // Futuristic QuantInvests Obsidian Glass & Electric Cyan Data-Fins Facade (#070B14 + #00F2FE)
+  // High-Detail Modern Wall Street Obsidian Curtain-Wall Glass & Electric Cyan Data-Fins Facade (512x512)
   {
-    const c=document.createElement('canvas'); c.width=256; c.height=256; const x=c.getContext('2d');
-    x.fillStyle='#0b1220'; x.fillRect(0,0,256,256);
-    for (let y=0;y<256;y+=32) {
-      x.fillStyle='#060911'; x.fillRect(0,y,256,5);
-      for (let px=6;px<250;px+=32) {
-        x.fillStyle = ((px+y)%96===0) ? '#00d8e8' : '#152238';
-        x.fillRect(px,y+7,22,20);
+    const c=document.createElement('canvas'); c.width=512; c.height=512; const x=c.getContext('2d');
+    x.fillStyle='#0a111d'; x.fillRect(0,0,512,512); const rng=mulberry32(707);
+    for (let row=0; row<8; row++) {
+      const y = row * 64;
+      // Metallic floor spandrel beam + highlight lip
+      x.fillStyle='#060a12'; x.fillRect(0, y, 512, 12);
+      x.fillStyle='#1f2c3d'; x.fillRect(0, y + 2, 512, 4);
+      x.fillStyle='rgba(120,175,210,0.22)'; x.fillRect(0, y + 2, 512, 1.5);
+      for (let col=0; col<8; col++) {
+        const px = col * 64 + 5, py = y + 14, pw = 54, ph = 46;
+        const r = rng();
+        if (r < 0.14) {
+          const gc = x.createLinearGradient(px, py, px, py + ph);
+          gc.addColorStop(0, '#00e5f2'); gc.addColorStop(0.55, '#0b5c78'); gc.addColorStop(1, '#081e30');
+          x.fillStyle = gc; x.fillRect(px, py, pw, ph);
+          x.fillStyle = 'rgba(200,252,255,0.75)'; x.fillRect(px + 8, py + 4, pw - 16, 4);
+        } else if (r < 0.24) {
+          const gw = x.createLinearGradient(px, py, px, py + ph);
+          gw.addColorStop(0, '#e8c47a'); gw.addColorStop(0.55, '#6e522c'); gw.addColorStop(1, '#1a181c');
+          x.fillStyle = gw; x.fillRect(px, py, pw, ph);
+          x.fillStyle = 'rgba(255,245,210,0.75)'; x.fillRect(px + 10, py + 4, pw - 20, 3);
+        } else {
+          const gd = x.createLinearGradient(px, py, px + pw, py + ph);
+          gd.addColorStop(0, '#22364d'); gd.addColorStop(0.5, '#132032'); gd.addColorStop(1, '#0c1422');
+          x.fillStyle = gd; x.fillRect(px, py, pw, ph);
+          // Subtle recessed office ceiling strip & diagonal glass specular sheen
+          x.fillStyle = 'rgba(120,175,210,0.16)'; x.fillRect(px + 8, py + 6, pw - 16, 3);
+          x.fillStyle = 'rgba(165,215,245,0.14)';
+          x.beginPath(); x.moveTo(px, py + 24); x.lineTo(px + 26, py); x.lineTo(px + 38, py); x.lineTo(px, py + 36); x.closePath(); x.fill();
+        }
+        // Thin anodized aluminum vertical glass sub-mullion
+        x.fillStyle = 'rgba(8,14,22,0.75)'; x.fillRect(px + Math.floor(pw * 0.5) - 1, py, 2.5, ph);
+        x.strokeStyle = '#182433'; x.lineWidth = 2; x.strokeRect(px, py, pw, ph);
       }
     }
-    x.fillStyle='rgba(0,242,254,0.48)'; x.fillRect(0,0,5,256); x.fillRect(251,0,5,256);
+    x.fillStyle='rgba(0,242,254,0.48)'; x.fillRect(0,0,6,512); x.fillRect(506,0,6,512);
     out.qiGlass=makeTex(c);
   }
   // Giant Interactive HQ Cinema Wall Screen Texture: QuantInvests Pipeline Map (1024x512)

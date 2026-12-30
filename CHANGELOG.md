@@ -5,6 +5,15 @@ For plain-English instructions on how to tweak any visual or gameplay setting ad
 
 ---
 
+## Step 79 — High-Detail 1024×1024 Manhattan Building Facade Windows & Apt 4B Industrial-Luxury Steel Loft Mullions (`?v=91`)
+- **What changed:**
+  - **1024×1024 Skyscraper Facades (`TEX.skyscraper` in `js/graphics.js`):** Upgraded every Manhattan procedural skyscraper from flat `256×256` squares (16× pixel boost!) to carved ashlar stone coursing, horizontal spandrel ledges, recessed pier ribs, stone header lintels + protruding windowsills w/ drop shadows, bronze sash frames + cross-mullions, diagonal glass sky reflections, partial venetian blinds & side curtains, warm golden executive offices w/ ceiling light strips & desk silhouettes, and cool fluorescent trading desks w/ glowing monitors.
+  - **1024×1024 Beaux-Arts Limestone Towers (`TEX.towerWin`), 512×512 Modern Curtain-Wall Glass (`TEX.qiGlass`) & 512×512 Monumental Portico Glazing (`TEX.porticoGlass`):** Added carved Indiana limestone keystones, paired `6-over-6` double-hung sash windows, anodized aluminum curtain-wall sub-mullions, recessed office ceiling lights, and diagonal specular sky sheen.
+  - **Apartment 4B Panoramic Steel Loft Windows (`js/world.js`):** Added slim black-steel vertical loft window mullions, upper horizontal transom bars, and recessed roller-shade valances framing the North, East, and NW panoramic views.
+- **Files touched:** `js/graphics.js`, `js/world.js`, `index.html` (`?v=91`), `CHANGELOG.md`.
+
+---
+
 ## Step 78 — 40 Broad St Apartment 4B Luxury Loft Architectural & Furniture Detail Overhaul (`?v=90`)
 - **What changed (`js/world.js`):**
   - **Architectural Trim & Lighting:** Added dark-walnut baseboards, floor-edge shadow trim, crown molding, warm walnut panoramic window sills, exposed dark-walnut ceiling beams, and suspended brushed-brass linear pendant lights (`exteriorShell` cutaway-safe).
