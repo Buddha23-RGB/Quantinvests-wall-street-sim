@@ -274,10 +274,10 @@ function getInteractable() {
 
   // 10D. 40 Broad St Spawn Apartment 4B Elevator (Loft Y=14.0m <-> Broad St Lobby Y=0.24m)
   if (Math.hypot(px - 7.8, pz - 94.4) < 3.6 && py > 11.5 && py < 17.0) {
-    consider(7.8, 94.4, 0.50, { type: 'apt-down', label: 'TAKE APARTMENT ELEVATOR DOWN → BROAD ST (CAFÉ & HQ)' });
+    consider(7.8, 94.4, 0.75, { type: 'apt-down', label: 'TAKE APARTMENT ELEVATOR DOWN → 40 BROAD ST LOBBY' });
   }
-  if (Math.hypot(px - 4.2, pz - 86.0) < 3.6 && Math.abs(py - 0.24) < 2.0) {
-    consider(4.2, 86.0, 0.40, { type: 'apt-up', label: 'RIDE APARTMENT ELEVATOR UP → MY LOFT (APT 4B)' });
+  if (Math.hypot(px - 4.3, pz - 86.0) < 4.4 && Math.abs(py - 0.24) < 2.0) {
+    consider(4.5, 86.0, 0.90, { type: 'apt-up', label: 'ENTER 40 BROAD ST LOBBY → RIDE ELEVATOR UP TO APT 4B' });
   }
 
   // 10D-2. Brooklyn DUMBO Empire Stores Loft Espresso Bar & Express Roof Elevator (Y=0.24 <-> Roof Helipad Y=22.4)

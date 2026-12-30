@@ -3088,10 +3088,118 @@ function buildPlayerApartment() {
 
   // Lower 3-Story Classic Financial District Limestone & Brick Base (Y: 0..13.8m)
   addBox(baseWorld, 'towerWin', ax, 6.9, az, 18.0, 13.8, 20.0, [0.84, 0.80, 0.75], { collide: true, uvTile: 8 });
-  // Ground-Floor Broad St Residential Entrance Canopy & Elevator Door (West face X=5.0, Z=86.0)
-  addBox(baseWorld, 'solid', 4.2, 3.6, az, 2.2, 0.25, 4.4, darkSteel);
-  addBox(baseWorld, 'solid', 4.92, 1.85, az, 0.18, 3.4, 2.6, [0.52, 0.42, 0.22]); // Bronze lobby door
-  addBox(baseWorld, 'solid', 4.78, 2.2, az - 1.55, 0.16, 0.32, 0.22, [0.00, 0.95, 1.00], { emissive: 1.0 }); // Lobby call LED
+
+  // Ground-Floor 40 Broad St Pre-War Luxury Residential Entrance Portal & Anchored Marquee Canopy (West face X=5.0, Z=86.0)
+  {
+    const swY = 0.24;
+    const bronze = [0.22, 0.17, 0.12], darkBronze = [0.13, 0.11, 0.09], limestone = [0.84, 0.80, 0.72];
+    const granite = [0.28, 0.29, 0.31], warmBrass = [0.84, 0.68, 0.32], lobbyGlass = [0.32, 0.24, 0.15];
+    // 1. Grounded contact shadow pad, carved granite threshold step, brass nosing & recessed entry mat
+    addBox(baseWorld, 'solid', 4.35, swY + 0.008, az, 1.48, 0.014, 5.45, [0.10, 0.11, 0.12]);
+    addBox(baseWorld, 'solid', 4.70, swY + 0.075, az, 0.76, 0.15, 3.64, granite);
+    addBox(baseWorld, 'solid', 4.33, swY + 0.145, az, 0.05, 0.03, 3.65, warmBrass); // Brass step nosing
+    addBox(baseWorld, 'solid', 4.58, swY + 0.162, az, 0.44, 0.024, 1.98, [0.15, 0.13, 0.12]); // Ribbed welcome mat
+    addBox(baseWorld, 'solid', 4.58, swY + 0.166, az, 0.36, 0.022, 1.88, [0.52, 0.41, 0.20]); // Gold mat inlay border
+    addBox(baseWorld, 'solid', 4.58, swY + 0.170, az, 0.32, 0.022, 1.82, [0.17, 0.14, 0.13]); // Inner mat field
+
+    // 2. Monumental fluted limestone pilasters, plinth bases, stepped capitals & carved lintel architrave
+    for (const s of [-1, 1]) {
+      const pz = az + s * 1.86;
+      addBox(baseWorld, 'solid', 4.76, swY + 0.26, pz, 0.56, 0.52, 0.64, granite); // Plinth base
+      addBox(baseWorld, 'marble', 4.78, swY + 2.08, pz, 0.48, 3.16, 0.54, limestone, { uvTile: 4 }); // Limestone shaft
+      addBox(baseWorld, 'solid', 4.53, swY + 2.08, pz, 0.04, 2.94, 0.10, [0.68, 0.64, 0.56]); // Center flute relief
+      addBox(baseWorld, 'solid', 4.75, swY + 3.74, pz, 0.56, 0.24, 0.64, limestone); // Stepped Art-Deco capital
+      addBox(baseWorld, 'solid', 4.86, swY + 1.92, az + s * 1.50, 0.30, 3.52, 0.14, darkBronze); // Inner bronze jamb reveal
+    }
+    // Carved limestone entablature & header lintel bridging the pilasters
+    addBox(baseWorld, 'marble', 4.76, swY + 4.02, az, 0.54, 0.42, 4.46, limestone, { uvTile: 5 });
+    addBox(baseWorld, 'solid', 4.72, swY + 4.26, az, 0.62, 0.10, 4.62, [0.76, 0.72, 0.64]); // Cornice molding
+
+    // 3. Recessed warm-lit lobby vestibule backing & twin sculpted bronze-framed glass double doors
+    addBox(baseWorld, 'solid', 4.97, swY + 1.94, az, 0.10, 3.56, 2.92, [0.14, 0.10, 0.07]); // Deep dark vestibule shadow
+    addBox(baseWorld, 'solid', 4.94, swY + 1.94, az, 0.06, 3.24, 2.58, [0.88, 0.66, 0.34], { emissive: 0.34 }); // Warm interior lobby light glow
+    // Outer bronze door frame head & center astragal mullion
+    addBox(baseWorld, 'solid', 4.84, swY + 3.64, az, 0.16, 0.14, 2.92, darkBronze); // Top transom head
+    addBox(baseWorld, 'solid', 4.84, swY + 2.74, az, 0.18, 0.14, 2.88, darkBronze); // Transom divider bar
+    addBox(baseWorld, 'solid', 4.84, swY + 1.44, az, 0.14, 2.54, 0.08, darkBronze); // Center double-door astragal
+    // Twin hinged double-door leaves (Left/North & Right/South)
+    for (const s of [-1, 1]) {
+      const dz = az + s * 0.71;
+      // Warm-tinted bronze lobby glass pane recessed in leaf
+      addBox(baseWorld, 'solid', 4.89, swY + 1.62, dz, 0.05, 2.02, 1.18, lobbyGlass, { emissive: 0.16 });
+      // Perimeter bronze stiles, bottom kickplate & mid-rail
+      addBox(baseWorld, 'solid', 4.85, swY + 1.44, dz - 0.61, 0.12, 2.54, 0.11, bronze); // North stile
+      addBox(baseWorld, 'solid', 4.85, swY + 1.44, dz + 0.61, 0.12, 2.54, 0.11, bronze); // South stile
+      addBox(baseWorld, 'solid', 4.85, swY + 2.61, dz, 0.12, 0.14, 1.32, bronze); // Top rail
+      addBox(baseWorld, 'solid', 4.85, swY + 0.44, dz, 0.13, 0.56, 1.32, bronze); // Solid lower door kick panel
+      addBox(baseWorld, 'solid', 4.80, swY + 0.34, dz, 0.04, 0.32, 1.12, warmBrass); // Brushed-brass kickplate
+      addBox(baseWorld, 'solid', 4.84, swY + 1.24, dz, 0.13, 0.10, 1.28, bronze); // Horizontal lock mid-rail
+      // Decorative vertical bronze glass mullion & diamond transom detail
+      addBox(baseWorld, 'solid', 4.85, swY + 1.92, dz, 0.06, 1.28, 0.045, darkBronze);
+      addBox(baseWorld, 'solid', 4.85, swY + 1.92, dz, 0.06, 0.045, 1.16, darkBronze);
+      // Sculpted vertical brushed-brass push/pull door handle with top & bottom standoffs!
+      const hz = az + s * 0.16;
+      addBox(baseWorld, 'solid', 4.73, swY + 1.56, hz, 0.14, 0.045, 0.045, warmBrass); // Top standoff
+      addBox(baseWorld, 'solid', 4.73, swY + 1.06, hz, 0.14, 0.045, 0.045, warmBrass); // Bottom standoff
+      addCylinder(baseWorld, 'solid', 4.66, swY + 1.31, hz, 0.026, 0.026, 0.58, 8, warmBrass); // Vertical brass pull bar
+      addCylinder(baseWorld, 'solid', 4.66, swY + 1.61, hz, 0.032, 0.022, 0.04, 8, warmBrass); // Top finial
+      addCylinder(baseWorld, 'solid', 4.66, swY + 1.01, hz, 0.022, 0.032, 0.04, 8, warmBrass); // Bottom finial
+    }
+    // 4-Pane Illuminated Art-Deco Glass Transom Window above doors
+    addBox(baseWorld, 'solid', 4.90, swY + 3.19, az, 0.05, 0.78, 2.78, [0.96, 0.78, 0.44], { emissive: 0.48 });
+    for (const tz of [-0.90, 0.0, 0.90]) {
+      addBox(baseWorld, 'solid', 4.85, swY + 3.19, az + tz, 0.10, 0.80, 0.06, darkBronze);
+    }
+
+    // 4. Physically Supported Stepped Art-Deco Marquee Canopy + "40 BROAD STREET" Plaque + Angled Tie-Rods + Downlights
+    addBox(baseWorld, 'solid', 3.98, swY + 3.74, az, 2.08, 0.38, 4.46, darkSteel, { bottomFace: true }); // Main canopy fascia
+    addBox(baseWorld, 'solid', 4.04, swY + 3.98, az, 1.94, 0.12, 4.30, [0.12, 0.14, 0.18]); // Stepped roof cap
+    addBox(baseWorld, 'solid', 3.98, swY + 3.57, az, 2.12, 0.04, 4.50, warmBrass); // Lower brass pinstripe trim
+    addBox(baseWorld, 'solid', 3.98, swY + 3.91, az, 2.12, 0.04, 4.50, warmBrass); // Upper brass pinstripe trim
+    // Crisp "40 BROAD STREET • RESIDENCES" Front Marquee Plaque (West-facing)
+    addBox(baseWorld, 'apt40Sign', 2.93, swY + 3.74, az, 0.04, 0.34, 3.56, [1, 1, 1], { uvStretch: true, emissive: 0.24 });
+    // Twin Angled Forged-Iron Suspension Tie-Rods anchoring outer canopy corners to limestone facade!
+    for (const s of [-1, 1]) {
+      const rz = az + s * 1.96;
+      addLimbSegment(baseWorld, 'solid', [3.14, swY + 3.96, rz], [4.96, swY + 5.14, rz], 0.032, 0.032, 8, [0.15, 0.17, 0.20]);
+      addCylinder(baseWorld, 'solid', 3.14, swY + 3.96, rz, 0.07, 0.07, 0.06, 8, warmBrass); // Canopy clevis pin
+      addBox(baseWorld, 'solid', 4.95, swY + 5.14, rz, 0.10, 0.22, 0.22, warmBrass); // Wall anchor rosette
+    }
+    // 3 Recessed Warm Under-Canopy Downlight Pucks
+    for (const dz of [-1.25, 0.0, 1.25]) {
+      addCylinder(baseWorld, 'solid', 4.10, swY + 3.54, az + dz, 0.13, 0.13, 0.04, 10, darkBronze);
+      addCylinder(baseWorld, 'solid', 4.10, swY + 3.52, az + dz, 0.09, 0.09, 0.03, 10, [1.0, 0.88, 0.62], 0.92);
+    }
+
+    // 5. Flanking Art-Deco Bronze Wall Lantern Sconces & Sleek Brushed-Steel Keycard/Intercom Call Panel
+    for (const s of [-1, 1]) {
+      const sz = az + s * 1.86;
+      addBox(baseWorld, 'solid', 4.53, swY + 2.28, sz, 0.06, 0.44, 0.18, darkBronze); // Wall backplate
+      addBox(baseWorld, 'solid', 4.44, swY + 2.48, sz, 0.18, 0.05, 0.18, warmBrass); // Lantern cap
+      addBox(baseWorld, 'solid', 4.44, swY + 2.08, sz, 0.18, 0.05, 0.18, warmBrass); // Lantern base
+      addCylinder(baseWorld, 'solid', 4.44, swY + 2.28, sz, 0.065, 0.065, 0.34, 8, [1.0, 0.84, 0.48], 0.88); // Warm glass globe
+    }
+    // Sleek Recessed Brushed-Steel Intercom / RFID Keycard Reader at hand height (replaces floating cyan cube!)
+    addBox(baseWorld, 'solid', 4.53, swY + 1.32, az - 1.66, 0.06, 0.34, 0.20, [0.58, 0.62, 0.66]); // Brushed-steel housing
+    addBox(baseWorld, 'solid', 4.49, swY + 1.37, az - 1.66, 0.025, 0.12, 0.13, [0.10, 0.14, 0.18]); // Intercom speaker/screen
+    addBox(baseWorld, 'solid', 4.49, swY + 1.24, az - 1.66, 0.025, 0.05, 0.09, [0.04, 0.90, 0.86], { emissive: 0.90 }); // Crisp RFID status LED
+
+    // 6. Twin Grounded Limestone Urn Planters w/ Sculpted Boxwood Topiaries flanking the entrance
+    for (const s of [-1, 1]) {
+      const pz = az + s * 2.50, px = 4.44;
+      addBox(baseWorld, 'solid', px, swY + 0.012, pz, 0.72, 0.02, 0.72, [0.10, 0.11, 0.12]); // Ground shadow
+      addBox(baseWorld, 'solid', px, swY + 0.14, pz, 0.58, 0.26, 0.58, granite); // Square granite plinth
+      addCylinder(baseWorld, 'solid', px, swY + 0.54, pz, 0.28, 0.20, 0.56, 12, limestone); // Tapered stone urn
+      addCylinder(baseWorld, 'solid', px, swY + 0.82, pz, 0.31, 0.28, 0.07, 12, [0.76, 0.72, 0.64]); // Urn lip
+      addCylinder(baseWorld, 'solid', px, swY + 0.85, pz, 0.25, 0.25, 0.04, 10, [0.22, 0.15, 0.10]); // Dark soil
+      addCylinder(baseWorld, 'solid', px, swY + 1.00, pz, 0.045, 0.055, 0.26, 8, [0.32, 0.22, 0.14]); // Woody stem
+      // Sculpted multi-cluster boxwood foliage dome
+      addEllipsoid(baseWorld, 'solid', px, swY + 1.30, pz, 0.34, 0.36, 0.34, 0, [0.15, 0.34, 0.16]);
+      addEllipsoid(baseWorld, 'solid', px - 0.12, swY + 1.24, pz + 0.10, 0.22, 0.24, 0.22, 0.4, [0.19, 0.40, 0.19]);
+      addEllipsoid(baseWorld, 'solid', px + 0.10, swY + 1.38, pz - 0.10, 0.22, 0.23, 0.22, -0.3, [0.21, 0.44, 0.21]);
+      addEllipsoid(baseWorld, 'solid', px, swY + 1.54, pz, 0.20, 0.18, 0.20, 0.2, [0.24, 0.48, 0.22]);
+    }
+  }
 
   // 4th-Floor Panoramic Loft Floor Slab (Y = 14.0m) + Warm Hardwood Flooring
   addBox(baseWorld, 'woodPanel', ax, flY - 0.18, az, 18.2, 0.36, 20.2, [0.96, 0.90, 0.82], { uvTile: 4.5, bottomFace: true });
@@ -3121,11 +3229,18 @@ function buildPlayerApartment() {
   }
 
   // Apartment Elevator Portal (SW Interior Wall X=7.8, Z=95.2 -> Ride Down to Broad St [E]!)
-  addBox(baseWorld, 'solid', 7.8, flY + 1.9, 95.35, 2.8, 3.6, 0.42, darkSteel);
-  addBox(baseWorld, 'solid', 7.15, flY + 1.7, 95.12, 1.05, 3.2, 0.10, [0.56, 0.46, 0.24]);
-  addBox(baseWorld, 'solid', 8.45, flY + 1.7, 95.12, 1.05, 3.2, 0.10, [0.56, 0.46, 0.24]);
-  addBox(baseWorld, 'solid', 7.8, flY + 3.55, 95.10, 2.6, 0.30, 0.16, brass);
-  addBox(baseWorld, 'solid', 9.45, flY + 1.55, 95.12, 0.20, 0.34, 0.10, [0.00, 0.95, 1.00], { emissive: 1.0 }); // Glowing cyan call button!
+  addBox(baseWorld, 'solid', 7.8, flY + 1.85, 95.38, 3.05, 3.70, 0.40, darkSteel); // Outer dark-steel frame
+  addBox(baseWorld, 'solid', 7.8, flY + 1.72, 95.22, 2.48, 3.32, 0.12, [0.10, 0.11, 0.13]); // Dark inner reveal
+  addBox(baseWorld, 'solid', 7.20, flY + 1.66, 95.14, 1.14, 3.24, 0.08, [0.52, 0.43, 0.24]); // Left brushed-bronze door
+  addBox(baseWorld, 'solid', 8.40, flY + 1.66, 95.14, 1.14, 3.24, 0.08, [0.52, 0.43, 0.24]); // Right brushed-bronze door
+  addBox(baseWorld, 'solid', 7.80, flY + 1.66, 95.11, 0.04, 3.24, 0.04, [0.12, 0.10, 0.08]); // Crisp center sliding seam
+  addBox(baseWorld, 'solid', 7.80, flY + 3.48, 95.12, 2.74, 0.26, 0.14, brass); // Brushed-brass lintel
+  addBox(baseWorld, 'solid', 7.80, flY + 3.48, 95.04, 0.44, 0.12, 0.04, [0.10, 0.14, 0.18]); // Floor readout housing
+  addBox(baseWorld, 'solid', 7.80, flY + 3.48, 95.01, 0.22, 0.06, 0.02, [1.0, 0.78, 0.30], { emissive: 0.90 }); // Floor 4B indicator LED
+  // Sleek hand-height brushed-steel call button plate (replaces raw glowing cyan cube!)
+  addBox(baseWorld, 'solid', 9.48, flY + 1.32, 95.14, 0.18, 0.32, 0.06, [0.62, 0.65, 0.68]);
+  addBox(baseWorld, 'solid', 9.48, flY + 1.37, 95.10, 0.06, 0.06, 0.03, [0.05, 0.90, 0.88], { emissive: 0.92 });
+  addBox(baseWorld, 'solid', 9.48, flY + 1.26, 95.10, 0.06, 0.06, 0.03, [0.95, 0.75, 0.28], { emissive: 0.65 });
 
   // Wall Street Home Trading Desk & Dual Live Monitors (NE Corner facing QuantInvests HQ & Fed Reserve!)
   addBox(baseWorld, 'solid', 18.8, flY + 0.78, 80.2, 3.2, 0.12, 1.35, walnut, { collide: true });
@@ -3133,7 +3248,13 @@ function buildPlayerApartment() {
   addBox(baseWorld, 'solid', 20.2, flY + 0.38, 80.2, 0.16, 0.76, 1.2, darkSteel);
   addBox(baseWorld, 'qiScreen', 18.1, flY + 1.34, 79.85, 1.15, 0.68, 0.08, [1, 1, 1], { uvStretch: true, emissive: 0.95 });
   addBox(baseWorld, 'nyseBoard', 19.5, flY + 1.34, 79.85, 1.15, 0.68, 0.08, [1, 1, 1], { uvStretch: true, emissive: 0.92 });
-  addBox(baseWorld, 'solid', 18.8, flY + 0.55, 81.6, 0.85, 0.95, 0.85, slate); // Desk chair
+  // Sculpted Executive Swivel Desk Chair (5-star base, stem, seat, armrests & backrest)
+  addCylinder(baseWorld, 'solid', 18.8, flY + 0.06, 81.6, 0.34, 0.36, 0.06, 8, darkSteel);
+  addCylinder(baseWorld, 'solid', 18.8, flY + 0.26, 81.6, 0.05, 0.06, 0.38, 8, [0.46, 0.50, 0.54]);
+  addBox(baseWorld, 'solid', 18.8, flY + 0.48, 81.6, 0.66, 0.10, 0.62, slate);
+  addBox(baseWorld, 'solid', 18.8, flY + 0.84, 81.88, 0.62, 0.68, 0.10, slate);
+  addBox(baseWorld, 'solid', 18.46, flY + 0.66, 81.62, 0.08, 0.07, 0.46, darkSteel);
+  addBox(baseWorld, 'solid', 19.14, flY + 0.66, 81.62, 0.08, 0.07, 0.46, darkSteel);
 
   // Cozy Loft Bed & Nightstand Lamp (West Wall X=8.4, Z=89.0)
   addBox(baseWorld, 'solid', 8.4, flY + 0.34, 89.0, 3.6, 0.44, 2.8, walnut, { collide: true });
@@ -3142,14 +3263,22 @@ function buildPlayerApartment() {
   addBox(baseWorld, 'solid', 7.1, flY + 0.84, 88.4, 0.65, 0.22, 0.95, [0.98, 0.97, 0.94]); // Pillow
   addBox(baseWorld, 'solid', 7.1, flY + 0.84, 89.6, 0.65, 0.22, 0.95, [0.98, 0.97, 0.94]);
   addBox(baseWorld, 'solid', 7.0, flY + 0.36, 86.7, 0.85, 0.72, 0.85, walnut); // Nightstand
-  addBox(baseWorld, 'solid', 7.0, flY + 0.98, 86.7, 0.32, 0.46, 0.32, [1.0, 0.82, 0.44], { emissive: 0.95 }); // Warm loft lamp
+  // Sculpted Turned-Brass Nightstand Lamp w/ Warm Drum Shade
+  addCylinder(baseWorld, 'solid', 7.0, flY + 0.74, 86.7, 0.12, 0.15, 0.06, 10, brass);
+  addCylinder(baseWorld, 'solid', 7.0, flY + 0.92, 86.7, 0.03, 0.04, 0.32, 8, brass);
+  addCylinder(baseWorld, 'solid', 7.0, flY + 1.14, 86.7, 0.17, 0.21, 0.28, 12, [0.98, 0.86, 0.62], 0.68);
 
-  // Living Lounge Rug, Sectional Sofa, Coffee Table & Potted Plant (SE Corner)
+  // Living Lounge Rug, Sectional Sofa, Coffee Table & Sculpted Potted Fiddle-Leaf Tree (SE Corner)
   addBox(baseWorld, 'solid', 17.5, flY + 0.03, 89.5, 6.4, 0.05, 5.4, [0.22, 0.25, 0.30]);
   addBox(baseWorld, 'solid', 17.5, flY + 0.45, 92.2, 4.6, 0.90, 1.35, slate, { collide: true });
   addBox(baseWorld, 'solid', 17.5, flY + 0.42, 89.4, 2.4, 0.14, 1.25, walnut);
-  addCylinder(baseWorld, 'solid', 21.2, flY + 0.45, 93.4, 0.48, 0.40, 0.75, 8, [0.68, 0.44, 0.30]);
-  addBox(baseWorld, 'solid', 21.2, flY + 1.45, 93.4, 1.15, 1.25, 1.15, [0.18, 0.46, 0.24], { rotY: 0.5 });
+  addCylinder(baseWorld, 'solid', 21.2, flY + 0.38, 93.4, 0.44, 0.34, 0.74, 12, [0.64, 0.38, 0.24]);
+  addCylinder(baseWorld, 'solid', 21.2, flY + 0.76, 93.4, 0.46, 0.44, 0.06, 12, [0.56, 0.32, 0.20]);
+  addCylinder(baseWorld, 'solid', 21.2, flY + 1.16, 93.4, 0.05, 0.07, 0.76, 8, [0.34, 0.22, 0.13]);
+  addEllipsoid(baseWorld, 'solid', 21.2, flY + 1.72, 93.4, 0.56, 0.54, 0.56, 0, [0.16, 0.40, 0.19]);
+  addEllipsoid(baseWorld, 'solid', 20.92, flY + 1.56, 93.22, 0.36, 0.34, 0.36, 0.4, [0.20, 0.46, 0.22]);
+  addEllipsoid(baseWorld, 'solid', 21.48, flY + 1.84, 93.56, 0.34, 0.32, 0.34, -0.3, [0.22, 0.50, 0.24]);
+  addEllipsoid(baseWorld, 'solid', 21.18, flY + 2.08, 93.36, 0.30, 0.28, 0.30, 0.2, [0.25, 0.52, 0.25]);
 
   // Starter Espresso Kitchenette Island (Center-South X=13.2, Z=93.4)
   addBox(baseWorld, 'solid', 13.2, flY + 0.52, 93.6, 3.6, 1.04, 1.3, darkSteel, { collide: true });

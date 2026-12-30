@@ -2178,7 +2178,19 @@ function frame(now) {
           if (d > 11.5) continue;
           const inR = d < 3.4;
           const lbl = isBelow ? `🪜 B2 LADDER → ${acc.short}` : `🕳️ ${acc.name.toUpperCase()}`;
-          projTag(pt.x, pt.y + (isBelow ? 1.55 : 0.72), pt.z, d, true, inR, inR ? lbl : `${lbl} • ${Math.round(d)}m`, isBelow ? 'CLIMB [E]' : 'ENTER B2 [E]');
+          projTag(pt.x, pt.y + (isBelow ? 1.55 : 0.72), pt.z, d, true, inR, inR ? lbl : `${lbl} • ${Math.round(d)}m`, isBelow ? 'TO CLIMB' : 'TO ENTER B2');
+        }
+      }
+      // Step 77: 3D Floating Entrance Badge for 40 Broad St Residential Lobby Door & Upstairs Apt 4B Elevator
+      if (Math.abs(player.footY - 0.24) < 2.2) {
+        const dApt = Math.hypot(4.5 - player.x, 86.0 - player.z);
+        if (dApt <= 12.0) {
+          projTag(4.55, 2.25, 86.0, dApt, true, dApt < 4.4, dApt < 4.4 ? '🏢 40 BROAD ST LOBBY → APT 4B' : `🏢 40 BROAD ST LOBBY • ${Math.round(dApt)}m`, 'TO ENTER');
+        }
+      } else if (player.footY > 11.5 && player.footY < 17.0 && player.x > 4.5 && player.x < 23.5 && player.z > 75.5 && player.z < 96.5) {
+        const dEl = Math.hypot(7.8 - player.x, 94.8 - player.z);
+        if (dEl <= 10.0) {
+          projTag(7.8, 15.85, 95.0, dEl, true, dEl < 3.6, '🏢 APT 4B ELEVATOR → BROAD ST', 'TO RIDE DOWN');
         }
       }
       if (!ms.fedCracked) {

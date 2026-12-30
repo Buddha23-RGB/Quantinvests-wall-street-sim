@@ -1630,6 +1630,25 @@ function buildTextures() {
     x.fillText('ESPRESSO  •  CANNOLI  •  SYNDICATE LOUNGE', 256, 95);
     out.cafeSign = makeTex(c, true);
   }
+  // Pre-War Luxury Financial District Residential Marquee Plaque: 40 BROAD STREET • RESIDENCES (512x128)
+  {
+    const c = document.createElement('canvas'); c.width = 512; c.height = 128; const x = c.getContext('2d');
+    const g = x.createLinearGradient(0, 0, 0, 128);
+    g.addColorStop(0, '#12151b'); g.addColorStop(0.5, '#191d24'); g.addColorStop(1, '#0e1116');
+    x.fillStyle = g; x.fillRect(0, 0, 512, 128);
+    x.strokeStyle = '#c8a454'; x.lineWidth = 5; x.strokeRect(7, 7, 498, 114);
+    x.strokeStyle = 'rgba(218,186,108,0.48)'; x.lineWidth = 1.5; x.strokeRect(15, 15, 482, 98);
+    // Art-Deco corner diamonds
+    x.fillStyle = '#d4af52';
+    for (const [dx, dy] of [[24, 24], [488, 24], [24, 104], [488, 104]]) {
+      x.beginPath(); x.moveTo(dx, dy - 5); x.lineTo(dx + 5, dy); x.lineTo(dx, dy + 5); x.lineTo(dx - 5, dy); x.closePath(); x.fill();
+    }
+    x.fillStyle = '#f5e6c4'; x.font = '700 42px Georgia, serif'; x.textAlign = 'center'; x.textBaseline = 'middle';
+    x.fillText('40 BROAD STREET', 256, 52);
+    x.fillStyle = '#d4af52'; x.font = '800 16px monospace';
+    x.fillText('RESIDENCES  •  PRIVATE LOBBY  •  LOFT 4B', 256, 94);
+    out.apt40Sign = makeTex(c, true);
+  }
   // Classic Polished Black & Cream NYC Bistro Checkered Terrazzo Floor (256x256)
   {
     const c = document.createElement('canvas'); c.width = 256; c.height = 256; const x = c.getContext('2d');

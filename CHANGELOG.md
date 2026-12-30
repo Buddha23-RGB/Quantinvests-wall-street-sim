@@ -5,6 +5,15 @@ For plain-English instructions on how to tweak any visual or gameplay setting ad
 
 ---
 
+## Step 77 — Sculpted 40 Broad St Pre-War Residential Entrance Portal, Anchored Marquee Canopy & Apt 4B Loft Polish (`?v=89`)
+- **What changed:**
+  - **40 Broad St Ground-Floor Street Entrance (`js/world.js`, `js/graphics.js`):** Replaced the flat tan slab, floating black canopy box, and giant cyan cube at `40 Broad St` (`X=5.0, Z=86.0`) with a grounded pre-war NYC luxury residential entrance: granite threshold step w/ brushed-brass nosing & gold-trimmed welcome mat, fluted limestone pilasters & carved architrave, recessed warm-lit lobby vestibule, twin bronze-framed glass double doors w/ vertical brushed-brass push/pull handles, brass kickplates & 4-pane illuminated Art-Deco transom window, physically supported stepped marquee canopy anchored by twin angled forged-iron tie-rods + under-canopy downlights + procedural `512x128` `"40 BROAD STREET • RESIDENCES"` brass-trimmed marquee plaque (`TEX.apt40Sign`), flanking bronze Art-Deco wall sconces, sleek hand-height brushed-steel RFID/intercom call panel, and twin grounded limestone urn planters w/ sculpted boxwood topiaries.
+  - **Upstairs Apt 4B Polish (`js/world.js`):** Upgraded the 4th-floor elevator portal (sliding bronze doors, brass lintel w/ floor readout, recessed steel call plate), executive swivel desk chair, turned-brass nightstand lamp, and sculpted multi-cluster indoor tree.
+  - **Clear Entrance Interaction & 3D Badge (`js/story.js`, `js/main.js`):** Prioritized the 40 Broad St ground-floor lobby `[E]` prompt (`4.4m` radius) ahead of parked street cabs and added floating 3D badges (`🏢 40 BROAD ST LOBBY → APT 4B • ENTER [E]`).
+- **Files touched:** `js/graphics.js`, `js/world.js`, `js/story.js`, `js/main.js`, `index.html` (`?v=89`), `CHANGELOG.md`.
+
+---
+
 ## Step 76 — Multi-Floor Contact AO & Baseboards + Sculpted Syndicate Vault, B2 Cellar Trapdoor, Credenza & Interactive 3D Hatch Badges (`?v=88`)
 - **What changed:**
   - **Multi-Floor Floor-to-Desk/Wall Contact AO (`FS_SRC` in `js/graphics.js`):** Upgraded `contactAO` from ground-only (`Y=0`) to story-aware local-height `floorCrease` (`0.42 → 1.0` over `0.48m`) across Café Bellini, QuantHQ 1F/2F/3F/4F, NYSE 1F/2F, Apt 4B, Fed Vault, Fulton Oculus, B1 Subway & B2 Sewers so every desk, counter, safe, rack, and wall connects seamlessly to its floor.
