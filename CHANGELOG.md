@@ -5,6 +5,15 @@ For plain-English instructions on how to tweak any visual or gameplay setting ad
 
 ---
 
+## Step 76 — Multi-Floor Contact AO & Baseboards + Sculpted Syndicate Vault, B2 Cellar Trapdoor, Credenza & Interactive 3D Hatch Badges (`?v=88`)
+- **What changed:**
+  - **Multi-Floor Floor-to-Desk/Wall Contact AO (`FS_SRC` in `js/graphics.js`):** Upgraded `contactAO` from ground-only (`Y=0`) to story-aware local-height `floorCrease` (`0.42 → 1.0` over `0.48m`) across Café Bellini, QuantHQ 1F/2F/3F/4F, NYSE 1F/2F, Apt 4B, Fed Vault, Fulton Oculus, B1 Subway & B2 Sewers so every desk, counter, safe, rack, and wall connects seamlessly to its floor.
+  - **Café Bellini Architectural Baseboards & Crown Molding (`js/world.js`):** Added dark walnut baseboards, floor-edge shadow strips, and ceiling crown molding along all interior perimeter brick walls.
+  - **Unmistakable Purpose-Built Props (`js/world.js`, `js/main.js`):** Replaced the mystery grey corner box with a sculpted antique **Syndicate Armored Safe** (floor shadow pad, 4 cast-iron feet, riveted corner rails, recessed door w/ gold pinstripe, brass hinges, vertical 4-spoke brass vault wheel, combination dial, nameplate, leather ledger & gold bars on top); replaced the flat yellow carpet slab with a recessed **iron-rimmed walnut B2 Cellar Trapdoor Hatch** (plank grooves, twin strap hinges, arched brass pull-ring & glowing amber keyhole); sculpted the **Walnut Co-Lo Fiber Credenza** on brass-tipped legs with paneled doors & cyan docking tray; and added live floating **3D interactive badges** for nearby `SEWER_ACCESS` hatches so players immediately see what is interactive.
+- **Files touched:** `js/graphics.js`, `js/world.js`, `js/main.js`, `index.html` (`?v=88`), `CHANGELOG.md`.
+
+---
+
 ## Step 75 — Café Bellini Open-Concept Espresso Bar, Fixed Horizontal Footrail & Upgraded Human Character Rig (`?v=87`)
 - **What changed:**
   - **Removed Divider & Accidental Vertical Brass Pole (`js/world.js`):** Removed the wooden divider wall (`X=-35.0`) and back shelf (`X=-34.2`) so Café Bellini opens cleanly straight through to Don Sal's emerald poker lounge, and replaced the accidental 8.2m vertical brass pole with a true horizontal brushed-brass bar footrail & floor-mount brackets.

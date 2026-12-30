@@ -433,22 +433,36 @@ const FS_SRC = `
       float rainGrime = (sin(vWorldPos.x * 2.1 + vWorldPos.z * 1.9) * 0.5 + 0.5) * wallMask * (1.0 - smoothstep(0.0, 14.0, max(0.0, vWorldPos.y))) * (1.0 - isUnderground) * (1.0 - inAnyInt);
       base *= (1.0 + microGrain - rainGrime * 0.12);
 
-      // Deeper height-based contact AO so bridge piers, curbs & skyscraper plinths feel physically grounded
-      float contactAO = mix(1.0, mix(0.42, 1.0, smoothstep(0.0, 3.6, max(0.0, vWorldPos.y))), wallMask * (1.0 - isUnderground));
+      // Step 76: Multi-Floor Contact AO & Crisp Floor-to-Desk/Wall Crease Shading across ALL stories!
+      float localY = vWorldPos.y;
+      if (inCafe > 0.5) localY = vWorldPos.y - 0.40;
+      else if (inQIHQ > 0.5) {
+        localY = vWorldPos.y >= 13.8 ? (vWorldPos.y - 14.0) : (vWorldPos.y >= 8.8 ? (vWorldPos.y - 9.0) : (vWorldPos.y >= 4.4 ? (vWorldPos.y - 4.65) : (vWorldPos.y - 0.45)));
+      } else if (inNYSE > 0.5) {
+        localY = vWorldPos.y >= 6.8 ? (vWorldPos.y - 7.20) : (vWorldPos.y - 1.20);
+      } else if (inApt > 0.5) localY = vWorldPos.y - 14.0;
+      else if (inFed > 0.5 || inFul > 0.5) localY = vWorldPos.y - 0.22;
+      else if (isSewer > 0.5) localY = vWorldPos.y + 10.0;
+      else if (isSubway > 0.5) localY = vWorldPos.y + 5.8;
+      float floorCrease = mix(0.42, 1.0, smoothstep(0.0, 0.48, max(0.0, localY)));
+      float intFloorAO = mix(1.0, floorCrease, wallMask * max(inAnyInt, isUnderground));
+
+      // Deeper height-based contact AO so bridge piers, curbs, desks & walls feel physically grounded to every floor
+      float contactAO = mix(1.0, mix(0.42, 1.0, smoothstep(0.0, 3.6, max(0.0, vWorldPos.y))) * floorCrease, wallMask * (1.0 - isUnderground));
       // Subtle cool-sky shadow-side bounce tint contrasting warm sunlit faces
       vec3 shadowTint = mix(vec3(0.80, 0.85, 1.04), vec3(1.0), smoothstep(0.0, 0.38, ndl));
-      vec3 ambient = mix(uGroundCol * 0.88, uSkyCol, hemi) * contactAO * mix(shadowTint, vec3(1.0), isUnderground);
-      vec3 intFill = vec3(0.34, 0.30, 0.24) * inNYSE * (1.0 - isUnderground)
+      vec3 ambient = mix(uGroundCol * 0.88, uSkyCol, hemi) * contactAO * intFloorAO * mix(shadowTint, vec3(1.0), isUnderground);
+      vec3 intFill = (vec3(0.34, 0.30, 0.24) * inNYSE * (1.0 - isUnderground)
                    + vec3(0.14, 0.22, 0.25) * inQIHQ * (1.0 - isUnderground)
                    + vec3(0.36, 0.21, 0.12) * inCafe * (1.0 - isUnderground)
                    + vec3(0.36, 0.29, 0.17) * inFed * (1.0 - isUnderground)
                    + vec3(0.30, 0.36, 0.42) * inFul * (1.0 - isUnderground)
                    + vec3(0.36, 0.30, 0.22) * inApt
-                   + vec3(0.36, 0.27, 0.18) * inDumbo * (1.0 - isUnderground);
-      vec3 subFill = vec3(0.24, 0.31, 0.34) * isSubway;
+                   + vec3(0.36, 0.27, 0.18) * inDumbo * (1.0 - isUnderground)) * intFloorAO;
+      vec3 subFill = vec3(0.24, 0.31, 0.34) * isSubway * intFloorAO;
       // Subterranean B2 Brick Sewer ambient + alternating warm amber & mossy emerald tunnel lamp pools
       float sewLamp = 0.45 + 0.55 * max(cos(vWorldPos.z * 0.39), cos(vWorldPos.x * 0.39));
-      vec3 sewerFill = mix(vec3(0.16, 0.26, 0.21), vec3(0.50, 0.34, 0.18), sewLamp) * isSewer;
+      vec3 sewerFill = mix(vec3(0.16, 0.26, 0.21), vec3(0.50, 0.34, 0.18), sewLamp) * isSewer * intFloorAO;
 
       vec3 halfV = normalize(uSunDir + viewDir);
       float spec = pow(max(dot(n, halfV), 0.0), 42.0) * 0.26;

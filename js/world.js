@@ -2991,12 +2991,88 @@ function buildMobsterCafe() {
   addCylinder(baseWorld, 'solid', -39.1, 1.38, 55.6, 0.12, 0.12, 0.18, 8, [0.96, 0.78, 0.22], 0.35);
   addCylinder(baseWorld, 'solid', -39.9, 1.36, 56.4, 0.12, 0.12, 0.14, 8, [0.88, 0.18, 0.20], 0.25);
   addBox(baseWorld, 'solid', -39.5, 1.33, 55.9, 0.34, 0.09, 0.20, [0.16, 0.58, 0.26]); // Cash stack
-  // Back-Room Syndicate Armored Safe & Vintage Ledger Desk (NW corner)
-  addBox(baseWorld, 'solid', -42.6, 1.15, 48.2, 1.45, 1.55, 1.35, [0.16, 0.18, 0.21], { collide: true });
-  addCylinder(baseWorld, 'solid', -41.84, 1.18, 48.2, 0.22, 0.22, 0.10, 8, brass);
-  // Collectible Syndicate Optical Fiber & Starter Fuse tucked on the side credenza
-  addBox(baseWorld, 'woodPanel', -42.8, 0.92, 62.5, 1.1, 1.0, 3.2, [0.82, 0.74, 0.66], { collide: true });
-  addPickup('fiber', -42.0, 1.25, 62.5, 'SYNDICATE CO-LO FIBER');
+  // Step 76: Café Bellini Interior Architectural Baseboards & Ceiling Crown Molding (clean floor-to-wall outlines!)
+  {
+    const sk = [0.16, 0.10, 0.08], flY = 0.40;
+    addBox(baseWorld, 'solid', -43.54, flY + 0.09, cz, 0.14, 0.18, 19.6, sk);
+    addBox(baseWorld, 'solid', cx, flY + 0.09, 46.46, 19.6, 0.18, 0.14, sk);
+    addBox(baseWorld, 'solid', cx, flY + 0.09, 65.54, 19.6, 0.18, 0.14, sk);
+    addBox(baseWorld, 'solid', -24.46, flY + 0.09, 49.9, 0.14, 0.18, 7.2, sk);
+    addBox(baseWorld, 'solid', -24.46, flY + 0.09, 62.1, 0.14, 0.18, 7.2, sk);
+    // Subtle dark floor-wall AO outline strips grounding the brick perimeter
+    addBox(baseWorld, 'solid', -43.42, flY + 0.008, cz, 0.18, 0.014, 19.6, [0.05, 0.04, 0.04]);
+    addBox(baseWorld, 'solid', cx, flY + 0.008, 46.58, 19.6, 0.014, 0.18, [0.05, 0.04, 0.04]);
+    addBox(baseWorld, 'solid', cx, flY + 0.008, 65.42, 19.6, 0.014, 0.18, [0.05, 0.04, 0.04]);
+    // Ceiling crown molding
+    addBox(exteriorShell, 'solid', -43.50, 4.48, cz, 0.22, 0.18, 19.6, sk);
+    addBox(exteriorShell, 'solid', cx, 4.48, 46.50, 19.6, 0.18, 0.22, sk);
+    addBox(exteriorShell, 'solid', cx, 4.48, 65.50, 19.6, 0.18, 0.22, sk);
+  }
+
+  // Step 76: Sculpted Antique Syndicate Cast-Iron Armored Safe (NW corner X=-42.6, Z=48.2 — unmistakable bank vault!)
+  {
+    const sx = -42.6, sz = 48.2, flY = 0.40;
+    const safeBody = [0.14, 0.16, 0.19], safeDoor = [0.10, 0.12, 0.15], steelTrim = [0.24, 0.27, 0.31];
+    // Grounded dark floor contact-shadow pad + 4 cast-iron claw feet
+    addBox(baseWorld, 'solid', sx, flY + 0.008, sz, 1.66, 0.014, 1.56, [0.04, 0.04, 0.05]);
+    for (const ox of [-0.56, 0.56]) for (const oz of [-0.52, 0.52]) {
+      addCylinder(baseWorld, 'solid', sx + ox, flY + 0.07, sz + oz, 0.09, 0.12, 0.14, 8, [0.09, 0.10, 0.12]);
+    }
+    // Heavy riveted safe cabinet + beveled corner armor rails + top cornice crown
+    addBox(baseWorld, 'solid', sx, flY + 0.84, sz, 1.42, 1.42, 1.32, safeBody, { collide: true });
+    addBox(baseWorld, 'solid', sx, flY + 1.57, sz, 1.50, 0.08, 1.40, steelTrim);
+    addBox(baseWorld, 'solid', sx, flY + 0.14, sz, 1.48, 0.08, 1.38, steelTrim);
+    for (const ox of [-0.70, 0.70]) for (const oz of [-0.65, 0.65]) {
+      addBox(baseWorld, 'solid', sx + ox, flY + 0.85, sz + oz, 0.06, 1.44, 0.06, steelTrim);
+    }
+    // Recessed East-facing (+X) vault door plate w/ gold pinstripe border & heavy brass hinges!
+    const dx = sx + 0.725;
+    addBox(baseWorld, 'solid', dx, flY + 0.85, sz, 0.05, 1.18, 1.08, brass);
+    addBox(baseWorld, 'solid', dx + 0.015, flY + 0.85, sz, 0.04, 1.10, 1.00, safeDoor);
+    // 2 heavy cylindrical brass hinges on the North edge of the vault door
+    for (const hy of [0.46, 1.24]) {
+      addCylinder(baseWorld, 'solid', dx + 0.03, flY + hy, sz - 0.54, 0.042, 0.042, 0.16, 8, brass);
+    }
+    // True VERTICAL 4-spoke brushed-brass vault wheel facing East (+X) + brass combination dial + top brass nameplate!
+    const wy = flY + 0.82, wz = sz + 0.06;
+    addLimbSegment(baseWorld, 'solid', [dx + 0.02, wy, wz], [dx + 0.11, wy, wz], 0.052, 0.048, 8, brass);
+    for (let si = 0; si < 4; si++) {
+      const a = (si / 4) * Math.PI * 2 + 0.35;
+      addLimbSegment(baseWorld, 'solid', [dx + 0.10, wy, wz], [dx + 0.10, wy + Math.sin(a) * 0.24, wz + Math.cos(a) * 0.24], 0.018, 0.015, 5, brass);
+    }
+    for (let i = 0; i < 12; i++) {
+      const a0 = (i / 12) * Math.PI * 2, a1 = ((i + 1) / 12) * Math.PI * 2;
+      addLimbSegment(baseWorld, 'solid', [dx + 0.10, wy + Math.sin(a0) * 0.24, wz + Math.cos(a0) * 0.24], [dx + 0.10, wy + Math.sin(a1) * 0.24, wz + Math.cos(a1) * 0.24], 0.018, 0.018, 5, brass);
+    }
+    // Combination dial above-left of wheel + nameplate plaque + stacked gold bullion & ledger on top of safe
+    addLimbSegment(baseWorld, 'solid', [dx + 0.02, flY + 1.12, sz - 0.22], [dx + 0.07, flY + 1.12, sz - 0.22], 0.065, 0.058, 10, [0.76, 0.78, 0.82]);
+    addBox(baseWorld, 'solid', dx + 0.035, flY + 1.32, sz, 0.02, 0.10, 0.56, brass);
+    addBox(baseWorld, 'solid', sx - 0.10, flY + 1.65, sz - 0.18, 0.42, 0.08, 0.56, [0.36, 0.12, 0.12], { rotY: 0.25 }); // Leather syndicate ledger
+    addBox(baseWorld, 'solid', sx + 0.22, flY + 1.64, sz + 0.24, 0.24, 0.08, 0.12, [0.92, 0.74, 0.22], { rotY: -0.2 }); // Gold bar
+    addBox(baseWorld, 'solid', sx + 0.22, flY + 1.64, sz + 0.40, 0.24, 0.08, 0.12, [0.92, 0.74, 0.22], { rotY: -0.1 });
+  }
+
+  // Step 76: Sculpted Italian Walnut Credenza & Co-Lo Fiber Docking Tray (SW corner X=-42.8, Z=62.5)
+  {
+    const cx0 = -42.8, cz0 = 62.5, flY = 0.40;
+    addBox(baseWorld, 'solid', cx0, flY + 0.008, cz0, 1.28, 0.014, 3.38, [0.04, 0.04, 0.05]); // Floor contact shadow pad
+    for (const ox of [-0.42, 0.42]) for (const oz of [-1.42, 1.42]) {
+      addCylinder(baseWorld, 'solid', cx0 + ox, flY + 0.10, cz0 + oz, 0.045, 0.032, 0.20, 7, mahog);
+      addCylinder(baseWorld, 'solid', cx0 + ox, flY + 0.025, cz0 + oz, 0.034, 0.032, 0.05, 7, brass);
+    }
+    addBox(baseWorld, 'woodPanel', cx0, flY + 0.56, cz0, 1.04, 0.76, 3.16, [0.76, 0.64, 0.54], { collide: true, uvTile: 2.0 });
+    addBox(baseWorld, 'solid',  cx0, flY + 0.96, cz0, 1.12, 0.04, 3.24, brass);
+    addBox(baseWorld, 'marble', cx0, flY + 0.99, cz0, 1.08, 0.05, 3.20, cream);
+    // 3 recessed front cabinet doors facing East (+X) with brass knobs!
+    for (const doz of [-0.96, 0.0, 0.96]) {
+      addBox(baseWorld, 'solid', cx0 + 0.53, flY + 0.56, cz0 + doz, 0.03, 0.60, 0.84, mahog);
+      addEllipsoid(baseWorld, 'solid', cx0 + 0.56, flY + 0.58, cz0 + doz - 0.30, 0.025, 0.025, 0.025, 0, brass, 0.15, 6, 4);
+    }
+    // Glowing Cyan Optical Fiber Docking Tray on top so players immediately spot the Co-Lo Fiber pickup!
+    addBox(baseWorld, 'solid', -42.5, flY + 1.03, cz0, 0.48, 0.04, 0.68, [0.10, 0.14, 0.20]);
+    addBox(baseWorld, 'solid', -42.5, flY + 1.055, cz0, 0.42, 0.015, 0.62, [0.00, 0.86, 1.00], { emissive: 0.65 });
+  }
+  addPickup('fiber', -42.4, 1.65, 62.5, 'SYNDICATE CO-LO FIBER');
   buildingFootprints.push({ x: cx, z: cz, w: 20, d: 20, h: 14 });
 }
 
@@ -4074,9 +4150,33 @@ function buildSewerSystem() {
     addCylinder(baseWorld, 'solid', mx, 0.21, mz, 0.72, 0.74, 0.04, 12, [0.95, 0.62, 0.14], 0.75);
     addCylinder(baseWorld, 'solid', mx, 0.22, mz, 0.56, 0.56, 0.03, 12, [0.22, 0.24, 0.27]);
   }
-  addBox(baseWorld, 'woodPanel', -42.2, 0.43, 52.2, 1.55, 0.06, 1.55, [0.58, 0.34, 0.20]);
-  addBox(baseWorld, 'solid', -42.2, 0.46, 52.2, 1.66, 0.04, 1.66, [0.90, 0.68, 0.24], { emissive: 0.55 });
-  addCylinder(baseWorld, 'solid', -41.7, 0.49, 52.2, 0.12, 0.12, 0.05, 8, [0.95, 0.78, 0.26], 0.75);
+  // Step 76: Sculpted Don Sal's Secret B2 Bootlegger Cellar Trapdoor Hatch (replaces flat glowing yellow block!)
+  {
+    const hx = -42.2, hz = 52.2, hy = 0.425;
+    const ironF = [0.14, 0.15, 0.17], plankW = [0.34, 0.20, 0.12], brassH = [0.86, 0.68, 0.24];
+    addBox(baseWorld, 'solid', hx, hy + 0.01, hz, 1.72, 0.03, 1.72, [0.05, 0.04, 0.04]); // Recessed shadow border
+    // Heavy forged-iron outer hatch frame (4 separate perimeter bars so the walnut plank door sits cleanly inside!)
+    addBox(baseWorld, 'solid', hx, hy + 0.03, hz - 0.78, 1.66, 0.05, 0.12, ironF);
+    addBox(baseWorld, 'solid', hx, hy + 0.03, hz + 0.78, 1.66, 0.05, 0.12, ironF);
+    addBox(baseWorld, 'solid', hx - 0.78, hy + 0.03, hz, 0.12, 0.05, 1.44, ironF);
+    addBox(baseWorld, 'solid', hx + 0.78, hy + 0.03, hz, 0.12, 0.05, 1.44, ironF);
+    // Sunken dark walnut timber plank door with visible iron plank seam battens
+    addBox(baseWorld, 'woodPanel', hx, hy + 0.025, hz, 1.44, 0.04, 1.44, plankW, { uvTile: 1.5 });
+    for (const pzOff of [-0.36, 0.0, 0.36]) {
+      addBox(baseWorld, 'solid', hx, hy + 0.048, hz + pzOff, 1.42, 0.012, 0.025, [0.12, 0.08, 0.06]);
+    }
+    // Twin forged-iron strap hinges on the West edge + raised brushed-brass pull-ring handle on the East edge!
+    for (const hzOff of [-0.46, 0.46]) {
+      addBox(baseWorld, 'solid', hx - 0.56, hy + 0.055, hz + hzOff, 0.46, 0.025, 0.10, ironF);
+      addCylinder(baseWorld, 'solid', hx - 0.76, hy + 0.065, hz + hzOff, 0.035, 0.035, 0.14, 6, ironF);
+    }
+    addBox(baseWorld, 'solid', hx + 0.50, hy + 0.052, hz, 0.18, 0.02, 0.24, brassH);
+    addLimbSegment(baseWorld, 'solid', [hx + 0.50, hy + 0.07, hz - 0.11], [hx + 0.50, hy + 0.14, hz - 0.08], 0.018, 0.018, 6, brassH);
+    addLimbSegment(baseWorld, 'solid', [hx + 0.50, hy + 0.07, hz + 0.11], [hx + 0.50, hy + 0.14, hz + 0.08], 0.018, 0.018, 6, brassH);
+    addLimbSegment(baseWorld, 'solid', [hx + 0.50, hy + 0.14, hz - 0.08], [hx + 0.50, hy + 0.14, hz + 0.08], 0.018, 0.018, 6, brassH);
+    // Subtle glowing amber lock keyhole indicator signaling interactive B2 Sewer entrance!
+    addEllipsoid(baseWorld, 'solid', hx + 0.62, hy + 0.065, hz, 0.045, 0.025, 0.045, 0, [0.98, 0.74, 0.22], 0.85, 6, 4);
+  }
 
   addBox(baseWorld, 'solid', -25.5, -5.76, -3.0, 1.75, 0.08, 1.75, [0.24, 0.28, 0.32]);
   addBox(baseWorld, 'solid', -25.5, -5.72, -3.0, 1.88, 0.04, 1.88, [0.96, 0.66, 0.14], { emissive: 0.85 });

@@ -2168,6 +2168,19 @@ function frame(now) {
         const inRange = d < 3.0 && Math.abs(player.footY - (pk.y - 1.0)) < 2.2;
         projTag(pk.x, pk.y + 0.62, pk.z, d, true, inRange, inRange ? `${pk.label}` : `${pk.label} • ${Math.round(d)}m`);
       }
+      // Step 76: Clear 3D World-Space Signifier Badges for Interactive B2 Sewer Trapdoors & Hatches!
+      if (typeof SEWER_ACCESS !== 'undefined') {
+        for (const acc of SEWER_ACCESS) {
+          const isBelow = player.footY < -7.2;
+          const pt = isBelow ? acc.below : acc.above;
+          if (!pt || Math.abs(pt.y - player.footY) > 3.2) continue;
+          const d = Math.hypot(pt.x - player.x, pt.z - player.z);
+          if (d > 11.5) continue;
+          const inR = d < 3.4;
+          const lbl = isBelow ? `🪜 B2 LADDER → ${acc.short}` : `🕳️ ${acc.name.toUpperCase()}`;
+          projTag(pt.x, pt.y + (isBelow ? 1.55 : 0.72), pt.z, d, true, inR, inR ? lbl : `${lbl} • ${Math.round(d)}m`, isBelow ? 'CLIMB [E]' : 'ENTER B2 [E]');
+        }
+      }
       if (!ms.fedCracked) {
         const df = Math.hypot(94.0 - player.x, -104.0 - player.z);
         if (df < 26 && Math.abs(player.footY) < 3.5) {
