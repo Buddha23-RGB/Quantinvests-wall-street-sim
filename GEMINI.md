@@ -14,7 +14,8 @@ Welcome! This file gives Gemini (and any AI coding assistant) the exact architec
   - `docs/ADD_CURRICULUM_SUBJECT.md` — Schema & 15 zero-code `WORLD_TRIGGERS` for adding learning tracks
   - `docs/AI_COMPANION_IPAD.md` — AI Companion iPad OS internals
   - `docs/PERSONAL_AI_HARDWARE_BLUEPRINT.md` — 26-item 4-tier Personal AI hardware specs
-  - `PROJECT_STATUS.md` & `TODO.md` — Current completed milestones (`Steps 1–67`) & open backlog
+  - `PROJECT_STATUS.md` & `TODO.md` — Current completed milestones (`Steps 1–80`) & open contributor polish queue
+  - `docs/PROGRESSION_BLUEPRINT_WALKTHROUGH.md` — Sequential 8-Phase / 20-Step progression walkthrough & achievements
 
 ---
 
@@ -24,11 +25,11 @@ All 8 scripts share global scope in this exact order — keep helper definitions
 
 | Order | File | Responsibility & Key Symbols |
 | :---: | :--- | :--- |
-| 1 | `js/graphics.js` | WebGL1 context, `VS_SRC` / `FS_SRC` (w/ `uWeatherWet` Rain neon puddles/Snow mist & `inDumbo`) / `SKY_FS_SRC` & Rust Gerstner `oceanProg` shaders, `PRESETS` lighting, `buildTextures()` (`TEX`), `bindDraw()` state cache & zero-GC `drawDynamic()` scratch buffer, geometry batchers (`addBox`, `addCylinder`, `addLimbSegment`, `addEllipsoid`), vehicle models (`drawSculptedVehicle`, `drawSculptedRHIB`, `drawSculptedMinicopter`), `SoundFX` Web Audio (compressor bus, 4-channel `mixer`, 4-tier `ipadAlert`, optional `ambient` + rain soundscape), `showToast()`, `formatHotkeys()` / `setHotkeyText()` |
-| 2 | `js/world.js` | Lower Manhattan orthogonal 16-road grid (`ROADS`) + Chambers St, Battery Loop & continuous two-bridge Brooklyn DUMBO loop, `HERO_EXCLUSIONS`, `SIDEWALK_CUTOUTS`, `MONUMENTS`, `SPOTS`, `SEWER_ACCESS`, enterable landmarks (Apt 4B, NYSE, Café Bellini, 3-Story QuantHQ w/ 2F Glass Catwalk & 3F Linux Engineering Floor, Fed Vault, Fulton Oculus, NYPD, FDNY, ConEd Substation, B1 Subway, 622m B2 Sewers), `buildRustHeroCompounds()`, 32-landmark Offline FiDi GeoJSON Importer, Official NYC Planning `G`-key 2D Blueprint Map, `isModalOpen()` / `closeAllModals()` |
+| 1 | `js/graphics.js` | WebGL1 context, `VS_SRC` / `FS_SRC` (Narkowicz ACES Filmic tone mapping, world-space micro-grain/grime, multi-floor `floorCrease` contact AO, `uWeatherWet` Rain neon puddles/Snow mist & `inDumbo`) / `SKY_FS_SRC` & Rust Gerstner `oceanProg` shaders, `PRESETS` lighting, `buildTextures()` (`TEX`, incl. `1024×1024` `skyscraper`/`towerWin`, `512×512` `qiGlass`/`porticoGlass`, `512×256` `serverFront`/`qiiqWall`, `512×128` `apt40Sign`/`cafeSign`), `bindDraw()` state cache & zero-GC `drawDynamic()` scratch buffer, geometry batchers (`addBox`, `addCylinder`, `addLimbSegment`, `addEllipsoid`, `addBeveledPath2D`), vehicle models (`drawSculptedVehicle`, `drawSculptedRHIB`, `drawSculptedMinicopter`), `SoundFX` Web Audio, `showToast()`, `formatHotkeys()` / `setHotkeyText()` |
+| 2 | `js/world.js` | Lower Manhattan orthogonal 16-road grid (`ROADS`) + Chambers St, Battery Loop & continuous two-bridge Brooklyn DUMBO loop, `HERO_EXCLUSIONS`, `SIDEWALK_CUTOUTS`, `MONUMENTS`, `SPOTS`, `SEWER_ACCESS`, enterable landmarks (**40 Broad St Pre-War Portal & Luxury Apt 4B Loft**, NYSE, **Sculpted Café Bellini Bistro Patio, Espresso Bar & Syndicate Safe/B2 Hatch**, **4-Story QuantHQ** w/ 1F AI Cubicles, 2F Glass Catwalk, 3F Linux Floor & **4F Tier-4 QIIQ Datacenter 42U Racks + ESD Server Construction Workbench**, Fed Vault, Fulton Oculus, NYPD, FDNY, ConEd Substation, B1 Subway, 622m B2 Sewers), `buildRustHeroCompounds()`, 32-landmark Offline FiDi GeoJSON Importer, Official NYC Planning `G`-key 2D Blueprint Map, `isModalOpen()` / `closeAllModals()` |
 | 3 | `js/movement.js` | `RUST_MOVE` physics (walk/sprint/crouch/air-control/free-look/coyote-time/smooth stairs), `HEAD_GLANCE`, `player` & `orbit` state, `getFloorHeight()`, `collidesAt()`, `computeCamera()`, `DRIVABLE_CAR_SPAWNS` & `DriveSystem` (Land cars, Harbor RHIB Speedboat, Minicopters & Low-Grade Fuel `[R]`) |
 | 4 | `js/curriculum.js` | Plug-and-play `CurriculumRegistry`, `registerCurriculumSubject()`, 15 `WORLD_TRIGGERS`, 5 built-in tracks (Finance / Coding / Personal AI Hardware / Linux Systems & Quant DevOps / Constance Brown Fibonacci Analysis Ch. 1–6), JSON import/export |
-| 5 | `js/story.js` | `STORY_MISSIONS` & `MissionSystem`, `MonumentSystem`, `NPCSystem` (Mobsters + Hazmats + HQ Analysts & 3F Engineers), `StoryDialogue` & `VOICE_CAST`, `BriefcaseSystem` (`[Tab]`/`[I]`), `CargoCrateSystem` (Rust Cargo Crates, `Cargo.toml` & `crates.io`), `QIIQSystem` (`[Q]` QuantInvests IQ Mining, Flash Store, Rig Forge & Ledger), `SurvivalSystem` & `GEAR_PRESETS`, `HumanSimSystem` (`[O]` 3D Anatomy & Behavior Inspector + Mini Bio-HUD), `WorldEventSystem` (Airdrop, Cargo Ship, Patrol Heli, Satellite), `PowerGridSystem`, `FishingSystem`, `SafehouseSystem`, `QuantHQSystem`, `TradeDeskSystem`, `SubwayPicker`, `EngFloorSystem` (3F Linux/Cargo Bash Terminal & 12 Tasks), `MarketEventSystem`, `SaveSystem`, `getInteractable()` / `doInteract()` |
+| 5 | `js/story.js` | Sequential 20-step / 8-Phase `STORY_MISSIONS` & `MissionSystem`, `PortfolioLedger` (`9. Portfolio & Ledger 📒`, 4/4 invariants), `MonumentSystem`, `NPCSystem` (Mobsters + Hazmats + HQ Analysts & 3F Engineers), `StoryDialogue` & `VOICE_CAST`, `BriefcaseSystem` (`[Tab]`/`[I]`), `CargoCrateSystem` (Rust Cargo Crates, `Cargo.toml` & `crates.io`), `QIIQSystem` (`[Q]` Mining, 4F Arcade, 3-Wave Flash Store, Rig Forge, static-cached 4U `serverFront` blades & Ledger), `SurvivalSystem` & `GEAR_PRESETS`, `HumanSimSystem` (`[O]`), `WorldEventSystem`, `PowerGridSystem`, `FishingSystem`, `SafehouseSystem`, `QuantHQSystem`, `TradeDeskSystem`, `SubwayPicker`, `EngFloorSystem` (3F Linux/Cargo Bash Terminal & 12 Tasks), `MarketEventSystem`, `SaveSystem`, `getInteractable()` / `doInteract()` |
 | 6 | `js/pipeline.js` | Interactive `3D Brain Space` (Default), `2D Studio Flow`, `Safety Net HUD`, Shock Sandbox, War Room & Time-Travel DVR (`PIPELINE_NODES`, `SHOCK_PRESETS`, `TOUR_STOPS`) |
 | 7 | `js/companion.js` | AI Companion iPad OS (`[C]`), 7-layer 60 FPS `AgentFace`, `COMPANION_PALETTES`, `COMPANION_PERSONAS`, `MIND_NODES_TEMPLATE`, Voice HUD (w/ 4-channel Volume Mixer), `openPopoutWindow()` (2nd-monitor HUD), `openPrintableDebrief()` & live `TEX.ipadScreen` |
 | 8 | `js/main.js` | Keyboard/mouse input, `frame()` render loop, `drawRustHumanoid()`, `drawFPSViewmodel()`, `drawVehicleInterior()`, `TRAFFIC_LANES`, world-event/vehicle/HUD rendering, compass & room banner |
@@ -36,7 +37,7 @@ All 8 scripts share global scope in this exact order — keep helper definitions
 
 ---
 
-## 3. Seven Non-Negotiable Engine Rules
+## 3. Eight Non-Negotiable Engine Rules
 
 1. **Zero External Dependencies / No ES Modules:** Do NOT introduce `import`/`export` syntax, bundlers, npm packages, or external CDN `<script>`/`<link>` tags. Everything must run offline directly from `index.html`.
 2. **Power-of-Two Textures Only (`js/graphics.js`):** Every procedural `<canvas>` texture added in `buildTextures()` MUST have power-of-two dimensions (`128`, `256`, `512`, `1024`) for WebGL1 mipmap compatibility.
@@ -56,6 +57,10 @@ All 8 scripts share global scope in this exact order — keep helper definitions
 7. **Modal Exclusivity & Save Compatibility:**
    - Register any new modal in **`isModalOpen()`** and **`closeAllModals(except)`** (`js/world.js`) so modals never stack and `ESC` + FPS pointer-lock behave cleanly.
    - When adding persistent player fields to **`SaveSystem`** (`js/story.js`), always provide safe fallback defaults when loading older `localStorage` saves (`SAVE_KEY = 'quantinvests_wallst_save_v1'`).
+8. **Anti-Cartoon Visual Craftsmanship & Grounded Props Standard:**
+   - **Never ship bare cubes or floating slabs:** Tables/beds/sofas/workbenches need legs or plinths touching exact floor elevation; canopies/shelves need angled tie-rods (`addLimbSegment`) or brackets; doors need frames, mullions, kickplates, pull handles & transoms; plants use multi-cluster `addEllipsoid` foliage in tapered urns; datacenter 42U racks need 19" U-rails, perforated rear doors, ToR switches, overhead cable ladders & CDU cooling manifolds (see `CONTRIBUTING.md` Recipe F).
+   - **Ground every floor & prop:** Place thin dark contact shadow pads (`h = 0.014m`) under major furniture/racks/safes, add baseboards to solid interior walls, and wire new story heights into `floorCrease` inside `FS_SRC` (`js/graphics.js`).
+   - **Restrained micro-LEDs & clean 3D badges:** Keep status LEDs tiny (`0.02–0.05m`) rather than wide neon blocks; when calling `projTag(...)` in `js/main.js`, remember it prepends `[E]` before `verb` (pass `'TO ENTER'` / `'TO FORGE'`, never `'ENTER [E]'`).
 
 ---
 

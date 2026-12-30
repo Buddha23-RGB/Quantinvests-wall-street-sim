@@ -40,11 +40,11 @@ If you want quick parameter tweaks (colors, walk speed, ticker text, jump spots)
 ### Exact Script Load Order (`index.html`)
 The game uses classic ordered `<script>` tags sharing global scope so `file://` works offline with zero CORS issues:
 
-1. **`js/graphics.js`** — WebGL1 context, `VS_SRC` / `FS_SRC` (w/ `uWeatherWet` Rain neon puddles & Snow mist), `SKY_FS_SRC` sky dome, Rust 3D Gerstner `oceanProg`, procedural `<canvas>` textures (`TEX`, incl. `cargoCrate`, `pierDeck`, `cubicleFabric` & `agentDeskCode`), zero-GC `drawDynamic()` scratch buffer & `bindDraw()` state cache, geometry batchers (`addBox`, `addCylinder`, `addLimbSegment`, `addEllipsoid`), sculpted vehicles (`drawSculptedVehicle`, `drawSculptedRHIB`, `drawSculptedMinicopter`), `showToast`, and procedural Web Audio `SoundFX` (compressor bus, 4-channel `mixer`, 4-tier `ipadAlert`, ambient + rain soundscape).
-2. **`js/world.js`** — Lower Manhattan 16-road orthogonal street grid (`ROADS`), `HERO_EXCLUSIONS`, `SIDEWALK_CUTOUTS`, `MONUMENTS`, `SPOTS`, `SEWER_ACCESS`, `TRAFFIC_SIGNALS`, enterable landmarks (Apt 4B, NYSE, Café Bellini, 3-Story QuantHQ w/ 2F Catwalk & 3F Linux Floor, Fed Vault, Fulton Oculus, NYPD, FDNY, ConEd Substation, B1 Subway, 622m B2 Sewers, Architectural Brooklyn Bridge & Enterable Brooklyn DUMBO Empire Stores Loft/Helipad), `buildCoastlineDetails()` (upgraded Battery Pier & 15 finger piers), `buildRustHeroCompounds()`, `isModalOpen()` / `closeAllModals()`, 32-landmark Offline FiDi GeoJSON Importer, and Official NYC Planning `G`-key 2D Blueprint Map.
+1. **`js/graphics.js`** — WebGL1 context, `VS_SRC` / `FS_SRC` (ACES Filmic tone mapping, world-space micro-grain & grime, multi-floor `floorCrease` contact AO, `uWeatherWet` Rain neon puddles & Snow mist), `SKY_FS_SRC` sky dome, Rust 3D Gerstner `oceanProg`, procedural `<canvas>` textures (`TEX`, incl. `1024×1024` `skyscraper` & `towerWin`, `512×512` `qiGlass` & `porticoGlass`, `512×256` `serverFront` & `qiiqWall`, `512×128` `apt40Sign` & `cafeSign`, `cargoCrate`, `pierDeck`, `cubicleFabric`, `agentDeskCode`), zero-GC `drawDynamic()` scratch buffer & `bindDraw()` state cache, geometry batchers (`addBox`, `addCylinder`, `addLimbSegment`, `addEllipsoid`, `addBeveledPath2D`), sculpted vehicles (`drawSculptedVehicle`, `drawSculptedRHIB`, `drawSculptedMinicopter`), `showToast`, and procedural Web Audio `SoundFX`.
+2. **`js/world.js`** — Lower Manhattan 16-road orthogonal street grid (`ROADS`), `HERO_EXCLUSIONS`, `SIDEWALK_CUTOUTS`, `MONUMENTS`, `SPOTS`, `SEWER_ACCESS`, `TRAFFIC_SIGNALS`, enterable landmarks (**40 Broad St Pre-War Portal & Luxury Apt 4B Loft**, NYSE, **Sculpted Café Bellini Bistro Patio, Espresso Bar & Syndicate Safe/Trapdoor**, **4-Story QuantInvests HQ** w/ 1F AI Cubicles, 2F Catwalk, 3F Linux Floor & **4F Tier-4 QIIQ Datacenter 42U Racks + ESD Server Construction Workbench**, Fed Vault, Fulton Oculus, NYPD, FDNY, ConEd Substation, B1 Subway, 622m B2 Sewers, Architectural Brooklyn Bridge & Enterable Brooklyn DUMBO Empire Stores Loft/Helipad), `buildCoastlineDetails()`, `buildRustHeroCompounds()`, `isModalOpen()` / `closeAllModals()`, 32-landmark Offline FiDi GeoJSON Importer, and Official NYC Planning `G`-key 2D Blueprint Map.
 3. **`js/movement.js`** — `RUST_MOVE` physics (accel, friction, `Ctrl` crouch, air-control, coyote time, smooth stairs, `Alt` Free-Look, independent `bodyYaw`), `HEAD_GLANCE`, `player` & `orbit` state, `getFloorHeight()`, `collidesAt()`, `computeCamera()`, `DRIVABLE_CAR_SPAWNS` & `DriveSystem` (8 NYC cars + Harbor RHIB Speedboat + 3 Minicopters + Low-Grade Fuel `[R]`), elevator & subway transit.
-4. **`js/curriculum.js`** — Plug-and-play `CurriculumRegistry`, `registerCurriculumSubject()`, 15 zero-code `WORLD_TRIGGERS`, 4 built-in tracks (*Wall Street Finance*, *Coding/WebGL/AI*, *Personal AI Hardware*, and *Linux Systems & Quant DevOps*), and custom JSON import/export.
-5. **`js/story.js`** — 13-step `MissionSystem` (`STORY_MISSIONS`, Acts I–V), `MonumentSystem`, `BriefcaseSystem` (`[Tab]`/`[I]`), `CargoCrateSystem` (`Cargo.toml` / `crates.io`), `SurvivalSystem` (temperature `°C`, vitals, `GEAR_PRESETS`), `HumanSimSystem` (`[O]` 3D Anatomy & Behavior Inspector + Mini Bio-HUD), `EngFloorSystem` (3F Linux/Cargo Bash Terminal & 12 Tasks), `WorldEventSystem`, `PowerGridSystem`, `FishingSystem`, `SafehouseSystem`, `TradeDeskSystem`, `SubwayPicker`, `getInteractable()` / `doInteract()`, `RoadmapSystem`, `QuantHQSystem`, `NPCSystem`, `MarketEventSystem`, `SaveSystem`, and `StoryDialogue` (`[J]` 5-Act chronicle & voiced NPC conversations).
+4. **`js/curriculum.js`** — Plug-and-play `CurriculumRegistry`, `registerCurriculumSubject()`, 15 zero-code `WORLD_TRIGGERS`, 5 built-in tracks (*Wall Street Finance*, *Coding/WebGL/AI*, *Personal AI Hardware*, *Linux Systems & Quant DevOps*, and *📐 Constance Brown: Fibonacci Analysis Ch. 1–6*), and custom JSON import/export.
+5. **`js/story.js`** — Sequential 20-step / 8-Phase `MissionSystem` (`STORY_MISSIONS` + `🏆 8-Phase Blueprint`), `PortfolioLedger` (`9. Portfolio & Ledger 📒` w/ `4/4` mathematical invariants, Equity Curve & CSV/JSON export), `QIIQSystem` (`[Q]` 4F mining, 4F Arcade, 3-wave Flash Store, Rig Forge, static-cached 4U blades & rack skins), `MonumentSystem`, `BriefcaseSystem` (`[Tab]`/`[I]`), `CargoCrateSystem` (`Cargo.toml` / `crates.io`), `SurvivalSystem`, `HumanSimSystem` (`[O]`), `EngFloorSystem`, `WorldEventSystem`, `PowerGridSystem`, `FishingSystem`, `SafehouseSystem`, `TradeDeskSystem`, `SubwayPicker`, `getInteractable()` / `doInteract()`, `RoadmapSystem`, `QuantHQSystem`, `NPCSystem`, `MarketEventSystem`, `SaveSystem`, and `StoryDialogue` (`[J]`).
 6. **`js/pipeline.js`** — Zero-CDN **`3D Brain Space` (Default)**, `2D Studio Flow`, `Safety Net HUD`, Shock Sandbox, and Time-Travel DVR (100% fictional mock telemetry).
 7. **`js/companion.js`** — AI Companion iPad OS (`[C]`), 7-layer 60 FPS `AgentFace`, `HoloMessageCard` hints/announcements + `📋 Log` drawer, `MIND` force-directed constellation, `VOICE` 32-bar/oscilloscope HUD (w/ 4-channel Volume Mixer & 4-tier chime previews), `openPopoutWindow()` (2nd-monitor HUD), `openPrintableDebrief()`, `TelemetryRings`, and live `TEX.ipadScreen` renderer.
 8. **`js/main.js`** — Keyboard shortcuts, `WeatherFX` (`Clear`/`Rain`/`Snow`), distance/underground culling, `drawAndroidHumanoid()` (*I, Robot* NS-5 Positronic Android) & `drawRustHumanoid()` (User, Seated Typing HQ AI Agents, Hazmat Scientists, Mobsters, Analysts & 3F Engineers), `drawFPSViewmodel()`, `drawVehicleInterior()`, sculpted land/water/air vehicles, `requestAnimationFrame` `frame()` loop, zone/room HUD, and compass.
@@ -59,6 +59,27 @@ The game uses classic ordered `<script>` tags sharing global scope so `file://` 
    - **`Z`**: North (`-`, uptown toward Fulton/Liberty) → South (`+`, downtown toward Charging Bull & Battery Harbor)
    - **Pro Tip:** Walk anywhere in `Walk [FPS]` and read the live **`XYZ (x, y, z)`** badge in the bottom-left corner to get exact placement coordinates!
 5. **Modal Exclusivity:** If you add a new modal overlay, register it inside `isModalOpen()` and `closeAllModals(except)` in `js/world.js` so modals never stack on top of each other and walking/radiation pause automatically.
+
+### Anti-Cartoon 3D Craftsmanship Standards (Read Before Modeling!)
+We follow a grounded, realistic NYC architectural aesthetic (calibrated in Steps 70 & 73–80). When upgrading existing rooms or building new props/buildings, follow these 6 visual quality rules so nothing looks like a floating block or untextured placeholder:
+
+1. **No Floating Slabs or Mystery Cubes:**
+   - Every **table, bed, sofa, desk, or workbench** needs visible **legs, plinths, or trestle frames** touching the exact floor height (`Y = floorY`).
+   - Every **canopy or wall shelf** needs physical supports (**angled steel tie-rods** via `addLimbSegment`, brackets, or pilasters) anchored into the facade/wall.
+   - Every **doorway** should have a **recessed frame/jamb, threshold step, glass/mullion detail, kickplates, and brass pull handles** (see the 40 Broad St entrance in `buildPlayerApartment()` in `js/world.js`).
+   - Every **utility prop** (safe, cellar trapdoor, credenza, coffee machine, server blade) needs unmistakable silhouette signifiers (vault wheel & hinges on a safe, brass pull-ring & plank seams on a trapdoor, portafilter & boiler dome on an espresso machine).
+2. **Ground Everything to Its Floor (`floorCrease` + Contact Shadows + Baseboards):**
+   - `FS_SRC` in `js/graphics.js` automatically applies story-aware `floorCrease` contact AO (`0.42 → 1.0` over `0.48m` above each story's `localY`). If you add a new enterable interior or story elevation, add its `inMyRoom` mask & `localY` offset inside `FS_SRC`!
+   - Always place a thin dark **contact shadow pad** (`h = 0.014m`, `[0.06, 0.07, 0.09]`) directly underneath major furniture/safes/racks/planters (`Y = floorY + 0.008`), and trim interior walls with **baseboards & crown molding** (`0.16–0.18m` tall).
+3. **Restrained Emissives & Material Discipline:**
+   - `FS_SRC` runs Narkowicz ACES Filmic tone mapping + subtle surface micro-grain. Avoid huge `emissive: 1.0` neon slabs on furniture or server racks — keep indicator LEDs realistic and micro-sized (`0.02–0.05m`), and use warm muted woods, rubbed bronze, dark gunmetal steel, limestone, and brushed brass.
+4. **High-Resolution Power-of-Two Architectural Textures:**
+   - Use **`1024×1024`** for tiled skyscraper/tower facades (`TEX.skyscraper`, `TEX.towerWin` — lintels, sills, mullions, blinds, reflections, lit/unlit office depth), **`512×256`** for intricate hardware faceplates (`TEX.serverFront`), and **`512×128`** for building marquees (`TEX.apt40Sign`, `TEX.cafeSign`).
+5. **Clear 3D Interactive Signifiers (No Duplicate `[E]`!):**
+   - Any interactive entrance, hatch, terminal, or workbench should have BOTH a physical call/control element AND a floating 3D badge via `projTag(...)` in `js/main.js`.
+   - **Important:** `projTag()` automatically prepends `[E]` before `verb`, so pass `'TO ENTER'`, `'TO FORGE'`, `'TO OPEN'`, or `'TO CLIMB'` — **never** `'ENTER [E]'`!
+6. **Cache Static 3D Meshes When Possible:**
+   - Static architecture & furniture belong in `baseWorld` (or `exteriorShell` for roofs/beams). Dynamic arrays that change rarely (like mounted 4F server blades in `QIIQSystem.rebuildRigDraws()`) should cache GPU buffers with `uploadGroup()` / `freeDraws()` so `dynG` only draws tiny per-frame animations (like blinking micro LEDs).
 
 ---
 
@@ -153,6 +174,22 @@ Want to add a whole new subject (*Python*, *Real Estate*, *Biology*, *US History
 
 ---
 
+### Recipe F — Sculpting Realistic Props, Doorways & Tier-4 Datacenter Constructions
+Use these live reference patterns already in `js/world.js` & `js/story.js` when upgrading other interiors (like NYSE 1F/2F, NYPD 1st Precinct, FDNY Firehouse, Fulton Oculus, or 3F Linux Floor):
+
+1. **Pre-War NYC Entrance Portal & Anchored Marquee Canopy** (`buildPlayerApartment()` in `js/world.js`):
+   - Layer: `contact shadow pad` → `granite threshold + brass nosing + doormat` → `fluted pilasters + carved lintel` → `recessed warm-lit vestibule` → `twin bronze-framed glass doors + brass pull bars + kickplates + transom` → `stepped canopy + 512×128 marquee plaque` → `twin angled tie-rods (addLimbSegment) bolted into wall rosettes` → `flanking sconces + hand-height RFID plate + urn planters`.
+2. **Sculpted Lounge / Cafe Furniture & Purpose-Built Props** (`buildMobsterCafe()` & `buildPlayerApartment()` in `js/world.js`):
+   - **Seating:** Ground shadow → tapered legs w/ brass ferrules → walnut plinth → individual seat & back cushions (not 1 giant rectangle!) → armrests → `addEllipsoid` accent pillows.
+   - **Organic Foliage:** Tapered terracotta/stone urn (`addCylinder`) → dark potting soil → woody stem → **4–9 overlapping `addEllipsoid` leaf clusters** in varied olive/forest greens (never a single green cube!).
+   - **Mechanical / Hero Props:** Build recognizable sub-parts — e.g., **Syndicate Armored Safe** (4 cast-iron feet, corner rails, brass hinges, vertical 4-spoke vault wheel via `addLimbSegment`, combination dial, bullion bars on top) or **B2 Trapdoor Hatch** (recessed iron rim, plank seams, strap hinges, brass pull-ring).
+3. **Tier-4 Datacenter 42U Racks & ESD Server Construction Workbenches** (4F QIIQ Floor in `js/world.js` & `QIIQSystem.rebuildRigDraws()` in `js/story.js`):
+   - **42U Rack Cabinet:** Perforated cold-aisle floor grate (`TEX.grate`) → grounded leveling plinth → matte acoustic side panels + perforated rear door → brushed-steel 19" vertical U-rails → rear vertical PDU strip → permanent **2U 400GbE ToR InfiniBand leaf switch** w/ QSFP-DD port row → overhead slotted steel ladder tray w/ 480V copper busway & aqua/yellow fiber drops (`addLimbSegment`) → blue supply & coral return CDU cooling manifolds w/ brass shutoff valves.
+   - **Mounted 4U Server Blade:** Matte chassis on slide rails + **`TEX.serverFront`** faceplate (8× NVMe sleds, hex GPU grille, OLED temp readout) + twin chrome rack pull-handles + tiny blinking activity LEDs (`0.02m` in `dynG`).
+   - **ESD Construction Workbench:** Welded steel frame + lower shelf (spare 2U chassis, PSU brick, fiber spool) → anti-static teal ESD mat w/ brass ground lug → **open 4U chassis mid-build** (green PCB, copper fin-stack CPU heatsinks, vertical DDR5 ECC DIMMs, sculpted GPU cards w/ one tilted mid-install, cooling fans, braided EPS harness) → SMD parts organizer, multimeter, oscilloscope, soldering rework station & cantilevered 5000K LED gantry light bar!
+
+---
+
 ## 4. Open-Source Guidelines & Pull Request Standards
 
 - **Zero External Dependencies:** Please keep the core game offline-capable (`file://` and `http://`) without adding external CDN scripts or mandatory build steps.
@@ -160,5 +197,7 @@ Want to add a whole new subject (*Python*, *Real Estate*, *Biology*, *US History
 - **Keep Docs Synced:** If you add a new mechanic or tuning knob, add a short bullet to `CHANGELOG.md` and `docs/BEGINNER_CUSTOMIZATION_GUIDE.md` so other community members can build on your work!
 - **Before Opening a PR:**
   - [ ] All 8 JS modules pass `node -c` with zero syntax errors.
-  - [ ] Tested in Chrome/Edge/Firefox in `Exterior`, `Int Cutaway`, `1ST [V]`, and `3RD [V]`.
-  - [ ] No console errors and no modal stacking (`isModalOpen()` / `ESC` works cleanly).
+  - [ ] Every new texture has power-of-two dimensions (`128`/`256`/`512`/`1024`) and is not a non-texture attached to `TEX`.
+  - [ ] Zero floating canopies/tabletops, grounded contact shadows on exact floor elevations, restrained micro-LED emissives, and zero overlap with `ROADS` / `HERO_EXCLUSIONS` / `DRIVABLE_CAR_SPAWNS`.
+  - [ ] Bumped `?v=` query strings in `index.html` for edited scripts/styles.
+  - [ ] Tested in Chrome/Edge/Firefox in `Exterior`, `Int Cutaway`, `1ST [V]`, and `3RD [V]` with zero console/WebGL errors and clean `ESC` / `isModalOpen()` behavior.
