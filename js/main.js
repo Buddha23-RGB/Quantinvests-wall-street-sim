@@ -524,14 +524,29 @@ function drawRustHumanoid(dynG, x, y, z, rotY, cfg) {
   addEllipsoid(dynG, 'solid', upperChestPt[0], upperChestPt[1] - 0.04, upperChestPt[2], 0.255, 0.19, 0.165, upperRotY, cfg.isMobster ? jacketCol : vestCol, 0, 10, 6);
 
   if (cfg.isMobster) {
-    // Crisp White Dress Shirt V, Silk Necktie & Gold Lapel Pin
-    const shPt = wpUp(0, chestY - 0.02, leanZ * 0.80 + 0.14);
-    addBox(dynG, 'solid', shPt[0], shPt[1], shPt[2], 0.14, 0.26, 0.04, [0.95, 0.94, 0.90], { rotY: upperRotY });
-    const tieTop = wpUp(0, chestY + 0.06, leanZ * 0.80 + 0.165);
-    const tieBot = wpUp(0, hipY + 0.16, leanZ * 0.45 + 0.165);
-    addLimbSegment(dynG, 'solid', tieTop, tieBot, 0.032, 0.040, 6, cfg.tieCol || [0.78, 0.12, 0.16]);
-    const pinPt = wpUp(0.13, chestY + 0.02, leanZ * 0.80 + 0.155);
-    addEllipsoid(dynG, 'solid', pinPt[0], pinPt[1], pinPt[2], 0.026, 0.022, 0.022, upperRotY, [0.92, 0.76, 0.28], 0.45, 6, 4);
+    // Step 75: Tailored Italian Suit Torso — White Dress-Shirt Collar, V-Lapels, Silk Tie w/ Knot & Brass Tie Bar, Pocket Square & Buttons!
+    const shPt = wpUp(0, chestY - 0.01, leanZ * 0.80 + 0.142);
+    addBox(dynG, 'solid', shPt[0], shPt[1], shPt[2], 0.13, 0.25, 0.036, [0.92, 0.91, 0.87], { rotY: upperRotY });
+    // Tailored dark-suit V-lapels framing the white shirt cleanly
+    const lapelCol = [jacketCol[0] * 0.78, jacketCol[1] * 0.78, jacketCol[2] * 0.78];
+    for (const sgn of [-1, 1]) {
+      addLimbSegment(dynG, 'solid', wpUp(sgn * 0.095, chestY + 0.10, leanZ * 0.82 + 0.148), wpUp(sgn * 0.030, chestY - 0.14, leanZ * 0.68 + 0.162), 0.042, 0.030, 5, lapelCol);
+    }
+    // Silk tie knot + tapered tie blade + brushed brass tie clip
+    const knotPt = wpUp(0, chestY + 0.09, leanZ * 0.82 + 0.165);
+    const tieBot = wpUp(0, hipY + 0.16, leanZ * 0.45 + 0.168);
+    addEllipsoid(dynG, 'solid', knotPt[0], knotPt[1], knotPt[2], 0.028, 0.024, 0.022, upperRotY, cfg.tieCol || [0.72, 0.12, 0.15], 0, 6, 4);
+    addLimbSegment(dynG, 'solid', knotPt, tieBot, 0.024, 0.036, 6, cfg.tieCol || [0.72, 0.12, 0.15]);
+    const barPt = wpUp(0, chestY - 0.05, leanZ * 0.74 + 0.175);
+    addBox(dynG, 'solid', barPt[0], barPt[1], barPt[2], 0.062, 0.012, 0.014, [0.86, 0.70, 0.24], { rotY: upperRotY });
+    // White folded silk pocket square & gold lapel pin on left breast
+    const psPt = wpUp(0.135, chestY + 0.015, leanZ * 0.80 + 0.152);
+    addBox(dynG, 'solid', psPt[0], psPt[1], psPt[2], 0.062, 0.022, 0.018, [0.94, 0.93, 0.90], { rotY: upperRotY });
+    // Suit buttons along waist
+    for (const byOff of [-0.17, -0.25]) {
+      const btPt = wpUp(0, chestY + byOff, leanZ * 0.58 + 0.166);
+      addEllipsoid(dynG, 'solid', btPt[0], btPt[1], btPt[2], 0.014, 0.014, 0.010, upperRotY, [0.10, 0.10, 0.11], 0, 5, 3);
+    }
   } else {
     // Tactical chest vest plates + glowing QuantInvests / Hazmat indicator strip
     const chPt = wpUp(0, chestY - 0.14, leanZ * 0.70 + 0.165);
@@ -556,10 +571,13 @@ function drawRustHumanoid(dynG, x, y, z, rotY, cfg) {
     addLimbSegment(dynG, 'solid', bedL, bedR, 0.068, 0.068, 8, [0.39, 0.34, 0.26]); // Rolled bedroll cylinder!
   }
 
-  // 4. Sculpted 2-Segment Arms + Rounded Shoulders/Elbows + Anatomical Gloved Hands (Palm + Thumb + Fingers!)
+  // 4. Seamless Tailored Shoulder Yoke + 2-Segment Arms + Anatomical Gloved/Human Hands!
   if (!hideArms) {
-    const shY = chestY + 0.05;
-    for (const [side, sw, isRight] of [[-0.275, -stride, false], [0.275, stride, true]]) {
+    const shY = chestY + 0.055;
+    // Continuous trapezius/shoulder yoke bridging seamlessly across the upper chest (ZERO detached shoulder balls!)
+    const shCol = cfg.isMobster ? jacketCol : vestCol;
+    addLimbSegment(dynG, 'solid', wpUp(-0.235, shY, leanZ * 0.82), wpUp(0.235, shY, leanZ * 0.82), 0.088, 0.088, 8, shCol);
+    for (const [side, sw, isRight] of [[-0.240, -stride, false], [0.240, stride, true]]) {
       const shPt = wpUp(side, shY, leanZ * 0.82);
       let elPt, wrPt, palmPt;
       if (seated) {
@@ -635,14 +653,46 @@ function drawRustHumanoid(dynG, x, y, z, rotY, cfg) {
         addEllipsoid(dynG, 'solid', rp[0], rp[1], rp[2], 0.055, 0.055, 0.06, headRotY, [0.16, 0.18, 0.20], 0, 7, 4);
       }
     } else if (cfg.isMobster) {
-      addEllipsoid(dynG, 'solid', headCtr[0], headCtr[1], headCtr[2], 0.14, 0.168, 0.15, headRotY, skinCol, 0, 10, 6);
-      const gp = hwp(0, 0.02 + nodY, 0.138);
-      addBox(dynG, 'solid', gp[0], gp[1], gp[2], 0.22, 0.06, 0.04, [0.06, 0.07, 0.09], { rotY: headRotY }); // Noir shades
+      // Step 75: Sculpted Realistic Human Head & Face (jawline, ears, nose, eyebrows, twin-lens gold-rimmed sunglasses, mustache, hair & fedora!)
+      const hairCol = [0.11, 0.09, 0.08];
+      const goldFrame = [0.84, 0.68, 0.26];
+      // White dress-shirt collar ring around base of neck
+      addCylinder(dynG, 'solid', neckBot[0], neckBot[1] + 0.045, neckBot[2], 0.092, 0.105, 0.065, 10, [0.92, 0.91, 0.87]);
+      // Sculpted cranium + tapered lower jaw/chin
+      addEllipsoid(dynG, 'solid', headCtr[0], headCtr[1] + 0.015, headCtr[2], 0.132, 0.155, 0.142, headRotY, skinCol, 0, 12, 7);
+      const jawPt = hwp(0, -0.075 + nodY * 0.4, 0.032);
+      addEllipsoid(dynG, 'solid', jawPt[0], jawPt[1], jawPt[2], 0.095, 0.075, 0.102, headRotY, skinCol, 0, 10, 5);
+      // Tapered dark hair wrapping back & sides under the fedora
+      const hairPt = hwp(0, 0.035 + nodY * 0.2, -0.036);
+      addEllipsoid(dynG, 'solid', hairPt[0], hairPt[1], hairPt[2], 0.138, 0.135, 0.136, headRotY, hairCol, 0, 10, 6);
+      // Left & Right sculpted ears
+      for (const es of [-1, 1]) {
+        const earPt = hwp(es * 0.132, -0.005 + nodY * 0.4, 0.0);
+        addEllipsoid(dynG, 'solid', earPt[0], earPt[1], earPt[2], 0.022, 0.040, 0.028, headRotY, [skinCol[0]*0.93, skinCol[1]*0.90, skinCol[2]*0.88], 0, 6, 4);
+      }
+      // Sculpted nose bridge + nostrils
+      const nosePt = hwp(0, -0.015 + nodY, 0.140);
+      addEllipsoid(dynG, 'solid', nosePt[0], nosePt[1], nosePt[2], 0.022, 0.034, 0.026, headRotY, [skinCol[0]*0.95, skinCol[1]*0.92, skinCol[2]*0.90], 0, 7, 4);
+      // Sleek twin-lens gold-rimmed aviator/noir sunglasses (replaces flat black brick!) + eyebrows
+      for (const es of [-1, 1]) {
+        const lensPt = hwp(es * 0.052, 0.022 + nodY, 0.130);
+        const browPt = hwp(es * 0.054, 0.062 + nodY, 0.125);
+        addEllipsoid(dynG, 'solid', lensPt[0], lensPt[1], lensPt[2], 0.044, 0.028, 0.018, headRotY, [0.06, 0.08, 0.11], 0, 8, 4);
+        addEllipsoid(dynG, 'solid', browPt[0], browPt[1], browPt[2], 0.038, 0.010, 0.014, headRotY, hairCol, 0, 6, 3);
+        addLimbSegment(dynG, 'solid', hwp(es * 0.095, 0.028 + nodY, 0.115), hwp(es * 0.128, 0.022 + nodY * 0.5, 0.005), 0.006, 0.006, 4, goldFrame);
+      }
+      addLimbSegment(dynG, 'solid', hwp(-0.020, 0.028 + nodY, 0.138), hwp(0.020, 0.028 + nodY, 0.138), 0.007, 0.007, 4, goldFrame); // Gold bridge
+      // Tailored Italian mustache & subtle mouth shadow
+      const mustPt = hwp(0, -0.054 + nodY, 0.132);
+      addEllipsoid(dynG, 'solid', mustPt[0], mustPt[1], mustPt[2], 0.048, 0.014, 0.018, headRotY, hairCol, 0, 7, 4);
+      const mouthPt = hwp(0, -0.072 + nodY, 0.124);
+      addEllipsoid(dynG, 'solid', mouthPt[0], mouthPt[1], mouthPt[2], 0.032, 0.008, 0.014, headRotY, [0.46, 0.25, 0.22], 0, 6, 3);
+      // Classic Italian Fedora with ribbon band
       const fedCol = cfg.fedoraCol || [0.13, 0.12, 0.14];
-      const brimPt = hwp(0, 0.13 + nodY * 0.3, 0);
-      addEllipsoid(dynG, 'solid', brimPt[0], brimPt[1], brimPt[2], 0.25, 0.026, 0.27, headRotY, fedCol, 0, 12, 4); // Smooth fedora brim
-      addEllipsoid(dynG, 'solid', brimPt[0], brimPt[1] + 0.075, brimPt[2], 0.155, 0.095, 0.17, headRotY, fedCol, 0, 10, 5); // Fedora crown
-      addCylinder(dynG, 'solid', brimPt[0], brimPt[1] + 0.032, brimPt[2], 0.158, 0.162, 0.032, 10, cfg.tieCol || [0.78, 0.12, 0.16]);
+      const brimPt = hwp(0, 0.118 + nodY * 0.3, 0);
+      addEllipsoid(dynG, 'solid', brimPt[0], brimPt[1], brimPt[2], 0.24, 0.022, 0.26, headRotY, fedCol, 0, 12, 4);
+      addEllipsoid(dynG, 'solid', brimPt[0], brimPt[1] + 0.072, brimPt[2], 0.148, 0.092, 0.162, headRotY, fedCol, 0, 10, 5);
+      addCylinder(dynG, 'solid', brimPt[0], brimPt[1] + 0.028, brimPt[2], 0.150, 0.155, 0.030, 10, cfg.tieCol || [0.72, 0.12, 0.15]);
     } else {
       // Sculpted Organic Survivor Head + Rounded Tactical Helmet Dome + Curved Glowing HUD Goggles
       addEllipsoid(dynG, 'solid', headCtr[0], headCtr[1], headCtr[2], 0.142, 0.172, 0.152, headRotY, skinCol, 0, 10, 6);

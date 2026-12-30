@@ -2838,20 +2838,83 @@ function buildMobsterCafe() {
     }
   }
 
-  // Interior Front Espresso Bar (X=-30.5, Z: 48.8..57.2) + Chrome Espresso Machine + Cannoli Case
-  addBox(baseWorld, 'woodPanel', -30.5, 0.95, 53.0, 1.15, 1.10, 8.4, [1, 1, 1], { collide: true, uvTile: 2.5 });
-  addBox(baseWorld, 'marble', -30.5, 1.54, 53.0, 1.38, 0.12, 8.7, cream);
-  addCylinder(baseWorld, 'solid', -29.82, 0.54, 53.0, 0.04, 0.04, 8.2, 6, brass); // Brass footrail (vertical post cap)
-  // Gleaming Chrome Dual-Group Italian Espresso Machine
-  addBox(baseWorld, 'solid', -30.55, 1.98, 52.2, 0.78, 0.76, 1.45, [0.78, 0.82, 0.86]);
-  addBox(baseWorld, 'solid', -30.18, 2.02, 52.2, 0.10, 0.32, 1.18, brass);
-  addBox(baseWorld, 'solid', -30.14, 2.24, 52.2, 0.08, 0.10, 0.36, [1.0, 0.38, 0.16], { emissive: 0.95 }); // Boiler pilot glow
-  // Illuminated Glass Cannoli & Pastry Showcase
-  addBox(baseWorld, 'solid', -30.45, 1.92, 55.2, 0.86, 0.66, 2.2, [0.85, 0.92, 0.96], { emissive: 0.22 });
-  addBox(baseWorld, 'solid', -30.45, 1.78, 55.2, 0.66, 0.16, 1.8, [0.88, 0.68, 0.34]); // Cannoli trays
-  // Back Espresso Shelf Wall with warm liquor/coffee backlighting
-  addBox(baseWorld, 'woodPanel', -34.2, 2.15, 50.8, 0.65, 3.4, 5.2, [0.85, 0.78, 0.72], { uvTile: 2 });
-  addBox(baseWorld, 'solid', -33.82, 2.55, 50.8, 0.08, 0.18, 4.4, [1.0, 0.82, 0.42], { emissive: 0.9 });
+  // Step 75: Open-Concept Sculpted Italian Espresso Bar (X=-30.5, Z: 48.8..57.2) — Fixed Horizontal Footrail, Dual-Group Brass Espresso Machine, Open Pastry Case & Swivel Barstools!
+  {
+    const flY = 0.40, chrome = [0.76, 0.80, 0.85], iron = [0.13, 0.14, 0.16];
+    // Panelled mahogany counter + brass kickplate + fluted front pilasters + brass-trimmed Carrara marble bar top
+    addBox(baseWorld, 'woodPanel', -30.5, 0.95, 53.0, 1.15, 1.10, 8.4, [0.85, 0.78, 0.72], { collide: true, uvTile: 2.5 });
+    addBox(baseWorld, 'solid',     -29.90, flY + 0.06, 53.0, 0.06, 0.12, 8.42, brass); // Lower brass kickplate
+    for (let pz = 49.0; pz <= 57.0; pz += 1.6) {
+      addBox(baseWorld, 'solid', -29.90, 0.96, pz, 0.08, 1.06, 0.12, mahog);
+    }
+    addBox(baseWorld, 'solid',  -30.5, 1.52, 53.0, 1.42, 0.04, 8.76, brass);
+    addBox(baseWorld, 'marble', -30.5, 1.56, 53.0, 1.38, 0.10, 8.70, cream);
+    // TRUE Horizontal Brushed-Brass Bar Footrail (replaces the accidental 8.2m vertical pole!)
+    addLimbSegment(baseWorld, 'solid', [-29.74, flY + 0.18, 49.0], [-29.74, flY + 0.18, 57.0], 0.028, 0.028, 8, brass);
+    for (let fz = 49.2; fz <= 56.8; fz += 1.9) {
+      addLimbSegment(baseWorld, 'solid', [-29.74, flY, fz], [-29.74, flY + 0.18, fz], 0.020, 0.020, 6, brass);
+      addLimbSegment(baseWorld, 'solid', [-29.92, flY + 0.18, fz], [-29.74, flY + 0.18, fz], 0.018, 0.018, 6, brass);
+    }
+    // 4 Classic Brass & Crimson-Velvet Swivel Barstools in front of the Espresso Bar
+    for (const sz of [49.7, 51.5, 53.9, 55.9]) {
+      const sx = -29.18;
+      addCylinder(baseWorld, 'solid', sx, flY + 0.025, sz, 0.20, 0.24, 0.05, 10, iron);
+      addCylinder(baseWorld, 'solid', sx, flY + 0.36, sz, 0.036, 0.046, 0.66, 8, iron);
+      addCylinder(baseWorld, 'solid', sx, flY + 0.24, sz, 0.19, 0.19, 0.022, 10, brass); // Footrest ring
+      addCylinder(baseWorld, 'solid', sx, flY + 0.70, sz, 0.22, 0.21, 0.04, 12, mahog);
+      addEllipsoid(baseWorld, 'solid', sx, flY + 0.74, sz, 0.21, 0.045, 0.21, 0, velvet, 0, 10, 5);
+      // Low curved brass & walnut barstool backrest (facing East away from counter)
+      addLimbSegment(baseWorld, 'solid', [sx + 0.18, flY + 0.72, sz - 0.12], [sx + 0.22, flY + 0.94, sz - 0.12], 0.014, 0.014, 5, brass);
+      addLimbSegment(baseWorld, 'solid', [sx + 0.18, flY + 0.72, sz + 0.12], [sx + 0.22, flY + 0.94, sz + 0.12], 0.014, 0.014, 5, brass);
+      addBox(baseWorld, 'solid', sx + 0.22, flY + 0.95, sz, 0.045, 0.11, 0.30, mahog);
+    }
+
+    // Sculpted Italian Dual-Group Brass & Chrome Espresso Machine (Z = 52.3)
+    const emY = 1.61, emX = -30.52, emZ = 52.3;
+    addBox(baseWorld, 'solid', emX, emY + 0.04, emZ, 0.66, 0.08, 1.32, iron);          // Drip tray base
+    addBox(baseWorld, 'solid', emX + 0.22, emY + 0.085, emZ, 0.20, 0.02, 1.24, chrome); // Stainless drip grate
+    addBox(baseWorld, 'solid', emX - 0.08, emY + 0.34, emZ, 0.50, 0.54, 1.26, chrome);  // Brushed chrome chassis
+    addBox(baseWorld, 'solid', emX + 0.18, emY + 0.44, emZ, 0.06, 0.32, 1.18, brass);   // Front brass fascia plate
+    // Stepped domed brass boiler crown + iconic Italian eagle finial!
+    addCylinder(baseWorld, 'solid', emX - 0.08, emY + 0.68, emZ, 0.20, 0.24, 0.16, 12, brass);
+    addEllipsoid(baseWorld, 'solid', emX - 0.08, emY + 0.78, emZ, 0.18, 0.10, 0.18, 0, brass, 0, 10, 5);
+    addEllipsoid(baseWorld, 'solid', emX - 0.08, emY + 0.90, emZ, 0.055, 0.075, 0.055, 0, brass, 0.2, 8, 4);
+    // Twin brass groupheads, dark portafilter handles, steam wands & glowing pressure dial!
+    for (const gz of [emZ - 0.32, emZ + 0.32]) {
+      addCylinder(baseWorld, 'solid', emX + 0.24, emY + 0.36, gz, 0.075, 0.065, 0.12, 10, brass);
+      addLimbSegment(baseWorld, 'solid', [emX + 0.26, emY + 0.30, gz], [emX + 0.44, emY + 0.27, gz], 0.022, 0.026, 6, iron); // Portafilter handle
+      addLimbSegment(baseWorld, 'solid', [emX + 0.20, emY + 0.46, gz + 0.18], [emX + 0.30, emY + 0.16, gz + 0.22], 0.012, 0.010, 5, chrome); // Steam wand
+    }
+    addCylinder(baseWorld, 'solid', emX + 0.215, emY + 0.47, emZ, 0.065, 0.065, 0.02, 10, [0.96, 0.92, 0.80], 0.55); // Pressure gauge
+    // Stacked porcelain demitasse cups on top warming tray
+    for (const czOff of [-0.46, -0.34, 0.36, 0.48]) {
+      addCylinder(baseWorld, 'solid', emX - 0.06, emY + 0.65, emZ + czOff, 0.045, 0.040, 0.07, 8, [0.95, 0.94, 0.90]);
+    }
+
+    // Vintage Brass Cash Register / Espresso POS Terminal (Z = 50.2)
+    addBox(baseWorld, 'solid', -30.52, emY + 0.14, 50.2, 0.44, 0.28, 0.48, brass);
+    addBox(baseWorld, 'solid', -30.34, emY + 0.28, 50.2, 0.12, 0.22, 0.42, [0.10, 0.12, 0.15]);
+    addBox(baseWorld, 'solid', -30.28, emY + 0.30, 50.2, 0.04, 0.14, 0.34, [0.22, 0.86, 0.52], { emissive: 0.68 });
+
+    // Sculpted Open-Frame Brass & Glass Cannoli / Pastry Display Case (Z = 55.2) — ZERO opaque white cube!
+    const pcX = -30.48, pcZ = 55.2;
+    addBox(baseWorld, 'solid', pcX, emY + 0.04, pcZ, 0.72, 0.08, 1.88, mahog);
+    // 4 slender brass corner frame posts + top brass perimeter rails
+    for (const ox of [-0.34, 0.34]) for (const oz of [-0.90, 0.90]) {
+      addCylinder(baseWorld, 'solid', pcX + ox, emY + 0.32, pcZ + oz, 0.018, 0.018, 0.52, 6, brass);
+    }
+    addBox(baseWorld, 'solid', pcX, emY + 0.58, pcZ, 0.72, 0.03, 1.88, brass);
+    // 2 Tiered Pastry Trays filled with golden Italian cannoli rolls & tarts!
+    addBox(baseWorld, 'solid', pcX, emY + 0.11, pcZ, 0.58, 0.025, 1.66, [0.84, 0.80, 0.74]);
+    addBox(baseWorld, 'solid', pcX, emY + 0.34, pcZ, 0.52, 0.022, 1.62, [0.84, 0.80, 0.74]);
+    for (let pz = pcZ - 0.64; pz <= pcZ + 0.64; pz += 0.26) {
+      // Golden Sicilian cannoli cylinders w/ cream ends on lower tray
+      addLimbSegment(baseWorld, 'solid', [pcX - 0.12, emY + 0.155, pz], [pcX + 0.12, emY + 0.155, pz], 0.038, 0.038, 6, [0.76, 0.50, 0.22]);
+      // Espresso tarts & biscotti on upper tray
+      addCylinder(baseWorld, 'solid', pcX, emY + 0.38, pz, 0.085, 0.075, 0.055, 8, [0.64, 0.36, 0.16]);
+      addEllipsoid(baseWorld, 'solid', pcX, emY + 0.415, pz, 0.065, 0.026, 0.065, 0, [0.94, 0.90, 0.80], 0, 6, 4);
+    }
+  }
 
   // Step 74: Sculpted Tufted Crimson-Velvet Banquette Booths, Cast-Iron Trestle Tables, Art-Deco Lamps & Wall Art (South Wall, floor Y=0.40)
   {
@@ -2915,10 +2978,8 @@ function buildMobsterCafe() {
     }
   }
 
-  // Divider Partition -> Back-Room Syndicate Poker Lounge (Open archway Z: 53.5..58.5)
-  addBox(baseWorld, 'woodPanel', -35.0, 2.5, 49.8, 0.55, 4.2, 7.6, [0.75, 0.68, 0.62], { collide: true, uvTile: 2.5 });
-  addBox(baseWorld, 'woodPanel', -35.0, 2.5, 62.2, 0.55, 4.2, 7.6, [0.75, 0.68, 0.62], { collide: true, uvTile: 2.5 });
-  addBox(baseWorld, 'solid', -35.0, 4.1, cz, 0.62, 1.1, 5.2, velvet); // Crimson velvet archway valance
+  // Open-Concept Sightline -> Syndicate Poker Lounge (divider wall removed cleanly; subtle overhead mahogany beam!)
+  addBox(exteriorShell, 'solid', -35.0, 4.42, cz, 0.34, 0.28, 19.6, mahog, { bottomFace: true });
 
   // Back-Room Syndicate Lounge: Burgundy Carpet + Emerald Poker Table + Gold Chips + Safe
   addBox(baseWorld, 'solid', -39.5, 0.42, cz, 7.6, 0.05, 10.4, [0.36, 0.08, 0.11]);

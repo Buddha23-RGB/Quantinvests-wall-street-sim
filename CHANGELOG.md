@@ -5,6 +5,15 @@ For plain-English instructions on how to tweak any visual or gameplay setting ad
 
 ---
 
+## Step 75 — Café Bellini Open-Concept Espresso Bar, Fixed Horizontal Footrail & Upgraded Human Character Rig (`?v=87`)
+- **What changed:**
+  - **Removed Divider & Accidental Vertical Brass Pole (`js/world.js`):** Removed the wooden divider wall (`X=-35.0`) and back shelf (`X=-34.2`) so Café Bellini opens cleanly straight through to Don Sal's emerald poker lounge, and replaced the accidental 8.2m vertical brass pole with a true horizontal brushed-brass bar footrail & floor-mount brackets.
+  - **Sculpted Italian Espresso Bar Desk (`js/world.js`):** Upgraded the bar with brass-trimmed Carrara marble top, fluted mahogany pilasters, 4 brass-and-crimson-velvet swivel barstools, a sculpted brass & chrome dual-group Italian espresso machine (domed brass boiler crown, twin portafilters, steam wands, pressure gauge & warming demitasse cups), an open-frame brass pastry case filled with Sicilian cannoli & espresso tarts, and a vintage brass POS register.
+  - **Realistic Human Character Rig Upgrade (`drawRustHumanoid()` in `js/main.js`):** Added a continuous trapezius/shoulder yoke eliminating detached shoulder spheres, tailored Italian suit V-lapels + silk tie knot + brass tie bar + folded pocket square + jacket buttons, and a sculpted human head & face (tapered jawline, ears, nose bridge, tapered hair, eyebrows, twin-lens gold-rimmed sunglasses, and tailored mustache).
+- **Files touched:** `js/world.js`, `js/main.js`, `index.html` (`?v=87`), `CHANGELOG.md`.
+
+---
+
 ## Step 74 — Café Bellini Interior Tufted Velvet Banquette Booths, Trestle Tables & Art-Deco Lamps (`?v=86`)
 - **What changed:**
   - Replaced the placeholder red-brick booths, single-stub tables, rectangular table-lamp blocks, and flat cone pendants inside **Café Bellini** (`js/world.js`) with **sculpted 6-channel tufted crimson-velvet banquette booths** (walnut kickplate, rounded front seat bolster, top crest rail, brass upholstery studs & curved walnut end-wings), **twin cast-iron trestle tables** (flared T-feet, iron stretcher bar, brass-rimmed walnut tops, cream table runner & espresso cups), **sculpted Art-Deco brass bistro table lamps** (stepped base, turned stem, warm amber shade & glowing Edison bulb), **gold-framed wall art**, and **dark-bronze & brass ceiling pendant lamps** with glowing amber Edison globes.
