@@ -869,4 +869,196 @@ registerCurriculumSubject({
   ]
 });
 
+// =========================================================================
+// BUILT-IN SUBJECT 5: CONSTANCE BROWN — FIBONACCI ANALYSIS (CHAPTERS 1–6)
+// Deterministic, risk-first Fibonacci confluence, Rules A–D, M50 Regimes,
+// x1/x2 Non-Even Stops, 3:1 R:R Tranches, Mirror Boxes & 9-Angle Gann Fans!
+// =========================================================================
+registerCurriculumSubject({
+  id: 'constance_brown_fib',
+  name: 'Constance Brown: Fibonacci Analysis (Ch. 1–6)',
+  icon: '📐',
+  tagline: 'Master Connie Brown\'s deterministic Fibonacci confluence, Rules A–D, M50 regimes, x1/x2 non-even stops, Mirror Boxes, Speed Lines & 9-Angle Gann Fans!',
+  author: 'QuantInvests Research',
+  ranks: [
+    { id: 1, short: '1. Chart Apprentice', title: 'Rank 1: Fibonacci Chart Apprentice',     minDone: 0,  era: 'Scaling & Ratios' },
+    { id: 2, short: '2. Swing Analyst',    title: 'Rank 2: Rules A–D Swing Analyst',        minDone: 2,  era: 'Origin Guards' },
+    { id: 3, short: '3. Confluence Desk',  title: 'Rank 3: x1/x2 Confluence Specialist',    minDone: 5,  era: 'M50 & Voids' },
+    { id: 4, short: '4. Risk Architect',   title: 'Rank 4: 3:1 R:R & Tranche Architect',    minDone: 8,  era: 'Stops & Sizing' },
+    { id: 5, short: '5. Fib Strategist',   title: 'Rank 5: Master Fib & Gann Strategist',   minDone: 10, era: 'Gann & 4:1 MTF' }
+  ],
+  tasks: [
+    {
+      id: 'fib1', stage: 1, lesson: 'Lesson 1: Linear Scaling, Price Basis & Curated Ratios',
+      spot: 'qiHQ', monument: 'QuantInvests.com HQ — 1F Trading Floor',
+      worldGoal: 'Review Linear Y-axis scaling, BODY_ONLY candlesticks & curated ratios {0.382, 0.500, 0.618}',
+      worldTrigger: 'always_ready',
+      rewardScrap: 75, rewardCash: 12000, badge: 'Linear Ratio Purist',
+      quiz: {
+        q: 'Under Constance Brown\'s core scaling laws, how must price charts be scaled and which vertical expansion ratio is strictly excluded?',
+        opts: [
+          'Use Logarithmic Y-axis scaling and rely heavily on 0.236, 0.786, and vertical 2.618 extensions',
+          'Use Linear Y-axis scaling only (since harmonic ratios are inherently logarithmic), anchor candlesticks on BODY_ONLY by default, keep {0.382, 0.500, 0.618} retracements, and hard-exclude vertical 2.618',
+          'Scale every chart to 0–100 RSI units and always anchor to the highest intraday wick'
+        ],
+        ans: 1,
+        why: 'Harmonic ratios are inherently logarithmic, so price must stay Linear; BODY_ONLY avoids wick distortion, retracements stick to {0.382, 0.500, 0.618}, and vertical 2.618 is excluded (recalculate from newer swings instead).'
+      }
+    },
+    {
+      id: 'fib2', stage: 2, lesson: 'Lesson 2: Support vs. Resistance Grids & 4:1 MTF Ratio',
+      spot: 'trading', monument: 'NYSE 1F Main Trading Floor',
+      worldGoal: 'Master directional grid non-interchangeability and 4:1 Multi-Timeframe pairing',
+      worldTrigger: 'always_ready',
+      rewardScrap: 85, rewardCash: 16000, badge: 'Directional Grid Architect',
+      quiz: {
+        q: 'Why can you NEVER reuse a Resistance Fibonacci grid as Support when a market flips trend, and how should multi-timeframe horizons be paired?',
+        opts: [
+          'Support grids drag DOWN from the exact same High to sequential internal Lows (below price), while Resistance grids drag UP from the exact same Low to sequential internal Highs (above price) — always recalculate on direction flips and pair horizons at a 4:1 ratio (e.g., 60m vs 15m)',
+          'Because Resistance grids only work on Mondays and timeframes should be paired at 10:1',
+          'Support and Resistance grids are identical; you simply invert the chart colors'
+        ],
+        ans: 0,
+        why: 'Support and Resistance grids share opposite fixed origins and mathematical projections; flipping direction demands recalculating from the new origin, confirmed across a 4:1 horizon pair.'
+      }
+    },
+    {
+      id: 'fib3', stage: 3, lesson: 'Lesson 3: Origin Guards — Double Tops vs. xyz Traps & Longest Body',
+      spot: 'mezzanine', monument: 'NYSE 2F Opening Bell Mezzanine',
+      worldGoal: 'Distinguish preserved Double Tops from truncated xyz traps and apply the Longest Real-Body Rule',
+      worldTrigger: 'always_ready',
+      rewardScrap: 95, rewardCash: 20000, badge: 'Origin Guard Specialist',
+      quiz: {
+        q: 'When should Connie Brown\'s Origin Guard truncate an extreme spike into an `xyz` shelf instead of keeping the peak, and which single bar must ALWAYS be included as a range endpoint?',
+        opts: [
+          'Always delete every double top within 0.6% and pick whichever bar has the smallest volume',
+          'Preserve Double Tops (>= 4 bars apart within 0.6%); truncate a single spike ONLY when >= 2 prior pivots form a horizontal shelf (<= 0.6% apart, 0.8%–4.5% inside extreme) and the extreme bar closes back inside it — and ALWAYS force-include the Longest Real-Body bar (max |close - open|)',
+          'Truncate every bar whose wick is shorter than 5% and include only Doji candles'
+        ],
+        ans: 1,
+        why: 'Double tops confirm genuine structural supply/demand and must be preserved, whereas an isolated failed breakout closing back inside a multi-pivot `xyz` shelf is a trap spike. The longest real body anchors institutional conviction.'
+      }
+    },
+    {
+      id: 'fib4', stage: 4, lesson: 'Lesson 4: Rules A–D Range Selection & Backward Look-Back Validation',
+      spot: 'qiHQ2F', monument: 'QuantInvests HQ — 2F Glass Catwalk',
+      worldGoal: 'Apply Rules A (True Gaps), B (Conviction), C (No Retraced Pivots) & D (Backward Validation)',
+      worldTrigger: 'always_ready',
+      rewardScrap: 110, rewardCash: 25000, badge: 'Rules A–D Quant',
+      quiz: {
+        q: 'In Rules A–D range selection, what makes Rule D (Backward Look-Back Validation) immune to curve-fitting, and what qualifies for Rule A\'s +5.0 gap bonus?',
+        opts: [
+          'You curve-fit ranges until they touch future bars and count every overnight session break as a gap',
+          'You select candidate ranges via Rules A–C FIRST (true OHLC gaps where high[i] < low[i-1] or low[i] > high[i-1], >= P85 conviction bars, un-retraced pivots), THEN extend {38.2%, 50%, 61.8%} BACKWARDS into prior bars — awarding +5.0 when 50% bisects a true gap and pruning candidates with respect_score < 1.5',
+          'Rule D only checks the last 2 bars of the chart and ignores 50% midpoints'
+        ],
+        ans: 1,
+        why: 'Picking swings strictly by Rules A–C first and validating backwards against prior history prevents hindsight bias while confirming that real market memory respects the range (especially 50% true-gap bisections).'
+      }
+    },
+    {
+      id: 'fib5', stage: 5, lesson: 'Lesson 5: Nested 50% Midpoint (M50) Regime Test',
+      spot: 'pipelineWall', monument: 'HQ Pipeline Cinema Wall Screen',
+      worldGoal: 'Classify nested ranges narrow → wide into SYMMETRICAL, EXPANDING, CONTRACTING, or MIXED',
+      worldTrigger: 'always_ready',
+      rewardScrap: 120, rewardCash: 30000, badge: 'M50 Regime Analyst',
+      quiz: {
+        q: 'When ordering your selected nested ranges from narrow to wide and comparing `M50 = Start + 0.50 * (End - Start)`, in which regime do textbook extreme retracements hold?',
+        opts: [
+          'SYMMETRICAL only — when (max(M50) - min(M50)) / mean(M50) <= 0.65%; in EXPANDING (increasing M50) extremes miss fills, CONTRACTING signals waning momentum, and MIXED relies strictly on multi-range confluence',
+          'EXPANDING only — because monotonically rising midpoints guarantee every 61.8% limit order fills',
+          'MIXED only — non-monotonic midpoints always produce textbook rebounds'
+        ],
+        ans: 0,
+        why: 'Only a SYMMETRICAL M50 cluster (<= 0.65% spread) keeps extreme retracements aligned; EXPANDING/CONTRACTING/MIXED regimes require relying on multi-range confluence instead of solo textbook ratios.'
+      }
+    },
+    {
+      id: 'fib6', stage: 6, lesson: 'Lesson 6: Two-Tier x1/x2 Confluence, EQ Weighting & Acceleration Voids',
+      spot: 'fedVault', monument: 'Federal Reserve Bullion Vault',
+      worldGoal: 'Cluster >= 2 validated ranges into x1/x2 zones, spot EQ reinforcement & map >= 2.5% Voids',
+      worldTrigger: 'always_ready',
+      rewardScrap: 135, rewardCash: 38000, badge: 'Confluence Cartographer',
+      quiz: {
+        q: 'What separates `x1`, `x2`, and an Acceleration Void on a Connie Brown confluence map?',
+        opts: [
+          'Standalone solo rays are strongest; x1 is your stop-loss and empty gaps mean low volatility',
+          'Non-chaining clusters (<= 1.2%–1.4% wide from >= 2 validated ranges, elevated to HIGH_INSTITUTIONAL by >= 3 hits, gap/body anchors, or EQ 100% equality swings) define x1 (nearest actionable entry) and x2 (outer invalidation zone); empty gaps >= 2.5% wide are Acceleration Voids where price falls "like a rock"',
+          'x1 and x2 are always fixed 5% apart regardless of swing structure'
+        ],
+        ans: 1,
+        why: 'Solo rays are muted noise; multi-range clusters form institutional x1 entry and x2 invalidation shelves, while >= 2.5% empty voids lack liquidity support and accelerate price sharply.'
+      }
+    },
+    {
+      id: 'fib7', stage: 7, lesson: 'Lesson 7: Non-Even Stops, Skip-List Regimes, >= 3:1 R:R & 30/50/20 Tranches',
+      spot: 'cafe', monument: 'Café Bellini — Risk Execution Desk',
+      worldGoal: 'Master outside odd-cent stops (1/3/7/9), chop suppression, >= 3:1 R:R & 8% NAV cap sizing',
+      worldTrigger: 'always_ready',
+      rewardScrap: 150, rewardCash: 46000, badge: 'Risk-First Executor',
+      quiz: {
+        q: 'Where must a stop-loss sit relative to `x2`, which cent endings are valid, and how are wide-void entries sized under the 3:1 R:R & 8.0% NAV gates?',
+        opts: [
+          'Place stops on round .00/.50 numbers inside x1 and go 100% NAV on 1.5:1 setups',
+          'Place stop strictly OUTSIDE x2 (never inside a zone or void) nudged to odd cents ending in 1, 3, 7, or 9 (reconciled with 3.5x ATR), skip CONGESTION_TRIANGLE / STOP_RUN_CHOP & < 3:1 R:R (0 shares), cap total notional at <= 8.0% NAV, and stage wide-void entries 30% at x1 / 50% at x2 core / 20% at x2 outer edge',
+          'Use no stop-loss whenever a 50% retracement is nearby'
+        ],
+        ans: 1,
+        why: 'Outside non-even stops (1, 3, 7, 9) dodge retail stop-hunt pools on .00/.50/even prices, while chop suppression, >= 3:1 R:R, 8% NAV caps, and 30/50/20 tranches enforce institutional survival.'
+      }
+    },
+    {
+      id: 'fib8', stage: 8, lesson: 'Lesson 8: Mirror Geometry Boxes, Midpoint Scaling & Vertical AB → X',
+      spot: 'qiHQ4F', monument: 'QuantInvests HQ — 4F QIIQ Compute Floor',
+      worldGoal: 'Project vertical Mirror Boxes (w/ Deep-Tail), AB = CD midpoint boxes & vertical AB → X expansions',
+      worldTrigger: 'always_ready',
+      rewardScrap: 165, rewardCash: 55000, badge: 'Projection Engineer',
+      quiz: {
+        q: 'Using a Mirror Geometry Box from Origin 78.90 to Pivot 45.56 (vertical height H = 33.34), what is the mirrored bottom target, and how must `AB → X` expansions be projected?',
+        opts: [
+          'Mirrored bottom is 12.22 (45.56 - 33.34), with 38.2%=32.82, 61.8%=24.96, and Deep-Tail 50%=18.59; `AB → X` projects |B - A| strictly parallel to the Y-axis from X at {0.618, 1.000, 1.382, 1.500, 1.618} into target clusters c1/c2',
+          'Mirror boxes depend on horizontal calendar width and AB → X must always include vertical 2.618',
+          'Mirrored bottom is 45.56 / 2 = 22.78 and AB → X is drawn diagonally'
+        ],
+        ans: 0,
+        why: 'Only vertical height H = |Origin - Pivot| matters in Mirror Geometry Boxes (78.90 -> 45.56 -> 12.22, subdividing deep tails > 10%), and AB -> X projections stay strictly vertical with horizontal zones locked cleanly.'
+      }
+    },
+    {
+      id: 'fib9', stage: 9, lesson: 'Lesson 9: Zone-Only Signal Gate, Diagonal Channels, Speed Lines & Time Cycles',
+      spot: 'bridge', monument: 'Brooklyn Bridge — Architectural Deck',
+      worldGoal: 'Gate AT_ZONE vs MID_AIR signals, project Diagonal Channels (incl. 2.618*W), Speed Lines & Time Cycles',
+      worldTrigger: 'always_ready',
+      rewardScrap: 185, rewardCash: 68000, badge: 'Harmonic Geometry Master',
+      quiz: {
+        q: 'Where is the `2.618` multiple permitted in Connie Brown\'s framework, and what rules govern `AT_ZONE` signals and Range-Based Fibonacci Time Cycles?',
+        opts: [
+          '2.618 is permitted strictly on Diagonal Parallel Channels ([0.618, 1.000, 1.618, 2.618] * W) and forward Time Cycles (pivot-to-pivot delta_t >= 4, never single-bar, <= 3-bar clusters = chop, zero astrology); ignore MID_AIR noise (> 1.5% from key zone) and require >= 2 (4:1) timeframes for full reversals',
+          '2.618 is banned everywhere and single-bar astronomical cycles trigger immediate full reversals in MID_AIR',
+          'Act on every MID_AIR oscillator crossover without checking key confluence zones'
+        ],
+        ans: 0,
+        why: 'Diagonal channels & range-based pivot time cycles (delta_t >= 4) are the exact domains where 2.618 applies; meanwhile, ignoring MID_AIR noise and requiring >= 2 (4:1) timeframes prevents whipsaw reversals.'
+      }
+    },
+    {
+      id: 'fib10', stage: 10, lesson: 'Lesson 10: 9-Angle Gann Fan (1×1 Squaring) & Deterministic Engine Rules',
+      spot: 'dumboLoft', monument: 'Brooklyn DUMBO — Empire Stores Loft',
+      worldGoal: 'Compute 9-Angle Gann Fan rays (3.75°–86.25°) & enforce deterministic read-only production rules',
+      worldTrigger: 'always_ready',
+      rewardScrap: 240, rewardCash: 95000, badge: 'Master Fib & Gann Strategist',
+      quiz: {
+        q: 'Given `pivot = 19.90`, `bars_forward = 10`, `price_per_bar = 0.15`, `dir = +1`, what is the 45.0° (1×1) Gann Fan ray value, and what production guardrails apply to public V6 fib endpoints?',
+        opts: [
+          '45° ray = 19.90 + tan(45°) * 0.15 * 10 = 21.40 (across all 9 angles 3.75°..86.25° with geometric 1x1 squaring); run strictly deterministic math against real OHLCV CSVs with read-only public routes, zero DB writes, zero synthetic fallbacks, and zero RSI/MACD on public pages',
+          '45° ray = 19.90 * 45 = 895.50 and public routes should write directly to the database with synthetic fallback candles',
+          'Gann Fans only use 30° and 60° angles and require live RSI/MACD overrides'
+        ],
+        ans: 0,
+        why: 'Since tan(45°) = 1.0, `19.90 + 1.0 * 0.15 * 10 = 21.40` — anchoring the geometric 1×1 ray inside a clean, deterministic, read-only public analysis pipeline.'
+      }
+    }
+  ]
+});
+
 CurriculumRegistry.loadCustomSubjects();

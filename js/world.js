@@ -325,6 +325,7 @@ const SPOTS = {
   qiHQ:        { x: 40,   y: 0.5,  z: 46,   yaw: Math.PI, pitch: 0.02, orbit: [40, 22, 55, 0.72, 0.30, 82],  label: 'QuantInvests.com HQ Interior', mode: 'fps' },
   qiHQ2F:      { x: 40,   y: 4.65, z: 45.1, yaw: Math.PI, pitch: -0.22,orbit: [40, 12, 55, 0.52, 0.42, 34],  label: 'QuantInvests HQ — 2F Glass Catwalk', mode: 'fps' },
   qiHQ3F:      { x: 37.6, y: 9.0,  z: 46.2, yaw: Math.PI - 0.14, pitch: -0.04, orbit: [40, 14, 55, 0.55, 0.42, 30],  label: 'QuantInvests HQ — 3F Engineering Floor', mode: 'fps' },
+  qiHQ4F:      { x: 37.8, y: 14.0, z: 46.2, yaw: Math.PI - 0.10, pitch: -0.03, orbit: [40, 19, 55, 0.55, 0.42, 32],  label: 'QuantInvests HQ — 4F QIIQ Mining Floor', mode: 'fps' },
   hwLab:       { x: 46.2, y: 0.5,  z: 49.6, yaw: 0.0,     pitch: -0.22,orbit: [46.2, 2.2, 47.0, 0.5, 0.48, 8], label: 'HQ Personal AI Hardware Workbench', mode: 'fps' },
   pipelineWall:{ x: 40,   y: 0.5,  z: 57.8, yaw: Math.PI, pitch: 0.04, orbit: [40, 6, 62, 0.25, 0.22, 24],   label: 'QuantInvests Pipeline Wall Screen', mode: 'fps' },
   cafe:        { x: -19.2,y: 0.24, z: 56.0, yaw: Math.PI/2,pitch: 0.04, orbit: [-34, 9, 56, 1.15, 0.32, 46],  label: 'Café Bellini (Mobster Lounge)', mode: 'fps' },
@@ -2052,10 +2053,125 @@ function buildManhattanWorld() {
     addEllipsoid(baseWorld, 'solid', 40.0, engY + 1.48, 52.0, 0.28, 0.28, 0.28, 0, engGreen, 1.0, 10, 6);
     addBox(baseWorld, 'solid', 40.0, engY + 0.48, 52.0, 1.35, 0.88, 1.35, qiObs, { collide: true }); // Tucked inside pedestal!
 
-    // E. 3F Engineering Floor Roof Slab & Overhead Emerald/Cyan LED Ceiling Trusses (in exteriorShell -> Int Cutaway opens 3F!)
-    addBox(exteriorShell, 'solid', 40.0, engY + 4.92, 55.0, 26.6, 0.36, 24.6, [0.10, 0.13, 0.18], { bottomFace: true });
+    // E. 3F Engineering Floor Overhead LED Trusses + STEP 67: DEDICATED 4F QIIQ (QUANTINVESTS IQ) COMPUTE MINING FLOOR (Y = 14.0m..19.2m)!
     for (const lx of [32.8, 40.0, 47.2]) {
-      addBox(exteriorShell, 'solid', lx, engY + 4.68, 55.0, 0.18, 0.09, 20.4, lx === 40.0 ? engGreen : qiTeal, { emissive: 1.0, bottomFace: true });
+      addBox(baseWorld, 'solid', lx, engY + 4.68, 55.0, 0.18, 0.09, 20.4, lx === 40.0 ? engGreen : qiTeal, { emissive: 0.92, bottomFace: true });
+    }
+
+    const mineY = 14.0;
+    const qiiqCyan = [0.00, 0.95, 1.00], qiiqIce = [0.36, 0.96, 1.00], qiiqPurple = [0.68, 0.34, 0.98];
+
+    // 1. Walkable 3F -> 4F Steel & Cyan-LED Staircase along West North-Mid Wall (X: 28.0..30.2, Z: 51.0 -> 45.2 — 100% clear of 3F cubicles!)
+    addStairs(baseWorld, 'solid', 28.0, 30.2, 51.0, 45.2, engY, mineY, 15, [0.13, 0.17, 0.24]);
+    addLimbSegment(baseWorld, 'solid', [30.25, engY + 0.05, 51.0], [30.25, mineY + 0.05, 45.2], 0.07, 0.07, 6, qiSteel);
+    addLimbSegment(baseWorld, 'solid', [30.25, engY + 0.98, 51.0], [30.25, mineY + 0.98, 45.2], 0.05, 0.05, 6, qiiqCyan, 0.96);
+
+    // 2. Extend NW Express Glass Elevator Shaft & Call Pedestal cleanly up to 4F (X=33.8, Z=45.6, Y=14.0m)!
+    addBox(baseWorld, 'solid', 33.8, mineY + 0.62, 45.6, 0.62, 1.24, 0.46, qiObs, { collide: true });
+    addBox(baseWorld, 'solid', 33.8, mineY + 1.05, 45.85, 0.44, 0.28, 0.05, qiiqCyan, { emissive: 1.0 });
+    addBox(baseWorld, 'solid', 33.8, mineY + 0.04, 45.6, 1.10, 0.05, 0.95, qiiqCyan, { emissive: 0.80 });
+    addBox(baseWorld, 'porticoGlass', 33.8, 16.4, 44.3, 1.85, 5.2, 0.22, [0.54, 0.92, 1.00]);
+    addBox(baseWorld, 'solid', 32.85, 16.4, 44.3, 0.12, 5.2, 0.28, qiSteel);
+    addBox(baseWorld, 'solid', 34.75, 16.4, 44.3, 0.12, 5.2, 0.28, qiSteel);
+
+    // 3. 4F Raised Dark-Navy Datacenter Floor Slabs (exact stairwell cutout at X: 27.6..30.3, Z: 45.0..51.2!)
+    addBox(baseWorld, 'floorTile', 41.35, mineY - 0.18, 55.0, 22.1, 0.36, 22.8, [0.10, 0.14, 0.22], { uvTile: 4, bottomFace: true });
+    addBox(baseWorld, 'floorTile', 28.95, mineY - 0.18, 44.3,  2.7, 0.36,  1.4, [0.10, 0.14, 0.22], { uvTile: 4, bottomFace: true });
+    addBox(baseWorld, 'floorTile', 28.95, mineY - 0.18, 58.8,  2.7, 0.36, 15.2, [0.10, 0.14, 0.22], { uvTile: 4, bottomFace: true });
+    floorZones.push({ minX: 30.3, maxX: 52.4, minZ: 43.6, maxZ: 66.4, y0: mineY, y1: mineY, axis: null });
+    floorZones.push({ minX: 27.6, maxX: 30.3, minZ: 43.6, maxZ: 45.2, y0: mineY, y1: mineY, axis: null });
+    floorZones.push({ minX: 27.6, maxX: 30.3, minZ: 51.0, maxZ: 66.4, y0: mineY, y1: mineY, axis: null });
+    // Sleek Electric-Cyan Glass Stairwell Guardrails around 4F NW stairwell opening
+    addBox(baseWorld, 'porticoGlass', 30.28, mineY + 0.55, 48.1, 0.08, 1.05, 6.0, [0.56, 0.94, 1.00]);
+    addBox(baseWorld, 'solid',        30.28, mineY + 1.08, 48.1, 0.10, 0.07, 6.0, qiiqCyan, { emissive: 0.95 });
+    addBox(baseWorld, 'porticoGlass', 28.95, mineY + 0.55, 51.12, 2.7, 1.05, 0.08, [0.56, 0.94, 1.00]);
+    addBox(baseWorld, 'solid',        28.95, mineY + 1.08, 51.12, 2.7, 0.07, 0.10, qiiqCyan, { emissive: 0.95 });
+
+    // 4. 4F Panoramic Glass Curtain-Wall Exterior Envelope (Y = 14.0..19.0m) + Cyan/Violet Exterior Neon Band
+    addBox(baseWorld, 'solid',        40.0, mineY + 0.45, 43.2, 26.4, 0.90, 0.90, [0.08, 0.12, 0.19], { collide: true });
+    addBox(baseWorld, 'porticoGlass', 40.0, mineY + 2.70, 43.2, 25.2, 3.60, 0.45, [0.52, 0.86, 1.00], { collide: true, uvTile: 6 });
+    addBox(baseWorld, 'solid',        40.0, mineY + 4.70, 43.2, 26.4, 0.48, 0.95, [0.07, 0.10, 0.16]);
+    addBox(baseWorld, 'solid',        40.0, mineY + 0.02, 42.65, 26.6, 0.14, 0.12, qiiqCyan, { emissive: 1.0 });
+    addBox(baseWorld, 'solid',        40.0, mineY + 4.92, 42.65, 26.6, 0.14, 0.12, qiiqPurple, { emissive: 0.98 });
+    addBox(baseWorld, 'solid',        27.2, mineY + 0.45, 55.0, 0.90, 0.90, 24.4, [0.08, 0.12, 0.19], { collide: true });
+    addBox(baseWorld, 'porticoGlass', 27.2, mineY + 2.70, 55.0, 0.45, 3.60, 23.2, [0.52, 0.86, 1.00], { collide: true, uvTile: 6 });
+    addBox(baseWorld, 'solid',        52.8, mineY + 0.45, 55.0, 0.90, 0.90, 24.4, [0.08, 0.12, 0.19], { collide: true });
+    addBox(baseWorld, 'porticoGlass', 52.8, mineY + 2.70, 55.0, 0.45, 3.60, 23.2, [0.52, 0.86, 1.00], { collide: true, uvTile: 6 });
+    addBox(baseWorld, 'marble',       40.0, mineY + 2.50, 66.8, 26.4, 5.00, 1.00, [0.09, 0.12, 0.20], { collide: true, uvTile: 8 });
+    for (const [cx, cz] of [[27.4, 43.4],[52.6, 43.4],[27.4, 66.6],[52.6, 66.6],[32.0, 55.0],[48.0, 55.0]]) {
+      addBox(baseWorld, 'solid', cx, mineY + 2.5, cz, 0.42, 5.0, 0.42, qiSteel);
+    }
+
+    // 5. Recessed Electric-Cyan & Violet Fiber-Optic Floor Trenches + Center QIIQ Sculpture Pedestal (X=40.0, Z=54.2)!
+    addBox(baseWorld, 'solid', 37.6, mineY + 0.02, 55.0, 0.12, 0.03, 18.6, qiiqCyan, { emissive: 0.96 });
+    addBox(baseWorld, 'solid', 42.4, mineY + 0.02, 55.0, 0.12, 0.03, 18.6, qiiqPurple, { emissive: 0.96 });
+    // Multi-tier octagonal obsidian plinth for the monumental rotating 3D QIIQ Sculpture (rendered dynamically in main.js!)
+    addCylinder(baseWorld, 'solid', 40.0, mineY + 0.06, 54.2, 2.35, 2.55, 0.12, 16, qiObs);
+    addCylinder(baseWorld, 'solid', 40.0, mineY + 0.14, 54.2, 2.15, 2.22, 0.05, 16, qiiqCyan, 1.0);
+    addCylinder(baseWorld, 'solid', 40.0, mineY + 0.30, 54.2, 1.72, 1.92, 0.32, 16, [0.08, 0.12, 0.20]);
+    addCylinder(baseWorld, 'solid', 40.0, mineY + 0.47, 54.2, 1.62, 1.66, 0.04, 16, qiiqIce, 1.0);
+    addBox(baseWorld, 'solid', 40.0, mineY + 0.26, 54.2, 2.4, 0.52, 2.4, qiObs, { collide: true }); // Low pedestal collider
+
+    // Interactive QIIQ Mining, Store & Allocation Control Terminal (X=40.0, Z=49.8 — Press [E] or [Q]!)
+    addBox(baseWorld, 'solid',    40.0, mineY + 0.58, 49.8, 2.5, 1.16, 0.78, qiObs, { collide: true });
+    addBox(baseWorld, 'solid',    40.0, mineY + 0.04, 49.8, 3.1, 0.04, 1.45, qiiqCyan, { emissive: 0.92 });
+    addBox(baseWorld, 'qiiqWall', 40.0, mineY + 1.54, 49.8, 2.15, 0.94, 0.08, [1,1,1], { uvStretch: true, emissive: 0.98 });
+
+    // 6. 8 Physical 3D Compute Mining Rack Frames (4 West X=32.4, 4 East X=47.6 — populated live by QIIQSystem!)
+    for (const [rx, inSign] of [[32.4, 1], [47.6, -1]]) {
+      // Overhead steel fiber-optic cable ladder connecting all 4 racks in each aisle
+      addBox(baseWorld, 'solid', rx, mineY + 3.15, 56.0, 1.05, 0.10, 11.4, qiSteel);
+      addBox(baseWorld, 'solid', rx + inSign * 0.50, mineY + 3.15, 56.0, 0.05, 0.08, 11.4, qiiqCyan, { emissive: 0.92 });
+      for (let bi = 0; bi < 4; bi++) {
+        const bz = 51.5 + bi * 3.0;
+        // Open anodized-steel 4-post compute rack frame (4 shelf tiers inside!)
+        addBox(baseWorld, 'solid', rx, mineY + 0.06, bz, 1.48, 0.12, 2.15, qiObs, { collide: true });
+        addBox(baseWorld, 'solid', rx, mineY + 2.68, bz, 1.50, 0.12, 2.18, qiObs);
+        addBox(baseWorld, 'solid', rx + inSign * 0.74, mineY + 2.68, bz, 0.04, 0.08, 1.98, bi % 2 === 0 ? qiiqCyan : qiiqPurple, { emissive: 0.95 });
+        for (const px of [-0.68, 0.68]) for (const pz of [-1.02, 1.02]) {
+          addBox(baseWorld, 'solid', rx + px, mineY + 1.37, bz + pz, 0.08, 2.62, 0.08, qiSteel);
+        }
+        for (let sh = 0; sh < 4; sh++) {
+          addBox(baseWorld, 'solid', rx, mineY + 0.42 + sh * 0.58, bz, 1.36, 0.04, 2.02, [0.11, 0.15, 0.22]);
+        }
+        // Subtle floor under-rack glow strip
+        addBox(baseWorld, 'solid', rx + inSign * 0.76, mineY + 0.02, bz, 0.05, 0.03, 1.95, qiiqCyan, { emissive: 0.78 });
+      }
+    }
+
+    // 7. South Hero Wall (X=40, Z=65.85): Giant QIIQ Mining Wallboard + Forge/Cryo Console + Twin Liquid-Immersion CRYO Tanks!
+    addBox(baseWorld, 'solid',    40.0, mineY + 2.45, 66.05, 15.8, 4.15, 0.30, qiObs);
+    addBox(baseWorld, 'qiiqWall', 40.0, mineY + 2.45, 65.86, 15.0, 3.80, 0.06, [0.92,0.95,0.98], { uvStretch: true, emissive: 0.72 });
+    addBox(baseWorld, 'solid',    40.0, mineY + 4.54, 65.96, 16.0, 0.08, 0.36, [0.52, 0.88, 0.96], { emissive: 0.72 });
+    addBox(baseWorld, 'solid',    40.0, mineY + 0.36, 65.96, 16.0, 0.08, 0.36, [0.68, 0.52, 0.82], { emissive: 0.62 });
+    // Twin Industrial Frosted-Cyan Liquid-Immersion CRYO Coolant Cylinders (Nano Banana AAA look-dev!)
+    for (const tx of [35.4, 44.6]) {
+      addCylinder(baseWorld, 'solid', tx, mineY + 0.22, 63.4, 0.86, 0.94, 0.44, 14, qiObs);
+      addCylinder(baseWorld, 'solid', tx, mineY + 1.55, 63.4, 0.56, 0.56, 2.25, 14, [0.34, 0.76, 0.88], 0.64);
+      addCylinder(baseWorld, 'solid', tx, mineY + 0.62, 63.4, 0.58, 0.58, 0.26, 14, [0.62, 0.90, 0.98], 0.88);
+      // Heavy gunmetal containment collar rings + 4 vertical chrome pressure struts around the frosted CRYO core
+      addCylinder(baseWorld, 'solid', tx, mineY + 0.94, 63.4, 0.71, 0.71, 0.12, 14, [0.22, 0.26, 0.31]);
+      addCylinder(baseWorld, 'solid', tx, mineY + 2.16, 63.4, 0.71, 0.71, 0.12, 14, [0.22, 0.26, 0.31]);
+      for (const a of [0.78, 2.35, 3.92, 5.49]) {
+        addCylinder(baseWorld, 'solid', tx + Math.cos(a) * 0.68, mineY + 1.55, 63.4 + Math.sin(a) * 0.68, 0.048, 0.048, 2.38, 6, [0.26, 0.30, 0.36]);
+      }
+      addCylinder(baseWorld, 'solid', tx, mineY + 2.84, 63.4, 0.86, 0.86, 0.28, 14, [0.20, 0.24, 0.29]);
+      addCylinder(baseWorld, 'solid', tx, mineY + 3.00, 63.4, 0.48, 0.48, 0.05, 12, [0.68, 0.92, 0.98], 0.72);
+      colliders.push({ minX: tx - 0.82, maxX: tx + 0.82, minY: mineY, maxY: mineY + 3.0, minZ: 62.58, maxZ: 64.22 });
+    }
+    // Interactive QIIQ Forge & Cryo Coolant Console (X=40.0, Z=61.8 — Press [E]!)
+    addBox(baseWorld, 'solid',    40.0, mineY + 0.58, 61.8, 2.4, 1.16, 0.74, qiObs, { collide: true });
+    addBox(baseWorld, 'solid',    40.0, mineY + 0.04, 61.8, 2.9, 0.04, 1.40, [0.68, 0.52, 0.82], { emissive: 0.55 });
+    addBox(baseWorld, 'qiScreen', 40.0, mineY + 1.52, 61.8, 1.95, 0.86, 0.08, [0.94,0.96,0.98], { uvStretch: true, emissive: 0.76 });
+
+    // 8. 4F QIIQ Mining Floor Industrial Ceiling Slab, Dark Steel Cross-Trusses & Cool-White Linear LED Fixtures!
+    addBox(exteriorShell, 'solid', 40.0, mineY + 5.04, 55.0, 26.6, 0.36, 24.6, [0.07, 0.09, 0.13], { bottomFace: true });
+    for (let tz = 45.5; tz <= 64.5; tz += 4.75) {
+      addBox(exteriorShell, 'solid', 40.0, mineY + 4.74, tz, 25.4, 0.24, 0.22, [0.13, 0.16, 0.20], { bottomFace: true });
+    }
+    for (const lx of [32.4, 40.0, 47.6]) {
+      addBox(exteriorShell, 'solid', lx, mineY + 4.82, 55.0, 0.28, 0.08, 20.8, [0.16, 0.19, 0.24], { bottomFace: true });
+      addBox(exteriorShell, 'solid', lx, mineY + 4.77, 55.0, 0.14, 0.04, 20.2, [0.86, 0.94, 0.98], { emissive: 0.92, bottomFace: true });
     }
   }
 
@@ -2577,9 +2693,15 @@ function buildMobsterCafe() {
   addBox(baseWorld, 'cafeBrick', -24.0, 2.5, 49.9, 0.8, 4.6, 7.8, [1, 1, 1], { collide: true, uvTile: 4 });
   addBox(baseWorld, 'cafeBrick', -24.0, 2.5, 62.1, 0.8, 4.6, 7.8, [1, 1, 1], { collide: true, uvTile: 4 });
   addBox(baseWorld, 'solid', -24.0, 4.15, cz, 0.86, 1.3, 4.6, darkTrim); // Entry lintel
-  // Warm illuminated storefront display windows facing Broad St
-  addBox(baseWorld, 'solid', -23.56, 2.25, 50.0, 0.08, 2.2, 5.2, [1.0, 0.86, 0.62], { emissive: 0.48 });
-  addBox(baseWorld, 'solid', -23.56, 2.25, 62.0, 0.08, 2.2, 5.2, [1.0, 0.86, 0.62], { emissive: 0.48 });
+  // Warm mullioned dark-timber storefront display windows facing Broad St (replaces flat yellow box!)
+  for (const wz of [50.0, 62.0]) {
+    addBox(baseWorld, 'solid',        -23.58, 2.25, wz, 0.12, 2.40, 5.45, darkTrim);
+    addBox(baseWorld, 'porticoGlass', -23.54, 2.25, wz, 0.06, 2.12, 5.12, [0.58, 0.44, 0.28], { uvStretch: true, emissive: 0.20 });
+    for (const mz of [-1.7, 0.0, 1.7]) {
+      addBox(baseWorld, 'solid', -23.50, 2.25, wz + mz, 0.08, 2.24, 0.10, darkTrim);
+    }
+    addBox(baseWorld, 'solid', -23.50, 2.55, wz, 0.08, 0.10, 5.20, darkTrim);
+  }
 
   // Classic Striped Crimson & Cream Canvas Awning + Glowing Neon Marquees!
   addBox(baseWorld, 'cafeAwning', -22.3, 3.65, cz, 3.2, 0.34, 17.6, [1, 1, 1], { uvTile: 3.5 });
@@ -2978,12 +3100,12 @@ function buildStreetDetails() {
     addBox(baseWorld, 'solid', mx, 0.86, mz, 0.56, 1.24, 0.54, [0.10, 0.26, 0.58]);
     addBox(baseWorld, 'solid', mx, 1.52, mz, 0.58, 0.18, 0.56, [0.08, 0.20, 0.48]);
   }
-  // Classic NYC Corner Newspaper Dispenser Boxes (Red / Teal / Gold — strictly on sidewalks!)
+  // Classic NYC Corner Newspaper Dispenser Boxes (weathered muted paint — strictly on sidewalks!)
   for (const [nx, nz, rotY] of [[2.8, 45.5, Math.PI/2], [-19.4, 45.5, Math.PI/2], [53.5, 20.2, 0]]) {
-    for (const [off, col] of [[-0.55, [0.78, 0.16, 0.16]], [0, [0.08, 0.42, 0.52]], [0.55, [0.88, 0.66, 0.14]]]) {
+    for (const [off, col] of [[-0.55, [0.52, 0.18, 0.17]], [0, [0.16, 0.30, 0.36]], [0.55, [0.56, 0.46, 0.22]]]) {
       const ox = rotY ? nx : nx + off, oz = rotY ? nz + off : nz;
       addBox(baseWorld, 'solid', ox, 0.78, oz, 0.46, 1.08, 0.44, col, { rotY });
-      addBox(baseWorld, 'solid', ox, 1.02, oz, 0.38, 0.34, 0.46, [0.86, 0.90, 0.94], { rotY });
+      addBox(baseWorld, 'solid', ox, 1.02, oz, 0.38, 0.34, 0.46, [0.68, 0.72, 0.74], { rotY });
     }
   }
   // Classic NYC Cast-Iron & Wood-Slat Sidewalk Benches (Federal Hall & QuantInvests Plaza!)
@@ -3031,11 +3153,30 @@ function buildStreetDetails() {
       addCylinder(baseWorld, 'solid', tx + sgn, 0.56, tz + sgn, 0.04, 0.04, 0.42, 5, [0.16, 0.18, 0.20]);
       addCylinder(baseWorld, 'solid', tx + sgn, 0.56, tz - sgn, 0.04, 0.04, 0.42, 5, [0.16, 0.18, 0.20]);
     }
-    // Tapered trunk + sculpted organic multi-cluster foliage crown (smooth ellipsoids instead of cones!)
-    addCylinder(baseWorld, 'solid', tx, 1.85, tz, 0.15, 0.24, 3.1, 7, [0.34, 0.24, 0.16]);
-    addEllipsoid(baseWorld, 'solid', tx, 4.15, tz, 1.75, 1.45, 1.75, 0, [0.18, 0.35, 0.19], 0, 9, 5);
-    addEllipsoid(baseWorld, 'solid', tx + 0.65, 4.65, tz - 0.45, 1.15, 1.05, 1.15, 0, [0.23, 0.42, 0.22], 0, 8, 5);
-    addEllipsoid(baseWorld, 'solid', tx - 0.60, 4.45, tz + 0.55, 1.10, 0.95, 1.10, 0, [0.16, 0.31, 0.17], 0, 8, 5);
+    // Step 70 (Nano Banana Anti-Cartoon): Naturalistic forked dark-bark trunk + 4 wooden limbs + 9 irregular muted-olive leaf clusters!
+    const bark = [0.24, 0.19, 0.14];
+    addCylinder(baseWorld, 'solid', tx, 1.78, tz, 0.13, 0.25, 3.05, 8, bark);
+    const boughs = [
+      [ 0.95, 4.35,  0.55], [-0.90, 4.45,  0.65],
+      [ 0.65, 4.60, -0.95], [-0.85, 4.25, -0.75]
+    ];
+    for (const [bx, by, bz] of boughs) {
+      addLimbSegment(baseWorld, 'solid', [tx, 2.75, tz], [tx + bx, by, tz + bz], 0.10, 0.045, 6, bark);
+    }
+    const leafClusters = [
+      [ 0.00, 4.35,  0.00, 1.15, 0.90, 1.15, [0.13, 0.21, 0.11]], // Deep inner shadow canopy core
+      [ 0.95, 4.55,  0.55, 1.05, 0.78, 0.98, [0.19, 0.29, 0.14]],
+      [-0.95, 4.65,  0.68, 0.98, 0.76, 1.05, [0.17, 0.26, 0.13]],
+      [ 0.68, 4.95, -0.92, 0.96, 0.80, 0.95, [0.21, 0.31, 0.15]],
+      [-0.85, 4.45, -0.75, 0.92, 0.72, 0.94, [0.15, 0.24, 0.12]],
+      [ 0.15, 5.45,  0.18, 1.05, 0.82, 0.98, [0.23, 0.33, 0.16]], // Sunlit upper crown
+      [-0.45, 5.20, -0.35, 0.86, 0.70, 0.88, [0.18, 0.28, 0.14]],
+      [ 0.45, 3.85,  0.95, 0.76, 0.56, 0.74, [0.16, 0.25, 0.12]],
+      [-0.35, 3.90, -0.92, 0.74, 0.54, 0.72, [0.14, 0.22, 0.11]]
+    ];
+    for (const [lx, ly, lz, rx, ry, rz, lc] of leafClusters) {
+      addEllipsoid(baseWorld, 'solid', tx + lx, ly, tz + lz, rx, ry, rz, (lx + lz) * 1.4, lc, 0, 7, 4);
+    }
   }
 
   // 7. Curbside Wall Street Vehicles are now LIVE DRIVABLE VEHICLES managed by DriveSystem (js/movement.js) & drawn dynamically in js/main.js!
@@ -4016,6 +4157,7 @@ function isModalOpen() {
     (typeof engModal !== 'undefined' && engModal && engModal.classList.contains('open')) ||
     (typeof humanSimModal !== 'undefined' && humanSimModal && humanSimModal.classList.contains('open')) ||
     (typeof cargoModal !== 'undefined' && cargoModal && cargoModal.classList.contains('open')) ||
+    (typeof qiiqModal !== 'undefined' && qiiqModal && qiiqModal.classList.contains('open')) ||
     (typeof pipelineModal !== 'undefined' && pipelineModal && pipelineModal.classList.contains('open')) ||
     (typeof CompanionSystem !== 'undefined' && CompanionSystem.mode === 'ipad') ||
     (typeof StoryDialogue !== 'undefined' && StoryDialogue.open)
@@ -4031,6 +4173,7 @@ function closeAllModals(except) {
   if (except !== 'eng' && typeof engModal !== 'undefined' && engModal && engModal.classList.contains('open')) engModal.classList.remove('open');
   if (except !== 'humansim' && typeof humanSimModal !== 'undefined' && humanSimModal && humanSimModal.classList.contains('open')) toggleHumanSimModal(false);
   if (except !== 'cargo' && typeof cargoModal !== 'undefined' && cargoModal && cargoModal.classList.contains('open')) toggleCargoModal(false);
+  if (except !== 'qiiq' && typeof qiiqModal !== 'undefined' && qiiqModal && qiiqModal.classList.contains('open')) toggleQIIQModal(false);
   if (except !== 'pipeline' && typeof pipelineModal !== 'undefined' && pipelineModal && pipelineModal.classList.contains('open')) togglePipelineModal(false);
   if (except !== 'companion' && typeof CompanionSystem !== 'undefined' && CompanionSystem.mode === 'ipad') CompanionSystem.setMode('minimized');
   if (except !== 'story' && typeof StoryDialogue !== 'undefined' && StoryDialogue.open) StoryDialogue.close();

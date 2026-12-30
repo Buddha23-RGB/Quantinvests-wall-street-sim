@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>QuantInvests // Wall Street 3D Survival &amp; Hedge Fund Game</title>
-  <link rel="stylesheet" href="styles.css?v=73" />
+  <link rel="stylesheet" href="styles.css?v=81" />
 </head>
 <body>
   <canvas id="gl"></canvas>
@@ -93,6 +93,7 @@
       </div>
       <div class="row">
         <button id="btn-fish" class="btn btn-sm" style="background:#0c4a6e; border-color:#38bdf8; color:#e0f2fe;" title="Cast Handmade Fishing Rod near Battery Harbor, piers, or RHIB [Y]">🎣 Fish [Y]</button>
+        <button id="btn-qiiq" class="btn btn-sm" style="background:#0b1f3a; border-color:#00f2fe; color:#cffafe;" title="Open QIIQ (QuantInvests IQ) Mining, Flash Store &amp; Rig Forge [Q]">◈ QIIQ [Q]</button>
         <button id="btn-weather" class="btn btn-sm" style="background:#163044; border-color:#38bdf8; color:#e0f2fe;" title="Cycle Dynamic Manhattan Weather Overlay (Clear / Rain / Winter Snow)">⛅ Clear</button>
         <button id="btn-reset-hero" class="btn btn-sm">Hero 3/4</button>
         <button id="btn-reset-mon" class="btn btn-sm" title="Respawn crates, keycards, fuses, scientists and lock doors">Reset</button>
@@ -173,6 +174,7 @@
       <button class="jump-btn" data-spot="qiHQ" style="border-color:rgba(0,242,254,0.45); background:rgba(0,242,254,0.09);"><span style="color:#cffafe;">QuantInvests.com HQ</span><span class="jump-tag" style="background:#00f2fe;color:#070b14;">MY FUND</span></button>
       <button class="jump-btn" data-spot="qiHQ2F" style="border-color:rgba(245,200,65,0.48); background:rgba(245,200,65,0.09);"><span style="color:#fef3c7;">HQ 2F Glass Catwalk</span><span class="jump-tag" style="background:#f5c841;color:#070b14;">2F FLOOR</span></button>
       <button class="jump-btn" data-spot="qiHQ3F" style="border-color:rgba(0,230,118,0.58); background:rgba(0,230,118,0.12);"><span style="color:#bbf7d0;">HQ 3F Engineering Floor</span><span class="jump-tag" style="background:#00e676;color:#070b14;">3F LINUX</span></button>
+      <button class="jump-btn" data-spot="qiHQ4F" style="border-color:rgba(0,242,254,0.62); background:rgba(0,242,254,0.13);"><span style="color:#cffafe;">HQ 4F QIIQ Mining Floor</span><span class="jump-tag" style="background:#00f2fe;color:#070b14;">4F QIIQ</span></button>
       <button class="jump-btn" data-spot="hwLab" style="border-color:rgba(0,230,118,0.52); background:rgba(0,230,118,0.10);"><span style="color:#d1fae5;">AI Hardware Workbench</span><span class="jump-tag" style="background:#00e676;color:#070b14;">LAB [E]</span></button>
       <button class="jump-btn" data-spot="pipelineWall" style="border-color:rgba(168,85,247,0.5); background:rgba(168,85,247,0.12);"><span style="color:#e9d5ff;">HQ Pipeline Wall Screen</span><span class="jump-tag" style="background:#a855f7;color:#fff;">2D/3D [P]</span></button>
       <button class="jump-btn" data-spot="cafe" style="border-color:rgba(255,77,90,0.55); background:rgba(122,24,34,0.28);"><span style="color:#ffe4e6;">Café Bellini (Mobsters)</span><span class="jump-tag" style="background:#e63946;color:#fff;">STORY</span></button>
@@ -215,6 +217,7 @@
     <div id="slot-fiber" class="inv-slot" data-item="fiber" title="Click to inspect in Briefcase [Tab]">Fiber: 0</div>
     <div id="slot-signal" class="inv-slot signal" data-item="signals" title="Click to inspect in Briefcase [Tab]">Signal: 1</div>
     <div id="slot-lgf" class="inv-slot lgf" data-item="lgf" title="Click to inspect in Briefcase [Tab]">LGF: 150</div>
+    <div id="slot-qiiq" class="inv-slot" style="border-color:#00f2fe; color:#cffafe; background:rgba(8,40,62,0.75); cursor:pointer;" title="Click to open QIIQ Mining, Store &amp; Forge [Q]" onclick="if(typeof toggleQIIQModal==='function')toggleQIIQModal(true);">◈ 32.5 QIIQ</div>
   </div>
 
   <div id="crosshair"></div>
@@ -1335,14 +1338,52 @@ out body; >; out skel qt;</textarea>
     </div>
   </div>
 
+  <!-- Step 67: QIIQ (QuantInvests IQ) Simulated Compute Mining, Flash Store & Rig Forge Modal ([Q]) -->
+  <div id="qiiq-modal">
+    <div id="qiiq-card">
+      <div class="qiiq-hdr">
+        <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+          <span class="qiiq-logo">◈ QIIQ</span>
+          <div>
+            <div style="font-size:15px; font-weight:900; color:#f8fafc; letter-spacing:0.7px;">QUANTINVESTS IQ // COMPUTE MINING, STORE &amp; FORGE</div>
+            <div style="font-size:10px; color:#7dd3fc; font-family:monospace;">100% Offline Simulated Economy • Monetization-Ready Wallet &amp; Ledger • 4F Mining Floor</div>
+          </div>
+        </div>
+        <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
+          <button id="qiiq-jump-4f" class="btn btn-sm" style="background:#083344; border-color:#00f2fe; color:#cffafe;">🏗️ Jump to 4F Racks</button>
+          <button id="qiiq-close" class="btn btn-sm">Close [ESC]</button>
+        </div>
+      </div>
+
+      <div class="qiiq-top-stats">
+        <div><span class="qiiq-sk">TOKEN</span><b id="qiiq-bal-lbl" style="color:#00f2fe;">32.50 QIIQ</b></div>
+        <div><span class="qiiq-sk">SEASON</span><b id="qiiq-qst-lbl" style="color:#4ade80;">120 QST</b></div>
+        <div><span class="qiiq-sk">COMPUTE</span><b id="qiiq-pwr-lbl" style="color:#c084fc;">0 TH/s</b></div>
+        <div><span class="qiiq-sk">COOLANT</span><b id="qiiq-cryo-lbl" style="color:#4ade80;">94% CRYO</b></div>
+      </div>
+
+      <div class="qiiq-layout">
+        <div class="qiiq-rail">
+          <button class="qiiq-nav-btn active" data-qtab="mining">⛏️ Mining &amp; Split</button>
+          <button class="qiiq-nav-btn" data-qtab="arcade">🕹️ 4F Arcade</button>
+          <button class="qiiq-nav-btn" data-qtab="store">🛒 Flash Store</button>
+          <button class="qiiq-nav-btn" data-qtab="forge">🔥 Rig Forge</button>
+          <button class="qiiq-nav-btn" data-qtab="racks">🏗️ 4F Racks (8)</button>
+          <button class="qiiq-nav-btn" data-qtab="ledger">📒 Ledger &amp; Plan</button>
+        </div>
+        <div id="qiiq-body" class="qiiq-body"></div>
+      </div>
+    </div>
+  </div>
+
   <!-- Modular Zero-CDN Standalone 3D Game Scripts (works on file:// and http://) -->
-  <script src="js/graphics.js?v=79"></script>
-  <script src="js/world.js?v=79"></script>
-  <script src="js/movement.js?v=69"></script>
-  <script src="js/curriculum.js?v=67"></script>
-  <script src="js/story.js?v=79"></script>
+  <script src="js/graphics.js?v=83"></script>
+  <script src="js/world.js?v=83"></script>
+  <script src="js/movement.js?v=83"></script>
+  <script src="js/curriculum.js?v=82"></script>
+  <script src="js/story.js?v=81"></script>
   <script src="js/pipeline.js?v=68"></script>
-  <script src="js/companion.js?v=72"></script>
-  <script src="js/main.js?v=79"></script>
+  <script src="js/companion.js?v=83"></script>
+  <script src="js/main.js?v=83"></script>
 </body>
 </html>

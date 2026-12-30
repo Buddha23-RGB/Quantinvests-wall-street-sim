@@ -31,6 +31,21 @@ document.addEventListener('keydown', e => {
   if (e.code === 'KeyP') { e.preventDefault(); togglePipelineModal(); return; }
   if (e.code === 'KeyJ') { e.preventDefault(); if (typeof StoryDialogue !== 'undefined') StoryDialogue.toggleJournal(); return; }
   if (e.code === 'KeyO') { e.preventDefault(); if (typeof toggleHumanSimModal === 'function') toggleHumanSimModal(); return; }
+  if (e.code === 'KeyQ' && !(typeof DriveSystem !== 'undefined' && DriveSystem.activeCar && DriveSystem.activeCar.category === 'air')) {
+    e.preventDefault();
+    if (typeof toggleQIIQModal === 'function') toggleQIIQModal();
+    return;
+  }
+  if (typeof QIIQSystem !== 'undefined' && QIIQSystem.open && QIIQSystem.tab === 'arcade' && typeof QIIQArcade !== 'undefined') {
+    if (e.code === 'Space' || e.code === 'ArrowUp' || e.code === 'KeyW') {
+      e.preventDefault();
+      if (QIIQArcade.running) QIIQArcade.flap();
+      else QIIQArcade.start(QIIQArcade.game);
+      return;
+    }
+    if (e.code === 'ArrowLeft' || e.code === 'KeyA') { e.preventDefault(); QIIQArcade.keysHeld.left = true; return; }
+    if (e.code === 'ArrowRight' || e.code === 'KeyD') { e.preventDefault(); QIIQArcade.keysHeld.right = true; return; }
+  }
   if (isModalOpen()) return;
   if (e.code === 'KeyF') { player.actionKick = 1.0; NPCSystem.fireEMP(); return; }
   if (e.code === 'KeyH') {
@@ -54,7 +69,13 @@ document.addEventListener('keydown', e => {
   }
   keys[e.code] = true;
 });
-document.addEventListener('keyup', e => { keys[e.code] = false; });
+document.addEventListener('keyup', e => {
+  keys[e.code] = false;
+  if (typeof QIIQArcade !== 'undefined') {
+    if (e.code === 'ArrowLeft' || e.code === 'KeyA') QIIQArcade.keysHeld.left = false;
+    if (e.code === 'ArrowRight' || e.code === 'KeyD') QIIQArcade.keysHeld.right = false;
+  }
+});
 window.addEventListener('blur', () => clearHeldKeys());
 
 
@@ -800,17 +821,17 @@ function drawVehicleInterior(car, timeSec) {
     }
     // Driver's Left & Right Hands & Forearms physically gripping the wheel at 9-and-3 (Adapts to NS-5 Android Chassis!)
     const isAndrDrv = (typeof SurvivalSystem !== 'undefined' && SurvivalSystem.getGear && SurvivalSystem.getGear().isAndroid);
-    const drvSleeve = isAndrDrv ? [0.85, 0.91, 0.97] : [0.24, 0.28, 0.23];
-    const drvHand   = isAndrDrv ? [0.64, 0.70, 0.78] : glove;
-    const drvKnuck  = isAndrDrv ? [0.85, 0.91, 0.97] : skin;
+    const drvSleeve = isAndrDrv ? [0.62, 0.66, 0.70] : [0.22, 0.25, 0.21];
+    const drvHand   = isAndrDrv ? [0.20, 0.23, 0.27] : glove;
+    const drvKnuck  = isAndrDrv ? [0.66, 0.70, 0.74] : skin;
     const lGrip = swPt(wheelAngle + 0.10, swRad);         // Left side (+lx)
     const rGrip = swPt(wheelAngle + Math.PI - 0.10, swRad); // Right side (-lx)
-    addLimbSegment(cabG, 'solid', wp3(swX + 0.34, swY - 0.26, swZ - 0.24), lGrip, 0.042, 0.032, 7, drvSleeve, isAndrDrv ? 0.14 : 0);
-    addLimbSegment(cabG, 'solid', wp3(swX - 0.34, swY - 0.26, swZ - 0.24), rGrip, 0.042, 0.032, 7, drvSleeve, isAndrDrv ? 0.14 : 0);
-    addEllipsoid(cabG, 'solid', lGrip[0], lGrip[1], lGrip[2], 0.036, 0.034, 0.040, car.yaw, drvHand, isAndrDrv ? 0.06 : 0, 7, 4);
-    addEllipsoid(cabG, 'solid', rGrip[0], rGrip[1], rGrip[2], 0.036, 0.034, 0.040, car.yaw, drvHand, isAndrDrv ? 0.06 : 0, 7, 4);
-    addEllipsoid(cabG, 'solid', lGrip[0], lGrip[1] + 0.015, lGrip[2], 0.022, 0.018, 0.022, car.yaw, drvKnuck, isAndrDrv ? 0.14 : 0, 6, 3);
-    addEllipsoid(cabG, 'solid', rGrip[0], rGrip[1] + 0.015, rGrip[2], 0.022, 0.018, 0.022, car.yaw, drvKnuck, isAndrDrv ? 0.14 : 0, 6, 3);
+    addLimbSegment(cabG, 'solid', wp3(swX + 0.34, swY - 0.26, swZ - 0.24), lGrip, 0.042, 0.032, 7, drvSleeve, 0);
+    addLimbSegment(cabG, 'solid', wp3(swX - 0.34, swY - 0.26, swZ - 0.24), rGrip, 0.042, 0.032, 7, drvSleeve, 0);
+    addEllipsoid(cabG, 'solid', lGrip[0], lGrip[1], lGrip[2], 0.036, 0.034, 0.040, car.yaw, drvHand, 0, 7, 4);
+    addEllipsoid(cabG, 'solid', rGrip[0], rGrip[1], rGrip[2], 0.036, 0.034, 0.040, car.yaw, drvHand, 0, 7, 4);
+    addEllipsoid(cabG, 'solid', lGrip[0], lGrip[1] + 0.015, lGrip[2], 0.022, 0.018, 0.022, car.yaw, drvKnuck, 0, 6, 3);
+    addEllipsoid(cabG, 'solid', rGrip[0], rGrip[1] + 0.015, rGrip[2], 0.022, 0.018, 0.022, car.yaw, drvKnuck, 0, 6, 3);
   }
 
   // 5. Angled A-Pillars, Roof Headliner, Suspended Rearview Mirror, Side Doors, Wing Mirrors & Passenger Seat!
@@ -887,13 +908,13 @@ function drawFPSViewmodel(camPos, activeYaw, pitch, timeSec, ms) {
     pushQ(vm, pt(-hw,-hh,-hd), pt(hw,-hh,-hd), pt(hw,-hh,hd), pt(-hw,-hh,hd), rn(0,-1,0), [0,0],[1,0],[1,1],[0,1], col, em);
   };
 
-  // Sculpted anatomical hand helper — switches seamlessly to sleek NS-5 Positronic Android pearlescent armor & chrome joints!
+  // Step 70 (Nano Banana Anti-Cartoon): Satin Brushed-Titanium / Ceramic Plates over Dark Carbon-Weave Palm & Gunmetal Joints!
   const isAndroidVM = (typeof SurvivalSystem !== 'undefined' && SurvivalSystem.getGear && SurvivalSystem.getGear().isAndroid);
-  const sleeve = isAndroidVM ? [0.85, 0.91, 0.97] : [0.24, 0.28, 0.23];
-  const cuff   = isAndroidVM ? [0.16, 0.19, 0.23] : [0.15, 0.16, 0.18];
-  const glove  = isAndroidVM ? [0.64, 0.70, 0.78] : [0.15, 0.14, 0.14];
-  const skin   = isAndroidVM ? [0.86, 0.92, 0.98] : [0.78, 0.61, 0.49];
-  const vmEm   = isAndroidVM ? 0.14 : 0.0;
+  const sleeve = isAndroidVM ? [0.64, 0.68, 0.72] : [0.22, 0.25, 0.21];
+  const cuff   = isAndroidVM ? [0.13, 0.15, 0.19] : [0.14, 0.15, 0.17];
+  const glove  = isAndroidVM ? [0.19, 0.22, 0.26] : [0.14, 0.13, 0.13];
+  const skin   = isAndroidVM ? [0.68, 0.72, 0.76] : [0.74, 0.57, 0.45];
+  const vmEm   = 0.0;
   const drawGlovedHand = (wx, wy, wz, sideSign, gripTight = 0.0) => {
     // sideSign: -1 for Left Hand, +1 for Right Hand
     const wrist = camPt(wx, wy, wz);
@@ -948,30 +969,33 @@ function drawFPSViewmodel(camPos, activeYaw, pitch, timeSec, ms) {
   const rWrist = camPt(rxOff - 0.01, ryOff + 0.01, rzOff + 0.05);
   addLimbSegment(vmG, 'solid', rElbow, rCuff, 0.068, 0.056, 10, sleeve, vmEm);
   addLimbSegment(vmG, 'solid', rCuff, rWrist, 0.058, 0.047, 10, cuff);
-  // Glowing Cyan Tactical Watch Strip wrapped cleanly around the right wrist!
-  addLimbSegment(vmG, 'solid', rWatch, rWrist, 0.052, 0.051, 10, [0.00, 0.95, 1.00], 0.9);
+  // Restrained Tactical Wrist Telemetry Band wrapped cleanly around the right wrist!
+  addLimbSegment(vmG, 'solid', rWatch, rWrist, 0.052, 0.051, 10, [0.14, 0.68, 0.78], 0.52);
   drawGlovedHand(rxOff - 0.01, ryOff + 0.01, rzOff + 0.05, 1, 0.85);
 
-  // Held Item: Compact QuantInvests AI Companion Mini-Tablet (live holographic AgentFace glass screen!) + Keycard Clip
-  const cardCol = ms.inv.red ? [1.0, 0.24, 0.18] : ms.inv.blue ? [0.22, 0.66, 1.0] : ms.inv.green ? [0.22, 0.95, 0.42] : null;
+  // Step 70 (Nano Banana Anti-Cartoon): Ruggedized Matte-Obsidian Tactical AI Tablet Chassis + Corner Bumpers (zero blinding cyan bezel!)
+  const cardCol = ms.inv.red ? [0.88, 0.22, 0.18] : ms.inv.blue ? [0.22, 0.58, 0.88] : ms.inv.green ? [0.22, 0.78, 0.38] : null;
   const padX = rxOff - 0.015, padY = ryOff + 0.095, padZ = rzOff + 0.23;
-  // Sleek anodized obsidian iPad Mini aluminum chassis + glowing Electric Cyan perimeter trim
-  addCamBox(padX, padY, padZ, 0.165, 0.195, 0.016, [0.10, 0.13, 0.18]);
-  addCamBox(padX, padY, padZ - 0.006, 0.172, 0.202, 0.006, [0.00, 0.95, 1.00], 0.55);
-  // Top-right NVDA GPU Link status LED on iPad bezel
-  addCamBox(padX + 0.060, padY + 0.088, padZ - 0.0115, 0.024, 0.008, 0.004, ms.inv.gpu > 0 ? [0.00, 0.90, 0.46] : [0.66, 0.33, 0.97], 0.95);
+  // Heavy anodized dark-graphite armor shell + brushed gunmetal inner frame + 4 corner shock bumpers
+  addCamBox(padX, padY, padZ, 0.172, 0.204, 0.018, [0.09, 0.11, 0.14]);
+  addCamBox(padX, padY, padZ - 0.006, 0.162, 0.192, 0.006, [0.18, 0.22, 0.27]);
+  for (const bx of [-0.084, 0.084]) for (const by of [-0.099, 0.099]) {
+    addCamBox(padX + bx, padY + by, padZ - 0.002, 0.018, 0.018, 0.022, [0.14, 0.17, 0.21]);
+  }
+  // Subtle top-right NVDA GPU Link status LED on rugged tablet bezel
+  addCamBox(padX + 0.058, padY + 0.089, padZ - 0.0115, 0.022, 0.007, 0.004, ms.inv.gpu > 0 ? [0.12, 0.82, 0.46] : [0.56, 0.34, 0.82], 0.82);
   // If holding a Security Keycard, clip it visibly on the upper-left corner of the tablet!
   if (cardCol) {
     addCamBox(padX - 0.064, padY + 0.100, padZ + 0.004, 0.066, 0.044, 0.010, [0.08, 0.10, 0.14]);
-    addCamBox(padX - 0.064, padY + 0.100, padZ - 0.002, 0.055, 0.032, 0.006, cardCol, 0.95);
+    addCamBox(padX - 0.064, padY + 0.100, padZ - 0.002, 0.055, 0.032, 0.006, cardCol, 0.72);
   }
 
-  // Live Textured iPad Glass Display Quad facing the player (TEX.ipadScreen: AgentFace + Waveform + Hint!)
+  // Live Textured iPad Glass Display Quad facing the player (TEX.ipadScreen: Restrained Tactical HUD Glass!)
   const scr = [];
   {
-    const sw = 0.145 * 0.5, sh = 0.174 * 0.5, sz = padZ - 0.011;
+    const sw = 0.144 * 0.5, sh = 0.172 * 0.5, sz = padZ - 0.011;
     const ptS = (lx, ly) => camPt(padX + lx, padY + ly, sz);
-    pushQ(scr, ptS(-sw, -sh), ptS(sw, -sh), ptS(sw, sh), ptS(-sw, sh), [-fx, -fy, -fz], [0, 0], [1, 0], [1, 1], [0, 1], [1, 1, 1], 0.92);
+    pushQ(scr, ptS(-sw, -sh), ptS(sw, -sh), ptS(sw, sh), ptS(-sw, sh), [-fx, -fy, -fz], [0, 0], [1, 0], [1, 1], [0, 1], [0.94, 0.97, 1.0], 0.76);
   }
 
   if (vm.length) {
@@ -1093,6 +1117,8 @@ function frame(now) {
   gl.uniform1f(loc.uFogDensity, p.fogDensity); gl.uniform1f(loc.uNightFactor, p.night);
   gl.uniform1f(loc.uTime, timeSec);
   if (loc.uWeatherWet) gl.uniform1f(loc.uWeatherWet, activeWeather === 'rain' ? 1.0 : (activeWeather === 'snow' ? -1.0 : 0.0));
+  if (loc.uModelPosYaw) gl.uniform4f(loc.uModelPosYaw, 0, 0, 0, 0);
+  if (loc.uQiiqPulse) gl.uniform1f(loc.uQiiqPulse, 1.0);
   gl.uniform1i(loc.uTex, 0);
 
   for (const d of baseDraws) bindDraw(d.buf, d.tex, d.count, 1.0);
@@ -1109,6 +1135,30 @@ function frame(now) {
     for (const d of QuantHQSystem.drawsTop) bindDraw(d.buf, d.tex, d.count, 1.0);
   }
   if (showRustProps) for (const d of rustDraws) bindDraw(d.buf, d.tex, d.count, 1.0);
+
+  // Step 68: Cached Static GPU Meshes for 4F QIIQ Beveled Sculpture (uModelPosYaw + Fresnel Rim) & 4F Mounted Rigs!
+  {
+    const camDistHQ = Math.hypot(camPos[0] - 40.0, camPos[2] - 55.0);
+    if (camDistHQ < 115 && (camMode !== 'fps' || player.footY >= 11.5 || camDistHQ < 42)) {
+      const qSys = typeof QIIQSystem !== 'undefined' ? QIIQSystem : null;
+      if (qSys && qSys.getRigDraws) {
+        const rDraws = qSys.getRigDraws();
+        for (const d of rDraws) bindDraw(d.buf, d.tex, d.count, 1.0);
+      }
+      if (typeof getQIIQStatueDraws === 'function') {
+        const sDraws = getQIIQStatueDraws();
+        if (sDraws && sDraws.length) {
+          const spinSpd = 0.55 + (qSys ? qSys.statueSpinBoost : 0);
+          const pulse = 1.08 + 0.24 * (0.5 + 0.5 * Math.sin(timeSec * 3.4)) + (qSys ? Math.min(0.65, qSys.statueSpinBoost * 0.22) : 0);
+          if (loc.uModelPosYaw) gl.uniform4f(loc.uModelPosYaw, 40.0, 14.50, 54.2, timeSec * spinSpd);
+          if (loc.uQiiqPulse) gl.uniform1f(loc.uQiiqPulse, pulse);
+          for (const d of sDraws) bindDraw(d.buf, d.tex, d.count, 1.0);
+          if (loc.uModelPosYaw) gl.uniform4f(loc.uModelPosYaw, 0, 0, 0, 0);
+          if (loc.uQiiqPulse) gl.uniform1f(loc.uQiiqPulse, 1.0);
+        }
+      }
+    }
+  }
 
   // Dynamic Monument Entities (Doors, LEDs, Pickups, Chinook Crate, Loot Crates)
   const dyn = [], dynG = { solid: dyn };
@@ -1300,6 +1350,37 @@ function frame(now) {
     const hover = Math.sin(now * 0.003) * 0.35;
     addBox(dynG, 'solid', 40.0, 3.2 + hover, 55.5, 1.7, 1.7, 1.7, [0.00, 0.95, 1.00], { rotY: now * 0.0018, emissive: 1.0 });
     addCylinder(dynG, 'solid', 40.0, 1.0, 55.5, 1.4, 1.8, 1.0, 10, [0.06, 0.09, 0.15]);
+  }
+
+  // Step 67 + 68: 4F QIIQ Dynamic LED Strips & Cooling Fans ONLY (chassis & beveled sculpture are static GPU cached!)
+  {
+    const camDistHQ = Math.hypot(camPos[0] - 40.0, camPos[2] - 55.0);
+    if (camDistHQ < 95 && (camMode !== 'fps' || player.footY >= 11.5 || camDistHQ < 40)) {
+      const qSys = typeof QIIQSystem !== 'undefined' ? QIIQSystem : null;
+      if (qSys && qSys.rigs.length) {
+        const mineY = 14.0;
+        const slotIdx = new Array(8).fill(0);
+        for (const r of qSys.rigs) {
+          if (r.rack < 0 || r.rack >= 8) continue;
+          const bay = slotIdx[r.rack]++;
+          if (bay >= 4) continue;
+          const isWest = r.rack < 4;
+          const bi = isWest ? r.rack : (r.rack - 4);
+          const rx = isWest ? 32.4 : 47.6;
+          const inSign = isWest ? 1 : -1;
+          const bz = 51.5 + bi * 3.0;
+          const by = mineY + 0.64 + bay * 0.58;
+          const rarObj = QIIQ_RARITIES[Math.max(0, Math.min(4, r.rarity || 0))];
+          const pulse = qSys.cryo > 25 ? (0.85 + 0.15 * Math.sin(timeSec * 4.2 + r.uid * 1.3)) : 0.25;
+          // Pulsing rarity LED face strip + CRYO status LED + dual cooling fan hubs (zero static chassis overhead!)
+          addBox(dynG, 'solid', rx + inSign * 0.60, by + 0.11, bz, 0.04, 0.05, 1.38, rarObj.rgb, { emissive: pulse });
+          addBox(dynG, 'solid', rx + inSign * 0.60, by - 0.11, bz, 0.04, 0.04, 1.38, qSys.cryo > 25 ? [0.00, 0.92, 1.00] : [1.0, 0.22, 0.18], { emissive: pulse });
+          for (const fz of [-0.40, 0.40]) {
+            addCylinder(dynG, 'solid', rx + inSign * 0.60, by, bz + fz, 0.11, 0.11, 0.04, 6, rarObj.rgb, pulse);
+          }
+        }
+      }
+    }
   }
 
   // Floating Glowing Pickups (Fuses, Keycards, Tensor GPUs & Fiber Relays)
@@ -1615,7 +1696,7 @@ function frame(now) {
   if (typeof PowerGridSystem !== 'undefined') {
     const pg = PowerGridSystem;
     const hqTier = typeof QuantHQSystem !== 'undefined' ? QuantHQSystem.getTier() : 1;
-    const roofY = hqTier === 1 ? 14.85 : (hqTier === 2 ? 27.85 : (hqTier === 3 ? 61.9 : 88.0));
+    const roofY = hqTier === 1 ? 20.0 : (hqTier === 2 ? 33.15 : (hqTier === 3 ? 67.1 : 93.2));
     // 1. Rooftop Large Solar Panels (20 rW each) mounted along QuantInvests HQ roof edge!
     for (let i = 0; i < pg.solar; i++) {
       const sx = 32.5 + i * 5.0, sz = 49.0;
@@ -1823,6 +1904,7 @@ function frame(now) {
   MarketEventSystem.tick(dt);
   if (typeof WorldEventSystem !== 'undefined') WorldEventSystem.tick(dt, timeSec);
   QuantHQSystem.tick(dt);
+  if (typeof QIIQSystem !== 'undefined') QIIQSystem.tick(dt);
   if (typeof MissionSystem !== 'undefined') MissionSystem.tick();
   if (typeof CompanionSystem !== 'undefined') CompanionSystem.tick(dt, timeSec);
   SaveSystem.tick(dt);
@@ -1835,12 +1917,14 @@ function frame(now) {
     if (rx > 4.8 && rx < 23.2 && rz > 75.8 && rz < 96.2 && player.footY >= 12.0 && player.footY < 19.5) {
       roomName = '40 BROAD ST — MY APARTMENT (LOFT 4B) • OVERLOOKING HQ & FED RESERVE';
     }
-    else if (rx > 27 && rx < 53 && rz > 43 && rz < 67 && player.footY >= 0 && player.footY < 14.2) {
-      roomName = player.footY >= 8.2
-        ? 'QUANTINVESTS.COM HQ — 3F LINUX & SYSTEMS ENGINEERING FLOOR'
-        : (player.footY >= 3.5
-          ? 'QUANTINVESTS.COM HQ — 2F GLASS CATWALK & TRADING GALLERY'
-          : `QUANTINVESTS.COM HQ — ${QuantHQSystem.built.aiCore ? 'AI AUTONOMOUS CORE ONLINE' : '1F EXECUTIVE TRADING FLOOR'}`);
+    else if (rx > 27 && rx < 53 && rz > 43 && rz < 67 && player.footY >= 0 && player.footY < 19.8) {
+      roomName = player.footY >= 12.8
+        ? 'QUANTINVESTS.COM HQ — 4F QIIQ COMPUTE MINING & FORGE FLOOR'
+        : (player.footY >= 8.2
+          ? 'QUANTINVESTS.COM HQ — 3F LINUX & SYSTEMS ENGINEERING FLOOR'
+          : (player.footY >= 3.5
+            ? 'QUANTINVESTS.COM HQ — 2F GLASS CATWALK & TRADING GALLERY'
+            : `QUANTINVESTS.COM HQ — ${QuantHQSystem.built.aiCore ? 'AI AUTONOMOUS CORE ONLINE' : '1F EXECUTIVE TRADING FLOOR'}`));
       if (typeof MissionSystem !== 'undefined') MissionSystem.markFlag('visitedHQ');
     }
     else if (rx > -44.5 && rx < -23.5 && rz > 45.5 && rz < 66.5 && player.footY >= 0 && player.footY < 6) {
@@ -2083,7 +2167,7 @@ function frame(now) {
         }
         const elDist = Math.hypot(33.8 - player.x, 45.6 - player.z);
         if (elDist <= 12) {
-          projTag(33.8, 2.0, 45.6, elDist, true, elDist < 3.0, '3F LINUX ENGINEERING ELEVATOR', 'TO RIDE UP');
+          projTag(33.8, 2.0, 45.6, elDist, true, elDist < 3.0, '3F LINUX / 4F QIIQ ELEVATOR', 'TO RIDE UP');
         }
       }
       if (player.footY >= 8.0 && player.footY < 14.0 && player.x > 26 && player.x < 54 && player.z > 42 && player.z < 68) {
@@ -2190,6 +2274,8 @@ function upgradeStaticHotkeys() {
 
 const plBtn = document.getElementById('btn-pipeline');
 if (plBtn) plBtn.onclick = () => togglePipelineModal(true);
+const qiiqBtn = document.getElementById('btn-qiiq');
+if (qiiqBtn) qiiqBtn.onclick = () => toggleQIIQModal(true);
 const restoredSave = SaveSystem.load();
 setMode(camMode);
 MonumentSystem.syncUI();

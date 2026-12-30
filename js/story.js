@@ -221,14 +221,17 @@ function getInteractable() {
     consider(40.0, 61.4, 0.35, { type: 'pipeline-wall', label: 'ENTER QUANTINVESTS 2D / 3D PIPELINE MAP SCREEN [P]' });
   }
 
-  // 10B-2. QuantInvests HQ 1F <-> 3F Express Glass Elevator & 3F Linux Systems Engineering Floor Consoles (Y = 9.0m)!
+  // 10B-2. QuantInvests HQ 1F <-> 3F <-> 4F Express Glass Elevator, 3F Linux Floor & 4F QIIQ Mining Floor!
   if (Math.hypot(px - 33.8, pz - 45.6) < 3.0 && Math.abs(py - 0.5) < 2.0) {
     consider(33.8, 45.6, 0.45, { type: 'hq-elev-up', label: 'RIDE EXPRESS ELEVATOR UP → 3F LINUX ENGINEERING FLOOR [E]' });
   }
   if (Math.hypot(px - 33.8, pz - 45.6) < 3.0 && Math.abs(py - 9.0) < 2.2) {
+    consider(33.8, 45.6, 0.45, { type: 'hq-elev-4f', label: 'RIDE EXPRESS ELEVATOR UP → 4F QIIQ MINING FLOOR [E]' });
+  }
+  if (Math.hypot(px - 33.8, pz - 45.6) < 3.0 && Math.abs(py - 14.0) < 2.2) {
     consider(33.8, 45.6, 0.45, { type: 'hq-elev-down', label: 'RIDE EXPRESS ELEVATOR DOWN → 1F HQ TRADING FLOOR [E]' });
   }
-  if (py >= 7.8 && py < 14.0) {
+  if (py >= 7.8 && py < 12.6) {
     if (Math.hypot(px - 40.0, pz - 52.0) < 3.8) {
       consider(40.0, 52.0, 0.65, { type: 'eng-hub', label: 'OPEN 3F LINUX ENGINEERING TERMINAL & TASKS [E]' });
     }
@@ -240,6 +243,18 @@ function getInteractable() {
     }
     if (Math.hypot(px - 45.3, pz - 56.5) < 3.8) {
       consider(45.3, 56.5, 0.60, { type: 'eng-ops', label: 'OPEN 3F LINUX PRODUCTION OPS & 20-COMMAND GUIDE [E]' });
+    }
+  }
+  // 10B-3. 4F QIIQ (QuantInvests IQ) Mining Floor Consoles & Hero 3D Sculpture (Y = 14.0m)
+  if (py >= 12.6 && py < 19.5 && px > 26.8 && px < 53.2 && pz > 42.8 && pz < 67.2) {
+    if (Math.hypot(px - 40.0, pz - 49.8) < 3.6) {
+      consider(40.0, 49.8, 0.72, { type: 'qiiq-hub', label: 'OPEN QIIQ MINING & POWER ALLOCATION TERMINAL [E]' });
+    }
+    if (Math.hypot(px - 40.0, pz - 61.8) < 3.6) {
+      consider(40.0, 61.8, 0.72, { type: 'qiiq-forge', label: 'OPEN QIIQ RIG FORGE & CRYO COOLANT CONSOLE [E]' });
+    }
+    if (Math.hypot(px - 40.0, pz - 54.2) < 3.8) {
+      consider(40.0, 54.2, 0.60, { type: 'qiiq-statue', label: 'PULSE 3D QIIQ SCULPTURE (+CALIBRATION HASH BURST) [E]' });
     }
   }
 
@@ -487,8 +502,16 @@ function doInteract() {
     if (typeof togglePipelineModal === 'function') togglePipelineModal(true);
   } else if (t.type === 'hq-elev-up') {
     rideElevator(35.8, 9.0, 46.8, Math.PI, 'QUANTINVESTS HQ — 3F LINUX ENGINEERING FLOOR');
+  } else if (t.type === 'hq-elev-4f') {
+    rideElevator(35.8, 14.0, 46.8, Math.PI, 'QUANTINVESTS HQ — 4F QIIQ MINING FLOOR');
   } else if (t.type === 'hq-elev-down') {
     rideElevator(36.0, 0.5, 46.5, Math.PI, 'QUANTINVESTS HQ — 1F TRADING FLOOR');
+  } else if (t.type === 'qiiq-hub') {
+    if (typeof QIIQSystem !== 'undefined') QIIQSystem.toggle(true, 'mining');
+  } else if (t.type === 'qiiq-forge') {
+    if (typeof QIIQSystem !== 'undefined') QIIQSystem.toggle(true, 'forge');
+  } else if (t.type === 'qiiq-statue') {
+    if (typeof QIIQSystem !== 'undefined') QIIQSystem.triggerCalibrationBurst();
   } else if (t.type === 'eng-hub' || t.type === 'eng-bash') {
     if (typeof EngFloorSystem !== 'undefined') EngFloorSystem.open('term');
   } else if (t.type === 'eng-fs') {
@@ -585,6 +608,7 @@ function doInteract() {
     const bonusTag = scrapMult > 1.01 ? ` [${Math.round((scrapMult - 1) * 100)}% BONUS]` : '';
     const crTag = t.crate.crateName ? `📦 CARGO ${(t.crate.crateKind || 'lib').toUpperCase()} CRATE: ${t.crate.crateName} = "${t.crate.crateVer}" (${t.crate.entryFile})` : `LOOTED ${t.crate.label}`;
     showToast(`${crTag} • +${scrapGain} SCRAP${bonusTag}${extras ? ` (${extras})` : ''} — Added to Cargo.toml!`);
+    if (typeof QIIQSystem !== 'undefined') QIIQSystem.grantActionReward('CARGO CRATE', 0, 15, 250);
     if (typeof CompanionSystem !== 'undefined' && t.crate.crateName) {
       CompanionSystem.announce('CARGO', `Added ${t.crate.crateName} v${t.crate.crateVer} (${t.crate.entryFile}) to Workspace Cargo.toml! Inspect or publish to crates.io via Briefcase [Tab].`, 'amber', false, 'low');
     }
@@ -602,13 +626,11 @@ function doInteract() {
       ag.lastReview = nowS;
       ag.status = 'OVERCLOCKED ⚡';
       player.scrap += 15;
-      if (typeof QuantHQSystem !== 'undefined') {
-        QuantHQSystem.fundCash += 1500;
-        QuantHQSystem.save();
-      }
+      if (typeof RoadmapSystem !== 'undefined') { RoadmapSystem.netWorth += 1500; RoadmapSystem.syncUI(); }
+      if (typeof QIIQSystem !== 'undefined') QIIQSystem.grantActionReward(`REVIEW: ${ag.name}`, 1.2, 20, 400);
       if (typeof SoundFX !== 'undefined') SoundFX.pickup();
       const note = ag.task || 'shipping WebGL & Quant Alpha builds';
-      showToast(`🖥️ DESK REVIEW: ${ag.name} [${ag.desk}] → OVERCLOCKED! (${note}) • +15 SCRAP & +$1,500 AUM`);
+      showToast(`🖥️ DESK REVIEW: ${ag.name} [${ag.desk}] → OVERCLOCKED! (${note}) • +15 SCRAP, +$1,500 AUM & +20 QST`);
       if (typeof CompanionSystem !== 'undefined') {
         CompanionSystem.announce('HQ', `Manager Review: ${ag.name} (${ag.desk}) boosted to 148 tok/s — "${note}".`, 'cyan', false, 'low');
       }
@@ -1976,32 +1998,32 @@ const QuantHQSystem = {
     }
 
     if (tier === 1) {
-      addBox(gTop, 'marble', 40.0, 14.35, 55.0, 26.8, 0.85, 24.8, [0.16, 0.22, 0.30], { bottomFace: true });
+      addBox(gTop, 'marble', 40.0, 19.55, 55.0, 26.8, 0.85, 24.8, [0.12, 0.17, 0.26], { bottomFace: true });
     } else if (tier === 2) {
-      addBox(gTop, 'qiGlass', 40.0, 20.5, 55.0, 25.0, 13.0, 23.0, [0.95, 1.0, 1.0], { uvTile: 12 });
-      addBox(gTop, 'solid', 40.0, 27.4, 55.0, 25.8, 0.8, 23.8, teal, { emissive: 0.85 });
-      addBox(gTop, 'qiBrand', 40.0, 22.5, 43.3, 18.0, 5.5, 0.3, [1,1,1], { uvStretch: true, emissive: 0.75 });
+      addBox(gTop, 'qiGlass', 40.0, 25.8, 55.0, 25.0, 13.0, 23.0, [0.95, 1.0, 1.0], { uvTile: 12 });
+      addBox(gTop, 'solid', 40.0, 32.7, 55.0, 25.8, 0.8, 23.8, teal, { emissive: 0.85 });
+      addBox(gTop, 'qiBrand', 40.0, 27.8, 43.3, 18.0, 5.5, 0.3, [1,1,1], { uvStretch: true, emissive: 0.75 });
     } else if (tier === 3) {
-      addBox(gTop, 'qiGlass', 40.0, 31.0, 55.0, 25.0, 34.0, 23.0, [1,1,1], { uvTile: 14 });
-      addBox(gTop, 'qiGlass', 40.0, 54.0, 55.0, 19.5, 14.0, 18.0, [1,1,1], { uvTile: 12 });
+      addBox(gTop, 'qiGlass', 40.0, 36.2, 55.0, 25.0, 34.0, 23.0, [1,1,1], { uvTile: 14 });
+      addBox(gTop, 'qiGlass', 40.0, 59.2, 55.0, 19.5, 14.0, 18.0, [1,1,1], { uvTile: 12 });
       for (const fx of [27.3, 52.7]) {
-        addBox(gTop, 'solid', fx, 31.0, 43.3, 0.65, 34.0, 0.65, teal, { emissive: 0.95 });
-        addBox(gTop, 'solid', fx, 31.0, 66.7, 0.65, 34.0, 0.65, teal, { emissive: 0.95 });
+        addBox(gTop, 'solid', fx, 36.2, 43.3, 0.65, 34.0, 0.65, teal, { emissive: 0.95 });
+        addBox(gTop, 'solid', fx, 36.2, 66.7, 0.65, 34.0, 0.65, teal, { emissive: 0.95 });
       }
-      addBox(gTop, 'solid', 40.0, 61.4, 55.0, 20.4, 0.9, 18.8, teal, { emissive: 0.95 });
-      addBox(gTop, 'qiBrand', 40.0, 44.0, 43.2, 22.0, 7.5, 0.4, [1,1,1], { uvStretch: true, emissive: 0.85 });
+      addBox(gTop, 'solid', 40.0, 66.6, 55.0, 20.4, 0.9, 18.8, teal, { emissive: 0.95 });
+      addBox(gTop, 'qiBrand', 40.0, 49.2, 43.2, 22.0, 7.5, 0.4, [1,1,1], { uvStretch: true, emissive: 0.85 });
     } else if (tier === 4) {
-      addBox(gTop, 'qiGlass', 40.0, 35.0, 55.0, 25.4, 42.0, 23.4, [1,1,1], { uvTile: 14 });
-      addBox(gTop, 'solid', 40.0, 56.5, 55.0, 28.4, 1.2, 26.4, teal, { emissive: 0.95 });
-      addBox(gTop, 'qiGlass', 40.0, 72.0, 55.0, 19.6, 30.0, 18.4, [1,1,1], { uvTile: 12 });
-      addBox(gTop, 'solid', 40.0, 87.4, 55.0, 21.0, 1.0, 19.6, teal, { emissive: 1.0 });
-      addHippedRoof(gTop, 'qiGlass', 40.0, 88.0, 55.0, 18.0, 16.5, 7.0, 6.5, 9.0, [0.8, 1.0, 0.96]);
-      addCylinder(gTop, 'solid', 40.0, 108.0, 55.0, 0.4, 1.6, 24.0, 8, teal, 1.0);
+      addBox(gTop, 'qiGlass', 40.0, 40.2, 55.0, 25.4, 42.0, 23.4, [1,1,1], { uvTile: 14 });
+      addBox(gTop, 'solid', 40.0, 61.7, 55.0, 28.4, 1.2, 26.4, teal, { emissive: 0.95 });
+      addBox(gTop, 'qiGlass', 40.0, 77.2, 55.0, 19.6, 30.0, 18.4, [1,1,1], { uvTile: 12 });
+      addBox(gTop, 'solid', 40.0, 92.6, 55.0, 21.0, 1.0, 19.6, teal, { emissive: 1.0 });
+      addHippedRoof(gTop, 'qiGlass', 40.0, 93.2, 55.0, 18.0, 16.5, 7.0, 6.5, 9.0, [0.8, 1.0, 0.96]);
+      addCylinder(gTop, 'solid', 40.0, 113.2, 55.0, 0.4, 1.6, 24.0, 8, teal, 1.0);
       for (const fx of [27.2, 52.8]) for (const fz of [43.2, 66.8]) {
-        addBox(gTop, 'solid', fx, 35.0, fz, 0.85, 42.0, 0.85, teal, { emissive: 1.0 });
+        addBox(gTop, 'solid', fx, 40.2, fz, 0.85, 42.0, 0.85, teal, { emissive: 1.0 });
       }
-      addBox(gTop, 'qiBrand', 40.0, 68.0, 45.5, 22.0, 9.5, 0.5, [1,1,1], { uvStretch: true, emissive: 0.95 });
-      addBox(gTop, 'qiBrand', 29.8, 68.0, 55.0, 20.0, 9.5, 0.5, [1,1,1], { rotY: Math.PI/2, uvStretch: true, emissive: 0.95 });
+      addBox(gTop, 'qiBrand', 40.0, 73.2, 45.5, 22.0, 9.5, 0.5, [1,1,1], { uvStretch: true, emissive: 0.95 });
+      addBox(gTop, 'qiBrand', 29.8, 73.2, 55.0, 20.0, 9.5, 0.5, [1,1,1], { rotY: Math.PI/2, uvStretch: true, emissive: 0.95 });
     }
 
     MNA_DEALS.forEach(d => {
@@ -8519,6 +8541,1278 @@ function toggleCargoModal(force, tab) {
   if (typeof CargoCrateSystem !== 'undefined') CargoCrateSystem.toggle(force, tab);
 }
 CargoCrateSystem.init();
+
+// =========================================================================
+// STEP 67 + 68: QIIQ (QUANTINVESTS IQ) COMPUTE MINING, ROTATING STORE,
+// RIG FORGE, DRAG-AND-DROP 4F RACKS, MINI-GAME ARCADE & WALLET ADAPTER
+// - 100% offline-simulated closed-loop tokenomics inspired by RollerCoin
+// - Isolated QIIQWalletAdapter for future opt-in Stripe/IAP receipt signing
+// - Dual tokens: QIIQ (utility token) + QST (free-to-earn season token)
+// - Consumable sink: CRYO Liquid-Immersion Coolant (0..100%)
+// - Static-cached 3D compute rigs & rack skins on the 8 HQ 4F rack frames
+// =========================================================================
+const QIIQ_SAVE_KEY = 'quantinvests_qiiq_v1';
+const QIIQ_FLASH_CYCLE_MS = 4 * 3600 * 1000;
+const QIIQ_RARITIES = [
+  { id: 'common',    name: 'Common',    col: '#94a3b8', rgb: [0.55, 0.62, 0.72], mult: 1.0,  bonusAdd: 0.00 },
+  { id: 'uncommon',  name: 'Uncommon',  col: '#4ade80', rgb: [0.18, 0.88, 0.45], mult: 2.15, bonusAdd: 0.06 },
+  { id: 'rare',      name: 'Rare',      col: '#38bdf8', rgb: [0.00, 0.82, 1.00], mult: 4.4,  bonusAdd: 0.14 },
+  { id: 'epic',      name: 'Epic',      col: '#c084fc', rgb: [0.70, 0.36, 0.98], mult: 9.0,  bonusAdd: 0.28 },
+  { id: 'mythic',    name: 'Mythic',    col: '#fbbf24', rgb: [1.00, 0.72, 0.14], mult: 19.5, bonusAdd: 0.52 }
+];
+const QIIQ_RIG_FAMILIES = [
+  { id: 'qiiq_nano',   name: 'QIIQ Nano Blade',    icon: '🔹', baseTh: 180,  baseBonus: 0.05, qiiqCost: 12,  qstCost: 60,  tag: 'STARTER' },
+  { id: 'signed_seal', name: 'Signed & Sealed IQ', icon: '🔐', baseTh: 620,  baseBonus: 0.12, qiiqCost: 34,  qstCost: 0,   tag: 'CORE' },
+  { id: 'chef_blade',  name: 'Alpha Chef Blade',   icon: '⚡', baseTh: 460,  baseBonus: 0.08, qiiqCost: 24,  qstCost: 110, tag: 'SPEED' },
+  { id: 'granite_rig', name: 'Granite Grip ASIC',  icon: '🧊', baseTh: 380,  baseBonus: 0.15, qiiqCost: 28,  qstCost: 0,   tag: 'BONUS' },
+  { id: 'hashbreaker', name: 'Hashbreaker Thor-V', icon: '🔨', baseTh: 980,  baseBonus: 0.20, qiiqCost: 58,  qstCost: 0,   tag: 'FLAGSHIP' },
+  { id: 'cryo_node',   name: 'Cryo Tensor Pod',    icon: '❄️', baseTh: 1450, baseBonus: 0.28, qiiqCost: 85,  qstCost: 0,   tag: 'WHALE' }
+];
+const QIIQ_RACK_SKINS = [
+  { id: 'obsidian', name: 'Obsidian Stealth',  icon: '⬛', qstCost: 0,   qiiqCost: 0,  bonus: 0.00, chassis: [0.11, 0.14, 0.20], face: [0.05, 0.08, 0.13], trim: [0.00, 0.88, 1.00], cssBorder: 'rgba(0,242,254,0.34)',  cssBg: 'rgba(8,14,28,0.94)' },
+  { id: 'titanium', name: 'Brushed Titanium',  icon: '🩶', qstCost: 150, qiiqCost: 18, bonus: 0.04, chassis: [0.54, 0.60, 0.68], face: [0.22, 0.26, 0.34], trim: [0.76, 0.94, 1.00], cssBorder: 'rgba(186,230,253,0.62)', cssBg: 'rgba(24,33,48,0.95)' },
+  { id: 'gold',     name: 'Gold Bullion',      icon: '🟨', qstCost: 320, qiiqCost: 42, bonus: 0.08, chassis: [0.78, 0.60, 0.18], face: [0.22, 0.16, 0.06], trim: [1.00, 0.86, 0.32], cssBorder: 'rgba(251,191,36,0.72)',  cssBg: 'rgba(42,30,10,0.94)' }
+];
+const QIIQ_FLASH_WAVES = [
+  {
+    name: 'WAVE I • APEX VAULT',
+    bundles: [
+      {
+        id: 'w0_apex', title: 'BEST OF THE BEST — QIIQ APEX VAULT', badge: '-70%', accent: 'crimson',
+        cap: 2, priceQiiq: 48, priceLabel: '48.00 QIIQ', origLabel: '160.00 QIIQ',
+        cryoGain: 100, boostTh: 2500, boostLabel: '2.50 PH/s (7d)',
+        items: [{ familyId: 'signed_seal', rarity: 2 }, { familyId: 'chef_blade', rarity: 2 }, { familyId: 'granite_rig', rarity: 2 }]
+      },
+      {
+        id: 'w0_seal', title: 'RARE SIGNED & SEALED', badge: '-50%', accent: 'cyan',
+        cap: 4, priceQiiq: 26, priceLabel: '26.00 QIIQ', origLabel: '52.00 QIIQ',
+        cryoGain: 45, boostTh: 1000, boostLabel: '1.00 PH/s (7d)',
+        items: [{ familyId: 'signed_seal', rarity: 2 }]
+      },
+      {
+        id: 'w0_chef', title: 'RARE ALPHA CHEF', badge: '-50%', accent: 'cyan',
+        cap: 4, priceQiiq: 20, priceLabel: '20.00 QIIQ', origLabel: '40.00 QIIQ',
+        cryoGain: 35, boostTh: 750, boostLabel: '750 TH/s (7d)',
+        items: [{ familyId: 'chef_blade', rarity: 2 }]
+      },
+      {
+        id: 'w0_granite', title: 'RARE GRANITE GRIP', badge: '-50%', accent: 'cyan',
+        cap: 4, priceQiiq: 18, priceLabel: '18.00 QIIQ', origLabel: '36.00 QIIQ',
+        cryoGain: 30, boostTh: 500, boostLabel: '500 TH/s (7d)',
+        items: [{ familyId: 'granite_rig', rarity: 2 }]
+      }
+    ]
+  },
+  {
+    name: 'WAVE II • QUANTUM SURGE',
+    bundles: [
+      {
+        id: 'w1_surge', title: 'QUANTUM SURGE — THOR & CRYO PACK', badge: '-70%', accent: 'crimson',
+        cap: 2, priceQiiq: 64, priceLabel: '64.00 QIIQ', origLabel: '215.00 QIIQ',
+        cryoGain: 100, boostTh: 3400, boostLabel: '3.40 PH/s (7d)',
+        items: [{ familyId: 'hashbreaker', rarity: 2 }, { familyId: 'cryo_node', rarity: 1 }, { familyId: 'signed_seal', rarity: 2 }]
+      },
+      {
+        id: 'w1_thor', title: 'RARE HASHBREAKER THOR-V', badge: '-50%', accent: 'cyan',
+        cap: 3, priceQiiq: 38, priceLabel: '38.00 QIIQ', origLabel: '76.00 QIIQ',
+        cryoGain: 60, boostTh: 1400, boostLabel: '1.40 PH/s (7d)',
+        items: [{ familyId: 'hashbreaker', rarity: 2 }]
+      },
+      {
+        id: 'w1_cryo', title: 'UNCOMMON CRYO TENSOR POD', badge: '-50%', accent: 'cyan',
+        cap: 3, priceQiiq: 44, priceLabel: '44.00 QIIQ', origLabel: '88.00 QIIQ',
+        cryoGain: 80, boostTh: 1600, boostLabel: '1.60 PH/s (7d)',
+        items: [{ familyId: 'cryo_node', rarity: 1 }]
+      },
+      {
+        id: 'w1_nano2', title: 'FORGE-READY NANO DUO (2×)', badge: '-55%', accent: 'cyan',
+        cap: 4, priceQiiq: 11, priceLabel: '11.00 QIIQ', origLabel: '24.00 QIIQ',
+        cryoGain: 35, boostTh: 600, boostLabel: '600 TH/s (7d)',
+        items: [{ familyId: 'qiiq_nano', rarity: 1 }, { familyId: 'qiiq_nano', rarity: 1 }]
+      }
+    ]
+  },
+  {
+    name: 'WAVE III • SYNDICATE OVERCLOCK',
+    bundles: [
+      {
+        id: 'w2_syndicate', title: 'WALL ST SYNDICATE — EPIC FORGE KIT', badge: '-72%', accent: 'crimson',
+        cap: 2, priceQiiq: 56, priceLabel: '56.00 QIIQ', origLabel: '200.00 QIIQ',
+        cryoGain: 100, boostTh: 3000, boostLabel: '3.00 PH/s (7d)',
+        items: [{ familyId: 'granite_rig', rarity: 2 }, { familyId: 'granite_rig', rarity: 2 }, { familyId: 'chef_blade', rarity: 2 }]
+      },
+      {
+        id: 'w2_chef2', title: 'FORGE-READY ALPHA CHEF DUO', badge: '-50%', accent: 'cyan',
+        cap: 4, priceQiiq: 24, priceLabel: '24.00 QIIQ', origLabel: '48.00 QIIQ',
+        cryoGain: 50, boostTh: 950, boostLabel: '950 TH/s (7d)',
+        items: [{ familyId: 'chef_blade', rarity: 1 }, { familyId: 'chef_blade', rarity: 1 }]
+      },
+      {
+        id: 'w2_seal', title: 'RARE SIGNED & SEALED DUO', badge: '-50%', accent: 'cyan',
+        cap: 3, priceQiiq: 36, priceLabel: '36.00 QIIQ', origLabel: '72.00 QIIQ',
+        cryoGain: 55, boostTh: 1200, boostLabel: '1.20 PH/s (7d)',
+        items: [{ familyId: 'signed_seal', rarity: 1 }, { familyId: 'signed_seal', rarity: 1 }]
+      },
+      {
+        id: 'w2_cryo', title: 'RARE CRYO TENSOR BLADE', badge: '-45%', accent: 'cyan',
+        cap: 2, priceQiiq: 52, priceLabel: '52.00 QIIQ', origLabel: '95.00 QIIQ',
+        cryoGain: 100, boostTh: 1800, boostLabel: '1.80 PH/s (7d)',
+        items: [{ familyId: 'cryo_node', rarity: 2 }]
+      }
+    ]
+  }
+];
+const QIIQ_BLOCK_SEC = 60;
+const QIIQ_POOL_QIIQ = 4.50;
+const QIIQ_NET_BASE_TH = 12000;
+
+// Step 68: Isolated Opt-In Monetization / Wallet Adapter (100% offline mock today; swappable via QIIQSystem.setAdapter())
+const QIIQMockLocalAdapter = {
+  id: 'mockLocalAdapter',
+  mode: 'OFFLINE_SIMULATED',
+  label: 'Offline Mock Ledger v1 (Zero Network • Ready for Stripe/IAP Swap)',
+  _hash(str) {
+    let h = 2166136261 >>> 0;
+    for (let i = 0; i < str.length; i++) {
+      h ^= str.charCodeAt(i);
+      h = Math.imul(h, 16777619) >>> 0;
+    }
+    return h.toString(16).padStart(8, '0').toUpperCase();
+  },
+  signTx(kind, amount, note, seq) {
+    const ts = Date.now();
+    const sig = this._hash(`${seq}|${ts}|${kind}|${amount}|${note}`);
+    return { receiptId: `QIIQ-${sig}`, adapter: this.id, verified: true, ts };
+  },
+  verifyReceipt(tx) {
+    return !!(tx && typeof tx.receiptId === 'string' && tx.receiptId.startsWith('QIIQ-'));
+  },
+  getCapabilities() {
+    return { offline: true, realMoney: false, receiptSigning: 'local-fnv1a', supportedUpgrades: ['Stripe Packs', 'IAP Bundles', 'Season Pass', 'Rack/NS-5 Skins', 'P2P Marketplace Fee'] };
+  }
+};
+
+// Step 68: Zero-Dependency 60-FPS Canvas Mini-Game Arcade (Orderbook Flappy + Hash Nonce Catcher!)
+const QIIQArcade = {
+  game: 'flappy', // 'flappy' | 'catcher'
+  running: false,
+  rafId: 0,
+  lastTs: 0,
+  score: 0,
+  bestFlappy: 0,
+  bestCatcher: 0,
+  timeLeft: 0,
+  statusText: 'Pick a game & press START to earn 7-day Calibration TH/s + QST!',
+  canvas: null,
+  ctx: null,
+  // Flappy state
+  birdY: 110, birdVy: 0, pipes: [], pipeTimer: 0,
+  // Catcher state
+  paddleX: 240, drops: [], dropTimer: 0, keysHeld: { left: false, right: false },
+
+  stop() {
+    this.running = false;
+    if (this.rafId) { cancelAnimationFrame(this.rafId); this.rafId = 0; }
+  },
+  attach(canvasEl) {
+    this.canvas = canvasEl;
+    this.ctx = canvasEl ? canvasEl.getContext('2d') : null;
+    if (this.canvas) {
+      this.canvas.onmousedown = (e) => {
+        if (!this.running) { this.start(this.game); return; }
+        if (this.game === 'flappy') { this.flap(); }
+        else { this._movePaddleFromEvent(e); }
+      };
+      this.canvas.onmousemove = (e) => {
+        if (this.running && this.game === 'catcher') this._movePaddleFromEvent(e);
+      };
+    }
+    this.drawIdle();
+  },
+  _movePaddleFromEvent(e) {
+    if (!this.canvas) return;
+    const rect = this.canvas.getBoundingClientRect();
+    const rx = ((e.clientX - rect.left) / Math.max(1, rect.width)) * this.canvas.width;
+    this.paddleX = Math.max(42, Math.min(this.canvas.width - 42, rx));
+  },
+  flap() {
+    if (this.running && this.game === 'flappy') {
+      this.birdVy = -245;
+      if (typeof SoundFX !== 'undefined') SoundFX.tone(520, 740, 0.06, 'triangle', 0.045);
+    }
+  },
+  start(mode) {
+    this.stop();
+    this.game = mode || this.game;
+    this.running = true;
+    this.score = 0;
+    this.lastTs = performance.now();
+    if (this.game === 'flappy') {
+      this.timeLeft = 28.0;
+      this.birdY = 110; this.birdVy = -140;
+      this.pipes = []; this.pipeTimer = 0.25;
+      this.statusText = 'Tap SPACE or CLICK canvas to pilot QIIQ through candlestick gaps!';
+    } else {
+      this.timeLeft = 25.0;
+      this.paddleX = this.canvas ? this.canvas.width * 0.5 : 240;
+      this.drops = []; this.dropTimer = 0.1;
+      this.statusText = 'Move MOUSE (or A/D) to catch cyan QIIQ (+10) & gold APEX (+25); dodge red MARGIN CALL (-15)!';
+    }
+    this._syncBanner();
+    const loop = (ts) => {
+      if (!this.running || !this.canvas || !this.ctx || !QIIQSystem.open || QIIQSystem.tab !== 'arcade') {
+        this.stop(); return;
+      }
+      const dt = Math.min(0.05, Math.max(0.001, (ts - this.lastTs) / 1000));
+      this.lastTs = ts;
+      this.update(dt);
+      this.render();
+      if (this.running) this.rafId = requestAnimationFrame(loop);
+    };
+    this.rafId = requestAnimationFrame(loop);
+  },
+  finish(reason) {
+    this.stop();
+    const sc = Math.max(0, Math.round(this.score));
+    if (this.game === 'flappy') this.bestFlappy = Math.max(this.bestFlappy, sc);
+    else this.bestCatcher = Math.max(this.bestCatcher, sc);
+    const thBonus = Math.min(950, 120 + (this.game === 'flappy' ? sc * 65 : Math.round(sc * 3.8)));
+    const qstGain = Math.min(65, 10 + (this.game === 'flappy' ? sc * 4 : Math.round(sc * 0.28)));
+    const qiiqGain = Number(Math.min(2.2, 0.25 + (this.game === 'flappy' ? sc * 0.14 : sc * 0.009)).toFixed(2));
+    this.statusText = `${reason} • Score: ${sc} → +${thBonus} TH/s (7d) • +${qstGain} QST • +${qiiqGain} QIIQ!`;
+    QIIQSystem.grantActionReward(`ARCADE: ${this.game === 'flappy' ? 'Orderbook Flappy' : 'Nonce Catcher'} (${sc})`, qiiqGain, qstGain, thBonus);
+    if (typeof SoundFX !== 'undefined') SoundFX.card();
+    showToast(`🕹️ ARCADE COMPLETE (${sc} PTS): +${thBonus} TH/s (7d) • +${qstGain} QST • +${qiiqGain} QIIQ!`);
+    this._syncBanner();
+    this.drawIdle();
+  },
+  update(dt) {
+    const W = this.canvas.width, H = this.canvas.height;
+    this.timeLeft -= dt;
+    if (this.timeLeft <= 0) { this.finish('TIME UP! SESSION COMPLETE'); return; }
+    if (this.game === 'flappy') {
+      this.birdVy += 640 * dt;
+      this.birdY += this.birdVy * dt;
+      if (this.birdY < 10) { this.birdY = 10; this.birdVy = 0; }
+      if (this.birdY > H - 10) { this.finish('WICK HIT FLOOR'); return; }
+      this.pipeTimer -= dt;
+      if (this.pipeTimer <= 0) {
+        this.pipeTimer = 1.42;
+        const gapH = 74;
+        const gapY = 38 + Math.random() * (H - gapH - 76);
+        this.pipes.push({ x: W + 24, gapY, gapH, bull: Math.random() > 0.42, passed: false });
+      }
+      const bx = 92;
+      for (let i = this.pipes.length - 1; i >= 0; i--) {
+        const p = this.pipes[i];
+        p.x -= 155 * dt;
+        if (!p.passed && p.x + 28 < bx) {
+          p.passed = true; this.score += 1;
+          if (typeof SoundFX !== 'undefined') SoundFX.tone(820, 1040, 0.06, 'sine', 0.045);
+        }
+        if (bx + 9 > p.x && bx - 9 < p.x + 28) {
+          if (this.birdY - 9 < p.gapY || this.birdY + 9 > p.gapY + p.gapH) {
+            this.finish('STOPPED OUT ON CANDLE'); return;
+          }
+        }
+        if (p.x < -40) this.pipes.splice(i, 1);
+      }
+    } else {
+      if (this.keysHeld.left) this.paddleX = Math.max(42, this.paddleX - 360 * dt);
+      if (this.keysHeld.right) this.paddleX = Math.min(W - 42, this.paddleX + 360 * dt);
+      this.dropTimer -= dt;
+      if (this.dropTimer <= 0) {
+        this.dropTimer = 0.34;
+        const r = Math.random();
+        const kind = r < 0.22 ? 'bad' : (r < 0.42 ? 'gold' : 'cyan');
+        this.drops.push({ x: 24 + Math.random() * (W - 48), y: -12, vy: 125 + Math.random() * 95, kind });
+      }
+      const py = H - 24;
+      for (let i = this.drops.length - 1; i >= 0; i--) {
+        const d = this.drops[i];
+        d.y += d.vy * dt;
+        if (Math.abs(d.y - py) < 15 && Math.abs(d.x - this.paddleX) < 46) {
+          if (d.kind === 'bad') {
+            this.score = Math.max(0, this.score - 15);
+            if (typeof SoundFX !== 'undefined') SoundFX.tone(190, 110, 0.12, 'sawtooth', 0.05);
+          } else {
+            this.score += d.kind === 'gold' ? 25 : 10;
+            if (typeof SoundFX !== 'undefined') SoundFX.tone(d.kind === 'gold' ? 1046 : 740, 1320, 0.07, 'triangle', 0.045);
+          }
+          this.drops.splice(i, 1);
+          continue;
+        }
+        if (d.y > H + 16) this.drops.splice(i, 1);
+      }
+    }
+    this._syncBanner();
+  },
+  render() {
+    const ctx = this.ctx, W = this.canvas.width, H = this.canvas.height;
+    ctx.fillStyle = '#050a16'; ctx.fillRect(0, 0, W, H);
+    ctx.strokeStyle = 'rgba(0,242,254,0.08)'; ctx.lineWidth = 1;
+    for (let gx = 0; gx < W; gx += 36) { ctx.beginPath(); ctx.moveTo(gx, 0); ctx.lineTo(gx, H); ctx.stroke(); }
+    for (let gy = 0; gy < H; gy += 36) { ctx.beginPath(); ctx.moveTo(0, gy); ctx.lineTo(W, gy); ctx.stroke(); }
+
+    if (this.game === 'flappy') {
+      for (const p of this.pipes) {
+        ctx.fillStyle = p.bull ? '#16a34a' : '#dc2626';
+        ctx.fillRect(p.x, 0, 28, p.gapY);
+        ctx.fillRect(p.x, p.gapY + p.gapH, 28, H - (p.gapY + p.gapH));
+        ctx.fillStyle = p.bull ? '#4ade80' : '#f87171';
+        ctx.fillRect(p.x + 12, p.gapY - 8, 4, 8);
+        ctx.fillRect(p.x + 12, p.gapY + p.gapH, 4, 8);
+      }
+      // Glowing cyan QIIQ diamond ship
+      const bx = 92, by = this.birdY;
+      ctx.save(); ctx.translate(bx, by); ctx.rotate(Math.max(-0.45, Math.min(0.6, this.birdVy * 0.0022)));
+      ctx.fillStyle = '#00f2fe';
+      ctx.beginPath(); ctx.moveTo(12, 0); ctx.lineTo(0, -9); ctx.lineTo(-10, 0); ctx.lineTo(0, 9); ctx.closePath(); ctx.fill();
+      ctx.fillStyle = '#ffffff'; ctx.fillRect(-2, -3, 5, 6);
+      ctx.restore();
+    } else {
+      for (const d of this.drops) {
+        ctx.fillStyle = d.kind === 'bad' ? '#ef4444' : (d.kind === 'gold' ? '#fbbf24' : '#00f2fe');
+        ctx.beginPath(); ctx.arc(d.x, d.y, d.kind === 'gold' ? 9 : 8, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#040914'; ctx.font = '900 10px monospace'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        ctx.fillText(d.kind === 'bad' ? '!' : (d.kind === 'gold' ? '★' : '◈'), d.x, d.y + 0.5);
+      }
+      // Collector paddle
+      ctx.fillStyle = '#00f2fe';
+      ctx.fillRect(this.paddleX - 42, H - 28, 84, 10);
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(this.paddleX - 18, H - 26, 36, 4);
+    }
+    ctx.fillStyle = '#e2e8f0'; ctx.font = '900 13px monospace'; ctx.textAlign = 'left'; ctx.textBaseline = 'top';
+    ctx.fillText(`SCORE: ${this.score}`, 10, 8);
+    ctx.textAlign = 'right'; ctx.fillStyle = '#00f2fe';
+    ctx.fillText(`${Math.max(0, this.timeLeft).toFixed(1)}s`, W - 10, 8);
+  },
+  drawIdle() {
+    if (!this.ctx || !this.canvas) return;
+    const ctx = this.ctx, W = this.canvas.width, H = this.canvas.height;
+    ctx.fillStyle = '#050a16'; ctx.fillRect(0, 0, W, H);
+    ctx.strokeStyle = 'rgba(0,242,254,0.10)'; ctx.lineWidth = 1;
+    for (let gx = 0; gx < W; gx += 36) { ctx.beginPath(); ctx.moveTo(gx, 0); ctx.lineTo(gx, H); ctx.stroke(); }
+    for (let gy = 0; gy < H; gy += 36) { ctx.beginPath(); ctx.moveTo(0, gy); ctx.lineTo(W, gy); ctx.stroke(); }
+    ctx.fillStyle = '#00f2fe'; ctx.font = '900 18px monospace'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillText(this.game === 'flappy' ? '📈 ORDERBOOK FLAPPY' : '◈ HASH NONCE CATCHER', W / 2, H / 2 - 18);
+    ctx.fillStyle = '#94a3b8'; ctx.font = '700 11px monospace';
+    ctx.fillText('CLICK CANVAS OR PRESS START TO EARN 7-DAY CALIBRATION TH/s + QST', W / 2, H / 2 + 10);
+  },
+  _syncBanner() {
+    const el = document.getElementById('qiiq-arcade-status');
+    if (el) el.textContent = this.statusText;
+    const bestEl = document.getElementById('qiiq-arcade-best');
+    if (bestEl) bestEl.textContent = `Best Flappy: ${this.bestFlappy} • Best Catcher: ${this.bestCatcher}`;
+  }
+};
+
+let qiiqModal = null;
+const QIIQSystem = {
+  tab: 'mining',
+  storeCat: 'popular',
+  open: false,
+  qiiq: 32.5,
+  qst: 120,
+  cryo: 94.0,
+  blockTimer: QIIQ_BLOCK_SEC,
+  blockHeight: 1024,
+  alloc: { qiiq: 70, aum: 20, scrap: 10 },
+  tempBoostTh: 420,
+  tempBoostSec: 7 * 86400,
+  rigs: [],
+  purchased: {},
+  ledger: [],
+  nextUid: 1,
+  dailyClaimedAt: 0,
+  pulseCooldown: 0,
+  statueSpinBoost: 0,
+  hudTimer: 0,
+  // Step 68 additions:
+  storeWaveIdx: 0,
+  storeCycleEndsAt: 0,
+  rackSkin: 'obsidian',
+  unlockedSkins: ['obsidian'],
+  selectedRigUid: null,
+  adapter: QIIQMockLocalAdapter,
+  txSeq: 1,
+  rigDraws: [],
+  rigsDirty: true,
+
+  init() {
+    qiiqModal = document.getElementById('qiiq-modal');
+    const loaded = this.load();
+    if (!loaded) {
+      this.rigs = [
+        { uid: this.nextUid++, familyId: 'qiiq_nano', rarity: 0, rack: 0 },
+        { uid: this.nextUid++, familyId: 'qiiq_nano', rarity: 0, rack: 0 },
+        { uid: this.nextUid++, familyId: 'chef_blade', rarity: 1, rack: 4 }
+      ];
+      this.storeCycleEndsAt = Date.now() + QIIQ_FLASH_CYCLE_MS;
+      this.logTx('GENESIS', '+32.50 QIIQ • +120 QST', 'Starter simulated wallet seeded for 4F Mining Floor');
+    }
+    if (!this.storeCycleEndsAt || this.storeCycleEndsAt <= Date.now()) {
+      this.storeCycleEndsAt = Date.now() + QIIQ_FLASH_CYCLE_MS;
+    }
+    this.rigsDirty = true;
+    this.bindUI();
+    this.syncHUD();
+  },
+  setAdapter(customAdapter) {
+    if (customAdapter && typeof customAdapter.signTx === 'function') {
+      this.adapter = customAdapter;
+      if (this.open) this.render();
+    }
+  },
+  load() {
+    try {
+      const raw = localStorage.getItem(QIIQ_SAVE_KEY);
+      if (!raw) return false;
+      const d = JSON.parse(raw);
+      if (!d || typeof d !== 'object') return false;
+      if (Number.isFinite(d.qiiq)) this.qiiq = Math.max(0, d.qiiq);
+      if (Number.isFinite(d.qst)) this.qst = Math.max(0, d.qst);
+      if (Number.isFinite(d.cryo)) this.cryo = Math.max(0, Math.min(100, d.cryo));
+      if (Number.isFinite(d.blockHeight)) this.blockHeight = d.blockHeight;
+      if (Number.isFinite(d.blockTimer)) this.blockTimer = Math.max(1, Math.min(QIIQ_BLOCK_SEC, d.blockTimer));
+      if (d.alloc && Number.isFinite(d.alloc.qiiq)) this.alloc = { qiiq: d.alloc.qiiq, aum: d.alloc.aum || 0, scrap: d.alloc.scrap || 0 };
+      if (Number.isFinite(d.tempBoostTh)) this.tempBoostTh = Math.max(0, d.tempBoostTh);
+      if (Number.isFinite(d.tempBoostSec)) this.tempBoostSec = Math.max(0, d.tempBoostSec);
+      if (Array.isArray(d.rigs)) this.rigs = d.rigs.filter(r => r && QIIQ_RIG_FAMILIES.some(f => f.id === r.familyId));
+      if (d.purchased && typeof d.purchased === 'object') this.purchased = d.purchased;
+      if (Array.isArray(d.ledger)) this.ledger = d.ledger.slice(0, 30);
+      if (Number.isFinite(d.nextUid)) this.nextUid = Math.max(1, d.nextUid);
+      if (Number.isFinite(d.dailyClaimedAt)) this.dailyClaimedAt = d.dailyClaimedAt;
+      if (Number.isFinite(d.storeWaveIdx)) this.storeWaveIdx = ((d.storeWaveIdx % QIIQ_FLASH_WAVES.length) + QIIQ_FLASH_WAVES.length) % QIIQ_FLASH_WAVES.length;
+      if (Number.isFinite(d.storeCycleEndsAt)) this.storeCycleEndsAt = d.storeCycleEndsAt;
+      if (d.rackSkin && QIIQ_RACK_SKINS.some(s => s.id === d.rackSkin)) this.rackSkin = d.rackSkin;
+      if (Array.isArray(d.unlockedSkins)) {
+        this.unlockedSkins = Array.from(new Set(['obsidian', ...d.unlockedSkins.filter(id => QIIQ_RACK_SKINS.some(s => s.id === id))]));
+      }
+      if (Number.isFinite(d.txSeq)) this.txSeq = Math.max(1, d.txSeq);
+      if (Number.isFinite(d.bestFlappy)) QIIQArcade.bestFlappy = d.bestFlappy;
+      if (Number.isFinite(d.bestCatcher)) QIIQArcade.bestCatcher = d.bestCatcher;
+      return true;
+    } catch (_) { return false; }
+  },
+  save() {
+    try {
+      localStorage.setItem(QIIQ_SAVE_KEY, JSON.stringify({
+        qiiq: Number(this.qiiq.toFixed(4)),
+        qst: Math.floor(this.qst),
+        cryo: Number(this.cryo.toFixed(2)),
+        blockHeight: this.blockHeight,
+        blockTimer: Number(this.blockTimer.toFixed(1)),
+        alloc: this.alloc,
+        tempBoostTh: this.tempBoostTh,
+        tempBoostSec: this.tempBoostSec,
+        rigs: this.rigs,
+        purchased: this.purchased,
+        ledger: this.ledger.slice(0, 30),
+        nextUid: this.nextUid,
+        dailyClaimedAt: this.dailyClaimedAt,
+        storeWaveIdx: this.storeWaveIdx,
+        storeCycleEndsAt: this.storeCycleEndsAt,
+        rackSkin: this.rackSkin,
+        unlockedSkins: this.unlockedSkins,
+        txSeq: this.txSeq,
+        bestFlappy: QIIQArcade.bestFlappy,
+        bestCatcher: QIIQArcade.bestCatcher
+      }));
+    } catch (_) {}
+  },
+  markRigsDirty() { this.rigsDirty = true; },
+  getRackSkin() {
+    return QIIQ_RACK_SKINS.find(s => s.id === this.rackSkin) || QIIQ_RACK_SKINS[0];
+  },
+  // Step 68: Static GPU Buffer Cache for 4F Mounted ASIC Rig Chassis & Rack Skin Trim (zero per-frame rebuild!)
+  rebuildRigDraws() {
+    if (typeof freeDraws === 'function') freeDraws(this.rigDraws);
+    this.rigDraws = [];
+    this.rigsDirty = false;
+    if (typeof uploadGroup !== 'function' || typeof TEX === 'undefined' || !TEX || !TEX.solid) return;
+    const g = { solid: [] };
+    const skin = this.getRackSkin();
+    const mineY = 14.0;
+    // Rack skin anodized side-rail trim overlays on all 8 rack frames
+    if (skin.id !== 'obsidian') {
+      for (const isWest of [true, false]) {
+        const rx = isWest ? 32.4 : 47.6;
+        const inSign = isWest ? 1 : -1;
+        for (let bi = 0; bi < 4; bi++) {
+          const bz = 51.5 + bi * 3.0;
+          addBox(g, 'solid', rx + inSign * 0.72, mineY + 2.74, bz, 0.08, 0.06, 2.18, skin.trim, { emissive: 0.35 });
+          for (const pz of [-1.02, 1.02]) {
+            addBox(g, 'solid', rx + inSign * 0.69, mineY + 1.37, bz + pz, 0.11, 2.60, 0.11, skin.chassis);
+          }
+        }
+      }
+    }
+    const slotIdx = new Array(8).fill(0);
+    for (const r of this.rigs) {
+      if (r.rack < 0 || r.rack >= 8) continue;
+      const bay = slotIdx[r.rack]++;
+      if (bay >= 4) continue;
+      const isWest = r.rack < 4;
+      const bi = isWest ? r.rack : (r.rack - 4);
+      const rx = isWest ? 32.4 : 47.6;
+      const inSign = isWest ? 1 : -1;
+      const bz = 51.5 + bi * 3.0;
+      const by = mineY + 0.64 + bay * 0.58;
+      // Static ASIC mining blade chassis + recessed dark faceplate + metallic heatsink rails!
+      addBox(g, 'solid', rx, by, bz, 1.14, 0.34, 1.66, skin.chassis);
+      addBox(g, 'solid', rx + inSign * 0.58, by, bz, 0.05, 0.26, 1.48, skin.face);
+      addBox(g, 'solid', rx, by + 0.18, bz, 1.04, 0.03, 1.54, skin.trim);
+    }
+    if (g.solid.length) this.rigDraws = uploadGroup(g, false);
+  },
+  getRigDraws() {
+    if (this.rigsDirty) this.rebuildRigDraws();
+    return this.rigDraws;
+  },
+  logTx(kind, amount, note) {
+    const t = new Date();
+    const hh = String(t.getHours()).padStart(2, '0');
+    const mm = String(t.getMinutes()).padStart(2, '0');
+    const ss = String(t.getSeconds()).padStart(2, '0');
+    const signed = this.adapter && this.adapter.signTx ? this.adapter.signTx(kind, amount, note, this.txSeq++) : { receiptId: `QIIQ-${this.txSeq++}` };
+    this.ledger.unshift({ time: `${hh}:${mm}:${ss}`, kind, amount, note, receiptId: signed.receiptId });
+    if (this.ledger.length > 30) this.ledger.pop();
+  },
+  getActiveWave() {
+    return QIIQ_FLASH_WAVES[this.storeWaveIdx % QIIQ_FLASH_WAVES.length];
+  },
+  formatHMS(ms) {
+    const tot = Math.max(0, Math.ceil(ms / 1000));
+    const h = Math.floor(tot / 3600);
+    const m = Math.floor((tot % 3600) / 60);
+    const s = tot % 60;
+    return `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+  },
+  rotateFlashStore(manual = false) {
+    this.storeWaveIdx = (this.storeWaveIdx + 1) % QIIQ_FLASH_WAVES.length;
+    this.storeCycleEndsAt = Date.now() + QIIQ_FLASH_CYCLE_MS;
+    const wave = this.getActiveWave();
+    wave.bundles.forEach(b => { delete this.purchased[b.id]; });
+    this.logTx('STORE', wave.name, manual ? 'Manual flash wave preview rotation' : '4-hour scheduled flash rotation');
+    this.save();
+    if (manual) showToast(`🔄 Flash Store rotated → ${wave.name}!`);
+    if (this.open && this.tab === 'store') this.render();
+  },
+  getRackFamilyBonusInfo(rackIdx) {
+    const inRack = this.rigs.filter(r => r.rack === rackIdx);
+    const counts = {};
+    let bestFam = null, bestCnt = 0;
+    for (const r of inRack) {
+      counts[r.familyId] = (counts[r.familyId] || 0) + 1;
+      if (counts[r.familyId] > bestCnt) { bestCnt = counts[r.familyId]; bestFam = r.familyId; }
+    }
+    const active = bestCnt >= 2;
+    const famObj = active ? QIIQ_RIG_FAMILIES.find(f => f.id === bestFam) : null;
+    return { active, count: bestCnt, family: famObj, bonus: active ? 0.10 : 0 };
+  },
+  moveRigToRack(uid, targetRack) {
+    const rig = this.rigs.find(r => r.uid === uid);
+    if (!rig) return;
+    if (targetRack === rig.rack) { this.selectedRigUid = null; if (this.open) this.render(); return; }
+    if (targetRack >= 0 && targetRack < 8) {
+      const destCount = this.rigs.filter(r => r.rack === targetRack).length;
+      if (destCount >= 4) { showToast(`Rack #${targetRack + 1} is full (4/4 bays)!`); return; }
+    }
+    rig.rack = targetRack;
+    this.selectedRigUid = null;
+    this.markRigsDirty();
+    this.save();
+    if (typeof SoundFX !== 'undefined') SoundFX.pickup();
+    const info = targetRack >= 0 ? this.getRackFamilyBonusInfo(targetRack) : null;
+    showToast(info && info.active
+      ? `🔥 Mounted on Rack #${targetRack + 1} — +10% ${info.family.name} SET BONUS ACTIVE!`
+      : `🏗️ Moved rig to ${targetRack >= 0 ? `4F Rack #${targetRack + 1}` : 'Shelf Reserve'}!`);
+    if (this.open) this.render();
+  },
+  autoOptimizeRacks() {
+    // Group identical rig families onto shared racks to maximize +10% Matching-Family Set Bonuses!
+    const byFam = {};
+    this.rigs.forEach(r => { (byFam[r.familyId] = byFam[r.familyId] || []).push(r); });
+    const groups = Object.values(byFam).sort((a, b) => b.length - a.length);
+    let rackIdx = 0, usedInRack = 0;
+    for (const grp of groups) {
+      if (usedInRack > 0 && grp.length >= 2 && rackIdx < 7) { rackIdx++; usedInRack = 0; }
+      for (const r of grp) {
+        if (usedInRack >= 4) { rackIdx++; usedInRack = 0; }
+        r.rack = rackIdx < 8 ? rackIdx : -1;
+        if (r.rack >= 0) usedInRack++;
+      }
+    }
+    this.selectedRigUid = null;
+    this.markRigsDirty();
+    this.save();
+    if (typeof SoundFX !== 'undefined') SoundFX.power();
+    showToast('✨ Auto-grouped matching rig families across 4F racks for maximum +10% Set Bonuses!');
+    if (this.open) this.render();
+  },
+  selectRackSkin(skinId, useQst = true) {
+    const sk = QIIQ_RACK_SKINS.find(s => s.id === skinId);
+    if (!sk) return;
+    if (!this.unlockedSkins.includes(sk.id)) {
+      if (useQst) {
+        if (this.qst < sk.qstCost) { showToast(`Need ${sk.qstCost} QST to unlock ${sk.name}!`); return; }
+        this.qst -= sk.qstCost;
+        this.logTx('SKIN', `-${sk.qstCost} QST`, `Unlocked 4F Rack Finish: ${sk.name}`);
+      } else {
+        if (this.qiiq < sk.qiiqCost) { showToast(`Need ${sk.qiiqCost} QIIQ to unlock ${sk.name}!`); return; }
+        this.qiiq -= sk.qiiqCost;
+        this.logTx('SKIN', `-${sk.qiiqCost} QIIQ`, `Unlocked 4F Rack Finish: ${sk.name}`);
+      }
+      this.unlockedSkins.push(sk.id);
+      if (typeof SoundFX !== 'undefined') SoundFX.card();
+    } else {
+      if (typeof SoundFX !== 'undefined') SoundFX.pickup();
+    }
+    this.rackSkin = sk.id;
+    this.markRigsDirty();
+    this.save();
+    this.syncHUD();
+    showToast(`${sk.icon} 4F Rack Finish applied: ${sk.name}${sk.bonus > 0 ? ` (+${Math.round(sk.bonus * 100)}% Global Compute!)` : ''}`);
+    if (this.open) this.render();
+  },
+  getRigStats(rig) {
+    const fam = QIIQ_RIG_FAMILIES.find(f => f.id === rig.familyId) || QIIQ_RIG_FAMILIES[0];
+    const rar = QIIQ_RARITIES[Math.max(0, Math.min(QIIQ_RARITIES.length - 1, rig.rarity || 0))];
+    return {
+      fam, rar,
+      th: Math.round(fam.baseTh * rar.mult),
+      bonus: fam.baseBonus + rar.bonusAdd,
+      title: `${rar.name} ${fam.name}`
+    };
+  },
+  getPowerBreakdown() {
+    let rigTh = 0, collBonus = 0;
+    const seenFamilies = new Set();
+    const occupiedRacks = new Set();
+    for (const r of this.rigs) {
+      const st = this.getRigStats(r);
+      rigTh += st.th;
+      if (!seenFamilies.has(r.familyId)) {
+        seenFamilies.add(r.familyId);
+        collBonus += st.bonus;
+      }
+      if (r.rack >= 0 && r.rack < 8) occupiedRacks.add(r.rack);
+    }
+    let setBonusCount = 0;
+    for (let i = 0; i < 8; i++) {
+      if (this.getRackFamilyBonusInfo(i).active) setBonusCount++;
+    }
+    const rackSetBonus = setBonusCount * 0.10;
+    const skinBonus = this.getRackSkin().bonus || 0;
+    const rackBonus = occupiedRacks.size * 0.04;
+    const hwBonus = (typeof QuantHQSystem !== 'undefined' && QuantHQSystem.getHardwareStats)
+      ? Math.min(0.45, QuantHQSystem.getHardwareStats().installedCount * 0.025)
+      : 0;
+    const boostTh = this.tempBoostSec > 0 ? this.tempBoostTh : 0;
+    const baseTh = rigTh + boostTh;
+    const mult = 1 + collBonus + rackBonus + rackSetBonus + skinBonus + hwBonus;
+    const cryoEff = this.cryo > 25 ? 1.0 : (this.cryo > 0 ? 0.45 : 0.15);
+    const totalTh = Math.round(baseTh * mult * cryoEff);
+    const share = totalTh / (QIIQ_NET_BASE_TH + totalTh);
+    const estQiiqBlock = QIIQ_POOL_QIIQ * share * (this.alloc.qiiq / 100);
+    return {
+      rigTh, boostTh, collBonus, rackBonus, rackSetBonus, setBonusCount, skinBonus, hwBonus, mult, cryoEff, totalTh,
+      share, estQiiqBlock, occupiedRacks: occupiedRacks.size, uniqueFamilies: seenFamilies.size
+    };
+  },
+  fmtPower(th) {
+    if (th >= 1000) return `${(th / 1000).toFixed(2)} PH/s`;
+    return `${Math.round(th)} TH/s`;
+  },
+  formatTime(sec) {
+    const s = Math.max(0, Math.ceil(sec));
+    return `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`;
+  },
+  setAllocation(qPct, aPct, sPct) {
+    const q = Math.max(0, Math.min(100, Math.round(qPct)));
+    const a = Math.max(0, Math.min(100 - q, Math.round(aPct)));
+    const s = Math.max(0, 100 - q - a);
+    this.alloc = { qiiq: q, aum: a, scrap: s };
+    this.save();
+    if (this.open) this.render();
+  },
+  grantActionReward(source, qiiqAmt, qstAmt, boostThAdd = 0) {
+    if (qiiqAmt > 0) this.qiiq += qiiqAmt;
+    if (qstAmt > 0) this.qst += qstAmt;
+    if (boostThAdd > 0) {
+      this.tempBoostTh = Math.min(18000, this.tempBoostTh + boostThAdd);
+      this.tempBoostSec = Math.max(this.tempBoostSec, 7 * 86400);
+    }
+    this.logTx('REWARD', `${qiiqAmt ? `+${qiiqAmt.toFixed(2)} QIIQ ` : ''}+${qstAmt} QST`, source);
+    this.save();
+    this.syncHUD();
+  },
+  triggerCalibrationBurst() {
+    if (this.pulseCooldown > 0) {
+      showToast(`⚡ QIIQ Sculpture charging — ready in ${Math.ceil(this.pulseCooldown)}s!`);
+      return;
+    }
+    this.pulseCooldown = 14;
+    this.statueSpinBoost = 3.5;
+    this.tempBoostTh = Math.min(18000, this.tempBoostTh + 350);
+    this.tempBoostSec = Math.max(this.tempBoostSec, 7 * 86400);
+    this.qst += 12;
+    this.qiiq += 0.45;
+    this.logTx('BURST', '+0.45 QIIQ • +12 QST • +350 TH/s', 'QIIQ Core Calibration Burst');
+    if (typeof SoundFX !== 'undefined') SoundFX.pickup();
+    showToast('◈ QIIQ CALIBRATION BURST! +350 TH/s (7d) • +0.45 QIIQ • +12 QST!');
+    this.save();
+    this.syncHUD();
+    if (this.open) this.render();
+  },
+  refillCryo(mode) {
+    if (this.cryo >= 99.5) { showToast('❄️ CRYO Immersion Tanks are already at 100%!'); return; }
+    if (mode === 'qst') {
+      if (this.qst < 25) { showToast('Need 25 QST to flush CRYO Coolant!'); return; }
+      this.qst -= 25;
+      this.cryo = Math.min(100, this.cryo + 50);
+      this.logTx('CRYO', '-25 QST → +50% CRYO', 'Immersion coolant top-off');
+    } else if (mode === 'scrap') {
+      if (player.scrap < 40) { showToast('Need 40 Scrap to synthesize CRYO Coolant!'); return; }
+      player.scrap -= 40;
+      this.cryo = 100;
+      this.logTx('CRYO', '-40 Scrap → 100% CRYO', 'ConEd chiller coolant flush');
+    } else {
+      if (this.qiiq < 2.0) { showToast('Need 2.00 QIIQ to flush CRYO Coolant!'); return; }
+      this.qiiq -= 2.0;
+      this.cryo = 100;
+      this.logTx('CRYO', '-2.00 QIIQ → 100% CRYO', 'Cryogenic coolant pack');
+    }
+    if (typeof SoundFX !== 'undefined') SoundFX.power();
+    showToast(`❄️ CRYO Coolant Refilled → ${Math.round(this.cryo)}%! Rigs at 100% efficiency.`);
+    this.save();
+    this.syncHUD();
+    if (this.open) this.render();
+  },
+  buyBundle(bundleId) {
+    const wave = this.getActiveWave();
+    const b = wave.bundles.find(x => x.id === bundleId);
+    if (!b) return;
+    const bought = this.purchased[b.id] || 0;
+    if (bought >= b.cap) { showToast(`Sold out (${bought}/${b.cap} claimed for this cycle).`); return; }
+    if (this.qiiq < b.priceQiiq) { showToast(`Need ${b.priceQiiq.toFixed(2)} QIIQ (have ${this.qiiq.toFixed(2)}). Mine blocks or play Arcade!`); return; }
+    this.qiiq -= b.priceQiiq;
+    this.purchased[b.id] = bought + 1;
+    b.items.forEach(it => {
+      this.rigs.push({ uid: this.nextUid++, familyId: it.familyId, rarity: it.rarity, rack: this.findOpenRack(it.familyId) });
+    });
+    this.cryo = Math.min(100, this.cryo + b.cryoGain);
+    this.tempBoostTh = Math.min(18000, this.tempBoostTh + b.boostTh);
+    this.tempBoostSec = Math.max(this.tempBoostSec, 7 * 86400);
+    this.markRigsDirty();
+    this.logTx('BUNDLE', `-${b.priceQiiq.toFixed(2)} QIIQ`, `${b.title} (${b.items.length} rig(s), +${b.boostLabel})`);
+    if (typeof SoundFX !== 'undefined') SoundFX.card();
+    showToast(`🛒 UNLOCKED ${b.title}! Mounted onto 4F QIIQ Mining Racks!`);
+    this.save();
+    this.syncHUD();
+    if (this.open) this.render();
+  },
+  buyRig(familyId, useQst = false) {
+    const fam = QIIQ_RIG_FAMILIES.find(f => f.id === familyId);
+    if (!fam) return;
+    if (useQst) {
+      if (!fam.qstCost || this.qst < fam.qstCost) { showToast(`Need ${fam.qstCost} QST!`); return; }
+      this.qst -= fam.qstCost;
+    } else {
+      if (this.qiiq < fam.qiiqCost) { showToast(`Need ${fam.qiiqCost.toFixed(2)} QIIQ!`); return; }
+      this.qiiq -= fam.qiiqCost;
+    }
+    const rack = this.findOpenRack(fam.id);
+    this.rigs.push({ uid: this.nextUid++, familyId: fam.id, rarity: 0, rack });
+    this.markRigsDirty();
+    this.logTx('BUY RIG', useQst ? `-${fam.qstCost} QST` : `-${fam.qiiqCost.toFixed(2)} QIIQ`, `Added ${fam.name} → Rack ${rack >= 0 ? rack + 1 : 'Shelf'}`);
+    if (typeof SoundFX !== 'undefined') SoundFX.pickup();
+    showToast(`⛏️ INSTALLED ${fam.name.toUpperCase()} ON 4F RACK #${rack >= 0 ? rack + 1 : 'INV'}!`);
+    this.save();
+    this.syncHUD();
+    if (this.open) this.render();
+  },
+  findOpenRack(preferFamilyId = null) {
+    const counts = new Array(8).fill(0);
+    this.rigs.forEach(r => { if (r.rack >= 0 && r.rack < 8) counts[r.rack]++; });
+    if (preferFamilyId) {
+      for (let i = 0; i < 8; i++) {
+        if (counts[i] < 4 && this.rigs.some(r => r.rack === i && r.familyId === preferFamilyId)) return i;
+      }
+    }
+    let best = 0;
+    for (let i = 1; i < 8; i++) if (counts[i] < counts[best]) best = i;
+    return counts[best] < 4 ? best : -1;
+  },
+  getForgeRecipes() {
+    const map = {};
+    this.rigs.forEach(r => {
+      if ((r.rarity || 0) >= 4) return;
+      const key = `${r.familyId}:${r.rarity || 0}`;
+      if (!map[key]) map[key] = [];
+      map[key].push(r);
+    });
+    return Object.entries(map)
+      .filter(([, arr]) => arr.length >= 2)
+      .map(([key, arr]) => {
+        const [familyId, rarStr] = key.split(':');
+        const rarIdx = parseInt(rarStr, 10);
+        const fam = QIIQ_RIG_FAMILIES.find(f => f.id === familyId);
+        const curRar = QIIQ_RARITIES[rarIdx];
+        const nextRar = QIIQ_RARITIES[rarIdx + 1];
+        return { key, familyId, fam, rarIdx, curRar, nextRar, count: arr.length, feeQiiq: 4 + rarIdx * 8, feeQst: 20 + rarIdx * 25 };
+      });
+  },
+  forgePair(familyId, rarIdx) {
+    const pair = this.rigs.filter(r => r.familyId === familyId && (r.rarity || 0) === rarIdx);
+    if (pair.length < 2 || rarIdx >= 4) return;
+    const feeQiiq = 4 + rarIdx * 8, feeQst = 20 + rarIdx * 25;
+    if (this.qiiq < feeQiiq || this.qst < feeQst) {
+      showToast(`Forge fee: ${feeQiiq} QIIQ + ${feeQst} QST!`);
+      return;
+    }
+    this.qiiq -= feeQiiq; this.qst -= feeQst;
+    const keepRack = pair[0].rack;
+    const rmIds = new Set([pair[0].uid, pair[1].uid]);
+    this.rigs = this.rigs.filter(r => !rmIds.has(r.uid));
+    this.rigs.push({ uid: this.nextUid++, familyId, rarity: rarIdx + 1, rack: keepRack });
+    this.markRigsDirty();
+    const fam = QIIQ_RIG_FAMILIES.find(f => f.id === familyId);
+    const nextRar = QIIQ_RARITIES[rarIdx + 1];
+    this.logTx('FORGE', `-${feeQiiq} QIIQ • -${feeQst} QST`, `Merged 2x ${fam.name} → ${nextRar.name}!`);
+    if (typeof SoundFX !== 'undefined') SoundFX.power();
+    showToast(`🔥 FORGED ${nextRar.name.toUpperCase()} ${fam.name.toUpperCase()}!`);
+    this.save();
+    this.syncHUD();
+    if (this.open) this.render();
+  },
+  claimDailyQst() {
+    const now = Date.now();
+    if (now - this.dailyClaimedAt < 120000) {
+      const rem = Math.ceil((120000 - (now - this.dailyClaimedAt)) / 1000);
+      showToast(`Sprint bonus refreshes in ${rem}s!`);
+      return;
+    }
+    this.dailyClaimedAt = now;
+    this.qst += 45;
+    this.qiiq += 2.5;
+    this.logTx('SPRINT', '+2.50 QIIQ • +45 QST', 'QIIQ Session Login & Retention Reward');
+    if (typeof SoundFX !== 'undefined') SoundFX.pickup();
+    showToast('🎁 CLAIMED QIIQ SPRINT BONUS: +2.50 QIIQ & +45 QST!');
+    this.save();
+    this.syncHUD();
+    if (this.open) this.render();
+  },
+  mineBlock() {
+    const pb = this.getPowerBreakdown();
+    const poolQiiq = QIIQ_POOL_QIIQ * pb.share;
+    const qiiqGain = poolQiiq * (this.alloc.qiiq / 100);
+    const aumGain = Math.round(poolQiiq * 1850 * (this.alloc.aum / 100));
+    const scrapGain = Math.round(poolQiiq * 16 * (this.alloc.scrap / 100));
+    this.blockHeight++;
+    this.qiiq += qiiqGain;
+    this.qst += 4;
+    if (aumGain > 0 && typeof RoadmapSystem !== 'undefined') { RoadmapSystem.netWorth += aumGain; RoadmapSystem.syncUI(); }
+    if (scrapGain > 0) player.scrap += scrapGain;
+    const parts = [`+${qiiqGain.toFixed(3)} QIIQ`];
+    if (aumGain > 0) parts.push(`+$${aumGain.toLocaleString()}`);
+    if (scrapGain > 0) parts.push(`+${scrapGain} Scrap`);
+    this.logTx(`BLK #${this.blockHeight}`, parts.join(' • '), `${this.fmtPower(pb.totalTh)} (${Math.round(pb.cryoEff * 100)}% CRYO)`);
+    this.save();
+    this.syncHUD();
+    if (this.open && this.tab !== 'arcade') this.render();
+  },
+  tick(dt) {
+    if (this.pulseCooldown > 0) this.pulseCooldown = Math.max(0, this.pulseCooldown - dt);
+    if (this.statueSpinBoost > 0) this.statueSpinBoost = Math.max(0, this.statueSpinBoost - dt * 1.4);
+    if (this.tempBoostSec > 0) this.tempBoostSec = Math.max(0, this.tempBoostSec - dt);
+    const pgSave = (typeof PowerGridSystem !== 'undefined' && PowerGridSystem.isIslandOnline && PowerGridSystem.isIslandOnline()) ? 0.5 : 1.0;
+    if (this.rigs.length > 0 && this.cryo > 0) {
+      this.cryo = Math.max(0, this.cryo - dt * 0.08 * pgSave);
+    }
+    this.blockTimer -= dt;
+    if (this.blockTimer <= 0) {
+      this.blockTimer = QIIQ_BLOCK_SEC;
+      this.mineBlock();
+    }
+    if (this.storeCycleEndsAt > 0 && Date.now() >= this.storeCycleEndsAt) {
+      this.rotateFlashStore(false);
+    }
+    this.hudTimer += dt;
+    if (this.hudTimer >= 0.5) {
+      this.hudTimer = 0;
+      this.syncHUD();
+      if (this.open && this.tab === 'mining') {
+        const tm = document.getElementById('qiiq-blk-timer');
+        if (tm) tm.textContent = this.formatTime(this.blockTimer);
+      }
+      if (this.open && this.tab === 'store') {
+        const remStr = this.formatHMS(this.storeCycleEndsAt - Date.now());
+        document.querySelectorAll('.qiiq-flash-cd').forEach(el => { el.textContent = remStr; });
+      }
+    }
+  },
+  syncHUD() {
+    const slot = document.getElementById('slot-qiiq');
+    if (slot) slot.textContent = `◈ ${this.qiiq.toFixed(1)} QIIQ`;
+    const btn = document.getElementById('btn-qiiq');
+    if (btn) setHotkeyText(btn, `◈ QIIQ [Q]`);
+  },
+  toggle(force, tab) {
+    if (!qiiqModal) return;
+    const next = typeof force === 'boolean' ? force : !this.open;
+    if (tab) this.tab = tab;
+    if (!next) QIIQArcade.stop();
+    if (next) { closeAllModals('qiiq'); clearHeldKeys(); }
+    this.open = next;
+    qiiqModal.classList.toggle('open', next);
+    if (next) this.render();
+  },
+  render() {
+    if (!qiiqModal) return;
+    if (this.tab !== 'arcade') QIIQArcade.stop();
+    const pb = this.getPowerBreakdown();
+    const balEl = document.getElementById('qiiq-bal-lbl');
+    if (balEl) balEl.textContent = `${this.qiiq.toFixed(2)} QIIQ`;
+    const qstEl = document.getElementById('qiiq-qst-lbl');
+    if (qstEl) qstEl.textContent = `${Math.floor(this.qst)} QST`;
+    const pwrEl = document.getElementById('qiiq-pwr-lbl');
+    if (pwrEl) pwrEl.textContent = this.fmtPower(pb.totalTh);
+    const cryoEl = document.getElementById('qiiq-cryo-lbl');
+    if (cryoEl) {
+      cryoEl.textContent = `${Math.round(this.cryo)}% CRYO`;
+      cryoEl.style.color = this.cryo > 25 ? '#4ade80' : '#f87171';
+    }
+    document.querySelectorAll('.qiiq-nav-btn').forEach(b => b.classList.toggle('active', b.dataset.qtab === this.tab));
+    const body = document.getElementById('qiiq-body');
+    if (!body) return;
+
+    if (this.tab === 'mining') {
+      body.innerHTML = `
+        <div class="qiiq-hero-grid">
+          <div class="qiiq-card glow-cyan">
+            <div class="qiiq-card-lbl">NEXT SIMULATED COMPUTE BLOCK #${this.blockHeight + 1}</div>
+            <div style="display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-top:4px;">
+              <span id="qiiq-blk-timer" style="font-family:monospace;font-size:28px;font-weight:900;color:#00f2fe;">${this.formatTime(this.blockTimer)}</span>
+              <span style="font-family:monospace;font-size:12px;color:#4ade80;font-weight:800;">≈ +${pb.estQiiqBlock.toFixed(3)} QIIQ</span>
+            </div>
+            <div style="font-size:10.5px;color:#94a3b8;margin-top:6px;">Network Share: <b style="color:#e2e8f0;">${(pb.share * 100).toFixed(2)}%</b> of ${QIIQ_POOL_QIIQ.toFixed(2)} QIIQ Pool • 100% Offline Mock</div>
+            <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:9px;">
+              <button class="qiiq-btn primary" id="qiiq-burst-btn">◈ Calibration Burst (+350 TH/s)</button>
+              <button class="qiiq-btn" id="qiiq-go-arcade" style="border-color:#c084fc;color:#e9d5ff;">🕹️ Play 4F Arcade</button>
+              <button class="qiiq-btn gold" id="qiiq-daily-btn">🎁 Daily Sprint (+45 QST)</button>
+            </div>
+          </div>
+          <div class="qiiq-card">
+            <div class="qiiq-card-lbl">POWER MULTIPLIERS &amp; CRYO COOLANT</div>
+            <div class="qiiq-stat-line"><span>Permanent Rigs (${this.rigs.length})</span><b>${this.fmtPower(pb.rigTh)}</b></div>
+            <div class="qiiq-stat-line"><span>7-Day Calibration / Arcade Boost</span><b style="color:#38bdf8;">${this.fmtPower(pb.boostTh)}</b></div>
+            <div class="qiiq-stat-line"><span>Collection (${pb.uniqueFamilies} types)</span><b style="color:#4ade80;">+${Math.round(pb.collBonus * 100)}%</b></div>
+            <div class="qiiq-stat-line"><span>Rack Sets (${pb.setBonusCount}×10%) + Finish</span><b style="color:#fbbf24;">+${Math.round((pb.rackSetBonus + pb.skinBonus) * 100)}%</b></div>
+            <div class="qiiq-stat-line"><span>Racks (${pb.occupiedRacks}/8) + AI HW</span><b style="color:#c084fc;">+${Math.round((pb.rackBonus + pb.hwBonus) * 100)}%</b></div>
+            <div class="qiiq-cryo-bar"><div style="width:${this.cryo}%;background:${this.cryo > 25 ? 'linear-gradient(90deg,#00f2fe,#4ade80)' : '#ef4444'};"></div></div>
+            <div style="display:flex;gap:5px;flex-wrap:wrap;margin-top:6px;">
+              <button class="qiiq-btn sm" id="qiiq-cryo-qst">❄️ +50% (25 QST)</button>
+              <button class="qiiq-btn sm" id="qiiq-cryo-scrap">❄️ 100% (40 Scrap)</button>
+              <button class="qiiq-btn sm" id="qiiq-cryo-tok">❄️ 100% (2 QIIQ)</button>
+            </div>
+          </div>
+        </div>
+        <div class="qiiq-card" style="margin-top:10px;">
+          <div class="qiiq-card-lbl">COMPUTE POWER ALLOCATION (SPLIT EVERY 60s BLOCK)</div>
+          <div class="qiiq-alloc-row">
+            <label>◈ QIIQ Token: <b style="color:#00f2fe;">${this.alloc.qiiq}%</b><input id="qiiq-al-q" type="range" min="0" max="100" value="${this.alloc.qiiq}" /></label>
+            <label>💵 Fund AUM: <b style="color:#4ade80;">${this.alloc.aum}%</b><input id="qiiq-al-a" type="range" min="0" max="100" value="${this.alloc.aum}" /></label>
+            <label>🔩 Scrap: <b style="color:#fbbf24;">${this.alloc.scrap}%</b></label>
+          </div>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:6px;">
+            <button class="qiiq-btn sm qiiq-pre" data-q="100" data-a="0">100% QIIQ</button>
+            <button class="qiiq-btn sm qiiq-pre" data-q="70" data-a="20">70/20/10 Balanced</button>
+            <button class="qiiq-btn sm qiiq-pre" data-q="20" data-a="70">70% AUM Cash</button>
+            <button class="qiiq-btn sm qiiq-pre" data-q="20" data-a="20">60% Scrap</button>
+          </div>
+        </div>
+        <div class="qiiq-card" style="margin-top:10px;">
+          <div class="qiiq-card-lbl">RECENT BLOCK PAYOUTS &amp; ACTIVITY</div>
+          <div class="qiiq-tx-list">${this.ledger.slice(0, 6).map(tx => `<div class="qiiq-tx-row"><span class="qiiq-tx-k">${tx.kind}</span><b>${tx.amount}</b><span style="color:#94a3b8;">${tx.note}</span><span style="color:#64748b;margin-left:auto;">${tx.time}</span></div>`).join('')}</div>
+        </div>`;
+      const bBtn = document.getElementById('qiiq-burst-btn'); if (bBtn) bBtn.onclick = () => this.triggerCalibrationBurst();
+      const gArc = document.getElementById('qiiq-go-arcade'); if (gArc) gArc.onclick = () => { this.tab = 'arcade'; this.render(); };
+      const dBtn = document.getElementById('qiiq-daily-btn'); if (dBtn) dBtn.onclick = () => this.claimDailyQst();
+      const c1 = document.getElementById('qiiq-cryo-qst'); if (c1) c1.onclick = () => this.refillCryo('qst');
+      const c2 = document.getElementById('qiiq-cryo-scrap'); if (c2) c2.onclick = () => this.refillCryo('scrap');
+      const c3 = document.getElementById('qiiq-cryo-tok'); if (c3) c3.onclick = () => this.refillCryo('qiiq');
+      const aq = document.getElementById('qiiq-al-q'), aa = document.getElementById('qiiq-al-a');
+      if (aq) aq.oninput = () => this.setAllocation(Number(aq.value), this.alloc.aum, 0);
+      if (aa) aa.oninput = () => this.setAllocation(this.alloc.qiiq, Number(aa.value), 0);
+      body.querySelectorAll('.qiiq-pre').forEach(btn => { btn.onclick = () => this.setAllocation(Number(btn.dataset.q), Number(btn.dataset.a), 0); });
+      return;
+    }
+
+    if (this.tab === 'arcade') {
+      body.innerHTML = `
+        <div class="qiiq-card glow-purple">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+            <div>
+              <div class="qiiq-card-lbl">4F COMPUTE CALIBRATION ARCADE — PLAY TO EARN 7-DAY TH/s + QST + QIIQ</div>
+              <div id="qiiq-arcade-best" style="font-family:monospace;font-size:10px;color:#cbd5e1;margin-top:2px;">Best Flappy: ${QIIQArcade.bestFlappy} • Best Catcher: ${QIIQArcade.bestCatcher}</div>
+            </div>
+            <div style="display:flex;gap:6px;flex-wrap:wrap;">
+              <button class="qiiq-btn sm ${QIIQArcade.game==='flappy'?'primary':''}" id="qiiq-arc-flappy">📈 Orderbook Flappy</button>
+              <button class="qiiq-btn sm ${QIIQArcade.game==='catcher'?'primary':''}" id="qiiq-arc-catcher">◈ Nonce Catcher</button>
+              <button class="qiiq-btn gold sm" id="qiiq-arc-start">▶ START GAME</button>
+            </div>
+          </div>
+        </div>
+        <div class="qiiq-arcade-wrap">
+          <canvas id="qiiq-arcade-canvas" width="520" height="230"></canvas>
+          <div id="qiiq-arcade-status" style="font-family:monospace;font-size:11px;color:#7dd3fc;margin-top:7px;">${QIIQArcade.statusText}</div>
+        </div>`;
+      const cvs = document.getElementById('qiiq-arcade-canvas');
+      QIIQArcade.attach(cvs);
+      const bF = document.getElementById('qiiq-arc-flappy');
+      if (bF) bF.onclick = () => { QIIQArcade.stop(); QIIQArcade.game = 'flappy'; this.render(); };
+      const bC = document.getElementById('qiiq-arc-catcher');
+      if (bC) bC.onclick = () => { QIIQArcade.stop(); QIIQArcade.game = 'catcher'; this.render(); };
+      const bS = document.getElementById('qiiq-arc-start');
+      if (bS) bS.onclick = () => QIIQArcade.start(QIIQArcade.game);
+      return;
+    }
+
+    if (this.tab === 'store') {
+      const wave = this.getActiveWave();
+      const remStr = this.formatHMS(this.storeCycleEndsAt - Date.now());
+      const hero = wave.bundles[0];
+      const rareBundles = wave.bundles.slice(1);
+      const heroBought = this.purchased[hero.id] || 0;
+      body.innerHTML = `
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+          <div class="qiiq-cat-bar">
+            ${[['popular','POPULAR FLASH'],['miners','MINERS'],['season','SEASON (QST)']].map(([id,lbl]) => `<button class="qiiq-cat-btn ${this.storeCat===id?'active':''}" data-cat="${id}">${lbl}</button>`).join('')}
+          </div>
+          <div style="display:flex;align-items:center;gap:6px;font-family:monospace;font-size:10px;color:#7dd3fc;">
+            <span>${wave.name} • ⏳ <b class="qiiq-flash-cd">${remStr}</b></span>
+            <button class="qiiq-btn sm" id="qiiq-rot-wave" title="Preview next 4-hour rotating flash store wave">🔄 Next Wave</button>
+          </div>
+        </div>
+        ${this.storeCat === 'popular' ? `
+          <div class="qiiq-bundle-hero">
+            <span class="qiiq-disc-badge">${hero.badge}</span>
+            <div style="font-size:16px;font-weight:900;color:#fff;letter-spacing:0.6px;">${hero.title}</div>
+            <div style="font-family:monospace;font-size:10px;color:#fca5a5;">⏳ <span class="qiiq-flash-cd">${remStr}</span> • Available: ${hero.cap - heroBought}/${hero.cap}</div>
+            <div class="qiiq-bundle-items">
+              ${hero.items.map(it => {
+                const st = this.getRigStats(it);
+                return `<div class="qiiq-bitem"><span style="font-size:20px;">${st.fam.icon}</span><b>${st.title}</b><span style="color:#00f2fe;">${this.fmtPower(st.th)} | +${Math.round(st.bonus*100)}%</span></div>`;
+              }).join('')}
+              <div class="qiiq-bitem"><span style="font-size:20px;">❄️</span><b>CRYO Pack</b><span style="color:#4ade80;">+${hero.cryoGain}% Coolant</span></div>
+              <div class="qiiq-bitem"><span style="font-size:20px;">⚡</span><b>Bonus Power</b><span style="color:#fbbf24;">${hero.boostLabel}</span></div>
+            </div>
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-top:8px;">
+              <div><s style="color:#94a3b8;font-size:11px;">${hero.origLabel}</s> <b style="color:#fbbf24;font-size:16px;margin-left:6px;">${hero.priceLabel}</b></div>
+              <button class="qiiq-btn gold" data-buy-bundle="${hero.id}" ${heroBought>=hero.cap?'disabled':''}>${heroBought>=hero.cap?`CLAIMED (${hero.cap}/${hero.cap})`:'BUY BUNDLE (SIMULATED)'}</button>
+            </div>
+          </div>
+          <div class="qiiq-rare-grid">
+            ${rareBundles.map(b => {
+              const st = this.getRigStats(b.items[0]);
+              const used = this.purchased[b.id] || 0;
+              return `<div class="qiiq-bundle-rare">
+                <span class="qiiq-disc-badge">${b.badge}</span>
+                <div style="font-size:12px;font-weight:900;color:#e0f2fe;">${b.title}</div>
+                <div style="font-family:monospace;font-size:9.5px;color:#7dd3fc;">⏳ <span class="qiiq-flash-cd">${remStr}</span> • Avail: ${b.cap - used}/${b.cap}</div>
+                <div style="font-size:26px;text-align:center;margin:6px 0;">${st.fam.icon}${b.items.length > 1 ? ` ×${b.items.length}` : ''}</div>
+                <div style="text-align:center;font-family:monospace;font-size:11px;color:#00f2fe;font-weight:800;">${this.fmtPower(st.th * b.items.length)} | +${Math.round(st.bonus*100)}%</div>
+                <div style="text-align:center;font-size:10px;color:#94a3b8;">+${b.cryoGain}% CRYO • ${b.boostLabel}</div>
+                <div style="text-align:center;margin:6px 0;"><s style="color:#64748b;font-size:10px;">${b.origLabel}</s> <b style="color:#fbbf24;font-size:13px;">${b.priceLabel}</b></div>
+                <button class="qiiq-btn primary sm" style="width:100%;" data-buy-bundle="${b.id}" ${used>=b.cap?'disabled':''}>${used>=b.cap?'CLAIMED':'BUY (SIMULATED)'}</button>
+              </div>`;
+            }).join('')}
+          </div>
+        ` : ''}
+        ${this.storeCat === 'miners' ? `
+          <div class="qiiq-rare-grid">
+            ${QIIQ_RIG_FAMILIES.map(f => `
+              <div class="qiiq-bundle-rare">
+                <div style="display:flex;justify-content:space-between;font-family:monospace;font-size:9.5px;color:#7dd3fc;"><span>${f.tag}</span><span>+${Math.round(f.baseBonus*100)}% COLL</span></div>
+                <div style="font-size:26px;text-align:center;margin:6px 0;">${f.icon}</div>
+                <div style="text-align:center;font-weight:900;color:#fff;font-size:12.5px;">${f.name}</div>
+                <div style="text-align:center;font-family:monospace;color:#00f2fe;font-size:11px;margin:4px 0;">${this.fmtPower(f.baseTh)} (Common)</div>
+                <button class="qiiq-btn primary sm" style="width:100%;" data-buy-rig="${f.id}">BUY ${f.qiiqCost}.00 QIIQ</button>
+              </div>
+            `).join('')}
+          </div>
+        ` : ''}
+        ${this.storeCat === 'season' ? `
+          <div class="qiiq-rare-grid">
+            ${QIIQ_RIG_FAMILIES.filter(f => f.qstCost > 0).map(f => `
+              <div class="qiiq-bundle-rare" style="border-color:rgba(74,222,128,0.55);">
+                <div style="font-family:monospace;font-size:9.5px;color:#4ade80;">FREE-TO-EARN SEASON STORE</div>
+                <div style="font-size:26px;text-align:center;margin:6px 0;">${f.icon}</div>
+                <div style="text-align:center;font-weight:900;color:#fff;font-size:12.5px;">${f.name}</div>
+                <div style="text-align:center;font-family:monospace;color:#4ade80;font-size:11px;margin:4px 0;">${this.fmtPower(f.baseTh)} • +${Math.round(f.baseBonus*100)}%</div>
+                <button class="qiiq-btn sm" style="width:100%;border-color:#4ade80;color:#bbf7d0;" data-buy-qst="${f.id}">REDEEM ${f.qstCost} QST</button>
+              </div>
+            `).join('')}
+            <div class="qiiq-bundle-rare" style="border-color:rgba(56,189,248,0.55);">
+              <div style="font-family:monospace;font-size:9.5px;color:#38bdf8;">MAINTENANCE PACK</div>
+              <div style="font-size:26px;text-align:center;margin:6px 0;">❄️</div>
+              <div style="text-align:center;font-weight:900;color:#fff;font-size:12.5px;">CRYO Coolant Drum</div>
+              <div style="text-align:center;font-family:monospace;color:#38bdf8;font-size:11px;margin:4px 0;">+50% Immersion Tank</div>
+              <button class="qiiq-btn sm" style="width:100%;border-color:#38bdf8;color:#e0f2fe;" id="qiiq-season-cryo">REDEEM 25 QST</button>
+            </div>
+          </div>
+        ` : ''}`;
+      body.querySelectorAll('.qiiq-cat-btn').forEach(b => { b.onclick = () => { this.storeCat = b.dataset.cat; this.render(); }; });
+      const rotBtn = document.getElementById('qiiq-rot-wave'); if (rotBtn) rotBtn.onclick = () => this.rotateFlashStore(true);
+      body.querySelectorAll('[data-buy-bundle]').forEach(b => { b.onclick = () => this.buyBundle(b.dataset.buyBundle); });
+      body.querySelectorAll('[data-buy-rig]').forEach(b => { b.onclick = () => this.buyRig(b.dataset.buyRig, false); });
+      body.querySelectorAll('[data-buy-qst]').forEach(b => { b.onclick = () => this.buyRig(b.dataset.buyQst, true); });
+      const sc = document.getElementById('qiiq-season-cryo'); if (sc) sc.onclick = () => this.refillCryo('qst');
+      return;
+    }
+
+    if (this.tab === 'forge') {
+      const recipes = this.getForgeRecipes();
+      body.innerHTML = `
+        <div class="qiiq-card glow-purple">
+          <div class="qiiq-card-lbl">RIG FORGE — MERGE 2 IDENTICAL RIGS → NEXT RARITY TIER</div>
+          <div style="font-size:11.5px;color:#cbd5e1;margin-top:4px;">Combine duplicate compute rigs on 4F to multiply permanent hashrate &amp; Collection Bonus (<b>Common → Uncommon → Rare → Epic → Mythic</b>).</div>
+        </div>
+        <div class="qiiq-forge-list">
+          ${recipes.length ? recipes.map(rc => `
+            <div class="qiiq-forge-row">
+              <div style="font-size:24px;">${rc.fam.icon}</div>
+              <div style="flex:1;">
+                <b style="color:${rc.curRar.col};">2× ${rc.curRar.name} ${rc.fam.name}</b> <span style="color:#94a3b8;">(Have ${rc.count})</span>
+                <div style="font-family:monospace;font-size:10.5px;color:#cbd5e1;">→ 1× <b style="color:${rc.nextRar.col};">${rc.nextRar.name} ${rc.fam.name}</b> (${this.fmtPower(rc.fam.baseTh * rc.nextRar.mult)} • +${Math.round((rc.fam.baseBonus + rc.nextRar.bonusAdd)*100)}%)</div>
+              </div>
+              <button class="qiiq-btn gold sm" data-forge="${rc.familyId}" data-rar="${rc.rarIdx}">🔥 FORGE (${rc.feeQiiq} QIIQ + ${rc.feeQst} QST)</button>
+            </div>
+          `).join('') : '<div class="qiiq-card" style="color:#94a3b8;font-size:11.5px;">No duplicate pairs ready yet! Buy two matching rigs in <b>Flash Store</b> (or redeem two Nano Blades in Season Store) to forge an upgrade!</div>'}
+        </div>`;
+      body.querySelectorAll('[data-forge]').forEach(b => { b.onclick = () => this.forgePair(b.dataset.forge, parseInt(b.dataset.rar, 10)); });
+      return;
+    }
+
+    if (this.tab === 'racks') {
+      const curSkin = this.getRackSkin();
+      const shelfRigs = this.rigs.filter(r => r.rack < 0 || r.rack >= 8);
+      const racksHtml = Array.from({ length: 8 }, (_, idx) => {
+        const mounted = this.rigs.filter(r => r.rack === idx);
+        const setInfo = this.getRackFamilyBonusInfo(idx);
+        return `<div class="qiiq-rack-box ${this.selectedRigUid !== null && mounted.length < 4 ? 'drop-ready' : ''}" data-drop-rack="${idx}" style="border-color:${setInfo.active ? '#fbbf24' : curSkin.cssBorder};background:${curSkin.cssBg};">
+          <div style="display:flex;justify-content:space-between;align-items:center;font-family:monospace;font-size:9.5px;color:#7dd3fc;">
+            <span>${idx < 4 ? `WEST #${idx+1}` : `EAST #${idx+1}`}</span>
+            <span>${setInfo.active ? '<b style="color:#fbbf24;">🔥+10%</b> ' : ''}${mounted.length}/4</span>
+          </div>
+          <div class="qiiq-rack-slots">
+            ${[0,1,2,3].map(s => {
+              const r = mounted[s];
+              if (!r) return `<div class="qiiq-rack-slot empty" data-drop-rack="${idx}">${this.selectedRigUid !== null ? '+ DROP HERE' : 'EMPTY BAY'}</div>`;
+              const st = this.getRigStats(r);
+              const isSel = this.selectedRigUid === r.uid;
+              return `<div class="qiiq-rack-slot ${isSel ? 'selected' : ''}" draggable="true" data-drag-uid="${r.uid}" title="Drag onto another rack (or click to select, then click destination rack)" style="border-color:${isSel ? '#fff' : st.rar.col};color:${st.rar.col};cursor:grab;">${st.fam.icon} ${st.rar.name.slice(0,3).toUpperCase()} • ${this.fmtPower(st.th)}</div>`;
+            }).join('')}
+          </div>
+        </div>`;
+      }).join('');
+      const skinsHtml = QIIQ_RACK_SKINS.map(sk => {
+        const owned = this.unlockedSkins.includes(sk.id);
+        const active = this.rackSkin === sk.id;
+        return `<div class="qiiq-skin-pill ${active ? 'active' : ''}">
+          <span>${sk.icon} <b>${sk.name}</b> ${sk.bonus > 0 ? `<span style="color:#fbbf24;">+${Math.round(sk.bonus*100)}%</span>` : ''}</span>
+          ${active ? '<span style="color:#4ade80;font-weight:900;">ACTIVE</span>' : (owned
+            ? `<button class="qiiq-btn sm primary" data-skin-use="${sk.id}">EQUIP</button>`
+            : `<span style="display:flex;gap:4px;"><button class="qiiq-btn sm" data-skin-qst="${sk.id}">${sk.qstCost} QST</button><button class="qiiq-btn sm gold" data-skin-qiiq="${sk.id}">${sk.qiiqCost} QIIQ</button></span>`)}
+        </div>`;
+      }).join('');
+      body.innerHTML = `
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+          <div class="qiiq-card-lbl">DRAG &amp; DROP (OR CLICK) RIGS • 2+ SAME FAMILY ON A RACK = <b style="color:#fbbf24;">+10% SET BONUS</b></div>
+          <button class="qiiq-btn primary sm" id="qiiq-auto-racks">✨ Auto-Group Sets</button>
+        </div>
+        <div class="qiiq-skin-bar">${skinsHtml}</div>
+        <div class="qiiq-rack-grid">${racksHtml}</div>
+        ${shelfRigs.length ? `<div class="qiiq-card" style="margin-top:4px;"><div class="qiiq-card-lbl">RESERVE SHELF (${shelfRigs.length} UNMOUNTED — CLICK TO PLACE ON RACK)</div><div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:5px;">${shelfRigs.map(r => { const st = this.getRigStats(r); return `<div class="qiiq-rack-slot ${this.selectedRigUid===r.uid?'selected':''}" draggable="true" data-drag-uid="${r.uid}" style="border-color:${st.rar.col};color:${st.rar.col};cursor:grab;">${st.fam.icon} ${st.title}</div>`; }).join('')}</div></div>` : ''}`;
+      const autoBtn = document.getElementById('qiiq-auto-racks');
+      if (autoBtn) autoBtn.onclick = () => this.autoOptimizeRacks();
+      body.querySelectorAll('[data-skin-use]').forEach(b => { b.onclick = () => this.selectRackSkin(b.dataset.skinUse, true); });
+      body.querySelectorAll('[data-skin-qst]').forEach(b => { b.onclick = () => this.selectRackSkin(b.dataset.skinQst, true); });
+      body.querySelectorAll('[data-skin-qiiq]').forEach(b => { b.onclick = () => this.selectRackSkin(b.dataset.skinQiiq, false); });
+      body.querySelectorAll('[data-drag-uid]').forEach(el => {
+        const uid = parseInt(el.dataset.dragUid, 10);
+        el.ondragstart = (ev) => { ev.dataTransfer.setData('text/plain', String(uid)); this.selectedRigUid = uid; };
+        el.onclick = (ev) => {
+          ev.stopPropagation();
+          this.selectedRigUid = this.selectedRigUid === uid ? null : uid;
+          this.render();
+        };
+      });
+      body.querySelectorAll('[data-drop-rack]').forEach(box => {
+        const rackIdx = parseInt(box.dataset.dropRack, 10);
+        box.ondragover = (ev) => { ev.preventDefault(); box.classList.add('drag-over'); };
+        box.ondragleave = () => { box.classList.remove('drag-over'); };
+        box.ondrop = (ev) => {
+          ev.preventDefault(); box.classList.remove('drag-over');
+          const uid = parseInt(ev.dataTransfer.getData('text/plain'), 10);
+          if (Number.isFinite(uid)) this.moveRigToRack(uid, rackIdx);
+        };
+        box.onclick = () => {
+          if (this.selectedRigUid !== null) this.moveRigToRack(this.selectedRigUid, rackIdx);
+        };
+      });
+      return;
+    }
+
+    // Ledger & Isolated Monetization Adapter Architecture
+    const caps = this.adapter && this.adapter.getCapabilities ? this.adapter.getCapabilities() : { offline: true };
+    body.innerHTML = `
+      <div class="qiiq-card" style="margin-bottom:8px;border-color:rgba(251,191,36,0.45);">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+          <span class="qiiq-card-lbl" style="color:#fbbf24;">WALLET ADAPTER: ${this.adapter ? this.adapter.id : 'mockLocalAdapter'} (${caps.offline ? 'OFFLINE SIMULATED' : 'LIVE'})</span>
+          <span style="font-family:monospace;font-size:9.5px;color:#4ade80;">✓ RECEIPT SIGNING ACTIVE</span>
+        </div>
+        <div style="font-size:11px;color:#cbd5e1;line-height:1.45;margin-top:4px;">
+          Every purchase, block payout, arcade boost, and forge flows through <code>QIIQSystem.adapter</code> (<code>QIIQSystem.setAdapter(custom)</code>). Today it runs 100% offline with local FNV-1a receipt signing. Later, swap in a server-verified Stripe/IAP adapter for <b>QIIQ Packs</b>, <b>Season Pass</b>, <b>Rack/NS-5 Skins</b>, and <b>P2P Marketplace Fees</b> without touching gameplay or WebGL.
+        </div>
+      </div>
+      <div class="qiiq-card">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+          <span class="qiiq-card-lbl">SIGNED TRANSACTION LEDGER (${this.ledger.length}/30)</span>
+          <button class="qiiq-btn sm" id="qiiq-export-ledger">📋 Copy Signed JSON Ledger</button>
+        </div>
+        <div class="qiiq-tx-list">${this.ledger.map(tx => `<div class="qiiq-tx-row"><span class="qiiq-tx-k">${tx.kind}</span><b>${tx.amount}</b><span style="color:#94a3b8;">${tx.note}</span><span style="color:#38bdf8;font-size:9px;">${tx.receiptId || ''}</span><span style="color:#64748b;margin-left:auto;">${tx.time}</span></div>`).join('')}</div>
+      </div>`;
+    const ex = document.getElementById('qiiq-export-ledger');
+    if (ex) ex.onclick = () => {
+      const txt = JSON.stringify({
+        token: 'QIIQ', adapter: this.adapter ? this.adapter.id : 'mockLocalAdapter',
+        qiiq: this.qiiq, qst: this.qst, blockHeight: this.blockHeight, rackSkin: this.rackSkin,
+        rigs: this.rigs, ledger: this.ledger
+      }, null, 2);
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(txt).then(() => showToast('📋 Copied Signed QIIQ Ledger JSON!')).catch(() => {});
+      }
+    };
+  },
+  bindUI() {
+    const closeBtn = document.getElementById('qiiq-close');
+    if (closeBtn) closeBtn.onclick = () => this.toggle(false);
+    if (qiiqModal) qiiqModal.onclick = e => { if (e.target === qiiqModal) this.toggle(false); };
+    document.querySelectorAll('.qiiq-nav-btn').forEach(b => {
+      b.onclick = () => { this.tab = b.dataset.qtab; this.render(); };
+    });
+    const jump4f = document.getElementById('qiiq-jump-4f');
+    if (jump4f) jump4f.onclick = () => { this.toggle(false); if (typeof jumpTo === 'function') jumpTo('qiHQ4F'); };
+  }
+};
+function toggleQIIQModal(force, tab) {
+  if (typeof QIIQSystem !== 'undefined') QIIQSystem.toggle(force, tab);
+}
+QIIQSystem.init();
 
 
 

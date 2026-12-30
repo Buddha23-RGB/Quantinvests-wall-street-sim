@@ -1649,17 +1649,20 @@ const CompanionSystem = {
     const pulseOn = af ? (Math.sin(t * (af.level === 'critical' ? 16 : af.level === 'high' ? 10 : 6)) > -0.15) : false;
     const frameCol = (af && pulseOn) ? af.color : pal.primary;
 
-    // Dark obsidian iPad screen backdrop (pulses urgency border during active event alerts!)
-    x.fillStyle = '#050911'; x.fillRect(0, 0, 256, 256);
-    x.strokeStyle = frameCol; x.lineWidth = af ? 5 : 3; x.strokeRect(4, 4, 248, 248);
+    // Step 70 (Nano Banana Anti-Cartoon): Deep tactical navy glass screen w/ fine instrument grid & restrained cyan HUD border
+    x.fillStyle = '#040a14'; x.fillRect(0, 0, 256, 256);
+    x.strokeStyle = 'rgba(56, 189, 248, 0.09)'; x.lineWidth = 1;
+    for (let gx = 16; gx < 256; gx += 24) { x.beginPath(); x.moveTo(gx, 0); x.lineTo(gx, 256); x.stroke(); }
+    for (let gy = 16; gy < 256; gy += 24) { x.beginPath(); x.moveTo(0, gy); x.lineTo(256, gy); x.stroke(); }
+    x.strokeStyle = (af && pulseOn) ? frameCol : 'rgba(56, 189, 248, 0.48)'; x.lineWidth = af ? 4 : 2; x.strokeRect(4, 4, 248, 248);
 
-    // Top iPad status bar
-    x.fillStyle = (af && af.level === 'critical' && pulseOn) ? '#3a0d14' : '#0f131e';
-    x.fillRect(6, 6, 244, 28);
-    x.fillStyle = frameCol; x.font = '800 12px monospace'; x.textAlign = 'left'; x.textBaseline = 'middle';
-    x.fillText(af ? `🔔 ${af.label}` : 'QI AI iPAD [C]', 14, 20);
-    x.fillStyle = af ? af.color : (tel.ms.inv.gpu > 0 ? '#00e676' : '#a855f7'); x.textAlign = 'right';
-    x.fillText(af ? af.cat : (tel.ms.inv.gpu > 0 ? `NVDA GPU x${tel.ms.inv.gpu}` : `SCORE ${tel.readiness.toFixed(1)}`), 242, 20);
+    // Top tactical tablet status bar
+    x.fillStyle = (af && af.level === 'critical' && pulseOn) ? '#320d14' : '#0a1220';
+    x.fillRect(6, 6, 244, 26);
+    x.fillStyle = (af && pulseOn) ? frameCol : '#7dd3fc'; x.font = '800 11px monospace'; x.textAlign = 'left'; x.textBaseline = 'middle';
+    x.fillText(af ? `🔔 ${af.label}` : 'QI AI iPAD [C]', 14, 19);
+    x.fillStyle = af ? af.color : (tel.ms.inv.gpu > 0 ? '#4ade80' : '#a78bfa'); x.textAlign = 'right';
+    x.fillText(af ? af.cat : (tel.ms.inv.gpu > 0 ? `NVDA GPU x${tel.ms.inv.gpu}` : `SCORE ${tel.readiness.toFixed(1)}`), 242, 19);
 
     // Mini Holographic AgentFace right in the center of the held 3D iPad!
     x.save();

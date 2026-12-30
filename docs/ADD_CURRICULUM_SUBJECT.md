@@ -10,11 +10,12 @@
 You don't even need a code editor to add a new subject:
 
 1. Open the game (`index.html`) and press **`T`** (or click **`Roadmap [T]`** / the top-left gold rank bar).
-2. At the top of the Roadmap window, use the **`ACTIVE SUBJECT`** dropdown to try all **4 built-in tracks** right away:
+2. At the top of the Roadmap window, use the **`ACTIVE SUBJECT`** dropdown to try all **5 built-in tracks** right away:
    - `📈 Wall Street & Quantitative Finance` *(10 Lessons)*
    - `💻 Coding, WebGL & AI Engineering` *(5 Lessons — built-in mod example)*
    - `🖥️ Personal AI: Motherboards, Servers & Datacenters` *(10 Lessons)*
    - `🐧 Linux Systems & Quant DevOps` *(8 Lessons — paired with the HQ 3F Bash & `cargo` Engineering Floor)*
+   - `📐 Constance Brown: Fibonacci Analysis (Ch. 1–6)` *(10 Lessons — deterministic Fibonacci confluence, Rules A–D, M50 regimes, non-even stops, 3:1 R:R tranches, Mirror Boxes & 9-Angle Gann Fans)*
 3. Click **`+ Add / Import Subject`** (green button):
    - **Quick Form Tab (Easiest):**
      1. Type your **Subject Name** (e.g. `Spanish Basics`, `Real Estate 101`, `Anatomy Prep`), choose an **Icon**, and write a short **Tagline**.
@@ -111,7 +112,7 @@ registerCurriculumSubject({
 *(Developers can also pass a custom `checkWorld: (events, monumentSystem) => true/false` function in JS packs!)*
 
 ### B. Valid `spot` Landmark IDs (for "Jump to Zone")
-`'apartment'` • `'qiHQ'` • `'qiHQ2F'` • `'qiHQ3F'` • `'hwLab'` • `'pipelineWall'` • `'cafe'` • `'police'` • `'firehouse'` • `'street'` • `'trading'` • `'lobby'` • `'mezzanine'` • `'vault'` • `'roof'` • `'subwayStreet'` • `'subway'` • `'tunnelWest'` • `'tunnelNorth'` • `'sewerHub'` • `'sewerHarbor'` • `'harbor'` • `'heliport'` • `'fedVault'` • `'fultonInt'` • `'fedHall'` • `'substation'` • `'bridge'` • `'dumbo'` • `'dumboLoft'` • `'dumboHeli'`
+`'apartment'` • `'qiHQ'` • `'qiHQ2F'` • `'qiHQ3F'` • `'qiHQ4F'` • `'hwLab'` • `'pipelineWall'` • `'cafe'` • `'police'` • `'firehouse'` • `'street'` • `'trading'` • `'lobby'` • `'mezzanine'` • `'vault'` • `'roof'` • `'subwayStreet'` • `'subway'` • `'tunnelWest'` • `'tunnelNorth'` • `'sewerHub'` • `'sewerHarbor'` • `'harbor'` • `'heliport'` • `'fedVault'` • `'fultonInt'` • `'fedHall'` • `'substation'` • `'bridge'` • `'dumbo'` • `'dumboLoft'` • `'dumboHeli'`
 
 ---
 

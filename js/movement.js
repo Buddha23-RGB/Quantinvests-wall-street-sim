@@ -76,13 +76,13 @@ let hoverLookActive = false, hoverLastMX = 0, hoverLastMY = 0, lastHoverMoveMs =
 // =========================================================================
 const DRIVABLE_CAR_SPAWNS = [
   { id: 'car_hq_sedan',     name: 'Black Wall St Town Car',     category: 'land',  type: 'sedan',      bodyCol: [0.10, 0.12, 0.16], x: -1.4,  y: 0.16,  z: 58.0,  yaw: 0.0,        maxSpd: 32, accel: 16.5, seatH: 1.18, fuelBurn: 0.40 },
-  { id: 'car_apt_cab',      name: 'NYC Yellow Medallion Cab',   category: 'land',  type: 'cab',        bodyCol: [0.96, 0.74, 0.10], x: -1.4,  y: 0.16,  z: 79.0,  yaw: 0.0,        maxSpd: 29, accel: 15.0, seatH: 1.18, fuelBurn: 0.40 },
+  { id: 'car_apt_cab',      name: 'NYC Yellow Medallion Cab',   category: 'land',  type: 'cab',        bodyCol: [0.78, 0.56, 0.10], x: -1.4,  y: 0.16,  z: 79.0,  yaw: 0.0,        maxSpd: 29, accel: 15.0, seatH: 1.18, fuelBurn: 0.40 },
   { id: 'car_apt_sport',    name: 'Silver Executive Sport',     category: 'land',  type: 'sedan',      bodyCol: [0.34, 0.38, 0.44], x: -1.4,  y: 0.16,  z: 89.0,  yaw: 0.0,        maxSpd: 36, accel: 19.0, seatH: 1.16, fuelBurn: 0.45 },
   { id: 'car_cafe_suv',     name: 'Black Executive SUV',        category: 'land',  type: 'suv',        bodyCol: [0.11, 0.13, 0.17], x: -14.9, y: 0.16,  z: 60.0,  yaw: Math.PI,    maxSpd: 28, accel: 14.5, seatH: 1.38, fuelBurn: 0.45 },
   { id: 'car_wall_navy',    name: 'Navy Wall St Sedan',         category: 'land',  type: 'sedan',      bodyCol: [0.12, 0.15, 0.22], x:  74.0, y: 0.16,  z: 23.4,  yaw: Math.PI/2,  maxSpd: 32, accel: 16.5, seatH: 1.18, fuelBurn: 0.40 },
-  { id: 'car_wall_cab',     name: 'East Wall St Yellow Cab',    category: 'land',  type: 'cab',        bodyCol: [0.96, 0.74, 0.10], x:  86.0, y: 0.16,  z: 23.4,  yaw: Math.PI/2,  maxSpd: 29, accel: 15.0, seatH: 1.18, fuelBurn: 0.40 },
-  { id: 'car_nypd_cruiser', name: 'NYPD 1st Precinct Cruiser',  category: 'land',  type: 'police',     bodyCol: [0.94, 0.96, 0.98], x: -14.9, y: 0.16,  z: 88.0,  yaw: Math.PI,    maxSpd: 38, accel: 21.0, seatH: 1.20, fuelBurn: 0.45 },
-  { id: 'car_fdny_truck',   name: 'FDNY Ladder 10 Fire Truck',  category: 'land',  type: 'fire',       bodyCol: [0.84, 0.11, 0.12], x:  71.0, y: 0.16,  z: 37.2,  yaw: -Math.PI/2, maxSpd: 26, accel: 13.5, seatH: 1.88, fuelBurn: 0.55 },
+  { id: 'car_wall_cab',     name: 'East Wall St Yellow Cab',    category: 'land',  type: 'cab',        bodyCol: [0.78, 0.56, 0.10], x:  86.0, y: 0.16,  z: 23.4,  yaw: Math.PI/2,  maxSpd: 29, accel: 15.0, seatH: 1.18, fuelBurn: 0.40 },
+  { id: 'car_nypd_cruiser', name: 'NYPD 1st Precinct Cruiser',  category: 'land',  type: 'police',     bodyCol: [0.86, 0.88, 0.90], x: -14.9, y: 0.16,  z: 88.0,  yaw: Math.PI,    maxSpd: 38, accel: 21.0, seatH: 1.20, fuelBurn: 0.45 },
+  { id: 'car_fdny_truck',   name: 'FDNY Ladder 10 Fire Truck',  category: 'land',  type: 'fire',       bodyCol: [0.72, 0.11, 0.12], x:  71.0, y: 0.16,  z: 37.2,  yaw: -Math.PI/2, maxSpd: 26, accel: 13.5, seatH: 1.88, fuelBurn: 0.55 },
   // Step 37 — Authentic Rust Water & Air Vehicles (Low-Grade Fuel!)
   { id: 'boat_harbor_rhib', name: 'Rust Harbor RHIB Speedboat', category: 'water', type: 'rhib',       bodyCol: [0.22, 0.24, 0.26], x: -35.0, y: -0.34, z: 334.2, yaw: 0.0,        maxSpd: 26, accel: 15.0, seatH: 1.92, fuelBurn: 1.05 },
   { id: 'heli_harbor_mini', name: 'Waterfront Rust Minicopter', category: 'air',   type: 'minicopter', bodyCol: [0.42, 0.32, 0.24], x: -10.0, y: 0.36,  z: 258.0, yaw: Math.PI,    maxSpd: 34, accel: 18.0, seatH: 1.52, fuelBurn: 1.30 },

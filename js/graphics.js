@@ -367,10 +367,15 @@ if (!gl) { document.body.innerHTML = '<div style="color:#fff;padding:24px">WebGL
 const VS_SRC = `
   attribute vec3 aPos; attribute vec3 aNorm; attribute vec2 aUV; attribute vec3 aCol; attribute float aEmissive;
   uniform mat4 uVP;
+  uniform vec4 uModelPosYaw;
   varying vec3 vWorldPos; varying vec3 vNorm; varying vec2 vUV; varying vec3 vCol; varying float vEmissive;
   void main() {
-    vWorldPos = aPos; vNorm = aNorm; vUV = aUV; vCol = aCol; vEmissive = aEmissive;
-    gl_Position = uVP * vec4(aPos, 1.0);
+    float cy = cos(uModelPosYaw.w);
+    float sy = sin(uModelPosYaw.w);
+    vec3 wp = vec3(aPos.x * cy + aPos.z * sy, aPos.y, -aPos.x * sy + aPos.z * cy) + uModelPosYaw.xyz;
+    vec3 wn = vec3(aNorm.x * cy + aNorm.z * sy, aNorm.y, -aNorm.x * sy + aNorm.z * cy);
+    vWorldPos = wp; vNorm = wn; vUV = aUV; vCol = aCol; vEmissive = aEmissive;
+    gl_Position = uVP * vec4(wp, 1.0);
   }
 `;
 const FS_SRC = `
@@ -380,6 +385,7 @@ const FS_SRC = `
   uniform vec3 uSkyCol; uniform vec3 uGroundCol; uniform vec3 uFogCol;
   uniform vec3 uSunGlowCol;
   uniform float uFogDensity; uniform float uNightFactor; uniform float uAlpha; uniform float uTime; uniform float uWeatherWet;
+  uniform float uQiiqPulse;
   varying vec3 vWorldPos; varying vec3 vNorm; varying vec2 vUV; varying vec3 vCol; varying float vEmissive;
   void main() {
     vec4 tex = texture2D(uTex, vUV);
@@ -392,7 +398,7 @@ const FS_SRC = `
     float isUnderground = max(isSubway, isSewer);
     float isSewerWater = isSewer * step(vWorldPos.y, -10.20) * step(0.9, n.y);
     float inNYSE = step(-29.0, vWorldPos.x) * step(vWorldPos.x, 25.0) * step(-25.0, vWorldPos.z) * step(vWorldPos.z, 15.0) * step(vWorldPos.y, 23.0);
-    float inQIHQ = step(26.0, vWorldPos.x) * step(vWorldPos.x, 54.0) * step(42.0, vWorldPos.z) * step(vWorldPos.z, 68.0) * step(vWorldPos.y, 15.2);
+    float inQIHQ = step(26.0, vWorldPos.x) * step(vWorldPos.x, 54.0) * step(42.0, vWorldPos.z) * step(vWorldPos.z, 68.0) * step(vWorldPos.y, 19.6);
     float inCafe = step(-45.5, vWorldPos.x) * step(vWorldPos.x, -22.5) * step(44.5, vWorldPos.z) * step(vWorldPos.z, 67.5) * step(vWorldPos.y, 10.5);
     float inFed  = step(72.0, vWorldPos.x) * step(vWorldPos.x, 116.0) * step(-135.5, vWorldPos.z) * step(vWorldPos.z, -104.5) * step(vWorldPos.y, 14.0);
     float inFul  = step(-33.5, vWorldPos.x) * step(vWorldPos.x, -6.5) * step(-194.5, vWorldPos.z) * step(vWorldPos.z, -169.5) * step(vWorldPos.y, 24.0);
@@ -419,29 +425,40 @@ const FS_SRC = `
       float ndl = max(dot(n, uSunDir), 0.0);
       float hemi = n.y * 0.5 + 0.5;
       float ndv = max(dot(n, viewDir), 0.0);
-      // Deeper height-based contact AO so bridge piers, curbs & skyscraper plinths feel anchored
+      // Step 70 (Nano Banana Anti-Cartoon): Procedural world-space micro-grain & subtle vertical grime weathering
       float wallMask = 1.0 - abs(n.y);
-      float contactAO = mix(1.0, mix(0.58, 1.0, smoothstep(0.0, 3.0, max(0.0, vWorldPos.y))), wallMask * (1.0 - isUnderground));
+      float mg1 = sin(vWorldPos.x * 9.7 + vWorldPos.z * 7.3 + vWorldPos.y * 5.1);
+      float mg2 = cos(vWorldPos.x * 23.1 - vWorldPos.z * 19.4 + vWorldPos.y * 13.7);
+      float microGrain = (mg1 * 0.55 + mg2 * 0.45) * 0.055 * (1.0 - smoothstep(0.35, 0.90, vEmissive));
+      float rainGrime = (sin(vWorldPos.x * 2.1 + vWorldPos.z * 1.9) * 0.5 + 0.5) * wallMask * (1.0 - smoothstep(0.0, 14.0, max(0.0, vWorldPos.y))) * (1.0 - isUnderground) * (1.0 - inAnyInt);
+      base *= (1.0 + microGrain - rainGrime * 0.12);
+
+      // Deeper height-based contact AO so bridge piers, curbs & skyscraper plinths feel physically grounded
+      float contactAO = mix(1.0, mix(0.42, 1.0, smoothstep(0.0, 3.6, max(0.0, vWorldPos.y))), wallMask * (1.0 - isUnderground));
       // Subtle cool-sky shadow-side bounce tint contrasting warm sunlit faces
-      vec3 shadowTint = mix(vec3(0.86, 0.90, 1.06), vec3(1.0), smoothstep(0.0, 0.35, ndl));
-      vec3 ambient = mix(uGroundCol, uSkyCol, hemi) * contactAO * mix(shadowTint, vec3(1.0), isUnderground);
-      vec3 intFill = vec3(0.42, 0.37, 0.30) * inNYSE * (1.0 - isUnderground)
-                   + vec3(0.24, 0.44, 0.42) * inQIHQ * (1.0 - isUnderground)
-                   + vec3(0.48, 0.28, 0.15) * inCafe * (1.0 - isUnderground)
-                   + vec3(0.44, 0.35, 0.20) * inFed * (1.0 - isUnderground)
-                   + vec3(0.36, 0.44, 0.50) * inFul * (1.0 - isUnderground)
-                   + vec3(0.44, 0.36, 0.26) * inApt
-                   + vec3(0.46, 0.34, 0.22) * inDumbo * (1.0 - isUnderground);
-      vec3 subFill = vec3(0.26, 0.34, 0.36) * isSubway;
+      vec3 shadowTint = mix(vec3(0.80, 0.85, 1.04), vec3(1.0), smoothstep(0.0, 0.38, ndl));
+      vec3 ambient = mix(uGroundCol * 0.88, uSkyCol, hemi) * contactAO * mix(shadowTint, vec3(1.0), isUnderground);
+      vec3 intFill = vec3(0.34, 0.30, 0.24) * inNYSE * (1.0 - isUnderground)
+                   + vec3(0.14, 0.22, 0.25) * inQIHQ * (1.0 - isUnderground)
+                   + vec3(0.36, 0.21, 0.12) * inCafe * (1.0 - isUnderground)
+                   + vec3(0.36, 0.29, 0.17) * inFed * (1.0 - isUnderground)
+                   + vec3(0.30, 0.36, 0.42) * inFul * (1.0 - isUnderground)
+                   + vec3(0.36, 0.30, 0.22) * inApt
+                   + vec3(0.36, 0.27, 0.18) * inDumbo * (1.0 - isUnderground);
+      vec3 subFill = vec3(0.24, 0.31, 0.34) * isSubway;
       // Subterranean B2 Brick Sewer ambient + alternating warm amber & mossy emerald tunnel lamp pools
       float sewLamp = 0.45 + 0.55 * max(cos(vWorldPos.z * 0.39), cos(vWorldPos.x * 0.39));
-      vec3 sewerFill = mix(vec3(0.18, 0.30, 0.24), vec3(0.56, 0.38, 0.20), sewLamp) * isSewer;
+      vec3 sewerFill = mix(vec3(0.16, 0.26, 0.21), vec3(0.50, 0.34, 0.18), sewLamp) * isSewer;
 
       vec3 halfV = normalize(uSunDir + viewDir);
-      float spec = pow(max(dot(n, halfV), 0.0), 28.0) * 0.18;
+      float spec = pow(max(dot(n, halfV), 0.0), 42.0) * 0.26;
       // Crisp sunlit architectural & character Fresnel rim highlight for richer 3D silhouette depth
-      float fres = pow(1.0 - ndv, 3.0);
-      float rim = fres * (1.0 - isUnderground) * (0.12 + uNightFactor * 0.07 + ndl * 0.10);
+      float fres = pow(1.0 - ndv, 3.2);
+      float rim = fres * (1.0 - isUnderground) * (0.10 + uNightFactor * 0.06 + ndl * 0.10);
+      // Subtle specular Fresnel sheen on indoor HQ slate floors reflecting overhead linear fixtures & CRYO cores
+      float isQIFloor = inQIHQ * step(0.92, n.y) * (1.0 - isUnderground);
+      float tileSpec = pow(1.0 - ndv, 2.6) * (0.18 + 0.12 * (sin(vWorldPos.x * 0.9) * cos(vWorldPos.z * 0.9) * 0.5 + 0.5)) * isQIFloor;
+      vec3 qiFloorRefl = vec3(0.42, 0.62, 0.72) * tileSpec;
 
       // Step 53: Skyscraper dark glass Fresnel sky/sunset reflections + vibrant warm office window glow
       float maxTex = max(tex.r, max(tex.g, tex.b));
@@ -491,13 +508,18 @@ const FS_SRC = `
       base = mix(base, vec3(0.88, 0.93, 0.99), clamp(snowCover, 0.0, 0.76));
 
       vec3 sunTerm = uSunCol * ndl * (1.0 - isUnderground * 0.90);
+      float qRimBoost = max(0.0, uQiiqPulse - 1.0);
+      vec3 qiiqFresnel = vec3(0.10, 0.88, 1.0) * fres * qRimBoost * 0.85;
       lit = base * (ambient * (1.0 - isUnderground * 0.62) + sunTerm + intFill + subFill + sewerFill + lampPool + qiGlow + cafeGlow)
           + uSunCol * (spec * (1.0 - isUnderground) + glassSpec)
-          + glassRefl + wetRoadGlow
-          + mix(uSkyCol, uSunGlowCol, 0.42) * rim * 0.48
-          + base * (vEmissive * (1.0 + uNightFactor * 0.35) + warmGlow + tealGlow);
-      // Gentle filmic highlight rolloff for richer contrast while preserving vibrant emissive signs
-      lit = mix(lit, (lit * 1.40) / (lit + vec3(0.66)), 0.34);
+          + glassRefl + wetRoadGlow + qiFloorRefl + qiiqFresnel
+          + mix(uSkyCol, uSunGlowCol, 0.42) * rim * 0.44
+          + base * (vEmissive * uQiiqPulse * (0.86 + uNightFactor * 0.28) + warmGlow + tealGlow);
+      // Step 70 (Nano Banana Anti-Cartoon): Subtle cinematic desaturation + Narkowicz ACES Filmic Tone Mapping!
+      float lum = dot(lit, vec3(0.2126, 0.7152, 0.0722));
+      lit = mix(vec3(lum), lit, 0.87);
+      lit *= 1.08;
+      lit = clamp((lit * (2.51 * lit + 0.03)) / (lit * (2.43 * lit + 0.59) + 0.14), 0.0, 1.0);
     }
 
     float dist = length(uCamPos - vWorldPos);
@@ -602,7 +624,7 @@ gl.linkProgram(prog); gl.useProgram(prog);
 
 const loc = {};
 ['aPos','aNorm','aUV','aCol','aEmissive'].forEach(k => loc[k] = gl.getAttribLocation(prog, k));
-['uVP','uTex','uCamPos','uSunDir','uSunCol','uSkyCol','uGroundCol','uFogCol','uSunGlowCol','uFogDensity','uNightFactor','uAlpha','uTime','uWeatherWet'].forEach(k => loc[k] = gl.getUniformLocation(prog, k));
+['uVP','uModelPosYaw','uTex','uCamPos','uSunDir','uSunCol','uSkyCol','uGroundCol','uFogCol','uSunGlowCol','uFogDensity','uNightFactor','uAlpha','uTime','uWeatherWet','uQiiqPulse'].forEach(k => loc[k] = gl.getUniformLocation(prog, k));
 
 const skyProg = gl.createProgram();
 gl.attachShader(skyProg, mkShader(gl.VERTEX_SHADER, SKY_VS_SRC));
@@ -1951,6 +1973,69 @@ function buildTextures() {
     x.fillStyle = '#00e676'; x.fillRect(8, 236, 196, 10);
     out.agentDeskCode = makeTex(c, true);
   }
+  // Step 67: QIIQ (QuantInvests IQ) 4F Mining Floor Hero Wallboard Texture (512x256, Power-of-Two!)
+  {
+    const c = document.createElement('canvas'); c.width = 512; c.height = 256; const x = c.getContext('2d');
+    const bg = x.createLinearGradient(0, 0, 512, 256);
+    bg.addColorStop(0, '#060c1a'); bg.addColorStop(0.55, '#0b1429'); bg.addColorStop(1, '#120a24');
+    x.fillStyle = bg; x.fillRect(0, 0, 512, 256);
+    // Subtle blueprint grid
+    x.strokeStyle = 'rgba(0, 242, 254, 0.08)'; x.lineWidth = 1;
+    for (let gx = 0; gx < 512; gx += 32) { x.beginPath(); x.moveTo(gx, 0); x.lineTo(gx, 256); x.stroke(); }
+    for (let gy = 0; gy < 256; gy += 32) { x.beginPath(); x.moveTo(0, gy); x.lineTo(512, gy); x.stroke(); }
+    // Top cyan accent header bar
+    x.fillStyle = '#00f2fe'; x.fillRect(0, 0, 512, 4);
+    x.fillStyle = '#a855f7'; x.fillRect(0, 252, 512, 4);
+
+    // Left Hero Emblem: Faithful 2D render of the user's QIIQ 3D Sculpture (Metal Frame + Cyan Neon Core!)
+    const ex = 98, ey = 122;
+    const glow = x.createRadialGradient(ex, ey, 8, ex, ey, 84);
+    glow.addColorStop(0, 'rgba(0, 242, 254, 0.42)');
+    glow.addColorStop(0.6, 'rgba(56, 189, 248, 0.14)');
+    glow.addColorStop(1, 'rgba(0, 0, 0, 0)');
+    x.fillStyle = glow; x.beginPath(); x.arc(ex, ey, 84, 0, Math.PI * 2); x.fill();
+    // Twin arched stand
+    x.strokeStyle = '#94a3b8'; x.lineWidth = 7; x.lineCap = 'round';
+    x.beginPath(); x.moveTo(ex - 46, ey + 78); x.quadraticCurveTo(ex, ey + 48, ex + 46, ey + 78); x.stroke();
+    x.strokeStyle = '#00f2fe'; x.lineWidth = 2.5;
+    x.beginPath(); x.moveTo(ex - 42, ey + 78); x.quadraticCurveTo(ex, ey + 52, ex + 42, ey + 78); x.stroke();
+    // Outer split Q ring + curled Q-tail hook
+    x.strokeStyle = '#cbd5e1'; x.lineWidth = 10;
+    x.beginPath(); x.arc(ex, ey, 54, 0.42, Math.PI * 2 - 0.46, false); x.stroke();
+    x.beginPath(); x.moveTo(ex + 41, ey + 34); x.quadraticCurveTo(ex + 74, ey + 28, ex + 64, ey - 10); x.stroke();
+    x.strokeStyle = '#00f2fe'; x.lineWidth = 3.5;
+    x.beginPath(); x.arc(ex, ey, 49, 0.45, Math.PI * 2 - 0.48, false); x.stroke();
+    x.beginPath(); x.moveTo(ex + 40, ey + 30); x.quadraticCurveTo(ex + 68, ey + 24, ex + 60, ey - 8); x.stroke();
+    // Inner crescent arc
+    x.strokeStyle = '#e2e8f0'; x.lineWidth = 8;
+    x.beginPath(); x.arc(ex, ey - 6, 30, 1.15, Math.PI * 2 - 0.18, false); x.stroke();
+    x.strokeStyle = '#38bdf8'; x.lineWidth = 3;
+    x.beginPath(); x.arc(ex, ey - 6, 26, 1.18, Math.PI * 2 - 0.20, false); x.stroke();
+    // Central vertical titanium spine + neon edge
+    x.fillStyle = '#94a3b8'; x.fillRect(ex - 5, ey - 72, 10, 134);
+    x.fillStyle = '#00f2fe'; x.fillRect(ex - 1.5, ey - 70, 3, 130);
+
+    // Right Telemetry & Brand Typography
+    x.fillStyle = '#00f2fe'; x.font = '900 32px sans-serif'; x.textBaseline = 'middle';
+    x.fillText('QIIQ', 194, 48);
+    x.fillStyle = '#f8fafc'; x.font = '800 16px sans-serif';
+    x.fillText('QUANTINVESTS IQ • 4F MINING', 280, 48);
+    x.fillStyle = '#94a3b8'; x.font = '700 12px monospace';
+    x.fillText('SIMULATED COMPUTE BLOCKS • FORGE • STORE • LEDGER', 194, 78);
+    const cards = [
+      [194, 102, 146, 56, '#0d2238', '#00f2fe', 'BLOCK REWARD', '60s POOL SPLIT'],
+      [350, 102, 146, 56, '#23143c', '#c084fc', 'RIG FORGE', 'MERGE → MYTHIC'],
+      [194, 170, 146, 56, '#0e2d26', '#4ade80', 'CRYO COOLANT', 'CONED -50% DRAIN'],
+      [350, 170, 146, 56, '#361a1a', '#fbbf24', 'FLASH STORE', 'PRESS [Q] / [E]']
+    ];
+    cards.forEach(([cx0, cy0, cw, ch, bgC, fgC, t1, t2]) => {
+      x.fillStyle = bgC; x.fillRect(cx0, cy0, cw, ch);
+      x.strokeStyle = fgC; x.lineWidth = 1.6; x.strokeRect(cx0 + 1, cy0 + 1, cw - 2, ch - 2);
+      x.fillStyle = fgC; x.font = '900 11px monospace'; x.fillText(t1, cx0 + 10, cy0 + 20);
+      x.fillStyle = '#e2e8f0'; x.font = '800 12px monospace'; x.fillText(t2, cx0 + 10, cy0 + 40);
+    });
+    out.qiiqWall = makeTex(c, true);
+  }
   return out;
 }
 let tickerCanvas = null;
@@ -2154,6 +2239,170 @@ function clipPolyHalfPlane(pts, fnVal) {
     }
   }
   return out;
+}
+
+// Step 67 + 68: True 3D Extruded Chamfered Dual-Bevel QIIQ (QuantInvests IQ) Emblem Sculpture
+// Builds clean 8-facet octagonal chamfered metallic frames + recessed cyan neon channels for crisp Fresnel rim highlights!
+function addBeveledPath2D(group, pts2d, halfW, halfD, bev, col, emissive = 0, cx = 0, baseY = 0, cz = 0, rotY = 0) {
+  if (!pts2d || pts2d.length < 2) return;
+  const arr = group.solid;
+  const cR = Math.cos(rotY), sR = Math.sin(rotY);
+  const toWorld = (lx, ly, lz) => [cx + lx * cR + lz * sR, baseY + ly, cz - lx * sR + lz * cR];
+  const nToWorld = (nx, ny, nz) => [nx * cR + nz * sR, ny, -nx * sR + nz * cR];
+  // 8-point chamfered octagon profile in (radialOffset u, depthOffset z)
+  const b = Math.min(bev, halfW * 0.48, halfD * 0.48);
+  const prof = [
+    [ halfW - b,  halfD    ],
+    [ halfW,      halfD - b],
+    [ halfW,     -halfD + b],
+    [ halfW - b, -halfD    ],
+    [-halfW + b, -halfD    ],
+    [-halfW,     -halfD + b],
+    [-halfW,      halfD - b],
+    [-halfW + b,  halfD    ]
+  ];
+  // Precompute smoothed 2D perpendiculars at each path vertex
+  const perps = [];
+  for (let i = 0; i < pts2d.length; i++) {
+    let tx = 0, ty = 0;
+    if (i > 0) {
+      const dx = pts2d[i][0] - pts2d[i - 1][0], dy = pts2d[i][1] - pts2d[i - 1][1];
+      const l = Math.hypot(dx, dy) || 1; tx += dx / l; ty += dy / l;
+    }
+    if (i < pts2d.length - 1) {
+      const dx = pts2d[i + 1][0] - pts2d[i][0], dy = pts2d[i + 1][1] - pts2d[i][1];
+      const l = Math.hypot(dx, dy) || 1; tx += dx / l; ty += dy / l;
+    }
+    const tl = Math.hypot(tx, ty) || 1;
+    perps.push([-ty / tl, tx / tl]);
+  }
+  // Extrude 8 chamfered side faces along path segments
+  for (let i = 0; i < pts2d.length - 1; i++) {
+    const a = pts2d[i], bPt = pts2d[i + 1];
+    const pa = perps[i], pb = perps[i + 1];
+    const wa = a[2] || 1, wb = bPt[2] || 1;
+    for (let k = 0; k < 8; k++) {
+      const k2 = (k + 1) % 8;
+      const [u0, z0] = prof[k], [u1, z1] = prof[k2];
+      const p0 = toWorld(a[0] + pa[0] * u0 * wa, a[1] + pa[1] * u0 * wa, z0 * wa);
+      const p1 = toWorld(bPt[0] + pb[0] * u0 * wb, bPt[1] + pb[1] * u0 * wb, z0 * wb);
+      const p2 = toWorld(bPt[0] + pb[0] * u1 * wb, bPt[1] + pb[1] * u1 * wb, z1 * wb);
+      const p3 = toWorld(a[0] + pa[0] * u1 * wa, a[1] + pa[1] * u1 * wa, z1 * wa);
+      const mu = (u0 + u1) * 0.5, mz = (z0 + z1) * 0.5;
+      const nl = Math.hypot(mu, mz) || 1;
+      const nxL = ((pa[0] + pb[0]) * 0.5) * (mu / nl);
+      const nyL = ((pa[1] + pb[1]) * 0.5) * (mu / nl);
+      const nzL = mz / nl;
+      const nW = nToWorld(nxL, nyL, nzL);
+      pushQ(arr, p0, p1, p2, p3, nW, [0,0],[1,0],[1,1],[0,1], col, emissive);
+    }
+  }
+  // End-caps at start and finish
+  const capEnd = (idx, flip) => {
+    const pt0 = pts2d[idx], pr = perps[idx], wS = pt0[2] || 1;
+    const ctr = toWorld(pt0[0], pt0[1], 0);
+    const nW = nToWorld((flip ? -pr[1] : pr[1]), (flip ? pr[0] : -pr[0]), 0);
+    for (let k = 0; k < 8; k++) {
+      const k2 = (k + 1) % 8;
+      const [u0, z0] = prof[k], [u1, z1] = prof[k2];
+      const v0 = toWorld(pt0[0] + pr[0] * u0 * wS, pt0[1] + pr[1] * u0 * wS, z0 * wS);
+      const v1 = toWorld(pt0[0] + pr[0] * u1 * wS, pt0[1] + pr[1] * u1 * wS, z1 * wS);
+      pushV(arr, ctr[0], ctr[1], ctr[2], nW[0], nW[1], nW[2], 0.5, 0.5, col, emissive);
+      if (flip) {
+        pushV(arr, v1[0], v1[1], v1[2], nW[0], nW[1], nW[2], 1, 0, col, emissive);
+        pushV(arr, v0[0], v0[1], v0[2], nW[0], nW[1], nW[2], 0, 1, col, emissive);
+      } else {
+        pushV(arr, v0[0], v0[1], v0[2], nW[0], nW[1], nW[2], 0, 1, col, emissive);
+        pushV(arr, v1[0], v1[1], v1[2], nW[0], nW[1], nW[2], 1, 0, col, emissive);
+      }
+    }
+  };
+  capEnd(0, true);
+  capEnd(pts2d.length - 1, false);
+}
+
+function addQIIQEmblem(group, cx, baseY, cz, scale = 1.0, rotY = 0, glowBoost = 1.0) {
+  const s = scale;
+  const metal = [0.36, 0.42, 0.50];
+  const metalHi = [0.60, 0.68, 0.78];
+  const neon = [0.06 * glowBoost, 0.94 * glowBoost, 1.00];
+  const neonCore = [0.54, 0.98, 1.00];
+
+  // 1. Twin Curved Arched Support Stand (Chamfered Gunmetal + Underside Cyan Neon)
+  for (const sgn of [-1, 1]) {
+    const legPts = [
+      [sgn * 0.04 * s, 0.44 * s, 1.0],
+      [sgn * 0.28 * s, 0.40 * s, 0.96],
+      [sgn * 0.56 * s, 0.30 * s, 0.90],
+      [sgn * 0.80 * s, 0.16 * s, 0.84],
+      [sgn * 0.96 * s, 0.04 * s, 0.78]
+    ];
+    addBeveledPath2D(group, legPts, 0.088 * s, 0.125 * s, 0.032 * s, metal, 0, cx, baseY, cz, rotY);
+    const legNeon = legPts.map(([lx, ly, w]) => [lx, ly - 0.056 * s, w]);
+    addBeveledPath2D(group, legNeon, 0.028 * s, 0.046 * s, 0.012 * s, neon, 1.0, cx, baseY, cz, rotY);
+  }
+
+  // 2. Outer Split 'Q' Ring (True Dual-Bevel Octagonal Gunmetal Frame + Inner Electric Cyan Neon Channel)
+  const cy = 1.48 * s, rOut = 0.96 * s;
+  const aStart = 0.42, aEnd = Math.PI * 2 - 0.46, segs = 24;
+  const outerPts = [], outerNeonPts = [];
+  const rN = rOut - 0.086 * s;
+  for (let i = 0; i <= segs; i++) {
+    const a = aStart + (aEnd - aStart) * (i / segs);
+    outerPts.push([Math.cos(a) * rOut, cy + Math.sin(a) * rOut, 1.0]);
+    outerNeonPts.push([Math.cos(a) * rN, cy + Math.sin(a) * rN, 1.0]);
+  }
+  addBeveledPath2D(group, outerPts, 0.105 * s, 0.145 * s, 0.038 * s, metal, 0, cx, baseY, cz, rotY);
+  addBeveledPath2D(group, outerNeonPts, 0.034 * s, 0.068 * s, 0.014 * s, neon, 1.0, cx, baseY, cz, rotY);
+
+  // 3. Curled 'Q' Tail Hook on Lower-Right Outer Rim (Chamfered Sweep + Cyan Inner Rim)
+  const tailPts = [
+    [Math.cos(aEnd) * rOut, cy + Math.sin(aEnd) * rOut, 1.0],
+    [1.06 * s, cy - 0.24 * s, 0.94],
+    [1.19 * s, cy - 0.02 * s, 0.88],
+    [1.12 * s, cy + 0.22 * s, 0.80],
+    [0.95 * s, cy + 0.34 * s, 0.72]
+  ];
+  const tailNeon = tailPts.map(([lx, ly, w]) => [lx - 0.052 * s, ly + 0.022 * s, w]);
+  addBeveledPath2D(group, tailPts, 0.095 * s, 0.132 * s, 0.034 * s, metal, 0, cx, baseY, cz, rotY);
+  addBeveledPath2D(group, tailNeon, 0.030 * s, 0.060 * s, 0.012 * s, neon, 1.0, cx, baseY, cz, rotY);
+
+  // 4. Inner Concentric Crescent Arc (Brushed Titanium Chamfer + Glowing Ice-Cyan Core)
+  const cInY = 1.56 * s, rIn = 0.54 * s;
+  const iStart = 1.16, iEnd = Math.PI * 2 - 0.16, iSegs = 18;
+  const inPts = [], inNeonPts = [];
+  const rIN = rIn - 0.062 * s;
+  for (let i = 0; i <= iSegs; i++) {
+    const a = iStart + (iEnd - iStart) * (i / iSegs);
+    inPts.push([Math.cos(a) * rIn, cInY + Math.sin(a) * rIn, 1.0]);
+    inNeonPts.push([Math.cos(a) * rIN, cInY + Math.sin(a) * rIN, 1.0]);
+  }
+  addBeveledPath2D(group, inPts, 0.082 * s, 0.125 * s, 0.030 * s, metalHi, 0, cx, baseY, cz, rotY);
+  addBeveledPath2D(group, inNeonPts, 0.028 * s, 0.060 * s, 0.012 * s, neonCore, 1.0, cx, baseY, cz, rotY);
+
+  // 5. Central Vertical Titanium Spine Pillar ('I' beam piercing above the outer ring down to the stand!)
+  const spinePts = [[0, 0.22 * s, 0.92], [0, 1.44 * s, 1.05], [0, 2.68 * s, 0.92]];
+  addBeveledPath2D(group, spinePts, 0.095 * s, 0.140 * s, 0.036 * s, metalHi, 0, cx, baseY, cz, rotY);
+  addBeveledPath2D(group, [[0, 0.26 * s, 1.0], [0, 2.64 * s, 1.0]], 0.032 * s, 0.158 * s, 0.012 * s, neon, 1.0, cx, baseY, cz, rotY);
+  addEllipsoid(group, 'solid', cx, baseY + 1.48 * s, cz, 0.13 * s, 0.13 * s, 0.16 * s, rotY, neonCore, 1.0, 10, 6);
+}
+
+// Step 68: Cached Static Local-Space 3D QIIQ Sculpture Mesh (drawn via uModelPosYaw with 0 per-frame CPU verts!)
+let qiiqStatueDraws = null;
+function getQIIQStatueDraws() {
+  if (!qiiqStatueDraws && typeof TEX !== 'undefined' && TEX && TEX.solid) {
+    const g = { solid: [] };
+    addQIIQEmblem(g, 0, 0, 0, 1.18, 0, 1.0);
+    qiiqStatueDraws = uploadGroup(g, false);
+  }
+  return qiiqStatueDraws;
+}
+
+function freeDraws(draws) {
+  if (!Array.isArray(draws)) return;
+  for (const d of draws) {
+    if (d && d.buf) { try { gl.deleteBuffer(d.buf); } catch (_) {} }
+  }
 }
 
 function addPolyIsland(group, poly, yTop, depth, colTop, colSide, holes = []) {
@@ -2465,16 +2714,23 @@ function drawSculptedVehicle(targetG, vx, vy, vz, rotY, type = 'cab', opts = {})
   };
   const arr = targetG.solid;
   const parked = !!opts.parked;
-  const lightEm = parked ? 0.12 : 1.0;
-  const brakeEm = opts.braking ? 1.0 : lightEm;
+  const lightEm = parked ? 0.08 : 0.72;
+  const brakeEm = opts.braking ? 0.95 : lightEm;
 
-  const darkGlass = [0.10, 0.15, 0.21];
-  const tireCol   = [0.07, 0.08, 0.09];
-  const rimCol    = [0.76, 0.80, 0.84];
-  const hubCol    = [0.22, 0.24, 0.27];
-  const trimCol   = [0.14, 0.15, 0.17];
-  const chromeCol = [0.74, 0.78, 0.82];
-  const plateCol  = [0.95, 0.76, 0.20];
+  const darkGlass = [0.06, 0.09, 0.13];
+  const tireCol   = [0.06, 0.065, 0.075];
+  const rimCol    = [0.68, 0.72, 0.76];
+  const hubCol    = [0.18, 0.20, 0.23];
+  const trimCol   = [0.11, 0.12, 0.14];
+  const chromeCol = [0.68, 0.72, 0.76];
+  const plateCol  = [0.80, 0.64, 0.18];
+
+  // Grounded dark under-chassis AO contact shadow pad so vehicles sit planted on asphalt!
+  const addShadowPad = (w, len) => {
+    const hw = w * 0.52, hl = len * 0.52;
+    const p0 = wp3Raw(-hw, 0.032, -hl), p1 = wp3Raw(hw, 0.032, -hl), p2 = wp3Raw(hw, 0.032, hl), p3 = wp3Raw(-hw, 0.032, hl);
+    pushQ(arr, p0, p1, p2, p3, [0, 1, 0], [0,0],[1,0],[1,1],[0,1], [0.03, 0.035, 0.04], 0);
+  };
 
   // True 3D sloped trapezoid hull helper (eliminates boxy matchbox profiles!)
   const addSlopedHull = (y0, y1, wBot, wTop, zBotB, zBotF, zTopB, zTopF, col, em = 0) => {
@@ -2517,7 +2773,8 @@ function drawSculptedVehicle(targetG, vx, vy, vz, rotY, type = 'cab', opts = {})
 
   // --- 1. NYC MTA CITY BUS (9.6m Sculpted Coach with Round Wheels, HVAC Pods & M15 LED) ---
   if (type === 'bus') {
-    const busWhite = [0.92, 0.94, 0.96], mtaBlue = [0.06, 0.34, 0.72];
+    addShadowPad(2.58, 9.8);
+    const busWhite = [0.84, 0.86, 0.88], mtaBlue = [0.07, 0.28, 0.58];
     addSlopedHull(0.46, 1.34, 2.48, 2.46, -4.82, 4.86, -4.80, 4.78, mtaBlue);
     addSlopedHull(1.34, 2.66, 2.46, 2.34, -4.80, 4.78, -4.72, 4.56, busWhite);
     addSlopedHull(2.66, 2.86, 2.34, 2.12, -4.72, 4.56, -4.58, 4.40, busWhite);
@@ -2550,7 +2807,8 @@ function drawSculptedVehicle(targetG, vx, vy, vz, rotY, type = 'cab', opts = {})
 
   // --- 2. NYC DELIVERY TRUCK (Aerodynamic Sloped Cab + Wind Fairing + Cargo Box) ---
   if (type === 'truck') {
-    const cabCol = opts.bodyCol || [0.80, 0.83, 0.86], boxCol = [0.92, 0.92, 0.90];
+    addShadowPad(2.38, 6.4);
+    const cabCol = opts.bodyCol || [0.74, 0.77, 0.80], boxCol = [0.84, 0.84, 0.82];
     // Aerodynamic cab + sloped nose + wind deflector fairing
     addSlopedHull(0.46, 1.25, 2.06, 2.02, 1.05, 3.12, 1.05, 2.94, cabCol);
     addSlopedHull(1.25, 2.18, 2.00, 1.82, 1.05, 2.94, 1.10, 2.48, cabCol);
@@ -2576,7 +2834,8 @@ function drawSculptedVehicle(targetG, vx, vy, vz, rotY, type = 'cab', opts = {})
 
   // --- 2B. SCULPTED FDNY LADDER FIRE TRUCK ('fire' — Crimson/White Cab, Chrome Bumper, Rooftop Aluminum Ladder & Flashing Lightbar!) ---
   if (type === 'fire') {
-    const fdRed = [0.84, 0.11, 0.12], fdWhite = [0.95, 0.96, 0.97], gold = [0.96, 0.78, 0.20];
+    addShadowPad(2.44, 7.5);
+    const fdRed = [0.72, 0.11, 0.12], fdWhite = [0.88, 0.89, 0.90], gold = [0.84, 0.66, 0.18];
     // Heavy crew cab + white upper stripe + sloped windshield + rear apparatus equipment body
     addSlopedHull(0.48, 1.48, 2.32, 2.28,  1.25, 3.65,  1.25, 3.48, fdRed);
     addSlopedHull(1.48, 2.48, 2.26, 2.12,  1.25, 3.48,  1.30, 3.12, fdWhite);
@@ -2623,11 +2882,12 @@ function drawSculptedVehicle(targetG, vx, vy, vz, rotY, type = 'cab', opts = {})
   const isCab = type === 'cab';
   const isPolice = type === 'police';
   const isSuv = type === 'suv';
-  const bodyCol = opts.bodyCol || (isPolice ? [0.94, 0.96, 0.98] : (isCab ? [0.96, 0.74, 0.10] : (isSuv ? [0.10, 0.12, 0.16] : [0.22, 0.26, 0.32])));
-  const roofCol = [bodyCol[0] * 0.94, bodyCol[1] * 0.94, bodyCol[2] * 0.94];
+  const bodyCol = opts.bodyCol || (isPolice ? [0.86, 0.88, 0.90] : (isCab ? [0.78, 0.56, 0.10] : (isSuv ? [0.09, 0.11, 0.14] : [0.20, 0.23, 0.28])));
+  const roofCol = [bodyCol[0] * 0.92, bodyCol[1] * 0.92, bodyCol[2] * 0.92];
   const halfLen = isSuv ? 2.46 : 2.28;
   const wBody   = isSuv ? 1.98 : 1.88;
   const waistY  = isSuv ? 1.02 : 0.90;
+  addShadowPad(wBody + 0.14, halfLen * 2.04);
   const roofY   = isSuv ? 1.72 : 1.44;
   const cabBack = isSuv ? -2.14 : -1.50;
   const cabTopB = isSuv ? -1.86 : -1.04;
@@ -2675,8 +2935,8 @@ function drawSculptedVehicle(targetG, vx, vy, vz, rotY, type = 'cab', opts = {})
     const [pbx, pby, pbz] = wp3(0, 0.62, halfLen + 0.12);
     addBox(targetG, 'solid', pbx, pby, pbz, 0.96, 0.38, 0.10, trimCol, { rotY });
   } else if (isCab) {
-    const [tx, ty, tz] = wp3(0, roofY + 0.12, (cabTopB + cabTopF) * 0.5 + 0.08);
-    addEllipsoid(targetG, 'solid', tx, ty, tz, 0.34, 0.13, 0.15, rotY, [1.0, 0.92, 0.45], parked ? 0.38 : 0.96, 8, 5);
+    const [tx, ty, tz] = wp3(0, roofY + 0.11, (cabTopB + cabTopF) * 0.5 + 0.08);
+    addEllipsoid(targetG, 'solid', tx, ty, tz, 0.30, 0.11, 0.13, rotY, [0.86, 0.76, 0.36], parked ? 0.18 : 0.62, 8, 5);
     for (const sgn of [-1, 1]) {
       for (let cz = -0.9; cz <= 0.7; cz += 0.36) {
         const [cx, cy, czW] = wp3(sgn * (wBody * 0.5 - 0.03), waistY - 0.16, cz);

@@ -5,6 +5,58 @@ For plain-English instructions on how to tweak any visual or gameplay setting ad
 
 ---
 
+## Step 70 — Nano Banana Anti-Cartoon Realism Pass (`?v=83`)
+- **What changed:**
+  - **Narkowicz ACES Filmic Tone Mapping, Procedural Micro-Grain & Vertical Weathering (`FS_SRC` in `js/graphics.js`):** Replaced the soft highlight rolloff with Narkowicz ACES Filmic + subtle `-13%` cinematic saturation pull, added lightweight world-space procedural micro-grain & vertical rainwater grime streaks so `TEX.solid` surfaces read with tactile stone/metal variation instead of flat plastic, deepened base contact AO (`0.42`), tightened specular highlights (`pow(..., 42)`), softened flat interior fills, and added subtle Fresnel reflections on QuantInvests HQ slate floors.
+  - **Ruggedized Tactical AI iPad & Satin Titanium/Carbon 1st-Person Hands (`js/main.js`, `js/companion.js`):** Replaced the bright neon-cyan tablet perimeter with a rugged matte-obsidian tactical chassis + corner shock bumpers + dark-navy fine-grid HUD screen, and upgraded 1st-person NS-5 android hands from uniform bright white to satin matte-titanium plates over dark carbon-weave palms & gunmetal joints.
+  - **Grounded NYC Vehicles w/ Under-Chassis Contact Shadows (`js/graphics.js`, `js/movement.js`):** Added dark under-chassis AO shadow pads beneath every bus, truck, fire truck, cab, cruiser, SUV & sedan; shifted NYC cabs to authentic weathered ochre yellow (`[0.78, 0.56, 0.10]`), darkened reflective car glass, and restrained headlamp/medallion emissive glare.
+  - **Naturalistic Street Trees, Mullioned Café Bellini Windows & Moody 4F Industrial Ceiling (`js/world.js`):** Upgraded Manhattan street trees from smooth green balloons to forked dark-bark trunks + 4 wooden limbs + 9 irregular muted-olive leaf clusters with inner-canopy AO; replaced flat yellow Café Bellini windows with recessed dark-timber mullioned amber glass; and upgraded 4F QIIQ ceiling lights to dark steel cross-trusses + clean cool-white industrial linear fixtures & frosted ice-cyan CRYO cores.
+- **Files touched:** `js/graphics.js`, `js/world.js`, `js/movement.js`, `js/companion.js`, `js/main.js`, `index.html`, `CHANGELOG.md`, `PROJECT_STATUS.md`, `TODO.md`.
+
+---
+
+## Step 69 — Built-In Curriculum Track #5: `📐 Constance Brown: Fibonacci Analysis (Ch. 1–6)` (`?v=82`)
+- **What changed:**
+  - **10-Lesson Interactive Fibonacci Analysis Track (`constance_brown_fib` in `js/curriculum.js`):** Added Connie Brown's complete Chapters 1–6 deterministic, risk-first curriculum inside **`Roadmap [T]`** with 5 custom mastery ranks (`Chart Apprentice` → `Swing Analyst` → `Confluence Desk` → `Risk Architect` → `Fib Strategist`) and 10 Wall Street landmark-paired lessons covering:
+    1. Linear Y-axis scaling, `BODY_ONLY` / `CLOSE_ONLY` / `WICK_OHLC`, `{0.382, 0.500, 0.618}` & vertical `2.618` exclusion
+    2. Support vs. Resistance non-interchangeability & 4:1 MTF ratio
+    3. Origin Guards (Double Tops vs. `xyz` traps) & Mandatory Longest Real-Body Rule
+    4. Rules A–D range selection & Backward Look-Back Validation (`+5.0` true-gap midpoint bonus)
+    5. Nested `M50` Regime Test (`SYMMETRICAL` / `EXPANDING` / `CONTRACTING` / `MIXED`)
+    6. Two-Tier `x1`/`x2` confluence, `EQ` reinforcement & `>= 2.5%` Acceleration Voids
+    7. Outside odd-cent stops (`1/3/7/9`), `CONGESTION_TRIANGLE`/`STOP_RUN_CHOP` suppression, `>= 3:1` R:R, `8%` NAV cap & `30/50/20` tranches
+    8. Mirror Geometry Boxes (with Deep-Tail), `AB = CD` Midpoint Scaling & strictly vertical `AB → X` expansions
+    9. `AT_ZONE` vs `MID_AIR` signal gating, Diagonal Parallel Channels (`2.618 * W`), Speed Lines & Range-Based Time Cycles
+    10. 9-Angle Gann Fan (`3.75°–86.25°`, `1×1` squaring) & deterministic read-only production guardrails
+- **Files touched:** `js/curriculum.js`, `index.html`, `docs/ADD_CURRICULUM_SUBJECT.md`, `CHANGELOG.md`, `PROJECT_STATUS.md`, `TODO.md`, `GEMINI.md`.
+
+---
+
+## Step 68 — `QIIQ` v3 Complete Optimization & Gameplay Suite (Chamfered 3D Bevel, Static GPU Rig Cache, Drag-and-Drop 4F Racks, Rack Skins, 4F Arcade, Rotating Flash Store & Wallet Adapter) (`?v=81`)
+- **What changed:**
+  - **True 3D Extruded Chamfered Dual-Bevel `QIIQ` Sculpture + Static GPU Buffer (`js/graphics.js`, `js/main.js`):** Added `addBeveledPath2D()` (8-facet octagonal chamfered cross-sections with mitered perpendiculars & end-caps), upgraded `addQIIQEmblem()` into a chamfered metallic-and-cyan-neon sculpture cached ONCE via `getQIIQStatueDraws()`, added lightweight `uModelPosYaw` (world-space rotation/translation) & `uQiiqPulse` (animated neon pulse + Fresnel cyan rim highlight) uniforms to `VS_SRC`/`FS_SRC`, and raised `inQIHQ` interior lighting cap from `15.2m` to `19.6m` so the entire 4F QIIQ Mining Floor receives crisp cyan interior fill!
+  - **Static GPU Mesh Caching for 4F Mounted Rigs (`QIIQSystem.getRigDraws()`, `freeDraws()` in `js/graphics.js`, `js/story.js`, `js/main.js`):** Moved mounted ASIC mining blade chassis, faceplates, heatsink rails, and rack-skin trim overlays out of per-frame `dynG` into a cached static GPU buffer rebuilt only on buy/forge/move/skin changes — leaving only tiny pulsing LED strips and fan hubs dynamic!
+  - **Drag-and-Drop 4F Racks, `+10%` Matching-Family Rack Set Bonus & 3 Unlockable Rack Finishes (`js/story.js`, `styles.css`):** Added HTML5 drag-and-drop & click-to-move rig rearranging across all 8 4F racks + `✨ Auto-Group Sets` button; placing `2+` rigs of the same family on a rack triggers **`🔥 +10% SET BONUS`**; added 3 visual 3D rack finishes (**Obsidian Stealth**, **Brushed Titanium `+4%`**, **Gold Bullion `+8%`**) rendered live on 4F racks!
+  - **Interactive 4F Mini-Game Arcade (`🕹️ 4F Arcade` in `js/story.js`, `index.html`, `styles.css`):** Added two zero-dependency 60-FPS HTML5 Canvas mini-games (**`📈 Orderbook Flappy`** & **`◈ Hash Nonce Catcher`**) with mouse + keyboard (`Space`/`A`/`D`/Arrows) controls awarding 7-day Calibration `TH/s` boosts, `QST`, and `QIIQ`!
+  - **Real Persisted 4-Hour Rotating Flash Store (`QIIQ_FLASH_WAVES` in `js/story.js`):** Replaced static timers with a real `localStorage`-persisted 4-hour `HH:MM:SS` countdown cycling across 3 distinct flash waves (**Wave I: Apex Vault**, **Wave II: Quantum Surge**, **Wave III: Syndicate Overclock**) + `🔄 Next Wave` preview toggle.
+  - **Isolated Wallet & Receipt-Signing Adapter (`QIIQMockLocalAdapter` & `QIIQSystem.setAdapter()` in `js/story.js`):** Isolated all ledger transactions behind `QIIQSystem.adapter` with deterministic local FNV-1a receipt IDs (`QIIQ-...`), ready for a future opt-in Stripe/IAP backend swap without touching gameplay or WebGL.
+  - **Minicopter `[Q]` Flight Keybind Fix (`js/main.js`):** Fixed `DriveSystem.activeCar.kind === 'heli'` → `DriveSystem.activeCar.category === 'air'` so pressing `[Q]` while flying any Minicopter cleanly descends instead of opening the QIIQ modal!
+- **Files touched:** `js/graphics.js`, `js/story.js`, `js/main.js`, `index.html`, `styles.css`, `CHANGELOG.md`, `PROJECT_STATUS.md`, `TODO.md`.
+
+---
+
+## Step 67 — `QIIQ` (`QuantInvests IQ`) Simulated Compute Mining, Flash Store, Rig Forge & 4F HQ Mining Floor (`?v=80`)
+- **What changed:**
+  - **Procedural 3D `QIIQ` Emblem Sculpture (`addQIIQEmblem()` in `js/graphics.js`) & `512×256` `TEX.qiiqWall`:** Faithfully modeled the user's 3D QIIQ design in WebGL1 — brushed-gunmetal outer split `'Q'` ring with curled lower-right hook, inner concentric crescent arc, piercing vertical titanium spine pillar, glowing electric-cyan neon tube channels, and twin arched support stand — rotating live on the 4F obsidian centerpiece plinth (`Y = 14.5m`).
+  - **Dedicated 4F `QIIQ` Mining Floor inside QuantInvests HQ (`js/world.js`, `js/story.js`, `js/main.js`):** Added walkable `3F → 4F` glass-and-cyan stairs (West wall clear of 3F cubicles), extended the `1F → 3F → 4F` Express Glass Elevator (`[E]`), built panoramic glass walls, recessed cyan/violet fiber trenches, twin glowing liquid-immersion **CRYO Coolant** cylinders, giant `TEX.qiiqWall` hero wallboard, interactive **Mining & Allocation Terminal** (`[E]`), **Rig Forge & CRYO Console** (`[E]`), and **8 anodized-steel compute rack frames** (`4` West / `4` East × `4` shelf bays = `32` rig slots). Also raised `QuantHQSystem` upper-tier shells and `PowerGridSystem` rooftop Solar/Wind Turbine elevations cleanly above `Y = 19.55m`.
+  - **`QIIQSystem` Simulated Tokenomics, Flash Store & Rig Forge (`[Q]` in `js/story.js`, `index.html`, `styles.css`):** Built a 100% offline-simulated, monetization-ready dual-token economy (`QIIQ` utility token + `QST` free-to-earn season token + `CRYO` coolant maintenance sink) with 60s block reward pools, `QIIQ / AUM / Scrap` allocation sliders, **Calibration Burst** (`+350 TH/s`, `7d` boost), **Daily Sprint** claim, RollerCoin-inspired dark-navy **Flash Store** (`-70%` Apex crimson bundle & 3 `-50%` rare blue bundles + `QST` Season Store), **Rig Forge** (`2×` identical merge: `Common → Uncommon → Rare → Epic → Mythic`), live 3D pulsing ASIC mining blades on 4F racks, `localStorage` persistence (`quantinvests_qiiq_v1`), rewards wired into **Desk Reviews** & **Cargo Crates**, and a monetization-ready JSON **Transaction Ledger**.
+  - **Minor Fix (`js/story.js`):** Fixed Desk Review reward from unused `QuantHQSystem.fundCash` to `RoadmapSystem.netWorth` + `RoadmapSystem.syncUI()`.
+- **Files touched:** `js/graphics.js`, `js/world.js`, `js/story.js`, `js/main.js`, `index.html`, `styles.css`, `CHANGELOG.md`, `PROJECT_STATUS.md`, `TODO.md`, `GEMINI.md`.
+- **Verification:** `node -c` passed on all 8 JS modules (`ALL_JS_OK`). *(Live Hub-window browser screenshot pending after server restart.)*
+- **How to test:** Hard-refresh **http://127.0.0.1:8123/** (`Ctrl+Shift+R`, `?v=80`), click **`HQ 4F QIIQ Mining Floor`** (`4F QIIQ`) in the Jump List to see the rotating 3D QIIQ Sculpture & 8 compute racks, and press **`[Q]`** (or click **`◈ QIIQ [Q]`** / the hotbar balance slot) to explore **Mining & Split**, **Flash Store**, **Rig Forge**, **4F Racks**, and **Ledger & Plan**.
+
+---
+
 ## Step 66 — Virtual AI Agent Cubicle Studio Office, Seated Typing AI Agents & `[E]` Manager Desk Reviews (`?v=79`)
 - **What changed:**
   - **256×256 Office Cubicle & Live AI Code Screen Textures (`TEX.cubicleFabric` & `TEX.agentDeskCode` in `js/graphics.js`):** Added power-of-two woven industrial grey acoustic cubicle fabric with brushed-aluminum trim & pinned sprint sticky notes, plus a crisp live AI IDE/terminal monitor texture (`agent_main.rs • ● AI ACTIVE • cargo build --release [OK]`).
