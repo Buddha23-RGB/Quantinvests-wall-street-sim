@@ -5,6 +5,13 @@ For plain-English instructions on how to tweak any visual or gameplay setting ad
 
 ---
 
+## Step 73 — Café Bellini Sculpted Italian Sidewalk Bistro Furniture & Terracotta Olive Topiary Planters (`?v=85`)
+- **What changed:**
+  - Replaced the placeholder brown cube chairs and green cube planters flanking the **Café Bellini** entrance (`js/world.js`) with sculpted **wrought-iron & crimson-velvet bistro chairs** (4 splayed legs, iron footrest ring, arched spindle backrest), **3-claw brass-rimmed Carrara marble bistro tables** (with porcelain espresso cups, saucers & brass menu easels), and **twin terracotta & brass-banded olive topiary urn planters** (stepped granite plinth, tapered terracotta urn, dark potting soil, woody stems, 9-cluster sculpted olive foliage & warm micro fairy lights).
+- **Files touched:** `js/world.js`, `index.html` (`?v=85`), `CHANGELOG.md`.
+
+---
+
 ## Steps 71 & 72 — Verified Portfolio & Wallet Accounting Ledger (`9. Portfolio & Ledger 📒`) + Sequential 8-Phase Blueprint & Achievements (`🏆 8-Phase Blueprint`) (`?v=84`)
 - **What changed:**
   - **Double-Entry Portfolio & Wallet Accounting Engine (`PortfolioLedger` & upgraded `TradeDeskSystem` in `js/story.js`, `index.html`, `styles.css`):**

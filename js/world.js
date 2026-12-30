@@ -2727,17 +2727,107 @@ function buildMobsterCafe() {
     addCylinder(exteriorShell, 'solid', lx, 3.60, lz, 0.18, 0.42, 0.28, 10, [1.0, 0.84, 0.48], 0.95);
   }
 
-  // Sidewalk Bistro Patio Tables, Chairs, Espresso Cups & Planters (East sidewalk X=-21.4)
-  for (const tz of [49.5, 52.5, 60.5]) {
-    addCylinder(baseWorld, 'solid', -21.4, 0.62, tz, 0.08, 0.16, 0.72, 8, darkTrim);
-    addCylinder(baseWorld, 'solid', -21.4, 1.00, tz, 0.62, 0.62, 0.07, 12, cream);
-    addCylinder(baseWorld, 'solid', -21.25, 1.09, tz + 0.12, 0.07, 0.06, 0.11, 8, [0.98, 0.97, 0.94]); // Espresso cup
-    addBox(baseWorld, 'solid', -22.25, 0.56, tz, 0.44, 0.58, 0.44, mahog); // Bistro chair
-    addBox(baseWorld, 'solid', -20.55, 0.56, tz, 0.44, 0.58, 0.44, mahog);
-  }
-  for (const pz of [53.6, 58.4]) {
-    addBox(baseWorld, 'solid', -23.1, 0.62, pz, 0.75, 0.75, 0.75, [0.24, 0.15, 0.11]);
-    addBox(baseWorld, 'solid', -23.1, 1.32, pz, 0.68, 0.85, 0.68, [0.16, 0.36, 0.18]);
+  // Step 73: Sculpted Italian Sidewalk Bistro Tables, Wrought-Iron Chairs & Terracotta Olive Topiary Planters (X=-21.4, sidewalk Y=0.24)
+  {
+    const iron = [0.13, 0.14, 0.16], terra = [0.56, 0.28, 0.18], terraDark = [0.42, 0.20, 0.13];
+    const swY = 0.24;
+    // Helper: Authentic wrought-iron café bistro chair with 4 splayed legs, footrest ring, velvet seat & arched spindle backrest!
+    const addBistroChair = (chx, chz, backDirX) => {
+      const seatY = swY + 0.46;
+      // 4 slightly splayed wrought-iron legs from sidewalk (swY) to seat underside
+      for (const [ox, oz] of [[-0.17, -0.17], [0.17, -0.17], [-0.17, 0.17], [0.17, 0.17]]) {
+        addLimbSegment(baseWorld, 'solid', [chx + ox * 1.15, swY, chz + oz * 1.15], [chx + ox * 0.92, seatY, chz + oz * 0.92], 0.017, 0.015, 6, iron);
+      }
+      // Circular iron stretcher ring bracing the legs
+      for (let i = 0; i < 8; i++) {
+        const a0 = (i / 8) * Math.PI * 2, a1 = ((i + 1) / 8) * Math.PI * 2;
+        addLimbSegment(baseWorld, 'solid', [chx + Math.cos(a0) * 0.18, swY + 0.18, chz + Math.sin(a0) * 0.18], [chx + Math.cos(a1) * 0.18, swY + 0.18, chz + Math.sin(a1) * 0.18], 0.011, 0.011, 4, iron);
+      }
+      // Molded wood rim + plush crimson-velvet seat cushion
+      addCylinder(baseWorld, 'solid', chx, seatY + 0.02, chz, 0.23, 0.22, 0.04, 12, mahog);
+      addEllipsoid(baseWorld, 'solid', chx, seatY + 0.052, chz, 0.21, 0.036, 0.21, 0, velvet, 0, 10, 5);
+      // Curved wrought-iron backrest posts + arched top hoop + 3 vertical spindles (facing away from table)
+      const bx0 = chx + backDirX * 0.19;
+      const bx1 = chx + backDirX * 0.24;
+      for (const sz of [-0.16, 0.16]) {
+        addLimbSegment(baseWorld, 'solid', [bx0, seatY + 0.02, chz + sz], [bx1, seatY + 0.44, chz + sz], 0.016, 0.014, 6, iron);
+      }
+      // Arched top backrest rail (5 segments) + mid horizontal crossbar + 3 slender spindles
+      const hoop = [
+        [bx1, seatY + 0.44, chz - 0.16], [bx1, seatY + 0.51, chz - 0.09],
+        [bx1, seatY + 0.53, chz],        [bx1, seatY + 0.51, chz + 0.09],
+        [bx1, seatY + 0.44, chz + 0.16]
+      ];
+      for (let i = 0; i < hoop.length - 1; i++) {
+        addLimbSegment(baseWorld, 'solid', hoop[i], hoop[i + 1], 0.015, 0.015, 5, iron);
+      }
+      addLimbSegment(baseWorld, 'solid', [bx0 + backDirX * 0.02, seatY + 0.22, chz - 0.16], [bx0 + backDirX * 0.02, seatY + 0.22, chz + 0.16], 0.012, 0.012, 5, iron);
+      for (const sz of [-0.08, 0.0, 0.08]) {
+        const topH = sz === 0 ? 0.52 : 0.49;
+        addLimbSegment(baseWorld, 'solid', [bx0 + backDirX * 0.02, seatY + 0.22, chz + sz], [bx1, seatY + topH, chz + sz], 0.010, 0.010, 4, iron);
+      }
+    };
+
+    for (const tz of [49.5, 52.5, 60.5]) {
+      const tx = -21.4;
+      // 3-claw curved wrought-iron pedestal base + slender fluted center pole
+      for (let k = 0; k < 3; k++) {
+        const a = (k / 3) * Math.PI * 2 + 0.4;
+        addLimbSegment(baseWorld, 'solid', [tx + Math.cos(a) * 0.34, swY + 0.02, tz + Math.sin(a) * 0.34], [tx, swY + 0.16, tz], 0.028, 0.042, 6, iron);
+      }
+      addCylinder(baseWorld, 'solid', tx, swY + 0.10, tz, 0.08, 0.14, 0.16, 10, iron);
+      addCylinder(baseWorld, 'solid', tx, swY + 0.46, tz, 0.045, 0.055, 0.62, 10, iron);
+      // Brass-rimmed white Carrara marble tabletop
+      addCylinder(baseWorld, 'solid', tx, swY + 0.77, tz, 0.61, 0.61, 0.045, 16, brass);
+      addCylinder(baseWorld, 'marble', tx, swY + 0.785, tz, 0.59, 0.59, 0.04, 16, cream);
+      // Porcelain espresso saucer + tapered cup + crema + tiny brass menu card
+      addCylinder(baseWorld, 'solid', tx + 0.16, swY + 0.812, tz + 0.12, 0.095, 0.075, 0.014, 10, [0.92, 0.91, 0.88]);
+      addCylinder(baseWorld, 'solid', tx + 0.16, swY + 0.858, tz + 0.12, 0.055, 0.042, 0.082, 10, [0.95, 0.94, 0.90]);
+      addCylinder(baseWorld, 'solid', tx + 0.16, swY + 0.896, tz + 0.12, 0.048, 0.048, 0.010, 8, [0.22, 0.11, 0.06]);
+      addBox(baseWorld, 'solid', tx - 0.18, swY + 0.865, tz - 0.10, 0.025, 0.13, 0.10, [0.84, 0.78, 0.66], { rotY: 0.4 });
+      addBox(baseWorld, 'solid', tx - 0.18, swY + 0.812, tz - 0.10, 0.045, 0.022, 0.11, brass, { rotY: 0.4 });
+      // Pair of sculpted wrought-iron bistro chairs facing the table
+      addBistroChair(tx - 0.86, tz, -1);
+      addBistroChair(tx + 0.86, tz,  1);
+    }
+
+    // Twin Sculpted Terracotta & Brass-Banded Olive Topiary Urn Planters flanking Café Bellini's doorway!
+    for (const pz of [53.6, 58.4]) {
+      const px = -23.1;
+      // Stepped granite pedestal + tapered warm terracotta urn + brass band + rolled terracotta rim + dark soil
+      addBox(baseWorld, 'solid', px, swY + 0.05, pz, 0.62, 0.10, 0.62, [0.22, 0.21, 0.20]);
+      addCylinder(baseWorld, 'solid', px, swY + 0.24, pz, 0.30, 0.23, 0.28, 12, terraDark);
+      addCylinder(baseWorld, 'solid', px, swY + 0.52, pz, 0.36, 0.30, 0.32, 12, terra);
+      addCylinder(baseWorld, 'solid', px, swY + 0.44, pz, 0.345, 0.335, 0.045, 12, brass);
+      addCylinder(baseWorld, 'solid', px, swY + 0.70, pz, 0.40, 0.38, 0.08, 12, terra);
+      addCylinder(baseWorld, 'solid', px, swY + 0.71, pz, 0.33, 0.33, 0.04, 10, [0.16, 0.12, 0.09]);
+      // Sculpted woody olive trunk & 3 short inner stems
+      const bark = [0.26, 0.19, 0.13];
+      addCylinder(baseWorld, 'solid', px, swY + 0.98, pz, 0.055, 0.085, 0.56, 8, bark);
+      for (const [bx, bz] of [[0.14, 0.10], [-0.13, 0.11], [0.02, -0.15]]) {
+        addLimbSegment(baseWorld, 'solid', [px, swY + 1.12, pz], [px + bx, swY + 1.44, pz + bz], 0.036, 0.022, 6, bark);
+      }
+      // Lush multi-cluster sculpted Mediterranean olive/boxwood topiary foliage (9 organic muted-olive clusters — ZERO green cubes!)
+      const clusters = [
+        [ 0.00, 1.38,  0.00, 0.34, 0.30, 0.34, [0.13, 0.22, 0.12]],
+        [ 0.24, 1.32,  0.14, 0.26, 0.24, 0.25, [0.18, 0.29, 0.14]],
+        [-0.23, 1.34,  0.15, 0.25, 0.23, 0.25, [0.16, 0.26, 0.13]],
+        [ 0.20, 1.35, -0.19, 0.25, 0.24, 0.24, [0.19, 0.30, 0.15]],
+        [-0.21, 1.31, -0.18, 0.24, 0.22, 0.25, [0.14, 0.24, 0.12]],
+        [ 0.04, 1.62,  0.04, 0.28, 0.25, 0.27, [0.21, 0.33, 0.16]],
+        [-0.12, 1.56, -0.08, 0.22, 0.20, 0.22, [0.17, 0.28, 0.14]],
+        [ 0.13, 1.55,  0.08, 0.21, 0.19, 0.21, [0.20, 0.31, 0.15]],
+        [ 0.00, 1.80,  0.00, 0.18, 0.16, 0.18, [0.23, 0.35, 0.17]]
+      ];
+      for (const [lx, ly, lz, rx, ry, rz, lc] of clusters) {
+        addEllipsoid(baseWorld, 'solid', px + lx, swY + ly, pz + lz, rx, ry, rz, (lx + lz) * 3.0, lc, 0, 7, 4);
+      }
+      // 4 tiny warm golden fairy-light micro-bulbs nestled in the olive leaves
+      for (const [fx, fy, fz] of [[0.28, 1.44, 0.16], [-0.26, 1.48, -0.14], [0.14, 1.68, -0.18], [-0.16, 1.64, 0.18]]) {
+        addEllipsoid(baseWorld, 'solid', px + fx, swY + fy, pz + fz, 0.024, 0.024, 0.024, 0, [1.0, 0.84, 0.46], 0.92, 5, 3);
+      }
+      colliders.push({ minX: px - 0.42, maxX: px + 0.42, minY: swY, maxY: swY + 1.9, minZ: pz - 0.42, maxZ: pz + 0.42 });
+    }
   }
 
   // Interior Front Espresso Bar (X=-30.5, Z: 48.8..57.2) + Chrome Espresso Machine + Cannoli Case
