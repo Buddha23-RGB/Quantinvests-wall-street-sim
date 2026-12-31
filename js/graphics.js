@@ -404,7 +404,9 @@ const FS_SRC = `
     float inFul  = step(-33.5, vWorldPos.x) * step(vWorldPos.x, -6.5) * step(-194.5, vWorldPos.z) * step(vWorldPos.z, -169.5) * step(vWorldPos.y, 24.0);
     float inApt  = step(4.5, vWorldPos.x) * step(vWorldPos.x, 23.5) * step(75.5, vWorldPos.z) * step(vWorldPos.z, 96.5) * step(13.0, vWorldPos.y) * step(vWorldPos.y, 19.5);
     float inDumbo = step(475.0, vWorldPos.x) * step(vWorldPos.x, 509.0) * step(-217.0, vWorldPos.z) * step(vWorldPos.z, -173.0) * step(vWorldPos.y, 21.8);
-    float inAnyInt = max(max(max(inNYSE, inQIHQ), inDumbo), max(max(inCafe, inFed), max(inFul, inApt)));
+    float inNYPD = step(-44.0, vWorldPos.x) * step(vWorldPos.x, -24.0) * step(78.0, vWorldPos.z) * step(vWorldPos.z, 98.0) * step(vWorldPos.y, 5.4);
+    float inFDNY = step(60.0, vWorldPos.x) * step(vWorldPos.x, 82.0) * step(44.0, vWorldPos.z) * step(vWorldPos.z, 66.0) * step(vWorldPos.y, 5.8);
+    float inAnyInt = max(max(max(inNYSE, inQIHQ), max(inDumbo, max(inNYPD, inFDNY))), max(max(inCafe, inFed), max(inFul, inApt)));
 
     vec3 viewDir = normalize(uCamPos - vWorldPos);
     vec3 lit;
@@ -433,7 +435,7 @@ const FS_SRC = `
       float rainGrime = (sin(vWorldPos.x * 2.1 + vWorldPos.z * 1.9) * 0.5 + 0.5) * wallMask * (1.0 - smoothstep(0.0, 14.0, max(0.0, vWorldPos.y))) * (1.0 - isUnderground) * (1.0 - inAnyInt);
       base *= (1.0 + microGrain - rainGrime * 0.12);
 
-      // Step 76: Multi-Floor Contact AO & Crisp Floor-to-Desk/Wall Crease Shading across ALL stories!
+      // Step 76 & 81: Multi-Floor Contact AO & Crisp Floor-to-Desk/Wall Crease Shading across ALL stories!
       float localY = vWorldPos.y;
       if (inCafe > 0.5) localY = vWorldPos.y - 0.40;
       else if (inQIHQ > 0.5) {
@@ -441,7 +443,13 @@ const FS_SRC = `
       } else if (inNYSE > 0.5) {
         localY = vWorldPos.y >= 6.8 ? (vWorldPos.y - 7.20) : (vWorldPos.y - 1.20);
       } else if (inApt > 0.5) localY = vWorldPos.y - 14.0;
-      else if (inFed > 0.5 || inFul > 0.5) localY = vWorldPos.y - 0.22;
+      else if (inDumbo > 0.5) {
+        localY = vWorldPos.y >= 5.45 ? (vWorldPos.y - 5.64) : (vWorldPos.y - 0.24);
+      } else if (inFul > 0.5) {
+        localY = vWorldPos.y >= 3.85 ? (vWorldPos.y - 4.02) : (vWorldPos.y - 0.22);
+      } else if (inFed > 0.5) localY = vWorldPos.y - 0.22;
+      else if (inNYPD > 0.5) localY = vWorldPos.y - 0.50;
+      else if (inFDNY > 0.5) localY = vWorldPos.y - 0.35;
       else if (isSewer > 0.5) localY = vWorldPos.y + 10.0;
       else if (isSubway > 0.5) localY = vWorldPos.y + 5.8;
       float floorCrease = mix(0.42, 1.0, smoothstep(0.0, 0.48, max(0.0, localY)));
@@ -458,7 +466,9 @@ const FS_SRC = `
                    + vec3(0.36, 0.29, 0.17) * inFed * (1.0 - isUnderground)
                    + vec3(0.30, 0.36, 0.42) * inFul * (1.0 - isUnderground)
                    + vec3(0.36, 0.30, 0.22) * inApt
-                   + vec3(0.36, 0.27, 0.18) * inDumbo * (1.0 - isUnderground)) * intFloorAO;
+                   + vec3(0.36, 0.27, 0.18) * inDumbo * (1.0 - isUnderground)
+                   + vec3(0.28, 0.32, 0.36) * inNYPD * (1.0 - isUnderground)
+                   + vec3(0.34, 0.30, 0.26) * inFDNY * (1.0 - isUnderground)) * intFloorAO;
       vec3 subFill = vec3(0.24, 0.31, 0.34) * isSubway * intFloorAO;
       // Subterranean B2 Brick Sewer ambient + alternating warm amber & mossy emerald tunnel lamp pools
       float sewLamp = 0.45 + 0.55 * max(cos(vWorldPos.z * 0.39), cos(vWorldPos.x * 0.39));
@@ -2347,6 +2357,116 @@ function buildTextures() {
     });
     out.qiiqWall = makeTex(c, true);
   }
+  // Step 82: Custom 75% Mechanical Keyboard Top Plate Texture (512x256, Power-of-Two!)
+  {
+    const c = document.createElement('canvas'); c.width = 512; c.height = 256; const x = c.getContext('2d');
+    // Anodized dark-gunmetal CNC aluminum bezel + recessed switch plate w/ subtle cyan backlight bleed in key gaps
+    x.fillStyle = '#1b1e24'; x.fillRect(0, 0, 512, 256);
+    x.strokeStyle = '#323842'; x.lineWidth = 4; x.strokeRect(4, 4, 504, 248);
+    x.fillStyle = '#09242d'; x.fillRect(14, 14, 484, 228); // Subtle recessed switch-plate backlight
+    const drawKey = (kx, ky, kw, kh, topCol, sideCol, label = '', accentLed = '#19b6c8') => {
+      // Subtle underglow halo in the 2px gap around each keycap
+      x.fillStyle = accentLed; x.globalAlpha = 0.28; x.fillRect(kx - 1, ky - 1, kw + 2, kh + 2); x.globalAlpha = 1.0;
+      x.fillStyle = sideCol; x.fillRect(kx, ky, kw, kh);
+      x.fillStyle = topCol;  x.fillRect(kx + 2, ky + 2, kw - 4, kh - 6);
+      x.fillStyle = 'rgba(255,255,255,0.06)'; x.fillRect(kx + 3, ky + 2, kw - 6, 3);
+      if (label) {
+        x.fillStyle = '#cbd5e1'; x.font = 'bold 9px monospace'; x.textAlign = 'center'; x.textBaseline = 'middle';
+        x.fillText(label, kx + kw * 0.5, ky + kh * 0.45);
+      }
+    };
+    const u = 30.2, gap = 3, ox = 17, oy = 18;
+    // Row 0: ESC (terracotta accent) + F1-F12 + DEL + Rotary Knob recess
+    drawKey(ox, oy, u - gap, 32, '#b4532a', '#7c2d12', 'ESC', '#f59e0b');
+    const fLabels = ['F1','F2','F3','F4','F5','F6','F7','F8','F9','F10','F11','F12','DEL'];
+    for (let i = 0; i < fLabels.length; i++) {
+      const gx = ox + (i + 1.25) * u;
+      drawKey(gx, oy, u - gap, 32, (i >= 4 && i <= 7) ? '#2a303a' : '#232830', '#12151a', fLabels[i]);
+    }
+    // Circular rotary knob housing in top-right corner
+    x.fillStyle = '#0f1217'; x.beginPath(); x.arc(478, 34, 15, 0, Math.PI * 2); x.fill();
+    x.fillStyle = '#b69044'; x.beginPath(); x.arc(478, 34, 11, 0, Math.PI * 2); x.fill();
+    x.strokeStyle = '#6b5324'; x.lineWidth = 2; x.beginPath(); x.arc(478, 34, 8, 0, Math.PI * 2); x.stroke();
+    // Row 1: Number row + Backspace + Home
+    const r1 = ['`','1','2','3','4','5','6','7','8','9','0','-','='];
+    for (let i = 0; i < r1.length; i++) drawKey(ox + i * u, oy + 38, u - gap, 34, '#242932', '#13161c', r1[i]);
+    drawKey(ox + 13 * u, oy + 38, 1.85 * u - gap, 34, '#1c2028', '#0f1217', 'BKSP');
+    drawKey(ox + 14.85 * u, oy + 38, u - gap, 34, '#1c2028', '#0f1217', 'HM');
+    // Row 2: TAB + QWERTY + \ + PgUp
+    drawKey(ox, oy + 76, 1.45 * u - gap, 34, '#1c2028', '#0f1217', 'TAB');
+    const r2 = ['Q','W','E','R','T','Y','U','I','O','P','[',']'];
+    for (let i = 0; i < r2.length; i++) drawKey(ox + (1.45 + i) * u, oy + 76, u - gap, 34, '#242932', '#13161c', r2[i]);
+    drawKey(ox + 13.45 * u, oy + 76, 1.4 * u - gap, 34, '#242932', '#13161c', '\\');
+    drawKey(ox + 14.85 * u, oy + 76, u - gap, 34, '#1c2028', '#0f1217', 'PU');
+    // Row 3: CAPS + ASDF + Amber ENTER + PgDn
+    drawKey(ox, oy + 114, 1.75 * u - gap, 34, '#1c2028', '#0f1217', 'CAPS');
+    const r3 = ['A','S','D','F','G','H','J','K','L',';',"'"];
+    for (let i = 0; i < r3.length; i++) drawKey(ox + (1.75 + i) * u, oy + 114, u - gap, 34, '#242932', '#13161c', r3[i]);
+    drawKey(ox + 12.75 * u, oy + 114, 2.1 * u - gap, 34, '#9a5b1e', '#653810', 'ENTER', '#f59e0b');
+    drawKey(ox + 14.85 * u, oy + 114, u - gap, 34, '#1c2028', '#0f1217', 'PD');
+    // Row 4: SHIFT + ZXCV + SHIFT + UP + END
+    drawKey(ox, oy + 152, 2.2 * u - gap, 34, '#1c2028', '#0f1217', 'SHIFT');
+    const r4 = ['Z','X','C','V','B','N','M',',','.','/'];
+    for (let i = 0; i < r4.length; i++) drawKey(ox + (2.2 + i) * u, oy + 152, u - gap, 34, '#242932', '#13161c', r4[i]);
+    drawKey(ox + 12.2 * u, oy + 152, 1.65 * u - gap, 34, '#1c2028', '#0f1217', 'SHFT');
+    drawKey(ox + 13.85 * u, oy + 152, u - gap, 34, '#29303b', '#13161c', '▲');
+    drawKey(ox + 14.85 * u, oy + 152, u - gap, 34, '#1c2028', '#0f1217', 'END');
+    // Row 5: CTRL/WIN/ALT + SPACEBAR + ALT/FN + Arrow Cluster
+    drawKey(ox, oy + 190, 1.25 * u - gap, 34, '#1c2028', '#0f1217', 'CTL');
+    drawKey(ox + 1.25 * u, oy + 190, 1.25 * u - gap, 34, '#1c2028', '#0f1217', 'WIN');
+    drawKey(ox + 2.50 * u, oy + 190, 1.25 * u - gap, 34, '#1c2028', '#0f1217', 'ALT');
+    drawKey(ox + 3.75 * u, oy + 190, 6.25 * u - gap, 34, '#282e38', '#14171d', '');
+    drawKey(ox + 10.0 * u, oy + 190, 1.25 * u - gap, 34, '#1c2028', '#0f1217', 'ALT');
+    drawKey(ox + 11.25 * u, oy + 190, 1.25 * u - gap, 34, '#1c2028', '#0f1217', 'FN');
+    drawKey(ox + 12.85 * u, oy + 190, u - gap, 34, '#29303b', '#13161c', '◀');
+    drawKey(ox + 13.85 * u, oy + 190, u - gap, 34, '#29303b', '#13161c', '▼');
+    drawKey(ox + 14.85 * u, oy + 190, u - gap, 34, '#29303b', '#13161c', '▶');
+    out.keyboard = makeTex(c, true);
+  }
+  // Step 82: Custom Quant Workstation PC Mesh Front Intake Panel Texture (256x512, Power-of-Two!)
+  {
+    const c = document.createElement('canvas'); c.width = 256; c.height = 512; const x = c.getContext('2d');
+    x.fillStyle = '#12151a'; x.fillRect(0, 0, 256, 512);
+    // Machined brushed-aluminum chamfer perimeter + top front-I/O strip
+    x.strokeStyle = '#2d333d'; x.lineWidth = 8; x.strokeRect(4, 4, 248, 504);
+    x.fillStyle = '#1c2129'; x.fillRect(16, 14, 224, 34);
+    // Power ring LED + USB-C + 2x USB-A + 3.5mm jacks
+    x.strokeStyle = '#22d3ee'; x.lineWidth = 2.5; x.beginPath(); x.arc(42, 31, 8, 0, Math.PI * 2); x.stroke();
+    x.fillStyle = '#090b0f'; x.fillRect(74, 25, 22, 11); x.fillRect(106, 25, 22, 11);
+    x.fillStyle = '#0ea5e9'; x.fillRect(76, 27, 18, 3);  x.fillRect(108, 27, 18, 3);
+    x.fillStyle = '#090b0f'; x.fillRect(142, 27, 18, 7); // USB-C
+    x.beginPath(); x.arc(182, 31, 4, 0, Math.PI * 2); x.arc(198, 31, 4, 0, Math.PI * 2); x.fill();
+    // Recessed dark airflow intake chamber + 3 glowing 120mm curved-blade intake fans!
+    x.fillStyle = '#07090d'; x.fillRect(22, 58, 212, 396);
+    for (const fy of [126, 256, 386]) {
+      // Subtle cool-cyan ARGB perimeter ring behind mesh
+      const g = x.createRadialGradient(128, fy, 38, 128, fy, 64);
+      g.addColorStop(0, 'rgba(6, 182, 212, 0.0)');
+      g.addColorStop(0.72, 'rgba(34, 211, 238, 0.36)');
+      g.addColorStop(0.86, 'rgba(56, 189, 248, 0.65)');
+      g.addColorStop(1, 'rgba(6, 182, 212, 0.0)');
+      x.fillStyle = g; x.beginPath(); x.arc(128, fy, 64, 0, Math.PI * 2); x.fill();
+      // 7 Curved dark-composite fan blades
+      x.save(); x.translate(128, fy);
+      for (let b = 0; b < 7; b++) {
+        x.rotate((Math.PI * 2) / 7);
+        x.fillStyle = '#181d26';
+        x.beginPath(); x.moveTo(10, -4); x.quadraticCurveTo(38, -16, 52, 6); x.quadraticCurveTo(30, 12, 10, 5); x.fill();
+      }
+      x.fillStyle = '#252b36'; x.beginPath(); x.arc(0, 0, 15, 0, Math.PI * 2); x.fill();
+      x.strokeStyle = '#64748b'; x.lineWidth = 1.5; x.beginPath(); x.arc(0, 0, 11, 0, Math.PI * 2); x.stroke();
+      x.restore();
+    }
+    // Fine dark perforated airflow mesh overlay across the entire intake bay
+    x.fillStyle = 'rgba(14, 17, 22, 0.68)';
+    for (let my = 60; my < 454; my += 6) x.fillRect(22, my, 212, 2.5);
+    for (let mx = 24; mx < 234; mx += 6) x.fillRect(mx, 58, 2.5, 396);
+    // Subtle brushed-aluminum bottom nameplate badge
+    x.fillStyle = '#1d222b'; x.fillRect(68, 468, 120, 24);
+    x.fillStyle = '#94a3b8'; x.font = 'bold 11px monospace'; x.textAlign = 'center';
+    x.fillText('QI // WORKSTATION', 128, 484);
+    out.pcFront = makeTex(c, true);
+  }
   return out;
 }
 let tickerCanvas = null;
@@ -2535,6 +2655,75 @@ function addEllipsoid(group, mat, cx, cy, cz, rx, ry, rz, rotY = 0, col = [1,1,1
       pushV(arr, d[0], d[1], d[2], d[3], d[4], d[5], 0, 1, col, em);
     }
   }
+}
+
+// Smooth-shaded continuous 3D lofted sculpture mesh (connects arbitrary cross-section rings w/ averaged outward vertex normals & end-caps!)
+function addLoftedSculpt(group, mat, rings, capStart = true, capEnd = true) {
+  if (!rings || rings.length < 2) return;
+  const arr = group[mat] || group.solid;
+  const R = rings.length, M = rings[0].pts.length;
+  const norms = [];
+  for (let r = 0; r < R; r++) {
+    const rN = [];
+    const rPrev = Math.max(0, r - 1), rNext = Math.min(R - 1, r + 1);
+    const cen = rings[r].center;
+    for (let i = 0; i < M; i++) {
+      const iPrev = (i - 1 + M) % M, iNext = (i + 1) % M;
+      const p = rings[r].pts[i];
+      const pL = rings[rPrev].pts[i], pR = rings[rNext].pts[i];
+      const pU = rings[r].pts[iPrev], pD = rings[r].pts[iNext];
+      const tx = pR[0] - pL[0], ty = pR[1] - pL[1], tz = pR[2] - pL[2];
+      const bx = pD[0] - pU[0], by = pD[1] - pU[1], bz = pD[2] - pU[2];
+      let nx = by * tz - bz * ty, ny = bz * tx - bx * tz, nz = bx * ty - by * tx;
+      const nl = Math.hypot(nx, ny, nz);
+      if (nl > 1e-5) { nx /= nl; ny /= nl; nz /= nl; }
+      else {
+        nx = p[0] - cen[0]; ny = p[1] - cen[1]; nz = p[2] - cen[2];
+        const cl = Math.hypot(nx, ny, nz) || 1;
+        nx /= cl; ny /= cl; nz /= cl;
+      }
+      // Guarantee outward-pointing normal relative to ring center
+      if (nx * (p[0] - cen[0]) + ny * (p[1] - cen[1]) + nz * (p[2] - cen[2]) < 0) {
+        nx = -nx; ny = -ny; nz = -nz;
+      }
+      rN.push([nx, ny, nz]);
+    }
+    norms.push(rN);
+  }
+  for (let r = 0; r < R - 1; r++) {
+    const c0 = rings[r].col, c1 = rings[r + 1].col;
+    const e0 = rings[r].em || 0, e1 = rings[r + 1].em || 0;
+    const v0 = r / (R - 1), v1 = (r + 1) / (R - 1);
+    for (let i = 0; i < M; i++) {
+      const i1 = (i + 1) % M;
+      const a = rings[r].pts[i], b = rings[r].pts[i1], c = rings[r + 1].pts[i1], d = rings[r + 1].pts[i];
+      const na = norms[r][i], nb = norms[r][i1], nc = norms[r + 1][i1], nd = norms[r + 1][i];
+      const u0 = i / M, u1 = (i + 1) / M;
+      pushV(arr, a[0], a[1], a[2], na[0], na[1], na[2], u0, v0, c0, e0);
+      pushV(arr, b[0], b[1], b[2], nb[0], nb[1], nb[2], u1, v0, c0, e0);
+      pushV(arr, c[0], c[1], c[2], nc[0], nc[1], nc[2], u1, v1, c1, e1);
+      pushV(arr, a[0], a[1], a[2], na[0], na[1], na[2], u0, v0, c0, e0);
+      pushV(arr, c[0], c[1], c[2], nc[0], nc[1], nc[2], u1, v1, c1, e1);
+      pushV(arr, d[0], d[1], d[2], nd[0], nd[1], nd[2], u0, v1, c1, e1);
+    }
+  }
+  const emitCap = (ringIdx, dirSign) => {
+    const rg = rings[ringIdx], c = rg.col, e = rg.em || 0;
+    const nb = rings[ringIdx === 0 ? 1 : R - 2];
+    let cx = rg.center[0] - nb.center[0], cy = rg.center[1] - nb.center[1], cz = rg.center[2] - nb.center[2];
+    const cl = Math.hypot(cx, cy, cz) || 1;
+    cx /= cl; cy /= cl; cz /= cl;
+    const tip = [rg.center[0] + cx * 0.04, rg.center[1] + cy * 0.04, rg.center[2] + cz * 0.04];
+    for (let i = 0; i < M; i++) {
+      const i1 = (i + 1) % M;
+      const p0 = rg.pts[i], p1 = rg.pts[i1], n0 = norms[ringIdx][i], n1 = norms[ringIdx][i1];
+      pushV(arr, tip[0], tip[1], tip[2], cx, cy, cz, 0.5, 0.5, c, e);
+      pushV(arr, p0[0], p0[1], p0[2], n0[0], n0[1], n0[2], 0, 0, c, e);
+      pushV(arr, p1[0], p1[1], p1[2], n1[0], n1[1], n1[2], 1, 0, c, e);
+    }
+  };
+  if (capStart) emitCap(0, -1);
+  if (capEnd) emitCap(R - 1, 1);
 }
 
 function clipPolyHalfPlane(pts, fnVal) {

@@ -459,7 +459,8 @@ function buildNYSEComplex() {
 
   // 4 Multi-Screen NYSE Specialist Trading Pods (Mahogany Counters, Brass Footrails, Desk Monitors, Overhead Displays & Trader Stools)
   [[-19,-4],[-5,-4],[-19,4.5],[-5,4.5]].forEach(([px,pz]) => {
-    // Rich mahogany octagonal pod counter + marble desktop + brass footrail
+    // Rich mahogany octagonal pod counter + floor contact shadow + marble desktop + brass footrail
+    addCylinder(baseWorld, 'solid',     px, 1.214, pz, 3.22, 3.22, 0.02, 10, [0.06, 0.07, 0.09]); // Grounded contact shadow
     addCylinder(baseWorld, 'woodPanel', px, 1.95, pz, 2.75, 2.85, 1.45, 8, [0.95, 0.90, 0.85]);
     addCylinder(baseWorld, 'marble',    px, 2.72, pz, 2.95, 2.90, 0.14, 8, [0.92, 0.89, 0.82]);
     addCylinder(baseWorld, 'solid',     px, 1.38, pz, 3.05, 3.05, 0.08, 8, brass);
@@ -470,16 +471,25 @@ function buildNYSEComplex() {
     addCylinder(baseWorld, 'solid', px, 2.95, pz, 0.92, 0.92, 0.18, 8, brass);
     addCylinder(baseWorld, 'solid', px, 5.25, pz, 0.86, 0.86, 0.18, 8, brass);
 
-    // 4 Multi-Monitor Specialist Desk Workstations facing N/S/E/W around the counter
+    // 4 Multi-Monitor Specialist Desk Workstations (on Chrome Arms w/ Keyboards) + Sculpted 5-Spoke Trader Stools!
     for (let mi = 0; mi < 4; mi++) {
       const a = (mi * Math.PI) / 2;
-      const mx = px + Math.sin(a) * 2.05, mz = pz + Math.cos(a) * 2.05;
-      addBox(baseWorld, 'solid',    mx, 3.22, mz, 1.55, 0.82, 0.10, [0.10, 0.12, 0.15], { rotY: a });
-      addBox(baseWorld, 'qiScreen', mx + Math.sin(a)*0.06, 3.22, mz + Math.cos(a)*0.06, 1.42, 0.68, 0.04, [1,1,1], { rotY: a, uvStretch: true, emissive: 0.78 });
-      // Ergonomic trader swivel stool tucked neatly outside the counter
-      const sx = px + Math.sin(a + Math.PI/4) * 3.25, sz = pz + Math.cos(a + Math.PI/4) * 3.25;
-      addCylinder(baseWorld, 'solid', sx, 1.55, sz, 0.08, 0.30, 0.70, 6, [0.22, 0.24, 0.26]);
-      addCylinder(baseWorld, 'solid', sx, 1.94, sz, 0.34, 0.32, 0.12, 8, [0.14, 0.16, 0.20]);
+      const sinA = Math.sin(a), cosA = Math.cos(a);
+      const mx = px + sinA * 2.05, mz = pz + cosA * 2.05;
+      addCylinder(baseWorld, 'solid', mx - sinA * 0.08, 2.96, mz - cosA * 0.08, 0.035, 0.045, 0.36, 6, darkSteel); // Monitor arm
+      addBox(baseWorld, 'solid',    mx, 3.22, mz, 1.55, 0.82, 0.08, [0.10, 0.12, 0.15], { rotY: a });
+      addBox(baseWorld, 'qiScreen', mx + sinA * 0.05, 3.22, mz + cosA * 0.05, 1.42, 0.68, 0.03, [1,1,1], { rotY: a, uvStretch: true, emissive: 0.76 });
+      // Tactile specialist keyboard pad on counter ledge
+      addBox(baseWorld, 'solid', px + sinA * 2.52, 2.81, pz + cosA * 2.52, 0.56, 0.028, 0.22, [0.12, 0.14, 0.18], { rotY: a });
+      // Sculpted 5-spoke ergonomic trader swivel stool w/ brass footrest ring & curved lumbar backrest
+      const sa = a + Math.PI / 4;
+      const sx = px + Math.sin(sa) * 3.28, sz = pz + Math.cos(sa) * 3.28;
+      addCylinder(baseWorld, 'solid', sx, 1.214, sz, 0.38, 0.38, 0.02, 8, [0.06, 0.07, 0.09]);
+      addCylinder(baseWorld, 'solid', sx, 1.26,  sz, 0.28, 0.32, 0.05, 6, [0.22, 0.24, 0.26]); // 5-spoke base
+      addCylinder(baseWorld, 'solid', sx, 1.58,  sz, 0.04, 0.04, 0.62, 6, [0.56, 0.60, 0.66]); // Chrome hydraulic piston
+      addCylinder(baseWorld, 'solid', sx, 1.48,  sz, 0.24, 0.24, 0.03, 10, brass);             // Brass footrest ring
+      addCylinder(baseWorld, 'solid', sx, 1.94,  sz, 0.28, 0.27, 0.10, 10, [0.14, 0.16, 0.20]);// Cushioned seat
+      addBox(baseWorld, 'solid', sx + Math.sin(sa) * 0.24, 2.26, sz + Math.cos(sa) * 0.24, 0.42, 0.46, 0.08, [0.16, 0.18, 0.22], { rotY: sa }); // Backrest
     }
 
     // Elevated Illuminated Specialist Canopy with Brushed Brass Trim & 4 Overhead Market Boards
@@ -501,14 +511,19 @@ function buildNYSEComplex() {
   addBox(baseWorld, 'solid',     3.26, 7.0, -11.5, 0.24, 4.2, 7.8, darkSteel);
   addBox(baseWorld, 'nyseBoard', 3.12, 7.0, -11.5, 0.08, 3.7, 7.3, [1,1,1], { uvStretch: true, emissive: 0.80 });
 
-  // Perimeter Floor-Broker Telephone Booths & Classical Wall Pilasters (West Wall X = -25.6)
+  // Perimeter Floor-Broker Telephone Booths, Mahogany Baseboards & Classical Wall Pilasters (West Wall X = -25.6)
+  addBox(baseWorld, 'solid', -26.42, 1.32, -4.5, 0.14, 0.24, 34.0, [0.24, 0.15, 0.10]); // West mahogany baseboard
   for (const bz of [-11.5, -5.5, 0.5, 6.5]) {
-    addBox(baseWorld, 'woodPanel', -25.8, 1.95, bz, 1.55, 1.45, 3.4, [0.95, 0.90, 0.86], { collide: true });
-    addBox(baseWorld, 'marble',    -25.8, 2.70, bz, 1.65, 0.10, 3.5, [0.92, 0.89, 0.84]);
-    addBox(baseWorld, 'qiScreen',  -26.1, 3.15, bz - 0.5, 0.10, 0.62, 1.05, [1,1,1], { uvStretch: true, emissive: 0.75 });
-    // Classic Wall St emerald banker's desk lamp
-    addCylinder(baseWorld, 'solid', -25.9, 2.96, bz + 0.95, 0.06, 0.12, 0.42, 6, brass);
-    addBox(baseWorld, 'solid',      -25.9, 3.22, bz + 0.95, 0.24, 0.18, 0.38, [0.14, 0.88, 0.44], { emissive: 0.92 });
+    addBox(baseWorld, 'solid',     -25.8, 1.214, bz, 1.78, 0.02, 3.62, [0.06, 0.07, 0.09]); // Contact shadow
+    addBox(baseWorld, 'woodPanel', -25.8, 1.95,  bz, 1.55, 1.45, 3.4, [0.95, 0.90, 0.86], { collide: true });
+    addBox(baseWorld, 'marble',    -25.8, 2.70,  bz, 1.65, 0.10, 3.5, [0.92, 0.89, 0.84]);
+    addCylinder(baseWorld, 'solid', -26.14, 2.90, bz - 0.5, 0.03, 0.04, 0.34, 6, darkSteel); // Monitor stand
+    addBox(baseWorld, 'solid',     -26.12, 3.16, bz - 0.5, 0.06, 0.66, 1.12, [0.10, 0.12, 0.15]);
+    addBox(baseWorld, 'qiScreen',  -26.07, 3.16, bz - 0.5, 0.03, 0.58, 1.02, [1,1,1], { uvStretch: true, emissive: 0.74 });
+    // Sculpted Wall St Art-Deco Emerald Banker's Lamp (stepped brass base + turned stem + rounded emerald shade)
+    addCylinder(baseWorld, 'solid', -25.9, 2.78, bz + 0.95, 0.09, 0.13, 0.06, 8, brass);
+    addCylinder(baseWorld, 'solid', -25.9, 2.98, bz + 0.95, 0.022, 0.028, 0.36, 6, brass);
+    addEllipsoid(baseWorld, 'solid', -25.9, 3.19, bz + 0.95, 0.13, 0.09, 0.21, 0, [0.12, 0.74, 0.38], 0.82, 8, 5);
   }
   for (const pz of [-18, -9, 0, 8.5]) {
     addBox(baseWorld, 'marble', -26.65, 6.8, pz, 0.55, 11.4, 1.15, warmStone);
@@ -536,25 +551,41 @@ function buildNYSEComplex() {
     addCylinder(baseWorld, 'solid', rx, 7.82, -14.4, 0.05, 0.05, 0.92, 6, brass);
   }
 
-  // Ceremonial Opening Bell Podium (2F Center) + Backdrop Wall + Broadcast Media Camera!
-  addBox(baseWorld, 'woodPanel', -11.5, 7.85, -15.4, 3.6, 1.3, 1.5, [0.95, 0.90, 0.85]);
-  addBox(baseWorld, 'solid',     -11.5, 8.54, -15.4, 3.72, 0.10, 1.62, brass);
-  addCylinder(baseWorld, 'solid', -11.5, 9.05, -15.4, 0.16, 0.54, 0.78, 12, [0.98, 0.80, 0.24], 0.42); // Solid Brass Opening Bell
-  addCylinder(baseWorld, 'solid', -11.5, 9.52, -15.4, 0.08, 0.08, 0.28, 8, brass);
-  // Twin podium microphones + gavel mallet
-  for (const mx of [-12.5, -10.5]) {
-    addCylinder(baseWorld, 'solid', mx, 8.85, -15.1, 0.025, 0.035, 0.55, 6, darkSteel);
-    addBox(baseWorld, 'solid', mx, 9.15, -15.05, 0.09, 0.12, 0.09, [0.12, 0.14, 0.16]);
+  // Ceremonial Opening Bell Podium (2F Center) + Sculpted Brass Bell Yoke + Backdrop Wall + 3-Leg Broadcast Camera!
+  addBox(baseWorld, 'solid',     -11.5, 7.214, -15.4, 3.95, 0.02, 1.85, [0.06, 0.07, 0.09]); // Contact shadow
+  addBox(baseWorld, 'solid',     -11.5, 7.28,  -15.4, 3.48, 0.14, 1.38, [0.22, 0.14, 0.09]); // Recessed walnut kickplate
+  addBox(baseWorld, 'woodPanel', -11.5, 7.90,  -15.4, 3.60, 1.18, 1.50, [0.95, 0.90, 0.85]);
+  for (const px of [-13.1, -12.1, -10.9, -9.9]) {
+    addBox(baseWorld, 'solid', px, 7.90, -14.64, 0.08, 1.10, 0.04, brass); // Fluted brass front trim rails
+  }
+  addBox(baseWorld, 'solid',     -11.5, 8.54,  -15.4, 3.74, 0.10, 1.64, brass);
+  // Sculpted Brass Bell Arch Yoke suspending the Opening Bell + Ceremonial Walnut Gavel & Striking Block!
+  addCylinder(baseWorld, 'solid', -12.10, 9.08, -15.4, 0.045, 0.055, 1.02, 6, brass);
+  addCylinder(baseWorld, 'solid', -10.90, 9.08, -15.4, 0.045, 0.055, 1.02, 6, brass);
+  addBox(baseWorld, 'solid',      -11.50, 9.58, -15.4, 1.30, 0.08, 0.12, brass);
+  addCylinder(baseWorld, 'solid', -11.50, 9.05, -15.4, 0.16, 0.50, 0.72, 12, [0.98, 0.80, 0.24], 0.36); // Solid Brass Opening Bell
+  addCylinder(baseWorld, 'solid', -11.50, 9.48, -15.4, 0.06, 0.06, 0.20, 8, brass);
+  addCylinder(baseWorld, 'solid', -10.15, 8.63, -15.1, 0.14, 0.15, 0.08, 10, [0.36, 0.22, 0.12]); // Gavel sounding block
+  addLimbSegment(baseWorld, 'solid', [-10.35, 8.68, -15.1], [-9.95, 8.70, -15.22], 0.022, 0.022, 5, [0.38, 0.24, 0.14]); // Gavel handle
+  // Twin podium gooseneck microphones
+  for (const mx of [-12.6, -10.4]) {
+    addCylinder(baseWorld, 'solid', mx, 8.84, -15.08, 0.018, 0.026, 0.52, 6, darkSteel);
+    addEllipsoid(baseWorld, 'solid', mx, 9.13, -15.04, 0.045, 0.062, 0.045, 0, [0.12, 0.14, 0.16], 0, 6, 4);
   }
   // Ceremonial NYSE Wall Backdrop & Flag Drapery behind the Opening Bell (North Wall Z = -22.65)
   addBox(baseWorld, 'woodPanel', -11.5, 10.0, -22.68, 12.2, 5.4, 0.28, [0.92, 0.88, 0.82]);
   addBox(baseWorld, 'nyseBoard', -11.5, 10.3, -22.50, 7.6, 3.4, 0.10, [1,1,1], { uvStretch: true, emissive: 0.78 });
   addBox(baseWorld, 'solid',     -16.4, 10.1, -22.48, 1.55, 4.2, 0.12, [0.68, 0.14, 0.16]); // Ceremonial crimson drapery
   addBox(baseWorld, 'solid',      -6.6, 10.1, -22.48, 1.55, 4.2, 0.12, [0.12, 0.22, 0.48]); // Ceremonial navy drapery
-  // Broadcast TV Camera Pedestal on 2F Mezzanine aimed at Opening Bell Podium
-  addCylinder(baseWorld, 'solid', -5.4, 7.95, -16.8, 0.08, 0.45, 1.5, 6, darkSteel);
-  addBox(baseWorld, 'solid', -5.4, 8.82, -16.8, 0.48, 0.42, 0.88, [0.14, 0.16, 0.20], { rotY: 1.35 });
-  addBox(baseWorld, 'solid', -5.55, 9.08, -16.8, 0.14, 0.10, 0.14, [1.0, 0.18, 0.14], { emissive: 1.0 }); // Red ON-AIR tally light
+  // Sculpted 3-Leg Tripod Broadcast TV Camera on 2F Mezzanine aimed at Opening Bell Podium
+  for (let tl = 0; tl < 3; tl++) {
+    const ta = (tl / 3) * Math.PI * 2 + 0.4;
+    addLimbSegment(baseWorld, 'solid', [-5.4 + Math.cos(ta) * 0.56, 7.22, -16.8 + Math.sin(ta) * 0.56], [-5.4, 8.62, -16.8], 0.032, 0.028, 5, darkSteel);
+  }
+  addCylinder(baseWorld, 'solid', -5.4, 8.66, -16.8, 0.14, 0.14, 0.12, 8, [0.22, 0.25, 0.29]); // Fluid tripod head
+  addBox(baseWorld, 'solid', -5.4, 8.86, -16.8, 0.36, 0.34, 0.68, [0.12, 0.14, 0.18], { rotY: 1.35 }); // Camera body
+  addLimbSegment(baseWorld, 'solid', [-5.66, 8.84, -16.74], [-6.12, 8.84, -16.64], 0.09, 0.12, 8, [0.16, 0.18, 0.22]); // Broadcast zoom lens
+  addBox(baseWorld, 'solid', -5.52, 9.08, -16.8, 0.10, 0.06, 0.10, [1.0, 0.18, 0.14], { emissive: 0.95 }); // Red ON-AIR tally light
 
   // 2F GREEN KEYCARD EXECUTIVE OFFICE (West end of Mezzanine: X: -27..-18, Z: -23..-14.5)
   addBox(baseWorld, 'marble', -18.0, 10.2, -15.6, 0.8, 6.0, 2.4, [0.36, 0.42, 0.38], { collide: true });
@@ -562,61 +593,123 @@ function buildNYSEComplex() {
   addBox(baseWorld, 'solid',  -18.0, 12.1, -18.6, 0.9, 2.2, 3.8, [0.24, 0.28, 0.25]); // Door header
   addBox(baseWorld, 'solid',  -17.4, 8.9,  -16.4, 0.2, 0.7, 0.45,[0.14, 0.28, 0.18]); // Green Card Reader housing
   colliders.push({ minX: -18.5, maxX: -17.5, minZ: -20.5, maxZ: -16.8, minY: 7.2, maxY: 11.2, doorId: 'green-office' });
-  // Executive Navy Rug, Mahogany Desk, Leather Chair, Dual Monitors, Banker Lamp & Bookshelf!
-  addBox(baseWorld, 'solid', -22.5, 7.22, -18.6, 7.4, 0.04, 6.4, navy);
-  addBox(baseWorld, 'solid', -22.5, 7.23, -18.6, 6.9, 0.04, 5.9, [0.14, 0.22, 0.34]);
-  addBox(baseWorld, 'woodPanel', -23.5, 7.82, -18.5, 2.2, 1.24, 3.8, [0.95, 0.90, 0.86], { collide: true });
-  addBox(baseWorld, 'solid',     -23.5, 8.46, -18.5, 2.32, 0.08, 3.92, [0.24, 0.16, 0.11]);
-  // Leather Executive Swivel Chair behind desk + dual monitors + green banker's lamp
-  addBox(baseWorld, 'solid', -25.4, 7.78, -18.5, 0.88, 0.18, 0.92, [0.28, 0.14, 0.10]);
-  addBox(baseWorld, 'solid', -25.8, 8.42, -18.5, 0.18, 1.22, 0.88, [0.30, 0.15, 0.11]);
-  addCylinder(baseWorld, 'solid', -25.4, 7.46, -18.5, 0.08, 0.35, 0.52, 6, darkSteel);
-  addBox(baseWorld, 'qiScreen', -23.8, 8.88, -19.5, 0.08, 0.58, 0.95, [1,1,1], { uvStretch: true, emissive: 0.78 });
-  addCylinder(baseWorld, 'solid', -23.6, 8.68, -17.1, 0.06, 0.12, 0.38, 6, brass);
-  addBox(baseWorld, 'solid', -23.6, 8.92, -17.1, 0.24, 0.16, 0.38, [0.14, 0.88, 0.44], { emissive: 0.95 });
-  // Mahogany Library Bookshelf against North Office Wall (Z = -22.5)
+  // Executive Navy Rug, Sculpted Mahogany Partner's Desk, 5-Spoke Tufted Leather Chair, Dual Monitors, Banker Lamp & Bookshelf!
+  addBox(baseWorld, 'solid', -22.5, 7.21, -18.6, 7.4, 0.03, 6.4, navy);
+  addBox(baseWorld, 'solid', -22.5, 7.225, -18.6, 6.9, 0.03, 5.9, [0.14, 0.22, 0.34]);
+  addBox(baseWorld, 'solid', -23.5, 7.235, -18.5, 2.55, 0.02, 4.15, [0.05, 0.06, 0.09]); // Desk contact shadow
+  // Recessed Kneehole Mahogany Partner's Desk w/ Twin 3-Drawer Pedestals & Brass Pulls
+  addBox(baseWorld, 'woodPanel', -23.5, 7.80, -20.02, 1.96, 1.16, 0.76, [0.76, 0.52, 0.34], { collide: true });
+  addBox(baseWorld, 'woodPanel', -23.5, 7.80, -16.98, 1.96, 1.16, 0.76, [0.76, 0.52, 0.34], { collide: true });
+  addBox(baseWorld, 'woodPanel', -22.62, 7.82, -18.5, 0.16, 1.10, 2.34, [0.64, 0.44, 0.28]); // Front modesty panel
+  for (const dz of [-20.02, -16.98]) {
+    for (const dy of [7.52, 7.82, 8.12]) {
+      addBox(baseWorld, 'solid', -24.50, dy, dz, 0.03, 0.035, 0.26, brass); // Brass drawer pulls
+    }
+  }
+  addBox(baseWorld, 'woodPanel', -23.5, 8.44, -18.5, 2.28, 0.10, 3.92, [0.66, 0.44, 0.28], { collide: true }); // Beveled mahogany top
+  addBox(baseWorld, 'solid',     -23.6, 8.50, -18.5, 1.10, 0.015, 1.75, [0.10, 0.14, 0.18]); // Stitched leather blotter
+  addBox(baseWorld, 'solid',     -24.0, 8.52, -18.5, 0.24, 0.025, 0.56, [0.14, 0.16, 0.20]); // Keyboard
+  // Sculpted 5-Spoke High-Back Tufted Leather Executive Swivel Chair w/ Armrests
+  {
+    const cx = -25.4, cz = -18.5;
+    addCylinder(baseWorld, 'solid', cx, 7.235, cz, 0.48, 0.48, 0.02, 8, [0.05, 0.06, 0.09]);
+    for (let sp = 0; sp < 5; sp++) {
+      const a = (sp / 5) * Math.PI * 2;
+      addLimbSegment(baseWorld, 'solid', [cx, 7.30, cz], [cx + Math.cos(a) * 0.42, 7.27, cz + Math.sin(a) * 0.42], 0.032, 0.024, 5, darkSteel);
+    }
+    addCylinder(baseWorld, 'solid', cx, 7.50, cz, 0.048, 0.048, 0.42, 6, [0.56, 0.60, 0.66]);
+    addBox(baseWorld, 'solid', cx, 7.76, cz, 0.78, 0.12, 0.80, [0.28, 0.14, 0.10]); // Seat cushion
+    addBox(baseWorld, 'solid', cx - 0.36, 8.34, cz, 0.14, 1.08, 0.76, [0.30, 0.15, 0.11]); // High back
+    addBox(baseWorld, 'solid', cx - 0.33, 8.94, cz, 0.12, 0.20, 0.46, [0.26, 0.12, 0.09]); // Headrest
+    for (const sz of [-0.42, 0.42]) {
+      addBox(baseWorld, 'solid', cx - 0.04, 7.98, cz + sz, 0.08, 0.36, 0.06, darkSteel);
+      addBox(baseWorld, 'solid', cx - 0.02, 8.16, cz + sz, 0.56, 0.06, 0.09, [0.26, 0.13, 0.09]); // Leather armrests
+    }
+  }
+  // Dual Monitors on Chrome Arms + Sculpted Art-Deco Emerald Banker's Lamp
+  for (const [mz, mrot] of [[-19.55, 0.16], [-17.55, -0.16]]) {
+    addCylinder(baseWorld, 'solid', -23.35, 8.68, mz, 0.03, 0.04, 0.34, 6, darkSteel);
+    addBox(baseWorld, 'solid',     -23.42, 8.92, mz, 0.06, 0.60, 0.96, [0.09, 0.11, 0.15], { rotY: mrot });
+    addBox(baseWorld, 'qiScreen',  -23.46, 8.92, mz, 0.03, 0.53, 0.88, [1,1,1], { rotY: mrot, uvStretch: true, emissive: 0.76 });
+  }
+  addCylinder(baseWorld, 'solid', -23.6, 8.53, -16.95, 0.09, 0.13, 0.06, 8, brass);
+  addCylinder(baseWorld, 'solid', -23.6, 8.72, -16.95, 0.022, 0.028, 0.34, 6, brass);
+  addEllipsoid(baseWorld, 'solid', -23.6, 8.92, -16.95, 0.13, 0.09, 0.21, 0, [0.12, 0.74, 0.38], 0.84, 8, 5);
+  // Mahogany Library Bookshelf against North Office Wall (Z = -22.5) w/ Crown Molding & Varied Spines
   addBox(baseWorld, 'woodPanel', -22.5, 9.1, -22.55, 6.2, 3.8, 0.65, [0.92, 0.88, 0.84], { collide: true });
+  addBox(baseWorld, 'solid',     -22.5, 11.06, -22.50, 6.42, 0.14, 0.76, [0.30, 0.18, 0.11]); // Crown molding
   for (let sy = 7.9; sy <= 10.1; sy += 0.72) {
-    addBox(baseWorld, 'solid', -24.1, sy, -22.35, 1.8, 0.46, 0.42, [0.58, 0.18, 0.16]);
-    addBox(baseWorld, 'solid', -22.0, sy, -22.35, 1.9, 0.46, 0.42, [0.16, 0.32, 0.52]);
-    addBox(baseWorld, 'solid', -20.2, sy, -22.35, 1.2, 0.46, 0.42, [0.20, 0.42, 0.28]);
+    addBox(baseWorld, 'solid', -22.5, sy - 0.26, -22.40, 5.9, 0.05, 0.52, [0.36, 0.22, 0.13]); // Shelf ledge
+    addBox(baseWorld, 'solid', -24.1, sy, -22.35, 1.8, 0.44, 0.38, [0.52, 0.16, 0.15]);
+    addBox(baseWorld, 'solid', -22.0, sy, -22.35, 1.9, 0.44, 0.38, [0.16, 0.28, 0.46]);
+    addBox(baseWorld, 'solid', -20.2, sy, -22.35, 1.2, 0.44, 0.38, [0.18, 0.38, 0.24]);
   }
   addPickup('blue', -23.3, 8.62, -18.5, 'BLUE KEYCARD (UNLOCKS 1F GOLD VAULT)');
   addCrate(-24.8, 7.2, -21.2, 2);
   addCrate(-24.8, 7.2, -15.8, 2);
 
-  // 11 Wall Art-Deco Security Reception Desk (holding GREEN KEYCARD!), Speed-Gate Turnstiles & Lobby Furnishings
-  addBox(baseWorld, 'woodPanel', 13.2, 1.85, 4.5, 4.6, 1.32, 1.45, [0.95, 0.90, 0.85], { collide: true });
-  addBox(baseWorld, 'marble',    13.2, 2.54, 4.5, 4.76, 0.10, 1.56, [0.92, 0.89, 0.83]);
-  addBox(baseWorld, 'solid',     13.2, 1.28, 5.24, 4.5, 0.14, 0.06, brass);
-  addBox(baseWorld, 'qiScreen',  12.1, 2.94, 4.45, 1.05, 0.62, 0.08, [1,1,1], { uvStretch: true, emissive: 0.82 });
-  addBox(baseWorld, 'qiScreen',  14.7, 2.94, 4.45, 0.95, 0.58, 0.08, [1,1,1], { rotY: -0.22, uvStretch: true, emissive: 0.78 });
+  // 11 Wall Art-Deco Security Reception Desk (holding GREEN KEYCARD!), Speed-Gate Turnstiles & Sculpted Lobby Furnishings
+  addBox(baseWorld, 'solid',     13.2, 1.214, 4.5, 4.95, 0.02, 1.76, [0.06, 0.07, 0.09]); // Contact shadow
+  addBox(baseWorld, 'solid',     13.2, 1.29,  4.5, 4.44, 0.16, 1.32, [0.20, 0.14, 0.09]); // Recessed kickplate
+  addBox(baseWorld, 'woodPanel', 13.2, 1.92,  4.5, 4.60, 1.18, 1.45, [0.95, 0.90, 0.85], { collide: true });
+  for (let px = 11.2; px <= 15.2; px += 0.8) {
+    addBox(baseWorld, 'solid',   px,   1.92,  5.24, 0.06, 1.10, 0.04, brass); // Art-Deco fluted brass bars
+  }
+  addBox(baseWorld, 'marble',    13.2, 2.54,  4.5, 4.76, 0.10, 1.56, [0.92, 0.89, 0.83]);
+  addBox(baseWorld, 'solid',     13.2, 1.36,  5.24, 4.5, 0.08, 0.05, brass);
+  for (const [mx, mw, mh, mrot] of [[12.1, 1.05, 0.62, 0], [14.7, 0.95, 0.58, -0.22]]) {
+    addCylinder(baseWorld, 'solid', mx, 2.72, 4.48, 0.03, 0.04, 0.28, 6, darkSteel);
+    addBox(baseWorld, 'solid',    mx, 2.94, 4.46, mw + 0.08, mh + 0.08, 0.06, [0.09, 0.11, 0.15], { rotY: mrot });
+    addBox(baseWorld, 'qiScreen', mx, 2.94, 4.42, mw, mh, 0.03, [1,1,1], { rotY: mrot, uvStretch: true, emissive: 0.78 });
+  }
   addPickup('green', 13.6, 2.70, 4.5, 'GREEN KEYCARD (UNLOCKS 2F OFFICE)');
   // Art-Deco Optical Security Speed-Gate Turnstiles (open walkable aisle at X: 8.2..10.2)
   for (const gx of [5.4, 7.6, 10.6, 12.8]) {
     addBox(baseWorld, 'solid', gx, 1.72, -2.2, 0.34, 1.04, 1.65, [0.22, 0.25, 0.30], { collide: true });
     addBox(baseWorld, 'solid', gx, 2.26, -2.2, 0.38, 0.06, 1.68, brass);
-    addBox(baseWorld, 'solid', gx, 2.15, -1.36, 0.22, 0.16, 0.05, [0.00, 0.90, 0.46], { emissive: 0.95 });
+    addBox(baseWorld, 'solid', gx, 2.15, -1.36, 0.22, 0.16, 0.05, [0.00, 0.90, 0.46], { emissive: 0.85 });
   }
-  // Illuminated East-Wall Lobby Directory, Marble Waiting Bench, Brass Sconces & Potted Palms
+  // Illuminated East-Wall Lobby Directory, Sculpted Beaux-Arts Waiting Bench, Brass Sconces & Sculpted Urn Palms!
   addBox(baseWorld, 'solid',     22.70, 3.6, 1.2, 0.16, 2.8, 4.6, darkSteel);
   addBox(baseWorld, 'nyseBoard', 22.60, 3.6, 1.2, 0.08, 2.4, 4.2, [1,1,1], { uvStretch: true, emissive: 0.76 });
-  addBox(baseWorld, 'marble',    21.8,  1.62, 8.8, 1.2, 0.72, 3.6, [0.88, 0.85, 0.79], { collide: true });
+  // Sculpted Marble & Tufted Leather Lobby Waiting Bench (on 3 carved legs w/ shadow pad!)
+  addBox(baseWorld, 'solid',  21.8, 1.214, 8.8, 1.38, 0.02, 3.85, [0.06, 0.07, 0.09]);
+  for (const bz of [7.35, 8.80, 10.25]) {
+    addBox(baseWorld, 'marble', 21.8, 1.50, bz, 0.92, 0.54, 0.22, [0.86, 0.83, 0.77], { collide: true });
+  }
+  addBox(baseWorld, 'marble', 21.8, 1.80, 8.8, 1.12, 0.10, 3.60, [0.90, 0.87, 0.82], { collide: true });
+  addBox(baseWorld, 'solid',  21.8, 1.91, 8.8, 0.98, 0.14, 3.42, [0.24, 0.14, 0.10]); // Tufted leather cushion
   for (const sz of [-5.5, 4.5, 10.0]) {
     addBox(baseWorld, 'solid', 22.72, 4.4, sz, 0.18, 0.85, 0.32, brass);
-    addBox(baseWorld, 'solid', 22.60, 4.4, sz, 0.12, 0.62, 0.22, [1.0, 0.92, 0.68], { emissive: 0.92 });
+    addBox(baseWorld, 'solid', 22.60, 4.4, sz, 0.12, 0.62, 0.22, [1.0, 0.92, 0.68], { emissive: 0.88 });
   }
+  // Sculpted Limestone Urn Planters w/ Multi-Cluster Olive/Palm Foliage (Zero Cones or Boxes!)
   for (const px of [10.4, 17.2]) {
-    addBox(baseWorld, 'solid', px, 1.65, 12.3, 0.85, 0.90, 0.85, darkSteel);
-    addCylinder(baseWorld, 'solid', px, 2.55, 12.3, 0.09, 0.12, 1.2, 6, [0.36, 0.25, 0.16]);
-    addCylinder(baseWorld, 'solid', px, 3.45, 12.3, 0.52, 0.88, 1.1, 8, [0.16, 0.40, 0.22]);
+    addCylinder(baseWorld, 'solid', px, 1.214, 12.3, 0.56, 0.56, 0.02, 10, [0.06, 0.07, 0.09]);
+    addCylinder(baseWorld, 'marble', px, 1.66, 12.3, 0.48, 0.36, 0.88, 10, [0.82, 0.79, 0.73]);
+    addCylinder(baseWorld, 'solid', px, 2.11, 12.3, 0.51, 0.51, 0.05, 10, brass);
+    addCylinder(baseWorld, 'solid', px, 2.08, 12.3, 0.43, 0.43, 0.04, 8, [0.18, 0.12, 0.08]);
+    addCylinder(baseWorld, 'solid', px, 2.66, 12.3, 0.07, 0.10, 1.18, 6, [0.34, 0.23, 0.14]);
+    addLimbSegment(baseWorld, 'solid', [px, 2.95, 12.3], [px - 0.38, 3.52, 12.48], 0.04, 0.02, 5, [0.34, 0.23, 0.14]);
+    addLimbSegment(baseWorld, 'solid', [px, 3.00, 12.3], [px + 0.38, 3.58, 12.14], 0.04, 0.02, 5, [0.34, 0.23, 0.14]);
+    for (const [ox, oy, oz, rx, ry, rz, col] of [
+      [ 0.00, 3.74,  0.00, 0.48, 0.40, 0.48, [0.16, 0.38, 0.20]],
+      [-0.40, 3.56,  0.22, 0.38, 0.28, 0.36, [0.19, 0.42, 0.22]],
+      [ 0.40, 3.60, -0.18, 0.38, 0.30, 0.36, [0.14, 0.34, 0.18]],
+      [ 0.14, 3.64,  0.34, 0.34, 0.26, 0.34, [0.21, 0.45, 0.24]],
+      [-0.20, 3.68, -0.32, 0.34, 0.28, 0.34, [0.15, 0.36, 0.19]]
+    ]) {
+      addEllipsoid(baseWorld, 'solid', px + ox, oy, 12.3 + oz, rx, ry, rz, ox, col, 0, 7, 5);
+    }
   }
 
-  // 1F Gold Vault Interior (Armored Hazard Stripes, Multi-Tier Bullion Pallets, Security Bars & Glowing Server Racks!)
+  // 1F Gold Vault Interior (Armored Hazard Stripes, Multi-Tier Bullion Pallets, Security Bars & Tier-4 HFT Vault Server Racks!)
   addBox(baseWorld, 'solid', 13.5, 1.22, -12.1, 4.4, 0.04, 0.7, [0.92, 0.74, 0.14]); // Entry caution bar
   for (let gx = 6.5; gx <= 10.5; gx += 2.0) {
-    // Heavy industrial pallet + 2-tier stacked gleaming gold bullion bars!
-    addBox(baseWorld, 'solid', gx, 1.32, -18.5, 1.65, 0.22, 2.55, [0.24, 0.26, 0.29]);
+    // Slatted steel forklift pallet skid + 2-tier stacked gleaming gold bullion bars!
+    addBox(baseWorld, 'solid', gx, 1.214, -18.5, 1.82, 0.02, 2.72, [0.05, 0.06, 0.08]);
+    for (const skx of [-0.66, 0, 0.66]) addBox(baseWorld, 'solid', gx + skx, 1.28, -18.5, 0.16, 0.14, 2.52, [0.20, 0.22, 0.26]);
+    addBox(baseWorld, 'solid', gx, 1.38, -18.5, 1.68, 0.06, 2.56, [0.26, 0.28, 0.32]);
     addBox(baseWorld, 'solid', gx, 1.68, -18.5, 1.42, 0.48, 2.28, [0.96, 0.78, 0.20], { emissive: 0.22 });
     addBox(baseWorld, 'solid', gx, 2.12, -18.5, 1.12, 0.40, 1.92, [1.00, 0.84, 0.26], { emissive: 0.28 });
   }
@@ -627,15 +720,29 @@ function buildNYSEComplex() {
     }
     addBox(baseWorld, 'solid', cx, 5.95, -18.5, 0.16, 0.18, 5.8, [0.32, 0.36, 0.40]);
   }
-  // Armored High-Frequency Vault Server Cabinets with Glowing Vertical LED Arrays
+  // Armored 42U HFT Vault Server Racks (TEX.serverFront, 19" U-Rails, Perforated Rear, Overhead Cable Ladder & Micro LEDs!)
+  addBox(baseWorld, 'solid', 19.0, 4.92, -19.5, 6.2, 0.08, 0.88, [0.20, 0.24, 0.29]); // Overhead cable ladder tray
   for (let sx = 17.0; sx <= 21.0; sx += 2.0) {
-    addBox(baseWorld, 'solid', sx, 2.9, -19.5, 1.25, 3.4, 1.25, [0.13,0.16,0.20], { collide: true });
-    addBox(baseWorld, 'solid', sx, 4.2, -18.84, 0.86, 0.18, 0.08, [0.00,0.95,0.76], { emissive: 1.0 });
-    addBox(baseWorld, 'solid', sx, 3.5, -18.84, 0.86, 0.18, 0.08, [0.20,0.95,0.45], { emissive: 0.95 });
-    addBox(baseWorld, 'solid', sx, 2.8, -18.84, 0.86, 0.18, 0.08, [0.24,0.72,1.00], { emissive: 0.95 });
+    addBox(baseWorld, 'solid', sx, 1.214, -19.5, 1.42, 0.02, 1.42, [0.05, 0.06, 0.08]); // Contact shadow
+    addBox(baseWorld, 'solid', sx, 1.28,  -19.5, 1.28, 0.14, 1.28, [0.11, 0.14, 0.18], { collide: true });
+    addBox(baseWorld, 'solid', sx, 4.32,  -19.5, 1.30, 0.12, 1.30, [0.11, 0.14, 0.18]);
+    addBox(baseWorld, 'solid', sx - 0.61, 2.80, -19.5, 0.06, 2.94, 1.24, [0.09, 0.11, 0.15]);
+    addBox(baseWorld, 'solid', sx + 0.61, 2.80, -19.5, 0.06, 2.94, 1.24, [0.09, 0.11, 0.15]);
+    addBox(baseWorld, 'grate', sx, 2.80, -20.10, 1.20, 2.86, 0.05, [0.34, 0.38, 0.44], { uvTile: 2.0 });
+    for (const ux of [-0.56, 0.56]) for (const uz of [-0.56, 0.56]) {
+      addBox(baseWorld, 'solid', sx + ux, 2.80, -19.5 + uz, 0.05, 2.94, 0.05, [0.38, 0.42, 0.48]);
+    }
+    for (let vu = 0; vu < 6; vu++) {
+      const vy = 1.62 + vu * 0.44;
+      addBox(baseWorld, 'solid',       sx, vy, -19.48, 1.10, 0.36, 1.08, [0.11, 0.14, 0.19]);
+      addBox(baseWorld, 'serverFront', sx, vy, -18.92, 1.06, 0.32, 0.03, [0.92, 0.95, 0.98], { uvStretch: true });
+      addBox(baseWorld, 'solid',       sx + 0.42, vy + 0.08, -18.89, 0.03, 0.025, 0.02, vu % 2 === 0 ? [0.00, 0.92, 0.72] : [0.24, 0.76, 1.00], { emissive: 0.92 });
+    }
+    addLimbSegment(baseWorld, 'solid', [sx, 4.90, -19.5], [sx, 4.38, -19.5], 0.03, 0.03, 5, [0.06, 0.76, 0.86]);
   }
-  // Overhead Vault Spotlight Strip
-  addBox(baseWorld, 'solid', 13.5, 6.8, -17.5, 12.0, 0.16, 0.45, [0.90, 0.96, 1.0], { emissive: 0.92 });
+  // Overhead Vault Recessed Industrial Spotlight Strip
+  addBox(baseWorld, 'solid', 13.5, 6.84, -17.5, 12.2, 0.12, 0.52, [0.14, 0.17, 0.22]);
+  addBox(baseWorld, 'solid', 13.5, 6.76, -17.5, 11.8, 0.05, 0.28, [0.90, 0.96, 1.0], { emissive: 0.88 });
   addPickup('red', 8.5, 2.55, -18.5, 'RED KEYCARD (16F ROOF HACK & FED RESERVE)');
   addCrate(8.5,  1.2, -14.5, 3);
   addCrate(14.5, 1.2, -19.5, 3);
@@ -1241,29 +1348,104 @@ function buildManhattanWorld() {
       addBox(baseWorld, 'cafeBrick', lx, 2.94, -173.4, 34.0, 5.4, 0.8, brickW, { collide: true, uvTile: 6 });
       addBox(baseWorld, 'cafeBrick', 508.6, 2.94, lz, 0.8, 5.4, 44.0, brickW, { collide: true, uvTile: 6 });
 
-      // DUMBO Roasters Waterfront Espresso Bar (South-Center of 1F Loft)
-      addBox(baseWorld, 'marble', 490.5, 0.78, -181.8, 7.6, 1.08, 1.4, [0.22, 0.18, 0.16], { collide: true });
-      addBox(baseWorld, 'woodPanel', 490.5, 1.36, -181.8, 7.9, 0.12, 1.6, [0.68, 0.46, 0.26]);
-      addBox(baseWorld, 'solid',  489.2, 1.72, -181.8, 1.3, 0.62, 0.7, [0.84, 0.68, 0.30]); // Brass espresso machine
-      addBox(baseWorld, 'solid',  490.5, 3.15, -179.4, 5.4, 1.15, 0.16, [0.10, 0.14, 0.18]); // Chalkboard menu
-      addBox(baseWorld, 'solid',  490.5, 3.85, -179.4, 4.8, 0.22, 0.18, [0.98, 0.78, 0.24], { emissive: 0.95 }); // Café glow bar
-      // Waterfront Lounge Sofas & Warm Pendant Lights overlooking the East River
+      // Interior Warm Walnut Baseboards along DUMBO Loft 1F Perimeter Brick Walls
+      addBox(baseWorld, 'solid', lx, 0.36, -216.14, 32.8, 0.20, 0.12, [0.22, 0.14, 0.09]);
+      addBox(baseWorld, 'solid', lx, 0.36, -173.86, 32.8, 0.20, 0.12, [0.22, 0.14, 0.09]);
+      addBox(baseWorld, 'solid', 508.14, 0.36, lz, 0.12, 0.20, 42.4, [0.22, 0.14, 0.09]);
+
+      // Sculpted DUMBO Roasters Waterfront Espresso Bar (Fluted Walnut, Brass Footrail, 4 Barstools, Dual-Group Espresso Machine & Pastry Case!)
+      {
+        const bx = 490.5, bz = -181.8, brassD = [0.84, 0.68, 0.30], ironD = [0.14, 0.16, 0.20];
+        addBox(baseWorld, 'solid',     bx, 0.254, bz, 8.15, 0.02, 1.95, [0.05, 0.06, 0.08]); // Contact shadow
+        addBox(baseWorld, 'solid',     bx, 0.32,  bz, 7.42, 0.14, 1.24, ironD);              // Recessed kickplate
+        addBox(baseWorld, 'marble',    bx, 0.84,  bz, 7.60, 0.94, 1.40, [0.22, 0.18, 0.16], { collide: true });
+        for (let px = bx - 3.4; px <= bx + 3.4; px += 0.85) {
+          addBox(baseWorld, 'solid',   px, 0.84,  bz - 0.72, 0.08, 0.90, 0.04, [0.44, 0.28, 0.16]); // Fluted pilasters
+        }
+        addBox(baseWorld, 'woodPanel', bx, 1.36,  bz, 7.90, 0.12, 1.60, [0.68, 0.46, 0.26]); // Walnut bar slab
+        // Horizontal Brushed-Brass Bar Footrail + 4 Velvet & Brass Counter Barstools!
+        addLimbSegment(baseWorld, 'solid', [bx - 3.65, 0.42, bz - 0.94], [bx + 3.65, 0.42, bz - 0.94], 0.028, 0.028, 8, brassD);
+        for (const fx of [bx - 3.2, bx - 1.1, bx + 1.1, bx + 3.2]) {
+          addBox(baseWorld, 'solid', fx, 0.42, bz - 0.82, 0.04, 0.04, 0.24, brassD);
+          addCylinder(baseWorld, 'solid', fx, 0.254, bz - 1.26, 0.24, 0.24, 0.02, 8, [0.05, 0.06, 0.08]);
+          addCylinder(baseWorld, 'solid', fx, 0.28,  bz - 1.26, 0.20, 0.22, 0.04, 8, ironD);
+          addCylinder(baseWorld, 'solid', fx, 0.62,  bz - 1.26, 0.032, 0.032, 0.66, 6, brassD);
+          addCylinder(baseWorld, 'solid', fx, 0.96,  bz - 1.26, 0.22, 0.21, 0.10, 10, [0.48, 0.20, 0.14]);
+        }
+        // Sculpted Dual-Group Italian Brass & Chrome Espresso Machine + Glass Pastry Case + Brass POS!
+        addBox(baseWorld, 'solid', bx - 1.35, 1.64, bz, 1.24, 0.42, 0.66, [0.78, 0.82, 0.86]); // Stainless chassis
+        addCylinder(baseWorld, 'solid', bx - 1.35, 1.94, bz, 0.24, 0.28, 0.22, 10, brassD, 0.20); // Domed brass boiler
+        for (const px of [-1.62, -1.08]) {
+          addCylinder(baseWorld, 'solid', bx + px, 1.62, bz - 0.36, 0.06, 0.05, 0.14, 6, brassD); // Group heads
+          addLimbSegment(baseWorld, 'solid', [bx + px, 1.56, bz - 0.36], [bx + px, 1.54, bz - 0.54], 0.018, 0.022, 5, ironD); // Portafilter handle
+        }
+        addBox(baseWorld, 'porticoGlass', bx + 0.65, 1.68, bz - 0.08, 1.48, 0.48, 0.64, [0.76, 0.92, 0.96]); // Pastry showcase
+        for (const px of [0.22, 0.65, 1.08]) addEllipsoid(baseWorld, 'solid', bx + px, 1.56, bz - 0.08, 0.14, 0.08, 0.12, 0, [0.78, 0.52, 0.24], 0, 6, 4);
+        addBox(baseWorld, 'solid', bx + 2.45, 1.62, bz, 0.58, 0.38, 0.46, brassD); // Vintage brass POS register
+        // Framed Roasters Chalkboard Menu suspended from timber rafters + warm brass picture rail
+        addBox(baseWorld, 'solid', bx, 3.15, -179.4, 5.56, 1.28, 0.12, [0.34, 0.22, 0.13]);
+        addBox(baseWorld, 'solid', bx, 3.15, -179.48, 5.26, 1.04, 0.04, [0.10, 0.13, 0.16]);
+        addBox(baseWorld, 'solid', bx, 3.84, -179.48, 4.80, 0.09, 0.12, [0.98, 0.78, 0.24], { emissive: 0.85 });
+      }
+      // Sculpted Waterfront Lounge Mid-Century Tufted Leather Sofas, Cast-Iron Trestle Coffee Tables & Suspended Dome Pendants!
       for (const tz of [-206.0, -198.0, -188.0]) {
-        addBox(baseWorld, 'woodPanel', 482.5, 0.68, tz, 2.4, 0.12, 1.6, [0.58, 0.38, 0.22]);
-        addCylinder(baseWorld, 'solid', 482.5, 0.38, tz, 0.12, 0.16, 0.62, 6, [0.14, 0.16, 0.18]);
-        addBox(baseWorld, 'solid', 482.5, 0.62, tz - 1.5, 2.3, 0.68, 0.85, [0.46, 0.24, 0.16]);
-        addBox(exteriorShell, 'solid', 482.5, 4.95, tz, 0.65, 0.22, 0.65, [1.0, 0.88, 0.60], { emissive: 0.95 });
+        const tx = 482.5, brassD = [0.84, 0.68, 0.30], ironD = [0.14, 0.16, 0.20];
+        // Cast-iron trestle walnut coffee table (4 legs + stretcher + cups + art book)
+        addBox(baseWorld, 'solid',     tx, 0.254, tz, 2.55, 0.02, 1.75, [0.05, 0.06, 0.08]);
+        for (const lx of [-0.92, 0.92]) for (const lz of [-0.58, 0.58]) {
+          addBox(baseWorld, 'solid', tx + lx, 0.46, tz + lz, 0.07, 0.42, 0.07, ironD);
+        }
+        addBox(baseWorld, 'solid',     tx, 0.36, tz, 1.88, 0.05, 0.07, ironD); // Iron stretcher bar
+        addBox(baseWorld, 'woodPanel', tx, 0.69, tz, 2.36, 0.09, 1.54, [0.58, 0.38, 0.22]);
+        addCylinder(baseWorld, 'solid', tx - 0.45, 0.78, tz + 0.18, 0.065, 0.055, 0.09, 7, [0.94, 0.93, 0.90]); // Porcelain mug
+        addBox(baseWorld, 'solid',     tx + 0.38, 0.76, tz - 0.12, 0.42, 0.04, 0.30, [0.18, 0.34, 0.52]); // Coffee-table art book
+        // Sculpted 3-Seat Mid-Century Cognac Leather Sofa (walnut plinth, 4 legs, 3 cushions, armrests & accent pillow!)
+        const sz = tz - 1.52;
+        addBox(baseWorld, 'solid', tx, 0.254, sz, 2.55, 0.02, 1.06, [0.05, 0.06, 0.08]);
+        for (const lx of [-1.04, 1.04]) for (const lz of [-0.34, 0.34]) {
+          addCylinder(baseWorld, 'solid', tx + lx, 0.34, sz + lz, 0.035, 0.024, 0.18, 6, [0.30, 0.19, 0.12]);
+        }
+        addBox(baseWorld, 'woodPanel', tx, 0.45, sz, 2.36, 0.08, 0.88, [0.38, 0.24, 0.14]); // Walnut plinth
+        for (const cx of [-0.72, 0.0, 0.72]) {
+          addBox(baseWorld, 'solid', tx + cx, 0.56, sz + 0.06, 0.68, 0.14, 0.68, [0.50, 0.26, 0.16]); // 3 seat cushions
+          addBox(baseWorld, 'solid', tx + cx, 0.84, sz - 0.32, 0.68, 0.44, 0.16, [0.46, 0.23, 0.14]); // 3 back cushions
+        }
+        for (const ax of [-1.12, 1.12]) {
+          addBox(baseWorld, 'solid', tx + ax, 0.68, sz, 0.14, 0.38, 0.86, [0.44, 0.22, 0.13]); // Rolled armrests
+        }
+        addEllipsoid(baseWorld, 'solid', tx - 0.82, 0.72, sz - 0.12, 0.16, 0.16, 0.08, 0.3, [0.82, 0.68, 0.36], 0, 7, 4); // Accent pillow
+        // Suspended Dark-Bronze Industrial Dome Pendant Lamp anchored by steel downrod from timber rafters!
+        addCylinder(exteriorShell, 'solid', tx, 5.04, tz, 0.022, 0.022, 0.68, 6, ironD);
+        addCylinder(exteriorShell, 'solid', tx, 4.66, tz, 0.12, 0.34, 0.22, 10, [0.18, 0.16, 0.15]);
+        addEllipsoid(exteriorShell, 'solid', tx, 4.54, tz, 0.11, 0.13, 0.11, 0, [1.0, 0.88, 0.56], 0.94, 8, 5);
       }
 
-      // 2F Timber Loft Gallery Mezzanine (East Wing Y = 5.6m) + Industrial Steel Staircase
+      // 2F Timber Loft Gallery Mezzanine (East Wing Y = 5.6m) + Industrial Steel Staircase w/ Stringers & Handrails + Gallery Art!
       addBox(baseWorld, 'woodPanel', 501.0, 5.52, -195.0, 14.8, 0.24, 42.2, [0.48, 0.34, 0.22], { uvTile: 4 });
-      addBox(baseWorld, 'solid', 493.7, 6.20, -195.0, 0.14, 1.10, 41.6, [0.22, 0.82, 0.94], { emissive: 0.35 }); // Glass balustrade
+      addBox(baseWorld, 'porticoGlass', 493.7, 6.20, -195.0, 0.08, 1.06, 41.6, [0.58, 0.88, 0.96]); // Glass balustrade
+      addBox(baseWorld, 'solid', 493.7, 6.76, -195.0, 0.12, 0.07, 41.8, [0.16, 0.19, 0.24]); // Steel top rail
       floorZones.push({ minX: 493.6, maxX: 508.2, minZ: -216.2, maxZ: -173.8, y0: 5.64, y1: 5.64, axis: null });
-      // Walkable 1F -> 2F Staircase (X = 497..501, Z = -211..-199, ascending South -> North or North -> South cleanly)
+      // Walkable 1F -> 2F Staircase w/ Diagonal Steel Stringers & Handrails (X = 497..501, Z = -211..-199)
       for (let st = 0; st < 12; st++) {
         const sy = 0.24 + (st + 0.5) * (5.40 / 12);
         const sz = -199.0 - st * 1.0;
-        addBox(baseWorld, 'solid', 499.0, sy, sz, 3.6, 0.22, 1.0, [0.24, 0.27, 0.32]);
+        addBox(baseWorld, 'solid', 499.0, sy, sz, 3.6, 0.14, 0.92, [0.24, 0.27, 0.32]);
+      }
+      for (const sx of [497.18, 500.82]) {
+        addLimbSegment(baseWorld, 'solid', [sx, 0.34, -198.6], [sx, 5.64, -210.6], 0.08, 0.08, 6, [0.16, 0.19, 0.24]); // Steel stringer
+        addLimbSegment(baseWorld, 'solid', [sx, 1.24, -198.6], [sx, 6.54, -210.6], 0.04, 0.04, 6, [0.84, 0.68, 0.30]); // Brass handrail
+        // Grounded bottom, mid & top steel newel/baluster posts anchoring handrail to stringer & floor!
+        for (const [pz, pyBot] of [[-198.6, 0.24], [-202.6, 2.04], [-206.6, 3.84], [-210.6, 5.54]]) {
+          addCylinder(baseWorld, 'solid', sx, pyBot + 0.50, pz, 0.032, 0.036, 1.00, 6, [0.16, 0.19, 0.24]);
+          addEllipsoid(baseWorld, 'solid', sx, pyBot + 1.02, pz, 0.055, 0.055, 0.055, 0, [0.84, 0.68, 0.30], 0, 6, 4);
+        }
+      }
+      // 2F Gallery Art Pedestals & Framed Modern Canvases along East Wall
+      for (const [gz, col] of [[-194.0, [0.76, 0.24, 0.18]], [-186.0, [0.14, 0.44, 0.66]]]) {
+        addBox(baseWorld, 'solid', 508.05, 7.65, gz, 0.10, 2.2, 3.4, [0.22, 0.16, 0.12]);
+        addBox(baseWorld, 'solid', 507.98, 7.65, gz, 0.04, 1.9, 3.1, col);
+        addBox(baseWorld, 'marble', 503.6, 6.24, gz, 0.72, 1.20, 0.72, [0.86, 0.84, 0.80]);
+        addEllipsoid(baseWorld, 'solid', 503.6, 7.06, gz, 0.22, 0.26, 0.22, 0.4, [0.84, 0.68, 0.30], 0.22, 8, 5);
       }
       floorZones.push({ minX: 497.0, maxX: 501.2, minZ: -211.0, maxZ: -198.5, y0: 5.64, y1: 0.24, axis: 'z' });
       addCrate(504.5, 5.64, -206.0, 3);
@@ -1592,9 +1774,34 @@ function buildManhattanWorld() {
     addCylinder(baseWorld, 'marble', fhX - 10.5 + i * 3.0, 7.2, fhZ + 11.2, 0.55, 0.62, 11.8, 10, [0.94, 0.92, 0.87]);
   }
   addGablePrism(baseWorld, 'marble', 'marble', fhX, 14.5, fhZ + 11.2, 24.5, 4.6, 3.2, [0.90,0.87,0.80], [0.82,0.80,0.75]);
-  // Bronze George Washington Statue on the Federal Hall steps!
-  addBox(baseWorld, 'marble', fhX, 2.2, fhZ + 14.2, 2.2, 2.0, 2.2, [0.82, 0.80, 0.76], { collide: true });
-  addCylinder(baseWorld, 'solid', fhX, 4.4, fhZ + 14.2, 0.45, 0.55, 2.6, 8, [0.28, 0.36, 0.30]);
+  // Sculpted Neoclassical Verdigris-Bronze George Washington Statue on the Federal Hall Steps!
+  {
+    const wx = fhX, wz = fhZ + 14.2, bronzeV = [0.24, 0.38, 0.32], bronzeHi = [0.31, 0.46, 0.39], bronzeDark = [0.18, 0.29, 0.25];
+    addBox(baseWorld, 'marble', wx, 1.48, wz, 2.55, 0.56, 2.55, [0.76, 0.74, 0.70]); // Lower stepped plinth
+    addBox(baseWorld, 'marble', wx, 2.42, wz, 1.92, 1.38, 1.92, [0.84, 0.82, 0.77], { collide: true }); // Inscribed pedestal
+    addBox(baseWorld, 'marble', wx, 3.16, wz, 2.12, 0.16, 2.12, [0.88, 0.86, 0.80]); // Pedestal cornice
+    addBox(baseWorld, 'solid',  wx, 2.45, wz + 0.98, 1.24, 0.72, 0.05, [0.46, 0.36, 0.20]); // Bronze inscription tablet
+    // Sculpted Bronze Base & Anatomical Stance (Staggered Colonial Boots, Breeches, Tailored Coat, Draped Sash & Oath Gesture!)
+    addCylinder(baseWorld, 'solid', wx, 3.30, wz, 0.60, 0.66, 0.14, 12, bronzeDark);
+    // Left planted leg + right forward-stepped leg w/ sculpted boots
+    addLimbSegment(baseWorld, 'solid', [wx - 0.18, 3.36, wz + 0.10], [wx - 0.17, 4.28, wz + 0.04], 0.11, 0.14, 8, bronzeV);
+    addLimbSegment(baseWorld, 'solid', [wx + 0.19, 3.36, wz - 0.06], [wx + 0.17, 4.28, wz - 0.02], 0.11, 0.14, 8, bronzeV);
+    // Sculpted Waistcoat Torso + Flared Colonial Frock Coat + Diagonal Draped Cloak Fold!
+    addEllipsoid(baseWorld, 'solid', wx, 4.46, wz - 0.04, 0.36, 0.34, 0.28, 0, bronzeV, 0, 10, 6);    // Flared coat tails
+    addEllipsoid(baseWorld, 'solid', wx, 4.92, wz,        0.34, 0.44, 0.25, 0, bronzeHi, 0, 10, 6);   // Tailored waistcoat chest
+    addLimbSegment(baseWorld, 'solid', [wx + 0.34, 5.20, wz - 0.04], [wx - 0.26, 4.22, wz - 0.18], 0.14, 0.22, 8, bronzeDark); // Sweeping back cloak drape
+    addEllipsoid(baseWorld, 'solid', wx, 5.24, wz,        0.42, 0.16, 0.24, 0, bronzeHi, 0, 10, 6);   // Sculpted shoulders
+    addCylinder(baseWorld, 'solid',  wx, 5.42, wz + 0.01, 0.10, 0.12, 0.18, 8, bronzeV);              // Neck & cravat collar
+    addEllipsoid(baseWorld, 'solid', wx, 5.66, wz + 0.02, 0.18, 0.22, 0.20, 0, bronzeHi, 0, 10, 6);   // Head
+    addEllipsoid(baseWorld, 'solid', wx, 5.72, wz - 0.05, 0.19, 0.16, 0.18, 0, bronzeDark, 0, 8, 5);  // Sculpted colonial hair & queue
+    // Two-Segment Articulated Right Arm (Extended in Presidential Oath) + Left Arm Resting on Oath Pedestal/Fasces!
+    addLimbSegment(baseWorld, 'solid', [wx - 0.36, 5.18, wz], [wx - 0.46, 4.82, wz + 0.22], 0.10, 0.085, 7, bronzeHi);
+    addLimbSegment(baseWorld, 'solid', [wx - 0.46, 4.82, wz + 0.22], [wx - 0.38, 4.88, wz + 0.62], 0.08, 0.06, 7, bronzeHi);
+    addEllipsoid(baseWorld, 'solid', wx - 0.37, 4.89, wz + 0.66, 0.065, 0.045, 0.09, 0, bronzeHi, 0, 6, 4); // Open oath hand
+    addLimbSegment(baseWorld, 'solid', [wx + 0.36, 5.18, wz], [wx + 0.42, 4.74, wz + 0.06], 0.10, 0.085, 7, bronzeV);
+    addLimbSegment(baseWorld, 'solid', [wx + 0.42, 4.74, wz + 0.06], [wx + 0.38, 4.38, wz + 0.22], 0.08, 0.065, 7, bronzeV);
+    addCylinder(baseWorld, 'solid', wx + 0.46, 3.84, wz + 0.18, 0.13, 0.15, 1.04, 8, bronzeDark); // Classical fasces pillar beside left hand
+  }
   addCrate(fhX + 12, 0, fhZ + 14, 2);
 
   // --- QUANTINVESTS.COM EXECUTIVE TRADING FLOOR & 2F GLASS CATWALK ATRIUM (X: 27..53, Z: 43..67, Y=0.5m & 2F Y=4.65m) ---
@@ -1635,10 +1842,17 @@ function buildManhattanWorld() {
     addBox(baseWorld, 'solid',        40.0, 1.25, 65.98, 16.5, 0.14, 0.42, qiViolet, { emissive: 0.95 });
     addBox(baseWorld, 'pipelineWall', 40.0, 4.25, 65.82, 15.6, 5.3, 0.08, [1,1,1], { uvStretch: true, emissive: 0.92 });
     // Glowing Interactive Entry Pedestal right in front of the Giant Pipeline Wall Screen (X=40, Z=61.4)
-    addBox(baseWorld, 'solid',    40.0, 0.56, 61.4, 3.8, 0.10, 1.6, qiObs);
-    addBox(baseWorld, 'solid',    40.0, 0.62, 61.4, 3.6, 0.04, 1.4, qiTeal, { emissive: 0.95 });
-    addBox(baseWorld, 'solid',    40.0, 1.15, 61.8, 1.5, 1.05, 0.55, qiObs, { collide: true });
-    addBox(baseWorld, 'qiScreen', 40.0, 1.88, 61.8, 1.32, 0.62, 0.08, [1,1,1], { uvStretch: true, emissive: 0.95 });
+    addBox(baseWorld, 'solid',    40.0, 0.514, 61.55, 3.9, 0.02, 1.85, [0.05, 0.07, 0.10]); // Contact shadow pad
+    addBox(baseWorld, 'solid',    40.0, 0.55,  61.4,  3.7, 0.08, 1.55, qiObs);
+    addBox(baseWorld, 'solid',    40.0, 0.60,  61.4,  3.5, 0.025, 1.38, [0.08, 0.58, 0.68], { emissive: 0.45 });
+    addBox(baseWorld, 'solid',    39.32, 1.04, 61.8,  0.14, 0.92, 0.52, qiSteel); // Left lectern leg
+    addBox(baseWorld, 'solid',    40.68, 1.04, 61.8,  0.14, 0.92, 0.52, qiSteel); // Right lectern leg
+    addBox(baseWorld, 'solid',    40.0,  1.04, 61.8,  1.22, 0.86, 0.38, qiObs, { collide: true }); // Core pedestal
+    addBox(baseWorld, 'solid',    40.0,  1.52, 61.8,  1.72, 0.07, 0.66, [0.16, 0.20, 0.26]); // Beveled console deck
+    addBox(baseWorld, 'solid',    40.0,  1.57, 61.62, 0.56, 0.024, 0.20, [0.11, 0.14, 0.18]); // Keyboard
+    addBox(baseWorld, 'solid',    40.0,  1.68, 61.90, 0.12, 0.28, 0.07, qiSteel); // Monitor neck
+    addBox(baseWorld, 'solid',    40.0,  1.92, 61.88, 1.44, 0.72, 0.06, [0.08, 0.10, 0.14]); // Slim monitor bezel
+    addBox(baseWorld, 'qiScreen', 40.0,  1.92, 61.84, 1.32, 0.62, 0.03, [1,1,1], { uvStretch: true, emissive: 0.90 });
 
     // Glowing #00F2FE Recessed Floor Runway LED Channels (Entrance -> Reception -> AI Core Hub -> Pipeline Screen)
     addBox(baseWorld, 'solid', 37.8, 0.51, 52.8, 0.14, 0.03, 17.8, qiTeal, { emissive: 0.95 });
@@ -1648,15 +1862,61 @@ function buildManhattanWorld() {
     addCylinder(baseWorld, 'solid', 40.0, 0.54, 55.5, 2.25, 2.25, 0.03, 12, [0.09, 0.13, 0.20]);
 
     // Brushed-Steel & Obsidian Reception / Architect M&A Control Console (X=40, Z=48.5 — Interactive [E]!)
-    addBox(baseWorld, 'solid',    40.0, 1.15, 48.5, 4.6, 1.3, 1.25, qiObs, { collide: true });
-    addBox(baseWorld, 'marble',   40.0, 1.84, 48.5, 4.78, 0.10, 1.38, [0.88, 0.90, 0.92]);
-    addBox(baseWorld, 'solid',    40.0, 0.62, 47.86, 4.5, 0.12, 0.06, qiTeal, { emissive: 1.0 });
-    addBox(baseWorld, 'solid',    40.0, 1.72, 47.86, 4.5, 0.08, 0.06, qiTeal, { emissive: 0.95 });
-    addBox(baseWorld, 'qiScreen', 40.0, 2.38, 48.5, 1.75, 0.92, 0.08, [1,1,1], { uvStretch: true, emissive: 0.88 });
-    addBox(baseWorld, 'qiScreen', 38.4, 2.32, 48.65, 1.20, 0.78, 0.08, [1,1,1], { rotY:  0.26, uvStretch: true, emissive: 0.82 });
-    addBox(baseWorld, 'qiScreen', 41.6, 2.32, 48.65, 1.20, 0.78, 0.08, [1,1,1], { rotY: -0.26, uvStretch: true, emissive: 0.82 });
+    addBox(baseWorld, 'solid',    40.0, 0.514, 48.5, 4.95, 0.02, 1.56, [0.04, 0.06, 0.09]); // Contact shadow pad
+    addBox(baseWorld, 'solid',    40.0, 0.58,  48.5, 4.42, 0.16, 1.12, [0.14, 0.18, 0.23]); // Recessed steel toe-kick
+    addBox(baseWorld, 'solid',    40.0, 1.22,  48.5, 4.60, 1.14, 1.24, qiObs, { collide: true });
+    for (let px = 38.0; px <= 42.0; px += 0.8) {
+      addBox(baseWorld, 'solid',  px,   1.22,  47.87, 0.08, 1.06, 0.04, [0.18, 0.22, 0.28]); // Vertical fluted mullions
+    }
+    addBox(baseWorld, 'marble',   40.0, 1.84,  48.5, 4.78, 0.10, 1.38, [0.88, 0.90, 0.92]);
+    addBox(baseWorld, 'solid',    40.0, 0.67,  47.86, 4.5, 0.05, 0.04, qiTeal, { emissive: 0.85 });
+    addBox(baseWorld, 'solid',    40.0, 1.74,  47.86, 4.5, 0.04, 0.04, qiTeal, { emissive: 0.78 });
+    // Center + Flanking Wing Monitors on Brushed-Steel Arms w/ Slim Bezels & Desk Keyboard
+    for (const [mx, mz, mw, mh, mrot] of [[40.0, 48.50, 1.82, 0.98, 0], [38.35, 48.66, 1.26, 0.84, 0.26], [41.65, 48.66, 1.26, 0.84, -0.26]]) {
+      addCylinder(baseWorld, 'solid', mx, 2.04, mz + 0.06, 0.04, 0.055, 0.36, 6, qiSteel);
+      addBox(baseWorld, 'solid',    mx, 2.38, mz, mw, mh, 0.07, [0.08, 0.10, 0.14], { rotY: mrot });
+      addBox(baseWorld, 'qiScreen', mx + Math.sin(mrot) * 0.04, 2.38, mz - Math.cos(mrot) * 0.04, mw - 0.10, mh - 0.10, 0.03, [1,1,1], { rotY: mrot, uvStretch: true, emissive: 0.86 });
+    }
+    addBox(baseWorld, 'solid',    40.0, 1.91,  48.88, 0.62, 0.025, 0.22, [0.12, 0.15, 0.19]); // Reception keyboard
 
-    // STEP 66 — TWIN ROWS OF INDUSTRIAL GREY AI AGENT CUBICLES (8 Labeled Workstations w/ Dual Code Screens, RGB Tower PCs, Plants & Swivel Chairs!)
+    // Helper for Realistic Liquid-Cooled Quant Workstation Mid-Tower PCs across ALL 12 AI Agent Cubicles (1F & 3F!)
+    const addCubiclePCTower = (pcX, dY, pcZ, inSign, stCol) => {
+      // 4 machined aluminum case feet lifting tower cleanly off oak desk
+      for (const fx of [-0.18, 0.18]) for (const fz of [-0.08, 0.08]) {
+        addCylinder(baseWorld, 'solid', pcX + fx, dY + 0.012, pcZ + fz, 0.016, 0.018, 0.020, 6, [0.56, 0.60, 0.66]);
+      }
+      // Chassis frame (bottom, top w/ dust mesh, rear, outer -Z side) leaving +Z tempered-glass showcase bay open!
+      addBox(baseWorld, 'solid', pcX, dY + 0.032, pcZ, 0.46, 0.020, 0.22, [0.10, 0.12, 0.16]);
+      addBox(baseWorld, 'solid', pcX, dY + 0.468, pcZ, 0.46, 0.020, 0.22, [0.10, 0.12, 0.16]);
+      addBox(baseWorld, 'grate', pcX, dY + 0.480, pcZ, 0.34, 0.008, 0.16, [0.22, 0.25, 0.30], { uvTile: 0.5 });
+      addBox(baseWorld, 'solid', pcX - inSign * 0.22, dY + 0.25, pcZ, 0.020, 0.42, 0.22, [0.10, 0.12, 0.15]); // Rear I/O panel
+      addBox(baseWorld, 'solid', pcX, dY + 0.25, pcZ - 0.10, 0.46, 0.42, 0.020, [0.09, 0.11, 0.15]);          // Back steel wall
+      // Front Triple-120mm Curved-Blade Mesh Intake Panel (`TEX.pcFront`) facing the cubicle aisle (`inSign`)!
+      addBox(baseWorld, 'pcFront', pcX + inSign * 0.226, dY + 0.25, pcZ, 0.016, 0.422, 0.208, [1, 1, 1], { uvStretch: true, emissive: 0.18 });
+      // Recessed Internal PC Components visible through the +Z tempered-glass window!
+      addBox(baseWorld, 'solid', pcX, dY + 0.088, pcZ, 0.41, 0.092, 0.19, [0.07, 0.09, 0.12]);               // Lower PSU shroud
+      addBox(baseWorld, 'solid', pcX - inSign * 0.03, dY + 0.29, pcZ - 0.072, 0.25, 0.28, 0.014, [0.06, 0.08, 0.11]); // ATX Motherboard
+      // 3 Vertical DDR5 RAM sticks w/ subtle accent lightbar
+      for (let r = 0; r < 3; r++) {
+        addBox(baseWorld, 'solid', pcX + inSign * (0.03 + r * 0.022), dY + 0.34, pcZ - 0.048, 0.010, 0.095, 0.032, [0.16, 0.18, 0.22]);
+        addBox(baseWorld, 'solid', pcX + inSign * (0.03 + r * 0.022), dY + 0.34, pcZ - 0.030, 0.006, 0.088, 0.004, stCol, { emissive: 0.65 });
+      }
+      // Circular AIO CPU Liquid Cooler Block + Curved Tubes -> Top Radiator
+      addLimbSegment(baseWorld, 'solid', [pcX - inSign * 0.05, dY + 0.33, pcZ - 0.068], [pcX - inSign * 0.05, dY + 0.33, pcZ - 0.018], 0.038, 0.036, 10, [0.12, 0.14, 0.18]);
+      addLimbSegment(baseWorld, 'solid', [pcX - inSign * 0.05, dY + 0.33, pcZ - 0.017], [pcX - inSign * 0.05, dY + 0.33, pcZ - 0.013], 0.024, 0.024, 10, stCol, 0.85);
+      addLimbSegment(baseWorld, 'solid', [pcX - inSign * 0.01, dY + 0.34, pcZ - 0.020], [pcX + inSign * 0.08, dY + 0.43, pcZ + 0.015], 0.010, 0.010, 5, [0.14, 0.15, 0.18]);
+      // Horizontal 3-Slot GPU Card w/ Brushed Backplate & Subtle Edge Lightbar
+      addBox(baseWorld, 'solid', pcX - inSign * 0.02, dY + 0.215, pcZ - 0.008, 0.29, 0.052, 0.12, [0.17, 0.20, 0.25]);
+      addBox(baseWorld, 'solid', pcX - inSign * 0.02, dY + 0.244, pcZ - 0.008, 0.29, 0.008, 0.12, [0.34, 0.38, 0.44]);
+      addBox(baseWorld, 'solid', pcX - inSign * 0.01, dY + 0.218, pcZ + 0.054, 0.10, 0.010, 0.005, stCol, { emissive: 0.78 });
+      // Slim Dark-Steel Perimeter Frame around +Z Glass Window
+      addBox(baseWorld, 'solid', pcX, dY + 0.452, pcZ + 0.104, 0.44, 0.022, 0.014, [0.12, 0.14, 0.18]);
+      addBox(baseWorld, 'solid', pcX, dY + 0.048, pcZ + 0.104, 0.44, 0.022, 0.014, [0.12, 0.14, 0.18]);
+      addBox(baseWorld, 'solid', pcX - 0.214, dY + 0.25, pcZ + 0.104, 0.022, 0.40, 0.014, [0.12, 0.14, 0.18]);
+      addBox(baseWorld, 'solid', pcX + 0.214, dY + 0.25, pcZ + 0.104, 0.022, 0.40, 0.014, [0.12, 0.14, 0.18]);
+    };
+
+    // STEP 66 — TWIN ROWS OF INDUSTRIAL GREY AI AGENT CUBICLES (8 Labeled Workstations w/ Dual Code Screens, Liquid-Cooled PCs, Mechanical Keyboards & Swivel Chairs!)
     const cubAlum = [0.64, 0.68, 0.74], deskOak = [0.76, 0.70, 0.62], deskLeg = [0.18, 0.21, 0.26];
     const cubZList = [52.85, 54.70, 56.55, 58.40];
     const cubStatusCols = [
@@ -1712,17 +1972,14 @@ function buildManhattanWorld() {
           addBox(baseWorld, mTex, monX + inSign * 0.03, 1.62, tz + mOff, 0.02, 0.39, 0.58, [1, 1, 1], { rotY: mRot, uvStretch: true, emissive: 0.96 });
         }
 
-        // Glowing RGB Glass-Panel Mid-Tower PC right on the desk corner (signature AI studio rig!)
-        const pcX = deskX - inSign * 0.14, pcZ = tz - 0.68;
-        addBox(baseWorld, 'solid', pcX, 1.52, pcZ, 0.48, 0.48, 0.22, [0.09, 0.11, 0.15]);
-        addBox(baseWorld, 'solid', pcX + inSign * 0.245, 1.52, pcZ, 0.02, 0.40, 0.16, stCol, { emissive: 0.96 }); // RGB Front Fans
-        addBox(baseWorld, 'solid', pcX, 1.52, pcZ + 0.115, 0.36, 0.34, 0.02, [0.16, 0.24, 0.34], { emissive: 0.45 }); // Tempered Glass Window
+        // Sculpted Liquid-Cooled Quant Mid-Tower PC right on the desk corner (TEX.pcFront mesh + visible internal GPU/RAM/AIO!)
+        addCubiclePCTower(deskX - inSign * 0.14, 1.275, tz - 0.68, inSign, stCol);
 
-        // Dark Desk Mat, Backlit Mechanical Keyboard, Wireless Mouse, Coffee Mug & Mini Desk Plant!
-        addBox(baseWorld, 'solid', deskX + inSign * 0.18, 1.28, tz - 0.02, 0.36, 0.015, 0.86, [0.10, 0.12, 0.16]);
-        addBox(baseWorld, 'solid', deskX + inSign * 0.18, 1.298, tz - 0.08, 0.16, 0.024, 0.42, [0.16, 0.18, 0.22]);
-        addBox(baseWorld, 'solid', deskX + inSign * 0.18, 1.292, tz - 0.08, 0.17, 0.012, 0.43, stCol, { emissive: 0.72 }); // RGB Keyboard glow
-        addEllipsoid(baseWorld, 'solid', deskX + inSign * 0.20, 1.30, tz + 0.26, 0.055, 0.024, 0.036, 0, [0.18, 0.20, 0.24], 0, 6, 4);
+        // Dark Desk Mat, Custom 75% Mechanical Keyboard (TEX.keyboard), Ergonomic Mouse, Coffee Mug & Mini Desk Plant!
+        addBox(baseWorld, 'solid',    deskX + inSign * 0.18, 1.28, tz - 0.02, 0.36, 0.014, 0.86, [0.10, 0.12, 0.16]);
+        addBox(baseWorld, 'solid',    deskX + inSign * 0.18, 1.298, tz - 0.08, 0.165, 0.024, 0.44, [0.15, 0.17, 0.21]);
+        addBox(baseWorld, 'keyboard', deskX + inSign * 0.18, 1.311, tz - 0.08, 0.42, 0.008, 0.15, [1, 1, 1], { rotY: inSign * Math.PI * 0.5, uvStretch: true, emissive: 0.18 });
+        addEllipsoid(baseWorld, 'solid', deskX + inSign * 0.20, 1.30, tz + 0.26, 0.055, 0.024, 0.036, 0, [0.18, 0.20, 0.24], 0, 8, 5);
         // Mini potted desk succulent plant + warm ceramic mug
         const plX = deskX - inSign * 0.16, plZ = tz + 0.66;
         addCylinder(baseWorld, 'solid', plX, 1.35, plZ, 0.075, 0.060, 0.14, 7, [0.76, 0.78, 0.80]);
@@ -1783,19 +2040,66 @@ function buildManhattanWorld() {
     addBox(baseWorld, 'solid', 52.08, 7.52, 55.6, 0.08, 0.08, 12.2, qiAmber, { emissive: 1.0 });
     addBox(baseWorld, 'solid', 52.08, 5.92, 55.6, 0.08, 0.06, 12.2, qiTeal, { emissive: 0.85 });
 
-    // Corner Potted Executive Ficus Trees framing the panoramic North windows (Ref #1 greenery!)
+    // Corner Potted Executive Ficus Trees framing the panoramic North windows (Sculpted Urns + Multi-Branch Foliage!)
     for (const [tx, tz] of [[33.4, 44.6], [45.0, 44.6]]) {
-      addBox(baseWorld, 'solid', tx, 0.92, tz, 0.85, 0.84, 0.85, qiSteel);
-      addCylinder(baseWorld, 'solid', tx, 1.95, tz, 0.09, 0.13, 1.5, 6, [0.36, 0.24, 0.16]);
-      addEllipsoid(baseWorld, 'solid', tx, 2.95, tz, 0.72, 0.78, 0.72, 0, [0.14, 0.42, 0.24], 0, 8, 5);
+      addCylinder(baseWorld, 'solid', tx, 0.514, tz, 0.58, 0.58, 0.02, 10, [0.05, 0.06, 0.08]); // Contact shadow
+      addCylinder(baseWorld, 'solid', tx, 0.94, tz, 0.48, 0.36, 0.84, 10, [0.16, 0.19, 0.24]); // Tapered obsidian urn
+      addCylinder(baseWorld, 'solid', tx, 1.37, tz, 0.50, 0.50, 0.05, 10, [0.68, 0.56, 0.28]); // Brushed brass lip
+      addCylinder(baseWorld, 'solid', tx, 1.34, tz, 0.44, 0.44, 0.04, 8, [0.18, 0.12, 0.08]);  // Dark potting soil
+      addCylinder(baseWorld, 'solid', tx, 1.92, tz, 0.065, 0.10, 1.22, 6, [0.30, 0.20, 0.13]); // Woody trunk
+      addLimbSegment(baseWorld, 'solid', [tx, 2.15, tz], [tx - 0.34, 2.75, tz + 0.22], 0.04, 0.02, 5, [0.30, 0.20, 0.13]);
+      addLimbSegment(baseWorld, 'solid', [tx, 2.22, tz], [tx + 0.36, 2.82, tz - 0.18], 0.04, 0.02, 5, [0.30, 0.20, 0.13]);
+      addLimbSegment(baseWorld, 'solid', [tx, 2.28, tz], [tx + 0.06, 2.95, tz + 0.28], 0.035, 0.018, 5, [0.30, 0.20, 0.13]);
+      for (const [ox, oy, oz, rx, ry, rz, col] of [
+        [ 0.00, 3.08,  0.00, 0.46, 0.42, 0.46, [0.14, 0.34, 0.18]],
+        [-0.36, 2.82,  0.22, 0.36, 0.30, 0.36, [0.17, 0.39, 0.21]],
+        [ 0.38, 2.86, -0.18, 0.38, 0.32, 0.36, [0.13, 0.31, 0.17]],
+        [ 0.12, 2.96,  0.34, 0.34, 0.28, 0.34, [0.19, 0.42, 0.22]],
+        [-0.24, 2.94, -0.28, 0.35, 0.30, 0.34, [0.15, 0.36, 0.19]],
+        [ 0.04, 3.34,  0.04, 0.30, 0.26, 0.30, [0.21, 0.44, 0.24]]
+      ]) {
+        addEllipsoid(baseWorld, 'solid', tx + ox, oy, tz + oz, rx, ry, rz, ox * 1.4, col, 0, 7, 5);
+      }
     }
 
-    // Wall-Mounted North-Bay Brand Sign + South-West Founder's Seed Desk + 3D AI Companion iPad Desk Dock ([E]!)
+    // Wall-Mounted North-Bay Brand Sign + Sculpted South-West Founder's Executive Desk & Swivel Chair + 3D AI Companion iPad Dock ([E]!)
     addBox(baseWorld, 'qiBrand',   27.85, 3.2, 46.6, 0.14, 2.2, 4.4, [1,1,1], { uvStretch: true, emissive: 0.78 });
-    addBox(baseWorld, 'woodPanel', 31.2, 0.96, 64.2, 3.0, 0.90, 1.4, [0.94, 0.88, 0.82], { collide: true });
-    addBox(baseWorld, 'qiScreen',  31.2, 1.76, 64.4, 1.45, 0.68, 0.08, [1,1,1], { uvStretch: true, emissive: 0.82 });
-    addBox(baseWorld, 'solid',     31.2, 0.96, 62.7, 0.78, 0.16, 0.78, qiObs);
-    addBox(baseWorld, 'solid',     31.2, 1.48, 62.35, 0.76, 0.96, 0.16, qiObs);
+    {
+      const fx = 31.2, fz = 64.2;
+      addBox(baseWorld, 'solid',     fx, 0.514, fz, 3.35, 0.02, 1.72, [0.04, 0.06, 0.08]); // Contact shadow pad
+      // Sculpted Executive Desk w/ Recessed Kneehole & Twin Walnut 3-Drawer Pedestals
+      addBox(baseWorld, 'woodPanel', fx - 1.12, 0.94, fz, 0.68, 0.84, 1.24, [0.58, 0.38, 0.24], { collide: true });
+      addBox(baseWorld, 'woodPanel', fx + 1.12, 0.94, fz, 0.68, 0.84, 1.24, [0.58, 0.38, 0.24], { collide: true });
+      addBox(baseWorld, 'woodPanel', fx, 0.98, fz + 0.52, 1.56, 0.76, 0.10, [0.46, 0.30, 0.18]); // Modesty panel
+      for (const px of [fx - 1.12, fx + 1.12]) {
+        for (const dy of [0.72, 0.96, 1.20]) {
+          addBox(baseWorld, 'solid', px, dy, fz - 0.63, 0.26, 0.028, 0.03, [0.80, 0.66, 0.32]); // Brass drawer pulls
+        }
+      }
+      addBox(baseWorld, 'woodPanel', fx, 1.40, fz, 3.12, 0.08, 1.44, [0.68, 0.46, 0.28], { collide: true }); // Beveled walnut top
+      addBox(baseWorld, 'solid',     fx - 0.18, 1.445, fz - 0.12, 1.22, 0.015, 0.62, [0.10, 0.12, 0.16]); // Leather blotter
+      addBox(baseWorld, 'solid',     fx - 0.18, 1.462, fz - 0.18, 0.52, 0.024, 0.18, [0.16, 0.18, 0.22]); // Mechanical keyboard
+      addEllipsoid(baseWorld, 'solid', fx + 0.22, 1.46, fz - 0.18, 0.05, 0.022, 0.038, 0, [0.18, 0.20, 0.24], 0, 6, 4); // Wireless mouse
+      // Ultrawide Curved Monitor on Brushed-Aluminum Arm
+      addCylinder(baseWorld, 'solid', fx - 0.22, 1.58, fz + 0.36, 0.04, 0.055, 0.30, 6, qiSteel);
+      addBox(baseWorld, 'solid',     fx - 0.22, 1.84, fz + 0.32, 1.54, 0.74, 0.06, [0.08, 0.10, 0.14]);
+      addBox(baseWorld, 'qiScreen',  fx - 0.22, 1.84, fz + 0.28, 1.44, 0.65, 0.03, [1,1,1], { uvStretch: true, emissive: 0.84 });
+      // Sculpted 5-Spoke High-Back Executive Swivel Chair tucked in front of Founder's Desk
+      const chZ = 62.95;
+      addCylinder(baseWorld, 'solid', fx, 0.514, chZ, 0.44, 0.44, 0.02, 8, [0.04, 0.05, 0.08]);
+      for (let sp = 0; sp < 5; sp++) {
+        const a = (sp / 5) * Math.PI * 2;
+        addLimbSegment(baseWorld, 'solid', [fx, 0.58, chZ], [fx + Math.sin(a) * 0.38, 0.55, chZ + Math.cos(a) * 0.38], 0.03, 0.022, 5, qiSteel);
+      }
+      addCylinder(baseWorld, 'solid', fx, 0.74, chZ, 0.042, 0.042, 0.34, 6, [0.54, 0.58, 0.64]);
+      addBox(baseWorld, 'solid',     fx, 0.94, chZ, 0.64, 0.10, 0.62, leather);
+      addBox(baseWorld, 'solid',     fx, 1.40, chZ - 0.28, 0.60, 0.88, 0.11, [0.14, 0.16, 0.20]);
+      addBox(baseWorld, 'solid',     fx, 1.90, chZ - 0.26, 0.38, 0.18, 0.10, leather); // Headrest
+      for (const side of [-0.33, 0.33]) {
+        addBox(baseWorld, 'solid', fx + side, 1.12, chZ - 0.02, 0.06, 0.34, 0.08, qiSteel);
+        addBox(baseWorld, 'solid', fx + side, 1.28, chZ + 0.02, 0.08, 0.05, 0.44, leather); // Armrest
+      }
+    }
     // Glowing Angled 3D AI Companion iPad Pedestal Dock on the Founder's Desk (X=32.32, Z=64.05 — [E] opens iPad OS!)
     {
       const dx = 32.32, dz = 64.05, rot = -0.32;
@@ -1822,8 +2126,10 @@ function buildManhattanWorld() {
       for (const lx of [-1.52, 1.52]) addBox(baseWorld, 'solid', bx + lx, 2.12, bz - 0.68, 0.10, 1.42, 0.10, qiSteel);
       addBox(baseWorld, 'solid', bx, 2.82, bz - 0.36, 3.20, 0.10, 0.72, qiObs);
       addBox(baseWorld, 'solid', bx, 2.75, bz - 0.18, 2.95, 0.06, 0.18, [0.92, 0.99, 1.0], { emissive: 1.0 });
-      addBox(baseWorld, 'solid',    bx - 1.18, 1.72, bz - 0.42, 0.72, 0.48, 0.22, qiObs);
-      addBox(baseWorld, 'qiScreen', bx - 1.18, 1.72, bz - 0.29, 0.62, 0.38, 0.04, [1,1,1], { uvStretch: true, emissive: 0.92 });
+      // Elevated Diagnostic Telemetry Display on Brushed Aluminum Stand (clear above PSU!) + Tool Tray
+      addCylinder(baseWorld, 'solid', bx - 1.18, 1.66, bz - 0.46, 0.03, 0.04, 0.36, 6, qiSteel);
+      addBox(baseWorld, 'solid',    bx - 1.18, 2.02, bz - 0.44, 0.78, 0.50, 0.06, qiObs);
+      addBox(baseWorld, 'qiScreen', bx - 1.18, 2.02, bz - 0.40, 0.70, 0.42, 0.02, [1,1,1], { uvStretch: true, emissive: 0.86 });
       addBox(baseWorld, 'solid',    bx + 1.38, 1.51, bz + 0.35, 0.38, 0.05, 0.28, [0.76, 0.80, 0.84]);
     }
 
@@ -1982,26 +2288,44 @@ function buildManhattanWorld() {
     addBox(baseWorld, 'solid', 38.2, engY + 0.02, 55.0, 0.12, 0.03, 18.0, engGreen, { emissive: 0.92 });
     addBox(baseWorld, 'solid', 41.8, engY + 0.02, 55.0, 0.12, 0.03, 18.0, qiTeal, { emissive: 0.92 });
 
-    // BAY 1 (South Hero Wall X=40, Z=65.8): Giant Linux File System Hierarchy Wallboard + 4 Directory Rack Pillars + Console!
+    // BAY 1 (South Hero Wall X=40, Z=65.8): Giant Linux File System Hierarchy Wallboard + 4 Sculpted Directory Telemetry Monoliths + Root NOC Lectern!
+    addBox(baseWorld, 'solid', 40.0, engY + 0.09, 66.22, 25.0, 0.18, 0.14, [0.10, 0.13, 0.18]); // South wall baseboard
     addBox(baseWorld, 'solid',       40.0, engY + 2.35, 66.05, 15.6, 4.05, 0.30, qiObs);
-    addBox(baseWorld, 'linuxFsWall', 40.0, engY + 2.35, 65.86, 14.8, 3.70, 0.06, [1,1,1], { uvStretch: true, emissive: 0.96 });
-    addBox(baseWorld, 'solid',       40.0, engY + 4.38, 65.96, 15.8, 0.10, 0.36, engGreen, { emissive: 1.0 });
-    addBox(baseWorld, 'solid',       40.0, engY + 0.32, 65.96, 15.8, 0.10, 0.36, qiTeal, { emissive: 0.95 });
-    // 4 Glowing 3D Directory Node Pillars (/etc, /var, /home, /proc) flanking the File System Console
-    for (const [px, col] of [[31.8, qiAmber], [34.2, [1.0, 0.36, 0.36]], [45.8, engGreen], [48.2, qiViolet]]) {
-      addBox(baseWorld, 'solid', px, engY + 1.15, 63.8, 0.72, 2.30, 0.72, qiObs, { collide: true });
-      addBox(baseWorld, 'solid', px, engY + 2.32, 63.8, 0.78, 0.10, 0.78, col, { emissive: 1.0 });
-      addBox(baseWorld, 'solid', px, engY + 1.15, 63.42, 0.10, 1.95, 0.04, col, { emissive: 0.95 });
+    addBox(baseWorld, 'linuxFsWall', 40.0, engY + 2.35, 65.86, 14.8, 3.70, 0.06, [1,1,1], { uvStretch: true, emissive: 0.92 });
+    addBox(baseWorld, 'solid',       40.0, engY + 4.38, 65.96, 15.8, 0.08, 0.36, engGreen, { emissive: 0.82 });
+    addBox(baseWorld, 'solid',       40.0, engY + 0.32, 65.96, 15.8, 0.08, 0.36, qiTeal, { emissive: 0.72 });
+    // 4 Sculpted Directory Micro-Rack Telemetry Monoliths (/etc, /var, /home, /proc) w/ Grounded Plinths & Server Bezels
+    for (const [px, col] of [[31.8, qiAmber], [34.2, [0.96, 0.34, 0.32]], [45.8, engGreen], [48.2, qiViolet]]) {
+      addBox(baseWorld, 'solid', px, engY + 0.014, 63.8, 0.98, 0.02, 0.98, [0.05, 0.07, 0.10]); // Contact shadow
+      addBox(baseWorld, 'solid', px, engY + 0.09,  63.8, 0.86, 0.16, 0.86, [0.14, 0.18, 0.24]); // Steel leveling plinth
+      addBox(baseWorld, 'solid', px, engY + 1.24,  63.8, 0.74, 2.14, 0.74, [0.08, 0.11, 0.16], { collide: true }); // Rack cabinet
+      // 4 Brushed 19" corner U-rails + stacked 4U server front panels + top ventilation hood
+      for (const sx of [-0.36, 0.36]) for (const sz of [-0.36, 0.36]) {
+        addBox(baseWorld, 'solid', px + sx, engY + 1.24, 63.8 + sz, 0.05, 2.16, 0.05, [0.34, 0.39, 0.46]);
+      }
+      for (let su = 0; su < 3; su++) {
+        addBox(baseWorld, 'serverFront', px, engY + 0.56 + su * 0.62, 63.42, 0.62, 0.44, 0.03, [0.90, 0.94, 0.98], { uvStretch: true });
+      }
+      addBox(baseWorld, 'solid', px, engY + 2.34, 63.8, 0.80, 0.08, 0.80, [0.16, 0.20, 0.26]); // Steel crown cap
+      addBox(baseWorld, 'solid', px, engY + 2.39, 63.42, 0.62, 0.04, 0.04, col, { emissive: 0.92 }); // Crisp directory badge LED
     }
-    // Root (/) File System Interactive Console Pedestal (X=40.0, Z=61.8 — Press [E]!)
-    addBox(baseWorld, 'solid',           40.0, engY + 0.62, 61.8, 2.2, 1.24, 0.72, qiObs, { collide: true });
-    addBox(baseWorld, 'linuxTermScreen', 40.0, engY + 1.56, 61.8, 1.85, 0.86, 0.08, [1,1,1], { uvStretch: true, emissive: 0.96 });
-    addBox(baseWorld, 'solid',           40.0, engY + 0.04, 61.8, 2.8, 0.04, 1.4, engGreen, { emissive: 0.85 });
+    // Root (/) File System Interactive NOC Console Lectern (X=40.0, Z=61.8 — Press [E]!)
+    addBox(baseWorld, 'solid',           40.0, engY + 0.014, 61.8, 2.75, 0.02, 1.15, [0.05, 0.07, 0.10]); // Shadow pad
+    addBox(baseWorld, 'solid',           39.05, engY + 0.50, 61.8, 0.16, 0.96, 0.64, qiSteel); // Left steel leg
+    addBox(baseWorld, 'solid',           40.95, engY + 0.50, 61.8, 0.16, 0.96, 0.64, qiSteel); // Right steel leg
+    addBox(baseWorld, 'solid',           40.0, engY + 0.52,  61.8, 1.76, 0.86, 0.46, qiObs, { collide: true }); // Central rack box
+    addBox(baseWorld, 'solid',           40.0, engY + 1.00,  61.8, 2.42, 0.08, 0.82, [0.16, 0.20, 0.26]); // Beveled deck
+    addBox(baseWorld, 'solid',           40.0, engY + 1.05,  61.56, 0.66, 0.025, 0.22, [0.11, 0.14, 0.18]); // Mechanical keyboard
+    addBox(baseWorld, 'solid',           40.0, engY + 1.24,  61.92, 0.14, 0.42, 0.08, qiSteel); // Monitor column
+    addBox(baseWorld, 'solid',           40.0, engY + 1.56,  61.88, 1.98, 0.96, 0.07, [0.08, 0.10, 0.14]); // Slim monitor bezel
+    addBox(baseWorld, 'linuxTermScreen', 40.0, engY + 1.56,  61.84, 1.86, 0.86, 0.03, [1,1,1], { uvStretch: true, emissive: 0.92 });
+    addBox(baseWorld, 'solid',           40.0, engY + 0.04,  61.8, 2.52, 0.03, 0.92, [0.06, 0.62, 0.36], { emissive: 0.45 });
 
-    // BAY 2 (West Wing X=31.6..35.0, Z=51.8..59.4): 4 Industrial Grey AI Coding Agent Cubicles (Dual Code/Linux Screens, RGB PCs & Plants!)
+    // BAY 2 (West Wing X=31.6..35.0, Z=51.8..59.4): 4 Industrial Grey AI Coding Agent Cubicles (Dual Code/Linux Screens on Arms, RGB PCs & Swivel Chairs!)
     {
       const cAlum = [0.64, 0.68, 0.74], cOak = [0.74, 0.68, 0.60];
       const wX3 = 31.85, dX3 = 32.42, chX3 = 33.32;
+      addBox(baseWorld, 'solid', wX3 + 0.95, engY + 0.014, 55.62, 2.15, 0.02, 7.80, [0.06, 0.08, 0.11]); // Under-cubicle shadow strip
       addBox(baseWorld, 'cubicleFabric', wX3, engY + 0.74, 55.62, 0.14, 1.48, 7.62, [1, 1, 1], { collide: true, uvTile: 3 });
       addBox(baseWorld, 'solid', wX3, engY + 1.50, 55.62, 0.17, 0.06, 7.66, cAlum);
       for (let d = 0; d < 5; d++) {
@@ -2009,53 +2333,144 @@ function buildManhattanWorld() {
         addBox(baseWorld, 'cubicleFabric', wX3 + 0.96, engY + 0.74, dz, 1.92, 1.46, 0.12, [1, 1, 1], { uvTile: 2 });
         addBox(baseWorld, 'solid', wX3 + 0.96, engY + 1.49, dz, 1.96, 0.06, 0.15, cAlum);
         addBox(baseWorld, 'solid', wX3 + 1.92, engY + 0.76, dz, 0.10, 1.52, 0.14, cAlum);
-        addBox(baseWorld, 'solid', wX3 + 1.92, engY + 1.55, dz, 0.11, 0.07, 0.15, d % 2 === 0 ? engGreen : qiTeal, { emissive: 0.95 });
+        addBox(baseWorld, 'solid', wX3 + 1.92, engY + 1.55, dz, 0.11, 0.07, 0.15, d % 2 === 0 ? engGreen : qiTeal, { emissive: 0.75 });
       }
       for (const [ci, tz] of [[0, 52.85], [1, 54.70], [2, 56.55], [3, 58.40]]) {
         const stCol = ci % 2 === 0 ? engGreen : qiTeal;
-        addBox(baseWorld, 'solid', wX3 + 0.08, engY + 1.44, tz, 0.04, 0.05, 1.58, stCol, { emissive: 0.95 });
+        addBox(baseWorld, 'solid', wX3 + 0.08, engY + 1.44, tz, 0.04, 0.04, 1.58, stCol, { emissive: 0.72 });
         addBox(baseWorld, 'solid', dX3, engY + 0.74, tz, 0.92, 0.07, 1.68, cOak, { collide: true });
         addBox(baseWorld, 'solid', dX3 + 0.42, engY + 0.36, tz - 0.72, 0.06, 0.72, 0.06, qiSteel);
         addBox(baseWorld, 'solid', dX3 + 0.42, engY + 0.36, tz + 0.72, 0.06, 0.72, 0.06, qiSteel);
-        // Dual Monitors (Live Code IDE + Linux Bash Terminal) + RGB PC Tower + Mechanical Keyboard + Mini Succulent
-        addBox(baseWorld, 'agentDeskCode',   dX3 - 0.18, engY + 1.12, tz - 0.36, 0.04, 0.42, 0.62, [1,1,1], { rotY: 0.16, uvStretch: true, emissive: 0.96 });
-        addBox(baseWorld, 'linuxTermScreen', dX3 - 0.18, engY + 1.12, tz + 0.30, 0.04, 0.42, 0.62, [1,1,1], { rotY: -0.16, uvStretch: true, emissive: 0.96 });
-        addBox(baseWorld, 'solid', dX3 - 0.14, engY + 1.02, tz - 0.68, 0.46, 0.46, 0.22, [0.09, 0.11, 0.15]);
-        addBox(baseWorld, 'solid', dX3 + 0.10, engY + 1.02, tz - 0.68, 0.02, 0.38, 0.16, stCol, { emissive: 0.95 });
-        addBox(baseWorld, 'solid', dX3 + 0.18, engY + 0.79, tz - 0.06, 0.16, 0.024, 0.42, [0.16, 0.18, 0.22]);
+        // Dual Monitors w/ Chrome Stands + Slim Bezels + RGB PC Tower + Mechanical Keyboard + Mini Succulent
+        for (const [mOff, mTex, mRot] of [[-0.36, 'agentDeskCode', 0.16], [0.30, 'linuxTermScreen', -0.16]]) {
+          addBox(baseWorld, 'solid', dX3 - 0.23, engY + 0.92, tz + mOff, 0.05, 0.34, 0.05, qiSteel);
+          addBox(baseWorld, 'solid', dX3 - 0.18, engY + 1.12, tz + mOff, 0.05, 0.44, 0.66, [0.08, 0.10, 0.14], { rotY: mRot });
+          addBox(baseWorld, mTex,    dX3 - 0.15, engY + 1.12, tz + mOff, 0.02, 0.40, 0.60, [1,1,1], { rotY: mRot, uvStretch: true, emissive: 0.92 });
+        }
+        addCubiclePCTower(dX3 - 0.14, engY + 0.775, tz - 0.68, 1, stCol);
+        addBox(baseWorld, 'solid',    dX3 + 0.18, engY + 0.79, tz - 0.06, 0.165, 0.024, 0.44, [0.15, 0.17, 0.21]);
+        addBox(baseWorld, 'keyboard', dX3 + 0.18, engY + 0.803, tz - 0.06, 0.42, 0.008, 0.15, [1, 1, 1], { rotY: Math.PI * 0.5, uvStretch: true, emissive: 0.18 });
+        addEllipsoid(baseWorld, 'solid', dX3 + 0.20, engY + 0.792, tz + 0.26, 0.055, 0.024, 0.036, 0, [0.18, 0.20, 0.24], 0, 8, 5);
         addCylinder(baseWorld, 'solid', dX3 - 0.14, engY + 0.85, tz + 0.66, 0.07, 0.06, 0.13, 6, [0.76, 0.78, 0.80]);
         addEllipsoid(baseWorld, 'solid', dX3 - 0.14, engY + 0.96, tz + 0.66, 0.095, 0.09, 0.095, 0, [0.14, 0.54, 0.26], 0, 6, 4);
-        // Ergonomic Swivel Chair
-        addCylinder(baseWorld, 'solid', chX3, engY + 0.22, tz, 0.04, 0.28, 0.42, 6, qiSteel);
+        // Sculpted 5-Spoke Ergonomic Swivel Chair
+        addCylinder(baseWorld, 'solid', chX3, engY + 0.05, tz, 0.30, 0.34, 0.05, 6, qiSteel);
+        addCylinder(baseWorld, 'solid', chX3, engY + 0.24, tz, 0.04, 0.04, 0.34, 6, cAlum);
         addBox(baseWorld, 'solid', chX3, engY + 0.44, tz, 0.54, 0.10, 0.54, leather);
         addBox(baseWorld, 'solid', chX3 + 0.25, engY + 0.86, tz, 0.10, 0.78, 0.48, [0.16, 0.18, 0.22]);
       }
     }
 
-    // BAY 3 (East Wing X=46.8, Z=54..61): Linux Production Server Cluster (4 Glowing Blades + SysAdmin Console!)
-    for (let bi = 0; bi < 4; bi++) {
-      const bz = 54.2 + bi * 1.95;
-      addBox(baseWorld, 'solid', 47.4, engY + 1.25, bz, 1.35, 2.48, 1.45, [0.06, 0.08, 0.12], { collide: true });
-      addBox(baseWorld, 'solid', 46.70, engY + 2.38, bz, 0.06, 0.08, 1.32, bi === 2 ? [1.0, 0.32, 0.26] : engGreen, { emissive: 1.0 });
-      for (let lu = 0; lu < 5; lu++) {
-        addBox(baseWorld, 'solid', 46.70, engY + 0.55 + lu * 0.36, bz, 0.05, 0.06, 1.12, (bi === 2 && lu === 3) ? qiAmber : qiTeal, { emissive: 0.92 });
+    // BAY 3 (East Wing X=47.4, Z=54.2..60.05): Tier-4 42U Linux Production Server Cluster (Matching 4F Datacenter Craftsmanship!)
+    {
+      const rFrame = [0.10, 0.13, 0.18], rSteel = [0.36, 0.41, 0.48];
+      // Cold-aisle perforated floor vent strip & overhead steel cable ladder tray + fiber trunks
+      addBox(baseWorld, 'grate', 46.25, engY + 0.014, 57.12, 0.98, 0.02, 7.6, [0.68, 0.74, 0.82], { uvTile: 2.2 });
+      addBox(baseWorld, 'solid', 47.00, engY + 3.04, 57.12, 0.06, 0.09, 7.8, [0.22, 0.26, 0.32]);
+      addBox(baseWorld, 'solid', 47.82, engY + 3.04, 57.12, 0.06, 0.09, 7.8, [0.22, 0.26, 0.32]);
+      for (let lz = 53.5; lz <= 60.8; lz += 0.72) {
+        addBox(baseWorld, 'solid', 47.41, engY + 3.01, lz, 0.80, 0.04, 0.05, [0.26, 0.30, 0.36]);
+      }
+      addBox(baseWorld, 'solid', 47.55, engY + 3.14, 57.12, 0.18, 0.12, 7.8, [0.18, 0.20, 0.24]); // 480V busway
+      addBox(baseWorld, 'solid', 47.20, engY + 3.12, 57.12, 0.07, 0.06, 7.8, engGreen); // Emerald fiber trunk
+      addBox(baseWorld, 'solid', 47.32, engY + 3.12, 57.12, 0.06, 0.05, 7.8, [0.06, 0.74, 0.84]); // OM4 aqua fiber
+
+      for (let bi = 0; bi < 4; bi++) {
+        const bz = 54.2 + bi * 1.95;
+        // Grounded shadow pad + leveling plinth + matte cabinet sides + perforated rear exhaust door
+        addBox(baseWorld, 'solid', 47.4, engY + 0.014, bz, 1.48, 0.02, 1.62, [0.05, 0.07, 0.10]);
+        addBox(baseWorld, 'solid', 47.4, engY + 0.08,  bz, 1.32, 0.14, 1.46, rFrame, { collide: true });
+        addBox(baseWorld, 'solid', 47.4, engY + 2.54,  bz, 1.34, 0.12, 1.48, rFrame); // Top fan roof
+        addBox(baseWorld, 'solid', 47.4, engY + 1.31,  bz - 0.71, 1.28, 2.34, 0.06, [0.08, 0.10, 0.14]); // North acoustic side
+        addBox(baseWorld, 'solid', 47.4, engY + 1.31,  bz + 0.71, 1.28, 2.34, 0.06, [0.08, 0.10, 0.14]); // South acoustic side
+        addBox(baseWorld, 'grate', 48.03, engY + 1.31, bz, 0.05, 2.28, 1.36, [0.34, 0.38, 0.44], { uvTile: 2.0 }); // Rear perforated door
+        // 4 Brushed 19" vertical U-rails + rear vertical PDU strip
+        for (const sx of [-0.58, 0.58]) for (const sz of [-0.64, 0.64]) {
+          addBox(baseWorld, 'solid', 47.4 + sx, engY + 1.31, bz + sz, 0.05, 2.34, 0.05, rSteel);
+        }
+        addBox(baseWorld, 'solid', 47.92, engY + 1.31, bz + 0.52, 0.08, 2.12, 0.09, [0.16, 0.19, 0.24]); // Rear PDU
+        // Permanent 2U 400GbE Top-of-Rack Leaf Switch + 5× 4U Linux Production Blades (`TEX.serverFront`)
+        addBox(baseWorld, 'solid', 47.34, engY + 2.36, bz, 1.12, 0.16, 1.24, [0.14, 0.18, 0.24]);
+        addBox(baseWorld, 'solid', 46.77, engY + 2.36, bz, 0.03, 0.10, 1.16, [0.08, 0.10, 0.13]);
+        addBox(baseWorld, 'solid', 46.75, engY + 2.38, bz - 0.44, 0.025, 0.03, 0.04, bi === 2 ? [1.0, 0.32, 0.26] : engGreen, { emissive: 0.95 });
+        for (let lu = 0; lu < 5; lu++) {
+          const ly = engY + 0.34 + lu * 0.41;
+          addBox(baseWorld, 'solid',       47.36, ly, bz, 1.10, 0.34, 1.22, [0.11, 0.14, 0.19]);
+          addBox(baseWorld, 'serverFront', 46.80, ly, bz, 0.03, 0.31, 1.16, [0.92, 0.95, 0.98], { uvStretch: true });
+          // Chrome rack pull-handles + micro activity LEDs
+          for (const hz of [-0.54, 0.54]) addBox(baseWorld, 'solid', 46.76, ly, bz + hz, 0.04, 0.22, 0.025, [0.68, 0.72, 0.78]);
+          addBox(baseWorld, 'solid', 46.77, ly + 0.08, bz + 0.42, 0.02, 0.025, 0.03, (bi === 2 && lu === 3) ? qiAmber : engGreen, { emissive: 0.95 });
+        }
+        // Overhead fiber drop from ladder tray into ToR switch
+        addLimbSegment(baseWorld, 'solid', [47.20, engY + 3.08, bz], [47.02, engY + 2.52, bz], 0.025, 0.025, 5, engGreen);
+        addLimbSegment(baseWorld, 'solid', [47.32, engY + 3.08, bz + 0.12], [47.12, engY + 2.52, bz + 0.12], 0.022, 0.022, 5, [0.06, 0.74, 0.84]);
       }
     }
-    // East Ops SysAdmin Terminal Desk (X=45.3, Z=56.5 — Press [E]!)
-    addBox(baseWorld, 'solid',           45.3, engY + 0.56, 56.5, 0.95, 1.12, 1.65, qiObs, { collide: true });
-    addBox(baseWorld, 'linuxTermScreen', 45.4, engY + 1.44, 56.5, 0.08, 0.62, 1.22, [1,1,1], { uvStretch: true, emissive: 0.96 });
+    // East Ops Grounded Welded-Steel SysAdmin ESD Workstation & Stool (X=45.0, Z=56.5 — Press [E]!)
+    {
+      const ox = 45.0, oz = 56.5;
+      addBox(baseWorld, 'solid', ox, engY + 0.014, oz, 1.25, 0.02, 2.05, [0.05, 0.07, 0.10]); // Contact shadow
+      for (const lx of [-0.42, 0.42]) for (const lz of [-0.82, 0.82]) {
+        addBox(baseWorld, 'solid', ox + lx, engY + 0.46, oz + lz, 0.07, 0.90, 0.07, qiSteel); // 4 steel bench legs
+      }
+      addBox(baseWorld, 'solid', ox, engY + 0.24, oz, 0.78, 0.05, 1.62, [0.10, 0.13, 0.18]); // Lower shelf
+      addBox(baseWorld, 'serverFront', ox - 0.16, engY + 0.36, oz + 0.32, 0.46, 0.16, 0.54, [0.90, 0.94, 0.98], { uvStretch: true }); // Spare 1U switch
+      addBox(baseWorld, 'solid', ox, engY + 0.94, oz, 1.02, 0.08, 1.84, [0.18, 0.22, 0.28], { collide: true }); // Steel worktop
+      addBox(baseWorld, 'solid', ox, engY + 0.99, oz, 0.86, 0.02, 1.56, [0.06, 0.24, 0.28]); // Teal ESD mat
+      addBox(baseWorld, 'solid', ox - 0.18, engY + 1.02, oz - 0.04, 0.18, 0.024, 0.48, [0.12, 0.15, 0.19]); // Mechanical keyboard
+      addEllipsoid(baseWorld, 'solid', ox - 0.18, engY + 1.02, oz + 0.34, 0.05, 0.022, 0.036, 0, [0.18, 0.20, 0.24], 0, 6, 4);
+      // Dual Angled SysAdmin Monitors on Chrome Stand Arms
+      for (const [mOff, mRot, mTex] of [[-0.38, -0.14, 'linuxTermScreen'], [0.38, 0.14, 'agentDeskCode']]) {
+        addCylinder(baseWorld, 'solid', ox + 0.26, engY + 1.16, oz + mOff, 0.03, 0.04, 0.36, 6, qiSteel);
+        addBox(baseWorld, 'solid', ox + 0.22, engY + 1.40, oz + mOff, 0.06, 0.54, 0.76, [0.08, 0.10, 0.14], { rotY: mRot });
+        addBox(baseWorld, mTex,    ox + 0.18, engY + 1.40, oz + mOff, 0.02, 0.48, 0.70, [1,1,1], { rotY: mRot, uvStretch: true, emissive: 0.92 });
+      }
+      // 5-Spoke ESD Swivel Stool tucked beside the Ops Bench
+      const stX = 43.92, stZ = 56.5;
+      addCylinder(baseWorld, 'solid', stX, engY + 0.05, stZ, 0.26, 0.28, 0.04, 6, qiSteel);
+      addCylinder(baseWorld, 'solid', stX, engY + 0.32, stZ, 0.035, 0.035, 0.52, 6, [0.54, 0.58, 0.64]);
+      addCylinder(baseWorld, 'solid', stX, engY + 0.22, stZ, 0.22, 0.22, 0.025, 10, [0.54, 0.58, 0.64]); // Chrome footring
+      addCylinder(baseWorld, 'solid', stX, engY + 0.60, stZ, 0.22, 0.21, 0.09, 10, leather);
+    }
 
-    // BAY 4 (Center Hub X=40.0, Z=52.0): Central Linux Kernel Holo-Table & Engineering Tasks Terminal!
-    addCylinder(baseWorld, 'solid', 40.0, engY + 0.03, 52.0, 2.05, 2.05, 0.04, 14, qiObs);
-    addCylinder(baseWorld, 'solid', 40.0, engY + 0.05, 52.0, 1.88, 1.88, 0.03, 14, engGreen, 0.90);
-    addCylinder(baseWorld, 'solid', 40.0, engY + 0.52, 52.0, 1.05, 0.78, 0.94, 12, qiObs);
-    addCylinder(baseWorld, 'solid', 40.0, engY + 1.02, 52.0, 1.12, 1.12, 0.07, 12, engGreen, 0.95);
-    addEllipsoid(baseWorld, 'solid', 40.0, engY + 1.48, 52.0, 0.28, 0.28, 0.28, 0, engGreen, 1.0, 10, 6);
-    addBox(baseWorld, 'solid', 40.0, engY + 0.48, 52.0, 1.35, 0.88, 1.35, qiObs, { collide: true }); // Tucked inside pedestal!
+    // BAY 4 (Center Hub X=40.0, Z=52.0): Sculpted Radial Linux Kernel Holo-Table & Telemetry Console!
+    {
+      const kx = 40.0, kz = 52.0;
+      addCylinder(baseWorld, 'solid', kx, engY + 0.014, kz, 2.25, 2.25, 0.02, 16, [0.05, 0.07, 0.10]); // Contact shadow
+      addCylinder(baseWorld, 'solid', kx, engY + 0.04,  kz, 2.02, 2.08, 0.06, 16, [0.10, 0.13, 0.18]); // Machined base ring
+      addCylinder(baseWorld, 'solid', kx, engY + 0.075, kz, 1.88, 1.88, 0.02, 16, [0.06, 0.62, 0.36], 0.55); // Subtle emitter ring
+      // Central tapered core column + 4 diagonal structural steel support struts + 4 angled touch consoles
+      addCylinder(baseWorld, 'solid', kx, engY + 0.50,  kz, 0.56, 0.72, 0.88, 12, qiObs);
+      for (let s = 0; s < 4; s++) {
+        const a = (s * Math.PI) / 2 + Math.PI / 4;
+        const ca = Math.cos(a), sa = Math.sin(a);
+        addLimbSegment(baseWorld, 'solid', [kx + ca * 1.48, engY + 0.08, kz + sa * 1.48], [kx + ca * 0.96, engY + 0.94, kz + sa * 0.96], 0.065, 0.055, 6, qiSteel);
+        // Angled perimeter telemetry touchpad
+        const tx = kx + Math.cos(s * Math.PI / 2) * 1.24, tz = kz + Math.sin(s * Math.PI / 2) * 1.24;
+        addBox(baseWorld, 'solid', tx, engY + 1.00, tz, 0.44, 0.06, 0.28, [0.14, 0.18, 0.24], { rotY: -(s * Math.PI / 2) + Math.PI / 2 });
+        addBox(baseWorld, 'linuxTermScreen', tx, engY + 1.035, tz, 0.36, 0.02, 0.22, [1,1,1], { rotY: -(s * Math.PI / 2) + Math.PI / 2, uvStretch: true, emissive: 0.78 });
+      }
+      // Octagonal beveled glass & steel table rim + recessed dark optical projector lens + multi-ring kernel core
+      addCylinder(baseWorld, 'solid', kx, engY + 0.96,  kz, 1.46, 1.38, 0.12, 16, [0.16, 0.20, 0.26]);
+      addCylinder(baseWorld, 'solid', kx, engY + 1.03,  kz, 1.28, 1.28, 0.03, 16, [0.04, 0.08, 0.10]);
+      addCylinder(baseWorld, 'solid', kx, engY + 1.045, kz, 0.92, 0.92, 0.02, 16, engGreen, 0.72);
+      addCylinder(baseWorld, 'solid', kx, engY + 1.055, kz, 0.76, 0.76, 0.02, 16, [0.06, 0.12, 0.14]);
+      // Sculpted Kernel Core + 3 orbital brass/emerald rings
+      addEllipsoid(baseWorld, 'solid', kx, engY + 1.46, kz, 0.22, 0.22, 0.22, 0, [0.12, 0.94, 0.56], 0.95, 10, 6);
+      for (let oi = 0; oi < 8; oi++) {
+        const oa = (oi / 8) * Math.PI * 2;
+        addBox(baseWorld, 'solid', kx + Math.cos(oa) * 0.48, engY + 1.46, kz + Math.sin(oa) * 0.48, 0.06, 0.04, 0.32, qiTeal, { rotY: -oa, emissive: 0.85 });
+      }
+      addBox(baseWorld, 'solid', kx, engY + 0.48, kz, 1.45, 0.88, 1.45, qiObs, { collide: true }); // Tucked inside pedestal
+    }
 
-    // E. 3F Engineering Floor Overhead LED Trusses + STEP 67: DEDICATED 4F QIIQ (QUANTINVESTS IQ) COMPUTE MINING FLOOR (Y = 14.0m..19.2m)!
+    // E. 3F Exposed Dark-Steel Structural Ceiling Cross-Trusses & Cool-White Industrial Linear Fixtures (Matching 4F!)
+    for (const tz of [46.5, 52.0, 57.5, 63.0]) {
+      addBox(baseWorld, 'solid', 40.0, engY + 4.72, tz, 24.4, 0.16, 0.22, [0.09, 0.12, 0.16], { bottomFace: true });
+    }
     for (const lx of [32.8, 40.0, 47.2]) {
-      addBox(baseWorld, 'solid', lx, engY + 4.68, 55.0, 0.18, 0.09, 20.4, lx === 40.0 ? engGreen : qiTeal, { emissive: 0.92, bottomFace: true });
+      addBox(baseWorld, 'solid', lx, engY + 4.66, 55.0, 0.24, 0.08, 20.0, [0.14, 0.17, 0.22], { bottomFace: true }); // Fixture housing
+      addBox(baseWorld, 'solid', lx, engY + 4.60, 55.0, 0.11, 0.04, 19.4, lx === 40.0 ? [0.76, 0.98, 0.88] : [0.84, 0.94, 0.98], { emissive: 0.88, bottomFace: true });
     }
 
     const mineY = 14.0;
@@ -2379,14 +2794,32 @@ function buildManhattanWorld() {
     addBox(baseWorld, 'solid',  fx - 5.2,  2.36, fz + 15.72, 0.62, 0.14, 0.30, [1.0, 0.20, 0.18], { emissive: 1.0 }); // Glowing red scanner bar
     colliders.push({ minX: fx - 4.4, maxX: fx + 4.4, minZ: fz + 13.8, maxZ: fz + 15.4, minY: 0, maxY: 7.0, doorId: 'fed-vault-door' });
 
-    // Armored Security Control Booth (SW Interior Corner X=80.2, Z=-109.2)
-    addBox(baseWorld, 'solid', fx - 13.8, 0.85, fz + 10.6, 7.2, 1.3, 4.8, darkIron, { collide: true });
-    addBox(baseWorld, 'porticoGlass', fx - 13.8, 2.35, fz + 8.3, 6.8, 1.8, 0.14, [0.65, 0.84, 0.92], { uvStretch: true }); // Bulletproof window
-    addBox(baseWorld, 'porticoGlass', fx - 10.3, 2.35, fz + 10.6, 0.14, 1.8, 4.4, [0.65, 0.84, 0.92], { uvStretch: true });
-    addBox(baseWorld, 'solid', fx - 13.8, 3.45, fz + 10.6, 7.6, 0.35, 5.2, vaultSteel);
-    addBox(baseWorld, 'qiScreen', fx - 14.6, 2.05, fz + 10.2, 1.5, 0.85, 0.12, [1, 1, 1], { uvStretch: true, emissive: 0.92 });
-    addBox(baseWorld, 'qiScreen', fx - 12.6, 2.05, fz + 10.2, 1.5, 0.85, 0.12, [1, 1, 1], { uvStretch: true, emissive: 0.92 });
-    addBox(baseWorld, 'solid', fx - 10.4, 3.75, fz + 8.4, 0.32, 0.32, 0.32, [1.0, 0.20, 0.18], { emissive: 1.0 }); // Security beacon
+    // Sculpted Armored Security Control Booth (SW Interior Corner X=80.2, Z=-109.2)
+    {
+      const bx = fx - 13.8, bz = fz + 10.6;
+      addBox(baseWorld, 'solid', bx, 0.234, bz, 7.65, 0.02, 5.25, [0.05, 0.06, 0.08]); // Contact shadow
+      addBox(baseWorld, 'solid', bx, 0.85, bz, 7.2, 1.3, 4.8, darkIron, { collide: true });
+      addBox(baseWorld, 'solid', bx, 1.52, bz, 7.36, 0.08, 4.96, vaultSteel); // Armored sill ledge
+      addBox(baseWorld, 'porticoGlass', bx, 2.42, bz - 2.3, 6.8, 1.76, 0.12, [0.65, 0.84, 0.92], { uvStretch: true });
+      addBox(baseWorld, 'porticoGlass', bx + 3.5, 2.42, bz, 0.12, 1.76, 4.4, [0.65, 0.84, 0.92], { uvStretch: true });
+      // Armored steel corner & window mullions framing the bulletproof glazing
+      for (const [mx, mz] of [[-3.52,-2.32],[0,-2.32],[3.52,-2.32],[3.52,0],[3.52,2.32],[-3.52,2.32]]) {
+        addBox(baseWorld, 'solid', bx + mx, 2.42, bz + mz, 0.18, 1.84, 0.18, vaultSteel);
+      }
+      addBox(baseWorld, 'solid', bx, 3.45, bz, 7.6, 0.32, 5.2, vaultSteel);
+      addBox(baseWorld, 'solid', bx, 3.64, bz, 7.72, 0.06, 5.32, goldTrim); // Subtle brass cornice rim
+      // Internal Curved 3-Monitor Security Console Desk, Keyboards & Swivel Chair
+      addBox(baseWorld, 'solid', bx, 1.60, bz - 1.35, 5.8, 0.08, 0.95, [0.16, 0.19, 0.24]);
+      for (const [mx, mrot] of [[-1.65, 0.22], [0.0, 0], [1.65, -0.22]]) {
+        addCylinder(baseWorld, 'solid', bx + mx, 1.76, bz - 1.48, 0.03, 0.04, 0.24, 6, vaultSteel);
+        addBox(baseWorld, 'solid', bx + mx, 2.04, bz - 1.50, 1.46, 0.78, 0.07, [0.08, 0.10, 0.14], { rotY: mrot });
+        addBox(baseWorld, 'qiScreen', bx + mx, 2.04, bz - 1.45, 1.36, 0.68, 0.03, [1, 1, 1], { rotY: mrot, uvStretch: true, emissive: 0.86 });
+      }
+      addBox(baseWorld, 'solid', bx, 1.66, bz - 1.10, 0.68, 0.025, 0.24, [0.10, 0.12, 0.16]); // Security console keypad
+      // Caged Rotating Red Security Dome Beacon on Roof Corner
+      addCylinder(baseWorld, 'solid', bx + 3.4, 3.72, bz - 2.2, 0.18, 0.22, 0.10, 8, darkIron);
+      addEllipsoid(baseWorld, 'solid', bx + 3.4, 3.92, bz - 2.2, 0.16, 0.20, 0.16, 0, [1.0, 0.18, 0.16], 0.96, 8, 5);
+    }
 
     // Multi-Row Sovereign Gold Bullion Depository Cages (6 Compartmentalized Cages!)
     const addGoldCage = (cx, cz, faceSign) => {
@@ -2414,10 +2847,30 @@ function buildManhattanWorld() {
       addGoldCage(cx, cz, fs);
     }
 
-    // Central Sovereign Bullion Weighing Scale & Inspection Podium (X=94, Z=-128.5)
-    addBox(baseWorld, 'solid', fx, 0.72, fz - 8.5, 4.2, 1.0, 2.6, darkIron, { collide: true });
-    addBox(baseWorld, 'fedGold', fx - 1.1, 1.50, fz - 8.5, 1.4, 0.58, 1.5, [1, 1, 1], { uvTile: 1.0, emissive: 0.32 });
-    addBox(baseWorld, 'solid', fx + 1.1, 1.55, fz - 8.5, 1.1, 0.68, 1.1, [0.76, 0.80, 0.85]); // Precision bullion scale
+    // Sculpted Central Sovereign Bullion Weighing Scale & Assay Inspection Table (X=94, Z=-128.5)
+    {
+      const px = fx, pz = fz - 8.5;
+      addBox(baseWorld, 'solid', px, 0.234, pz, 4.55, 0.02, 2.95, [0.05, 0.06, 0.08]); // Contact shadow
+      for (const lx of [-1.92, 1.92]) for (const lz of [-1.12, 1.12]) {
+        addBox(baseWorld, 'solid', px + lx, 0.66, pz + lz, 0.18, 0.88, 0.18, darkIron); // Heavy bolted steel legs
+      }
+      addBox(baseWorld, 'solid', px, 0.42, pz, 3.92, 0.08, 2.32, [0.15, 0.18, 0.22]); // Lower bracing shelf
+      addBox(baseWorld, 'solid', px, 1.14, pz, 4.26, 0.14, 2.66, vaultSteel, { collide: true }); // Machined inspection table top
+      addBox(baseWorld, 'solid', px, 1.22, pz, 4.30, 0.04, 2.70, goldTrim); // Brass edge banding
+      // Stacked 999.9 Good-Delivery Gold Bars under inspection (Left)
+      addBox(baseWorld, 'fedGold', px - 1.12, 1.50, pz, 1.42, 0.54, 1.50, [1, 1, 1], { uvTile: 1.0, emissive: 0.28 });
+      // Precision Digital & Brass Assay Bullion Scale (Right)
+      addBox(baseWorld, 'solid', px + 1.05, 1.32, pz + 0.08, 1.12, 0.16, 1.08, [0.22, 0.25, 0.30]); // Scale base
+      addBox(baseWorld, 'solid', px + 1.05, 1.43, pz + 0.08, 0.96, 0.06, 0.92, [0.76, 0.80, 0.85]); // Stainless weighing platter
+      addCylinder(baseWorld, 'solid', px + 1.05, 1.72, pz - 0.36, 0.04, 0.05, 0.72, 6, [0.68, 0.72, 0.78]); // Scale upright mast
+      addBox(baseWorld, 'solid', px + 1.05, 2.12, pz - 0.32, 0.62, 0.26, 0.10, darkIron); // Digital weight head
+      addBox(baseWorld, 'solid', px + 1.05, 2.12, pz - 0.26, 0.52, 0.16, 0.02, [0.06, 0.92, 0.54], { emissive: 0.88 }); // Green weight readout
+      // 3 Stepped Solid-Brass Assay Calibration Weights + Ledger Clipboard
+      for (const [wx, r, h] of [[-0.08, 0.09, 0.18], [0.12, 0.07, 0.14], [0.28, 0.05, 0.10]]) {
+        addCylinder(baseWorld, 'solid', px + wx, 1.24 + h * 0.5, pz + 0.72, r * 0.85, r, h, 8, goldTrim, 0.25);
+      }
+      addBox(baseWorld, 'solid', px - 0.18, 1.25, pz - 0.68, 0.44, 0.03, 0.56, [0.28, 0.18, 0.12]); // Assay ledger
+    }
 
     // Overhead Armored Vault Steel Gantry Trusses & Suspended High-Bay Gantry Lights (Cutaway-friendly!)
     for (const gz of [fz - 9.0, fz - 2.5, fz + 4.0, fz + 10.2]) {
@@ -2523,33 +2976,85 @@ function buildManhattanWorld() {
       }
     }
 
-    // Retail Concourse Kiosk 1 (West: Modern Espresso & Newsstand Kiosk X=-29.2, Z=-181.5)
-    addBox(baseWorld, 'solid', ux - 9.2, 0.82, uz + 0.5, 3.2, 1.2, 6.4, [0.92, 0.93, 0.95], { collide: true });
-    addBox(baseWorld, 'woodPanel', ux - 9.2, 1.48, uz + 0.5, 3.4, 0.14, 6.6, [0.95, 0.88, 0.78]);
-    addBox(baseWorld, 'solid', ux - 10.6, 2.25, uz + 0.5, 0.35, 2.8, 6.2, darkSteel);
-    addBox(baseWorld, 'cafeSign', ux - 10.35, 3.05, uz + 0.5, 0.12, 1.05, 4.8, [1, 1, 1], { uvStretch: true, emissive: 0.9 });
-    addBox(baseWorld, 'solid', ux - 7.55, 0.35, uz + 0.5, 0.08, 0.10, 6.0, cyanLed, { emissive: 0.85 }); // Under-counter LED
-
-    // Retail Concourse Kiosk 2 (East: MTA Commuter Info, Route Map & OMNY Vending Machines X=-10.8, Z=-181.5)
-    addBox(baseWorld, 'solid', ux + 9.2, 0.82, uz + 0.5, 3.2, 1.2, 6.4, darkSteel, { collide: true });
-    addBox(baseWorld, 'solid', ux + 9.2, 1.48, uz + 0.5, 3.4, 0.14, 6.6, alu);
-    addBox(baseWorld, 'mtaMap', ux + 10.55, 2.65, uz + 0.5, 0.16, 2.1, 2.1, [1, 1, 1], { uvStretch: true, emissive: 0.92 });
-    addBox(baseWorld, 'qiScreen', ux + 10.55, 2.55, uz - 1.6, 0.14, 1.4, 1.4, [1, 1, 1], { uvStretch: true, emissive: 0.9 });
-    for (const vz of [uz + 4.8, uz + 6.4]) {
-      addBox(baseWorld, 'solid', ux + 10.8, 1.25, vz, 0.9, 2.1, 1.15, [0.12, 0.28, 0.56], { collide: true }); // OMNY Kiosk
-      addBox(baseWorld, 'solid', ux + 10.32, 1.45, vz, 0.08, 0.72, 0.68, cyanLed, { emissive: 0.95 });
+    // Retail Concourse Kiosk 1 (West: Sculpted Modern Espresso & Newsstand Kiosk X=-29.2, Z=-181.5)
+    {
+      const kx = ux - 9.2, kz = uz + 0.5;
+      addBox(baseWorld, 'solid', kx, 0.234, kz, 3.65, 0.02, 6.85, [0.08, 0.10, 0.12]); // Contact shadow
+      addBox(baseWorld, 'solid', kx, 0.32,  kz, 3.04, 0.18, 6.22, darkSteel);          // Recessed kickplate
+      addBox(baseWorld, 'solid', kx, 0.90,  kz, 3.20, 1.02, 6.40, [0.92, 0.93, 0.95], { collide: true });
+      for (let sz = kz - 2.8; sz <= kz + 2.8; sz += 0.56) {
+        addBox(baseWorld, 'solid', kx + 1.61, 0.90, sz, 0.04, 0.96, 0.08, oak);        // Fluted architectural oak slats
+      }
+      addBox(baseWorld, 'woodPanel', kx, 1.48, kz, 3.44, 0.12, 6.64, [0.88, 0.78, 0.66]);
+      addBox(baseWorld, 'solid', kx - 1.42, 2.25, kz, 0.34, 2.80, 6.20, darkSteel);    // Back service wall
+      addBox(baseWorld, 'cafeSign', kx - 1.20, 3.05, kz, 0.10, 1.02, 4.80, [1, 1, 1], { uvStretch: true, emissive: 0.84 });
+      addBox(baseWorld, 'solid', kx + 1.56, 0.38, kz, 0.06, 0.05, 6.00, cyanLed, { emissive: 0.72 });
+      // Sculpted Dual-Group Espresso Machine + Glass Pastry Case + Stepped Newsstand Magazine Rack!
+      addBox(baseWorld, 'solid', kx + 0.52, 1.76, kz - 1.25, 0.56, 0.44, 1.12, [0.78, 0.82, 0.86]); // Chrome espresso body
+      addCylinder(baseWorld, 'solid', kx + 0.52, 2.02, kz - 1.25, 0.18, 0.22, 0.16, 8, [0.84, 0.66, 0.26]); // Brass boiler dome
+      addBox(baseWorld, 'porticoGlass', kx + 0.66, 1.76, kz + 0.68, 0.62, 0.46, 1.38, [0.74, 0.90, 0.96]); // Pastry case
+      for (const pz of [0.28, 0.68, 1.08]) addEllipsoid(baseWorld, 'solid', kx + 0.66, 1.66, kz + pz, 0.12, 0.07, 0.14, 0, [0.78, 0.52, 0.24], 0, 6, 4);
+      // Stepped Newsstand Magazine Rack on South Counter End
+      for (let ti = 0; ti < 3; ti++) {
+        addBox(baseWorld, 'solid', kx + 0.42 - ti * 0.24, 1.64 + ti * 0.14, kz + 2.25, 0.18, 0.22, 1.15, ti % 2 === 0 ? [0.86, 0.22, 0.18] : [0.16, 0.46, 0.78]);
+      }
     }
 
-    // Modern Oak & Brushed-Steel Concourse Benches + Indoor Architectural Planters
+    // Retail Concourse Kiosk 2 (East: MTA Commuter Info Desk, Route Map & Sculpted OMNY Vending Machines X=-10.8, Z=-181.5)
+    {
+      const kx = ux + 9.2, kz = uz + 0.5;
+      addBox(baseWorld, 'solid', kx, 0.234, kz, 3.65, 0.02, 6.85, [0.08, 0.10, 0.12]);
+      addBox(baseWorld, 'solid', kx, 0.88,  kz, 3.20, 1.14, 6.40, darkSteel, { collide: true });
+      addBox(baseWorld, 'solid', kx, 1.48,  kz, 3.44, 0.12, 6.64, alu);
+      addBox(baseWorld, 'porticoGlass', kx - 1.56, 2.02, kz, 0.06, 0.96, 5.8, [0.74, 0.90, 0.96]); // Glass info partition
+      for (const pz of [-2.85, 0, 2.85]) addCylinder(baseWorld, 'solid', kx - 1.56, 2.02, kz + pz, 0.035, 0.035, 1.02, 6, alu);
+      addBox(baseWorld, 'mtaMap', kx + 1.35, 2.65, kz, 0.14, 2.1, 2.1, [1, 1, 1], { uvStretch: true, emissive: 0.88 });
+      addBox(baseWorld, 'qiScreen', kx + 1.35, 2.55, kz - 2.1, 0.12, 1.4, 1.4, [1, 1, 1], { uvStretch: true, emissive: 0.85 });
+      // Dual Commuter Info Monitors on Stands
+      for (const mz of [-0.9, 1.1]) {
+        addCylinder(baseWorld, 'solid', kx - 0.3, 1.66, kz + mz, 0.03, 0.04, 0.26, 6, alu);
+        addBox(baseWorld, 'solid', kx - 0.35, 1.88, kz + mz, 0.06, 0.44, 0.68, darkSteel);
+        addBox(baseWorld, 'qiScreen', kx - 0.39, 1.88, kz + mz, 0.02, 0.38, 0.60, [1, 1, 1], { uvStretch: true, emissive: 0.82 });
+      }
+      // Sculpted MTA OMNY Ticket Vending Kiosks (Beveled Hood, Touchscreen, Tap Pad & Coin/Card Slot!)
+      for (const vz of [uz + 4.8, uz + 6.4]) {
+        addBox(baseWorld, 'solid', ux + 10.8, 0.234, vz, 1.12, 0.02, 1.32, [0.08, 0.10, 0.12]);
+        addBox(baseWorld, 'solid', ux + 10.8, 1.24,  vz, 0.88, 2.04, 1.12, [0.10, 0.26, 0.54], { collide: true });
+        addBox(baseWorld, 'solid', ux + 10.74, 2.28, vz, 1.02, 0.10, 1.18, alu); // Rain/glare hood
+        addBox(baseWorld, 'solid', ux + 10.34, 1.56, vz, 0.06, 0.68, 0.66, [0.08, 0.11, 0.15]); // Screen bezel
+        addBox(baseWorld, 'solid', ux + 10.30, 1.56, vz, 0.03, 0.58, 0.58, [0.18, 0.78, 0.96], { emissive: 0.88 }); // OMNY touchscreen
+        addBox(baseWorld, 'solid', ux + 10.33, 1.06, vz - 0.24, 0.05, 0.18, 0.22, [0.12, 0.88, 0.44], { emissive: 0.82 }); // Contactless tap pad
+        addBox(baseWorld, 'solid', ux + 10.33, 0.74, vz, 0.06, 0.22, 0.52, [0.68, 0.72, 0.78]); // Receipt/MetroCard tray
+      }
+    }
+
+    // Modern Slatted Oak & Brushed-Steel Concourse Benches + Sculpted Ficus Urn Planters (Zero Green Cubes!)
     for (const [bx, bz] of [[ux - 4.8, uz + 6.5], [ux + 4.8, uz + 6.5]]) {
-      addBox(baseWorld, 'solid', bx, 0.56, bz, 3.2, 0.14, 0.88, oak);
-      addBox(baseWorld, 'solid', bx - 1.2, 0.36, bz, 0.16, 0.36, 0.78, darkSteel);
-      addBox(baseWorld, 'solid', bx + 1.2, 0.36, bz, 0.16, 0.36, 0.78, darkSteel);
+      addBox(baseWorld, 'solid', bx, 0.234, bz, 3.45, 0.02, 1.08, [0.08, 0.10, 0.12]); // Shadow pad
+      for (const lz of [-0.26, 0.0, 0.26]) addBox(baseWorld, 'solid', bx, 0.56, bz + lz, 3.24, 0.07, 0.20, oak); // Slatted oak seat
+      for (const lx of [-1.25, 0.0, 1.25]) {
+        addBox(baseWorld, 'solid', bx + lx, 0.38, bz, 0.12, 0.32, 0.76, darkSteel);
+        addBox(baseWorld, 'solid', bx + lx, 0.64, bz, 0.06, 0.16, 0.80, alu); // Armrest divider loops
+      }
     }
     for (const [px, pz] of [[ux - 10.0, uz + 9.4], [ux + 10.0, uz + 9.4]]) {
-      addCylinder(baseWorld, 'solid', px, 0.58, pz, 0.72, 0.62, 0.76, 10, alu);
-      addCylinder(baseWorld, 'solid', px, 1.45, pz, 0.10, 0.12, 1.15, 6, [0.34, 0.24, 0.16]);
-      addBox(baseWorld, 'solid', px, 2.25, pz, 1.35, 1.25, 1.35, [0.18, 0.44, 0.22], { rotY: 0.4 });
+      addCylinder(baseWorld, 'solid', px, 0.234, pz, 0.86, 0.86, 0.02, 12, [0.08, 0.10, 0.12]); // Shadow pad
+      addCylinder(baseWorld, 'solid', px, 0.60, pz, 0.74, 0.58, 0.78, 12, alu);                 // Tapered aluminum urn
+      addCylinder(baseWorld, 'solid', px, 0.99, pz, 0.76, 0.76, 0.05, 12, darkSteel);           // Charcoal rim
+      addCylinder(baseWorld, 'solid', px, 0.96, pz, 0.66, 0.66, 0.04, 10, [0.18, 0.12, 0.08]);  // Dark soil
+      addCylinder(baseWorld, 'solid', px, 1.56, pz, 0.08, 0.12, 1.24, 6, [0.34, 0.24, 0.16]);   // Trunk
+      addLimbSegment(baseWorld, 'solid', [px, 1.88, pz], [px - 0.44, 2.48, pz + 0.28], 0.045, 0.022, 5, [0.34, 0.24, 0.16]);
+      addLimbSegment(baseWorld, 'solid', [px, 1.94, pz], [px + 0.44, 2.54, pz - 0.24], 0.045, 0.022, 5, [0.34, 0.24, 0.16]);
+      for (const [ox, oy, oz, rx, ry, rz, col] of [
+        [ 0.00, 2.74,  0.00, 0.56, 0.46, 0.56, [0.16, 0.38, 0.20]],
+        [-0.46, 2.52,  0.26, 0.42, 0.34, 0.42, [0.19, 0.43, 0.22]],
+        [ 0.48, 2.56, -0.24, 0.42, 0.34, 0.42, [0.14, 0.34, 0.18]],
+        [ 0.14, 2.62,  0.44, 0.38, 0.32, 0.38, [0.21, 0.46, 0.24]],
+        [-0.24, 2.66, -0.40, 0.38, 0.32, 0.38, [0.15, 0.36, 0.19]],
+        [ 0.04, 3.04,  0.06, 0.34, 0.28, 0.34, [0.22, 0.48, 0.25]]
+      ]) {
+        addEllipsoid(baseWorld, 'solid', px + ox, oy, pz + oz, rx, ry, rz, ox, col, 0, 7, 5);
+      }
     }
 
     addPickup('fuse', ux + 3.5, 0.95, uz + 1.2, 'ELECTRIC FUSE (FULTON CONCOURSE)');
@@ -2571,11 +3076,280 @@ function buildManhattanWorld() {
   addBox(rustProps, 'solid', zuc.x+7, 2.2, zuc.z+7, 7, 4.4, 5, [0.35,0.42,0.38], { collide: true });
   addCylinder(rustProps, 'solid', zuc.x, 0.9, zuc.z, 0.2, 1.1, 1.8, 6, [1.0,0.48,0.12], 1.0);
 
-  // Charging Bull Plaza (Starter Fuse + Green Keycard!)
+  // Sculpted Arturo Di Modica Wall Street Charging Bull & Authentic Bowling Green Cobblestone Island!
+  // Smooth continuous lofted bronze mesh matching real coiled stance (wide braced left leg, dropped turned bovine head,
+  // squared snorting muzzle, sweeping upward bull horns, arcing whip tail & burnished golden-bronze lucky rear detail!)
   const bull = MONUMENTS.find(m => m.id === 'bull');
-  addCylinder(baseWorld, 'marble', bull.x, 0.35, bull.z, 6.0, 6.8, 0.7, 12, [0.76,0.73,0.68]);
-  addBox(baseWorld, 'solid', bull.x, 2.2, bull.z, 3.0, 2.2, 5.2, [0.48,0.36,0.22], { collide: true });
-  addBox(baseWorld, 'solid', bull.x, 1.9, bull.z-3.1, 2.0, 1.7, 1.8, [0.52,0.39,0.24]);
+  {
+    const bx = bull.x, bz = bull.z, fy = 0.24;
+    // Rich Patinated Wall Street Bronze Palette (deep cast bronze -> warm rubbed bronze -> burnished golden highlights)
+    const brDeep  = [0.16, 0.12, 0.08];
+    const brCast  = [0.25, 0.19, 0.12];
+    const brRub   = [0.35, 0.26, 0.15];
+    const brGold  = [0.54, 0.41, 0.18]; // Authentic rubbed golden-bronze patina on nose, horns & lucky rear!
+
+    // --- A. AUTHENTIC BOWLING GREEN STREET-LEVEL COBBLESTONE TRAFFIC ISLAND (Curb, Granite Security Boulders, Black Bollards & Twin Flagpoles!) ---
+    addCylinder(baseWorld, 'solid', bx, 0.10, bz + 0.4, 5.85, 6.10, 0.20, 24, [0.52, 0.50, 0.48]); // Weathered granite curb ring
+    addCylinder(baseWorld, 'solid', bx, 0.22, bz + 0.4, 5.55, 5.58, 0.05, 24, [0.40, 0.39, 0.38]); // Clean matte Belgian-block cobble island (zero radial UV stripes!)
+    floorZones.push({ minX: bx - 5.8, maxX: bx + 5.8, minZ: bz - 5.6, maxZ: bz + 6.4, y0: fy, y1: fy, axis: null });
+    // Rough-Hewn Weathered Granite Security Boulders lining the Bowling Green island edge (matching real NYC streetscape!)
+    for (const [ox, oz, w, h, d, ry] of [
+      [-4.9, -2.8, 1.55, 0.68, 0.92, 0.42], [ 4.8, -2.9, 1.48, 0.66, 0.88, -0.38],
+      [-5.4,  0.4, 1.42, 0.64, 0.86, 0.12], [ 5.4,  0.6, 1.50, 0.68, 0.90, -0.15],
+      [-4.6,  3.8, 1.62, 0.70, 0.94, -0.46],[ 4.6,  3.7, 1.56, 0.66, 0.92, 0.48],
+      [ 0.0, -5.5, 1.75, 0.66, 0.88, 0.04]
+    ]) {
+      addBox(baseWorld, 'marble', bx + ox, fy + h * 0.46, bz + oz, w, h, d, [0.56, 0.54, 0.51], { rotY: ry, collide: true });
+      addBox(baseWorld, 'marble', bx + ox, fy + h * 0.90, bz + oz, w * 0.88, h * 0.14, d * 0.84, [0.64, 0.62, 0.58], { rotY: ry });
+    }
+    // Matte-Black Steel Protective Bollards flanking the bull's front & sides (just like photo!)
+    for (const [ox, oz] of [[-2.6, -4.1], [2.7, -4.0], [-3.8, -1.2], [3.9, -1.0], [-3.4, 3.2], [3.5, 3.1]]) {
+      addCylinder(baseWorld, 'solid', bx + ox, fy + 0.46, bz + oz, 0.10, 0.11, 0.92, 8, [0.10, 0.11, 0.13]);
+      addEllipsoid(baseWorld, 'solid', bx + ox, fy + 0.93, bz + oz, 0.10, 0.06, 0.10, 0, [0.14, 0.15, 0.18], 0, 8, 4);
+    }
+    // Twin Tall Silver Bowling Green Flagpoles rising behind the bull (South side Z = bz + 4.8)
+    for (const [fx, fCol] of [[bx - 1.7, [0.72, 0.16, 0.18]], [bx + 1.9, [0.84, 0.86, 0.90]]]) {
+      addCylinder(baseWorld, 'marble', fx, fy + 0.35, bz + 4.9, 0.28, 0.36, 0.70, 8, [0.68, 0.66, 0.62]);
+      addCylinder(baseWorld, 'solid',  fx, fy + 6.80, bz + 4.9, 0.055, 0.11, 13.0, 8, [0.74, 0.77, 0.80]);
+      addEllipsoid(baseWorld, 'solid', fx, fy + 13.38, bz + 4.9, 0.14, 0.14, 0.14, 0, brGold, 0, 7, 4);
+      addBox(baseWorld, 'solid', fx + 0.78, fy + 12.1, bz + 4.9, 1.50, 0.92, 0.05, fCol, { rotY: 0.18 });
+    }
+
+    // --- B. CONTINUOUS SMOOTH-LOFTED ANATOMICAL BRONZE BULL BODY -> COILED NECK -> DROPPED BOVINE HEAD ---
+    // Coordinate reminder when standing North (Z=130) looking South (+Z): +X = Viewer's LEFT, -X = Viewer's RIGHT!
+    // Every cross-section ring has M=20 sculpted anatomical points (theta=0 is TOP spine, +pi/2 is +X left, pi is BOTTOM belly/jaw).
+    const M = 20;
+    const makeRing = (cx, cy, cz, rx, ryTop, ryBot, yaw, pitch, shape, col) => {
+      const pts = [];
+      const cyw = Math.cos(yaw), syw = Math.sin(yaw);
+      const cp = Math.cos(pitch), sp = Math.sin(pitch);
+      for (let i = 0; i < M; i++) {
+        const th = (i / M) * Math.PI * 2;
+        const s = Math.sin(th), c = Math.cos(th); // s = lateral (+X left), c = vertical (+Y up)
+        let lx = s * rx;
+        let ly = c >= 0 ? c * ryTop : c * ryBot;
+        if (shape === 'rump') {
+          // Muscular divided gluteal cleft at top + fuller upper haunches
+          if (c > 0.3) ly -= Math.pow(c, 3) * 0.06;
+          lx *= (1.0 + 0.10 * Math.max(0, c));
+        } else if (shape === 'withers') {
+          // Tall narrow arched fighting-bull shoulder hump on top + deep keel-like hanging brisket underneath!
+          if (c > 0) { ly *= (1.0 + 0.16 * c * c); lx *= (1.0 - 0.18 * Math.pow(c, 2)); }
+          else { lx *= (1.0 - 0.28 * Math.pow(-c, 1.6)); ly *= (1.0 + 0.12 * (-c)); }
+        } else if (shape === 'neck') {
+          // Thick muscular bull crest on top + hanging wrinkled vertical dewlap fold on bottom
+          if (c < -0.2) { lx *= (1.0 - 0.42 * (-c)); ly *= (1.0 + 0.22 * (-c)); }
+        } else if (shape === 'forehead') {
+          // BROAD HEAVY BULL CRANIUM (wide flat-crowned forehead + deep muscular cheeks & jaw — zero thin duckbill!)
+          if (c > 0.55) ly = ryTop * (0.88 + 0.08 * Math.cos(s * 2.0));
+          if (c > 0.05 && c < 0.55) lx *= 1.08;                        // Subtle integrated supraorbital brow ridge
+          if (c < -0.10) { lx *= 0.86; ly *= 1.06; }                   // Deep heavy bovine jaw & cheeks
+        } else if (shape === 'nasal') {
+          // Deep, tall, muscular bovine face tapering cleanly toward the nose (thick vertical profile!)
+          if (c > 0.5) ly = ryTop * 0.92;
+          if (c < -0.15) lx *= 0.84;
+        } else if (shape === 'muzzle') {
+          // THICK, FULL, ROUNDED-SQUARE BOVINE MUZZLE & HEAVY JAW (nearly as tall as wide — zero flat duckbill!)
+          const sq = 1.0 + 0.08 * Math.pow(Math.sin(2 * th), 2);
+          lx *= sq;
+          ly *= sq;
+          if (c < -0.35) lx *= 0.86; // Rounded lower lip & chin
+        }
+        // Apply local pitch (around X) then yaw (around Y) so cross-sections align cleanly along the coiled S-curve!
+        const py = ly * cp, pz = ly * sp;
+        const wx = cx + lx * cyw + pz * syw;
+        const wy = cy + py;
+        const wz = cz - lx * syw + pz * cyw;
+        pts.push([wx, wy, wz]);
+      }
+      return { center: [cx, cy, cz], pts, col };
+    };
+
+    // 18-Ring Continuous Sculpted S-Curve Body -> Massive Withers -> Dropped Coiled Neck -> Symmetric Bovine Skull & Full Muzzle!
+    // Note: makeRing maps lx=+1 -> (cos(yaw), -sin(yaw)), so curving toward -X as z decreases requires POSITIVE yaw!
+    const bodySpecs = [
+      // Rump / Pelvis (tailhead -> coiled hindquarters angled slightly viewer-left +X)
+      [ 0.28, fy+1.84,  2.14, 0.30, 0.26, 0.24, -0.10,  0.22, 'rump',     brCast],
+      [ 0.30, fy+1.86,  1.92, 0.62, 0.56, 0.54, -0.06,  0.14, 'rump',     brCast],
+      [ 0.26, fy+1.84,  1.52, 0.80, 0.70, 0.68,  0.12,  0.04, 'rump',     brCast],
+      [ 0.18, fy+1.80,  1.06, 0.76, 0.64, 0.62,  0.16, -0.02, 'rump',     brCast],
+      // Athletic Tucked Loin / Waist (visible lean fighting-bull flank!)
+      [ 0.10, fy+1.78,  0.56, 0.70, 0.62, 0.52,  0.14, -0.04, 'rump',     brCast],
+      [ 0.04, fy+1.82,  0.08, 0.82, 0.72, 0.64,  0.10, -0.06, 'withers',  brCast],
+      // Deep Flared Ribcage & Towering Humped Withers / Shoulder Crest!
+      [ 0.00, fy+1.86, -0.42, 0.94, 0.88, 0.78,  0.10, -0.08, 'withers',  brRub],
+      [-0.04, fy+1.82, -0.90, 0.96, 0.94, 0.84,  0.16, -0.14, 'withers',  brRub],
+      // Massive Thick Charging Neck curving steeply DOWN & twisting toward Viewer's RIGHT (-X)!
+      [-0.12, fy+1.68, -1.34, 0.80, 0.84, 0.74,  0.26, -0.28, 'neck',     brCast],
+      [-0.24, fy+1.50, -1.68, 0.66, 0.70, 0.66,  0.34, -0.38, 'neck',     brCast],
+      [-0.36, fy+1.34, -1.94, 0.56, 0.56, 0.54,  0.40, -0.44, 'neck',     brRub],
+      // Broad, Deep, Heavy Bull Cranium & Cheekbones (100% perpendicular to snout axis — zero skew!)
+      [-0.45, fy+1.24, -2.14, 0.52, 0.44, 0.46,  0.43, -0.52, 'forehead', brRub],
+      [-0.54, fy+1.12, -2.34, 0.45, 0.39, 0.42,  0.43, -0.54, 'forehead', brRub],
+      // Thick Muscular Bovine Nasal Bridge & Deep Jaw!
+      [-0.63, fy+0.99, -2.53, 0.36, 0.33, 0.35,  0.43, -0.54, 'nasal',    brRub],
+      [-0.71, fy+0.88, -2.70, 0.31, 0.29, 0.29,  0.43, -0.50, 'nasal',    brGold],
+      // Full, Rounded-Square Snorting Bovine Muzzle & Heavy Chin (Zero Flat Duckbill!)
+      [-0.78, fy+0.80, -2.85, 0.29, 0.26, 0.25,  0.43, -0.44, 'muzzle',   brGold],
+      [-0.82, fy+0.76, -2.94, 0.23, 0.21, 0.20,  0.43, -0.38, 'muzzle',   brGold],
+      [-0.85, fy+0.74, -3.00, 0.13, 0.12, 0.11,  0.43, -0.32, 'muzzle',   brRub]
+    ];
+    const bodyRings = bodySpecs.map(s => makeRing(bx + s[0], s[1], bz + s[2], s[3], s[4], s[5], s[6], s[7], s[8], s[9]));
+    addLoftedSculpt(baseWorld, 'solid', bodyRings, true, true);
+
+    // Sculpted Fierce Facial Details deeply seated INSIDE the Symmetric Skull & Muzzle (Zero Protruding Eyes!)
+    // Exact orthonormal frame aligned with yaw = +0.43: f=(-0.372,-0.478,-0.797), r=(+0.906,0,-0.423), u=(-0.202,+0.878,-0.433)
+    const hYaw = 0.43;
+    const fX = -0.372, fY = -0.478, fZ = -0.797;
+    const rX =  0.906, rY =  0.000, rZ = -0.423;
+    const uX = -0.202, uY =  0.878, uZ = -0.433;
+    const headPt = (lat, up, fwd) => [
+      bx - 0.54 + lat * rX + up * uX + fwd * fX,
+      fy + 1.12 + lat * rY + up * uY + fwd * fY,
+      bz - 2.34 + lat * rZ + up * uZ + fwd * fZ
+    ];
+    for (const s of [-1, 1]) {
+      // Sculpted dark cast-bronze eye seated half-embedded & flush in the orbital socket on BOTH symmetric sides!
+      const eP = headPt(s * 0.415, 0.01, 0.10);
+      addEllipsoid(baseWorld, 'solid', eP[0], eP[1], eP[2], 0.052, 0.046, 0.062, hYaw, [0.05, 0.04, 0.03], 0, 7, 5);
+      // Integrated cast-bronze brow arch flush directly above each eye
+      const bP = headPt(s * 0.395, 0.095, 0.08);
+      addEllipsoid(baseWorld, 'solid', bP[0], bP[1], bP[2], 0.068, 0.042, 0.11, hYaw, brRub, 0, 7, 5);
+      // Crisp snorting bovine nostrils seated flush on the front-side corners of the rounded-square muzzle
+      const nP = headPt(s * 0.14, 0.01, 0.70);
+      addEllipsoid(baseWorld, 'solid', nP[0], nP[1], nP[2], 0.048, 0.054, 0.045, hYaw, [0.05, 0.04, 0.03], 0, 7, 5);
+      // Sculpted Leaf-Shaped Flared Bovine Ears emerging directly from the side of the poll behind the horns
+      const ear0 = headPt(s * 0.38, 0.10, -0.22);
+      const ear1 = headPt(s * 0.68, 0.04, -0.28);
+      const ear2 = headPt(s * 0.88, 0.00, -0.30);
+      addLoftedSculpt(baseWorld, 'solid', [
+        makeRing(ear0[0], ear0[1], ear0[2], 0.075, 0.055, 0.055, hYaw, 0, '', brCast),
+        makeRing(ear1[0], ear1[1], ear1[2], 0.065, 0.085, 0.045, hYaw, 0, '', brRub),
+        makeRing(ear2[0], ear2[1], ear2[2], 0.018, 0.028, 0.018, hYaw, 0, '', brCast)
+      ], false, true);
+    }
+    // Lower snorting mouth cleft & heavy bovine chin tucked cleanly beneath the full muzzle
+    const mP = headPt(0, -0.10, 0.68);
+    addEllipsoid(baseWorld, 'solid', mP[0], mP[1], mP[2], 0.16, 0.038, 0.10, hYaw, [0.06, 0.045, 0.035], 0, 7, 4);
+    const chP = headPt(0, -0.16, 0.56);
+    addEllipsoid(baseWorld, 'solid', chP[0], chP[1], chP[2], 0.18, 0.08, 0.15, hYaw, brRub, 0, 8, 5);
+
+    // Helper for smooth tangent-oriented tubular lofting (zero pinching on curved horns & high-arcing whip tail!)
+    const addSmoothCurvedTube = (pts, radii, cols) => {
+      const rings = [];
+      for (let k = 0; k < pts.length; k++) {
+        const p = pts[k], pPrev = pts[Math.max(0, k - 1)], pNext = pts[Math.min(pts.length - 1, k + 1)];
+        let tx = pNext[0] - pPrev[0], ty = pNext[1] - pPrev[1], tz = pNext[2] - pPrev[2];
+        const tl = Math.hypot(tx, ty, tz) || 1;
+        tx /= tl; ty /= tl; tz /= tl;
+        const refX = Math.abs(ty) > 0.9 ? 1 : 0, refY = Math.abs(ty) > 0.9 ? 0 : 1, refZ = 0;
+        let ux = refY * tz - refZ * ty, uy = refZ * tx - refX * tz, uz = refX * ty - refY * tx;
+        const ul = Math.hypot(ux, uy, uz) || 1;
+        ux /= ul; uy /= ul; uz /= ul;
+        const vx = ty * uz - tz * uy, vy = tz * ux - tx * uz, vz = tx * uy - ty * ux;
+        const r = radii[k], rPts = [];
+        for (let i = 0; i < 12; i++) {
+          const th = (i / 12) * Math.PI * 2, cs = Math.cos(th), sn = Math.sin(th);
+          rPts.push([p[0] + (cs * ux + sn * vx) * r, p[1] + (cs * uy + sn * vy) * r, p[2] + (cs * uz + sn * vz) * r]);
+        }
+        rings.push({ center: p, pts: rPts, col: cols[k] });
+      }
+      addLoftedSculpt(baseWorld, 'solid', rings, false, true);
+    };
+
+    // --- C. ICONIC SMOOTH-LOFTED WALL STREET FIGHTING-BULL HORNS (Thick Base -> Wide Flare -> Sharp Upward U-Hook!) ---
+    const addBullHorn = (side) => {
+      const hPts = [], hRad = [], hCol = [];
+      for (let i = 0; i <= 10; i++) {
+        const t = i / 10;
+        const lat = side * (0.34 + Math.sin(t * Math.PI * 0.68) * 0.72);
+        const up  = 0.24 + Math.pow(t, 1.85) * 0.92 - Math.sin(t * Math.PI) * 0.05;
+        const fwd = -0.16 + Math.pow(t, 1.15) * 0.72 - Math.pow(t, 3.0) * 0.16;
+        hPts.push(headPt(lat, up, fwd));
+        hRad.push(0.132 * Math.pow(1 - t * 0.89, 0.85));
+        hCol.push(t < 0.35 ? brCast : (t < 0.70 ? brRub : brGold));
+      }
+      addSmoothCurvedTube(hPts, hRad, hCol);
+    };
+    addBullHorn(-1);
+    addBullHorn(1);
+
+    // --- D. FOUR SEAMLESS LOFTED MUSCULAR LEGS — TUCKED CLEANLY INTO SHOULDERS/HAUNCHES & PLANTED ON COBBLESTONES! ---
+    const addSculptedLeg = (knots) => {
+      const lRings = [];
+      for (let k = 0; k < knots.length; k++) {
+        const [lx, ly, lz, rx, rz, col] = knots[k];
+        const pts = [];
+        for (let i = 0; i < M; i++) {
+          const th = (i / M) * Math.PI * 2;
+          pts.push([bx + lx + Math.cos(th) * rx, fy + ly, bz + lz + Math.sin(th) * rz]);
+        }
+        lRings.push({ center: [bx + lx, fy + ly, bz + lz], pts, col });
+      }
+      addLoftedSculpt(baseWorld, 'solid', lRings, true, true);
+    };
+    // 1. Front-Right Leg (VIEWER'S LEFT +X): Signature WIDE STRAIGHT DIAGONAL BRACED CHARGING LEG!
+    addSculptedLeg([
+      [ 0.28, 2.08, -0.74, 0.34, 0.42, brRub],  // Tucked seamlessly inside ribcage/shoulder!
+      [ 0.64, 1.72, -0.88, 0.38, 0.44, brRub],  // Bulging muscular deltoid
+      [ 0.86, 1.32, -1.04, 0.27, 0.31, brCast], // Forearm
+      [ 1.08, 0.88, -1.20, 0.19, 0.21, brRub],  // Sculpted braced knee joint
+      [ 1.26, 0.42, -1.34, 0.14, 0.15, brCast], // Cannon & fetlock
+      [ 1.34, 0.15, -1.40, 0.23, 0.27, brDeep], // Broad flared cloven bronze hoof crown
+      [ 1.36, 0.01, -1.42, 0.26, 0.31, brGold]  // Planted flat on cobblestones!
+    ]);
+    // 2. Front-Left Leg (VIEWER'S RIGHT -X): Planted forward solidly beneath the dropped charging chin!
+    addSculptedLeg([
+      [-0.30, 1.94, -0.86, 0.32, 0.40, brCast], // Tucked cleanly inside chest!
+      [-0.50, 1.58, -1.00, 0.34, 0.40, brCast], // Left shoulder muscle
+      [-0.40, 1.20, -1.18, 0.24, 0.28, brCast], // Forearm
+      [-0.28, 0.78, -1.38, 0.17, 0.19, brRub],  // Knee
+      [-0.22, 0.38, -1.52, 0.14, 0.15, brCast], // Cannon & fetlock
+      [-0.18, 0.14, -1.58, 0.22, 0.26, brDeep], // Flared hoof
+      [-0.16, 0.01, -1.60, 0.25, 0.30, brDeep]
+    ]);
+    // 3. Rear-Right Leg (VIEWER'S LEFT REAR +X): Seamless haunch -> sharp Achilles hock -> planted hoof!
+    addSculptedLeg([
+      [ 0.36, 1.94,  1.24, 0.34, 0.42, brCast], // Tucked seamlessly inside rump!
+      [ 0.62, 1.62,  1.44, 0.38, 0.46, brCast], // Muscular upper thigh/haunch
+      [ 0.74, 1.26,  1.66, 0.26, 0.32, brCast], // Gaskin
+      [ 0.84, 0.88,  1.84, 0.18, 0.23, brRub],  // Pronounced rear hock point!
+      [ 0.86, 0.40,  1.72, 0.14, 0.15, brCast], // Rear cannon bone
+      [ 0.88, 0.14,  1.66, 0.21, 0.25, brDeep], // Flared hoof
+      [ 0.88, 0.01,  1.64, 0.24, 0.28, brDeep]
+    ]);
+    // 4. Rear-Left Leg (VIEWER'S RIGHT REAR -X): Seamless flank/thigh -> hock -> planted hoof!
+    addSculptedLeg([
+      [-0.24, 1.90,  1.12, 0.32, 0.40, brCast], // Tucked seamlessly inside rump!
+      [-0.48, 1.58,  1.28, 0.35, 0.42, brCast], // Thigh
+      [-0.58, 1.22,  1.46, 0.24, 0.30, brCast], // Gaskin
+      [-0.64, 0.86,  1.62, 0.17, 0.22, brRub],  // Rear hock point
+      [-0.62, 0.40,  1.48, 0.14, 0.15, brCast], // Cannon bone
+      [-0.60, 0.14,  1.42, 0.21, 0.25, brDeep], // Flared hoof
+      [-0.60, 0.01,  1.40, 0.24, 0.28, brDeep]
+    ]);
+
+    // --- E. AUTHENTIC BURNISHED GOLDEN-BRONZE REAR DETAIL (Subtle rubbed brass patina tucked neatly between hind thighs!) ---
+    const brLucky = [0.46, 0.35, 0.16];
+    addEllipsoid(baseWorld, 'solid', bx + 0.09, fy + 1.22, bz + 1.52, 0.13, 0.16, 0.15, 0.1, brLucky, 0, 9, 6);
+    addEllipsoid(baseWorld, 'solid', bx + 0.25, fy + 1.22, bz + 1.54, 0.13, 0.16, 0.15, 0.1, brLucky, 0, 9, 6);
+
+    // --- F. MASSIVE HIGH-ARCING WHIP-LIKE BRONZE TAIL SWEEPING OVER THE BACK (Tangent-Oriented Smooth Tube!) ---
+    const tailPts = [
+      [bx + 0.26, fy + 2.12, bz + 2.02],
+      [bx + 0.32, fy + 2.46, bz + 2.34],
+      [bx + 0.42, fy + 2.86, bz + 2.42],
+      [bx + 0.30, fy + 3.16, bz + 2.14],
+      [bx + 0.00, fy + 3.24, bz + 1.72],
+      [bx - 0.38, fy + 3.18, bz + 1.32],
+      [bx - 0.66, fy + 3.10, bz + 1.06],
+      [bx - 0.78, fy + 3.04, bz + 0.94]
+    ];
+    addSmoothCurvedTube(tailPts, [0.105, 0.090, 0.080, 0.070, 0.064, 0.058, 0.082, 0.022],
+      [brCast, brCast, brCast, brCast, brRub, brRub, brRub, brGold]);
+
+    colliders.push({ minX: bx - 1.6, maxX: bx + 1.6, minZ: bz - 3.3, maxZ: bz + 2.5, minY: fy, maxY: fy + 3.4 });
+  }
   addPickup('fuse',  bull.x + 8, 0.85, bull.z - 2, 'STARTER ELECTRIC FUSE');
   addPickup('green', bull.x + 8, 0.85, bull.z + 3, 'STARTER GREEN KEYCARD');
   addCrate(bull.x + 10, 0, bull.z + 6, 1);
@@ -2691,17 +3465,31 @@ function buildManhattanWorld() {
     addBox(baseWorld, 'solid', sx + 10.8, sy + 2.4, sz, 0.6, 4.8, 26.0, brickD, { collide: true }); // East wall
     addBox(baseWorld, 'solid', sx - 6.8, sy + 2.4, sz + 12.8, 8.0, 4.8, 0.6, brickD, { collide: true }); // SW wall
     addBox(baseWorld, 'solid', sx + 6.8, sy + 2.4, sz + 12.8, 8.0, 4.8, 0.6, brickD, { collide: true }); // SE wall
-    // Twin High-Voltage Step-Down Transformers + Ceramic Insulator Stacks + Overhead Copper Busbars!
+    // Twin Detailed High-Voltage Step-Down Transformers (Radiator Cooling Fins, Conservator Oil Tanks & Ribbed Porcelain Bushings!)
     for (const tz of [-5.5, 4.5]) {
-      addBox(baseWorld, 'solid', 71.2, sy + 1.85, tz, 3.8, 3.6, 4.8, steel, { collide: true });
-      addBox(baseWorld, 'solid', 71.2, sy + 3.72, tz, 3.2, 0.18, 4.2, hazard);
+      addBox(baseWorld, 'solid', 71.2, sy + 0.16, tz, 4.6, 0.22, 5.6, [0.46, 0.48, 0.50]); // Concrete oil containment plinth
+      addBox(baseWorld, 'solid', 71.2, sy + 1.92, tz, 3.2, 3.35, 4.4, steel, { collide: true }); // Core oil tank
+      addBox(baseWorld, 'solid', 71.2, sy + 3.66, tz, 3.36, 0.14, 4.56, hazard); // Caution steel lid
+      // Vertical cooling radiator fin banks flanking West & East faces
+      for (let fz = tz - 1.8; fz <= tz + 1.8; fz += 0.45) {
+        addBox(baseWorld, 'solid', 69.25, sy + 1.90, fz, 0.65, 2.65, 0.10, [0.20, 0.24, 0.28]);
+        addBox(baseWorld, 'solid', 73.15, sy + 1.90, fz, 0.65, 2.65, 0.10, [0.20, 0.24, 0.28]);
+      }
+      // Overhead cylindrical expansion conservator tank on angled brackets
+      addLimbSegment(baseWorld, 'solid', [72.2, sy + 4.32, tz - 1.4], [72.2, sy + 4.32, tz + 1.4], 0.46, 0.46, 10, [0.30, 0.34, 0.38]);
+      for (const sz of [-0.95, 0.95]) addLimbSegment(baseWorld, 'solid', [71.8, sy + 3.68, tz + sz], [72.2, sy + 4.02, tz + sz], 0.06, 0.06, 5, steel);
+      // 3 Ribbed Porcelain High-Voltage Insulator Stacks w/ Ceramic Skirts & Brass Terminals
       for (const iz of [-1.4, 0, 1.4]) {
-        addCylinder(baseWorld, 'solid', 71.2, sy + 4.55, tz + iz, 0.22, 0.30, 1.5, 8, [0.76, 0.80, 0.84]);
-        addEllipsoid(baseWorld, 'solid', 71.2, sy + 5.38, tz + iz, 0.14, 0.14, 0.14, 0, [0.00, 0.94, 1.00], 0.95, 6, 4);
+        addCylinder(baseWorld, 'solid', 71.0, sy + 4.48, tz + iz, 0.14, 0.24, 1.52, 8, [0.58, 0.38, 0.28]); // Porcelain core
+        for (let sk = 0; sk < 4; sk++) {
+          addCylinder(baseWorld, 'solid', 71.0, sy + 3.92 + sk * 0.34, tz + iz, 0.28 - sk * 0.02, 0.32 - sk * 0.02, 0.09, 10, [0.76, 0.78, 0.80]);
+        }
+        addCylinder(baseWorld, 'solid', 71.0, sy + 5.30, tz + iz, 0.08, 0.08, 0.20, 6, copper); // Copper terminal lug
+        addEllipsoid(baseWorld, 'solid', 71.0, sy + 5.44, tz + iz, 0.10, 0.10, 0.10, 0, [0.00, 0.94, 1.00], 0.85, 6, 4);
       }
     }
-    addLimbSegment(baseWorld, 'solid', [71.2, sy + 5.38, -6.9], [71.2, sy + 5.38, 5.9], 0.08, 0.08, 6, copper);
-    addLimbSegment(baseWorld, 'solid', [71.2, sy + 5.38,  4.5], [73.5, sy + 2.60, 14.5], 0.06, 0.06, 6, copper);
+    addLimbSegment(baseWorld, 'solid', [71.0, sy + 5.38, -6.9], [71.0, sy + 5.38, 5.9], 0.08, 0.08, 6, copper);
+    addLimbSegment(baseWorld, 'solid', [71.0, sy + 5.38,  4.5], [73.5, sy + 2.60, 14.5], 0.06, 0.06, 6, copper);
     // Enclosed High-Voltage Powergrid Loot Room Vault (East Bay: X=79.5..88.2, Z=-3.5..7.5 — unlocked by 2/2 Heavy Fuses!)
     addBox(baseWorld, 'solid', 83.8, sy + 2.4, -3.5, 9.0, 4.8, 0.5, steel, { collide: true });
     addBox(baseWorld, 'solid', 83.8, sy + 2.4,  7.5, 9.0, 4.8, 0.5, steel, { collide: true });
@@ -3450,27 +4238,127 @@ function buildPlayerApartment() {
     addBox(baseWorld, 'solid', 19.95, flY + dy, 80.81, 0.18, 0.025, 0.03, warmBrass); // Brass pull
   }
   addBox(baseWorld, 'solid', 18.65, flY + 0.24, 79.72, 2.55, 0.06, 0.06, darkSteel); // Rear cable stretcher
-  // Stitched leather desk blotter, mechanical keyboard, mouse, monitor arms, mini-GPU tower & espresso mug
-  addBox(baseWorld, 'solid', 18.62, flY + 0.832, 80.42, 1.32, 0.014, 0.56, [0.14, 0.15, 0.18]); // Desk mat
-  addBox(baseWorld, 'solid', 18.54, flY + 0.855, 80.42, 0.52, 0.03, 0.18, [0.22, 0.24, 0.28]); // Mechanical keyboard
-  addBox(baseWorld, 'solid', 18.54, flY + 0.872, 80.42, 0.48, 0.012, 0.14, [0.06, 0.76, 0.86], { emissive: 0.32 }); // Subtle backlit keys
-  addBox(baseWorld, 'solid', 18.96, flY + 0.852, 80.44, 0.09, 0.035, 0.14, [0.18, 0.20, 0.24]); // Wireless mouse
-  // Dual monitor aluminum arms + slim dark bezels + live trading displays
-  addCylinder(baseWorld, 'solid', 18.80, flY + 1.04, 79.68, 0.04, 0.05, 0.44, 8, [0.46, 0.50, 0.54]);
-  addBox(baseWorld, 'solid', 18.80, flY + 1.24, 79.72, 1.56, 0.05, 0.05, [0.42, 0.46, 0.50]);
-  addBox(baseWorld, 'solid', 18.10, flY + 1.34, 79.82, 1.22, 0.74, 0.05, darkSteel); // Left bezel
-  addBox(baseWorld, 'solid', 19.50, flY + 1.34, 79.82, 1.22, 0.74, 0.05, darkSteel); // Right bezel
-  addBox(baseWorld, 'qiScreen', 18.10, flY + 1.34, 79.86, 1.14, 0.66, 0.03, [1, 1, 1], { uvStretch: true, emissive: 0.92 });
-  addBox(baseWorld, 'nyseBoard', 19.50, flY + 1.34, 79.86, 1.14, 0.66, 0.03, [1, 1, 1], { uvStretch: true, emissive: 0.90 });
-  // Compact Obsidian Quant Workstation GPU Mini-Tower on left corner of desk
-  addBox(baseWorld, 'solid', 17.52, flY + 1.06, 79.96, 0.26, 0.46, 0.44, [0.11, 0.13, 0.16]);
-  addBox(baseWorld, 'solid', 17.52, flY + 1.06, 80.19, 0.22, 0.40, 0.02, [0.06, 0.08, 0.10]);
-  addCylinder(baseWorld, 'solid', 17.52, flY + 1.14, 80.20, 0.065, 0.065, 0.02, 10, [0.04, 0.86, 0.92], 0.72); // Subtle cyan intake ring
-  // Brass Charging Bull desk sculpture & porcelain coffee mug on right side
-  addBox(baseWorld, 'solid', 20.15, flY + 0.86, 79.92, 0.24, 0.05, 0.14, [0.14, 0.13, 0.12]); // Trophy base
-  addEllipsoid(baseWorld, 'solid', 20.15, flY + 0.95, 79.92, 0.09, 0.06, 0.05, 0.2, warmBrass); // Miniature brass bull
-  addCylinder(baseWorld, 'solid', 19.34, flY + 0.89, 80.52, 0.048, 0.042, 0.11, 10, [0.95, 0.93, 0.88]); // Coffee mug
-  addCylinder(baseWorld, 'solid', 19.34, flY + 0.94, 80.52, 0.040, 0.040, 0.012, 10, [0.22, 0.12, 0.06]); // Espresso inside
+  // Stitched leather desk blotter, Custom 75% Mechanical Keyboard + Wrist Rest + Coiled Aviator Cable, Ergonomic Mouse & Desk Audio DAC!
+  {
+    const dY = flY + 0.825; // Exact top surface of walnut desktop
+    // Large dark-slate stitched desk mat w/ subtle charcoal edge border
+    addBox(baseWorld, 'solid', 18.78, dY + 0.006, 80.42, 1.38, 0.012, 0.56, [0.11, 0.12, 0.15]);
+    addBox(baseWorld, 'solid', 18.78, dY + 0.008, 80.42, 1.34, 0.010, 0.52, [0.14, 0.15, 0.19]);
+    // Sculpted CNC-Aluminum 75% Mechanical Keyboard (TEX.keyboard individual sculpted keys + subtle underglow!)
+    addBox(baseWorld, 'solid',    18.62, dY + 0.022, 80.38, 0.48, 0.026, 0.18, [0.15, 0.17, 0.21]); // Machined wedge housing
+    addBox(baseWorld, 'keyboard', 18.62, dY + 0.036, 80.38, 0.46, 0.010, 0.165, [1, 1, 1], { uvStretch: true, emissive: 0.18 });
+    // Physical knurled brass rotary volume knob on keyboard top-right corner
+    addCylinder(baseWorld, 'solid', 18.83, dY + 0.048, 80.315, 0.014, 0.015, 0.016, 10, warmBrass);
+    // Beveled Dark-Walnut Ergonomic Wrist Rest tucked in front of keyboard
+    addBox(baseWorld, 'solid', 18.62, dY + 0.019, 80.525, 0.48, 0.020, 0.082, darkWalnut);
+    // Coiled Braided USB-C Keyboard Cable + Silver GX16 Aviator Connector running to desk grommet!
+    addLimbSegment(baseWorld, 'solid', [18.50, dY + 0.022, 80.29], [18.50, dY + 0.020, 80.18], 0.006, 0.006, 6, [0.18, 0.20, 0.24]);
+    addLimbSegment(baseWorld, 'solid', [18.50, dY + 0.020, 80.18], [18.70, dY + 0.020, 80.18], 0.014, 0.014, 8, [0.22, 0.25, 0.30]); // Coiled cable section
+    addLimbSegment(baseWorld, 'solid', [18.70, dY + 0.020, 80.18], [18.78, dY + 0.020, 80.18], 0.011, 0.011, 8, [0.76, 0.80, 0.84]); // Chrome aviator coupler
+    addLimbSegment(baseWorld, 'solid', [18.78, dY + 0.020, 80.18], [18.86, dY + 0.016, 79.88], 0.006, 0.006, 6, [0.18, 0.20, 0.24]);
+    // Sculpted Contoured Ergonomic Wireless Quant Mouse (curved palm dome + sloped click buttons + metal scroll wheel!)
+    const mx = 19.06, mz = 80.42;
+    addEllipsoid(baseWorld, 'solid', mx, dY + 0.024, mz + 0.012, 0.042, 0.024, 0.068, 0, [0.16, 0.18, 0.22], 0, 10, 6); // Palm hump
+    addEllipsoid(baseWorld, 'solid', mx, dY + 0.018, mz - 0.032, 0.038, 0.014, 0.038, 0, [0.19, 0.21, 0.26], 0, 8, 5);  // Tapered buttons
+    addBox(baseWorld, 'solid',       mx, dY + 0.032, mz - 0.028, 0.010, 0.012, 0.024, [0.68, 0.72, 0.78]);               // Machined scroll wheel
+    addBox(baseWorld, 'solid',       mx - 0.040, dY + 0.022, mz - 0.006, 0.008, 0.008, 0.032, [0.28, 0.31, 0.36]);       // Side thumb buttons
+    // Sleek Desktop Audio DAC / Headphone Amp w/ Knurled Brass Volume Dial (right of monitor arm)
+    addBox(baseWorld, 'solid', 19.72, dY + 0.028, 80.14, 0.18, 0.046, 0.13, [0.12, 0.14, 0.18]);
+    addLimbSegment(baseWorld, 'solid', [19.76, dY + 0.030, 80.20], [19.76, dY + 0.030, 80.232], 0.016, 0.016, 10, warmBrass); // Front volume dial
+    addBox(baseWorld, 'solid', 19.67, dY + 0.030, 80.208, 0.042, 0.008, 0.004, [0.96, 0.72, 0.22], { emissive: 0.75 });       // VU meter micro-LED
+
+    // Desk-Clamped Dual Articulating VESA Gas-Spring Monitor Arms + Frameless Ultrawide Displays!
+    const armX = 18.88, armZ = 79.56;
+    addBox(baseWorld, 'solid', armX, dY + 0.024, armZ, 0.16, 0.05, 0.14, [0.14, 0.16, 0.20]); // Heavy desk C-clamp
+    addCylinder(baseWorld, 'solid', armX, dY + 0.28, armZ + 0.02, 0.028, 0.032, 0.52, 10, [0.46, 0.50, 0.56]); // Brushed vertical pole
+    addCylinder(baseWorld, 'solid', armX, dY + 0.44, armZ + 0.02, 0.044, 0.044, 0.07, 10, [0.16, 0.18, 0.22]); // Dual arm collar hub
+    for (const [monX, monZ, monRot, monTex, em] of [
+      [18.22, 79.82,  0.09, 'qiScreen',  0.90],
+      [19.54, 79.82, -0.09, 'nyseBoard', 0.88]
+    ]) {
+      const sgn = monX < armX ? -1 : 1;
+      const elbX = armX + sgn * 0.38, elbZ = armZ + 0.06, elbY = dY + 0.50;
+      // 2-Segment Articulated Gas-Spring Monitor Arm -> Elbow Joint -> Rear VESA Plate!
+      addLimbSegment(baseWorld, 'solid', [armX, dY + 0.44, armZ + 0.02], [elbX, elbY, elbZ], 0.022, 0.020, 7, [0.32, 0.36, 0.42]);
+      addCylinder(baseWorld, 'solid', elbX, elbY, elbZ, 0.028, 0.028, 0.05, 8, [0.14, 0.16, 0.20]);
+      addLimbSegment(baseWorld, 'solid', [elbX, elbY, elbZ], [monX, dY + 0.52, monZ - 0.04], 0.020, 0.018, 7, [0.42, 0.46, 0.52]);
+      addBox(baseWorld, 'solid', monX, dY + 0.52, monZ - 0.035, 0.14, 0.14, 0.03, [0.14, 0.16, 0.20], { rotY: monRot }); // VESA mount
+      // Ultra-Slim Matte-Obsidian Monitor Housing + Display + Brushed Chin Bar + Tiny Power LED!
+      addBox(baseWorld, 'solid',  monX, dY + 0.52, monZ, 1.24, 0.72, 0.038, [0.09, 0.11, 0.14], { rotY: monRot });
+      addBox(baseWorld, monTex,   monX + Math.sin(monRot) * 0.022, dY + 0.528, monZ + Math.cos(monRot) * 0.022, 1.19, 0.665, 0.012, [1, 1, 1], { rotY: monRot, uvStretch: true, emissive: em });
+      addBox(baseWorld, 'solid',  monX + Math.sin(monRot) * 0.024, dY + 0.172, monZ + Math.cos(monRot) * 0.024, 1.22, 0.024, 0.010, [0.18, 0.20, 0.25], { rotY: monRot });
+      addBox(baseWorld, 'solid',  monX + Math.cos(monRot) * 0.54 + Math.sin(monRot) * 0.028, dY + 0.172, monZ - Math.sin(monRot) * 0.54 + Math.cos(monRot) * 0.028, 0.016, 0.008, 0.006, [0.16, 0.92, 0.52], { rotY: monRot, emissive: 0.95 });
+    }
+
+    // Custom Liquid-Cooled Quant Workstation PC Tower (X = 17.34, Z = 79.96 — 100% clear of left monitor!)
+    // Features 4 machined feet, TEX.pcFront 3x120mm mesh intake fans, AND Open Tempered-Glass Showcase Side revealing internal PCB, 4x DDR5 RAM, AIO CPU Cooler + Tubes & 3-Slot Tensor GPU!
+    const px = 17.34, pz = 79.96;
+    addBox(baseWorld, 'solid', px, dY + 0.006, pz, 0.30, 0.010, 0.50, softShadow); // Contact shadow
+    for (const fx of [-0.10, 0.10]) for (const fz of [-0.19, 0.19]) {
+      addCylinder(baseWorld, 'solid', px + fx, dY + 0.014, pz + fz, 0.020, 0.022, 0.024, 8, [0.58, 0.62, 0.68]); // Machined feet
+    }
+    // Chassis Frame (Back panel, Left steel panel, Top mesh panel, Bottom floor, PSU shroud) leaving Right (+X) glass bay open!
+    addBox(baseWorld, 'solid', px,        dY + 0.036, pz,        0.26, 0.024, 0.48, [0.11, 0.13, 0.16]); // Bottom deck
+    addBox(baseWorld, 'solid', px,        dY + 0.488, pz,        0.26, 0.024, 0.48, [0.11, 0.13, 0.16]); // Top deck
+    addBox(baseWorld, 'grate', px,        dY + 0.502, pz - 0.02, 0.18, 0.008, 0.36, [0.22, 0.25, 0.30], { uvTile: 0.5 }); // Top magnetic dust mesh
+    addBox(baseWorld, 'solid', px - 0.118, dY + 0.262, pz,       0.024, 0.44, 0.48, [0.10, 0.12, 0.15]); // Solid left side panel
+    addBox(baseWorld, 'solid', px,        dY + 0.262, pz - 0.228, 0.26, 0.44, 0.024, [0.10, 0.12, 0.15]); // Rear I/O panel
+    // Front Triple-120mm Mesh Intake Panel (`TEX.pcFront` — Zero crooked cylinders!)
+    addBox(baseWorld, 'pcFront', px, dY + 0.262, pz + 0.236, 0.246, 0.442, 0.018, [1, 1, 1], { uvStretch: true, emissive: 0.18 });
+    // Recessed Interior Hardware Visible Through Tempered Glass Side Facing User (+X)!
+    addBox(baseWorld, 'solid', px - 0.01, dY + 0.095, pz, 0.22, 0.10, 0.43, [0.08, 0.09, 0.12]); // Lower PSU shroud
+    addBox(baseWorld, 'solid', px - 0.086, dY + 0.30, pz - 0.04, 0.018, 0.30, 0.26, [0.06, 0.08, 0.11]); // Matte-black ATX Motherboard PCB
+    addBox(baseWorld, 'solid', px - 0.068, dY + 0.37, pz - 0.12, 0.032, 0.09, 0.045, [0.28, 0.32, 0.38]); // Brushed VRM heatsink
+    // 4 Vertical DDR5 ECC RAM Sticks w/ Crisp Hairline Ice-Cyan Lightbars
+    for (let r = 0; r < 4; r++) {
+      addBox(baseWorld, 'solid', px - 0.062, dY + 0.35, pz + 0.025 + r * 0.018, 0.038, 0.11, 0.009, [0.16, 0.18, 0.22]);
+      addBox(baseWorld, 'solid', px - 0.041, dY + 0.35, pz + 0.025 + r * 0.018, 0.004, 0.10, 0.006, [0.18, 0.88, 0.96], { emissive: 0.82 });
+    }
+    // AIO Liquid-Cooled CPU Pump Block + Dual Curved Braided Coolant Tubes -> Top 240mm Radiator!
+    addLimbSegment(baseWorld, 'solid', [px - 0.080, dY + 0.34, pz - 0.055], [px - 0.026, dY + 0.34, pz - 0.055], 0.042, 0.040, 12, [0.12, 0.14, 0.18]);
+    addLimbSegment(baseWorld, 'solid', [px - 0.025, dY + 0.34, pz - 0.055], [px - 0.021, dY + 0.34, pz - 0.055], 0.028, 0.028, 12, [0.06, 0.90, 0.98], 0.92);
+    addBox(baseWorld, 'solid', px - 0.01, dY + 0.456, pz - 0.02, 0.18, 0.034, 0.30, [0.14, 0.16, 0.20]); // Top 240mm radiator
+    addLimbSegment(baseWorld, 'solid', [px - 0.032, dY + 0.36, pz - 0.015], [px + 0.025, dY + 0.41, pz + 0.07], 0.011, 0.011, 6, [0.14, 0.15, 0.18]);
+    addLimbSegment(baseWorld, 'solid', [px + 0.025, dY + 0.41, pz + 0.07],  [px + 0.005, dY + 0.448, pz + 0.11], 0.011, 0.011, 6, [0.14, 0.15, 0.18]);
+    addLimbSegment(baseWorld, 'solid', [px - 0.032, dY + 0.32, pz - 0.015], [px + 0.035, dY + 0.38, pz + 0.085], 0.011, 0.011, 6, [0.14, 0.15, 0.18]);
+    addLimbSegment(baseWorld, 'solid', [px + 0.035, dY + 0.38, pz + 0.085], [px + 0.010, dY + 0.448, pz + 0.125], 0.011, 0.011, 6, [0.14, 0.15, 0.18]);
+    // Massive 3-Slot RTX/Tensor GPU Card mounted horizontally + Braided 12VHPWR Power Cable!
+    addBox(baseWorld, 'solid', px - 0.008, dY + 0.228, pz - 0.03, 0.14, 0.056, 0.30, [0.18, 0.21, 0.26]); // Machined GPU shroud
+    addBox(baseWorld, 'solid', px - 0.008, dY + 0.258, pz - 0.03, 0.14, 0.008, 0.30, [0.34, 0.38, 0.44]); // Brushed backplate
+    addBox(baseWorld, 'solid', px + 0.064, dY + 0.232, pz - 0.02, 0.006, 0.012, 0.11, [0.06, 0.90, 0.98], { emissive: 0.85 }); // GPU edge lightbar
+    addLimbSegment(baseWorld, 'solid', [px + 0.045, dY + 0.215, pz + 0.04], [px + 0.052, dY + 0.145, pz + 0.05], 0.012, 0.012, 6, [0.14, 0.16, 0.20]); // 12VHPWR cable
+    // Slim Dark-Steel Perimeter Frame for Tempered Glass Showcase Side
+    addBox(baseWorld, 'solid', px + 0.122, dY + 0.468, pz, 0.016, 0.026, 0.46, [0.12, 0.14, 0.18]);
+    addBox(baseWorld, 'solid', px + 0.122, dY + 0.052, pz, 0.016, 0.026, 0.46, [0.12, 0.14, 0.18]);
+    addBox(baseWorld, 'solid', px + 0.122, dY + 0.260, pz - 0.222, 0.016, 0.42, 0.024, [0.12, 0.14, 0.18]);
+    addBox(baseWorld, 'solid', px + 0.122, dY + 0.260, pz + 0.222, 0.016, 0.42, 0.024, [0.12, 0.14, 0.18]);
+
+    // Sculpted Miniature Bronze Charging Bull Desk Trophy (Walnut Plinth + Brass Plaque + Mini Sculpted Bull w/ Horns, Legs & Tail!)
+    {
+      const tx = 20.16, tz = 79.96, mb = [0.46, 0.34, 0.16], mbG = [0.76, 0.60, 0.24];
+      addBox(baseWorld, 'solid', tx, dY + 0.022, tz, 0.26, 0.044, 0.15, darkWalnut); // Beveled walnut plinth
+      addBox(baseWorld, 'solid', tx, dY + 0.022, tz + 0.077, 0.14, 0.022, 0.005, mbG); // Brass trophy nameplate
+      addEllipsoid(baseWorld, 'solid', tx - 0.01, dY + 0.095, tz, 0.072, 0.046, 0.042, 0, mb, 0, 10, 6); // Mini muscular chest
+      addEllipsoid(baseWorld, 'solid', tx + 0.048, dY + 0.090, tz, 0.048, 0.038, 0.036, 0, mb, 0, 8, 5); // Hindquarters
+      addEllipsoid(baseWorld, 'solid', tx - 0.078, dY + 0.088, tz + 0.012, 0.034, 0.030, 0.028, 0.3, mbG, 0, 8, 5); // Lowered bull head
+      addLimbSegment(baseWorld, 'solid', [tx - 0.080, dY + 0.106, tz - 0.008], [tx - 0.104, dY + 0.132, tz - 0.032], 0.008, 0.002, 6, mbG); // Mini horn L
+      addLimbSegment(baseWorld, 'solid', [tx - 0.074, dY + 0.106, tz + 0.028], [tx - 0.098, dY + 0.132, tz + 0.052], 0.008, 0.002, 6, mbG); // Mini horn R
+      for (const [lx0, lz0, lx1, lz1] of [[-0.052, 0.024, -0.068, 0.034], [-0.046, -0.024, -0.054, -0.024], [0.058, 0.022, 0.066, 0.026], [0.058, -0.022, 0.064, -0.024]]) {
+        addLimbSegment(baseWorld, 'solid', [tx + lx0, dY + 0.082, tz + lz0], [tx + lx1, dY + 0.046, tz + lz1], 0.012, 0.007, 6, mb);
+      }
+      addLimbSegment(baseWorld, 'solid', [tx + 0.088, dY + 0.102, tz], [tx + 0.082, dY + 0.145, tz - 0.012], 0.005, 0.003, 5, mbG); // Whip tail
+    }
+    // Porcelain Espresso Mug w/ Curved Handle + Ceramic Saucer & Angled Wireless Phone Charging Dock!
+    addCylinder(baseWorld, 'solid', 19.36, dY + 0.007, 80.52, 0.072, 0.060, 0.012, 12, [0.92, 0.90, 0.86]); // Ceramic saucer
+    addCylinder(baseWorld, 'solid', 19.36, dY + 0.058, 80.52, 0.046, 0.041, 0.096, 12, [0.95, 0.93, 0.88]); // Porcelain mug
+    addCylinder(baseWorld, 'solid', 19.36, dY + 0.104, 80.52, 0.039, 0.039, 0.010, 10, [0.22, 0.12, 0.06]); // Rich espresso
+    addLimbSegment(baseWorld, 'solid', [19.404, dY + 0.082, 80.52], [19.428, dY + 0.062, 80.52], 0.007, 0.007, 6, [0.93, 0.91, 0.86]); // Mug handle top
+    addLimbSegment(baseWorld, 'solid', [19.428, dY + 0.062, 80.52], [19.402, dY + 0.038, 80.52], 0.007, 0.007, 6, [0.93, 0.91, 0.86]); // Mug handle bot
+    // Angled Smartphone on Matte-Black Qi Charging Stand (X = 19.96, Z = 80.42)
+    addBox(baseWorld, 'solid',    19.96, dY + 0.012, 80.42, 0.085, 0.018, 0.095, [0.12, 0.14, 0.18], { rotY: -0.25 });
+    addBox(baseWorld, 'solid',    19.96, dY + 0.082, 80.41, 0.074, 0.142, 0.012, [0.09, 0.11, 0.14], { rotY: -0.25 });
+    addBox(baseWorld, 'qiScreen', 19.954, dY + 0.082, 80.418, 0.066, 0.130, 0.006, [1, 1, 1], { rotY: -0.25, uvStretch: true, emissive: 0.72 });
+  }
   // Sculpted Executive Swivel Desk Chair (5-star base, gas lift, stitched leather seat, armrests & high headrest)
   for (let i = 0; i < 5; i++) {
     const a = i * Math.PI * 0.4;
@@ -3989,14 +4877,16 @@ function buildStreetDetails() {
 function buildEmergencyStations() {
   const stone = [0.84, 0.82, 0.77], darkSlate = [0.22, 0.25, 0.30], brass = [0.88, 0.72, 0.28];
   const nypdBlue = [0.06, 0.30, 0.74], fdRed = [0.76, 0.12, 0.14], white = [0.94, 0.94, 0.92];
+  const darkIron = [0.14, 0.16, 0.20], walnut = [0.26, 0.17, 0.11];
 
   // --- 1. NYPD 1ST PRECINCT STATION HOUSE (X: -44..-24, Z: 78..98 — West Broad St across from Apt 4B!) ---
   {
-    const cx = -34.0, cz = 88.0;
-    // Walkable 1F Precinct Lobby floor slab (Y = 0.50m) + Broad St entry steps
+    const cx = -34.0, cz = 88.0, fy = 0.50;
+    // Walkable 1F Precinct Lobby floor slab (Y = 0.50m) + Broad St entry steps + Brass threshold strip
     addBox(baseWorld, 'floorTile', cx, 0.25, cz, 20.0, 0.50, 20.0, [0.72, 0.75, 0.79], { uvTile: 5 });
-    floorZones.push({ minX: -43.5, maxX: -24.5, minZ: 78.5, maxZ: 97.5, y0: 0.50, y1: 0.50, axis: null });
-    addStairs(baseWorld, 'marble', -24.5, -21.2, 85.2, 90.8, 0.24, 0.50, 3, stone);
+    floorZones.push({ minX: -43.5, maxX: -24.5, minZ: 78.5, maxZ: 97.5, y0: fy, y1: fy, axis: null });
+    addStairs(baseWorld, 'marble', -24.5, -21.2, 85.2, 90.8, 0.24, fy, 3, stone);
+    addBox(baseWorld, 'solid', -24.0, fy + 0.015, cz, 0.36, 0.03, 5.2, brass); // Brass entry threshold
     // Ground-floor perimeter limestone walls (wide open East Broad St doorway Z: 85.4..90.6!)
     addBox(baseWorld, 'marble', -44.0, 2.7, cz, 1.0, 4.8, 20.0, stone, { collide: true, uvTile: 8 }); // West back wall
     addBox(baseWorld, 'marble', cx, 2.7, 78.0, 20.0, 4.8, 1.0, stone, { collide: true, uvTile: 8 }); // North wall
@@ -4004,85 +4894,216 @@ function buildEmergencyStations() {
     addBox(baseWorld, 'marble', -24.0, 2.7, 81.6, 1.0, 4.8, 7.4, stone, { collide: true, uvTile: 6 }); // East-North flank
     addBox(baseWorld, 'marble', -24.0, 2.7, 94.4, 1.0, 4.8, 7.4, stone, { collide: true, uvTile: 6 }); // East-South flank
     addBox(baseWorld, 'marble', -24.0, 4.4, cz,   1.2, 1.6, 5.8, stone);                             // Doorway lintel
-    // Upper 2F–3F Beaux-Arts Precinct Facade, Stone Cornice & Police Radio Mast!
-    addBox(baseWorld, 'towerWin', cx, 9.2, cz, 20.4, 8.4, 20.4, [0.78, 0.80, 0.84], { uvTile: 9, bottomFace: true });
-    addBox(baseWorld, 'marble',   cx, 13.7, cz, 21.4, 0.8, 21.4, stone);
-    addBox(baseWorld, 'solid',    cx, 14.3, cz, 18.8, 0.5, 18.8, [0.24, 0.26, 0.29]);
-    addCylinder(baseWorld, 'solid', -38.0, 17.8, 84.0, 0.09, 0.22, 6.8, 6, [0.72, 0.76, 0.80]);
-    addEllipsoid(baseWorld, 'solid', -38.0, 21.3, 84.0, 0.24, 0.24, 0.24, 0, [0.16, 0.58, 1.0], 1.0, 7, 4);
-    // Iconic Illuminated NYPD Fascia Signboard (TEX.nypdSign) + Twin Emerald-Green NYC Precinct Lantern Globes!
-    addBox(baseWorld, 'nypdSign', -23.38, 4.85, cz, 0.16, 1.65, 9.4, [1,1,1], { uvStretch: true, emissive: 0.65 });
-    for (const lz of [84.6, 91.4]) {
-      addCylinder(baseWorld, 'solid', -23.1, 1.85, lz, 0.14, 0.18, 3.0, 8, [0.12, 0.15, 0.18]);
-      addEllipsoid(baseWorld, 'solid', -23.1, 3.55, lz, 0.34, 0.34, 0.34, 0, [0.10, 0.96, 0.44], 1.0, 10, 6); // Iconic NYPD green precinct globe!
+    // Interior Oak Baseboards along perimeter walls
+    addBox(baseWorld, 'solid', -43.44, fy + 0.11, cz, 0.12, 0.22, 19.0, walnut);
+    addBox(baseWorld, 'solid', cx, fy + 0.11, 78.56, 19.0, 0.22, 0.12, walnut);
+    addBox(baseWorld, 'solid', cx, fy + 0.11, 97.44, 19.0, 0.22, 0.12, walnut);
+    // Pre-War Bronze Doorway Frame, Mullioned Transom & Anchored Navy Precinct Marquee Canopy (w/ Angled Tie-Rods!)
+    for (const dz of [85.32, 90.68]) {
+      addBox(baseWorld, 'marble', -23.38, 2.45, dz, 0.42, 4.2, 0.46, [0.78, 0.76, 0.70]); // Fluted pilasters
+      addBox(baseWorld, 'solid',  -23.76, 2.10, dz, 0.18, 3.2, 0.14, darkIron);           // Bronze door jamb
     }
-    // NYPD 1F Enterable Lobby Interior: Desk Sergeant's High Counter, Wall St Dispatch Screens & Waiting Bench!
-    addBox(baseWorld, 'woodPanel', -36.5, 1.32, cz, 2.1, 1.64, 7.6, [0.74, 0.54, 0.38], { collide: true });
-    addBox(baseWorld, 'marble',    -36.5, 2.18, cz, 2.25, 0.10, 7.8, [0.88, 0.86, 0.82]);
-    addBox(baseWorld, 'solid',     -35.4, 1.35, cz, 0.08, 0.95, 3.8, nypdBlue);
-    addBox(baseWorld, 'solid',     -35.34, 1.35, cz, 0.04, 0.55, 0.55, brass, { emissive: 0.55 }); // Gold precinct shield
-    // Dispatch Monitor Wall behind Desk Sergeant + Interior Ceiling Lights + Waiting Bench
-    addBox(baseWorld, 'qiScreen', -43.35, 2.85, cz - 2.2, 0.10, 1.65, 3.4, [1,1,1], { uvStretch: true, emissive: 0.85 });
-    addBox(baseWorld, 'qiScreen', -43.35, 2.85, cz + 2.2, 0.10, 1.65, 3.4, [1,1,1], { uvStretch: true, emissive: 0.85 });
-    addBox(baseWorld, 'woodPanel', -30.5, 0.92, 95.8, 5.2, 0.16, 0.78, [0.78, 0.58, 0.40]);
-    addBox(baseWorld, 'solid',     -34.0, 4.72, cz, 8.0, 0.12, 0.55, [0.92, 0.97, 1.0], { emissive: 0.92 });
-    addCrate(-30.0, 0.50, 80.6, 1);
+    addBox(baseWorld, 'solid', -23.76, 3.68, cz, 0.18, 0.12, 5.4, darkIron);              // Transom mullion bar
+    addBox(baseWorld, 'porticoGlass', -23.78, 3.35, cz, 0.08, 0.56, 5.1, [0.68, 0.86, 0.94]);
+    // Stepped Navy Precinct Marquee Canopy anchored by twin angled forged-iron tie-rods!
+    addBox(baseWorld, 'solid', -22.55, 3.92, cz, 2.15, 0.26, 6.2, [0.08, 0.18, 0.36]);
+    addBox(baseWorld, 'solid', -22.55, 4.07, cz, 2.24, 0.06, 6.32, brass);
+    for (const tz of [85.6, 90.4]) {
+      addLimbSegment(baseWorld, 'solid', [-23.48, 5.05, tz], [-21.65, 4.04, tz], 0.032, 0.032, 6, darkIron);
+      addCylinder(baseWorld, 'solid', -23.46, 5.05, tz, 0.10, 0.10, 0.08, 8, brass); // Wall rosette
+      addEllipsoid(baseWorld, 'solid', -22.35, 3.74, tz === 85.6 ? 86.6 : 89.4, 0.14, 0.06, 0.14, 0, [1.0, 0.92, 0.72], 0.92, 6, 4);
+    }
+    // Upper 2F–3F Beaux-Arts Precinct Facade, Stone Cornice & Police Radio Mast (exteriorShell for clean Int Cutaway!)
+    addBox(exteriorShell, 'towerWin', cx, 9.2, cz, 20.4, 8.4, 20.4, [0.78, 0.80, 0.84], { uvTile: 9, bottomFace: true });
+    addBox(exteriorShell, 'marble',   cx, 13.7, cz, 21.4, 0.8, 21.4, stone);
+    addBox(exteriorShell, 'solid',    cx, 14.3, cz, 18.8, 0.5, 18.8, [0.24, 0.26, 0.29]);
+    addCylinder(exteriorShell, 'solid', -38.0, 17.8, 84.0, 0.09, 0.22, 6.8, 6, [0.72, 0.76, 0.80]);
+    addEllipsoid(exteriorShell, 'solid', -38.0, 21.3, 84.0, 0.24, 0.24, 0.24, 0, [0.16, 0.58, 1.0], 1.0, 7, 4);
+    // Iconic Illuminated NYPD Fascia Signboard (Raised cleanly above Marquee Canopy & Tie-Rods!) + Twin Emerald-Green Precinct Globes!
+    addBox(baseWorld, 'nypdSign', -23.16, 5.75, cz, 0.16, 1.65, 9.4, [1,1,1], { uvStretch: true, emissive: 0.65 });
+    for (const lz of [84.4, 91.6]) {
+      addCylinder(baseWorld, 'solid', -23.0, 0.42, lz, 0.24, 0.28, 0.36, 8, [0.18, 0.20, 0.24]); // Cast-iron lamp base
+      addCylinder(baseWorld, 'solid', -23.0, 1.95, lz, 0.11, 0.16, 2.8, 8, [0.12, 0.15, 0.18]);
+      addEllipsoid(baseWorld, 'solid', -23.0, 3.55, lz, 0.34, 0.34, 0.34, 0, [0.10, 0.96, 0.44], 1.0, 10, 6); // Iconic NYPD green precinct globe!
+    }
+    // NYPD 1F Enterable Lobby Interior: Sculpted Desk Sergeant's High Counter w/ Fluted Panels, Brass Witness Rail, Dual Monitors & Chair!
+    addBox(baseWorld, 'solid',     -36.5, fy + 0.014, cz, 2.48, 0.02, 8.05, [0.06, 0.07, 0.09]); // Contact shadow
+    addBox(baseWorld, 'solid',     -36.5, fy + 0.09,  cz, 1.94, 0.16, 7.42, walnut);             // Recessed kickplate
+    addBox(baseWorld, 'woodPanel', -36.5, fy + 0.88,  cz, 2.10, 1.44, 7.60, [0.74, 0.54, 0.38], { collide: true });
+    for (let pz = cz - 3.4; pz <= cz + 3.4; pz += 1.13) {
+      addBox(baseWorld, 'solid',   -35.43, fy + 0.88, pz, 0.05, 1.32, 0.09, walnut);             // Fluted wood stiles
+    }
+    addBox(baseWorld, 'marble',    -36.5, fy + 1.65,  cz, 2.28, 0.10, 7.82, [0.88, 0.86, 0.82]); // Beveled marble top
+    addBox(baseWorld, 'solid',     -35.38, fy + 0.90, cz, 0.06, 0.92, 3.70, nypdBlue);
+    addCylinder(baseWorld, 'solid',-35.32, fy + 0.92, cz, 0.32, 0.32, 0.05, 8, brass, 0.45);     // Sculpted gold precinct seal
+    // Raised Brass Witness/Duty Rail along Sergeant's Counter front edge
+    addBox(baseWorld, 'solid',     -35.46, fy + 1.92, cz, 0.05, 0.05, 7.4, brass);
+    for (const rz of [cz - 3.5, cz - 1.2, cz + 1.2, cz + 3.5]) {
+      addCylinder(baseWorld, 'solid', -35.46, fy + 1.81, rz, 0.025, 0.03, 0.22, 6, brass);
+    }
+    // Dual Desk Sergeant Monitors on Arms + Banker Lamp + 5-Spoke Swivel Chair behind desk
+    for (const mz of [cz - 1.8, cz + 1.6]) {
+      addCylinder(baseWorld, 'solid', -36.6, fy + 1.84, mz, 0.03, 0.04, 0.28, 6, darkIron);
+      addBox(baseWorld, 'solid',    -36.65, fy + 2.08, mz, 0.06, 0.48, 0.78, [0.09, 0.11, 0.15]);
+      addBox(baseWorld, 'qiScreen', -36.60, fy + 2.08, mz, 0.03, 0.42, 0.70, [1,1,1], { uvStretch: true, emissive: 0.78 });
+    }
+    addCylinder(baseWorld, 'solid', -36.3, fy + 1.74, cz - 0.1, 0.08, 0.12, 0.06, 8, brass);
+    addCylinder(baseWorld, 'solid', -36.3, fy + 1.92, cz - 0.1, 0.02, 0.026, 0.32, 6, brass);
+    addEllipsoid(baseWorld, 'solid', -36.3, fy + 2.11, cz - 0.1, 0.12, 0.08, 0.19, 0, [0.12, 0.74, 0.38], 0.82, 8, 5);
+    // Swivel chair behind Desk Sergeant counter
+    addCylinder(baseWorld, 'solid', -38.4, fy + 0.05, cz, 0.30, 0.34, 0.05, 6, darkIron);
+    addCylinder(baseWorld, 'solid', -38.4, fy + 0.26, cz, 0.04, 0.04, 0.38, 6, [0.54, 0.58, 0.64]);
+    addBox(baseWorld, 'solid', -38.4, fy + 0.48, cz, 0.60, 0.10, 0.60, [0.12, 0.16, 0.24]);
+    addBox(baseWorld, 'solid', -38.7, fy + 0.94, cz, 0.10, 0.84, 0.56, [0.12, 0.16, 0.24]);
+    // Dispatch Monitor Wall behind Desk Sergeant w/ Bezel Frames + North Wall Precinct Case/Booking Bulletin Board!
+    for (const dz of [cz - 2.2, cz + 2.2]) {
+      addBox(baseWorld, 'solid',    -43.40, 2.85, dz, 0.12, 1.80, 3.58, darkIron);
+      addBox(baseWorld, 'qiScreen', -43.32, 2.85, dz, 0.05, 1.64, 3.38, [1,1,1], { uvStretch: true, emissive: 0.82 });
+    }
+    // Precinct Case & Wanted Bulletin Board (North Wall Z = 78.6)
+    addBox(baseWorld, 'solid', -31.0, 2.45, 78.58, 4.4, 2.0, 0.10, walnut);
+    addBox(baseWorld, 'solid', -31.0, 2.45, 78.64, 4.1, 1.72, 0.04, [0.64, 0.48, 0.30]); // Corkboard surface
+    for (const [bx, by, col] of [[-32.4, 2.8, [0.94,0.92,0.86]], [-31.5, 2.75, [0.96,0.84,0.44]], [-30.4, 2.85, [0.92,0.92,0.92]], [-29.5, 2.7, [0.88,0.28,0.24]], [-31.8, 2.1, [0.92,0.94,0.96]], [-30.1, 2.08, [0.94,0.90,0.82]]]) {
+      addBox(baseWorld, 'solid', bx, by, 78.68, 0.56, 0.44, 0.02, col);
+    }
+    // Grounded Cast-Iron & Oak Lobby Waiting Bench (FIXED: solid legs, backrest slats, armrests & contact shadow!)
+    {
+      const bx = -30.5, bz = 95.8;
+      addBox(baseWorld, 'solid', bx, fy + 0.014, bz, 5.45, 0.02, 0.98, [0.06, 0.07, 0.09]);
+      for (const lx of [bx - 2.35, bx, bx + 2.35]) {
+        addBox(baseWorld, 'solid', lx, fy + 0.24, bz - 0.28, 0.09, 0.46, 0.09, darkIron);
+        addBox(baseWorld, 'solid', lx, fy + 0.24, bz + 0.28, 0.09, 0.46, 0.09, darkIron);
+        addBox(baseWorld, 'solid', lx, fy + 0.54, bz, 0.08, 0.06, 0.66, darkIron); // Arm/seat cradle
+        addBox(baseWorld, 'solid', lx, fy + 0.72, bz + 0.34, 0.08, 0.58, 0.08, darkIron); // Backrest upright
+      }
+      addBox(baseWorld, 'woodPanel', bx, fy + 0.48, bz - 0.14, 5.15, 0.08, 0.26, [0.76, 0.56, 0.36], { collide: true });
+      addBox(baseWorld, 'woodPanel', bx, fy + 0.48, bz + 0.14, 5.15, 0.08, 0.26, [0.76, 0.56, 0.36]);
+      addBox(baseWorld, 'woodPanel', bx, fy + 0.78, bz + 0.30, 5.15, 0.18, 0.07, [0.72, 0.52, 0.34]); // Lower backrest slat
+      addBox(baseWorld, 'woodPanel', bx, fy + 1.00, bz + 0.30, 5.15, 0.18, 0.07, [0.72, 0.52, 0.34]); // Upper backrest slat
+    }
+    // Recessed Ceiling Troffer Lights (in exteriorShell so Int Cutaway hides ceiling cleanly)
+    for (const lz of [cz - 3.6, cz + 3.6]) {
+      addBox(exteriorShell, 'solid', -34.0, 4.78, lz, 8.2, 0.10, 0.68, darkIron, { bottomFace: true });
+      addBox(exteriorShell, 'solid', -34.0, 4.72, lz, 7.8, 0.05, 0.46, [0.92, 0.96, 1.0], { emissive: 0.88, bottomFace: true });
+    }
+    addCrate(-30.0, fy, 80.6, 1);
   }
 
   // --- 2. FDNY ENGINE 10 / LADDER 10 FIREHOUSE (X: 60..82, Z: 44..66 — East of QuantInvests HQ on Wall St!) ---
   {
-    const fx = 71.0, fz = 55.0;
+    const fx = 71.0, fz = 55.0, fy = 0.35;
     // Walkable 1F Concrete Apparatus Bay Floor (Y = 0.35m) + gentle North driveway apron ramp onto Wall St
     addBox(baseWorld, 'floorTile', fx, 0.175, fz, 22.0, 0.35, 22.0, [0.52, 0.54, 0.56], { uvTile: 5 });
-    floorZones.push({ minX: 60.5, maxX: 81.5, minZ: 43.2, maxZ: 65.5, y0: 0.35, y1: 0.35, axis: null });
+    floorZones.push({ minX: 60.5, maxX: 81.5, minZ: 43.2, maxZ: 65.5, y0: fy, y1: fy, axis: null });
     addBox(baseWorld, 'sidewalk', fx, 0.14, 42.6, 20.0, 0.28, 3.2, [0.78, 0.76, 0.72], { uvTile: 4 });
     // Historic Red-Brick Firehouse Perimeter Walls with TWIN WIDE OPEN APPARATUS BAYS facing Wall St (Z = 44.0)!
     addBox(baseWorld, 'cafeBrick', 60.0, 2.9, fz, 1.0, 5.2, 22.0, [0.95, 0.90, 0.86], { collide: true, uvTile: 8 });
     addBox(baseWorld, 'cafeBrick', 82.0, 2.9, fz, 1.0, 5.2, 22.0, [0.95, 0.90, 0.86], { collide: true, uvTile: 8 });
     addBox(baseWorld, 'cafeBrick', fx, 2.9, 66.0, 22.0, 5.2, 1.0, [0.95, 0.90, 0.86], { collide: true, uvTile: 8 });
+    // Interior Heavy Industrial Steel Baseboards
+    addBox(baseWorld, 'solid', 60.56, fy + 0.11, fz, 0.12, 0.22, 21.0, darkIron);
+    addBox(baseWorld, 'solid', 81.44, fy + 0.11, fz, 0.12, 0.22, 21.0, darkIron);
+    addBox(baseWorld, 'solid', fx, fy + 0.11, 65.44, 21.0, 0.22, 0.12, darkIron);
     // 3 Crimson-Trimmed Brick Front Piers framing Bay 1 (X: 62..70) & Bay 2 (X: 72..80)
     for (const px of [60.8, 71.0, 81.2]) {
       addBox(baseWorld, 'cafeBrick', px, 2.9, 44.0, 2.0, 5.2, 1.2, [0.95, 0.90, 0.86], { collide: true });
       addBox(baseWorld, 'solid',     px, 2.8, 43.35, 0.32, 4.8, 0.18, fdRed);
+      addBox(baseWorld, 'marble',    px, 0.65, 43.38, 2.15, 0.60, 1.32, stone); // Granite pier plinths
     }
-    // Rolled-up Segmented White Garage Doors tucked above both open bays!
+    // Rolled-up Segmented White Garage Doors + Anchored Red Steel Rain Canopy w/ Angled Tie-Rods over Apparatus Bays!
     for (const bx of [66.0, 76.0]) {
       addBox(baseWorld, 'solid', bx, 4.85, 44.0, 8.2, 0.88, 0.32, white);
-      addBox(baseWorld, 'solid', bx, 5.38, 43.9, 8.6, 0.24, 1.35, fdRed);
+      addBox(baseWorld, 'solid', bx, 5.38, 43.55, 8.8, 0.24, 1.85, fdRed);
+      addBox(baseWorld, 'solid', bx, 5.52, 43.55, 8.9, 0.06, 1.92, brass);
+      for (const tx of [bx - 3.6, bx + 3.6]) {
+        addLimbSegment(baseWorld, 'solid', [tx, 6.45, 43.45], [tx, 5.48, 42.72], 0.03, 0.03, 5, darkIron);
+      }
     }
-    // Upper 2F–3F Red-Brick Bunkhouse, Limestone Trim, Cornice & Rooftop Hose-Drying Tower!
-    addBox(baseWorld, 'cafeBrick', fx, 9.6, fz, 22.4, 8.4, 22.4, [0.95, 0.90, 0.86], { uvTile: 8, bottomFace: true });
-    // Upper arched bunkhouse windows with stone sills facing Wall St
+    // Upper 2F–3F Red-Brick Bunkhouse, Mullioned Sash Windows, Limestone Cornice (exteriorShell for Int Cutaway!)
+    addBox(exteriorShell, 'cafeBrick', fx, 9.6, fz, 22.4, 8.4, 22.4, [0.95, 0.90, 0.86], { uvTile: 8, bottomFace: true });
+    // Sculpted Upper Bunkhouse 6-over-6 Sash Windows w/ Stone Lintels, Keystones & Sills facing Wall St
     for (const wx of [64.0, 68.5, 73.5, 78.0]) {
-      addBox(baseWorld, 'solid', wx, 8.6, 43.75, 2.1, 2.6, 0.14, [0.12, 0.16, 0.22]);
-      addBox(baseWorld, 'marble', wx, 7.22, 43.70, 2.4, 0.26, 0.32, stone);
-      addBox(baseWorld, 'solid', wx, 11.8, 43.75, 2.1, 2.2, 0.14, [0.12, 0.16, 0.22]);
+      for (const [wy, wh] of [[8.6, 2.5], [11.9, 2.1]]) {
+        addBox(exteriorShell, 'marble', wx, wy + wh * 0.5 + 0.16, 43.68, 2.45, 0.28, 0.30, stone); // Stone lintel
+        addBox(exteriorShell, 'marble', wx, wy + wh * 0.5 + 0.22, 43.60, 0.42, 0.40, 0.36, stone); // Carved keystone
+        addBox(exteriorShell, 'marble', wx, wy - wh * 0.5 - 0.14, 43.64, 2.48, 0.24, 0.36, stone); // Protruding sill
+        addBox(exteriorShell, 'solid',  wx, wy, 43.76, 2.12, wh, 0.14, [0.14, 0.17, 0.21]);        // Outer sash frame
+        addBox(exteriorShell, 'porticoGlass', wx, wy, 43.72, 1.88, wh - 0.22, 0.08, [0.46, 0.56, 0.64]); // Recessed glass
+        addBox(exteriorShell, 'solid',  wx, wy, 43.68, 1.92, 0.07, 0.08, white);                   // Horizontal sash bar
+        addBox(exteriorShell, 'solid',  wx, wy, 43.68, 0.07, wh - 0.18, 0.08, white);              // Vertical mullion
+      }
     }
-    addBox(baseWorld, 'marble', fx, 14.1, fz, 23.4, 0.85, 23.4, stone);
-    addBox(baseWorld, 'solid',  fx, 14.65, fz, 20.6, 0.45, 20.6, darkSlate);
-    // Iconic Illuminated FDNY Fascia Signboard (TEX.fdnySign) + Flanking Glowing Red Firehouse Beacons!
-    addBox(baseWorld, 'fdnySign', fx, 5.95, 43.68, 12.6, 1.75, 0.18, [1,1,1], { uvStretch: true, emissive: 0.68 });
+    addBox(exteriorShell, 'marble', fx, 14.1, fz, 23.4, 0.85, 23.4, stone);
+    addBox(exteriorShell, 'solid',  fx, 14.65, fz, 20.6, 0.45, 20.6, darkSlate);
+    // Iconic Illuminated FDNY Fascia Signboard (Raised cleanly above Red Marquee & Tie-Rods!) + Flanking Glowing Red Beacons!
+    addBox(baseWorld, 'fdnySign', fx, 6.58, 43.22, 12.2, 1.70, 0.18, [1,1,1], { uvStretch: true, emissive: 0.68 });
     for (const bx of [60.8, 71.0, 81.2]) {
-      addEllipsoid(baseWorld, 'solid', bx, 4.45, 43.25, 0.28, 0.28, 0.28, 0, [1.0, 0.16, 0.12], 1.0, 8, 5);
+      addEllipsoid(baseWorld, 'solid', bx, 4.45, 43.25, 0.26, 0.26, 0.26, 0, [1.0, 0.16, 0.12], 1.0, 8, 5);
     }
-    // Enterable Apparatus Bay Interior: Gleaming Brass Fireman's Pole, Yellow Turnout Gear Lockers & Coiled Red Hoses!
-    addCylinder(baseWorld, 'solid', 63.0, 2.95, 58.0, 0.11, 0.11, 5.2, 10, brass, 0.35); // Brass fireman's pole!
-    addCylinder(baseWorld, 'solid', 63.0, 0.42, 58.0, 0.68, 0.72, 0.14, 12, [0.14, 0.15, 0.17]); // Rubber landing mat
-    // Yellow Firefighter Turnout Gear Rack along West Interior Wall (X = 61.2)
+    // Enterable Apparatus Bay Interior: Brass Fireman's Pole Flush to Ceiling + Curved Brass Safety Guard Rail!
+    addCylinder(baseWorld, 'solid', 63.0, fy + 0.014, 58.0, 0.84, 0.84, 0.02, 12, [0.06, 0.07, 0.09]); // Contact shadow
+    addCylinder(baseWorld, 'solid', 63.0, 2.98, 58.0, 0.10, 0.10, 5.36, 10, brass, 0.30);              // Brass fireman's pole!
+    addCylinder(baseWorld, 'solid', 63.0, 5.46, 58.0, 0.66, 0.66, 0.22, 12, brass);                    // Flush ceiling pole collar
+    addCylinder(baseWorld, 'solid', 63.0, fy + 0.07, 58.0, 0.68, 0.72, 0.14, 12, [0.14, 0.15, 0.17]);  // Rubber landing mat
+    {
+      const rPts = [Math.PI * 0.55, Math.PI * 0.85, Math.PI * 1.15, Math.PI * 1.45];
+      for (let i = 0; i < rPts.length; i++) {
+        const px = 63.0 + Math.cos(rPts[i]) * 0.88, pz = 58.0 + Math.sin(rPts[i]) * 0.88;
+        addCylinder(baseWorld, 'solid', px, fy + 0.50, pz, 0.03, 0.03, 0.94, 6, [0.84, 0.68, 0.18]);
+        if (i > 0) {
+          const prevX = 63.0 + Math.cos(rPts[i - 1]) * 0.88, prevZ = 58.0 + Math.sin(rPts[i - 1]) * 0.88;
+          addLimbSegment(baseWorld, 'solid', [prevX, fy + 0.95, prevZ], [px, fy + 0.95, pz], 0.03, 0.03, 6, brass);
+          addLimbSegment(baseWorld, 'solid', [prevX, fy + 0.52, prevZ], [px, fy + 0.52, pz], 0.022, 0.022, 6, brass);
+        }
+      }
+    }
+    // Housewatch Dispatch Podium near Bay 1 Entrance (X=62.0, Z=46.4)
+    addBox(baseWorld, 'solid', 62.0, fy + 0.014, 46.4, 1.38, 0.02, 1.38, [0.06, 0.07, 0.09]);
+    addBox(baseWorld, 'woodPanel', 62.0, fy + 0.56, 46.4, 1.12, 1.08, 1.08, [0.58, 0.36, 0.22], { collide: true });
+    addBox(baseWorld, 'solid', 62.0, fy + 1.13, 46.4, 1.22, 0.08, 1.18, fdRed);
+    addCylinder(baseWorld, 'solid', 61.85, fy + 1.30, 46.25, 0.03, 0.038, 0.26, 6, darkIron);
+    addBox(baseWorld, 'solid', 61.90, fy + 1.48, 46.25, 0.06, 0.38, 0.58, darkIron);
+    addBox(baseWorld, 'qiScreen', 61.94, fy + 1.48, 46.25, 0.03, 0.32, 0.52, [1,1,1], { uvStretch: true, emissive: 0.78 });
+    addBox(baseWorld, 'solid', 62.18, fy + 1.20, 46.66, 0.34, 0.04, 0.28, [0.76, 0.14, 0.14]); // Housewatch leather logbook
+    // Sculpted Open Steel-Mesh Firefighter Turnout Gear Lockers w/ Coats, Rubber Boots & Helmets (West Wall X = 61.2)
+    addBox(baseWorld, 'solid', 61.25, fy + 0.014, 51.75, 1.05, 0.02, 8.8, [0.06, 0.07, 0.09]); // Contact shadow strip
     for (let gz = 48.0; gz <= 55.5; gz += 1.5) {
-      addBox(baseWorld, 'solid', 61.2, 1.45, gz, 0.75, 2.15, 1.15, [0.22, 0.25, 0.29], { collide: true });
-      addBox(baseWorld, 'solid', 61.62, 1.50, gz, 0.18, 1.35, 0.62, [0.94, 0.76, 0.12]); // High-vis turnout coat
-      addBox(baseWorld, 'solid', 61.65, 1.35, gz, 0.20, 0.16, 0.64, [0.68, 0.96, 0.24], { emissive: 0.45 }); // Reflective lime stripe
+      addBox(baseWorld, 'solid', 61.2, fy + 0.07, gz, 0.76, 0.12, 1.26, [0.16, 0.18, 0.22], { collide: true }); // Locker plinth
+      addBox(baseWorld, 'solid', 61.2, fy + 2.16, gz, 0.76, 0.08, 1.26, fdRed);                                  // Top locker cap
+      addBox(baseWorld, 'solid', 61.2, fy + 1.78, gz, 0.72, 0.05, 1.22, [0.22, 0.25, 0.29]);                     // Upper helmet shelf
+      addBox(baseWorld, 'solid', 60.86, fy + 1.12, gz, 0.06, 2.04, 1.24, [0.20, 0.22, 0.26]);                    // Back steel panel
+      for (const sz of [-0.60, 0.60]) {
+        addBox(baseWorld, 'solid', 61.2, fy + 1.12, gz + sz, 0.72, 2.04, 0.05, fdRed);                           // Red steel dividers
+      }
+      // Hanging Yellow Turnout Coat w/ Reflective Lime-Yellow Stripes + Black Rubber Boots + Firefighter Helmet!
+      addBox(baseWorld, 'solid', 61.28, fy + 1.14, gz, 0.26, 0.96, 0.58, [0.88, 0.70, 0.14]);
+      addBox(baseWorld, 'solid', 61.42, fy + 1.00, gz, 0.03, 0.12, 0.60, [0.72, 0.95, 0.24], { emissive: 0.35 });
+      addBox(baseWorld, 'solid', 61.42, fy + 0.76, gz, 0.03, 0.10, 0.60, [0.72, 0.95, 0.24], { emissive: 0.35 });
+      for (const bz of [-0.14, 0.14]) {
+        addCylinder(baseWorld, 'solid', 61.26, fy + 0.28, gz + bz, 0.09, 0.10, 0.34, 6, [0.10, 0.11, 0.13]);    // Rubber bunker boots
+      }
+      addEllipsoid(baseWorld, 'solid', 61.26, fy + 1.94, gz, 0.18, 0.14, 0.22, 0, gz % 3 === 0 ? fdRed : [0.92, 0.76, 0.16], 0, 7, 5); // Helmet
     }
-    // Red Fire Hose Reel Rack & Wall Dispatch Monitor along South Back Wall (Z = 65.1)
-    addBox(baseWorld, 'qiScreen', 71.0, 2.75, 65.35, 4.2, 1.85, 0.10, [1,1,1], { uvStretch: true, emissive: 0.85 });
+    // Wall-Mounted Red Fire Hose Reel Racks (Horizontal Coiled Drums + Brackets + Brass Nozzles!) & Framed Dispatch Screen
+    addBox(baseWorld, 'solid',    71.0, 2.75, 65.42, 4.44, 2.04, 0.14, darkIron);
+    addBox(baseWorld, 'qiScreen', 71.0, 2.75, 65.32, 4.20, 1.84, 0.06, [1,1,1], { uvStretch: true, emissive: 0.82 });
     for (const hx of [65.5, 76.5]) {
-      addCylinder(baseWorld, 'solid', hx, 1.45, 65.2, 0.55, 0.55, 0.32, 10, fdRed);
+      addBox(baseWorld, 'solid', hx, 1.50, 65.38, 1.18, 1.18, 0.08, darkIron); // Wall mount backplate
+      for (const sx of [-0.46, 0.46]) {
+        addBox(baseWorld, 'solid', hx + sx, 1.50, 65.06, 0.08, 0.14, 0.62, [0.22, 0.25, 0.30]); // Steel support arms
+      }
+      // Horizontal coiled red fire-hose drum + flanged steel side discs + gleaming brass nozzle!
+      addLimbSegment(baseWorld, 'solid', [hx - 0.40, 1.50, 64.94], [hx + 0.40, 1.50, 64.94], 0.36, 0.36, 12, fdRed);
+      addLimbSegment(baseWorld, 'solid', [hx - 0.43, 1.50, 64.94], [hx - 0.39, 1.50, 64.94], 0.44, 0.44, 12, [0.24, 0.26, 0.30]);
+      addLimbSegment(baseWorld, 'solid', [hx + 0.39, 1.50, 64.94], [hx + 0.43, 1.50, 64.94], 0.44, 0.44, 12, [0.24, 0.26, 0.30]);
+      addLimbSegment(baseWorld, 'solid', [hx + 0.28, 1.24, 64.68], [hx + 0.28, 0.96, 64.68], 0.055, 0.032, 8, brass); // Brass fire nozzle
     }
+    // High-Bay Ceiling Industrial Troffer Lights (in exteriorShell so Int Cutaway works!)
     for (const lx of [66.0, 76.0]) {
-      addBox(baseWorld, 'solid', lx, 5.25, 55.0, 0.45, 0.12, 14.0, [0.95, 0.97, 1.0], { emissive: 0.92 });
+      addBox(exteriorShell, 'solid', lx, 5.30, 55.0, 0.62, 0.12, 14.2, darkIron, { bottomFace: true });
+      addBox(exteriorShell, 'solid', lx, 5.22, 55.0, 0.36, 0.05, 13.8, [0.95, 0.97, 1.0], { emissive: 0.88, bottomFace: true });
     }
-    addCrate(78.5, 0.35, 62.5, 1);
+    addCrate(78.5, fy, 62.5, 1);
   }
 }
 

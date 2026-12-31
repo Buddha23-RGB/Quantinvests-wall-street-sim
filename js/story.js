@@ -208,11 +208,11 @@ function getInteractable() {
   }
   if (Math.hypot(px - 46.2, pz - 47.0) < 3.4 && Math.abs(py - 0.5) < 2.0) {
     const hs = typeof QuantHQSystem !== 'undefined' ? QuantHQSystem.getHardwareStats() : { installedCount: 0, totalCount: 18 };
-    consider(46.2, 47.0, 0.50, { type: 'hw-lab', label: `OPEN PERSONAL AI HARDWARE WORKBENCH (${hs.installedCount}/${hs.totalCount} PARTS) [E]` });
+    consider(46.2, 47.0, 0.50, { type: 'hw-lab', label: `OPEN PERSONAL AI HARDWARE WORKBENCH (${hs.installedCount}/${hs.totalCount} PARTS)` });
   }
   if (Math.hypot(px - 50.2, pz - 63.6) < 3.6 && Math.abs(py - 0.5) < 2.0 && typeof QuantHQSystem !== 'undefined' && Object.keys(QuantHQSystem.hw || {}).some(k => QuantHQSystem.hw[k])) {
     const hs = QuantHQSystem.getHardwareStats();
-    consider(50.2, 63.6, 0.45, { type: 'hw-lab-tier', tier: 3, label: `OPEN 42U RACK & DATACENTER HARDWARE LAB (${hs.installedCount}/${hs.totalCount} PARTS) [E]` });
+    consider(50.2, 63.6, 0.45, { type: 'hw-lab-tier', tier: 3, label: `OPEN 42U RACK & DATACENTER HARDWARE LAB (${hs.installedCount}/${hs.totalCount} PARTS)` });
   }
   if (Math.hypot(px - 32.15, pz - 63.4) < 3.6 && Math.abs(py - 0.5) < 2.0) {
     consider(32.32, 64.05, 0.58, { type: 'companion-dock', label: 'OPEN AI COMPANION iPAD DESK DOCK (FOUNDER\'S DESK) [E]' });
@@ -364,7 +364,7 @@ function getInteractable() {
       if (!q.desk) continue;
       if (Math.abs(py - q.y) > 2.4) continue;
       if (Math.hypot(px - q.x, pz - q.z) < 3.1) {
-        consider(q.x, q.z, 0.38, { type: 'inspect-agent', agent: q, label: `INSPECT ${q.name.toUpperCase()} (${q.desk.toUpperCase()}) [E]` });
+        consider(q.x, q.z, 0.38, { type: 'inspect-agent', agent: q, label: `INSPECT ${q.name.toUpperCase()} (${q.desk.toUpperCase()})` });
       }
     }
   }
@@ -1778,12 +1778,13 @@ const QuantHQSystem = {
         addBox(gInt, 'fedGold', px, py + 1.34, pz, 0.46, 0.24, 0.26, [1, 0.92, 0.62], { rotY: rotY + 0.4, uvStretch: true, emissive: 0.55 });
         addBox(gInt, 'porticoGlass', px, py + 1.56, pz, 0.74, 0.78, 0.74, [0.80, 0.96, 1.0], { rotY });
       } else if (it.id === 'gpu_rack') {
-        addBox(gInt, 'solid', px, py + 1.78, pz, 1.25, 3.55, 1.55, [0.06, 0.09, 0.13], { rotY });
-        const [fx, fz] = wp(0, 0.79);
-        addBox(gInt, 'solid', fx, py + 2.85, fz, 0.96, 0.36, 0.06, teal, { rotY, emissive: 0.96 });
-        addBox(gInt, 'solid', fx, py + 2.05, fz, 0.96, 0.42, 0.06, [0.00, 0.92, 0.52], { rotY, emissive: 0.90 });
-        addBox(gInt, 'solid', fx, py + 1.22, fz, 0.96, 0.42, 0.06, [0.22, 0.72, 1.00], { rotY, emissive: 0.88 });
-        addBox(gInt, 'solid', px, py + 3.60, pz, 1.12, 0.12, 1.38, teal, { rotY, emissive: 0.75 });
+        addBox(gInt, 'solid', px, py + 1.78, pz, 1.25, 3.55, 1.55, [0.08, 0.10, 0.14], { rotY });
+        const [fx, fz] = wp(0, 0.785);
+        for (let su = 0; su < 6; su++) {
+          addBox(gInt, 'serverFront', fx, py + 0.56 + su * 0.49, fz, 1.08, 0.40, 0.04, [0.92, 0.95, 0.98], { rotY, uvStretch: true });
+        }
+        addBox(gInt, 'solid', px, py + 3.58, pz, 1.16, 0.08, 1.44, [0.18, 0.22, 0.28], { rotY });
+        addBox(gInt, 'solid', fx, py + 3.44, fz, 0.96, 0.03, 0.05, teal, { rotY, emissive: 0.78 });
       } else if (it.id === 'cold_aisle') {
         addBox(gInt, 'porticoGlass', px, py + 1.80, pz, 2.85, 3.50, 0.14, [0.64, 0.88, 1.00], { rotY });
         addBox(gInt, 'solid', px, py + 3.60, pz, 2.90, 0.16, 0.26, [0.18, 0.76, 1.00], { rotY, emissive: 1.0 });
@@ -1845,35 +1846,66 @@ const QuantHQSystem = {
     }
 
     if (this.built.fiber) {
-      // Co-Lo Optical Fiber Switch Cabinet + Overhead Glowing #00F2C3 Ceiling Conduits
-      addBox(gInt, 'solid', 49.8, 2.3, 47.2, 2.0, 3.6, 1.6, dark);
-      addBox(gInt, 'solid', 49.8, 2.6, 46.36, 1.45, 2.4, 0.08, [0.18, 0.88, 1.0], { emissive: 0.95 });
-      addBox(gInt, 'solid', 49.8, 4.8, 45.2, 0.24, 0.24, 4.8, teal, { emissive: 0.95 });
-      addBox(gInt, 'solid', 49.8, 4.8, 53.6, 0.22, 0.22, 12.8, teal, { emissive: 0.92 });
-      addBox(gInt, 'solid', 44.8, 4.8, 55.5, 10.0, 0.22, 0.22, [0.18, 0.88, 1.0], { emissive: 0.90 });
+      // Sculpted 42U Co-Lo Optical Fiber Switch & Patch Cabinet w/ TEX.serverFront, 19" U-Rails & Clean Fiber Conduits!
+      addBox(gInt, 'solid', 49.8, 2.30, 47.2, 1.85, 3.60, 1.52, [0.08, 0.10, 0.14]);
+      addBox(gInt, 'grate', 49.8, 2.30, 47.98, 1.66, 3.42, 0.04, [0.30, 0.34, 0.40], { uvTile: 2.0 });
+      for (const ux of [49.02, 50.58]) addBox(gInt, 'solid', ux, 2.30, 46.44, 0.06, 3.48, 0.06, [0.38, 0.42, 0.48]);
+      for (let fu = 0; fu < 5; fu++) {
+        addBox(gInt, 'serverFront', 49.8, 0.92 + fu * 0.56, 46.42, 1.44, 0.44, 0.04, [0.90, 0.95, 0.98], { uvStretch: true });
+      }
+      addLimbSegment(gInt, 'solid', [50.42, 0.75, 46.38], [50.42, 4.78, 46.38], 0.024, 0.024, 6, teal, 0.72);
+      addLimbSegment(gInt, 'solid', [50.32, 0.75, 46.38], [50.32, 4.78, 46.38], 0.020, 0.020, 6, [0.92, 0.74, 0.18], 0.65);
+      // Overhead Steel Fiber Raceway Ladder Conduits
+      addBox(gInt, 'solid', 49.8, 4.80, 45.2, 0.24, 0.10, 4.8, [0.20, 0.24, 0.30]);
+      addBox(gInt, 'solid', 49.8, 4.80, 53.6, 0.22, 0.10, 12.8, [0.20, 0.24, 0.30]);
+      addBox(gInt, 'solid', 49.8, 4.86, 53.6, 0.08, 0.04, 12.8, teal, { emissive: 0.78 });
+      addBox(gInt, 'solid', 44.8, 4.80, 55.5, 10.0, 0.10, 0.22, [0.20, 0.24, 0.30]);
+      addBox(gInt, 'solid', 44.8, 4.86, 55.5, 10.0, 0.04, 0.08, [0.18, 0.88, 1.0], { emissive: 0.78 });
     }
 
     if (this.built.servers) {
-      // 4 Liquid-Cooled Institutional Server Cabinets with Multi-Band Telemetry LEDs & Coolant Manifolds
+      // 4 Tier-4 42U Liquid-Cooled Institutional Server Racks (TEX.serverFront Blades, 19" U-Rails, Perforated Rear, Overhead Ladder & Micro LEDs — ZERO Giant Neon Bars!)
+      addBox(gInt, 'grate', 48.75, 0.514, 55.5, 0.96, 0.02, 11.4, [0.64, 0.70, 0.78], { uvTile: 2.2 }); // Cold-aisle floor grate
+      addBox(gInt, 'solid', 50.2, 4.32, 55.5, 1.12, 0.08, 11.8, [0.20, 0.24, 0.30]); // Overhead ladder tray
+      addLimbSegment(gInt, 'solid', [50.62, 4.42, 49.6], [50.62, 4.42, 61.4], 0.045, 0.045, 7, [0.10, 0.52, 0.82]); // Cold CDU supply
+      addLimbSegment(gInt, 'solid', [50.42, 4.42, 49.6], [50.42, 4.42, 61.4], 0.045, 0.045, 7, [0.78, 0.30, 0.20]); // Warm CDU return
       for (let sz = 51.0; sz <= 60.0; sz += 3.0) {
-        addBox(gInt, 'solid', 50.2, 2.35, sz, 1.85, 3.7, 2.25, [0.07, 0.10, 0.14]);
-        addBox(gInt, 'solid', 49.24, 3.55, sz, 0.08, 0.35, 1.7, teal, { emissive: 0.95 });
-        addBox(gInt, 'solid', 49.24, 2.65, sz, 0.08, 0.45, 1.7, [0.20, 0.92, 0.50], { emissive: 0.90 });
-        addBox(gInt, 'solid', 49.24, 1.70, sz, 0.08, 0.45, 1.7, [0.20, 0.72, 1.0], { emissive: 0.90 });
-        addBox(gInt, 'solid', 50.2, 4.28, sz, 1.65, 0.18, 2.05, [0.16, 0.78, 0.98], { emissive: 0.80 });
+        addBox(gInt, 'solid', 50.2, 0.58, sz, 1.82, 0.14, 2.20, [0.11, 0.14, 0.18]);               // Leveling plinth
+        addBox(gInt, 'solid', 50.2, 4.14, sz, 1.84, 0.12, 2.22, [0.11, 0.14, 0.18]);               // Top fan roof
+        addBox(gInt, 'solid', 50.2, 2.36, sz - 1.08, 1.78, 3.44, 0.06, [0.08, 0.10, 0.14]);        // Acoustic side panels
+        addBox(gInt, 'solid', 50.2, 2.36, sz + 1.08, 1.78, 3.44, 0.06, [0.08, 0.10, 0.14]);
+        addBox(gInt, 'grate', 51.10, 2.36, sz, 0.05, 3.38, 2.08, [0.32, 0.36, 0.42], { uvTile: 2.0 }); // Perforated rear exhaust
+        for (const uz of [-1.00, 1.00]) addBox(gInt, 'solid', 49.30, 2.36, sz + uz, 0.06, 3.44, 0.06, [0.38, 0.42, 0.48]); // 19" U-rails
+        // Permanent 2U ToR InfiniBand Leaf Switch + 6× 4U Enterprise Server Blades (`TEX.serverFront`) w/ Chrome Pull-Handles & Micro LEDs!
+        addBox(gInt, 'solid', 50.15, 3.92, sz, 1.66, 0.22, 1.94, [0.14, 0.18, 0.24]);
+        addBox(gInt, 'solid', 49.28, 3.92, sz, 0.03, 0.035, 1.74, teal, { emissive: 0.80 });
+        for (let su = 0; su < 6; su++) {
+          const sy = 0.94 + su * 0.48;
+          addBox(gInt, 'solid',       50.16, sy, sz, 1.64, 0.40, 1.92, [0.10, 0.13, 0.18]);
+          addBox(gInt, 'serverFront', 49.32, sy, sz, 0.04, 0.37, 1.88, [0.92, 0.95, 0.98], { uvStretch: true });
+          for (const hz of [-0.90, 0.90]) addBox(gInt, 'solid', 49.28, sy, sz + hz, 0.04, 0.24, 0.028, [0.68, 0.72, 0.78]);
+          addBox(gInt, 'solid', 49.29, sy + 0.09, sz + 0.72, 0.02, 0.028, 0.036, su % 2 === 0 ? [0.00, 0.92, 0.50] : [0.22, 0.78, 1.00], { emissive: 0.92 });
+        }
       }
-      addBox(gInt, 'solid', 49.1, 0.54, 55.5, 0.16, 0.06, 11.8, teal, { emissive: 0.95 });
+      addBox(gInt, 'solid', 49.1, 0.52, 55.5, 0.08, 0.03, 11.8, teal, { emissive: 0.55 });
     }
 
     if (this.built.gpuCluster) {
-      // Twin Monolithic Tensor GPU Superclusters with Liquid-Cooling Towers & Optical Core Bus
+      // Twin Tier-4 DGX SuperPOD Liquid-Cooled Compute Cabinets (TEX.serverFront Nodes + Telemetry Screen + Chilled-Water Manifold Crown!)
       for (const gx of [33.2, 46.8]) {
-        addBox(gInt, 'solid',    gx, 2.65, 63.2, 3.7, 4.3, 2.5, [0.06, 0.10, 0.14]);
-        addBox(gInt, 'solid',    gx, 2.75, 61.92, 2.9, 3.3, 0.10, teal, { emissive: 0.95 });
-        addBox(gInt, 'qiScreen', gx, 2.75, 61.84, 2.2, 1.8, 0.06, [1,1,1], { uvStretch: true, emissive: 0.90 });
-        addCylinder(gInt, 'solid', gx, 5.05, 63.2, 0.85, 1.15, 0.72, 10, [0.22, 0.88, 1.0], 0.88);
+        addBox(gInt, 'solid', gx, 2.65, 63.2, 3.7, 4.3, 2.5, [0.08, 0.10, 0.14]);
+        for (const sx of [-1.78, 1.78]) addBox(gInt, 'solid', gx + sx, 2.65, 61.92, 0.10, 4.22, 0.10, [0.36, 0.40, 0.46]);
+        // Bottom & Top 4U DGX Server Blades flanking recessed center telemetry display
+        for (const sy of [0.98, 1.50, 4.22]) {
+          addBox(gInt, 'serverFront', gx, sy, 61.92, 3.32, 0.44, 0.06, [0.92, 0.96, 0.98], { uvStretch: true });
+        }
+        addBox(gInt, 'solid',    gx, 2.86, 61.94, 2.48, 2.02, 0.08, [0.12, 0.15, 0.20]);
+        addBox(gInt, 'qiScreen', gx, 2.86, 61.88, 2.32, 1.86, 0.04, [1,1,1], { uvStretch: true, emissive: 0.88 });
+        // Chilled-water overhead cooling dome & twin blue/coral manifold collars
+        addCylinder(gInt, 'solid', gx, 5.02, 63.2, 0.78, 1.04, 0.56, 12, [0.18, 0.22, 0.28]);
+        addCylinder(gInt, 'solid', gx, 5.34, 63.2, 0.62, 0.66, 0.08, 12, [0.16, 0.82, 0.96], 0.72);
       }
-      addBox(gInt, 'solid', 40.0, 0.55, 60.0, 0.32, 0.08, 6.2, teal, { emissive: 0.95 });
+      addBox(gInt, 'solid', 40.0, 0.54, 60.0, 0.24, 0.05, 6.2, teal, { emissive: 0.65 });
     }
 
     if (this.built.aiCore) {
@@ -1887,104 +1919,164 @@ const QuantHQSystem = {
 
     // --- PHYSICAL 3D PERSONAL AI HARDWARE ASSEMBLY ON HQ ESD WORKBENCH (X=46.2, Z=47.0, Y=1.50m) & 42U RACK (X=50.6, Z=63.6) ---
     {
-      const bx = 46.42, bz = 47.0, by = 1.515;
+      const bx = 46.46, bz = 47.0, by = 1.505;
       const hw = this.hw || {};
-      const copper = [0.82, 0.54, 0.26], silver = [0.76, 0.80, 0.84], pcbCol = [0.06, 0.22, 0.14];
-      // TIER 1: Bare-Metal AI Motherboard assembling live on the ESD Mat!
+      const copper = [0.78, 0.48, 0.22], silver = [0.72, 0.76, 0.82], pcbCol = [0.05, 0.19, 0.12], gunmetal = [0.16, 0.19, 0.24];
+      // Helper for naturally draped multi-segment cables/tubes hugging the ESD bench cleanly (zero rigid broomsticks!)
+      const addCablePath = (pts, r, col, em = 0) => {
+        for (let i = 0; i < pts.length - 1; i++) {
+          addLimbSegment(gInt, 'solid', pts[i], pts[i + 1], r, r, 7, col, em);
+        }
+      };
+
+      // TIER 1: Realistic 12-Layer Bare-Metal AI Server Motherboard on Brass Standoffs!
       if (hw.pcb) {
-        addBox(gInt, 'solid', bx, by + 0.018, bz, 1.38, 0.036, 0.94, pcbCol); // 12-Layer E-ATX PCB
-        // Gold copper trace bus strips + 4 steel-reinforced PCIe Gen5 x16 slots
-        addBox(gInt, 'solid', bx, by + 0.038, bz + 0.38, 1.24, 0.01, 0.03, copper, { emissive: 0.35 });
+        // 4 Machined brass motherboard standoffs lifting PCB cleanly off the teal ESD mat
+        for (const [sx, sz] of [[-0.64, -0.42], [0.64, -0.42], [-0.64, 0.42], [0.64, 0.42]]) {
+          addCylinder(gInt, 'solid', bx + sx, by + 0.012, bz + sz, 0.014, 0.014, 0.022, 6, copper);
+        }
+        addBox(gInt, 'solid', bx, by + 0.032, bz, 1.38, 0.024, 0.94, pcbCol); // 12-layer matte server PCB
+        // Brushed stainless rear I/O shield + 24-pin ATX header + CMOS coin cell + 4 steel-armored PCIe Gen5 x16 slots
+        addBox(gInt, 'solid', bx - 0.67, by + 0.095, bz - 0.12, 0.04, 0.11, 0.46, [0.46, 0.50, 0.56]);
+        addBox(gInt, 'solid', bx - 0.56, by + 0.062, bz + 0.22, 0.06, 0.04, 0.20, [0.11, 0.13, 0.16]); // 24-pin ATX socket
+        addCylinder(gInt, 'solid', bx - 0.30, by + 0.050, bz + 0.36, 0.038, 0.038, 0.012, 10, silver); // CR2032 CMOS battery
+        addBox(gInt, 'solid', bx + 0.05, by + 0.046, bz + 0.40, 1.12, 0.005, 0.018, copper); // Copper bus traces
         for (const pz of [-0.26, -0.09, 0.08, 0.25]) {
-          addBox(gInt, 'solid', bx + 0.22, by + 0.055, bz + pz, 0.52, 0.038, 0.045, silver);
+          addBox(gInt, 'solid', bx + 0.22, by + 0.058, bz + pz, 0.54, 0.028, 0.036, [0.12, 0.14, 0.17]);
+          addBox(gInt, 'solid', bx + 0.22, by + 0.060, bz + pz, 0.55, 0.022, 0.040, silver); // Steel PCIe armor
         }
       }
       if (hw.vrm) {
-        // Finned aluminum L-shaped VRM heatsinks + row of 7 solid silver VRM capacitors!
-        addBox(gInt, 'solid', bx - 0.52, by + 0.10, bz - 0.12, 0.16, 0.14, 0.62, [0.52, 0.56, 0.62]);
-        addBox(gInt, 'solid', bx - 0.24, by + 0.10, bz - 0.36, 0.48, 0.14, 0.14, [0.52, 0.56, 0.62]);
+        // Multi-fin extruded gunmetal VRM heatsinks + linking copper heatpipe + solid chokes & capacitors!
+        for (let f = 0; f < 6; f++) {
+          addBox(gInt, 'solid', bx - 0.56 + f * 0.024, by + 0.095, bz - 0.12, 0.010, 0.105, 0.56, [0.36, 0.40, 0.46]);
+        }
+        for (let f = 0; f < 5; f++) {
+          addBox(gInt, 'solid', bx - 0.24, by + 0.095, bz - 0.40 + f * 0.024, 0.46, 0.105, 0.010, [0.36, 0.40, 0.46]);
+        }
+        addLimbSegment(gInt, 'solid', [bx - 0.49, by + 0.12, bz - 0.36], [bx - 0.24, by + 0.12, bz - 0.36], 0.014, 0.014, 6, copper);
+        addLimbSegment(gInt, 'solid', [bx - 0.49, by + 0.12, bz - 0.36], [bx - 0.49, by + 0.12, bz + 0.08], 0.014, 0.014, 6, copper);
         for (let ci = 0; ci < 6; ci++) {
-          addCylinder(gInt, 'solid', bx - 0.39, by + 0.08, bz - 0.28 + ci * 0.10, 0.025, 0.025, 0.08, 6, silver);
+          addBox(gInt, 'solid', bx - 0.42, by + 0.068, bz - 0.28 + ci * 0.095, 0.036, 0.036, 0.036, gunmetal); // Power chokes
+          addCylinder(gInt, 'solid', bx - 0.38, by + 0.072, bz - 0.28 + ci * 0.095, 0.016, 0.016, 0.048, 8, silver); // Solid caps
         }
       }
       if (hw.cpu) {
-        // Large Server CPU Socket + Brushed-Silver Integrated Heat Spreader (EPYC/Threadripper IHS)
-        addBox(gInt, 'solid', bx - 0.24, by + 0.055, bz - 0.02, 0.28, 0.04, 0.32, [0.16, 0.18, 0.22]);
-        addBox(gInt, 'solid', bx - 0.24, by + 0.082, bz - 0.02, 0.22, 0.025, 0.26, [0.84, 0.87, 0.90]);
+        // Server SP5/sTR5 CPU Socket Retention Frame + Machined Nickel IHS!
+        addBox(gInt, 'solid', bx - 0.24, by + 0.058, bz - 0.02, 0.30, 0.028, 0.34, [0.14, 0.16, 0.20]);
+        addBox(gInt, 'solid', bx - 0.24, by + 0.078, bz - 0.02, 0.23, 0.020, 0.27, [0.78, 0.82, 0.86]);
+        for (const [tx, tz] of [[-0.13,-0.15],[0.13,-0.15],[-0.13,0.15],[0.13,0.15]]) {
+          addCylinder(gInt, 'solid', bx - 0.24 + tx, by + 0.078, bz - 0.02 + tz, 0.012, 0.012, 0.022, 6, [0.56, 0.60, 0.66]);
+        }
       }
       if (hw.ram) {
-        // 8 Tall Obsidian & Cyan ECC DDR5 RAM DIMMs flanking CPU socket!
-        for (const side of [-0.04, 0.04]) {
+        // 8 Brushed-Obsidian ECC DDR5 RDIMMs w/ Subtle Hairline Diffuser Strips
+        for (const side of [-1, 1]) {
           for (let ri = 0; ri < 4; ri++) {
-            const rx = bx - 0.24 + (side < 0 ? -0.22 - ri * 0.032 : 0.22 + ri * 0.032);
-            addBox(gInt, 'solid', rx, by + 0.11, bz - 0.02, 0.016, 0.14, 0.34, dark);
-            addBox(gInt, 'solid', rx, by + 0.185, bz - 0.02, 0.018, 0.018, 0.32, teal, { emissive: 0.95 });
+            const rx = bx - 0.24 + side * (0.21 + ri * 0.032);
+            addBox(gInt, 'solid', rx, by + 0.115, bz - 0.02, 0.012, 0.135, 0.34, [0.12, 0.14, 0.18]);
+            addBox(gInt, 'solid', rx, by + 0.185, bz - 0.02, 0.010, 0.008, 0.31, teal, { emissive: 0.62 });
           }
         }
       }
       if (hw.nvme) {
-        // Twin copper-finned Gen5 M.2 NVMe SSD blades seated between PCIe slots!
+        // Twin Finned Copper Gen5 M.2 NVMe SSD Blades + Micro Activity LEDs
         for (const nz of [-0.175, 0.165]) {
-          addBox(gInt, 'solid', bx + 0.26, by + 0.058, bz + nz, 0.32, 0.035, 0.075, copper);
-          addBox(gInt, 'solid', bx + 0.40, by + 0.078, bz + nz, 0.03, 0.015, 0.03, [0.00, 0.95, 0.55], { emissive: 0.95 });
+          addBox(gInt, 'solid', bx + 0.26, by + 0.056, bz + nz, 0.32, 0.028, 0.072, copper);
+          addBox(gInt, 'solid', bx + 0.40, by + 0.072, bz + nz, 0.018, 0.010, 0.018, [0.00, 0.92, 0.52], { emissive: 0.85 });
         }
       }
       if (hw.bmc) {
-        // Out-of-Band BMC/IPMI Management Controller + Glowing Amber/Cyan Heartbeat LED
-        addBox(gInt, 'solid', bx - 0.50, by + 0.055, bz + 0.32, 0.14, 0.035, 0.14, [0.14, 0.16, 0.20]);
-        addEllipsoid(gInt, 'solid', bx - 0.50, by + 0.088, bz + 0.32, 0.028, 0.028, 0.028, 0, [0.98, 0.72, 0.14], 1.0, 6, 4);
+        // Out-of-Band BMC/IPMI Management IC + Micro Amber Heartbeat LED
+        addBox(gInt, 'solid', bx - 0.50, by + 0.054, bz + 0.34, 0.12, 0.024, 0.12, [0.12, 0.14, 0.18]);
+        addBox(gInt, 'solid', bx - 0.46, by + 0.068, bz + 0.34, 0.018, 0.012, 0.018, [0.98, 0.72, 0.14], { emissive: 0.90 });
       }
-      // TIER 2: Multi-GPU AI Node, NVLink Bridge, 2400W PSU & Liquid Cooling Loop on the ESD Workbench!
+
+      // TIER 2: Sculpted Dual 3-Slot Tensor GPUs, NVLink Bridge, Modular Titanium Server PSU & 480mm Finned Radiator!
       if (hw.gpuRig) {
         for (const gz of [-0.24, 0.09]) {
-          addBox(gInt, 'solid', bx + 0.24, by + 0.24, bz + gz, 0.76, 0.34, 0.11, [0.10, 0.13, 0.17]);
-          addBox(gInt, 'solid', bx + 0.24, by + 0.415, bz + gz, 0.62, 0.026, 0.04, [0.00, 0.96, 0.62], { emissive: 0.98 });
-          addEllipsoid(gInt, 'solid', bx + 0.06, by + 0.24, bz + gz + 0.058, 0.11, 0.11, 0.02, 0, [0.22, 0.26, 0.32], 0, 7, 4);
-          addEllipsoid(gInt, 'solid', bx + 0.38, by + 0.24, bz + gz + 0.058, 0.11, 0.11, 0.02, 0, [0.22, 0.26, 0.32], 0, 7, 4);
+          // Machined matte-gunmetal 3-slot shroud + brushed silver backplate + rear PCIe I/O bracket + copper heatpipe rail
+          addBox(gInt, 'solid', bx + 0.24, by + 0.22, bz + gz, 0.78, 0.30, 0.115, [0.13, 0.15, 0.19]);
+          addBox(gInt, 'solid', bx + 0.24, by + 0.22, bz + gz - 0.062, 0.77, 0.29, 0.010, [0.34, 0.38, 0.44]); // Brushed backplate
+          addBox(gInt, 'solid', bx - 0.16, by + 0.21, bz + gz, 0.016, 0.32, 0.12, silver); // Rear PCIe mounting bracket
+          addBox(gInt, 'solid', bx + 0.24, by + 0.372, bz + gz, 0.76, 0.016, 0.10, [0.22, 0.25, 0.30]); // Top fin edge
+          addBox(gInt, 'solid', bx + 0.24, by + 0.382, bz + gz, 0.24, 0.012, 0.022, [0.06, 0.92, 0.62], { emissive: 0.78 }); // Subtle side logo
+          // 3 Crisp Circular Recessed Axial Cooling Fans facing +Z (oriented along Z via addLimbSegment — zero octagons!)
+          for (const fxOff of [0.00, 0.24, 0.48]) {
+            addLimbSegment(gInt, 'solid', [bx + fxOff, by + 0.22, bz + gz + 0.056], [bx + fxOff, by + 0.22, bz + gz + 0.064], 0.102, 0.102, 14, [0.07, 0.09, 0.12]);
+            addLimbSegment(gInt, 'solid', [bx + fxOff, by + 0.22, bz + gz + 0.062], [bx + fxOff, by + 0.22, bz + gz + 0.068], 0.034, 0.034, 10, [0.36, 0.40, 0.46]);
+          }
         }
       }
       if (hw.nvlink) {
-        // Titanium High-Speed NVLink Bridge spanning top of both Tensor GPUs!
-        addBox(gInt, 'solid', bx + 0.36, by + 0.43, bz - 0.075, 0.18, 0.05, 0.42, silver);
-        addBox(gInt, 'solid', bx + 0.36, by + 0.46, bz - 0.075, 0.08, 0.02, 0.34, teal, { emissive: 0.95 });
+        // Chamfered Titanium High-Speed NVLink Bridge spanning both Tensor GPUs
+        addBox(gInt, 'solid', bx + 0.36, by + 0.40, bz - 0.075, 0.18, 0.044, 0.42, [0.62, 0.66, 0.72]);
+        addBox(gInt, 'solid', bx + 0.36, by + 0.424, bz - 0.075, 0.04, 0.010, 0.34, teal, { emissive: 0.78 });
       }
       if (hw.psu) {
-        // 2400W 80+ Titanium Server PSU on left bench bay + braided 12V-2x6 power cables!
-        addBox(gInt, 'solid', 45.02, by + 0.14, bz + 0.22, 0.46, 0.28, 0.42, [0.10, 0.12, 0.15]);
-        addBox(gInt, 'solid', 45.02, by + 0.14, bz + 0.44, 0.36, 0.18, 0.03, [0.92, 0.74, 0.20], { emissive: 0.55 });
-        addLimbSegment(gInt, 'solid', [45.24, by + 0.18, bz + 0.18], [bx - 0.42, by + 0.10, bz - 0.12], 0.024, 0.024, 6, [0.14, 0.15, 0.17]);
-        addLimbSegment(gInt, 'solid', [45.24, by + 0.22, bz + 0.26], [bx + 0.10, by + 0.32, bz + 0.09], 0.022, 0.022, 6, [0.92, 0.72, 0.18]);
+        // Realistic 2400W 80+ Titanium Modular Server PSU (Perforated Exhaust Grille + Draped Braided Cables Hugging the Mat!)
+        const psx = 45.06, psz = bz + 0.24;
+        addBox(gInt, 'solid', psx, by + 0.12, psz, 0.44, 0.24, 0.38, [0.11, 0.13, 0.16]);             // Matte steel PSU shell
+        addBox(gInt, 'grate', psx, by + 0.12, psz + 0.194, 0.36, 0.18, 0.012, [0.32, 0.36, 0.42], { uvTile: 0.4 }); // Honeycomb front intake grille (NO yellow slab!)
+        addBox(gInt, 'solid', psx, by + 0.244, psz, 0.34, 0.008, 0.24, [0.18, 0.21, 0.26]);           // Top 80+ Titanium label plate
+        addBox(gInt, 'solid', psx + 0.10, by + 0.248, psz, 0.07, 0.006, 0.18, [0.76, 0.78, 0.82]);    // Silver Titanium badge stripe
+        addBox(gInt, 'solid', psx - 0.224, by + 0.11, psz + 0.06, 0.012, 0.08, 0.09, [0.06, 0.07, 0.09]); // IEC C19 AC inlet
+        addBox(gInt, 'solid', psx - 0.224, by + 0.12, psz - 0.08, 0.014, 0.045, 0.032, [0.82, 0.18, 0.16]); // Red AC power rocker switch
+        addBox(gInt, 'solid', psx + 0.224, by + 0.12, psz, 0.014, 0.16, 0.28, [0.07, 0.09, 0.12]);    // Modular output socket panel
+        // Naturally Draped Braided 24-Pin ATX Harness & Sleeved 12V-2x6 GPU Power Leads hugging the ESD mat!
+        addCablePath([[psx + 0.22, by + 0.09, psz - 0.04], [45.54, by + 0.03, bz + 0.20], [bx - 0.56, by + 0.06, bz + 0.22]], 0.014, [0.13, 0.14, 0.17]);
+        addCablePath([[psx + 0.22, by + 0.13, psz + 0.06], [45.58, by + 0.03, bz + 0.44], [bx + 0.16, by + 0.04, bz + 0.44], [bx + 0.24, by + 0.26, bz + 0.18], [bx + 0.24, by + 0.36, bz + 0.11]], 0.011, [0.18, 0.20, 0.24]);
+        addBox(gInt, 'solid', bx + 0.24, by + 0.365, bz + 0.12, 0.045, 0.025, 0.03, [0.86, 0.66, 0.18]); // Yellow-tipped 12V-2x6 safety connector plug
       }
       if (hw.cooling) {
-        // Vertical 480mm Radiator + Glowing Cyan Open-Loop Liquid Coolant Tubes to CPU/GPUs!
-        addBox(gInt, 'solid', bx + 0.18, by + 0.34, bz - 0.56, 1.18, 0.62, 0.14, dark);
-        addBox(gInt, 'solid', bx + 0.18, by + 0.34, bz - 0.48, 1.06, 0.50, 0.04, [0.00, 0.88, 1.00], { emissive: 0.82 });
-        addLimbSegment(gInt, 'solid', [bx - 0.24, by + 0.10, bz - 0.02], [bx - 0.16, by + 0.46, bz - 0.50], 0.022, 0.022, 6, teal, 0.92);
-        addLimbSegment(gInt, 'solid', [bx + 0.24, by + 0.36, bz - 0.24], [bx + 0.42, by + 0.48, bz - 0.50], 0.022, 0.022, 6, teal, 0.92);
+        // Real 480mm Finned Black Aluminum Radiator + 4x 120mm Fans + Cylindrical Reservoir & Smooth Arched Coolant Tubes!
+        const radZ = bz - 0.56;
+        // Twin angled steel bench mounting brackets holding the radiator upright
+        for (const rbx of [bx - 0.34, bx + 0.64]) {
+          addBox(gInt, 'solid', rbx, by + 0.03, radZ + 0.12, 0.06, 0.02, 0.26, gunmetal);
+          addBox(gInt, 'solid', rbx, by + 0.24, radZ + 0.02, 0.06, 0.44, 0.03, gunmetal);
+        }
+        addBox(gInt, 'solid', bx + 0.15, by + 0.30, radZ, 1.16, 0.52, 0.11, [0.10, 0.12, 0.16]); // 480mm radiator frame
+        addBox(gInt, 'grate', bx + 0.15, by + 0.30, radZ + 0.058, 1.06, 0.44, 0.014, [0.22, 0.26, 0.32], { uvTile: 0.5 }); // Dark fin array (NO giant cyan TV!)
+        // 4 Circular 120mm Static-Pressure Fans mounted across the radiator face
+        for (let fi = 0; fi < 4; fi++) {
+          const fx = bx - 0.24 + fi * 0.26;
+          addLimbSegment(gInt, 'solid', [fx, by + 0.30, radZ + 0.064], [fx, by + 0.30, radZ + 0.080], 0.112, 0.112, 14, [0.09, 0.11, 0.14]);
+          addLimbSegment(gInt, 'solid', [fx, by + 0.30, radZ + 0.078], [fx, by + 0.30, radZ + 0.084], 0.036, 0.036, 10, [0.34, 0.38, 0.44]);
+          addLimbSegment(gInt, 'solid', [fx, by + 0.30, radZ + 0.081], [fx, by + 0.30, radZ + 0.083], 0.020, 0.020, 8, [0.06, 0.78, 0.88], 0.65);
+        }
+        // Cylindrical Acrylic Coolant Reservoir + D5 Pump mounted on left end of radiator
+        addCylinder(gInt, 'solid', bx - 0.50, by + 0.09, radZ + 0.06, 0.072, 0.075, 0.14, 12, [0.12, 0.14, 0.18]); // D5 Pump base
+        addCylinder(gInt, 'solid', bx - 0.50, by + 0.32, radZ + 0.06, 0.062, 0.062, 0.34, 12, [0.18, 0.68, 0.80], 0.36); // Frosted coolant column
+        addCylinder(gInt, 'solid', bx - 0.50, by + 0.50, radZ + 0.06, 0.068, 0.068, 0.03, 12, [0.14, 0.17, 0.22]); // Delrin top cap
+        // Machined Copper/Nickel CPU Waterblock + Smoothly Arched Soft Coolant Tubes (Zero Straight White Poles!)
+        addBox(gInt, 'solid', bx - 0.24, by + 0.11, bz - 0.02, 0.18, 0.048, 0.18, [0.16, 0.19, 0.24]);
+        addBox(gInt, 'solid', bx - 0.24, by + 0.138, bz - 0.02, 0.10, 0.008, 0.10, [0.12, 0.78, 0.88], { emissive: 0.65 });
+        addCablePath([[bx - 0.28, by + 0.14, bz - 0.04], [bx - 0.36, by + 0.26, bz - 0.22], [bx - 0.44, by + 0.24, radZ + 0.08]], 0.014, [0.22, 0.72, 0.84], 0.32);
+        addCablePath([[bx - 0.20, by + 0.14, bz - 0.04], [bx - 0.16, by + 0.34, bz - 0.28], [bx - 0.10, by + 0.38, radZ + 0.06]], 0.014, [0.22, 0.72, 0.84], 0.32);
+        addCablePath([[bx + 0.26, by + 0.36, bz - 0.24], [bx + 0.34, by + 0.44, bz - 0.38], [bx + 0.42, by + 0.38, radZ + 0.06]], 0.014, [0.22, 0.72, 0.84], 0.32);
       }
 
-      // TIERS 3 & 4: 42U Personal AI Datacenter Rack, 100GbE Fiber, ZFS NAS, 240V Panel, Online UPS & CDU Chiller (HQ SE Corner X=50.6, Z=63.6)!
+      // TIERS 3 & 4: 42U Personal AI Datacenter Rack (Upgraded w/ TEX.serverFront, Perforated Rear & Micro LEDs — HQ SE Corner X=50.6, Z=63.6)!
       const rx = 50.6, rz = 63.6;
       if (hw.chassis4u) {
-        // 42U Server Rack Cabinet + 4U Multi-GPU Rackmount Chassis
-        addBox(gInt, 'solid', rx, 2.35, rz, 1.65, 3.7, 1.85, [0.07, 0.09, 0.13]);
-        addBox(gInt, 'solid', rx - 0.84, 1.45, rz, 0.08, 0.72, 1.55, [0.22, 0.26, 0.32]); // 4U chassis faceplate
-        addBox(gInt, 'solid', rx - 0.87, 1.45, rz, 0.04, 0.12, 1.35, teal, { emissive: 0.95 });
+        addBox(gInt, 'solid', rx, 2.35, rz, 1.65, 3.7, 1.85, [0.08, 0.10, 0.14]);
+        addBox(gInt, 'grate', rx + 0.83, 2.35, rz, 0.04, 3.5, 1.68, [0.30, 0.34, 0.40], { uvTile: 2.0 });
+        for (const uy of [1.25, 1.72]) {
+          addBox(gInt, 'serverFront', rx - 0.84, uy, rz, 0.06, 0.40, 1.56, [0.92, 0.95, 0.98], { uvStretch: true });
+        }
       }
       if (hw.nic100g) {
-        // Glowing Cyan & Amber 100GbE QSFP28 Optical Fiber Patch Bundle running up the rack rails!
-        addLimbSegment(gInt, 'solid', [rx - 0.84, 1.45, rz + 0.65], [rx - 0.84, 3.65, rz + 0.65], 0.032, 0.032, 6, teal, 0.98);
-        addLimbSegment(gInt, 'solid', [rx - 0.84, 1.45, rz + 0.52], [rx - 0.84, 3.65, rz + 0.52], 0.026, 0.026, 6, [0.98, 0.78, 0.16], 0.92);
+        addLimbSegment(gInt, 'solid', [rx - 0.84, 1.45, rz + 0.68], [rx - 0.84, 3.65, rz + 0.68], 0.022, 0.022, 6, teal, 0.78);
+        addLimbSegment(gInt, 'solid', [rx - 0.84, 1.45, rz + 0.58], [rx - 0.84, 3.65, rz + 0.58], 0.018, 0.018, 6, [0.92, 0.74, 0.18], 0.72);
       }
       if (hw.torSwitch) {
-        // Top-of-Rack 400GbE Managed Switch + Blinking Cyan Port Strip
-        addBox(gInt, 'solid', rx - 0.84, 3.68, rz, 0.12, 0.30, 1.55, [0.14, 0.18, 0.24]);
-        addBox(gInt, 'solid', rx - 0.88, 3.68, rz, 0.05, 0.10, 1.35, [0.00, 0.96, 1.00], { emissive: 1.0 });
+        addBox(gInt, 'solid', rx - 0.84, 3.68, rz, 0.10, 0.24, 1.55, [0.14, 0.18, 0.24]);
+        addBox(gInt, 'solid', rx - 0.89, 3.68, rz, 0.03, 0.04, 1.35, [0.00, 0.90, 0.96], { emissive: 0.85 });
       }
       if (hw.zfsNas) {
-        // 24-Bay Enterprise NVMe ZFS Storage Array with Emerald Drive Activity LEDs
-        addBox(gInt, 'solid', rx - 0.84, 2.55, rz, 0.10, 0.88, 1.55, [0.16, 0.19, 0.24]);
-        addBox(gInt, 'solid', rx - 0.88, 2.55, rz, 0.05, 0.45, 1.35, [0.00, 0.90, 0.48], { emissive: 0.92 });
+        addBox(gInt, 'serverFront', rx - 0.84, 2.55, rz, 0.08, 0.76, 1.56, [0.88, 0.94, 0.96], { uvStretch: true });
+        addBox(gInt, 'solid', rx - 0.89, 2.86, rz + 0.62, 0.03, 0.04, 0.06, [0.00, 0.92, 0.50], { emissive: 0.90 });
       }
       if (hw.subpanel240v) {
         // Wall-Mounted 240V / 3-Phase Electrical Sub-Panel on East HQ Wall

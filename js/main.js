@@ -1865,15 +1865,22 @@ function frame(now) {
     gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA); gl.depthMask(false);
     const inSewerNow = camMode === 'fps' && player.footY < -6.8;
     if (activeWaypoint) {
-      const bv = [], hex = (activeWaypoint.color || '#00f2fe').replace('#','');
-      const bc = [parseInt(hex.slice(0,2),16)/255, parseInt(hex.slice(2,4),16)/255, parseInt(hex.slice(4,6),16)/255];
-      const wy = Number.isFinite(activeWaypoint.y) ? activeWaypoint.y : 0.2;
-      if (!inSewerNow) addCylinder({ solid: bv }, 'solid', activeWaypoint.x, wy + 120, activeWaypoint.z, 0.85, 0.85, 240, 8, bc, 0.95);
-      // Pulsing 3D glowing chevron/ring right at the exact destination height (works indoors & in B2 Sewers!)
-      const pulseR = 1.05 + Math.sin(timeSec * 4.5) * 0.22;
-      addCylinder({ solid: bv }, 'solid', activeWaypoint.x, wy + 0.18, activeWaypoint.z, pulseR, pulseR, 0.14, 14, bc, 1.0);
-      addBox({ solid: bv }, 'solid', activeWaypoint.x, wy + 2.0 + Math.sin(timeSec * 3.8) * 0.24, activeWaypoint.z, 0.45, 0.45, 0.45, bc, { rotY: timeSec * 2.2, emissive: 1.0 });
-      drawDynamic(dynBuf, bv, TEX.solid, 0.28);
+      const wpDist = Math.hypot(player.x - activeWaypoint.x, player.z - activeWaypoint.z);
+      if (wpDist > 10.0) {
+        const bv = [], hex = (activeWaypoint.color || '#00f2fe').replace('#','');
+        const bc = [parseInt(hex.slice(0,2),16)/255, parseInt(hex.slice(2,4),16)/255, parseInt(hex.slice(4,6),16)/255];
+        const wy = Number.isFinite(activeWaypoint.y) ? activeWaypoint.y : 0.2;
+        if (!inSewerNow && wpDist > 26.0) {
+          addCylinder({ solid: bv }, 'solid', activeWaypoint.x, wy + 120, activeWaypoint.z, 0.85, 0.85, 240, 8, bc, 0.95);
+        }
+        // Pulsing 3D glowing chevron/ring right at the exact destination height (fades cleanly before spearing statues/monuments!)
+        const pulseR = 1.05 + Math.sin(timeSec * 4.5) * 0.22;
+        addCylinder({ solid: bv }, 'solid', activeWaypoint.x, wy + 0.18, activeWaypoint.z, pulseR, pulseR, 0.14, 14, bc, 1.0);
+        if (wpDist > 18.0) {
+          addBox({ solid: bv }, 'solid', activeWaypoint.x, wy + 2.0 + Math.sin(timeSec * 3.8) * 0.24, activeWaypoint.z, 0.45, 0.45, 0.45, bc, { rotY: timeSec * 2.2, emissive: 1.0 });
+        }
+        drawDynamic(dynBuf, bv, TEX.solid, 0.28);
+      }
     }
     const sv = [], svG = { solid: sv };
     const steamVents = inSewerNow
