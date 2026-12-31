@@ -5,6 +5,16 @@ For plain-English instructions on how to tweak any visual or gameplay setting ad
 
 ---
 
+## Step 86 — WebGL1 60-FPS Dynamic/Underground Culling, Buffer State Caching & Live Perf Telemetry HUD (`?v=110`)
+- **What changed:**
+  - **WebGL1 Buffer & Attrib Pointer Caching (`js/graphics.js`):** Extended `bindDraw()` and `drawDynamic()` with `_lastBoundBuf` and `_lastAttribBuf` caching (invalidated cleanly on `resetMainDrawState()` & `uploadGroup()`) to skip redundant `gl.bindBuffer()` and 5× `gl.vertexAttribPointer()` calls across consecutive dynamic passes.
+  - **Zero-GC Persistent Dynamic Vertex Arrays (`js/main.js`):** Replaced per-frame temporary array allocations (`dyn`, `cargoBodyVerts`, `tv`, `bv`, `sv`, `evSmokeV`, `evBeamV`) with reusable module-level scratch arrays reset via `.length = 0`.
+  - **Distance & Underground Culling Across All Step 85 High-Poly Props (`js/main.js`):** Added safe distance/floor culling to the Fed Reserve Vault Door & laser grid, Trinity Church & HQ Auto-Turrets, HQ 1F Modular Battery Bank & LGF Generator (culled outside HQ 1F/2F), HBHF sensor, 16F Chinook Crate, HQ AI Core, 4F QIIQ LEDs, ConEd & B2 Sewer Heavy-Fuse Switchgear, ConEd & Fulton Elite Crates, Floating Pickups, Cargo Crates, World Events, Sleeping Bag, 3D Stock Tickers, and Street Steam Vents — plus skipped surface-only `procDraws`, `geoState.draws`, `shellDraws`, `QuantHQSystem.draws*`, and `rustDraws` while deep inside sealed B2 Sewers (`bgSewer`).
+  - **Live Click-to-Toggle WebGL1 Perf Telemetry HUD (`js/graphics.js`, `js/main.js`, `styles.css`):** Added `PERF_STATS` tracking live Draw Calls (`DC`), dynamic uploaded vertices (`dynV`), and EMA CPU frame time (`ms`); clicking `#perf-badge` toggles Compact vs. Detailed telemetry (persisted in `localStorage`); and fixed the `4F QIIQ` floor label (previously displaying `BRIDGE` above `Y=12m`).
+- **Files touched:** `js/graphics.js`, `js/main.js`, `styles.css`, `index.html` (`?v=110`), `CHANGELOG.md`, `PROJECT_STATUS.md`, `TODO.md`.
+
+---
+
 ## Step 85 — Volumetric Billboard Steam/Smoke (`TEX.steamPuff`), Sculpted Dynamic/Underground Props & Review Polish (`?v=106–?v=109`)
 - **What changed:**
   - **Volumetric Billboard Steam & Smoke (`js/graphics.js`, `js/main.js`):** Added `256×256` RGBA feathered multi-lobe cloud sprite `TEX.steamPuff`, updated `FS_SRC` output alpha to `uAlpha * tex.a`, and replaced blocky rotating steam/smoke cubes across ConEd street vents, B2 Sewers, Supply Signals, Airdrops, and Satellite wrecks with camera-aligned `pushCloudPuff()` billboards (including vertical-look `rLen < 1e-4` collapse guard).

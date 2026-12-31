@@ -690,6 +690,7 @@ function drawSkyDome(camPos, camTgt, preset, timeSec) {
   gl.uniform1f(skyLoc.uNightFactor, preset.night);
   gl.uniform1f(skyLoc.uTime, timeSec);
   gl.drawArrays(gl.TRIANGLES, 0, 6);
+  PERF_STATS.drawCalls++;
   gl.disableVertexAttribArray(skyLoc.aQuad);
   gl.depthMask(true);
   resetMainDrawState();
@@ -1046,6 +1047,7 @@ function drawRustOcean(vp, camPos, preset, timeSec) {
   gl.uniform1f(oceanLoc.uNightFactor, preset.night);
   gl.uniform1f(oceanLoc.uTime, timeSec);
   gl.drawArrays(gl.TRIANGLES, 0, oceanVertCount);
+  PERF_STATS.drawCalls++;
 
   if (oceanLoc.aOceanXZ >= 0) gl.disableVertexAttribArray(oceanLoc.aOceanXZ);
   if (oceanLoc.aShoreDist >= 0) gl.disableVertexAttribArray(oceanLoc.aShoreDist);
@@ -3183,18 +3185,33 @@ function uploadGroup(group, addToBase = true) {
     if (addToBase) totalTris += arr.length / 36;
     draws.push({ tex: TEX[mat], buf, count: arr.length / 12 });
   }
+  _lastBoundBuf = null;
   return draws;
 }
 
-// Step 61 (Nano Banana Optimization): WebGL1 State Caching & Zero-GC Reusable Dynamic Scratch Buffer
+// Step 61 + 86 (Nano Banana Optimization): WebGL1 State Caching, Zero-GC Dynamic Scratch Buffer & Perf Telemetry
 let _mainAttribsEnabled = false;
+let _lastBoundBuf = null;
+let _lastAttribBuf = null;
 let _lastBoundTex = null;
 let _lastBoundAlpha = -1;
 let _dynScratch = new Float32Array(32768);
 let _dynGpuCapacity = 0;
 
+const PERF_STATS = {
+  drawCalls: 0,
+  dynVerts: 0,
+  dynUploads: 0,
+  frameMs: 0,
+  detailed: false,
+  reset() { this.drawCalls = 0; this.dynVerts = 0; this.dynUploads = 0; }
+};
+try { PERF_STATS.detailed = localStorage.getItem('qi_perf_detailed') === '1'; } catch (_) {}
+
 function resetMainDrawState() {
   _mainAttribsEnabled = false;
+  _lastBoundBuf = null;
+  _lastAttribBuf = null;
   _lastBoundTex = null;
   _lastBoundAlpha = -1;
 }
@@ -3204,8 +3221,8 @@ function bindDraw(buf, tex, count, alpha = 1.0) {
     gl.bindTexture(gl.TEXTURE_2D, tex);
     _lastBoundTex = tex;
   }
-  gl.bindBuffer(gl.ARRAY_BUFFER, buf);
-  if (!_mainAttribsEnabled) {
+  const needAttribs = !_mainAttribsEnabled;
+  if (needAttribs) {
     gl.enableVertexAttribArray(loc.aPos);
     gl.enableVertexAttribArray(loc.aNorm);
     gl.enableVertexAttribArray(loc.aUV);
@@ -3213,16 +3230,24 @@ function bindDraw(buf, tex, count, alpha = 1.0) {
     gl.enableVertexAttribArray(loc.aEmissive);
     _mainAttribsEnabled = true;
   }
-  gl.vertexAttribPointer(loc.aPos, 3, gl.FLOAT, false, 48, 0);
-  gl.vertexAttribPointer(loc.aNorm, 3, gl.FLOAT, false, 48, 12);
-  gl.vertexAttribPointer(loc.aUV, 2, gl.FLOAT, false, 48, 24);
-  gl.vertexAttribPointer(loc.aCol, 3, gl.FLOAT, false, 48, 32);
-  gl.vertexAttribPointer(loc.aEmissive, 1, gl.FLOAT, false, 48, 44);
+  if (buf !== _lastBoundBuf) {
+    gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+    _lastBoundBuf = buf;
+  }
+  if (buf !== _lastAttribBuf || needAttribs) {
+    gl.vertexAttribPointer(loc.aPos, 3, gl.FLOAT, false, 48, 0);
+    gl.vertexAttribPointer(loc.aNorm, 3, gl.FLOAT, false, 48, 12);
+    gl.vertexAttribPointer(loc.aUV, 2, gl.FLOAT, false, 48, 24);
+    gl.vertexAttribPointer(loc.aCol, 3, gl.FLOAT, false, 48, 32);
+    gl.vertexAttribPointer(loc.aEmissive, 1, gl.FLOAT, false, 48, 44);
+    _lastAttribBuf = buf;
+  }
   if (alpha !== _lastBoundAlpha) {
     gl.uniform1f(loc.uAlpha, alpha);
     _lastBoundAlpha = alpha;
   }
   gl.drawArrays(gl.TRIANGLES, 0, count);
+  PERF_STATS.drawCalls++;
 }
 
 // Zero-GC Dynamic Upload Helper (reuses _dynScratch & gl.bufferSubData to avoid 600+/sec Float32Array allocations!)
@@ -3235,14 +3260,20 @@ function drawDynamic(buf, arr, tex, alpha = 1.0) {
     _dynScratch = new Float32Array(nextCap);
   }
   for (let i = 0; i < n; i++) _dynScratch[i] = arr[i];
-  gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+  if (buf !== _lastBoundBuf) {
+    gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+    _lastBoundBuf = buf;
+  }
   if (n > _dynGpuCapacity) {
     _dynGpuCapacity = _dynScratch.length;
     gl.bufferData(gl.ARRAY_BUFFER, _dynScratch, gl.DYNAMIC_DRAW);
   } else {
     gl.bufferSubData(gl.ARRAY_BUFFER, 0, _dynScratch.subarray(0, n));
   }
-  bindDraw(buf, tex, n / 12, alpha);
+  const verts = n / 12;
+  PERF_STATS.dynUploads++;
+  PERF_STATS.dynVerts += verts;
+  bindDraw(buf, tex, verts, alpha);
 }
 
 // =========================================================================
