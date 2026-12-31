@@ -555,7 +555,7 @@ const FS_SRC = `
     vec3 fCol = mix(mix(atmFogCol, vec3(0.05, 0.07, 0.09), isSubway), vec3(0.03, 0.055, 0.048), isSewer);
     float hFade = mix(mix(1.0, 0.74, smoothstep(10.0, 115.0, max(0.0, vWorldPos.y))), 1.0, isUnderground);
     float fogF = 1.0 - exp(-pow(dist * fDens * hFade, 1.55));
-    gl_FragColor = vec4(mix(lit, fCol, clamp(fogF, 0.0, 1.0)), uAlpha);
+    gl_FragColor = vec4(mix(lit, fCol, clamp(fogF, 0.0, 1.0)), uAlpha * tex.a);
   }
 `;
 
@@ -2467,6 +2467,31 @@ function buildTextures() {
     x.fillText('QI // WORKSTATION', 128, 484);
     out.pcFront = makeTex(c, true);
   }
+  // Soft Volumetric Steam & Smoke Billboard Puff Sprite (256x256 RGBA w/ feathered multi-lobe cloud alpha — zero blocky cubes!)
+  {
+    const c = document.createElement('canvas'); c.width = 256; c.height = 256; const g = c.getContext('2d');
+    g.clearRect(0, 0, 256, 256);
+    const lobes = [
+      [128, 128, 114, 0.42],
+      [102, 116,  76, 0.34],
+      [156, 122,  74, 0.32],
+      [124,  94,  68, 0.30],
+      [134, 158,  72, 0.28],
+      [ 92, 148,  58, 0.24],
+      [164, 148,  56, 0.22],
+      [128, 126,  46, 0.32]
+    ];
+    for (const [lx, ly, lr, a] of lobes) {
+      const rg = g.createRadialGradient(lx, ly, lr * 0.06, lx, ly, lr);
+      rg.addColorStop(0.0, `rgba(255,255,255,${a})`);
+      rg.addColorStop(0.45, `rgba(255,255,255,${(a * 0.58).toFixed(3)})`);
+      rg.addColorStop(0.78, `rgba(255,255,255,${(a * 0.16).toFixed(3)})`);
+      rg.addColorStop(1.0, 'rgba(255,255,255,0)');
+      g.fillStyle = rg;
+      g.beginPath(); g.arc(lx, ly, lr, 0, Math.PI * 2); g.fill();
+    }
+    out.steamPuff = makeTex(c, true);
+  }
   return out;
 }
 let tickerCanvas = null;
@@ -3022,9 +3047,39 @@ function addPickup(kind, x, y, z, label) {
 
 // Build a Rust-style Recycler prop (industrial yellow/rust grinder machine)
 function addRecyclerModel(x, y, z) {
-  addBox(baseWorld, 'solid', x, y + 0.9, z, 2.2, 1.8, 1.5, [0.68, 0.50, 0.16], { collide: true });
-  addBox(baseWorld, 'solid', x, y + 1.9, z, 1.5, 0.4, 1.0, [0.24, 0.27, 0.30]);
-  addBox(baseWorld, 'solid', x + 0.8, y + 1.35, z + 0.78, 0.35, 0.25, 0.08, [0.25, 0.95, 0.42], { emissive: 0.95 });
+  const yel = [0.76, 0.56, 0.14], steel = [0.22, 0.25, 0.29], darkSt = [0.11, 0.13, 0.16], alum = [0.54, 0.58, 0.64];
+  // Grounded shadow pad + 4 heavy H-beam rubber-footed skid pads
+  addBox(baseWorld, 'solid', x, y + 0.014, z, 2.55, 0.02, 1.85, [0.05, 0.06, 0.08]);
+  for (const lx of [-0.96, 0.96]) for (const lz of [-0.62, 0.62]) {
+    addBox(baseWorld, 'solid', x + lx, y + 0.12, z + lz, 0.22, 0.22, 0.22, darkSt);
+  }
+  // Main heavy welded industrial shredder cabinet + corner steel reinforcement ribs & hazard bumper rail
+  addBox(baseWorld, 'solid', x, y + 0.92, z, 2.12, 1.38, 1.42, yel, { collide: true });
+  for (const cx of [-1.04, 1.04]) for (const cz of [-0.69, 0.69]) {
+    addBox(baseWorld, 'solid', x + cx, y + 0.92, z + cz, 0.10, 1.44, 0.10, steel);
+  }
+  addBox(baseWorld, 'solid', x, y + 0.24, z, 2.24, 0.10, 1.52, steel);
+  // Tapered Top Intake Hopper Funnel w/ Recessed Dark Shredder Cavity & Twin Steel Grinding Rollers!
+  addBox(baseWorld, 'solid', x - 0.14, y + 1.66, z, 1.56, 0.14, 1.12, darkSt); // Recessed shredder pit
+  addLimbSegment(baseWorld, 'solid', [x - 0.78, y + 1.69, z - 0.18], [x + 0.50, y + 1.69, z - 0.18], 0.12, 0.12, 8, alum); // Roller 1
+  addLimbSegment(baseWorld, 'solid', [x - 0.78, y + 1.69, z + 0.18], [x + 0.50, y + 1.69, z + 0.18], 0.12, 0.12, 8, alum); // Roller 2
+  addBox(baseWorld, 'solid', x - 0.14, y + 1.88, z - 0.56, 1.62, 0.42, 0.08, steel); // North hopper wall
+  addBox(baseWorld, 'solid', x - 0.14, y + 1.88, z + 0.56, 1.62, 0.42, 0.08, steel); // South hopper wall
+  addBox(baseWorld, 'solid', x - 0.92, y + 1.88, z, 0.08, 0.42, 1.18, steel);        // West hopper wall
+  addBox(baseWorld, 'solid', x + 0.64, y + 1.88, z, 0.08, 0.42, 1.18, steel);        // East hopper wall
+  addBox(baseWorld, 'solid', x - 0.14, y + 2.09, z, 1.72, 0.06, 1.24, [0.92, 0.72, 0.14]); // Safety yellow hopper rim
+  // Side Cylindrical Electric Drive Motor + Cooling Fins & Vertical Belt Guard Housing (West side)
+  addLimbSegment(baseWorld, 'solid', [x - 1.38, y + 0.78, z], [x - 1.04, y + 0.78, z], 0.24, 0.24, 10, [0.18, 0.26, 0.34]);
+  addBox(baseWorld, 'solid', x - 1.10, y + 1.15, z, 0.14, 0.78, 0.38, steel); // Drive belt guard
+  // Front Output Scrap Dispenser Chute & Hinged Steel Flap (Left Front)
+  addBox(baseWorld, 'solid', x - 0.36, y + 0.66, z + 0.74, 0.88, 0.44, 0.18, darkSt);
+  addBox(baseWorld, 'solid', x - 0.36, y + 0.44, z + 0.86, 0.84, 0.06, 0.26, alum); // Sloped output tray
+  addBox(baseWorld, 'solid', x - 0.36, y + 0.86, z + 0.80, 0.80, 0.08, 0.06, steel); // Flap hinge
+  // Front Electrical Control Box w/ E-Stop Red Button, Green RUN Indicator & Side Steel Conduit (Right Front)
+  addBox(baseWorld, 'solid', x + 0.70, y + 1.18, z + 0.74, 0.48, 0.56, 0.12, darkSt);
+  addBox(baseWorld, 'solid', x + 0.70, y + 1.34, z + 0.81, 0.28, 0.10, 0.03, [0.16, 0.96, 0.44], { emissive: 0.92 }); // Active RUN lamp
+  addCylinder(baseWorld, 'solid', x + 0.58, y + 1.08, z + 0.82, 0.045, 0.045, 0.06, 8, [0.88, 0.16, 0.14]); // Red E-Stop button
+  addBox(baseWorld, 'solid', x + 0.80, y + 1.08, z + 0.81, 0.08, 0.14, 0.04, alum); // Breaker toggle
 }
 
 

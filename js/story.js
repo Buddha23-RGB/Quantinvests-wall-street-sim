@@ -107,7 +107,7 @@ function getInteractable() {
   // Immediate direct crosshair raycast on HQ Personal AI Hardware always wins
   const inspHit = (typeof QuantHQSystem !== 'undefined') ? QuantHQSystem.inspectedPart : null;
   if (inspHit && inspHit.part) {
-    return { type: 'hw-lab-tier', tier: inspHit.part.tier, part: inspHit.part, label: `INSPECT / UPGRADE ${inspHit.part.name.toUpperCase()} (TIER ${inspHit.part.tier} LAB) [E]` };
+    return { type: 'hw-lab-tier', tier: inspHit.part.tier, part: inspHit.part, label: `INSPECT / UPGRADE ${inspHit.part.name.toUpperCase()} (TIER ${inspHit.part.tier} LAB)` };
   }
 
   let best = null, bestScore = Infinity;
@@ -142,9 +142,9 @@ function getInteractable() {
     }
   }
 
-  // 2. B1 Subway Electric Fuse Breaker Box (X=-6, Z=-17.3, Y=-5.8 ONLY — never triggers from B2 Sewer!)
-  if (Math.hypot(px - (-6.0), pz - (-16.6)) < 3.2 && py < -3.0 && py > -7.5) {
-    consider(-6.0, -17.3, 0.65, {
+  // 2. B1 Subway Electric Fuse Breaker Box (X=-3.6, Z=-17.3, Y=-5.8 ONLY — never triggers from B2 Sewer!)
+  if (Math.hypot(px - (-3.6), pz - (-16.6)) < 3.2 && py < -3.0 && py > -7.5) {
+    consider(-3.6, -17.3, 0.65, {
       type: 'breaker',
       label: ms.powerTimer > 0
         ? `EXTEND NYSE POWER (${Math.ceil(ms.powerTimer)}s LEFT)`
@@ -215,7 +215,7 @@ function getInteractable() {
     consider(50.2, 63.6, 0.45, { type: 'hw-lab-tier', tier: 3, label: `OPEN 42U RACK & DATACENTER HARDWARE LAB (${hs.installedCount}/${hs.totalCount} PARTS)` });
   }
   if (Math.hypot(px - 32.15, pz - 63.4) < 3.6 && Math.abs(py - 0.5) < 2.0) {
-    consider(32.32, 64.05, 0.58, { type: 'companion-dock', label: 'OPEN AI COMPANION iPAD DESK DOCK (FOUNDER\'S DESK) [E]' });
+    consider(32.32, 64.05, 0.58, { type: 'companion-dock', label: 'OPEN AI COMPANION iPAD DESK DOCK (FOUNDER\'S DESK)' });
   }
   if (Math.hypot(px - 40.0, pz - 61.4) < 5.2 && Math.abs(py - 0.5) < 2.2) {
     consider(40.0, 61.4, 0.35, { type: 'pipeline-wall', label: 'ENTER QUANTINVESTS 2D / 3D PIPELINE MAP SCREEN [P]' });
@@ -223,52 +223,52 @@ function getInteractable() {
 
   // 10B-2. QuantInvests HQ 1F <-> 3F <-> 4F Express Glass Elevator, 3F Linux Floor & 4F QIIQ Mining Floor!
   if (Math.hypot(px - 33.8, pz - 45.6) < 3.0 && Math.abs(py - 0.5) < 2.0) {
-    consider(33.8, 45.6, 0.45, { type: 'hq-elev-up', label: 'RIDE EXPRESS ELEVATOR UP → 3F LINUX ENGINEERING FLOOR [E]' });
+    consider(33.8, 45.6, 0.45, { type: 'hq-elev-up', label: 'RIDE EXPRESS ELEVATOR UP → 3F LINUX ENGINEERING FLOOR' });
   }
   if (Math.hypot(px - 33.8, pz - 45.6) < 3.0 && Math.abs(py - 9.0) < 2.2) {
-    consider(33.8, 45.6, 0.45, { type: 'hq-elev-4f', label: 'RIDE EXPRESS ELEVATOR UP → 4F QIIQ MINING FLOOR [E]' });
+    consider(33.8, 45.6, 0.45, { type: 'hq-elev-4f', label: 'RIDE EXPRESS ELEVATOR UP → 4F QIIQ MINING FLOOR' });
   }
   if (Math.hypot(px - 33.8, pz - 45.6) < 3.0 && Math.abs(py - 14.0) < 2.2) {
-    consider(33.8, 45.6, 0.45, { type: 'hq-elev-down', label: 'RIDE EXPRESS ELEVATOR DOWN → 1F HQ TRADING FLOOR [E]' });
+    consider(33.8, 45.6, 0.45, { type: 'hq-elev-down', label: 'RIDE EXPRESS ELEVATOR DOWN → 1F HQ TRADING FLOOR' });
   }
   if (py >= 7.8 && py < 12.6) {
     if (Math.hypot(px - 40.0, pz - 52.0) < 3.8) {
-      consider(40.0, 52.0, 0.65, { type: 'eng-hub', label: 'OPEN 3F LINUX ENGINEERING TERMINAL & TASKS [E]' });
+      consider(40.0, 52.0, 0.65, { type: 'eng-hub', label: 'OPEN 3F LINUX ENGINEERING TERMINAL & TASKS' });
     }
     if (Math.hypot(px - 40.0, pz - 61.8) < 3.8) {
-      consider(40.0, 61.8, 0.65, { type: 'eng-fs', label: 'EXPLORE LINUX ROOT (/) FILE SYSTEM ARCHITECTURE [E]' });
+      consider(40.0, 61.8, 0.65, { type: 'eng-fs', label: 'EXPLORE LINUX ROOT (/) FILE SYSTEM ARCHITECTURE' });
     }
     if (Math.hypot(px - 33.4, pz - 55.5) < 3.8) {
-      consider(33.4, 55.5, 0.60, { type: 'eng-bash', label: 'LAUNCH 3F BASH COMMAND-LINE WORKBENCH [E]' });
+      consider(33.4, 55.5, 0.60, { type: 'eng-bash', label: 'LAUNCH 3F BASH COMMAND-LINE WORKBENCH' });
     }
     if (Math.hypot(px - 45.3, pz - 56.5) < 3.8) {
-      consider(45.3, 56.5, 0.60, { type: 'eng-ops', label: 'OPEN 3F LINUX PRODUCTION OPS & 20-COMMAND GUIDE [E]' });
+      consider(45.3, 56.5, 0.60, { type: 'eng-ops', label: 'OPEN 3F LINUX PRODUCTION OPS & 20-COMMAND GUIDE' });
     }
   }
   // 10B-3. 4F QIIQ (QuantInvests IQ) Mining Floor Consoles & Hero 3D Sculpture (Y = 14.0m)
   if (py >= 12.6 && py < 19.5 && px > 26.8 && px < 53.2 && pz > 42.8 && pz < 67.2) {
     if (Math.hypot(px - 40.0, pz - 49.8) < 3.6) {
-      consider(40.0, 49.8, 0.72, { type: 'qiiq-hub', label: 'OPEN QIIQ MINING & POWER ALLOCATION TERMINAL [E]' });
+      consider(40.0, 49.8, 0.72, { type: 'qiiq-hub', label: 'OPEN QIIQ MINING & POWER ALLOCATION TERMINAL' });
     }
     if (Math.hypot(px - 40.0, pz - 61.4) < 4.2) {
-      consider(40.0, 61.4, 0.78, { type: 'qiiq-forge', label: 'OPEN 4F ESD SERVER CONSTRUCTION WORKBENCH & RIG FORGE [E]' });
+      consider(40.0, 61.4, 0.78, { type: 'qiiq-forge', label: 'OPEN 4F ESD SERVER CONSTRUCTION WORKBENCH & RIG FORGE' });
     }
     if (Math.hypot(px - 40.0, pz - 54.2) < 3.8) {
-      consider(40.0, 54.2, 0.60, { type: 'qiiq-statue', label: 'PULSE 3D QIIQ SCULPTURE (+CALIBRATION HASH BURST) [E]' });
+      consider(40.0, 54.2, 0.60, { type: 'qiiq-statue', label: 'PULSE 3D QIIQ SCULPTURE (+CALIBRATION HASH BURST)' });
     }
   }
 
   // 10C. Café Bellini — Mobster Espresso Counter, Don Sal Back-Room Boss & Vinny Sidewalk Lookout
   if (Math.hypot(px - (-29.0), pz - 53.0) < 3.6 && Math.abs(py - 0.4) < 1.8) {
-    consider(-29.0, 53.0, 0.55, { type: 'cafe-barista', label: 'TALK TO MARCO — ORDER DOUBLE ESPRESSO & RUMORS [E]' });
+    consider(-29.0, 53.0, 0.55, { type: 'cafe-barista', label: 'TALK TO MARCO — ORDER DOUBLE ESPRESSO & RUMORS' });
   }
   if (Math.hypot(px - (-40.6), pz - 56.0) < 4.2 && Math.abs(py - 0.4) < 1.8) {
-    consider(-40.6, 56.0, 0.55, { type: 'cafe-don', label: 'SPEAK WITH DON SALVATORE BELLINI (BACK-ROOM STORY) [E]' });
+    consider(-40.6, 56.0, 0.55, { type: 'cafe-don', label: 'SPEAK WITH DON SALVATORE BELLINI (BACK-ROOM STORY)' });
   }
   if (typeof NPCSystem !== 'undefined' && NPCSystem.mobsters) {
     const vinny = NPCSystem.mobsters.find(m => m.id === 'mob_vinny');
     if (vinny && Math.hypot(px - vinny.x, pz - vinny.z) < 3.6 && Math.abs(py - vinny.y) < 1.8) {
-      consider(vinny.x, vinny.z, 0.55, { type: 'cafe-vinny', label: 'TALK TO VINNY "TWO-TICKS" MORETTI (STREET INTEL) [E]' });
+      consider(vinny.x, vinny.z, 0.55, { type: 'cafe-vinny', label: 'TALK TO VINNY "TWO-TICKS" MORETTI (STREET INTEL)' });
     }
   }
 
@@ -282,19 +282,20 @@ function getInteractable() {
 
   // 10D-2. Brooklyn DUMBO Empire Stores Loft Espresso Bar & Express Roof Elevator (Y=0.24 <-> Roof Helipad Y=22.4)
   if (Math.hypot(px - 490.5, pz - (-182.6)) < 3.8 && Math.abs(py - 0.24) < 2.2) {
-    consider(490.5, -182.6, 0.55, { type: 'dumbo-cafe', label: 'DUMBO ROASTERS — DRINK ARTISAN ESPRESSO (+20 HP, WARMTH, CAL/H2O) [E]' });
+    consider(490.5, -182.6, 0.55, { type: 'dumbo-cafe', label: 'DUMBO ROASTERS — DRINK ARTISAN ESPRESSO (+20 HP, WARMTH, CAL/H2O)' });
   }
   if (Math.hypot(px - 502.5, pz - (-177.5)) < 3.6 && Math.abs(py - 0.24) < 2.2) {
-    consider(502.5, -177.5, 0.55, { type: 'dumbo-elev-up', label: 'RIDE EXPRESS ELEVATOR UP → DUMBO ROOF HELIPAD (MINICOPTER) [E]' });
+    consider(502.5, -177.5, 0.55, { type: 'dumbo-elev-up', label: 'RIDE EXPRESS ELEVATOR UP → DUMBO ROOF HELIPAD (MINICOPTER)' });
   }
   if (Math.hypot(px - 502.5, pz - (-177.5)) < 3.6 && py > 20.0 && py < 25.0) {
-    consider(502.5, -177.5, 0.55, { type: 'dumbo-elev-down', label: 'RIDE EXPRESS ELEVATOR DOWN → DUMBO EMPIRE STORES LOFT [E]' });
+    consider(502.5, -177.5, 0.55, { type: 'dumbo-elev-down', label: 'RIDE EXPRESS ELEVATOR DOWN → DUMBO EMPIRE STORES LOFT' });
   }
 
   // 10E. Lower Manhattan B2 Sewer Network — 9 Cross-District Manholes, Cellar Hatch, Subway Bypass & Sub-Basements!
   if (typeof SEWER_ACCESS !== 'undefined') {
     for (const acc of SEWER_ACCESS) {
-      if (Math.hypot(px - acc.above.x, pz - acc.above.z) < 2.8 && Math.abs(py - acc.above.y) < 1.9) {
+      const aboveRange = acc.id === 'outfall_harbor' ? 3.4 : 2.8;
+      if (Math.hypot(px - acc.above.x, pz - acc.above.z) < aboveRange && Math.abs(py - acc.above.y) < 1.9) {
         consider(acc.above.x, acc.above.z, 0.30, { type: 'sewer-down', acc, label: acc.downLabel });
       }
       if (py < -7.2 && Math.hypot(px - acc.below.x, pz - acc.below.z) < 3.2) {
@@ -324,16 +325,16 @@ function getInteractable() {
 
   // 11B. Subway Fast-Travel Kiosk & MTA Station Agent Token Booth (B1 ONLY: Y = -5.8!)
   if (py < -3.0 && py > -7.5) {
-    if (Math.hypot(px - 6.0, pz - (-11.0)) < 3.4) consider(6.0, -11.0, 0.15, { type: 'subway', label: 'OPEN MTA 4/5 EXPRESS DESTINATION PICKER [E]' });
-    if (Math.hypot(px - 11.2, pz - (-13.2)) < 3.4) consider(11.2, -13.2, 0.15, { type: 'subway', label: 'OPEN MTA 4/5 EXPRESS DESTINATION PICKER [E]' });
+    if (Math.hypot(px - 6.0, pz - (-11.0)) < 3.4) consider(6.0, -11.0, 0.15, { type: 'subway', label: 'OPEN MTA 4/5 EXPRESS DESTINATION PICKER' });
+    if (Math.hypot(px - 11.2, pz - (-13.2)) < 3.4) consider(11.2, -13.2, 0.15, { type: 'subway', label: 'OPEN MTA 4/5 EXPRESS DESTINATION PICKER' });
   }
 
   // 11C. Interactive B1 4/5 Express Subway Train Boarding along Platform Edge (B1 ONLY: Y = -5.8!)
   if (py < -3.5 && py > -7.5 && pz >= 1.5 && pz <= 5.8 && px >= -24 && px <= 22) {
     const tr = window.subwayTrainState || { atPlatform: false };
     consider(px, 8.5, 0.12, tr.atPlatform
-      ? { type: 'board-train', label: 'BOARD 4/5 EXPRESS DOORS OPEN — CHOOSE DESTINATION [E]' }
-      : { type: 'board-train-wait', label: '4/5 EXPRESS APPROACHING — CHOOSE DESTINATION [E]' });
+      ? { type: 'board-train', label: 'BOARD 4/5 EXPRESS DOORS OPEN — CHOOSE DESTINATION' }
+      : { type: 'board-train-wait', label: '4/5 EXPRESS APPROACHING — CHOOSE DESTINATION' });
   }
 
   // 12. Dynamic Rust World Event Crates
@@ -616,7 +617,7 @@ function doInteract() {
     if (typeof MarketEventSystem !== 'undefined') MarketEventSystem.recordAction('loot_crate');
   } else if (t.type === 'we-airdrop' || t.type === 'we-sat' || t.type === 'we-cargo-crate' || t.type === 'we-cargo-locked') {
     if (typeof WorldEventSystem !== 'undefined') WorldEventSystem.interact(t);
-  } else if (t.type === 'pg-coned-box' || t.type === 'pg-sewer-box' || t.type === 'pg-coned-crate' || t.type === 'pg-fulton-crate') {
+  } else if (t.type === 'pg-coned-box' || t.type === 'pg-sewer-box' || t.type === 'pg-coned-crate' || t.type === 'pg-fulton-crate' || t.type === 'pg-hq-battery') {
     if (typeof PowerGridSystem !== 'undefined') PowerGridSystem.interact(t);
   } else if (t.type === 'inspect-agent' && t.agent) {
     const ag = t.agent;
@@ -2671,7 +2672,7 @@ const BriefcaseSystem = {
       desc: 'Standard Rust Electric Fuse. Insert it into the B1 Wall St Subway Breaker Box [E] to energize NYSE Card Readers and the 11 Wall St Service Elevator for 120 seconds, or craft your 2400W PSU in HQ.',
       where: 'Stored in Briefcase • Insert at B1 Wall St Subway Breaker Box (Y = -5.8m)',
       actions: [
-        { lbl: '📍 Pin B1 NYSE Fuse Breaker', style: 'border-color:#ffc83d;color:#fef3c7;', fn: () => { activeWaypoint = { x: -6.0, y: -5.8, z: -17.3, name: 'B1 FUSE BREAKER', color: '#ffc83d' }; toggleBriefcaseModal(false); showToast('📍 Pinned B1 Wall St Subway Fuse Breaker (1 floor underground)!'); } },
+        { lbl: '📍 Pin B1 NYSE Fuse Breaker', style: 'border-color:#ffc83d;color:#fef3c7;', fn: () => { activeWaypoint = { x: -3.6, y: -5.8, z: -17.3, name: 'B1 FUSE BREAKER', color: '#ffc83d' }; toggleBriefcaseModal(false); showToast('📍 Pinned B1 Wall St Subway Fuse Breaker (1 floor underground)!'); } },
         { lbl: '🚇 Jump to B1 Subway Breaker', fn: () => { toggleBriefcaseModal(false); const s = SPOTS.subway; if (s) { player.x = s.x; player.footY = s.y; player.smoothFootY = s.y; player.z = s.z; snapPlayerHeading(s.yaw, s.pitch); setMode('fps'); showToast('🚇 Arrived at B1 Wall St Subway — face Breaker Box & press [E]!'); } } }
       ]
     });
@@ -4000,7 +4001,7 @@ const StoryDialogue = {
       quote = `"Keep your voice low, pal. Right now the Wall St tape is running '${reg.name}' (${reg.aiMult.toFixed(1)}× AI multiplier), and I count ${aliveSci} Hazmat Scientists still patrolling NYSE and the Fed. If you're smart, grab the Syndicate Optical Fiber inside Don Sal's back room before you hit the Exchange."`;
       choices = [
         { lbl: '📍 Pin Waypoint: B1 Subway Fuse Breaker', col: '#f5c841', fn: () => {
-          activeWaypoint = { x: -6, y: -5.8, z: -17, name: 'B1 FUSE BREAKER', color: '#f5c841' };
+          activeWaypoint = { x: -3.6, y: -5.8, z: -17.3, name: 'B1 FUSE BREAKER', color: '#f5c841' };
           showToast('📍 VINNY PINNED: B1 SUBWAY FUSE BREAKER (1 Floor Underground — Jump "B1 Subway" or take MTA Stairs!)');
           this.close();
         }},
@@ -4177,7 +4178,7 @@ const STORY_MISSIONS = [
     achievement: 'Exchange Grid Energized',
     title: 'Descend Into B1 Subway & Restore NYSE Power',
     instruction: 'Take the green Wall St MTA Subway stairs down to B1 (-5.8m) and insert your Electric Fuse into the B1 Breaker Box [E] to power the Exchange for 300s.',
-    dest: { x: -6.0, y: -5.8, z: -16.8, name: 'B1 FUSE BREAKER BOX', color: '#f5c841' },
+    dest: { x: -3.6, y: -5.8, z: -16.8, name: 'B1 FUSE BREAKER BOX', color: '#f5c841' },
     spot: 'subway', rewardScrap: 80, rewardCash: 6000,
     check: () => MonumentSystem.powerTimer > 0 || MonumentSystem.greenOpen || MonumentSystem.blueOpen
   },
@@ -5394,6 +5395,12 @@ const PowerGridSystem = {
   },
   getInteractable(px, py, pz) {
     const hf = MonumentSystem.inv.heavyFuses || 0;
+    // 0. Inside QuantInvests HQ 1F: Rechargeable Battery Bank & LGF Backup Generator (X=28.9, Z=56.0 / 53.8)
+    if (Math.hypot(px - 28.9, pz - 55.6) < 3.8 && Math.abs(py - 0.50) < 2.0) {
+      const bat = BATTERY_SPECS[this.batteryTier] || { name: 'Battery Bank', cap: 400 };
+      const pct = Math.round(((this.batteryCharge || 0) / Math.max(1, bat.cap)) * 100);
+      return { type: 'pg-hq-battery', label: `MANAGE HQ ${bat.name.toUpperCase()} & ELECTRICITY GRID (${pct}% • ${this.genRW} rW)` };
+    }
     // 1. ConEd Substation Heavy-Fuse Breaker Console (X=73.5, Z=14.5, Y=0.24)
     if (Math.hypot(px - 73.5, pz - 14.5) < 3.6 && Math.abs(py - 0.24) < 2.2) {
       if (this.isIslandOnline()) return { type: 'pg-coned-box', label: 'CONED POWERGRID ONLINE (2/2 HEAVY FUSES — LOOT ROOMS OPEN!)' };
@@ -5426,6 +5433,13 @@ const PowerGridSystem = {
   },
   interact(t) {
     const ms = MonumentSystem;
+    if (t.type === 'pg-hq-battery') {
+      if (typeof QuantHQSystem !== 'undefined') {
+        QuantHQSystem.tab = 'power';
+        QuantHQSystem.openModal();
+      }
+      return;
+    }
     if (t.type === 'pg-coned-box') {
       if (this.isIslandOnline()) { showToast('⚡ LOWER MANHATTAN ISLAND POWERGRID ALREADY ONLINE — Loot ConEd & Fulton Powergrid Rooms!'); return; }
       if ((ms.inv.heavyFuses || 0) <= 0) { showToast('Need a HEAVY FUSE! Grab the glowing amber Heavy Fuse right in this yard, B2 Sewer, or QI HQ [B]!'); return; }

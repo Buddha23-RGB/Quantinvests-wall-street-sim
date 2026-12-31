@@ -151,7 +151,8 @@ const SEWER_ACCESS = [
   {
     id: 'outfall_harbor', cat: 'port', short: 'HARBOR OUTFALL',
     name: 'Battery Park Harbor Outfall Culvert',
-    above: { x: -35.0, y: 0.20, z: 263.0, yaw: Math.PI },
+    above: { x: -35.0, y: 0.24, z: 263.0, yaw: Math.PI },
+    aboveSpawn: { x: -35.0, y: 0.24, z: 260.6, yaw: Math.PI },
     below: { x: -35.0, y: -10.0, z: 255.2, yaw: 0.0 },
     downLabel: 'SLIP THROUGH HARBOR OUTFALL GRATE → B2 SMUGGLER CULVERT',
     upLabel: 'CLIMB OUTFALL GRATE → BATTERY PARK HARBOR & NY FERRY PIER'
@@ -444,7 +445,16 @@ function buildNYSEComplex() {
   addBox(baseWorld, 'marble', 7.8,  4.8, -11.0, 7.6, 7.2, 1.0, [0.40, 0.43, 0.46], { collide: true });
   addBox(baseWorld, 'marble', 19.5, 4.8, -11.0, 8.0, 7.2, 1.0, [0.40, 0.43, 0.46], { collide: true });
   addBox(baseWorld, 'solid',  13.5, 7.0, -11.0, 4.2, 2.8, 1.1, [0.28, 0.30, 0.33]);
-  addBox(baseWorld, 'solid',  10.6, 3.0, -10.4, 0.5, 0.75, 0.2, [0.16, 0.22, 0.32]); // Blue Card Reader housing
+  // Sculpted Brushed-Steel Blue Keycard Swipe Terminal (1F Vault — aligned w/ main.js LED at 10.6, 3.15, -10.25)
+  {
+    const rx = 10.6, ry = 3.0, rz = -10.42;
+    addBox(baseWorld, 'solid', rx, ry, rz, 0.56, 0.86, 0.14, [0.16, 0.20, 0.26]); // Steel wall backplate
+    addBox(baseWorld, 'solid', rx, ry, rz + 0.08, 0.48, 0.78, 0.08, [0.22, 0.28, 0.36]); // Main housing
+    addBox(baseWorld, 'solid', rx, ry + 0.34, rz + 0.125, 0.48, 0.07, 0.04, [0.16, 0.58, 0.96], { emissive: 0.72 }); // Blue security header
+    addBox(baseWorld, 'solid', rx + 0.14, ry - 0.04, rz + 0.13, 0.06, 0.38, 0.05, [0.05, 0.07, 0.10]); // Magnetic card swipe channel
+    addBox(baseWorld, 'solid', rx - 0.07, ry - 0.12, rz + 0.125, 0.22, 0.26, 0.03, [0.09, 0.12, 0.16]); // Keypad pad
+    addCylinder(baseWorld, 'solid', rx, ry + 1.15, rz + 0.02, 0.035, 0.035, 1.5, 6, [0.36, 0.40, 0.46]); // Armored conduit riser
+  }
   colliders.push({ minX: 11.4, maxX: 15.6, minZ: -11.6, maxZ: -10.4, minY: 1.0, maxY: 6.2, doorId: 'blue-vault' });
 
   // --- D. TRADING FLOOR, MEZZANINE & 2F GREEN KEYCARD OFFICE (DETAILED ARCHITECTURAL INTERIORS) ---
@@ -591,7 +601,16 @@ function buildNYSEComplex() {
   addBox(baseWorld, 'marble', -18.0, 10.2, -15.6, 0.8, 6.0, 2.4, [0.36, 0.42, 0.38], { collide: true });
   addBox(baseWorld, 'marble', -18.0, 10.2, -21.8, 0.8, 6.0, 2.6, [0.36, 0.42, 0.38], { collide: true });
   addBox(baseWorld, 'solid',  -18.0, 12.1, -18.6, 0.9, 2.2, 3.8, [0.24, 0.28, 0.25]); // Door header
-  addBox(baseWorld, 'solid',  -17.4, 8.9,  -16.4, 0.2, 0.7, 0.45,[0.14, 0.28, 0.18]); // Green Card Reader housing
+  // Sculpted Brushed-Steel Green Keycard Swipe Terminal (2F Mezzanine — aligned w/ main.js LED at -17.28, 9.0, -16.4)
+  {
+    const rx = -17.48, ry = 8.9, rz = -16.4;
+    addBox(baseWorld, 'solid', rx, ry, rz, 0.14, 0.84, 0.54, [0.14, 0.20, 0.17]); // Steel wall backplate
+    addBox(baseWorld, 'solid', rx + 0.08, ry, rz, 0.08, 0.74, 0.46, [0.18, 0.28, 0.22]); // Main housing
+    addBox(baseWorld, 'solid', rx + 0.125, ry + 0.33, rz, 0.04, 0.07, 0.46, [0.14, 0.86, 0.42], { emissive: 0.72 }); // Green security header
+    addBox(baseWorld, 'solid', rx + 0.13, ry - 0.04, rz + 0.13, 0.05, 0.36, 0.06, [0.05, 0.07, 0.08]); // Magnetic card swipe channel
+    addBox(baseWorld, 'solid', rx + 0.125, ry - 0.12, rz - 0.07, 0.03, 0.24, 0.20, [0.08, 0.11, 0.12]); // Keypad pad
+    addCylinder(baseWorld, 'solid', rx + 0.02, ry + 1.10, rz, 0.035, 0.035, 1.4, 6, [0.36, 0.40, 0.44]); // Armored conduit riser
+  }
   colliders.push({ minX: -18.5, maxX: -17.5, minZ: -20.5, maxZ: -16.8, minY: 7.2, maxY: 11.2, doorId: 'green-office' });
   // Executive Navy Rug, Sculpted Mahogany Partner's Desk, 5-Spoke Tufted Leather Chair, Dual Monitors, Banker Lamp & Bookshelf!
   addBox(baseWorld, 'solid', -22.5, 7.21, -18.6, 7.4, 0.03, 6.4, navy);
@@ -838,9 +857,15 @@ function buildNYSEComplex() {
   }
   // MetroCard & OMNY Touch-Screen Vending Machines flush along East Tiled Wall (X = 23.2)
   for (const vz of [-6.8, -4.4]) {
-    addBox(baseWorld, 'solid', 23.25, -4.62, vz, 0.65, 2.32, 1.42, [0.10, 0.24, 0.44], { collide: true });
-    addBox(baseWorld, 'solid', 22.90, -4.38, vz, 0.06, 0.78, 0.95, [0.00, 0.88, 1.00], { emissive: 0.88 });
-    addBox(baseWorld, 'solid', 22.90, -3.65, vz, 0.08, 0.22, 1.25, [0.95, 0.78, 0.16], { emissive: 0.65 });
+    addBox(baseWorld, 'solid', 23.25, -4.62, vz, 0.65, 2.32, 1.42, [0.10, 0.22, 0.40], { collide: true }); // MTA navy chassis
+    addBox(baseWorld, 'solid', 23.25, -5.72, vz, 0.70, 0.14, 1.48, [0.16, 0.19, 0.24]); // Stainless floor plinth
+    addBox(baseWorld, 'solid', 22.90, -3.62, vz, 0.08, 0.24, 1.32, [0.95, 0.78, 0.16], { emissive: 0.55 }); // Yellow MTA header
+    addBox(baseWorld, 'solid', 22.91, -4.35, vz - 0.14, 0.04, 0.76, 0.78, [0.07, 0.09, 0.13]); // Recessed screen bezel
+    addBox(baseWorld, 'mtaMap', 22.885, -4.35, vz - 0.14, 0.02, 0.66, 0.68, [1, 1, 1], { uvStretch: true, emissive: 0.78 }); // Touch map display
+    addBox(baseWorld, 'solid', 22.90, -4.22, vz + 0.44, 0.06, 0.22, 0.22, [0.00, 0.88, 0.96], { emissive: 0.82 }); // OMNY tap pad
+    addBox(baseWorld, 'solid', 22.90, -4.54, vz + 0.44, 0.05, 0.22, 0.24, [0.58, 0.62, 0.68]); // Stainless PIN pad + card slot
+    addBox(baseWorld, 'solid', 22.91, -5.06, vz, 0.08, 0.22, 0.92, [0.06, 0.08, 0.10]); // Recessed card/receipt dispenser pocket
+    addBox(baseWorld, 'solid', 22.87, -5.18, vz, 0.14, 0.04, 0.96, [0.64, 0.68, 0.74]); // Stainless dispenser lip
   }
 
   // Classic NYC Wooden & Cast-Iron Subway Platform Benches + Stainless-Steel Platform Trash Bins
@@ -877,15 +902,57 @@ function buildNYSEComplex() {
     addBox(baseWorld, 'solid', tx + 0.45, -5.18, -13.2, 0.68, 0.08, 0.08, [0.76, 0.80, 0.84]);            // Chrome turnstile bar
   }
 
-  // B1 ELECTRIC FUSE BREAKER BOX (X=-6, Z=-17.3) + WORKBENCH WITH SPARE FUSE (X=-16, Z=-14.5)
-  addBox(baseWorld, 'solid', -6.0, -3.9, -17.3, 1.4, 1.9, 0.5, [0.24, 0.27, 0.30], { collide: true });
-  addBox(baseWorld, 'marble', -16.0, -5.2, -14.5, 2.4, 1.1, 1.2, [0.38, 0.30, 0.22], { collide: true });
+  // B1 INDUSTRIAL ELECTRIC FUSE BREAKER CABINET (X=-3.6, Z=-17.35 — clear of North Fulton tunnel pilaster & aligned w/ main.js live LED!)
+  {
+    const bx = -3.6, bz = -17.35;
+    addBox(baseWorld, 'solid', bx, -4.02, bz, 1.48, 2.10, 0.48, [0.20, 0.24, 0.28], { collide: true }); // NEMA steel cabinet
+    addBox(baseWorld, 'solid', bx, -5.42, bz, 1.22, 0.74, 0.34, [0.14, 0.17, 0.20]); // Lower cable pedestal
+    addBox(baseWorld, 'solid', bx, -3.05, bz + 0.25, 1.42, 0.18, 0.04, [0.92, 0.72, 0.12]); // High-voltage yellow header
+    addBox(baseWorld, 'solid', bx, -4.18, bz + 0.23, 1.14, 1.18, 0.06, [0.11, 0.13, 0.16]); // Recessed fuse switch bay
+    // Copper fuse socket clips inside bay + circuit breaker toggle banks
+    addBox(baseWorld, 'solid', bx - 0.24, -4.02, bz + 0.27, 0.14, 0.06, 0.08, [0.84, 0.56, 0.22]); // Top fuse clip
+    addBox(baseWorld, 'solid', bx - 0.24, -4.52, bz + 0.27, 0.14, 0.06, 0.08, [0.84, 0.56, 0.22]); // Bottom fuse clip
+    for (let bi = 0; bi < 4; bi++) {
+      addBox(baseWorld, 'solid', bx + 0.22, -3.90 - bi * 0.18, bz + 0.27, 0.34, 0.10, 0.05, [0.26, 0.30, 0.36]);
+    }
+    // Heavy industrial red side throw-lever handle + twin galvanized steel conduit pipes up to subway ceiling!
+    addBox(baseWorld, 'solid', bx + 0.78, -4.05, bz + 0.06, 0.10, 0.42, 0.12, [0.34, 0.38, 0.44]);
+    addCylinder(baseWorld, 'solid', bx + 0.85, -3.86, bz + 0.10, 0.04, 0.04, 0.36, 8, [0.86, 0.16, 0.14]);
+    for (const cx of [-0.42, 0.42]) {
+      addCylinder(baseWorld, 'solid', bx + cx, -1.92, bz - 0.04, 0.055, 0.055, 2.24, 8, [0.38, 0.42, 0.46]);
+    }
+  }
+  // B1 SUBWAY MAINTENANCE WORKBENCH WITH SPARE ELECTRIC FUSE (X=-16, Z=-14.5)
+  {
+    const wx = -16.0, wz = -14.5, wy = -5.8;
+    addBox(baseWorld, 'solid', wx, wy + 0.015, wz, 2.55, 0.02, 1.32, [0.05, 0.06, 0.08]); // Contact shadow
+    for (const lx of [-1.08, 1.08]) for (const lz of [-0.48, 0.48]) {
+      addBox(baseWorld, 'solid', wx + lx, wy + 0.50, wz + lz, 0.09, 1.00, 0.09, [0.20, 0.23, 0.27]); // Steel legs
+    }
+    addBox(baseWorld, 'solid', wx, wy + 0.26, wz, 2.18, 0.05, 0.96, [0.16, 0.19, 0.23]); // Lower tool shelf
+    addBox(baseWorld, 'woodPanel', wx, wy + 1.04, wz, 2.42, 0.10, 1.22, [0.64, 0.46, 0.28], { collide: true }); // Timber top
+    addBox(baseWorld, 'solid', wx - 0.78, wy + 1.22, wz - 0.22, 0.58, 0.26, 0.30, [0.76, 0.16, 0.14]); // Red steel toolbox
+    addBox(baseWorld, 'solid', wx - 0.78, wy + 1.37, wz - 0.22, 0.22, 0.04, 0.05, [0.70, 0.74, 0.78]); // Toolbox handle
+    addBox(baseWorld, 'solid', wx + 0.88, wy + 1.16, wz + 0.34, 0.24, 0.16, 0.28, [0.24, 0.34, 0.48]); // Cast-iron bench vise
+  }
   addPickup('fuse', -16.0, -4.45, -14.5, 'ELECTRIC FUSE (INSERT IN B1 BREAKER)');
 
-  // B1 SUBWAY RECYCLER (X=-23.5, Z=-13.5) & FAST-TRAVEL KIOSK (X=6, Z=-12)
+  // B1 SUBWAY RECYCLER (X=-23.5, Z=-13.5) & MTA DIGITAL TRANSIT FAST-TRAVEL KIOSK (X=6, Z=-12)
   addRecyclerModel(-23.5, -5.8, -13.5);
-  addBox(baseWorld, 'solid', 6.0, -4.5, -12.0, 1.6, 2.6, 0.9, [0.22,0.25,0.28], { collide: true });
-  addBox(baseWorld, 'solid', 6.0, -4.1, -11.5, 1.1, 0.9, 0.1, [0.22,0.78,0.95], { emissive: 0.95 });
+  {
+    const kx = 6.0, kz = -12.0, ky = -5.8;
+    addBox(baseWorld, 'solid', kx, ky + 0.02, kz, 1.92, 0.04, 1.24, [0.06, 0.08, 0.10]); // Grounded shadow pad
+    addBox(baseWorld, 'solid', kx, ky + 0.12, kz, 1.72, 0.20, 1.02, [0.16, 0.19, 0.24]); // Stainless floor base
+    addBox(baseWorld, 'solid', kx, ky + 1.36, kz, 1.56, 2.34, 0.74, [0.22, 0.26, 0.31], { collide: true }); // Brushed stainless monolith
+    for (const sx of [-0.80, 0.80]) addBox(baseWorld, 'solid', kx + sx, ky + 1.36, kz, 0.07, 2.40, 0.80, [0.58, 0.62, 0.68]); // Side steel rails
+    addBox(baseWorld, 'solid', kx, ky + 2.58, kz + 0.06, 1.72, 0.22, 0.88, [0.10, 0.22, 0.38]); // MTA navy header hood
+    addBox(baseWorld, 'solid', kx, ky + 2.58, kz + 0.51, 1.54, 0.12, 0.04, [0.96, 0.78, 0.14], { emissive: 0.72 }); // Express transit bar
+    addBox(baseWorld, 'solid', kx, ky + 1.72, kz + 0.38, 1.26, 1.12, 0.06, [0.07, 0.09, 0.13]); // Recessed screen bezel
+    addBox(baseWorld, 'mtaMap', kx, ky + 1.72, kz + 0.42, 1.14, 1.00, 0.03, [1, 1, 1], { uvStretch: true, emissive: 0.86 }); // Interactive NYC subway map
+    addBox(baseWorld, 'solid', kx, ky + 0.96, kz + 0.44, 1.22, 0.10, 0.26, [0.14, 0.17, 0.22]); // Sloped input console shelf
+    addBox(baseWorld, 'solid', kx - 0.32, ky + 1.02, kz + 0.46, 0.28, 0.03, 0.18, [0.00, 0.90, 0.98], { emissive: 0.82 }); // OMNY tap pad
+    addBox(baseWorld, 'solid', kx + 0.26, ky + 1.02, kz + 0.46, 0.38, 0.03, 0.16, [0.56, 0.60, 0.66]); // Tactile keypad
+  }
 
   // --- PHYSICAL WALKABLE UNDERGROUND TUNNEL 1: WEST → TRINITY CHURCH (Structural Steel Ribs, Conduits & Blue Emergency Phones!) ---
   addBox(baseWorld, 'floorTile', -60.0, -6.2, 0.0, 66, 0.8, 8.6, [0.48,0.50,0.48], { uvTile: 5 });
@@ -1451,9 +1518,22 @@ function buildManhattanWorld() {
       addCrate(504.5, 5.64, -206.0, 3);
       addPickup('fiber', 504.5, 6.50, -200.0, 'DUMBO LOFT FIBER RELAY');
 
-      // Glowing Cyan Express Roof Elevator Shaft (1F Y=0.24 <-> Roof Helipad Y=22.4 at SE Corner X=504.5, Z=-177.5)
-      addBox(baseWorld, 'solid', 504.5, 2.94, -177.5, 3.2, 5.4, 3.2, [0.12, 0.17, 0.24]);
-      addBox(baseWorld, 'solid', 502.85, 2.20, -177.5, 0.14, 2.8, 1.8, [0.00, 0.94, 1.00], { emissive: 0.95 });
+      // Industrial Cast-Iron & Brushed-Bronze Express Roof Elevator Portal (1F Y=0.24 <-> Roof Helipad Y=22.4 at SE Corner X=504.5, Z=-177.5)
+      {
+        const ex = 504.5, ez = -177.5, fy = 0.24;
+        addBox(baseWorld, 'solid', ex, fy + 2.70, ez, 3.2, 5.4, 3.2, [0.13, 0.16, 0.21], { collide: true }); // Cast-iron shaft enclosure
+        addBox(baseWorld, 'solid', ex - 1.62, fy + 1.56, ez, 0.16, 3.04, 2.38, [0.22, 0.25, 0.30]); // Heavy steel door surround
+        addBox(baseWorld, 'solid', ex - 1.66, fy + 1.46, ez - 0.50, 0.10, 2.72, 0.94, [0.56, 0.45, 0.24]); // North bronze sliding door
+        addBox(baseWorld, 'solid', ex - 1.66, fy + 1.46, ez + 0.50, 0.10, 2.72, 0.94, [0.56, 0.45, 0.24]); // South bronze sliding door
+        addBox(baseWorld, 'solid', ex - 1.69, fy + 1.46, ez, 0.06, 2.72, 0.04, [0.08, 0.09, 0.12]);        // Center door seam
+        addBox(baseWorld, 'solid', ex - 1.66, fy + 0.04, ez, 0.22, 0.06, 2.28, [0.54, 0.58, 0.64]);        // Steel threshold sill
+        addBox(baseWorld, 'solid', ex - 1.66, fy + 3.12, ez, 0.14, 0.34, 1.32, [0.10, 0.12, 0.16]);        // Floor indicator header box
+        addBox(baseWorld, 'solid', ex - 1.74, fy + 3.12, ez, 0.03, 0.14, 0.88, [0.04, 0.90, 0.96], { emissive: 0.88 }); // Illuminated "ROOF HELIPAD" readout
+        // Wall-mounted brushed-brass call button faceplate w/ glowing ▲ UP button (North jamb)
+        addBox(baseWorld, 'solid', ex - 1.64, fy + 1.28, ez - 1.36, 0.08, 0.36, 0.18, [0.76, 0.62, 0.28]);
+        addBox(baseWorld, 'solid', ex - 1.69, fy + 1.34, ez - 1.36, 0.03, 0.07, 0.07, [0.04, 0.94, 0.98], { emissive: 0.95 });
+        addBox(baseWorld, 'solid', ex - 1.69, fy + 1.21, ez - 1.36, 0.03, 0.07, 0.07, [0.22, 0.28, 0.34]);
+      }
 
       // Upper Facade Shell & Roof Deck (in exteriorShell so Int Cutaway reveals 1F & 2F Loft!)
       addBox(exteriorShell, 'cafeBrick', 475.4, 14.0, lz, 0.8, 16.8, 44.0, brickW, { uvTile: 8 });
@@ -1469,9 +1549,20 @@ function buildManhattanWorld() {
       addBox(exteriorShell, 'cafeBrick', lx, roofY + 0.55, -173.4, 34.0, 1.1, 0.7, brickD, { collide: true });
       floorZones.push({ minX: 475.8, maxX: 508.2, minZ: -216.2, maxZ: -173.8, y0: roofY, y1: roofY, axis: null });
 
-      // Roof Elevator Penthouse Kiosk (SE Corner X=504.5, Z=-177.5, Y=22.4)
-      addBox(exteriorShell, 'solid', 504.5, roofY + 1.65, -177.5, 3.2, 3.3, 3.2, [0.14, 0.19, 0.26], { collide: true });
-      addBox(exteriorShell, 'solid', 502.85, roofY + 1.50, -177.5, 0.14, 2.4, 1.6, [0.00, 0.94, 1.00], { emissive: 0.95 });
+      // Roof Elevator Penthouse Bulkhead w/ Brushed-Bronze Split Doors & Call Panel (SE Corner X=504.5, Z=-177.5, Y=22.4)
+      {
+        const ex = 504.5, ez = -177.5;
+        addBox(exteriorShell, 'solid', ex, roofY + 1.65, ez, 3.2, 3.3, 3.2, [0.15, 0.18, 0.23], { collide: true });
+        addBox(exteriorShell, 'solid', ex, roofY + 3.38, ez, 3.45, 0.18, 3.45, [0.24, 0.27, 0.32]); // Overhanging rain cornice
+        addBox(exteriorShell, 'solid', ex - 1.62, roofY + 1.38, ez, 0.14, 2.66, 2.18, [0.22, 0.25, 0.30]); // Door frame
+        addBox(exteriorShell, 'solid', ex - 1.66, roofY + 1.30, ez - 0.44, 0.10, 2.40, 0.84, [0.56, 0.45, 0.24]); // North door
+        addBox(exteriorShell, 'solid', ex - 1.66, roofY + 1.30, ez + 0.44, 0.10, 2.40, 0.84, [0.56, 0.45, 0.24]); // South door
+        addBox(exteriorShell, 'solid', ex - 1.69, roofY + 1.30, ez, 0.06, 2.40, 0.04, [0.08, 0.09, 0.12]);        // Center seam
+        addBox(exteriorShell, 'solid', ex - 1.66, roofY + 2.86, ez, 0.14, 0.28, 1.18, [0.10, 0.12, 0.16]);        // Indicator box
+        addBox(exteriorShell, 'solid', ex - 1.74, roofY + 2.86, ez, 0.03, 0.12, 0.78, [0.04, 0.90, 0.96], { emissive: 0.88 });
+        addBox(exteriorShell, 'solid', ex - 1.64, roofY + 1.22, ez - 1.26, 0.08, 0.34, 0.18, [0.76, 0.62, 0.28]); // Brass call panel
+        addBox(exteriorShell, 'solid', ex - 1.69, roofY + 1.16, ez - 1.26, 0.03, 0.07, 0.07, [0.04, 0.94, 0.98], { emissive: 0.95 }); // ▼ DOWN button
+      }
 
       // Iconic Illuminated DUMBO Clocktower Crown positioned on North Roof Terrace (Z = -211) leaving Helipad 100% clear!
       addBox(exteriorShell, 'cafeBrick', 491.0, roofY + 5.6, -211.0, 10.4, 11.2, 9.6, brickD, { collide: true, uvTile: 6 });
@@ -2243,12 +2334,38 @@ function buildManhattanWorld() {
     addLimbSegment(baseWorld, 'solid', [49.55, mezY + 0.05, 52.2], [49.55, engY + 0.05, 46.0], 0.07, 0.07, 6, qiSteel);
     addLimbSegment(baseWorld, 'solid', [49.55, mezY + 0.98, 52.2], [49.55, engY + 0.98, 46.0], 0.05, 0.05, 6, engGreen, 0.95);
 
-    // B. 1F <-> 3F Express Glass Engineering Elevator Call Pedestals (NW Entrance Bay X=33.8, Z=45.6)
-    for (const ey of [0.5, engY]) {
-      addBox(baseWorld, 'solid', 33.8, ey + 0.62, 45.6, 0.62, 1.24, 0.46, qiObs, { collide: true });
-      addBox(baseWorld, 'solid', 33.8, ey + 1.05, 45.85, 0.44, 0.28, 0.05, engGreen, { emissive: 1.0 });
-      addBox(baseWorld, 'solid', 33.8, ey + 0.04, 45.6, 1.10, 0.05, 0.95, engGreen, { emissive: 0.75 });
-    }
+    // B. Helper: Architectural Brushed-Steel & Obsidian Express Elevator Call Station + Framed Glass Lift Doors (1F, 3F & 4F!)
+    const addHQElevatorStation = (ey, accentCol, activeFloorIdx) => {
+      const kx = 33.8, kz = 45.6;
+      // 1. Grounded contact shadow & slim tapered architectural plinth (replaces loud glowing cyan floor pad!)
+      addBox(baseWorld, 'solid', kx, ey + 0.012, kz, 0.96, 0.018, 0.76, [0.04, 0.05, 0.07]);
+      addBox(baseWorld, 'solid', kx, ey + 0.055, kz, 0.74, 0.08, 0.56, [0.16, 0.19, 0.24]);
+      addBox(baseWorld, 'solid', kx, ey + 0.095, kz, 0.76, 0.018, 0.58, accentCol, { emissive: 0.52 }); // Subtle perimeter hairline
+      // 2. Slim brushed-steel stanchion tower w/ chamfered vertical aluminum side rails & top cap
+      addBox(baseWorld, 'solid', kx, ey + 0.68, kz, 0.48, 1.18, 0.30, [0.10, 0.13, 0.18], { collide: true });
+      for (const sx of [-0.25, 0.25]) addBox(baseWorld, 'solid', kx + sx, ey + 0.68, kz, 0.045, 1.22, 0.34, [0.54, 0.58, 0.64]);
+      addBox(baseWorld, 'solid', kx, ey + 1.29, kz, 0.56, 0.045, 0.36, [0.22, 0.26, 0.32]);
+      // 3. Recessed upper glass directory display (`TEX.qiScreen`) + 3-floor indicator bars (1F / 3F / 4F)
+      addBox(baseWorld, 'solid', kx, ey + 1.00, kz + 0.155, 0.40, 0.38, 0.025, [0.06, 0.08, 0.11]);
+      addBox(baseWorld, 'qiScreen', kx, ey + 1.02, kz + 0.172, 0.34, 0.26, 0.014, [1, 1, 1], { uvStretch: true, emissive: 0.82 });
+      for (let fi = 0; fi < 3; fi++) {
+        const isHere = fi === activeFloorIdx;
+        addBox(baseWorld, 'solid', kx - 0.11 + fi * 0.11, ey + 0.85, kz + 0.174, 0.08, 0.032, 0.014, isHere ? accentCol : [0.20, 0.24, 0.30], { emissive: isHere ? 0.95 : 0 });
+      }
+      // 4. Brushed-chrome Elevator Call Faceplate w/ Illuminated ▲ UP & ▼ DOWN Directional Buttons + RFID Badge Reader!
+      addBox(baseWorld, 'solid', kx, ey + 0.60, kz + 0.158, 0.26, 0.32, 0.022, [0.64, 0.68, 0.74]);
+      const upLit = activeFloorIdx < 2, dnLit = activeFloorIdx > 0;
+      addBox(baseWorld, 'solid', kx, ey + 0.68, kz + 0.174, 0.085, 0.065, 0.018, upLit ? accentCol : [0.22, 0.26, 0.32], { emissive: upLit ? 0.95 : 0 }); // ▲ UP button
+      addBox(baseWorld, 'solid', kx, ey + 0.56, kz + 0.174, 0.085, 0.065, 0.018, dnLit ? accentCol : [0.22, 0.26, 0.32], { emissive: dnLit ? 0.95 : 0 }); // ▼ DOWN button
+      addBox(baseWorld, 'solid', kx, ey + 0.36, kz + 0.158, 0.18, 0.10, 0.022, [0.08, 0.10, 0.14]); // RFID access pad
+      // 5. Framed Sliding Glass Lift Portal & Overhead Floor Indicator Header on the Glass Shaft Behind (Z=44.3)
+      addBox(baseWorld, 'solid', kx, ey + 2.52, 44.36, 2.02, 0.24, 0.32, [0.14, 0.18, 0.24]); // Overhead transom header
+      addBox(baseWorld, 'solid', kx, ey + 2.52, 44.53, 0.88, 0.08, 0.03, accentCol, { emissive: 0.90 }); // Digital floor indicator bar
+      addBox(baseWorld, 'solid', kx, ey + 1.24, 44.42, 0.04, 2.38, 0.06, [0.34, 0.38, 0.44]); // Center split-door vertical mullion
+      addBox(baseWorld, 'solid', kx, ey + 0.03, 44.42, 1.92, 0.05, 0.28, [0.46, 0.50, 0.56]); // Brushed threshold track
+    };
+    addHQElevatorStation(0.5, engGreen, 0);
+    addHQElevatorStation(engY, engGreen, 1);
     // Glass Express Elevator Column framing NW corner from 1F to 3F
     addBox(baseWorld, 'porticoGlass', 33.8, 6.8, 44.3, 1.85, 12.6, 0.22, [0.58, 0.96, 0.84]);
     addBox(baseWorld, 'solid', 32.85, 6.8, 44.3, 0.12, 12.6, 0.28, qiSteel);
@@ -2481,10 +2598,8 @@ function buildManhattanWorld() {
     addLimbSegment(baseWorld, 'solid', [30.25, engY + 0.05, 51.0], [30.25, mineY + 0.05, 45.2], 0.07, 0.07, 6, qiSteel);
     addLimbSegment(baseWorld, 'solid', [30.25, engY + 0.98, 51.0], [30.25, mineY + 0.98, 45.2], 0.05, 0.05, 6, qiiqCyan, 0.96);
 
-    // 2. Extend NW Express Glass Elevator Shaft & Call Pedestal cleanly up to 4F (X=33.8, Z=45.6, Y=14.0m)!
-    addBox(baseWorld, 'solid', 33.8, mineY + 0.62, 45.6, 0.62, 1.24, 0.46, qiObs, { collide: true });
-    addBox(baseWorld, 'solid', 33.8, mineY + 1.05, 45.85, 0.44, 0.28, 0.05, qiiqCyan, { emissive: 1.0 });
-    addBox(baseWorld, 'solid', 33.8, mineY + 0.04, 45.6, 1.10, 0.05, 0.95, qiiqCyan, { emissive: 0.80 });
+    // 2. Extend NW Express Glass Elevator Shaft & Call Station cleanly up to 4F (X=33.8, Z=45.6, Y=14.0m)!
+    addHQElevatorStation(mineY, qiiqCyan, 2);
     addBox(baseWorld, 'porticoGlass', 33.8, 16.4, 44.3, 1.85, 5.2, 0.22, [0.54, 0.92, 1.00]);
     addBox(baseWorld, 'solid', 32.85, 16.4, 44.3, 0.12, 5.2, 0.28, qiSteel);
     addBox(baseWorld, 'solid', 34.75, 16.4, 44.3, 0.12, 5.2, 0.28, qiSteel);
@@ -2790,8 +2905,17 @@ function buildManhattanWorld() {
     addBox(baseWorld, 'marble', fx - 4.75, 3.8, fz + 15.35, 1.4, 7.6, 1.2, [0.74, 0.70, 0.62], { uvTile: 6 });
     addBox(baseWorld, 'marble', fx + 4.75, 3.8, fz + 15.35, 1.4, 7.6, 1.2, [0.74, 0.70, 0.62], { uvTile: 6 });
     addBox(baseWorld, 'solid',  fx,        7.25, fz + 15.45, 9.6, 0.45, 0.9, [0.68, 0.54, 0.24]); // Bronze vault arch lintel
-    addBox(baseWorld, 'solid',  fx - 5.2,  1.65, fz + 15.65, 0.68, 1.25, 0.36, [0.22, 0.10, 0.12]); // Red keycard reader pedestal
-    addBox(baseWorld, 'solid',  fx - 5.2,  2.36, fz + 15.72, 0.62, 0.14, 0.30, [1.0, 0.20, 0.18], { emissive: 1.0 }); // Glowing red scanner bar
+    // Sculpted Armored Bronze & Steel Red Keycard Biometric Security Stanchion (aligned w/ main.js LED at 88.8, 1.9, -104.1)
+    {
+      const rx = fx - 5.2, rz = fz + 15.65;
+      addBox(baseWorld, 'marble', rx, 0.42, rz, 0.82, 0.84, 0.56, [0.68, 0.64, 0.56], { collide: true }); // Granite plinth
+      addBox(baseWorld, 'solid', rx, 1.54, rz, 0.64, 1.44, 0.36, [0.16, 0.14, 0.16]); // Armored obsidian stanchion
+      for (const sx of [-0.33, 0.33]) addBox(baseWorld, 'solid', rx + sx, 1.54, rz, 0.06, 1.48, 0.40, [0.68, 0.54, 0.24]); // Bronze rails
+      addBox(baseWorld, 'solid', rx, 2.30, rz + 0.04, 0.72, 0.10, 0.46, [0.22, 0.24, 0.28]); // Weather hood
+      addBox(baseWorld, 'solid', rx, 2.22, rz + 0.20, 0.58, 0.08, 0.04, [1.0, 0.20, 0.18], { emissive: 0.92 }); // Red security bar
+      addBox(baseWorld, 'solid', rx + 0.18, 1.42, rz + 0.19, 0.07, 0.42, 0.06, [0.05, 0.06, 0.08]); // Card swipe channel
+      addBox(baseWorld, 'solid', rx - 0.08, 1.38, rz + 0.19, 0.28, 0.34, 0.04, [0.09, 0.10, 0.13]); // Biometric keypad
+    }
     colliders.push({ minX: fx - 4.4, maxX: fx + 4.4, minZ: fz + 13.8, maxZ: fz + 15.4, minY: 0, maxY: 7.0, doorId: 'fed-vault-door' });
 
     // Sculpted Armored Security Control Booth (SW Interior Corner X=80.2, Z=-109.2)
@@ -4737,11 +4861,14 @@ function buildStreetDetails() {
     addBox(baseWorld, 'solid', ax, 0.252, az, aw, 0.025, ad, adaYellow);
   }
 
-  // 1C. Modern LinkNYC Glowing Cyan Sidewalk Wi-Fi Kiosks (strictly on wide sidewalks!)
+  // 1C. Authentic LinkNYC 5G Sidewalk Wi-Fi Kiosks (Grounded plinths, brushed aluminum chassis, tempered-glass info screen & USB bay!)
   for (const [kx, kz, rotY] of [[25.5, 40.8, 0], [-30.0, 40.8, 0], [3.2, 54.0, Math.PI/2], [68.0, 20.0, 0]]) {
-    addBox(baseWorld, 'solid', kx, 1.56, kz, 0.86, 2.68, 0.34, [0.76, 0.79, 0.83], { rotY, collide: true });
-    addBox(baseWorld, 'solid', kx, 1.62, kz, 0.68, 1.85, 0.38, [0.06, 0.10, 0.15], { rotY });
-    addBox(baseWorld, 'solid', kx, 1.68, kz, 0.56, 1.38, 0.40, [0.00, 0.92, 0.96], { rotY, emissive: 0.78 });
+    addBox(baseWorld, 'solid', kx, 0.28, kz, 1.04, 0.10, 0.52, [0.18, 0.20, 0.24], { rotY }); // Grounded sidewalk plinth
+    addBox(baseWorld, 'solid', kx, 1.62, kz, 0.86, 2.62, 0.32, [0.76, 0.79, 0.83], { rotY, collide: true }); // Brushed aluminum body
+    addBox(baseWorld, 'solid', kx, 2.98, kz, 0.84, 0.16, 0.30, [0.12, 0.14, 0.18], { rotY }); // 5G antenna cap
+    addBox(baseWorld, 'solid', kx, 1.72, kz, 0.66, 1.78, 0.35, [0.06, 0.08, 0.12], { rotY }); // Dual-sided recessed bezel
+    addBox(baseWorld, 'qiScreen', kx, 1.72, kz, 0.54, 1.56, 0.37, [1, 1, 1], { rotY, uvStretch: true, emissive: 0.76 }); // Live civic info screen
+    addBox(baseWorld, 'solid', kx, 2.86, kz, 0.76, 0.05, 0.35, [0.00, 0.90, 0.96], { rotY, emissive: 0.88 }); // Slim LinkNYC cyan beacon strip
   }
 
   // 1D. Authentic NYC ConEd Roadwork Utility Barricade & Orange Traffic Cones (tucked cleanly against West Broad St curb, clearing X=-12 traffic lane!)
@@ -5434,22 +5561,36 @@ function buildSewerSystem() {
   const mossLamp  = [0.32, 0.94, 0.56];
   const cyanFiber = [0.00, 0.95, 1.00];
 
-  // Helper: Rusted Iron Vertical Service Ladder climbing from B2 floor up into ceiling manhole/hatch!
+  // Helper: High-Visibility Industrial Galvanized-Steel Service Ladder + Overhead Manhole Shaft Collar & Work Light!
   const addSewerLadder = (lx, lz, faceAxis, sign, glowCol = amberLamp) => {
     const railOff = 0.28;
     const h = 3.25;
+    const steelRail = [0.54, 0.58, 0.62], safetyYel = [0.88, 0.72, 0.16];
+    const offX = faceAxis === 'x' ? sign * 0.18 : 0;
+    const offZ = faceAxis === 'z' ? sign * 0.18 : 0;
     for (const r of [-railOff, railOff]) {
-      const rx = faceAxis === 'z' ? lx + r : lx;
-      const rz = faceAxis === 'x' ? lz + r : lz;
-      addCylinder(baseWorld, 'solid', rx, flY + h * 0.5, rz, 0.04, 0.04, h, 6, rustCol);
+      const rx = (faceAxis === 'z' ? lx + r : lx) + offX;
+      const rz = (faceAxis === 'x' ? lz + r : lz) + offZ;
+      addCylinder(baseWorld, 'solid', rx, flY + h * 0.5, rz, 0.036, 0.036, h, 8, steelRail);
+      // Heavy steel wall standoff brackets anchoring ladder rails to brick wall
+      for (const by of [flY + 0.55, flY + 1.65, flY + 2.75]) {
+        if (faceAxis === 'x') addBox(baseWorld, 'solid', lx + sign * 0.09, by, rz, 0.18, 0.05, 0.05, ironCol);
+        else addBox(baseWorld, 'solid', rx, by, lz + sign * 0.09, 0.05, 0.05, 0.18, ironCol);
+      }
     }
-    for (let y = flY + 0.35; y <= flY + h - 0.15; y += 0.36) {
-      if (faceAxis === 'z') addBox(baseWorld, 'solid', lx, y, lz + sign * 0.04, 0.62, 0.05, 0.05, rustCol);
-      else addBox(baseWorld, 'solid', lx + sign * 0.04, y, lz, 0.05, 0.05, 0.62, rustCol);
+    // High-contrast safety-yellow horizontal steel climbing rungs
+    for (let y = flY + 0.34; y <= flY + h - 0.16; y += 0.34) {
+      if (faceAxis === 'z') addBox(baseWorld, 'solid', lx, y, lz + offZ + sign * 0.02, 0.60, 0.042, 0.042, safetyYel);
+      else addBox(baseWorld, 'solid', lx + offX + sign * 0.02, y, lz, 0.042, 0.042, 0.60, safetyYel);
     }
-    addCylinder(baseWorld, 'solid', lx, ceilY - 0.04, lz, 0.78, 0.78, 0.22, 10, ironCol);
-    addCylinder(baseWorld, 'solid', lx, ceilY - 0.16, lz, 0.68, 0.68, 0.06, 10, glowCol, 0.95);
-    addBox(baseWorld, 'solid', lx + (faceAxis === 'x' ? sign * 0.65 : 0), flY + 0.02, lz + (faceAxis === 'z' ? sign * 0.65 : 0), 1.0, 0.04, 1.0, glowCol, { emissive: 0.55 });
+    // Recessed Overhead Circular Manhole Exit Shaft Rim + Caged Bulkhead Beacon Lamp
+    addCylinder(baseWorld, 'solid', lx + offX, ceilY - 0.04, lz + offZ, 0.78, 0.78, 0.24, 12, ironCol);
+    addCylinder(baseWorld, 'solid', lx + offX, ceilY - 0.15, lz + offZ, 0.64, 0.64, 0.05, 12, [0.07, 0.08, 0.10]);
+    addEllipsoid(baseWorld, 'solid', lx + (faceAxis === 'x' ? sign * 0.66 : 0), ceilY - 0.22, lz + (faceAxis === 'z' ? sign * 0.66 : 0), 0.14, 0.12, 0.14, 0, glowCol, 0.96, 8, 5);
+    // Grounded Dark Steel Diamond-Plate Landing Grate w/ Crisp Safety Edge Bar (replaces loud glowing floor pad!)
+    const px = lx + (faceAxis === 'x' ? sign * 0.68 : 0), pz = lz + (faceAxis === 'z' ? sign * 0.68 : 0);
+    addBox(baseWorld, 'grate', px, flY + 0.018, pz, 0.96, 0.03, 0.96, [0.42, 0.46, 0.50], { uvTile: 1.5 });
+    addBox(baseWorld, 'solid', px, flY + 0.024, pz + (faceAxis === 'z' ? sign * 0.46 : 0) , faceAxis === 'z' ? 0.96 : 0.07, 0.025, faceAxis === 'x' ? 0.96 : 0.07, glowCol, { emissive: 0.65 });
   };
 
   // Helper: Brick-Arched Vaulted Tunnel Corridor Segment (along 'z' or 'x', interior width 6.8m: ±3.4m)
@@ -5601,8 +5742,18 @@ function buildSewerSystem() {
 
   addSewerChamber(-8, -14, { s: true, e: true }, { lampCol: [0.35, 0.85, 1.0] });
   addSewerLadder(-8.0, -18.55, 'z', 1, [0.35, 0.85, 1.0]);
-  addBox(baseWorld, 'solid', -12.55, flY + 1.5, -14.0, 0.22, 1.35, 2.2, [0.22, 0.26, 0.30]);
-  addBox(baseWorld, 'solid', -12.40, flY + 1.8, -14.0, 0.08, 0.36, 0.95, [0.16, 0.96, 0.52], { emissive: 0.95 });
+  // Wall-mounted MTA Sump Pump & Drainage Control Cabinet (replaces bare grey+green cube!)
+  {
+    const cx = -12.52, cz = -14.0;
+    addBox(baseWorld, 'solid', cx, flY + 1.50, cz, 0.26, 1.38, 1.85, [0.18, 0.22, 0.26]);
+    addBox(baseWorld, 'solid', cx + 0.14, flY + 2.08, cz, 0.04, 0.14, 1.72, [0.92, 0.72, 0.14]); // HV header
+    addBox(baseWorld, 'solid', cx + 0.14, flY + 1.55, cz - 0.42, 0.04, 0.46, 0.56, [0.08, 0.10, 0.14]); // Gauge panel
+    for (const gz of [-0.56, -0.28]) addCylinder(baseWorld, 'solid', cx + 0.17, flY + 1.62, cz + gz, 0.08, 0.08, 0.04, 8, [0.76, 0.80, 0.84]);
+    addBox(baseWorld, 'solid', cx + 0.16, flY + 1.82, cz + 0.36, 0.04, 0.10, 0.44, [0.16, 0.96, 0.52], { emissive: 0.90 }); // Pump status bar
+    for (let bi = 0; bi < 4; bi++) addBox(baseWorld, 'solid', cx + 0.15, flY + 1.48 - bi * 0.12, cz + 0.36, 0.05, 0.07, 0.38, [0.30, 0.34, 0.40]);
+    addCylinder(baseWorld, 'solid', cx + 0.02, flY + 2.68, cz - 0.55, 0.045, 0.045, 1.1, 6, [0.36, 0.40, 0.44]);
+    addCylinder(baseWorld, 'solid', cx + 0.02, flY + 2.68, cz + 0.55, 0.045, 0.045, 1.1, 6, [0.36, 0.40, 0.44]);
+  }
 
   addSewerChamber(40, 31, { w: true, e: true, s: true }, { lampCol: cyanFiber });
   addSewerChamber(94, 31, { w: true, n: true }, { lampCol: amberLamp });
@@ -5618,23 +5769,63 @@ function buildSewerSystem() {
     addCylinder(baseWorld, 'solid', bx, flY + 0.95, bz, 0.53, 0.53, 0.08, 9, ironCol);
     addCylinder(baseWorld, 'solid', bx, flY + 0.32, bz, 0.50, 0.50, 0.08, 9, ironCol);
   }
-  addBox(baseWorld, 'woodPanel', -37.2, flY + 0.42, 53.6, 2.2, 0.84, 1.3, [0.85, 0.72, 0.58], { collide: true });
-  addBox(baseWorld, 'solid', -37.2, flY + 0.88, 53.6, 1.8, 0.06, 1.0, [1.0, 0.68, 0.16], { emissive: 0.92 });
+  // Sculpted Don Sal's Oak Contraband Smuggling Drop Table (4 trestle legs, iron-bound smuggler crate, ledger & warm hurricane lantern!)
+  {
+    const tx = -37.2, tz = 53.6;
+    const oakD = [0.44, 0.28, 0.16], oakT = [0.64, 0.44, 0.26], brass = [0.84, 0.68, 0.26];
+    addBox(baseWorld, 'solid', tx, flY + 0.012, tz, 2.38, 0.02, 1.46, [0.05, 0.04, 0.04]); // Contact shadow
+    for (const lx of [-0.94, 0.94]) for (const lz of [-0.50, 0.50]) {
+      addBox(baseWorld, 'woodPanel', tx + lx, flY + 0.40, tz + lz, 0.11, 0.80, 0.11, oakD); // 4 heavy oak legs
+    }
+    addBox(baseWorld, 'woodPanel', tx, flY + 0.24, tz, 1.88, 0.06, 0.92, oakD); // Lower oak stretcher shelf
+    addBox(baseWorld, 'woodPanel', tx, flY + 0.83, tz, 2.24, 0.09, 1.32, oakT, { collide: true }); // Thick plank tabletop
+    // Iron-Bound Contraband Drop Case + Brass Clasps resting on Left Half of Table
+    addBox(baseWorld, 'woodPanel', tx - 0.44, flY + 1.07, tz - 0.04, 0.92, 0.38, 0.64, [0.36, 0.22, 0.13]);
+    addBox(baseWorld, 'solid', tx - 0.44, flY + 1.27, tz - 0.04, 0.96, 0.04, 0.68, ironCol);
+    for (const clx of [-0.68, -0.20]) addBox(baseWorld, 'solid', tx + clx, flY + 1.16, tz + 0.29, 0.08, 0.14, 0.04, brass);
+    // Open Smuggler's Manifest Ledger + Warm Glowing Brass Hurricane Lantern on Right Half!
+    addBox(baseWorld, 'solid', tx + 0.32, flY + 0.895, tz + 0.14, 0.46, 0.03, 0.36, [0.86, 0.80, 0.66]);
+    addBox(baseWorld, 'solid', tx + 0.32, flY + 0.915, tz + 0.14, 0.03, 0.02, 0.36, [0.32, 0.14, 0.10]);
+    addCylinder(baseWorld, 'solid', tx + 0.78, flY + 0.93, tz - 0.24, 0.11, 0.13, 0.10, 8, brass); // Lantern base
+    addCylinder(baseWorld, 'solid', tx + 0.78, flY + 1.08, tz - 0.24, 0.085, 0.085, 0.22, 8, [1.0, 0.76, 0.28], 0.96); // Glowing glass globe
+    addCylinder(baseWorld, 'solid', tx + 0.78, flY + 1.22, tz - 0.24, 0.06, 0.12, 0.08, 8, brass); // Lantern hood
+  }
   addCrate(-36.5, flY, 59.4, 2);
 
   // T2: NYSE / 11 Wall Vault Sub-Cellar (14, -14)
   addSewerChamber(14, -14, { w: true }, { lampCol: [0.35, 0.82, 1.0] });
   addSewerLadder(18.45, -14.0, 'x', -1, [0.35, 0.82, 1.0]);
-  addBox(baseWorld, 'solid', 14.0, flY + 1.2, -18.4, 4.6, 2.4, 0.6, [0.16, 0.19, 0.24]);
-  addBox(baseWorld, 'solid', 14.0, flY + 1.8, -18.05, 3.8, 0.12, 0.12, cyanFiber, { emissive: 0.95 });
+  // Sculpted Vault Sub-Foundation Hydraulic Conduit Manifold (replaces bare grey block!)
+  {
+    const vx = 14.0, vz = -18.35;
+    addBox(baseWorld, 'solid', vx, flY + 0.14, vz, 4.8, 0.28, 0.86, [0.16, 0.19, 0.24], { collide: true });
+    for (const rx of [-1.8, -0.6, 0.6, 1.8]) {
+      addCylinder(baseWorld, 'solid', vx + rx, flY + 1.50, vz, 0.18, 0.22, 2.75, 10, [0.24, 0.28, 0.34]); // Vertical hydraulic piers
+      addCylinder(baseWorld, 'solid', vx + rx, flY + 1.48, vz, 0.24, 0.24, 0.12, 10, [0.68, 0.54, 0.24]); // Brass pressure collar
+    }
+    addLimbSegment(baseWorld, 'solid', [vx - 2.2, flY + 2.05, vz + 0.26], [vx + 2.2, flY + 2.05, vz + 0.26], 0.06, 0.06, 8, cyanFiber, 0.90);
+    addLimbSegment(baseWorld, 'solid', [vx - 2.2, flY + 1.05, vz + 0.26], [vx + 2.2, flY + 1.05, vz + 0.26], 0.075, 0.075, 8, [0.74, 0.44, 0.22]);
+  }
   addCrate(12.2, flY, -10.8, 3);
 
   // T3: QuantInvests.com HQ Basement Fiber Vault (40, 56)
   addSewerChamber(40, 56, { n: true }, { lampCol: cyanFiber });
   addSewerLadder(40.0, 60.45, 'z', -1, cyanFiber);
+  // Sculpted Sub-Basement DWDM Optical Fiber Repeater Racks w/ TEX.serverFront, 19" U-Rails & Overhead Aqua Fiber Trunks!
   for (const fx of [35.8, 44.2]) {
-    addBox(baseWorld, 'solid', fx, flY + 1.3, 56.0, 1.1, 2.6, 4.2, [0.08, 0.12, 0.18], { collide: true });
-    addBox(baseWorld, 'solid', fx + (fx < 40 ? 0.58 : -0.58), flY + 1.5, 56.0, 0.06, 2.0, 3.4, cyanFiber, { emissive: 0.95 });
+    const inS = fx < 40 ? 1 : -1;
+    addBox(baseWorld, 'solid', fx, flY + 0.02, 56.0, 1.24, 0.03, 4.35, [0.05, 0.06, 0.09]);
+    for (const rz of [54.6, 57.4]) {
+      addBox(baseWorld, 'solid', fx, flY + 1.28, rz, 1.06, 2.50, 1.72, [0.09, 0.12, 0.17], { collide: true });
+      for (const cx of [-0.52, 0.52]) for (const cz of [-0.84, 0.84]) {
+        addBox(baseWorld, 'solid', fx + cx, flY + 1.28, rz + cz, 0.05, 2.54, 0.05, [0.36, 0.42, 0.48]); // 19" U-rails
+      }
+      for (let su = 0; su < 3; su++) {
+        addBox(baseWorld, 'serverFront', fx + inS * 0.535, flY + 0.56 + su * 0.68, rz, 0.03, 0.50, 1.50, [0.90, 0.96, 1.0], { uvStretch: true });
+      }
+      addBox(baseWorld, 'solid', fx + inS * 0.54, flY + 2.42, rz, 0.03, 0.04, 1.48, cyanFiber, { emissive: 0.85 }); // Crisp fiber rack bar
+      addLimbSegment(baseWorld, 'solid', [fx, flY + 2.54, rz], [fx, ceilY - 0.02, rz], 0.055, 0.055, 6, cyanFiber, 0.82); // Vertical fiber riser
+    }
   }
   addPickup('fiber', 40.0, flY + 0.95, 56.0, 'B2 BASEMENT CO-LO FIBER');
 
@@ -5710,22 +5901,37 @@ function buildSewerSystem() {
     addEllipsoid(baseWorld, 'solid', hx + 0.62, hy + 0.065, hz, 0.045, 0.025, 0.045, 0, [0.98, 0.74, 0.22], 0.85, 6, 4);
   }
 
-  addBox(baseWorld, 'solid', -25.5, -5.76, -3.0, 1.75, 0.08, 1.75, [0.24, 0.28, 0.32]);
-  addBox(baseWorld, 'solid', -25.5, -5.72, -3.0, 1.88, 0.04, 1.88, [0.96, 0.66, 0.14], { emissive: 0.85 });
-  addBox(baseWorld, 'solid', -25.5, -5.70, -3.0, 1.40, 0.04, 0.18, [0.96, 0.78, 0.18], { emissive: 0.75 });
+  // Helper: Sculpted Recessed Floor Access Hatch / Grate w/ 4-Bar Perimeter Frame, Hinges, Pull-Ring & Micro Lock LED!
+  const addSculptedFloorHatch = (hx, hy, hz, w, d, lidTex, lidCol, accentCol) => {
+    const fSt = [0.16, 0.19, 0.23], bar = 0.11, hw = w * 0.5, hd = d * 0.5;
+    addBox(baseWorld, 'solid', hx, hy + 0.010, hz, w + 0.14, 0.02, d + 0.14, [0.05, 0.06, 0.08]); // Contact shadow
+    // 4 separate outer steel frame rails (zero Z-fighting with inner grate/plate!)
+    addBox(baseWorld, 'solid', hx, hy + 0.028, hz - hd + bar * 0.5, w, 0.045, bar, fSt);
+    addBox(baseWorld, 'solid', hx, hy + 0.028, hz + hd - bar * 0.5, w, 0.045, bar, fSt);
+    addBox(baseWorld, 'solid', hx - hw + bar * 0.5, hy + 0.028, hz, bar, 0.045, d - bar * 2, fSt);
+    addBox(baseWorld, 'solid', hx + hw - bar * 0.5, hy + 0.028, hz, bar, 0.045, d - bar * 2, fSt);
+    // Recessed bolted lid or iron floor grate
+    addBox(baseWorld, lidTex, hx, hy + 0.022, hz, w - bar * 2, 0.032, d - bar * 2, lidCol, { uvTile: 1.5 });
+    // Twin heavy steel strap hinges on West edge + raised pull-ring handle & subtle lock LED on East edge!
+    for (const hzOff of [-hd * 0.52, hd * 0.52]) {
+      addBox(baseWorld, 'solid', hx - hw + 0.22, hy + 0.046, hz + hzOff, 0.34, 0.022, 0.09, [0.34, 0.38, 0.44]);
+    }
+    addBox(baseWorld, 'solid', hx + hw - 0.24, hy + 0.044, hz, 0.16, 0.018, 0.22, [0.54, 0.58, 0.64]);
+    addLimbSegment(baseWorld, 'solid', [hx + hw - 0.24, hy + 0.055, hz - 0.09], [hx + hw - 0.24, hy + 0.11, hz + 0.09], 0.016, 0.016, 6, [0.76, 0.80, 0.86]);
+    addEllipsoid(baseWorld, 'solid', hx + hw - 0.12, hy + 0.055, hz, 0.045, 0.025, 0.045, 0, accentCol, 0.90, 6, 4);
+  };
 
-  addBox(baseWorld, 'sewerBrick', -35.0, 0.72, 263.0, 3.2, 1.15, 2.2, [0.76, 0.72, 0.68]);
-  addBox(baseWorld, 'grate', -35.0, 1.32, 263.0, 2.4, 0.08, 1.6, [0.58, 0.64, 0.60], { uvTile: 1.5 });
-  addBox(baseWorld, 'solid', -35.0, 1.36, 263.0, 2.6, 0.05, 1.8, mossLamp, { emissive: 0.85 });
-
-  addBox(baseWorld, 'solid', 34.2, 0.53, 51.5, 1.65, 0.06, 1.65, [0.08, 0.14, 0.20]);
-  addBox(baseWorld, 'solid', 34.2, 0.55, 51.5, 1.78, 0.03, 1.78, cyanFiber, { emissive: 0.92 });
-
-  addBox(baseWorld, 'grate', 18.6, 1.23, 10.6, 1.65, 0.06, 1.65, [0.64, 0.68, 0.72], { uvTile: 1.4 });
-  addBox(baseWorld, 'solid', 18.6, 1.25, 10.6, 1.78, 0.03, 1.78, [0.35, 0.82, 1.0], { emissive: 0.80 });
-
-  addBox(baseWorld, 'grate', 94.0, 0.25, -119.5, 2.1, 0.06, 2.1, [0.54, 0.56, 0.58], { uvTile: 1.8 });
-  addBox(baseWorld, 'solid', 94.0, 0.27, -119.5, 2.25, 0.03, 2.25, [0.96, 0.76, 0.22], { emissive: 0.85 });
+  // B1 Subway Maintenance Bypass Hatch (-25.5, -5.8, -3.0)
+  addSculptedFloorHatch(-25.5, -5.80, -3.0, 1.75, 1.75, 'grate', [0.52, 0.55, 0.58], [0.96, 0.72, 0.16]);
+  // Battery Park Harbor Outfall Masonry Headwall & Hinged Steel Access Grate (-35.0, 0.24, 263.0)
+  addBox(baseWorld, 'sewerBrick', -35.0, 0.72, 263.0, 3.2, 1.15, 2.2, [0.76, 0.72, 0.68], { collide: true, uvTile: 3 });
+  addSculptedFloorHatch(-35.0, 1.30, 263.0, 2.4, 1.6, 'grate', [0.54, 0.60, 0.56], mossLamp);
+  // QuantInvests HQ 1F Basement Fiber Vault Floor Hatch (34.2, 0.50, 51.5)
+  addSculptedFloorHatch(34.2, 0.50, 51.5, 1.65, 1.65, 'grate', [0.36, 0.44, 0.50], cyanFiber);
+  // NYSE 11 Wall Lobby Vault Sub-Cellar Service Grate (18.6, 1.20, 10.6)
+  addSculptedFloorHatch(18.6, 1.20, 10.6, 1.65, 1.65, 'grate', [0.58, 0.62, 0.68], [0.35, 0.82, 1.0]);
+  // Federal Reserve Bullion Vault Floor Drainage Infiltration Grate (94.0, 0.22, -119.5)
+  addSculptedFloorHatch(94.0, 0.22, -119.5, 2.05, 2.05, 'grate', [0.52, 0.54, 0.56], [0.96, 0.76, 0.22]);
 }
 
 buildManhattanWorld();

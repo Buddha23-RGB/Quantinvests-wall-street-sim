@@ -1214,21 +1214,101 @@ function frame(now) {
   const dyn = [], dynG = { solid: dyn };
   const powered = ms.powerTimer > 0;
   const blink = Math.sin(now * 0.01) > 0;
+  // Shared Sculpted Dynamic Prop Helpers (Dual-Barrel Auto-Turrets, Tactical Armored Crates & HV Heavy-Fuse Switchgear!)
+  const drawAutoTurret = (tx, ty, tz, tYaw, ledCol, bodyCol, withTripod = false) => {
+    const ca = Math.cos(tYaw), sa = Math.sin(tYaw);
+    const tp = (lx, ly, lz) => [tx + lx * ca + lz * sa, ty + ly, tz - lx * sa + lz * ca];
+    if (withTripod) {
+      // 3 splayed steel tripod legs + central collar pedestal
+      for (let li = 0; li < 3; li++) {
+        const la = (li / 3) * Math.PI * 2 + 0.4;
+        addLimbSegment(dynG, 'solid', [tx + Math.sin(la) * 0.62, ty + 0.04, tz + Math.cos(la) * 0.62], [tx, ty + 0.92, tz], 0.055, 0.042, 6, [0.22, 0.25, 0.29]);
+      }
+      addCylinder(dynG, 'solid', tx, ty + 0.96, tz, 0.24, 0.28, 0.24, 10, [0.16, 0.19, 0.24]);
+    }
+    const gy = withTripod ? 1.38 : 0.0;
+    // Articulated Yaw Gimbal Yoke + Armored Gun Receiver + Side Drum Magazine + Twin Cylindrical Barrels + Targeting Eye!
+    addCylinder(dynG, 'solid', tx, ty + gy - 0.18, tz, 0.16, 0.18, 0.24, 8, [0.34, 0.38, 0.44]);
+    addBox(dynG, 'solid', tx, ty + gy + 0.04, tz, 0.64, 0.38, 0.92, bodyCol, { rotY: tYaw });
+    addBox(dynG, 'solid', ...tp(0, gy + 0.25, -0.05), 0.48, 0.08, 0.68, [0.14, 0.16, 0.20], { rotY: tYaw }); // Top armor shroud
+    addLimbSegment(dynG, 'solid', tp(-0.36, gy + 0.02, -0.08), tp(-0.56, gy + 0.02, -0.08), 0.15, 0.15, 8, [0.20, 0.23, 0.27]); // Side ammo drum
+    // Twin protruding steel rifle barrels w/ muzzle brakes pointing forward (+Z in local frame)
+    for (const bx of [-0.14, 0.14]) {
+      addLimbSegment(dynG, 'solid', tp(bx, gy + 0.04, 0.42), tp(bx, gy + 0.04, 1.12), 0.036, 0.030, 6, [0.12, 0.14, 0.17]);
+      addLimbSegment(dynG, 'solid', tp(bx, gy + 0.04, 1.06), tp(bx, gy + 0.04, 1.18), 0.046, 0.046, 6, [0.36, 0.40, 0.46]);
+    }
+    // Optical Target-Tracking Camera Pod + Glowing Laser Eye
+    addBox(dynG, 'solid', ...tp(0, gy + 0.34, 0.16), 0.26, 0.16, 0.28, [0.10, 0.12, 0.16], { rotY: tYaw });
+    addEllipsoid(dynG, 'solid', ...tp(0, gy + 0.34, 0.31), 0.075, 0.075, 0.06, tYaw, ledCol, 1.0, 7, 4);
+  };
+  const drawTacticalCrate = (cx, cy, cz, w, h, d, bodyCol, ledCol, rotY = 0, hasKeypad = false) => {
+    const ca = Math.cos(rotY), sa = Math.sin(rotY);
+    const cp = (lx, ly, lz) => [cx + lx * ca + lz * sa, cy + ly, cz - lx * sa + lz * ca];
+    // Grounded contact shadow + heavy skid base + main armored case body + stepped lid rim
+    addBox(dynG, 'solid', cx, cy + 0.012, cz, w + 0.14, 0.016, d + 0.14, [0.04, 0.05, 0.07], { rotY });
+    addBox(dynG, 'solid', cx, cy + 0.07, cz, w * 0.96, 0.10, d * 0.96, [0.12, 0.14, 0.17], { rotY });
+    addBox(dynG, 'solid', cx, cy + 0.10 + h * 0.44, cz, w, h * 0.88, d, bodyCol, { rotY });
+    addBox(dynG, 'solid', cx, cy + h + 0.04, cz, w + 0.08, 0.12, d + 0.08, [bodyCol[0] * 0.72, bodyCol[1] * 0.74, bodyCol[2] * 0.76], { rotY });
+    // Corner exoskeleton steel bumpers & dual front brushed-steel toggle latches
+    for (const sx of [-0.48, 0.48]) for (const sz of [-0.48, 0.48]) {
+      addBox(dynG, 'solid', ...cp(sx * w, 0.10 + h * 0.46, sz * d), 0.10, h * 0.92, 0.10, [0.16, 0.18, 0.22], { rotY });
+    }
+    for (const lx of [-0.26, 0.26]) {
+      addBox(dynG, 'solid', ...cp(lx * w, h - 0.02, d * 0.52), 0.12, 0.24, 0.06, [0.62, 0.66, 0.72], { rotY });
+    }
+    if (hasKeypad) {
+      // Sculpted Top C4/RFID Biometric Hack Terminal Module w/ Glowing Status Screen & Whip Antenna!
+      addBox(dynG, 'solid', ...cp(0, h + 0.18, 0), 0.62, 0.18, 0.44, [0.11, 0.13, 0.16], { rotY });
+      addBox(dynG, 'solid', ...cp(-0.10, h + 0.28, 0), 0.30, 0.03, 0.26, ledCol, { rotY, emissive: 0.98 });
+      addBox(dynG, 'solid', ...cp(0.18, h + 0.28, 0), 0.16, 0.03, 0.26, [0.24, 0.28, 0.34], { rotY });
+      addCylinder(dynG, 'solid', ...cp(0.24, h + 0.46, -0.14), 0.015, 0.020, 0.42, 5, [0.46, 0.50, 0.56]);
+    } else {
+      addBox(dynG, 'solid', ...cp(0, h + 0.12, 0), w * 0.36, 0.04, 0.16, ledCol, { rotY, emissive: 0.95 });
+    }
+  };
+  const drawHeavyFuseConsole = (fx, fy, fz, ledCol, isFused) => {
+    // Grounded HV Switchgear Skid + Sloped NEMA Cabinet + Top Ceramic HV Insulator Bushings + Fuse Socket Bay + Side Lever!
+    addBox(dynG, 'solid', fx, fy + 0.014, fz, 1.64, 0.02, 1.04, [0.04, 0.05, 0.07]);
+    addBox(dynG, 'solid', fx, fy + 0.10, fz, 1.50, 0.16, 0.92, [0.13, 0.16, 0.20]);
+    addBox(dynG, 'solid', fx, fy + 1.02, fz, 1.38, 1.72, 0.78, [0.18, 0.22, 0.26]);
+    addBox(dynG, 'solid', fx, fy + 1.92, fz, 1.46, 0.10, 0.86, [0.24, 0.28, 0.33]); // Weather rain hood
+    // Twin Ribbed Ceramic High-Voltage Insulator Bushings on Top
+    for (const bx of [-0.42, 0.42]) {
+      addCylinder(dynG, 'solid', fx + bx, fy + 2.16, fz - 0.12, 0.08, 0.11, 0.38, 8, [0.64, 0.26, 0.18]);
+      addCylinder(dynG, 'solid', fx + bx, fy + 2.40, fz - 0.12, 0.045, 0.045, 0.14, 8, [0.84, 0.62, 0.24]);
+    }
+    // Yellow HV Warning Header + Recessed Heavy-Fuse Bay w/ Copper Clips + Live Status LED Strip!
+    addBox(dynG, 'solid', fx, fy + 1.74, fz + 0.40, 1.24, 0.14, 0.04, [0.94, 0.74, 0.12]);
+    addBox(dynG, 'solid', fx, fy + 1.48, fz + 0.40, 0.96, 0.16, 0.05, ledCol, { emissive: 0.95 });
+    addBox(dynG, 'solid', fx, fy + 0.94, fz + 0.39, 1.04, 0.72, 0.05, [0.08, 0.10, 0.13]); // Recessed fuse bay
+    addBox(dynG, 'solid', fx - 0.24, fy + 1.12, fz + 0.42, 0.14, 0.05, 0.08, [0.86, 0.56, 0.22]); // Top copper clip
+    addBox(dynG, 'solid', fx - 0.24, fy + 0.74, fz + 0.42, 0.14, 0.05, 0.08, [0.86, 0.56, 0.22]); // Bottom copper clip
+    if (isFused) {
+      addCylinder(dynG, 'solid', fx - 0.24, fy + 0.93, fz + 0.43, 0.085, 0.085, 0.36, 8, [0.98, 0.78, 0.14], 0.90); // Inserted Heavy Fuse!
+    }
+    for (let bi = 0; bi < 3; bi++) {
+      addBox(dynG, 'solid', fx + 0.22, fy + 1.12 - bi * 0.16, fz + 0.42, 0.32, 0.09, 0.05, [0.28, 0.32, 0.38]); // Breakers
+    }
+    // Red Heavy-Duty Side Breaker Throw-Lever
+    addBox(dynG, 'solid', fx + 0.72, fy + 1.18, fz + 0.08, 0.08, 0.34, 0.12, [0.34, 0.38, 0.44]);
+    addCylinder(dynG, 'solid', fx + 0.79, fy + 1.32, fz + 0.10, 0.036, 0.036, 0.32, 8, [0.88, 0.16, 0.14]);
+  };
 
-  // B1 Breaker LED (red off -> pulsing cyan/green on)
-  addBox(dynG, 'solid', -6.0, -3.5, -17.0, 0.35, 0.35, 0.12, powered ? [0.18, 0.98, 0.55] : [0.98, 0.22, 0.18], { emissive: 1.0 });
-  // 1F Elevator LED
-  addBox(dynG, 'solid', 4.85, 3.0, 10.45, 0.22, 0.32, 0.12, powered ? [0.18, 0.98, 0.55] : [0.98, 0.22, 0.18], { emissive: 1.0 });
+  // B1 Breaker Flush Status Bar + Live Inserted Fuse Cylinder (red off -> emerald on)
+  addBox(dynG, 'solid', -3.6, -3.36, -17.09, 0.96, 0.14, 0.04, powered ? [0.18, 0.98, 0.55] : [0.98, 0.22, 0.18], { emissive: 0.95 });
+  if (powered) addCylinder(dynG, 'solid', -3.84, -4.27, -17.07, 0.065, 0.065, 0.44, 8, [0.98, 0.78, 0.14], 0.92);
+  // 1F Elevator Flush Call Status LED
+  addBox(dynG, 'solid', 4.65, 3.0, 10.29, 0.14, 0.20, 0.04, powered ? [0.18, 0.98, 0.55] : [0.98, 0.22, 0.18], { emissive: 0.95 });
 
-  // 2F Green Keycard Security Door + Reader LED
+  // 2F Green Keycard Security Door + Flush Reader Status LED
   addBox(dynG, 'solid', -18.0, 9.2, -18.6 - ms.greenSlide, 0.4, 4.0, 3.6, [0.22, 0.38, 0.26]);
   const gLed = ms.greenOpen ? [0.18,0.98,0.42] : (powered ? [0.98,0.75,0.18] : [0.95,0.20,0.18]);
-  addBox(dynG, 'solid', -17.28, 9.0, -16.4, 0.1, 0.22, 0.22, gLed, { emissive: 1.0 });
+  addBox(dynG, 'solid', -17.34, 9.06, -16.47, 0.04, 0.09, 0.20, gLed, { emissive: 0.95 });
 
-  // 1F Blue Keycard Gold Vault Door + Reader LED
+  // 1F Blue Keycard Gold Vault Door + Flush Reader Status LED
   addBox(dynG, 'solid', 13.5 + ms.blueSlide, 3.6, -11.0, 4.0, 4.8, 0.45, [0.24, 0.32, 0.42]);
   const bLed = ms.blueOpen ? [0.18,0.98,0.42] : (powered ? [0.24,0.72,1.0] : [0.95,0.20,0.18]);
-  addBox(dynG, 'solid', 10.6, 3.15, -10.25, 0.22, 0.22, 0.1, bLed, { emissive: 1.0 });
+  addBox(dynG, 'solid', 10.53, 3.16, -10.28, 0.22, 0.09, 0.04, bLed, { emissive: 0.95 });
 
   // Fed Reserve Sliding Armored Bank Vault Door (Sculpted Titanium Plates, Circular 8-Spoke Locking Wheel, Locking Bolts & Red/Green Status Bar!)
   {
@@ -1255,7 +1335,7 @@ function frame(now) {
       addLimbSegment(dynG, 'solid', [fdx, 3.35, fdz + 0.52], [fdx + Math.cos(a) * 1.48, 3.35 + Math.sin(a) * 1.48, fdz + 0.52], 0.08, 0.06, 5, [0.82, 0.86, 0.90]);
     }
   }
-  addBox(dynG, 'solid', 88.8, 1.9, -104.1, 0.30, 0.30, 0.14, ms.fedCracked ? [0.18,0.98,0.42] : [1.0,0.22,0.18], { emissive: 1.0 });
+  addBox(dynG, 'solid', 88.72, 1.88, -104.14, 0.28, 0.11, 0.04, ms.fedCracked ? [0.18,0.98,0.42] : [1.0,0.22,0.18], { emissive: 0.95 });
   // Emitter tower status pods (crimson armed -> emerald disarmed when Red Keycard is swiped!)
   const laserPodCol = ms.fedCracked ? [0.00, 0.90, 0.46] : [1.0, 0.12, 0.18];
   for (const lx of [89.5, 98.5]) {
@@ -1273,9 +1353,8 @@ function frame(now) {
     addBox(dynG, 'solid', scanX2, 2.8, -107.0, 0.055, 4.4, 0.055, [1.0, 0.14, 0.22], { emissive: 1.0 });
   }
 
-  // Trinity Church Safe-Zone Rotating Auto-Turret Head (Friendly Green Scanner!)
-  addBox(dynG, 'solid', -99.0, 2.75, 19.0, 1.1, 0.7, 1.5, [0.22, 0.34, 0.28], { rotY: Math.sin(now * 0.0014) * 1.1 });
-  addBox(dynG, 'solid', -99.0, 3.15, 19.0, 0.28, 0.22, 0.28, [0.20, 1.0, 0.45], { emissive: 1.0 });
+  // Trinity Church Safe-Zone Rotating Dual-Barrel Auto-Turret Head (Friendly Green Scanner!)
+  drawAutoTurret(-99.0, 2.75, 19.0, Math.sin(now * 0.0014) * 1.1, [0.20, 1.0, 0.45], [0.20, 0.30, 0.25], false);
 
   // User's Articulated Rust-Style Survivor Body (hidden when seated inside a drivable NYC vehicle!)
   if (!(typeof DriveSystem !== 'undefined' && DriveSystem.activeCar)) {
@@ -1390,9 +1469,8 @@ function frame(now) {
 
   // 16F Roof Timed Hackable Chinook Crate (Visible when not in cutaway)
   if (camMode !== 'cutaway' && ms.hackState !== 'looted') {
-    addBox(dynG, 'solid', 14.0, 63.3, 8.5, 2.6, 1.5, 1.8, [0.28, 0.34, 0.22]);
     const cCol = ms.hackState === 'ready' ? [0.18,0.98,0.42] : (ms.hackState === 'hacking' ? (blink ? [1.0,0.76,0.16] : [0.4,0.28,0.05]) : [0.98,0.22,0.18]);
-    addBox(dynG, 'solid', 14.0, 64.2, 8.5, 0.5, 0.35, 0.5, cCol, { emissive: 1.0 });
+    drawTacticalCrate(14.0, 62.5, 8.5, 2.45, 1.42, 1.72, [0.24, 0.30, 0.20], cCol, 0.18, true);
   }
 
   // Floating Rotating QuantInvests Autonomous AI Neural Core (inside HQ center once built!)
@@ -1632,9 +1710,7 @@ function frame(now) {
     for (const ad of WorldEventSystem.airdrops) {
       if (ad.looted) continue;
       const sway = ad.landed ? 0 : Math.sin(timeSec * 2.4 + ad.x) * 0.14;
-      addBox(dynG, 'solid', ad.x, ad.y + 0.72, ad.z, 1.85, 1.44, 1.55, [0.24, 0.36, 0.22], { rotY: sway });
-      addBox(dynG, 'solid', ad.x, ad.y + 1.46, ad.z, 1.92, 0.10, 1.62, [0.68, 0.32, 0.92], { rotY: sway, emissive: 0.75 });
-      addBox(dynG, 'solid', ad.x, ad.y + 1.58, ad.z, 0.44, 0.16, 0.44, [0.85, 0.42, 1.00], { rotY: sway, emissive: 1.0 });
+      drawTacticalCrate(ad.x, ad.y, ad.z, 1.82, 1.38, 1.52, [0.22, 0.32, 0.20], [0.82, 0.38, 1.00], sway, true);
       if (!ad.landed) {
         addEllipsoid(dynG, 'solid', ad.x, ad.y + 7.2, ad.z, 4.4, 2.1, 4.4, sway, [0.92, 0.90, 0.96], 0.25, 10, 5);
         addEllipsoid(dynG, 'solid', ad.x, ad.y + 7.6, ad.z, 2.2, 1.4, 2.2, sway, [0.72, 0.32, 0.96], 0.45, 8, 4);
@@ -1675,14 +1751,12 @@ function frame(now) {
       for (const cr of cg.crates) {
         if (cr.looted) continue;
         const [cx, cz] = wp(cr.lx, cr.lz);
-        addBox(dynG, 'solid', cx, 2.95, cz, 1.5, 1.1, 1.05, [0.24, 0.42, 0.22], { rotY: cg.yaw });
-        addBox(dynG, 'solid', cx, 3.55, cz, 0.48, 0.08, 0.26, [0.00, 0.96, 0.62], { rotY: cg.yaw, emissive: 1.0 });
+        drawTacticalCrate(cx, 2.46, cz, 1.46, 1.04, 1.02, [0.22, 0.36, 0.20], [0.00, 0.96, 0.62], cg.yaw, false);
       }
       if (cg.locked && cg.locked.state !== 'looted') {
         const [lx, lz] = wp(cg.locked.lx, cg.locked.lz);
         const lCol = cg.locked.state === 'ready' ? [0.18,0.98,0.42] : (cg.locked.state === 'hacking' ? (blink ? [1.0,0.78,0.16] : [0.35,0.22,0.05]) : [0.98,0.22,0.18]);
-        addBox(dynG, 'solid', lx, 3.15, lz, 2.4, 1.5, 1.7, [0.20, 0.26, 0.22], { rotY: cg.yaw });
-        addBox(dynG, 'solid', lx, 4.02, lz, 0.55, 0.32, 0.55, lCol, { rotY: cg.yaw, emissive: 1.0 });
+        drawTacticalCrate(lx, 2.46, lz, 2.34, 1.40, 1.64, [0.18, 0.24, 0.20], lCol, cg.yaw, true);
       }
       // Walkable Wooden Boarding Gangplank connecting Battery Park Pier to Docked Cargo Ship!
       if (cg.state === 'docked') {
@@ -1766,48 +1840,126 @@ function frame(now) {
       }
       addEllipsoid(dynG, 'solid', wx, hubY, hubZ, 0.36, 0.36, 0.36, 0, [0.00, 0.95, 1.00], 0.95, 7, 4);
     }
-    // 3. Inside QuantInvests HQ: Rechargeable Battery Bank + Optional Small LGF Generator (West Wall X=28.8, Z=56.0)
-    const batCol = pg.batteryTier === 'large' ? [0.16, 0.46, 0.28] : (pg.batteryTier === 'medium' ? [0.18, 0.34, 0.52] : [0.36, 0.34, 0.24]);
-    const batH = pg.batteryTier === 'large' ? 1.55 : (pg.batteryTier === 'medium' ? 1.15 : 0.78);
-    addBox(dynG, 'solid', 28.9, 0.52 + batH * 0.5, 56.0, 1.1, batH, 1.45, batCol);
-    addBox(dynG, 'solid', 29.48, 0.52 + batH * 0.72, 56.0, 0.05, 0.26, 0.82, pg.gridPowered ? [0.00, 0.96, 0.52] : [1.0, 0.22, 0.16], { emissive: 1.0 });
-    if (pg.generatorBuilt) {
-      addBox(dynG, 'solid', 28.9, 0.98, 53.8, 0.95, 0.92, 1.15, [0.76, 0.22, 0.16]);
-      addBox(dynG, 'solid', 29.40, 1.18, 53.8, 0.05, 0.18, 0.44, pg.generatorOn ? [1.0, 0.76, 0.14] : [0.22, 0.24, 0.28], { emissive: pg.generatorOn ? 1.0 : 0 });
+    // 3. Inside QuantInvests HQ: Sculpted Industrial Rechargeable Battery Bank + Optional LGF Backup Generator (West Wall X=28.9, Z=56.0 & Z=53.8)
+    {
+      const bx = 28.9, bz = 56.0, by = 0.50;
+      const batSpec = (typeof BATTERY_SPECS !== 'undefined' && BATTERY_SPECS[pg.batteryTier]) || { cap: 400, maxOut: 10 };
+      const batPct = Math.max(0, Math.min(1, (pg.batteryCharge || 0) / Math.max(1, batSpec.cap)));
+      const modCount = pg.batteryTier === 'large' ? 3 : (pg.batteryTier === 'medium' ? 2 : 1);
+      const modH = 0.30;
+      const batH = 0.24 + modCount * modH;
+      const shellCol = [0.13, 0.16, 0.20];
+      const tierTrim = pg.batteryTier === 'large' ? [0.10, 0.78, 0.46] : (pg.batteryTier === 'medium' ? [0.14, 0.60, 0.92] : [0.88, 0.68, 0.16]);
+      // Grounded contact shadow + bolted industrial steel skid base w/ high-vis amber safety corner bumpers!
+      addBox(dynG, 'solid', bx + 0.04, by + 0.010, bz, 1.32, 0.016, 1.68, [0.04, 0.05, 0.07]);
+      addBox(dynG, 'solid', bx, by + 0.055, bz, 1.16, 0.09, 1.52, [0.16, 0.19, 0.24]);
+      for (const cz of [-0.72, 0.72]) addBox(dynG, 'solid', bx + 0.56, by + 0.065, bz + cz, 0.08, 0.09, 0.12, [0.92, 0.72, 0.12]);
+      // Modular Stacked LiFePO4 Cell Modules w/ Brushed Aluminum Cooling Rails & Sculpted 3D Side Louver Vents!
+      addBox(dynG, 'solid', bx, by + 0.10 + batH * 0.5, bz, 1.06, batH, 1.42, shellCol);
+      for (let m = 0; m < modCount; m++) {
+        const my = by + 0.25 + m * modH;
+        addBox(dynG, 'solid', bx + 0.535, my, bz, 0.02, 0.22, 1.28, [0.08, 0.10, 0.14]);     // Recessed front cell bay
+        addBox(dynG, 'solid', bx + 0.545, my + 0.135, bz, 0.03, 0.024, 1.32, [0.46, 0.50, 0.56]); // Brushed aluminum divider rail
+        addBox(dynG, 'solid', bx + 0.545, my, bz - 0.55, 0.03, 0.18, 0.06, tierTrim, { emissive: 0.45 }); // Tier accent stripe
+        // Sculpted 3D side cooling louver cavities & horizontal aluminum fins (North & South faces)
+        for (const sz of [-0.715, 0.715]) {
+          addBox(dynG, 'solid', bx, my, bz + sz, 0.78, 0.18, 0.02, [0.06, 0.08, 0.10]);
+          for (const ly of [-0.055, 0.0, 0.055]) {
+            addBox(dynG, 'solid', bx, my + ly, bz + sz + (sz > 0 ? 0.012 : -0.012), 0.74, 0.018, 0.02, [0.34, 0.38, 0.44]);
+          }
+        }
+      }
+      // Top Brushed Cap + Unmistakable Heavy-Duty Battery Terminals (RED + Positive & BLUE/BLACK - Negative)!
+      const topY = by + 0.10 + batH;
+      addBox(dynG, 'solid', bx, topY + 0.025, bz, 1.10, 0.05, 1.46, [0.18, 0.22, 0.27]);
+      // Recessed Top Carry Handles / Lifting Brackets
+      for (const hz of [-0.62, 0.62]) {
+        addBox(dynG, 'solid', bx + 0.34, topY + 0.06, bz + hz, 0.18, 0.025, 0.035, [0.42, 0.46, 0.52]);
+      }
+      // Positive (+) RED Copper Binding Post w/ Ceramic Insulator Collar & Raised "+" Signifier
+      addCylinder(dynG, 'solid', bx + 0.10, topY + 0.09, bz - 0.38, 0.10, 0.12, 0.09, 10, [0.78, 0.14, 0.14]);
+      addCylinder(dynG, 'solid', bx + 0.10, topY + 0.175, bz - 0.38, 0.055, 0.055, 0.11, 8, [0.86, 0.56, 0.24]);
+      addBox(dynG, 'solid', bx + 0.35, topY + 0.055, bz - 0.38, 0.16, 0.016, 0.04, [0.95, 0.18, 0.16], { emissive: 0.48 }); // "+" bar 1
+      addBox(dynG, 'solid', bx + 0.35, topY + 0.055, bz - 0.38, 0.04, 0.016, 0.16, [0.95, 0.18, 0.16], { emissive: 0.48 }); // "+" bar 2
+      // Negative (-) BLUE/CHROME Binding Post w/ Ceramic Insulator Collar & Raised "-" Signifier
+      addCylinder(dynG, 'solid', bx + 0.10, topY + 0.09, bz + 0.38, 0.10, 0.12, 0.09, 10, [0.12, 0.34, 0.72]);
+      addCylinder(dynG, 'solid', bx + 0.10, topY + 0.175, bz + 0.38, 0.055, 0.055, 0.11, 8, [0.70, 0.74, 0.80]);
+      addBox(dynG, 'solid', bx + 0.35, topY + 0.055, bz + 0.38, 0.04, 0.016, 0.16, [0.22, 0.64, 0.98], { emissive: 0.48 }); // "-" bar
+      // Armored Red (+) & Dark (-) Heavy Power Feeder Conduits routed cleanly into Wainscot HV Junction Box (below Y=1.28m charts!)
+      const jBoxY = 0.88;
+      addLimbSegment(dynG, 'solid', [bx + 0.10, topY + 0.19, bz - 0.38], [28.26, topY + 0.14, bz - 0.32], 0.030, 0.030, 6, [0.78, 0.16, 0.14]);
+      addLimbSegment(dynG, 'solid', [28.26, topY + 0.14, bz - 0.32], [28.04, jBoxY + 0.08, bz - 0.24], 0.030, 0.030, 6, [0.78, 0.16, 0.14]);
+      addLimbSegment(dynG, 'solid', [bx + 0.10, topY + 0.19, bz + 0.38], [28.26, topY + 0.14, bz + 0.32], 0.030, 0.030, 6, [0.14, 0.18, 0.24]);
+      addLimbSegment(dynG, 'solid', [28.26, topY + 0.14, bz + 0.32], [28.04, jBoxY + 0.08, bz + 0.24], 0.030, 0.030, 6, [0.14, 0.18, 0.24]);
+      addBox(dynG, 'solid', 27.94, jBoxY, bz, 0.22, 0.42, 0.84, [0.18, 0.21, 0.26]); // Baseboard HV Breaker Junction Box
+      addBox(dynG, 'solid', 28.06, jBoxY + 0.12, bz, 0.02, 0.04, 0.64, [0.92, 0.72, 0.14]); // HV warning stripe
+      addLimbSegment(dynG, 'solid', [27.96, 0.64, bz - 0.42], [27.96, 0.64, 49.4], 0.038, 0.038, 6, [0.28, 0.32, 0.38]); // Wainscot armored feeder conduit to rooftop solar bus
+      // Front Recessed Telemetry Control Bezel: Live 5-Segment State-of-Charge (SoC) LED Bar Meter + Rotary Disconnect Switch!
+      const metY = topY - 0.18;
+      addBox(dynG, 'solid', bx + 0.545, metY, bz + 0.04, 0.04, 0.22, 0.84, [0.06, 0.08, 0.11]);
+      const litBars = Math.max(pg.gridPowered ? 1 : 0, Math.round(batPct * 5));
+      const barCol = !pg.gridPowered ? [0.96, 0.22, 0.16] : (batPct > 0.45 ? [0.04, 0.94, 0.52] : [0.98, 0.72, 0.14]);
+      for (let bi = 0; bi < 5; bi++) {
+        const isLit = bi < litBars;
+        addBox(dynG, 'solid', bx + 0.568, metY, bz - 0.24 + bi * 0.135, 0.015, 0.13, 0.095, isLit ? barCol : [0.14, 0.17, 0.21], { emissive: isLit ? 0.95 : 0 });
+      }
+      // Red/Amber High-Voltage Rotary Disconnect Breaker Dial beside SoC meter
+      addBox(dynG, 'solid', bx + 0.552, metY, bz + 0.55, 0.03, 0.13, 0.13, [0.92, 0.74, 0.14]);
+      addBox(dynG, 'solid', bx + 0.575, metY, bz + 0.55, 0.035, 0.030, 0.085, [0.84, 0.14, 0.14]);
     }
-    // 4. HQ Entrance Auto-Turret (10 rW at X=34.0, Z=41.4) & HBHF Sensor (1 rW above HQ door X=40.0, Z=42.6, Y=3.9)
+    if (pg.generatorBuilt) {
+      // Sculpted Industrial LGF Backup Generator w/ Red Tubular Roll-Cage, Cylindrical Fuel Tank, Alternator Drum & Muffler!
+      const gx = 28.9, gz = 53.8, gy = 0.50;
+      const cageR = [0.76, 0.16, 0.14], engCol = [0.22, 0.25, 0.30];
+      addBox(dynG, 'solid', gx + 0.02, gy + 0.010, gz, 1.12, 0.016, 1.32, [0.04, 0.05, 0.07]);
+      addBox(dynG, 'solid', gx, gy + 0.05, gz, 0.94, 0.08, 1.14, [0.14, 0.16, 0.20]); // Anti-vibration base skid
+      // Tubular Red Steel Roll-Cage (4 vertical posts + top perimeter frame)
+      for (const cx of [-0.44, 0.44]) for (const cz of [-0.54, 0.54]) {
+        addCylinder(dynG, 'solid', gx + cx, gy + 0.46, gz + cz, 0.026, 0.026, 0.80, 6, cageR);
+      }
+      addLimbSegment(dynG, 'solid', [gx - 0.44, gy + 0.86, gz - 0.54], [gx + 0.44, gy + 0.86, gz - 0.54], 0.026, 0.026, 6, cageR);
+      addLimbSegment(dynG, 'solid', [gx - 0.44, gy + 0.86, gz + 0.54], [gx + 0.44, gy + 0.86, gz + 0.54], 0.026, 0.026, 6, cageR);
+      addLimbSegment(dynG, 'solid', [gx - 0.44, gy + 0.86, gz - 0.54], [gx - 0.44, gy + 0.86, gz + 0.54], 0.026, 0.026, 6, cageR);
+      addLimbSegment(dynG, 'solid', [gx + 0.44, gy + 0.86, gz - 0.54], [gx + 0.44, gy + 0.86, gz + 0.54], 0.026, 0.026, 6, cageR);
+      // Engine Block, Silver Cylindrical Alternator Drum, Top Cylindrical LGF Tank w/ Chrome Cap & Exhaust Muffler!
+      addBox(dynG, 'solid', gx - 0.04, gy + 0.34, gz - 0.14, 0.56, 0.44, 0.48, engCol);
+      addLimbSegment(dynG, 'solid', [gx - 0.04, gy + 0.34, gz + 0.10], [gx - 0.04, gy + 0.34, gz + 0.44], 0.19, 0.19, 10, [0.58, 0.62, 0.68]); // Alternator
+      addLimbSegment(dynG, 'solid', [gx, gy + 0.72, gz - 0.40], [gx, gy + 0.72, gz + 0.40], 0.16, 0.16, 10, [0.82, 0.18, 0.16]); // LGF Fuel Tank
+      addCylinder(dynG, 'solid', gx, gy + 0.90, gz - 0.18, 0.05, 0.05, 0.05, 8, [0.76, 0.80, 0.84]); // Chrome fuel cap
+      addCylinder(dynG, 'solid', gx - 0.34, gy + 0.68, gz - 0.38, 0.04, 0.04, 0.58, 8, [0.16, 0.18, 0.22]); // Exhaust pipe
+      // Front Breaker Control Panel + Live Running Amber Indicator + Armored Umbilical Cable -> Battery Bank!
+      addBox(dynG, 'solid', gx + 0.44, gy + 0.44, gz, 0.06, 0.34, 0.58, [0.10, 0.12, 0.16]);
+      addBox(dynG, 'solid', gx + 0.48, gy + 0.50, gz - 0.10, 0.02, 0.08, 0.22, pg.generatorOn ? [1.0, 0.76, 0.14] : [0.22, 0.24, 0.28], { emissive: pg.generatorOn ? 0.95 : 0 });
+      addLimbSegment(dynG, 'solid', [gx + 0.22, gy + 0.32, gz + 0.54], [28.9, gy + 0.44, 55.28], 0.028, 0.028, 6, [0.16, 0.18, 0.22]);
+    }
+    // 4. HQ Entrance Dual-Barrel Auto-Turret (10 rW at X=34.0, Z=41.4) & HBHF Ultrasonic Motion Sensor (1 rW above HQ door X=40.0, Z=42.6, Y=3.9)
     if (pg.turretBuilt) {
-      const ty = 0.24;
-      addCylinder(dynG, 'solid', 34.0, ty + 0.65, 41.4, 0.32, 0.52, 1.3, 8, [0.22, 0.26, 0.30]);
       const tYaw = pg.turretPowered ? Math.sin(timeSec * 1.4) * 1.15 : 0;
-      addBox(dynG, 'solid', 34.0, ty + 1.52, 41.4, 0.82, 0.54, 1.12, [0.18, 0.24, 0.26], { rotY: tYaw });
-      addEllipsoid(dynG, 'solid', 34.0, ty + 1.88, 41.4, 0.16, 0.16, 0.16, 0, pg.turretPowered ? [0.00, 0.96, 0.52] : [0.98, 0.38, 0.14], 1.0, 6, 4);
+      drawAutoTurret(34.0, 0.24, 41.4, tYaw, pg.turretPowered ? [0.00, 0.96, 0.52] : [0.98, 0.38, 0.14], [0.16, 0.22, 0.26], true);
     }
     if (pg.hbhfBuilt) {
-      addBox(dynG, 'solid', 40.0, 3.92, 42.55, 0.48, 0.28, 0.18, [0.16, 0.18, 0.22]);
-      addEllipsoid(dynG, 'solid', 40.0, 3.92, 42.42, 0.09, 0.09, 0.09, 0, pg.hbhfDetected ? [0.00, 0.98, 0.50] : (pg.hbhfPowered ? [0.00, 0.85, 1.0] : [0.95, 0.22, 0.16]), 1.0, 6, 4);
+      // Sculpted Wall-Mounted Ultrasonic HBHF Motion Sensor w/ Bracket, Twin Emitter Lenses & Status Micro-LED!
+      addBox(dynG, 'solid', 40.0, 3.92, 42.64, 0.56, 0.18, 0.10, [0.24, 0.28, 0.34]); // Mounting bracket
+      addEllipsoid(dynG, 'solid', 40.0, 3.92, 42.54, 0.28, 0.16, 0.14, 0, [0.14, 0.17, 0.22], 0, 8, 5); // Curved sensor dome
+      addCylinder(dynG, 'solid', 39.88, 3.92, 42.44, 0.048, 0.048, 0.04, 8, [0.05, 0.07, 0.09]); // Left ultrasonic emitter
+      addCylinder(dynG, 'solid', 40.12, 3.92, 42.44, 0.048, 0.048, 0.04, 8, [0.05, 0.07, 0.09]); // Right ultrasonic receiver
+      addEllipsoid(dynG, 'solid', 40.0, 3.98, 42.42, 0.045, 0.045, 0.045, 0, pg.hbhfDetected ? [0.00, 0.98, 0.50] : (pg.hbhfPowered ? [0.00, 0.85, 1.0] : [0.95, 0.22, 0.16]), 1.0, 6, 4);
     }
-    // 5. 2026 Island Powergrid Heavy-Fuse Boxes (ConEd Substation & B2 Sewer) + Sliding Force-Field Vault Doors + Elite Crates!
+    // 5. 2026 Island Powergrid Heavy-Fuse Switchgear Consoles (ConEd Substation & B2 Sewer) + Sliding Force-Field Vault Doors + Sculpted Elite Crates!
     const pgOn = pg.isIslandOnline();
     const pgLed = pgOn ? [0.00, 0.96, 0.55] : (pg.getTotalFuses() === 1 ? [1.0, 0.78, 0.14] : [1.0, 0.22, 0.16]);
-    // ConEd Heavy-Fuse Breaker Console (X=73.5, Z=14.5, Y=0.24)
-    addBox(dynG, 'solid', 73.5, 1.24, 14.5, 1.45, 2.0, 0.85, [0.18, 0.22, 0.26]);
-    addBox(dynG, 'solid', 73.5, 1.72, 14.96, 1.05, 0.42, 0.06, pgLed, { emissive: 1.0 });
-    // B2 Sewer Wall St Heavy-Fuse Box (X=40.0, Y=-10.0, Z=31.0)
-    addBox(dynG, 'solid', 40.0, -8.85, 31.0, 1.35, 1.85, 0.75, [0.20, 0.24, 0.28]);
-    addBox(dynG, 'solid', 40.0, -8.35, 31.42, 0.95, 0.38, 0.06, pg.sewerFused || pgOn ? [0.00, 0.96, 0.55] : [1.0, 0.72, 0.14], { emissive: 1.0 });
+    drawHeavyFuseConsole(73.5, 0.24, 14.5, pgLed, pg.conedFused || pgOn);
+    drawHeavyFuseConsole(40.0, -10.0, 31.0, pg.sewerFused || pgOn ? [0.00, 0.96, 0.55] : [1.0, 0.72, 0.14], pg.sewerFused || pgOn);
     // ConEd Substation High-Voltage Loot Room Sliding Door (X=79.5, Z=2.0) + Elite Powergrid Crate (X=83.8, Z=2.0)
     if (pg.doorSlide < 0.98) {
       addBox(dynG, 'solid', 79.5, 1.95 + pg.doorSlide * 3.1, 2.0, 0.24, 3.4, 2.55, [0.00, 0.88, 1.00], { emissive: pgOn ? 0.95 : 0.55 });
     }
     if (!pg.lootedConed) {
-      addBox(dynG, 'solid', 83.8, 0.95, 2.0, 1.95, 1.35, 1.35, [0.14, 0.28, 0.36]);
-      addBox(dynG, 'solid', 83.8, 1.68, 2.0, 0.65, 0.16, 0.42, pgOn ? [0.00, 0.98, 0.60] : [1.0, 0.24, 0.18], { emissive: 1.0 });
+      drawTacticalCrate(83.8, 0.24, 2.0, 1.90, 1.28, 1.32, [0.14, 0.24, 0.34], pgOn ? [0.00, 0.98, 0.60] : [1.0, 0.24, 0.18], 0, true);
     }
     // Fulton Oculus North Powergrid Vault Elite Crate (X=-20.0, Z=-188.0, Y=0.22)
     if (!pg.lootedFulton) {
-      addBox(dynG, 'solid', -20.0, 0.92, -188.0, 1.95, 1.35, 1.35, [0.16, 0.24, 0.38]);
-      addBox(dynG, 'solid', -20.0, 1.65, -188.0, 0.65, 0.16, 0.42, pgOn ? [0.00, 0.98, 0.60] : [1.0, 0.24, 0.18], { emissive: 1.0 });
+      drawTacticalCrate(-20.0, 0.22, -188.0, 1.90, 1.28, 1.32, [0.16, 0.22, 0.36], pgOn ? [0.00, 0.98, 0.60] : [1.0, 0.24, 0.18], 0, true);
     }
   }
   // Step 39: 3D Handmade Fishing Rod, Taut Fishing Line & Bobbing Float in NY Harbor!
@@ -1827,11 +1979,17 @@ function frame(now) {
       addEllipsoid(dynG, 'solid', bp[0], bp[1] - 0.04, bp[2], 0.11, 0.10, 0.11, 0, [0.96, 0.98, 1.0], 0.55, 7, 4);
     }
   }
-  // Step 40: Physical 3D Deployed Rust Field Sleeping Bag!
+  // Step 40: Sculpted Quilted 3D Deployed Rust Field Sleeping Bag (Contoured Pillow, End Bolsters & Bedroll Straps!)
   if (typeof SafehouseSystem !== 'undefined' && SafehouseSystem.customBag) {
-    const sb = SafehouseSystem.customBag;
-    addBox(dynG, 'solid', sb.x, sb.y + 0.12, sb.z, 0.92, 0.20, 1.95, [0.18, 0.44, 0.32], { rotY: sb.yaw || 0 });
-    addBox(dynG, 'solid', sb.x, sb.y + 0.22, sb.z, 0.72, 0.14, 0.44, [0.84, 0.86, 0.82], { rotY: sb.yaw || 0 });
+    const sb = SafehouseSystem.customBag, ry = sb.yaw || 0;
+    const ca = Math.cos(ry), sa = Math.sin(ry);
+    const sp = (lx, ly, lz) => [sb.x + lx * ca + lz * sa, sb.y + ly, sb.z - lx * sa + lz * ca];
+    addBox(dynG, 'solid', sb.x, sb.y + 0.012, sb.z, 1.04, 0.016, 2.08, [0.04, 0.05, 0.07], { rotY: ry });
+    addBox(dynG, 'solid', sb.x, sb.y + 0.08, sb.z, 0.92, 0.12, 1.92, [0.14, 0.34, 0.24], { rotY: ry }); // Ground pad
+    addBox(dynG, 'solid', ...sp(0, 0.15, 0.18), 0.86, 0.11, 1.44, [0.20, 0.48, 0.34], { rotY: ry });   // Quilted top blanket
+    addBox(dynG, 'solid', ...sp(0, 0.18, -0.54), 0.84, 0.09, 0.12, [0.76, 0.72, 0.64], { rotY: ry });  // Folded blanket cuff
+    addEllipsoid(dynG, 'solid', ...sp(0, 0.18, -0.74), 0.34, 0.10, 0.22, ry, [0.84, 0.86, 0.82], 0, 8, 5); // Contoured pillow
+    addLimbSegment(dynG, 'solid', sp(-0.42, 0.13, 0.92), sp(0.42, 0.13, 0.92), 0.11, 0.11, 8, [0.14, 0.34, 0.24]); // Foot bolster roll
   }
 
   if (dyn.length) drawDynamic(dynBuf, dyn, TEX.solid, 1.0);
@@ -1882,53 +2040,86 @@ function frame(now) {
         drawDynamic(dynBuf, bv, TEX.solid, 0.28);
       }
     }
-    const sv = [], svG = { solid: sv };
+    // Camera-aligned Soft Volumetric Billboard Puff Helper (zero blocky cubes for ConEd/Sewer steam & smoke plumes!)
+    const fwdX = camTgt[0] - camPos[0], fwdY = camTgt[1] - camPos[1], fwdZ = camTgt[2] - camPos[2];
+    const fLen = Math.hypot(fwdX, fwdY, fwdZ) || 1;
+    const fN = [fwdX / fLen, fwdY / fLen, fwdZ / fLen];
+    let rX = -fN[2], rZ = fN[0];
+    let rLen = Math.hypot(rX, rZ);
+    if (rLen < 1e-4) { rX = 1; rZ = 0; rLen = 1; }
+    const cR = [rX / rLen, 0, rZ / rLen];
+    const cU = [
+      cR[1] * fN[2] - cR[2] * fN[1],
+      cR[2] * fN[0] - cR[0] * fN[2],
+      cR[0] * fN[1] - cR[1] * fN[0]
+    ];
+    const pushCloudPuff = (arr, px, py, pz, rad, spin, col, em) => {
+      const cs = Math.cos(spin) * rad, sn = Math.sin(spin) * rad;
+      const ux = cR[0] * cs + cU[0] * sn, uy = cR[1] * cs + cU[1] * sn, uz = cR[2] * cs + cU[2] * sn;
+      const vx = -cR[0] * sn + cU[0] * cs, vy = -cR[1] * sn + cU[1] * cs, vz = -cR[2] * sn + cU[2] * cs;
+      const p0 = [px - ux - vx, py - uy - vy, pz - uz - vz];
+      const p1 = [px + ux - vx, py + uy - vy, pz + uz - vz];
+      const p2 = [px + ux + vx, py + uy + vy, pz + uz + vz];
+      const p3 = [px - ux + vx, py - uy + vy, pz - uz + vz];
+      pushQ(arr, p0, p1, p2, p3, [-fN[0], -fN[1], -fN[2]], [0, 0], [1, 0], [1, 1], [0, 1], col, em);
+    };
+    const sv = [];
     const steamVents = inSewerNow
       ? [[-8.0, 31.0, 0.3], [-8.0, 56.0, 1.7], [-39.0, 56.0, 2.8], [-8.0, -14.0, 3.6], [40.0, 31.0, 4.9], [94.0, -118.0, 5.4], [-35.0, 252.0, 6.2]]
       : [[-14.5, 34.5, 0.0], [18.5, 26.5, 2.1], [-58.0, 31.0, 4.2]];
     for (const [sx, sz, seed] of steamVents) {
       if (inSewerNow && Math.hypot(player.x - sx, player.z - sz) > 55) continue;
-      for (let wi = 0; wi < 4; wi++) {
-        const age = ((timeSec * 0.42 + seed + wi * 0.25) % 1.0);
-        const wy = (inSewerNow ? -9.85 : 0.35) + age * (inSewerNow ? 2.4 : 4.4);
-        const driftX = Math.sin(timeSec * 0.75 + wi + seed) * age * (inSewerNow ? 0.55 : 0.95);
-        const driftZ = Math.cos(timeSec * 0.65 + wi + seed) * age * (inSewerNow ? 0.55 : 0.65);
-        const szW = (inSewerNow ? 0.28 : 0.34) + age * (inSewerNow ? 0.72 : 1.05);
-        const sCol = inSewerNow ? [0.76, 0.88, 0.80] : [0.90, 0.94, 0.98];
-        addBox(svG, 'solid', sx + driftX, wy, sz + driftZ, szW, szW * 0.72, szW, sCol, { rotY: timeSec * 0.35 + wi, emissive: 0.22 });
+      for (let wi = 0; wi < 7; wi++) {
+        const age = ((timeSec * 0.34 + seed + wi / 7) % 1.0);
+        const env = Math.sin(age * Math.PI); // Smooth rise-and-fade envelope (0 at grate & top!)
+        const wy = (inSewerNow ? -9.82 : 0.38) + age * (inSewerNow ? 2.45 : 4.8);
+        const curl = age * (inSewerNow ? 0.42 : 0.85);
+        const driftX = Math.sin(timeSec * 0.72 + wi * 1.4 + seed) * curl;
+        const driftZ = Math.cos(timeSec * 0.61 + wi * 1.9 + seed) * curl;
+        const rad = ((inSewerNow ? 0.32 : 0.42) + age * (inSewerNow ? 0.78 : 1.35)) * (0.45 + 0.55 * env);
+        const sCol = inSewerNow ? [0.76, 0.86, 0.80] : [0.92, 0.95, 0.98];
+        const spin = (wi % 2 === 0 ? 1 : -1) * (timeSec * 0.28 + seed + wi);
+        pushCloudPuff(sv, sx + driftX, wy, sz + driftZ, rad, spin, sCol, 0.30);
       }
     }
-    if (sv.length) drawDynamic(dynBuf, sv, TEX.solid, inSewerNow ? 0.18 : 0.22);
-    // Translucent World Event Smoke Plumes (Purple Supply Signals / Airdrops, Satellite Wreck Smoke & Patrol Heli Spotlight!)
+    if (sv.length) drawDynamic(dynBuf, sv, TEX.steamPuff || TEX.solid, inSewerNow ? 0.46 : 0.52);
+    // Translucent World Event Smoke Plumes (Soft Volumetric Purple Supply Signals / Airdrops, Satellite Smoke & Patrol Heli Spotlight!)
     if (!inSewerNow && typeof WorldEventSystem !== 'undefined') {
-      const evV = [], evG = { solid: evV };
+      const evSmokeV = [], evBeamV = [], evBeamG = { solid: evBeamV };
       for (const fl of WorldEventSystem.flares) {
-        for (let wi = 0; wi < 6; wi++) {
-          const age = ((timeSec * 0.55 + wi / 6) % 1.0);
-          addBox(evG, 'solid', fl.x + Math.sin(timeSec + wi) * age * 1.4, fl.y + 0.4 + age * 14.0, fl.z + Math.cos(timeSec + wi) * age * 1.4, 0.45 + age * 1.6, 0.55 + age * 1.4, 0.45 + age * 1.6, [0.76, 0.32, 1.00], { rotY: timeSec * 0.5 + wi, emissive: 0.85 });
+        for (let wi = 0; wi < 8; wi++) {
+          const age = ((timeSec * 0.46 + wi / 8) % 1.0);
+          const env = Math.sin(age * Math.PI);
+          const rad = (0.55 + age * 1.95) * (0.45 + 0.55 * env);
+          pushCloudPuff(evSmokeV, fl.x + Math.sin(timeSec + wi * 1.3) * age * 1.35, fl.y + 0.45 + age * 14.0, fl.z + Math.cos(timeSec + wi * 1.7) * age * 1.35, rad, timeSec * 0.35 + wi, [0.78, 0.34, 1.00], 0.85);
         }
       }
       for (const ad of WorldEventSystem.airdrops) {
         if (ad.looted || !ad.landed) continue;
-        for (let wi = 0; wi < 4; wi++) {
-          const age = ((timeSec * 0.48 + wi * 0.25) % 1.0);
-          addBox(evG, 'solid', ad.x + Math.sin(timeSec + wi) * age * 1.1, ad.y + 1.6 + age * 10.0, ad.z + Math.cos(timeSec + wi) * age * 1.1, 0.42 + age * 1.3, 0.5 + age * 1.1, 0.42 + age * 1.3, [0.78, 0.38, 1.00], { rotY: timeSec * 0.4 + wi, emissive: 0.78 });
+        for (let wi = 0; wi < 7; wi++) {
+          const age = ((timeSec * 0.42 + wi / 7) % 1.0);
+          const env = Math.sin(age * Math.PI);
+          const rad = (0.48 + age * 1.55) * (0.45 + 0.55 * env);
+          pushCloudPuff(evSmokeV, ad.x + Math.sin(timeSec + wi * 1.4) * age * 1.1, ad.y + 1.65 + age * 10.0, ad.z + Math.cos(timeSec + wi * 1.6) * age * 1.1, rad, -timeSec * 0.32 + wi, [0.80, 0.40, 1.00], 0.80);
         }
       }
       if (WorldEventSystem.satellite.active && !WorldEventSystem.satellite.falling && !WorldEventSystem.satellite.looted) {
         const sat = WorldEventSystem.satellite;
-        for (let wi = 0; wi < 5; wi++) {
-          const age = ((timeSec * 0.45 + wi * 0.2) % 1.0);
-          addBox(evG, 'solid', sat.x + Math.sin(timeSec + wi) * age * 1.5, sat.y + 1.8 + age * 11.0, sat.z + Math.cos(timeSec + wi) * age * 1.5, 0.55 + age * 1.8, 0.55 + age * 1.4, 0.55 + age * 1.8, [0.95, 0.56, 0.16], { rotY: timeSec * 0.4 + wi, emissive: 0.65 });
+        for (let wi = 0; wi < 7; wi++) {
+          const age = ((timeSec * 0.40 + wi / 7) % 1.0);
+          const env = Math.sin(age * Math.PI);
+          const rad = (0.62 + age * 2.1) * (0.45 + 0.55 * env);
+          pushCloudPuff(evSmokeV, sat.x + Math.sin(timeSec + wi * 1.5) * age * 1.5, sat.y + 1.8 + age * 11.0, sat.z + Math.cos(timeSec + wi * 1.3) * age * 1.5, rad, timeSec * 0.30 + wi, [0.95, 0.56, 0.16], 0.68);
         }
       }
       if (WorldEventSystem.heli.active && !WorldEventSystem.heli.jammed) {
         const hl = WorldEventSystem.heli;
         const beamCol = hl.lockedOnPlayer ? [1.0, 0.14, 0.16] : [1.0, 0.74, 0.22];
-        addLimbSegment(evG, 'solid', [hl.x, hl.y - 1.2, hl.z], [hl.spotX, 0.2, hl.spotZ], 0.6, 12.0, 10, beamCol, 1.0);
-        addCylinder(evG, 'solid', hl.spotX, 0.28, hl.spotZ, 12.0, 12.0, 0.12, 14, beamCol, 1.0);
+        addLimbSegment(evBeamG, 'solid', [hl.x, hl.y - 1.2, hl.z], [hl.spotX, 0.2, hl.spotZ], 0.6, 12.0, 10, beamCol, 1.0);
+        addCylinder(evBeamG, 'solid', hl.spotX, 0.28, hl.spotZ, 12.0, 12.0, 0.12, 14, beamCol, 1.0);
       }
-      if (evV.length) drawDynamic(dynBuf, evV, TEX.solid, 0.24);
+      if (evSmokeV.length) drawDynamic(dynBuf, evSmokeV, TEX.steamPuff || TEX.solid, 0.62);
+      if (evBeamV.length) drawDynamic(dynBuf, evBeamV, TEX.solid, 0.24);
     }
     gl.depthMask(true); gl.disable(gl.BLEND);
   }
@@ -2208,7 +2399,7 @@ function frame(now) {
           const lbl = ms.inv.red
             ? `FED VAULT ENTRANCE — SWIPE RED KEYCARD • ${Math.round(df)}m`
             : `FED VAULT ENTRANCE (SEALED) — NEEDS RED KEYCARD (NYSE 1F VAULT) OR B2 SEWER • ${Math.round(df)}m`;
-          projTag(94.0, 3.85, -104.4, df, !!ms.inv.red, inR, lbl, ms.inv.red ? 'SWIPE [E]' : 'LOCKED');
+          projTag(94.0, 3.85, -104.4, df, !!ms.inv.red, inR, lbl, ms.inv.red ? 'TO SWIPE' : 'LOCKED');
         }
       }
       if (typeof WorldEventSystem !== 'undefined') {
@@ -2251,6 +2442,16 @@ function frame(now) {
         const elDist = Math.hypot(33.8 - player.x, 45.6 - player.z);
         if (elDist <= 12) {
           projTag(33.8, 2.0, 45.6, elDist, true, elDist < 3.0, '3F LINUX / 4F QIIQ ELEVATOR', 'TO RIDE UP');
+        }
+        if (typeof PowerGridSystem !== 'undefined') {
+          const pg = PowerGridSystem;
+          const bDist = Math.hypot(28.9 - player.x, 56.0 - player.z);
+          if (bDist <= 11) {
+            const bSpec = (typeof BATTERY_SPECS !== 'undefined' && BATTERY_SPECS[pg.batteryTier]) || { name: 'Battery Bank', cap: 400 };
+            const pct = Math.round(((pg.batteryCharge || 0) / Math.max(1, bSpec.cap)) * 100);
+            const lbl = `🔋 ${bSpec.name.toUpperCase()} • ${pct}% • ${pg.gridPowered ? 'ONLINE ⚡' : 'DRAINED'}`;
+            projTag(29.1, 2.15, 56.0, bDist, pg.gridPowered, bDist < 3.8, bDist < 3.8 ? lbl : `${lbl} • ${Math.round(bDist)}m`, 'TO MANAGE GRID');
+          }
         }
       }
       if (player.footY >= 8.0 && player.footY < 14.0 && player.x > 26 && player.x < 54 && player.z > 42 && player.z < 68) {
@@ -2296,9 +2497,9 @@ function frame(now) {
         }
       }
       if (player.footY < -3.0 && player.footY > -7.5) {
-        const dBrk = Math.hypot(-6.0 - player.x, -16.6 - player.z);
+        const dBrk = Math.hypot(-3.6 - player.x, -16.6 - player.z);
         if (dBrk < 24) {
-          projTag(-6.0, -4.1, -17.3, dBrk, true, dBrk < 3.2, ms.powerTimer > 0 ? `⚡ NYSE POWER ONLINE (${Math.ceil(ms.powerTimer)}s)` : '⚡ B1 NYSE FUSE BREAKER BOX', ms.powerTimer > 0 ? 'TO EXTEND' : 'TO INSERT FUSE');
+          projTag(-3.6, -4.1, -17.3, dBrk, true, dBrk < 3.2, ms.powerTimer > 0 ? `⚡ NYSE POWER ONLINE (${Math.ceil(ms.powerTimer)}s)` : '⚡ B1 NYSE FUSE BREAKER BOX', ms.powerTimer > 0 ? 'TO EXTEND' : 'TO INSERT FUSE');
         }
       }
       if (typeof PowerGridSystem !== 'undefined') {

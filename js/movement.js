@@ -945,7 +945,7 @@ function useSewerAccess(acc, goingDown) {
   if (!acc) return;
   if (typeof DriveSystem !== 'undefined' && DriveSystem.activeCar) DriveSystem.exit(true);
   if (typeof SoundFX !== 'undefined' && SoundFX.sewerHatch) SoundFX.sewerHatch();
-  const dst = goingDown ? acc.below : acc.above;
+  const dst = goingDown ? acc.below : (acc.aboveSpawn || acc.above);
   const fade = document.getElementById('travel-fade');
   document.getElementById('travel-title').textContent = goingDown
     ? 'B2 LOWER MANHATTAN SEWER SYSTEM'
