@@ -73,3 +73,7 @@ desktop.ini
 *.swp
 *.swo
 *~
+
+# Local AI memory & personal brainstorm scratchpads
+.mindgraph/
+IDEAS.md
