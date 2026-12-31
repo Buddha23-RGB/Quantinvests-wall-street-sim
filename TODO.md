@@ -5,7 +5,14 @@ See [PROJECT_STATUS.md](PROJECT_STATUS.md) for current health & resume notes, [C
 
 ---
 
-## Next Up / Resume Queue
+## Next Up / Tomorrow's Resume Queue (`Steps 89+`)
+
+- [ ] **Live Browser Playtest Sweep (`Steps 85–88`, `?v=112`)**: Verify `0` console errors live on `http://127.0.0.1:8123/` across Harbor Outfall safe exit, `#perf-badge` WebGL1 Perf Telemetry (`DC / dynV / ms` on 4F QIIQ & B2 Sewers), Nano Banana 4× signs (`mtaMap`, `fultonBoard`, `linuxFsWall`), 4F ESD Workbench `[E]` component sync, and Trade Desk Risk Cap Guard / `15s` LONG dividend ticks / `4/4` Ledger invariants.
+- [ ] **Trade Desk Limit / Stop-Loss & Take-Profit Orders (`js/story.js`)**: Add optional per-position Stop-Loss (`-15%` / `-25%`) and Take-Profit (`+25%` / `+50%`) triggers so players can practice automated risk management alongside the Exposure Cap Guard.
+- [ ] **Frustum / Sector Static Chunking or Interior LOD Pass (`js/graphics.js`, `js/main.js`)**: Use the new `#perf-badge` (`DC / dynV / ms`) telemetry to measure baseline static draw calls and evaluate static-caching or chunking any remaining heavy dynamic loops (e.g., traffic/NPC LOD fallbacks beyond `120m`).
+- [ ] **Refresh README Showcase Trailers (`Steps 81–88`)**: Re-shoot `assets/trailer.gif` & `assets/trailer-interiors.gif` once live-verified so the smooth-lofted Charging Bull, liquid-cooled Quant PCs, volumetric steam billboards, 4× signage & 4F interactive workbench appear on the GitHub front page.
+
+---
 
 ### Completed Live Playtest Sweep (`Steps 56–61`, `?v=72`)
 - [x] **Live Browser Playtest Sweep (`http://127.0.0.1:8123/`, `0` console errors, `LOD: 104.5k tris`)**:
