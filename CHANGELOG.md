@@ -5,6 +5,17 @@ For plain-English instructions on how to tweak any visual or gameplay setting ad
 
 ---
 
+## Step 87 — Nano Banana Architectural Signage Typography Overhaul & 4F Interactive ESD Hardware Bench Sync (`?v=111`)
+- **What changed:**
+  - **Nano Banana Look-Dev Signage Upgrade (`js/graphics.js`):** Guided by a custom Nano Banana 3-panel look-dev reference sheet, upgraded three key procedural signs to 4× higher POT resolution with generous margins and zero text overlap:
+    - `TEX.mtaMap` (`256×256` → **`512×512`**): Matte charcoal-slate board, crisp Helvetica-style header, full row of circular NYC MTA route bullets (`4`, `5`, `2`, `3`, `A`, `C`, `J`, `Z`), framed Lower Manhattan peninsula landmass with Hudson/East River labels, orthogonal + 45° transit lines, and crisp station nodes (`City Hall`, `Fulton St`, `Wall St`, `Bowling Green`, `Broad St`, `South Ferry`).
+    - `TEX.fultonBoard` (`512×128` → **`1024×256`**): Brushed-steel architectural frame around deep obsidian OLED display, golden-amber header + concourse subtitle, hairline dividers, and 3 generously-spaced departure rows with circular MTA route bullets and right-aligned amber ETAs + emerald `ON TIME` status badges.
+    - `TEX.linuxFsWall` (`512×256` → **`1024×512`**): Eliminated the header/badge overlap; built a matte deep-slate datacenter wallboard with micro-grid, centered `/` root card branching into 7 generously spaced tree cards (`/bin`, `/etc`, `/var/log`, `/proc`, `/dev`, `/opt/quant`, `/home`) with indented child items, and a restrained 4-stage execution stack footer.
+  - **4F Interactive ESD Server Construction Workbench Sync (`js/story.js`):** Added `HW_4F_BENCH_HITBOXES` covering 10 physical components on the open 4U `QIIQ-DGX` server chassis (`chassis4u`, `pcb`, `cpu`, `ram`, `nvme`, `gpuRig`, `psu`, `cooling`, `nic100g`, `localStack`) and extended `QuantHQSystem.raycastHardware()` to 4F (`Y = 14.0m`) so aiming at any component highlights it in 3D, shows live specs + mount status, and opens its matching Tier 1–4 Personal AI Hardware Lab on `[E]`.
+- **Files touched:** `js/graphics.js`, `js/story.js`, `index.html` (`?v=111`), `CHANGELOG.md`, `PROJECT_STATUS.md`, `TODO.md`.
+
+---
+
 ## Step 86 — WebGL1 60-FPS Dynamic/Underground Culling, Buffer State Caching & Live Perf Telemetry HUD (`?v=110`)
 - **What changed:**
   - **WebGL1 Buffer & Attrib Pointer Caching (`js/graphics.js`):** Extended `bindDraw()` and `drawDynamic()` with `_lastBoundBuf` and `_lastAttribBuf` caching (invalidated cleanly on `resetMainDrawState()` & `uploadGroup()`) to skip redundant `gl.bindBuffer()` and 5× `gl.vertexAttribPointer()` calls across consecutive dynamic passes.

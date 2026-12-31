@@ -1349,6 +1349,21 @@ const HW_3D_HITBOXES = {
   localStack:   { cx: 50.50, cy: 4.600, cz: 63.60, rx: 0.65, ry: 0.60, rz: 0.92, prio: 4 }
 };
 
+// Step 87: 4F ESD Server Construction Workbench Open 4U Chassis Component Hitboxes (wbX=40.0, wbZ=61.4, mineY=14.0)
+// Aiming at any physical component on the open 4U chassis highlights it & opens its matching Tier 1–4 Hardware Lab on [E]!
+const HW_4F_BENCH_HITBOXES = {
+  chassis4u:  { cx: 39.88, cy: 15.085, cz: 61.36, rx: 0.64, ry: 0.13, rz: 0.43, prio: 1 },
+  pcb:        { cx: 39.80, cy: 15.025, cz: 61.40, rx: 0.42, ry: 0.04, rz: 0.32, prio: 2 },
+  cpu:        { cx: 39.76, cy: 15.115, cz: 61.48, rx: 0.25, ry: 0.10, rz: 0.12, prio: 5 },
+  ram:        { cx: 39.76, cy: 15.090, cz: 61.36, rx: 0.26, ry: 0.08, rz: 0.10, prio: 4 },
+  nvme:       { cx: 39.88, cy: 15.085, cz: 60.96, rx: 0.62, ry: 0.10, rz: 0.05, prio: 4 },
+  gpuRig:     { cx: 40.26, cy: 15.150, cz: 61.42, rx: 0.22, ry: 0.14, rz: 0.24, prio: 5 },
+  psu:        { cx: 39.39, cy: 15.090, cz: 61.52, rx: 0.10, ry: 0.10, rz: 0.20, prio: 5 },
+  cooling:    { cx: 39.88, cy: 15.100, cz: 61.12, rx: 0.50, ry: 0.10, rz: 0.06, prio: 4 },
+  nic100g:    { cx: 40.35, cy: 14.360, cz: 61.45, rx: 0.30, ry: 0.12, rz: 0.30, prio: 3 },
+  localStack: { cx: 41.48, cy: 15.360, cz: 61.56, rx: 0.56, ry: 0.33, rz: 0.12, prio: 4 }
+};
+
 const QuantHQSystem = {
   built: {},
   acquired: {},
@@ -1600,8 +1615,10 @@ const QuantHQSystem = {
   },
   raycastHardware(camPos, lookDir) {
     const panel = document.getElementById('hw-inspector');
-    const inHQ = camMode === 'fps' && !isModalOpen() && player.x > 27 && player.x < 53 && player.z > 43 && player.z < 67 && player.footY >= 0 && player.footY < 8;
-    if (!inHQ) {
+    const inFootprint = camMode === 'fps' && !isModalOpen() && player.x > 27 && player.x < 53 && player.z > 43 && player.z < 67;
+    const inHQ1F = inFootprint && player.footY >= 0 && player.footY < 8;
+    const inHQ4F = inFootprint && player.footY >= 12.6 && player.footY < 19.5;
+    if (!inHQ1F && !inHQ4F) {
       this.inspectedPart = null;
       if (panel) panel.classList.remove('show');
       return null;
@@ -1622,22 +1639,35 @@ const QuantHQSystem = {
     };
     const [ox, oy, oz] = camPos, [dx, dy, dz] = lookDir;
     let best = null;
-    for (const part of AI_HW_PARTS) {
-      if (!this.hw[part.id]) continue;
-      const box = HW_3D_HITBOXES[part.id];
-      if (!box) continue;
-      const t = rayAABB(ox, oy, oz, dx, dy, dz, box);
-      if (t > 0) {
-        const score = t - box.prio * 0.22;
-        if (!best || score < best.score) best = { part, box, t, score, empty: false };
+    if (inHQ4F) {
+      // Step 87: 4F ESD Server Construction Workbench — inspect open 4U chassis components directly & jump to matching Tier 1–4 Lab!
+      for (const part of AI_HW_PARTS) {
+        const box = HW_4F_BENCH_HITBOXES[part.id];
+        if (!box) continue;
+        const t = rayAABB(ox, oy, oz, dx, dy, dz, box);
+        if (t > 0 && t < 6.5) {
+          const score = t - box.prio * 0.22;
+          if (!best || score < best.score) best = { part, box, t, score, empty: false, on4F: true, mounted: !!this.hw[part.id] };
+        }
       }
-    }
-    // If no installed component hit yet and player looks right at the empty ESD Workbench mat, show starter tooltip!
-    if (!best) {
-      const matBox = { cx: 46.55, cy: 1.54, cz: 47.00, rx: 1.08, ry: 0.14, rz: 0.60 };
-      const tm = rayAABB(ox, oy, oz, dx, dy, dz, matBox);
-      if (tm > 0 && tm < 5.5) {
-        best = { part: null, box: matBox, t: tm, empty: true };
+    } else {
+      for (const part of AI_HW_PARTS) {
+        if (!this.hw[part.id]) continue;
+        const box = HW_3D_HITBOXES[part.id];
+        if (!box) continue;
+        const t = rayAABB(ox, oy, oz, dx, dy, dz, box);
+        if (t > 0) {
+          const score = t - box.prio * 0.22;
+          if (!best || score < best.score) best = { part, box, t, score, empty: false, on4F: false, mounted: true };
+        }
+      }
+      // If no installed component hit yet and player looks right at the empty ESD Workbench mat, show starter tooltip!
+      if (!best) {
+        const matBox = { cx: 46.55, cy: 1.54, cz: 47.00, rx: 1.08, ry: 0.14, rz: 0.60 };
+        const tm = rayAABB(ox, oy, oz, dx, dy, dz, matBox);
+        if (tm > 0 && tm < 5.5) {
+          best = { part: null, box: matBox, t: tm, empty: true };
+        }
       }
     }
     this.inspectedPart = best;
@@ -1660,14 +1690,14 @@ const QuantHQSystem = {
         const p = best.part;
         panel.classList.add('show');
         panel.classList.remove('empty');
-        document.getElementById('hwi-tier').textContent = `TIER ${p.tier} • ${p.tierName.replace(/^\d+\.\s*/, '').toUpperCase()}`;
-        document.getElementById('hwi-status').textContent = '● MOUNTED IN 3D';
+        document.getElementById('hwi-tier').textContent = `${best.on4F ? '4F ESD BENCH • ' : ''}TIER ${p.tier} • ${p.tierName.replace(/^\d+\.\s*/, '').toUpperCase()}`;
+        document.getElementById('hwi-status').textContent = best.mounted ? '● MOUNTED IN LAB' : '🛠️ READY TO UPGRADE';
         document.getElementById('hwi-name').textContent = p.name;
         document.getElementById('hwi-spec').textContent = p.spec;
         document.getElementById('hwi-why').textContent = p.why;
         const mParts = [p.vramGB ? `+${p.vramGB}GB VRAM` : '', p.tokPerSec ? `+${p.tokPerSec} tok/s` : '', `+$${p.yieldPerSec}/s Compute`].filter(Boolean);
         document.getElementById('hwi-metrics').textContent = mParts.join(' • ');
-        document.getElementById('hwi-foot').textContent = `3D Crosshair Inspector • Press [E] to open Tier ${p.tier} Lab`;
+        document.getElementById('hwi-foot').textContent = `${best.on4F ? '4F Open 4U Server Sync' : '3D Crosshair Inspector'} • Press [E] to open Tier ${p.tier} Lab`;
       }
     }
     return best;

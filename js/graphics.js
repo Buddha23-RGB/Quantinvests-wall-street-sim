@@ -1768,31 +1768,67 @@ function buildTextures() {
     x.fillText('EXPRESS  •  PRESS [E] TO BOARD', 26, 94);
     out.mtaClock = makeTex(c, true);
   }
-  // Illuminated NYC Lower Manhattan Subway Route Map Lightbox (256x256)
+  // Step 87 (Nano Banana Look-Dev): Crisp 512x512 Lower Manhattan NYC MTA Subway Route Map Lightbox
   {
-    const c=document.createElement('canvas'); c.width=256; c.height=256; const x=c.getContext('2d');
-    x.fillStyle='#0b1320'; x.fillRect(0,0,256,256);
-    x.fillStyle='#132238'; x.fillRect(10, 10, 236, 30);
-    x.fillStyle='#f8fafc'; x.font='900 13px sans-serif'; x.textAlign='center'; x.textBaseline='middle';
-    x.fillText('MTA SUBWAY MAP • LOWER MANHATTAN', 128, 25);
-    // Stylized colored NYC transit lines (4/5 Green, 2/3 Red, A/C Blue, J/Z Brown, R/W Yellow)
-    const lines = [
-      ['#00933c', [[148,50],[148,140],[135,232]]],
-      ['#ee352e', [[96,50],[96,155],[118,232]]],
-      ['#2850ad', [[58,50],[78,125],[188,165],[228,180]]],
-      ['#996633', [[182,50],[162,135],[138,170],[215,210]]],
-      ['#fccc0a', [[118,50],[112,175],[124,236]]]
+    const c = document.createElement('canvas'); c.width = 512; c.height = 512; const x = c.getContext('2d');
+    // Matte charcoal-slate outer board w/ architectural bezel & generous margins
+    x.fillStyle = '#0c131d'; x.fillRect(0, 0, 512, 512);
+    x.strokeStyle = 'rgba(148,163,184,0.22)'; x.lineWidth = 3; x.strokeRect(10, 10, 492, 492);
+    // Bold Helvetica-style Header w/ generous top & side padding
+    x.fillStyle = '#f8fafc'; x.font = '900 22px sans-serif'; x.textAlign = 'left'; x.textBaseline = 'middle';
+    x.fillText('LOWER MANHATTAN • WALL ST', 28, 42);
+    // Official NYC MTA Circular Route Bullets Row (generous spacing, crisp white glyphs)
+    const mtaBadges = [
+      ['4','#00933c'],['5','#00933c'],['2','#ee352e'],['3','#ee352e'],
+      ['A','#2850ad'],['C','#2850ad'],['J','#996633'],['Z','#996633']
     ];
-    lines.forEach(([col, pts]) => {
-      x.strokeStyle=col; x.lineWidth=5; x.lineCap='round'; x.lineJoin='round';
-      x.beginPath(); pts.forEach(([px,py],i) => i===0 ? x.moveTo(px,py) : x.lineTo(px,py)); x.stroke();
+    mtaBadges.forEach(([lbl, col], idx) => {
+      const bx = 46 + idx * 54, by = 88;
+      x.fillStyle = col; x.beginPath(); x.arc(bx, by, 19, 0, Math.PI * 2); x.fill();
+      x.fillStyle = '#ffffff'; x.font = '900 21px sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle';
+      x.fillText(lbl, bx, by + 1);
     });
-    // Glowing Station Transfer Nodes
-    [[148,140,'WALL ST'], [96,138,'TRINITY'], [148,88,'FULTON'], [124,220,'HARBOR']].forEach(([sx,sy,lbl]) => {
-      x.fillStyle='#fff'; x.beginPath(); x.arc(sx,sy,5.5,0,Math.PI*2); x.fill();
-      x.strokeStyle='#070b14'; x.lineWidth=2; x.stroke();
-      x.fillStyle='#e2e8f0'; x.font='800 9px monospace'; x.textAlign='left'; x.fillText(lbl, sx+9, sy+3);
-    });
+    // Framed Lower Manhattan Map Viewport (deep harbor slate + peninsula landmass + subtle street grid)
+    const mx = 26, my = 124, mw = 460, mh = 360;
+    x.fillStyle = '#13202d'; x.fillRect(mx, my, mw, mh);
+    // Subtle Manhattan Peninsula Landmass Polygon
+    x.fillStyle = '#1e2938';
+    x.beginPath();
+    x.moveTo(mx + 145, my); x.lineTo(mx + 395, my); x.lineTo(mx + 350, my + 175);
+    x.lineTo(mx + 255, my + 322); x.lineTo(mx + 178, my + 328); x.lineTo(mx + 115, my + 245);
+    x.lineTo(mx + 130, my + 115); x.closePath(); x.fill();
+    // Subtle street grid hairlines clipped inside landmass
+    x.strokeStyle = 'rgba(148,163,184,0.10)'; x.lineWidth = 1;
+    for (let gx = mx + 130; gx < mx + 380; gx += 22) { x.beginPath(); x.moveTo(gx, my + 4); x.lineTo(gx - 28, my + 318); x.stroke(); }
+    for (let gy = my + 24; gy < my + 320; gy += 24) { x.beginPath(); x.moveTo(mx + 122, gy); x.lineTo(mx + 360, gy + 20); x.stroke(); }
+    // River labels
+    x.fillStyle = 'rgba(148,163,184,0.52)'; x.font = '700 12px sans-serif'; x.textAlign = 'center';
+    x.fillText('HUDSON', mx + 64, my + 160); x.fillText('RIVER', mx + 64, my + 176);
+    x.fillText('EAST RIVER', mx + 402, my + 224);
+    // Clean Orthogonal + 45-Degree Transit Lines (4/5 Green, 2/3 Red, A/C Blue, J/Z Brown, R/W Yellow)
+    const drawRoute = (col, pts, w = 6.5) => {
+      x.strokeStyle = col; x.lineWidth = w; x.lineCap = 'round'; x.lineJoin = 'round';
+      x.beginPath(); pts.forEach(([px, py], i) => i === 0 ? x.moveTo(px, py) : x.lineTo(px, py)); x.stroke();
+    };
+    drawRoute('#fccc0a', [[318,128],[358,195],[406,338],[442,478]], 5.0);
+    drawRoute('#996633', [[338,128],[292,216],[258,266],[218,358],[332,456],[360,478]], 5.5);
+    drawRoute('#2850ad', [[232,128],[242,202],[226,282],[196,356],[228,430],[194,480]], 6.0);
+    drawRoute('#ee352e', [[258,128],[236,214],[202,318],[186,392],[214,424],[252,254],[364,378],[426,478]], 6.0);
+    drawRoute('#00933c', [[306,128],[286,216],[262,254],[228,312],[204,382],[214,424]], 6.5);
+    // Crisp White Transfer Pills & Station Nodes w/ Unobstructed Labels
+    const drawNode = (nx, ny, lbl, align = 'left', ox = 12, oy = 0) => {
+      x.fillStyle = '#ffffff'; x.beginPath(); x.arc(nx, ny, 7, 0, Math.PI * 2); x.fill();
+      x.strokeStyle = '#090f18'; x.lineWidth = 2.5; x.stroke();
+      x.fillStyle = '#f1f5f9'; x.font = '800 14px sans-serif'; x.textAlign = align; x.textBaseline = 'middle';
+      x.fillText(lbl, nx + ox, ny + oy);
+    };
+    drawNode(306, 156, 'City Hall', 'left', 14, 0);
+    drawNode(248, 224, 'Fulton St', 'right', -14, -4);
+    drawNode(286, 228, 'Wall St', 'left', 14, 2);
+    drawNode(228, 312, 'Bowling Green', 'right', -14, 0);
+    drawNode(254, 336, 'Broad St', 'left', 14, 0);
+    drawNode(210, 424, 'South Ferry', 'right', -14, 0);
+    x.strokeStyle = 'rgba(148,163,184,0.28)'; x.lineWidth = 2; x.strokeRect(mx, my, mw, mh);
     out.mtaMap = makeTex(c, true);
   }
   // Authentic NYC DOT Forest-Green Street Name Sign Blade (256x64)
@@ -1981,27 +2017,48 @@ function buildTextures() {
     x.fillText('BIOMETRIC LASER GRID • RED KEYCARD CLEARANCE REQUIRED', 256, 102);
     out.fedSign = makeTex(c, true);
   }
-  // Fulton Transit Hub Oculus Hanging MTA Departure Board (512x128)
+  // Step 87 (Nano Banana Look-Dev): Brushed-Steel Framed 1024x256 Fulton Transit Hub OLED Departure Board
   {
-    const c = document.createElement('canvas'); c.width = 512; c.height = 128; const x = c.getContext('2d');
-    x.fillStyle = '#090e16'; x.fillRect(0, 0, 512, 128);
-    x.fillStyle = '#00f2fe'; x.fillRect(0, 0, 512, 5);
-    x.fillStyle = '#f8fafc'; x.font = '900 18px sans-serif'; x.textAlign = 'left'; x.textBaseline = 'middle';
-    x.fillText('FULTON CENTER OCULUS', 16, 24);
-    const bullets = [['2','#ee352e',278],['3','#ee352e',304],['4','#00933c',330],['5','#00933c',356],['A','#2850ad',382],['C','#2850ad',408],['J','#996633',434],['Z','#996633',460],['R','#fccc0a',486]];
-    for (const [lbl, col, bx] of bullets) {
-      x.fillStyle = col; x.beginPath(); x.arc(bx, 24, 10.5, 0, Math.PI * 2); x.fill();
-      x.fillStyle = col === '#fccc0a' ? '#090e16' : '#ffffff';
-      x.font = '900 12px sans-serif'; x.textAlign = 'center'; x.fillText(lbl, bx, 25);
-    }
-    x.strokeStyle = 'rgba(255,255,255,0.16)'; x.beginPath(); x.moveTo(14, 44); x.lineTo(498, 44); x.stroke();
-    x.textAlign = 'left'; x.font = '800 15px monospace';
-    x.fillStyle = '#00e676'; x.fillText('4 EXPRESS -> WALL ST / NYSE (B1 SOUTH)', 18, 66);
-    x.fillStyle = '#f5c841'; x.textAlign = 'right'; x.fillText('1 MIN', 494, 66);
-    x.textAlign = 'left'; x.fillStyle = '#38bdf8'; x.fillText('A EXPRESS -> BROOKLYN / HIGH ST', 18, 92);
-    x.fillStyle = '#f5c841'; x.textAlign = 'right'; x.fillText('3 MIN', 494, 92);
-    x.textAlign = 'center'; x.fillStyle = '#94a3b8'; x.font = '700 11px monospace';
-    x.fillText('↓ DIRECT ACCESS TO B1 NORTH SUBWAY TUNNEL & NYSE COMPLEX ↓', 256, 115);
+    const c = document.createElement('canvas'); c.width = 1024; c.height = 256; const x = c.getContext('2d');
+    // Brushed-steel outer architectural frame & deep obsidian OLED panel
+    const fg = x.createLinearGradient(0, 0, 1024, 256);
+    fg.addColorStop(0, '#64748b'); fg.addColorStop(0.5, '#334155'); fg.addColorStop(1, '#475569');
+    x.fillStyle = fg; x.fillRect(0, 0, 1024, 256);
+    x.fillStyle = '#090e16'; x.fillRect(14, 14, 996, 228);
+    x.strokeStyle = 'rgba(255,255,255,0.12)'; x.lineWidth = 2; x.strokeRect(14, 14, 996, 228);
+    // Warm Golden-Amber Header + Crisp Concourse Subtitle + Generous Padding
+    x.fillStyle = '#e5b949'; x.font = '900 26px sans-serif'; x.textAlign = 'left'; x.textBaseline = 'middle';
+    x.fillText('FULTON CENTER • LOWER MANHATTAN TRANSIT', 38, 44);
+    x.fillStyle = '#94a3b8'; x.font = '700 14px monospace';
+    x.fillText('REAL-TIME DEPARTURES // B1 NORTH TUNNEL & CONCOURSE', 38, 69);
+    // Subtle divider under header
+    x.strokeStyle = 'rgba(148,163,184,0.28)'; x.lineWidth = 1.5;
+    x.beginPath(); x.moveTo(32, 86); x.lineTo(992, 86); x.stroke();
+    // 3 Crisp Generously-Spaced Departure Rows w/ Circular MTA Route Bullets & Amber/Emerald ETAs
+    const rows = [
+      { bullets: [['4','#00933c'],['5','#00933c']], dest: 'WALL ST / NYSE • BOWLING GREEN', eta: '1 MIN', status: 'ON TIME' },
+      { bullets: [['2','#ee352e'],['3','#ee352e']], dest: 'BROOKLYN DUMBO / CLARK ST',      eta: '3 MIN', status: 'ON TIME' },
+      { bullets: [['A','#2850ad'],['C','#2850ad']], dest: 'HIGH ST • GRAND CENTRAL LINK',   eta: '6 MIN', status: 'ON TIME' }
+    ];
+    rows.forEach((row, ri) => {
+      const ry = 114 + ri * 48;
+      if (ri > 0) {
+        x.strokeStyle = 'rgba(148,163,184,0.14)'; x.lineWidth = 1;
+        x.beginPath(); x.moveTo(32, ry - 24); x.lineTo(992, ry - 24); x.stroke();
+      }
+      row.bullets.forEach(([bLbl, bCol], bi) => {
+        const bx = 54 + bi * 42;
+        x.fillStyle = bCol; x.beginPath(); x.arc(bx, ry, 16, 0, Math.PI * 2); x.fill();
+        x.fillStyle = '#ffffff'; x.font = '900 18px sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle';
+        x.fillText(bLbl, bx, ry + 1);
+      });
+      x.fillStyle = '#f1f5f9'; x.font = '800 22px monospace'; x.textAlign = 'left';
+      x.fillText(row.dest, 132, ry + 1);
+      x.fillStyle = '#f0be4a'; x.font = '900 23px monospace'; x.textAlign = 'right';
+      x.fillText(row.eta, 982, ry - 5);
+      x.fillStyle = '#34d399'; x.font = '800 11px monospace';
+      x.fillText(row.status, 982, ry + 13);
+    });
     out.fultonBoard = makeTex(c, true);
   }
   // NYPD 1st Precinct Fascia Signboard (512x128 — Official NYC Navy Blue, Crisp White & Gold)
@@ -2074,51 +2131,88 @@ function buildTextures() {
     x.fillText('PORT OUTFALL • BELLINI CELLAR • B1 SUBWAY • HQ • FED VAULT', 256, 104);
     out.sewerSign = makeTex(c, true);
   }
-  // Step 54: 3F Engineering Floor — Linux File System Hierarchy Wallboard (512x256, Video 1: Kernel, Shell, /, /etc, /var, /home, /bin, /proc)
+  // Step 87 (Nano Banana Look-Dev): Crisp 1024x512 Tier-4 Linux Root (/) Datacenter Wallboard (Zero Header Overlap!)
   {
-    const c = document.createElement('canvas'); c.width = 512; c.height = 256; const x = c.getContext('2d');
-    x.fillStyle = '#060c14'; x.fillRect(0, 0, 512, 256);
-    x.strokeStyle = 'rgba(0,230,118,0.10)'; x.lineWidth = 1;
-    for (let gx = 0; gx < 512; gx += 24) { x.beginPath(); x.moveTo(gx, 0); x.lineTo(gx, 256); x.stroke(); }
-    for (let gy = 0; gy < 256; gy += 24) { x.beginPath(); x.moveTo(0, gy); x.lineTo(512, gy); x.stroke(); }
-    x.strokeStyle = '#00e676'; x.lineWidth = 4; x.strokeRect(4, 4, 504, 248);
-    x.fillStyle = '#0b1924'; x.fillRect(6, 6, 500, 32);
-    x.fillStyle = '#00e676'; x.font = '900 14px monospace'; x.textAlign = 'left'; x.textBaseline = 'middle';
-    x.fillText('QUANTINVESTS 3F // LINUX KERNEL & FILE SYSTEM ARCHITECTURE', 16, 22);
-    x.fillStyle = '#00f2fe'; x.textAlign = 'right'; x.font = '800 11px monospace';
-    x.fillText('ROOT (/)  •  PRESS [E]', 496, 22);
-    // Root node box
-    x.fillStyle = '#0d2b22'; x.fillRect(216, 48, 80, 30);
-    x.strokeStyle = '#00e676'; x.lineWidth = 2; x.strokeRect(216, 48, 80, 30);
-    x.fillStyle = '#e6fff4'; x.font = '900 14px monospace'; x.textAlign = 'center';
-    x.fillText('/ (ROOT)', 256, 63);
-    // Directory tree branches
+    const c = document.createElement('canvas'); c.width = 1024; c.height = 512; const x = c.getContext('2d');
+    // Matte Deep-Slate Datacenter Canvas w/ subtle engineering micro-grid & restrained bezel
+    x.fillStyle = '#0b111b'; x.fillRect(0, 0, 1024, 512);
+    x.strokeStyle = 'rgba(148,163,184,0.065)'; x.lineWidth = 1;
+    for (let gx = 24; gx < 1024; gx += 28) { x.beginPath(); x.moveTo(gx, 0); x.lineTo(gx, 512); x.stroke(); }
+    for (let gy = 24; gy < 512; gy += 28) { x.beginPath(); x.moveTo(0, gy); x.lineTo(1024, gy); x.stroke(); }
+    x.strokeStyle = 'rgba(71,85,105,0.55)'; x.lineWidth = 3; x.strokeRect(14, 14, 996, 484);
+    // Clean Header Bar w/ generous margins & zero overlap
+    x.fillStyle = '#4fd1c5'; x.font = '900 24px sans-serif'; x.textAlign = 'left'; x.textBaseline = 'middle';
+    x.fillText('LINUX ROOT (/) • QUANTINVESTS KERNEL & OPS ARCHITECTURE', 38, 48);
+    x.fillStyle = '#94a3b8'; x.font = '700 13px monospace';
+    x.fillText('SYSTEM ROOT DIRECTORY HIERARCHY // TIER-4 KERNEL & QUANT OPS', 38, 74);
+    // Right-aligned subtle [E] badge pill cleanly separated from title
+    x.fillStyle = '#122231'; x.fillRect(822, 34, 166, 30);
+    x.strokeStyle = 'rgba(79,209,197,0.55)'; x.lineWidth = 1.5; x.strokeRect(822, 34, 166, 30);
+    x.fillStyle = '#5eead4'; x.font = '800 13px monospace'; x.textAlign = 'center';
+    x.fillText('INTERACTIVE [E]', 905, 49);
+    // Centered Root "/" Node Card
+    x.fillStyle = '#0f252a'; x.fillRect(432, 102, 160, 62);
+    x.strokeStyle = '#38b2ac'; x.lineWidth = 2; x.strokeRect(432, 102, 160, 62);
+    x.fillStyle = '#f8fafc'; x.font = '900 26px monospace'; x.textAlign = 'center';
+    x.fillText('/', 512, 124);
+    x.fillStyle = '#99f6e4'; x.font = '700 11px monospace';
+    x.fillText('ROOT DIRECTORY', 512, 148);
+    // 7 Generously-Spaced Directory Tree Cards matching Nano Banana Reference
     const dirs = [
-      ['/bin',  'Commands', 44,  '#38bdf8'],
-      ['/etc',  'Configs',  128, '#f5c841'],
-      ['/var',  'Logs/Data',212, '#ff6b6b'],
-      ['/home', 'Users',    296, '#00e676'],
-      ['/proc', 'Kernel',   380, '#a855f7'],
-      ['/tmp',  'Scratch',  464, '#94a3b8']
+      ['/bin',       'Essential binaries',  ['sh, ls, cat',     'coreutils'],     '#38bdf8'],
+      ['/etc',       'System config',       ['sysctl.conf',     'network/hosts'], '#f5c841'],
+      ['/var/log',   'Logs & metrics',      ['syslog / dmesg',  'telemetry.log'], '#f87171'],
+      ['/proc',      'Kernel & proc state', ['cpuinfo/meminfo', 'kernel sched'],  '#a78bfa'],
+      ['/dev',       'Hardware devices',    ['nvme0n1',         'eth0 / nic'],    '#34d399'],
+      ['/opt/quant', 'HFT quant engine',    ['Quant Engine',    'Core Libs'],     '#2dd4bf'],
+      ['/home',      'User environments',   ['ops-admin',       'quant-dev'],     '#cbd5e1']
     ];
-    x.strokeStyle = 'rgba(0,242,254,0.65)'; x.lineWidth = 2;
-    x.beginPath(); x.moveTo(256, 78); x.lineTo(256, 98); x.moveTo(44, 98); x.lineTo(464, 98); x.stroke();
-    dirs.forEach(([d, sub, cx, col]) => {
-      x.strokeStyle = col; x.beginPath(); x.moveTo(cx, 98); x.lineTo(cx, 118); x.stroke();
-      x.fillStyle = '#0b1420'; x.fillRect(cx - 36, 118, 72, 44);
-      x.strokeStyle = col; x.lineWidth = 2; x.strokeRect(cx - 36, 118, 72, 44);
-      x.fillStyle = col; x.font = '900 13px monospace'; x.fillText(d, cx, 134);
-      x.fillStyle = '#cbd5e1'; x.font = '700 10px monospace'; x.fillText(sub, cx, 151);
+    const cardW = 124, cardH = 114, gap = 14, totalW = dirs.length * cardW + (dirs.length - 1) * gap;
+    const startX = Math.round((1024 - totalW) * 0.5);
+    const busY = 194, cardY = 224;
+    const firstCx = startX + cardW * 0.5, lastCx = startX + totalW - cardW * 0.5;
+    x.strokeStyle = 'rgba(148,163,184,0.45)'; x.lineWidth = 2;
+    x.beginPath(); x.moveTo(512, 164); x.lineTo(512, busY); x.moveTo(firstCx, busY); x.lineTo(lastCx, busY); x.stroke();
+    dirs.forEach(([d, sub, items, col], i) => {
+      const bx = startX + i * (cardW + gap), cx = bx + cardW * 0.5;
+      x.strokeStyle = 'rgba(148,163,184,0.45)'; x.lineWidth = 1.8;
+      x.beginPath(); x.moveTo(cx, busY); x.lineTo(cx, cardY); x.stroke();
+      x.fillStyle = '#5eead4'; x.beginPath(); x.arc(cx, cardY, 3.5, 0, Math.PI * 2); x.fill();
+      // Card body + thin top color accent strip
+      x.fillStyle = '#131d2b'; x.fillRect(bx, cardY, cardW, cardH);
+      x.strokeStyle = 'rgba(148,163,184,0.34)'; x.lineWidth = 1.5; x.strokeRect(bx, cardY, cardW, cardH);
+      x.fillStyle = col; x.fillRect(bx + 1, cardY + 1, cardW - 2, 4);
+      x.fillStyle = '#f8fafc'; x.font = '900 17px monospace'; x.textAlign = 'left';
+      x.fillText(d, bx + 10, cardY + 24);
+      x.fillStyle = '#94a3b8'; x.font = '700 10px sans-serif';
+      x.fillText(sub, bx + 10, cardY + 44);
+      // Indented tree children
+      x.strokeStyle = 'rgba(148,163,184,0.35)'; x.lineWidth = 1.2;
+      x.beginPath(); x.moveTo(bx + 14, cardY + 56); x.lineTo(bx + 14, cardY + 96); x.stroke();
+      items.forEach((it, ii) => {
+        const iy = cardY + 72 + ii * 22;
+        x.beginPath(); x.moveTo(bx + 14, iy); x.lineTo(bx + 22, iy); x.stroke();
+        x.fillStyle = '#cbd5e1'; x.font = '700 11px monospace';
+        x.fillText(it, bx + 26, iy);
+      });
     });
-    // Architecture Stack Footer: Hardware -> Linux Kernel -> Shell -> Quant Apps
-    x.fillStyle = '#0a1622'; x.fillRect(18, 180, 476, 58);
-    x.strokeStyle = 'rgba(0,242,254,0.45)'; x.lineWidth = 1.5; x.strokeRect(18, 180, 476, 58);
-    const layers = [['HARDWARE', '#38bdf8', 78], ['LINUX KERNEL', '#00e676', 198], ['BASH SHELL', '#f5c841', 318], ['QUANT APPS', '#a855f7', 434]];
-    layers.forEach(([lbl, col, lx], i) => {
-      x.fillStyle = '#0e1d2c'; x.fillRect(lx - 50, 192, 100, 34);
-      x.strokeStyle = col; x.strokeRect(lx - 50, 192, 100, 34);
-      x.fillStyle = col; x.font = '900 11px monospace'; x.fillText(lbl, lx, 209);
-      if (i < 3) { x.fillStyle = '#94a3b8'; x.font = '900 14px monospace'; x.fillText('→', lx + 60, 209); }
+    // Restrained Bottom Kernel Execution Stack Bar (Hardware -> Linux Kernel -> Bash Shell -> Quant Apps)
+    x.fillStyle = '#0e1724'; x.fillRect(36, 376, 952, 92);
+    x.strokeStyle = 'rgba(71,85,105,0.45)'; x.lineWidth = 1.5; x.strokeRect(36, 376, 952, 92);
+    const layers = [
+      ['1. HARDWARE',     'PCIe Gen5 • ECC • NIC', '#38bdf8', 154],
+      ['2. LINUX KERNEL', 'PREEMPT_RT • cgroups',  '#34d399', 392],
+      ['3. BASH SHELL',   'Pipes • Redirection',   '#f5c841', 630],
+      ['4. QUANT APPS',   'Rust Crates • AI Core', '#a78bfa', 868]
+    ];
+    layers.forEach(([lbl, desc, col, lx], i) => {
+      x.fillStyle = '#142131'; x.fillRect(lx - 96, 392, 192, 60);
+      x.strokeStyle = col; x.lineWidth = 1.6; x.strokeRect(lx - 96, 392, 192, 60);
+      x.fillStyle = col; x.font = '900 14px monospace'; x.textAlign = 'center';
+      x.fillText(lbl, lx, 412);
+      x.fillStyle = '#cbd5e1'; x.font = '700 11px monospace';
+      x.fillText(desc, lx, 434);
+      if (i < 3) { x.fillStyle = '#94a3b8'; x.font = '900 22px monospace'; x.fillText('→', lx + 119, 422); }
     });
     out.linuxFsWall = makeTex(c, true);
   }
