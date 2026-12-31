@@ -5,6 +5,15 @@ For plain-English instructions on how to tweak any visual or gameplay setting ad
 
 ---
 
+## Step 88 — Trade Desk Risk Controls, Passive Dividend Yield Ticks & Catalyst Education (`?v=112`)
+- **What changed:**
+  - **Configurable Exposure / Risk Cap Guard (`TradeDeskSystem` in `js/story.js`, `styles.css`):** Added persisted `riskCapPct` (`40% Safe` / `75% Balanced` default / `100% Max`), `getExposureStats()`, a color-coded live Exposure Bar with cap marker inside `8. Live Trade Desk 📈`, and pre-order blocking when an order would exceed the chosen Risk Cap.
+  - **Passive Dividend Yield Ticks (`TRADE_DESK_ASSETS` & `TradeDeskSystem.tick()` in `js/story.js`):** Added realistic annualized dividend/coupon yields across all 6 tickers (`TLT 4.40%`, `JPM 2.45%`, `SPY 1.35%`, `QQQ 0.62%`, `NVDA 0.04%`, `TSLA 0.00%`) displayed as badges on each ticker card; active `LONG` positions earn passive dividend payouts every `15s` credited directly to Free Cash and logged as signed `PortfolioLedger` `AUM` entries (preserving 4/4 accounting invariants!).
+  - **Contextual Finance Catalyst Playbook (`CATALYST_EDUCATION` in `js/story.js`):** Added a live educational brief tied to the active `MarketEventSystem` regime explaining the real-world macro mechanism (inverse bond-yield duration on `TLT`, multiple expansion, VIX correlation-1 flight-to-safety, dealer gamma hedging) and regime-specific risk discipline.
+- **Files touched:** `js/story.js`, `styles.css`, `index.html` (`?v=112`), `CHANGELOG.md`, `PROJECT_STATUS.md`, `TODO.md`.
+
+---
+
 ## Step 87 — Nano Banana Architectural Signage Typography Overhaul & 4F Interactive ESD Hardware Bench Sync (`?v=111`)
 - **What changed:**
   - **Nano Banana Look-Dev Signage Upgrade (`js/graphics.js`):** Guided by a custom Nano Banana 3-panel look-dev reference sheet, upgraded three key procedural signs to 4× higher POT resolution with generous margins and zero text overlap:

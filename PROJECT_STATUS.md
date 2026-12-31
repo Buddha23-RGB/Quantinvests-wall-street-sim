@@ -2,7 +2,7 @@
 
 **Last Updated:** 2026-12-31  
 **Repository:** `quantinvests-wall-street-sim` *(MIT Open-Source — zero external CDNs, zero backend dependencies, 100% fictional mock telemetry)*  
-**Current Milestone:** **Steps 1–87 Complete (`?v=111`, `ALL_JS_OK`) — Full Anti-Cartoon Overhaul + WebGL1 60-FPS Culling & Perf Telemetry HUD + Nano Banana 4× Architectural Signage (`mtaMap`/`fultonBoard`/`linuxFsWall`) & 4F Interactive ESD Hardware Bench Sync!**  
+**Current Milestone:** **Steps 1–88 Complete (`?v=112`, `ALL_JS_OK`) — Full Anti-Cartoon Overhaul + WebGL1 60-FPS Culling & Perf Telemetry HUD + Nano Banana 4× Architectural Signage + 4F Interactive ESD Hardware Bench Sync + Trade Desk Risk Controls, Dividend Ticks & Catalyst Education!**  
 **Runtime & Security Verification:**
 - All `8` classic JS modules (`graphics.js`, `world.js`, `movement.js`, `curriculum.js`, `story.js`, `pipeline.js`, `companion.js`, `main.js`) pass `node -c` with zero errors.
 - Full IP, secret, and external-CDN audit passed (`0` API keys, `0` credentials, `0` private endpoints, `0` proprietary trading algorithms).
@@ -27,7 +27,7 @@
 ---
 
 ## 2. Where We Left Off & Next Up
-- **Session Completed Cleanly Through Step 87 (`?v=111`):**
+- **Session Completed Cleanly Through Step 88 (`?v=112`):**
   - **Steps 32–40:** Completed B2 Brick-Arched Sewers (`622m`), 3D Hardware Inspector, 16-road Orthogonal Manhattan City-Block Grid, Rust Dynamic World Events, Rust Survival Vitals & Gear Presets, Harbor RHIB & 2 Minicopters + LGF, Rust Electricity & ConEd Heavy-Fuse Powergrid, Waterfront Fishing (`[Y]`), and Safe-House Respawn Bags & Team Auth (`7. Team & Bags`).
   - **Step 41 (`cebc557`):** Core Gameplay Mechanics, Vehicle Steering & Fluidity Overhaul — fixed inverted car & RHIB steering wheels, added front-wheel steering pivot & suspension pitch/roll, substepped collision wall-sliding, `smoothFootY` stairs/curbs, `0.12s` Coyote Time & Jump Buffer, doorway corner-slide nudging, crosshair-weighted `[E]` targeting, locked-vault occlusion, **100% Rad-Immune Hazmat Suit**, and cached HUD DOM loop.
   - **Steps 42 & 43 (`8bbead4`):** Rust-Style **24-Slot Wall Street Executive Briefcase (`[Tab]`/`[I]`)** + inline `#hq-feedback` GPU purchase/mount confirmations & `#toast` z-index fix + **2-Story QuantInvests.com HQ Trading Floor** (`TEX.qiHoloChart`, `TEX.qiAmberBoard`, twin obsidian benches, twin 360° overhead ticker rings, curved jumbotron, walkable **2F Glass Catwalk `Y = 4.65m`** & 4 live HQ Analysts).
@@ -69,8 +69,9 @@
   - **Step 85 (Complete — Volumetric Billboard Steam/Smoke, Sculpted Industrial/Underground Props & Review Polish, `?v=106–?v=109`):** Added `256×256` RGBA `TEX.steamPuff` + `uAlpha * tex.a` shader blending + camera-aligned `pushCloudPuff()` billboards (w/ vertical-look guard) replacing blocky steam/smoke cubes; sculpted `addRecyclerModel()`, `drawAutoTurret()`, `drawTacticalCrate()`, `drawHeavyFuseConsole()`, HQ 1F Modular Battery Bank (`[E]` Electricity trigger + 3D badge) & LGF Generator, HBHF sensor, quilted Sleeping Bag, 1F/2F/Fed Keycard Swipe Terminals, relocated B1 Fuse Breaker (`X = -3.6`, all waypoints synced), B1 Workbench/Kiosk/OMNY, LinkNYC 5G Kiosks, HQ/DUMBO Express Elevators, B2 Sewer props/hatches (w/ safe `aboveSpawn` clearing the solid Harbor Outfall headwall), and cleaned up remaining duplicate `[E]` badges.
   - **Step 86 (Complete — WebGL1 60-FPS Dynamic/Underground Culling, Buffer/Attrib Caching & Live Perf Telemetry HUD, `?v=110`):** Added `_lastBoundBuf` / `_lastAttribBuf` caching in `bindDraw()` & `drawDynamic()`, zero-GC persistent scratch arrays in `frame()`, distance & floor culling across all high-poly dynamic props (HQ Battery Bank/Generator, Fed Vault Door/Lasers, Auto-Turrets, Heavy-Fuse Switchgear, Elite Crates, Pickups, World Events, Tickers & Steam Vents), sealed B2 Sewer static-draw skipping (`procDraws`/`shellDraws`/`rustDraws`), click-to-toggle `#perf-badge` WebGL1 Perf Telemetry (`DC / dynV / ms`), and fixed the `4F QIIQ` floor label.
   - **Step 87 (Complete — Nano Banana Architectural Signage Typography Overhaul & 4F Interactive ESD Hardware Bench Sync, `?v=111`):** Upgraded `TEX.mtaMap` (`512×512`), `TEX.fultonBoard` (`1024×256`), and `TEX.linuxFsWall` (`1024×512`) from a Nano Banana look-dev sheet (generous margins, zero header overlap, authentic MTA route bullets & 7-card Linux root tree), and extended `QuantHQSystem.raycastHardware()` with `HW_4F_BENCH_HITBOXES` so aiming at any component on the 4F open 4U server chassis highlights it in 3D and opens its matching Tier 1–4 Personal AI Hardware Lab on `[E]`.
+  - **Step 88 (Complete — Trade Desk Risk Controls, Passive Dividend Yield Ticks & Catalyst Education, `?v=112`):** Added configurable Exposure / Risk Cap Guards (`40% Safe` / `75% Bal` / `100% Max`) with live visual Exposure Bar and over-concentration blocking inside `8. Live Trade Desk 📈`; added annualized dividend/coupon yields (`TLT 4.40%`, `JPM 2.45%`, `SPY 1.35%`, `QQQ 0.62%`, `NVDA 0.04%`, `TSLA 0%`) paying passive `15s` LONG yield ticks logged as signed `PortfolioLedger` `AUM` entries (4/4 invariants preserved); and added the live `CATALYST_EDUCATION` macro mechanism & risk-discipline brief.
   - **Resume Handoff (see [TODO.md](TODO.md)):**
-    1. All `Steps 1–87` syntax-checked (`ALL_JS_OK`, `?v=111`) with **`4/4` Portfolio Accounting Invariants reconciled**.
+    1. All `Steps 1–88` syntax-checked (`ALL_JS_OK`, `?v=112`), entire Open Community Craftsmanship Queue cleared, **`4/4` Portfolio Accounting Invariants reconciled**, and synced to `origin/main`.
 
 ## 3. Quick Launch & Community Onboarding
 - **Play Offline:** Double-click `index.html`.

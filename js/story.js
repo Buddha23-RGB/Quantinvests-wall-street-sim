@@ -6074,7 +6074,7 @@ SafehouseSystem.load();
 const TRADE_DESK_KEY = 'quantinvests_tradedesk_v1';
 const TRADE_DESK_ASSETS = [
   {
-    sym: 'NVDA', name: 'NVIDIA Tensor AI', base: 142.50,
+    sym: 'NVDA', name: 'NVIDIA Tensor AI', base: 142.50, divYield: 0.04,
     regimes: {
       NORMAL:        { drift:  0.0005, vol: 0.0055, bias: 'BALANCED' },
       BULL_RALLY:    { drift:  0.0052, vol: 0.0075, bias: 'STRONG LONG' },
@@ -6084,7 +6084,7 @@ const TRADE_DESK_ASSETS = [
     }
   },
   {
-    sym: 'SPY', name: 'S&P 500 Macro ETF', base: 598.20,
+    sym: 'SPY', name: 'S&P 500 Macro ETF', base: 598.20, divYield: 1.35,
     regimes: {
       NORMAL:        { drift:  0.0003, vol: 0.0032, bias: 'STEADY' },
       BULL_RALLY:    { drift:  0.0028, vol: 0.0042, bias: 'BULLISH' },
@@ -6094,7 +6094,7 @@ const TRADE_DESK_ASSETS = [
     }
   },
   {
-    sym: 'QQQ', name: 'Nasdaq 100 Tech', base: 522.80,
+    sym: 'QQQ', name: 'Nasdaq 100 Tech', base: 522.80, divYield: 0.62,
     regimes: {
       NORMAL:        { drift:  0.0004, vol: 0.0044, bias: 'BALANCED' },
       BULL_RALLY:    { drift:  0.0044, vol: 0.0062, bias: 'STRONG LONG' },
@@ -6104,7 +6104,7 @@ const TRADE_DESK_ASSETS = [
     }
   },
   {
-    sym: 'JPM', name: 'Wall St Banks', base: 248.40,
+    sym: 'JPM', name: 'Wall St Banks', base: 248.40, divYield: 2.45,
     regimes: {
       NORMAL:        { drift:  0.0003, vol: 0.0038, bias: 'STEADY' },
       BULL_RALLY:    { drift:  0.0022, vol: 0.0048, bias: 'BULLISH' },
@@ -6114,7 +6114,7 @@ const TRADE_DESK_ASSETS = [
     }
   },
   {
-    sym: 'TSLA', name: 'High-Beta Momentum', base: 342.10,
+    sym: 'TSLA', name: 'High-Beta Momentum', base: 342.10, divYield: 0.00,
     regimes: {
       NORMAL:        { drift:  0.0002, vol: 0.0072, bias: 'HIGH VOL' },
       BULL_RALLY:    { drift:  0.0040, vol: 0.0095, bias: 'MOMENTUM' },
@@ -6124,7 +6124,7 @@ const TRADE_DESK_ASSETS = [
     }
   },
   {
-    sym: 'TLT', name: '20Y US Treasuries', base: 92.60,
+    sym: 'TLT', name: '20Y US Treasuries', base: 92.60, divYield: 4.40,
     regimes: {
       NORMAL:        { drift:  0.0001, vol: 0.0028, bias: 'DEFENSIVE' },
       BULL_RALLY:    { drift: -0.0012, vol: 0.0036, bias: 'RISK-ON DIP' },
@@ -6135,6 +6135,35 @@ const TRADE_DESK_ASSETS = [
   }
 ];
 
+// Step 88: Contextual Institutional Finance & Risk Lessons linked to Active Market Catalysts
+const CATALYST_EDUCATION = {
+  NORMAL: {
+    concept: 'Carry & Low-Vol Mean Reversion (VIX ~14.8)',
+    why: 'In calm sessions without macro shocks, prices oscillate around fair value. Long TLT (4.40% coupon) and JPM (2.45% div) earn steady passive dividend ticks while you wait for a catalyst.',
+    risk: 'Avoid over-sizing in flat tape — small 5 bps execution fees add up if you churn without a directional edge.'
+  },
+  BULL_RALLY: {
+    concept: 'Multiple Expansion & Earnings Momentum',
+    why: 'Strong AI/semiconductor earnings lift forward EPS expectations for NVDA & QQQ, while capital rotates OUT of defensive 20Y Treasuries (TLT dips in risk-on rallies).',
+    risk: 'Keep exposure under your Risk Cap (40–75%) so a sudden regime flip does not catch 100% of NLV on one side.'
+  },
+  FED_RATE_CUT: {
+    concept: 'Inverse Bond-Yield Duration & Liquidity Wave',
+    why: 'Cutting policy rates 25bps lowers discount rates on future cash flows (lifting SPY/JPM) AND pushes 20Y Treasury prices UP because bond prices move inversely to yields — TLT gains both price + 4.40% yield.',
+    risk: 'Rate-cut rallies reward longer 60s–120s swing windows and diversified LONGs across equities + TLT.'
+  },
+  FLASH_CRASH: {
+    concept: 'Correlation-1 Selloff & Flight-to-Safety',
+    why: 'When VIX spikes to 44, high-beta equities (TSLA, NVDA, QQQ) drop together as funds de-risk, while institutional capital floods into US Treasuries (LONG TLT rises as a safe haven).',
+    risk: 'High volatility magnifies drawdowns! Switch to Conservative (40%) Risk Cap or pair equity SHORTs with LONG TLT.'
+  },
+  SHORT_SQUEEZE: {
+    concept: 'Dealer Gamma Hedging & Forced Short Covering',
+    why: 'Heavy call-option buying forces market makers to buy underlying shares as price rises, squeezing shorts in high-beta names (TSLA, NVDA) while risk-on flows weigh on TLT.',
+    risk: 'Squeezes are violent both ways — use 30s–60s windows and never short into an active gamma squeeze without tight sizing.'
+  }
+};
+
 const TradeDeskSystem = {
   quotes: {},
   positions: [],
@@ -6142,13 +6171,16 @@ const TradeDeskSystem = {
   selectedSym: 'NVDA',
   sizeMode: '25pct',    // '10k' | '100k' | '25pct' | '50pct'
   durationSec: 60,      // 30 | 60 | 120
+  riskCapPct: 75,       // Step 88: 40 (Conservative) | 75 (Balanced) | 100 (Full)
   totalRealizedPnl: 0,
+  totalDividends: 0,
   grossWins: 0,
   grossLosses: 0,
   totalFees: 0,
   wins: 0,
   losses: 0,
   priceTimer: 0,
+  divTimer: 0,
   nextId: 1,
 
   initQuotes() {
@@ -6176,7 +6208,9 @@ const TradeDeskSystem = {
       if (typeof d.selectedSym === 'string' && this.quotes[d.selectedSym]) this.selectedSym = d.selectedSym;
       if (typeof d.sizeMode === 'string') this.sizeMode = d.sizeMode;
       if (Number.isFinite(d.durationSec)) this.durationSec = d.durationSec;
+      if (Number.isFinite(d.riskCapPct) && [40, 75, 100].includes(d.riskCapPct)) this.riskCapPct = d.riskCapPct;
       if (Number.isFinite(d.totalRealizedPnl)) this.totalRealizedPnl = d.totalRealizedPnl;
+      if (Number.isFinite(d.totalDividends)) this.totalDividends = Math.max(0, d.totalDividends);
       if (Number.isFinite(d.grossWins)) this.grossWins = Math.max(0, d.grossWins);
       if (Number.isFinite(d.grossLosses)) this.grossLosses = Math.max(0, d.grossLosses);
       if (Number.isFinite(d.totalFees)) this.totalFees = Math.max(0, d.totalFees);
@@ -6202,7 +6236,9 @@ const TradeDeskSystem = {
         selectedSym: this.selectedSym,
         sizeMode: this.sizeMode,
         durationSec: this.durationSec,
+        riskCapPct: this.riskCapPct,
         totalRealizedPnl: this.totalRealizedPnl,
+        totalDividends: this.totalDividends,
         grossWins: this.grossWins,
         grossLosses: this.grossLosses,
         totalFees: this.totalFees,
@@ -6217,6 +6253,9 @@ const TradeDeskSystem = {
     this.positions = [];
     this.history = [];
     this.totalRealizedPnl = 0;
+    this.totalDividends = 0;
+    this.divTimer = 0;
+    this.riskCapPct = 75;
     this.grossWins = 0;
     this.grossLosses = 0;
     this.totalFees = 0;
@@ -6252,6 +6291,19 @@ const TradeDeskSystem = {
     return sum;
   },
 
+  // Step 88: Live Exposure & Risk Cap Calculator (prevents accidental NLV over-concentration!)
+  getExposureStats(extraSize = 0) {
+    const locked = this.getLockedMargin();
+    const nlv = typeof PortfolioLedger !== 'undefined'
+      ? Math.max(1, PortfolioLedger.getNetLiqValue())
+      : Math.max(1, Math.round((RoadmapSystem.netWorth || 0) + locked + this.getTotalUnrealizedPnl()));
+    const curPct = Math.min(100, (locked / nlv) * 100);
+    const projPct = Math.min(100, ((locked + Math.max(0, extraSize)) / nlv) * 100);
+    const cap = Number.isFinite(this.riskCapPct) ? this.riskCapPct : 75;
+    const exceedsCap = cap < 100 && projPct > (cap + 0.5);
+    return { nlv, locked, curPct, projPct, cap, exceedsCap };
+  },
+
   // Step 71: Exact Fee-Inclusive, Non-Recourse Double-Entry P&L Calculation
   // Guarantees: returned = pos.size + netPnl >= 0 AND returned - pos.size === netPnl to the exact dollar!
   calcPositionPnl(pos) {
@@ -6281,6 +6333,13 @@ const TradeDeskSystem = {
       return;
     }
     const size = this.getOrderSize();
+    const exp = this.getExposureStats(size);
+    if (exp.exceedsCap) {
+      const msg = `🛡️ RISK CAP GUARD (${exp.cap}% MAX): Order would raise exposure to ${exp.projPct.toFixed(0)}% of NLV! Pick a smaller SIZE or switch Risk Cap to 75% / 100% intentionally.`;
+      QuantHQSystem.setFeedback('warn', msg);
+      showToast(`🛡️ Blocked by ${exp.cap}% Risk Cap (projected ${exp.projPct.toFixed(0)}% exposure)`);
+      return;
+    }
     if (RoadmapSystem.netWorth < size) {
       const hint = RoadmapSystem.netWorth >= 1000 ? 'Select 25% AUM or 50% AUM to trade with your current balance!' : 'Earn more AUM from missions or HQ yield first!';
       QuantHQSystem.setFeedback('warn', `⚠️ Need $${size.toLocaleString()} Free Cash (Have $${Math.floor(RoadmapSystem.netWorth).toLocaleString()}). ${hint}`);
@@ -6406,6 +6465,42 @@ const TradeDeskSystem = {
     if (expiredIds) {
       for (const id of expiredIds) this.closePosition(id, 'TIMER');
     }
+
+    // Step 88: Passive Dividend Yield Ticks every 15s on open LONG positions in dividend-paying assets!
+    // Credits Free Cash & logs a signed PortfolioLedger AUM entry (preserves all 4/4 accounting invariants!).
+    if (this.positions.length > 0 && !isModalOpen()) {
+      this.divTimer += dt;
+      if (this.divTimer >= 15.0) {
+        this.divTimer = 0;
+        let tickDivTotal = 0;
+        const paidSyms = [];
+        for (const p of this.positions) {
+          if (p.side !== 'LONG') continue;
+          const a = TRADE_DESK_ASSETS.find(x => x.sym === p.sym);
+          if (!a || !(a.divYield > 0)) continue;
+          const payout = Math.max(15, Math.round(p.size * (a.divYield / 100) * 0.12));
+          tickDivTotal += payout;
+          paidSyms.push(`${p.sym} +$${payout.toLocaleString()}`);
+        }
+        if (tickDivTotal > 0) {
+          const cashBefore = Math.round(RoadmapSystem.netWorth || 0);
+          RoadmapSystem.netWorth = cashBefore + tickDivTotal;
+          this.totalDividends += tickDivTotal;
+          if (typeof PortfolioLedger !== 'undefined') {
+            PortfolioLedger.record({
+              cat: 'AUM', asset: 'USD', delta: tickDivTotal,
+              balBefore: cashBefore, balAfter: RoadmapSystem.netWorth, fee: 0,
+              note: `DIVIDEND YIELD TICK (${paidSyms.join(', ')})`
+            });
+          }
+          this.save();
+          RoadmapSystem.syncUI();
+          showToast(`💵 DIVIDEND PAYOUT +$${tickDivTotal.toLocaleString()} (${paidSyms.join(' • ')})`);
+        }
+      }
+    } else if (this.positions.length === 0) {
+      this.divTimer = 0;
+    }
   },
 
   buildSparkSvg(series, up) {
@@ -6490,6 +6585,9 @@ const TradeDeskSystem = {
     const selAsset = TRADE_DESK_ASSETS.find(a => a.sym === this.selectedSym) || TRADE_DESK_ASSETS[0];
     const selQuote = this.quotes[selAsset.sym];
     const selBias = (selAsset.regimes[reg.id] || selAsset.regimes.NORMAL).bias;
+    const edu = CATALYST_EDUCATION[reg.id] || CATALYST_EDUCATION.NORMAL;
+    const exp = this.getExposureStats(orderSize);
+    const expCol = exp.exceedsCap ? '#ff5252' : (exp.projPct > 55 ? '#f5c841' : '#00e676');
 
     body.innerHTML = `
       <div class="td-banner" style="border-left-color:${reg.color};">
@@ -6502,11 +6600,17 @@ const TradeDeskSystem = {
         <button id="td-next-cat" class="btn btn-sm" style="border-color:${reg.color}; color:#fff;">⚡ Next Catalyst [N]</button>
       </div>
 
+      <div class="td-edu">
+        <div class="td-edu-head">🎓 CATALYST PLAYBOOK • ${edu.concept}</div>
+        <div class="td-edu-txt"><b>Why It Moves:</b> ${edu.why}</div>
+        <div class="td-edu-txt" style="color:#fde68a;"><b>Risk Discipline:</b> ${edu.risk}</div>
+      </div>
+
       <div class="td-kpis">
         <div class="td-kpi"><span>NET LIQ VALUE (NLV)</span><b id="td-kpi-aum" style="color:#46d278;">$${(typeof PortfolioLedger !== 'undefined' ? PortfolioLedger.getNetLiqValue() : Math.floor(RoadmapSystem.netWorth)).toLocaleString()}</b></div>
         <div class="td-kpi"><span>FREE CASH / LOCKED</span><b style="color:#e2e8f0;">$${Math.floor(RoadmapSystem.netWorth).toLocaleString()} / $${this.getLockedMargin().toLocaleString()}</b></div>
         <div class="td-kpi"><span>UNREALIZED NET P&amp;L</span><b id="td-kpi-unr" style="color:${totalUnr >= 0 ? '#00e676' : '#ff5252'};">${totalUnr >= 0 ? '+' : ''}$${totalUnr.toLocaleString()}</b></div>
-        <div class="td-kpi"><span>REALIZED NET (${winPct}% WIN)</span><b style="color:${this.totalRealizedPnl >= 0 ? '#00f2fe' : '#ff5252'};">${this.totalRealizedPnl >= 0 ? '+' : ''}$${this.totalRealizedPnl.toLocaleString()}</b></div>
+        <div class="td-kpi"><span>REALIZED (${winPct}%W) • DIV</span><b style="color:${this.totalRealizedPnl >= 0 ? '#00f2fe' : '#ff5252'};">${this.totalRealizedPnl >= 0 ? '+' : ''}$${this.totalRealizedPnl.toLocaleString()} <span style="color:#4ade80;font-size:10px;">+$${this.totalDividends.toLocaleString()}</span></b></div>
       </div>
 
       <div class="td-tickers">
@@ -6515,10 +6619,11 @@ const TradeDeskSystem = {
           const chgPct = ((q.price - q.open) / q.open) * 100;
           const rCfg = a.regimes[reg.id] || a.regimes.NORMAL;
           const bCol = rCfg.drift > 0.002 ? '#00e676' : (rCfg.drift < -0.002 ? '#ff5252' : '#94a3b8');
+          const divTag = a.divYield > 0 ? `<span class="td-div-tag">DIV ${a.divYield.toFixed(a.divYield < 0.1 ? 2 : 1)}%</span>` : '<span class="td-div-tag zero">0% DIV</span>';
           return `
             <button class="td-sym-card ${a.sym === this.selectedSym ? 'active' : ''}" data-sym="${a.sym}">
               <div class="td-sym-top">
-                <b style="color:#00f2fe; font-size:12.5px;">${a.sym}</b>
+                <span style="display:flex;align-items:center;gap:5px;"><b style="color:#00f2fe; font-size:12.5px;">${a.sym}</b>${divTag}</span>
                 <span id="td-p-${a.sym}" class="td-sym-price">$${q.price.toFixed(2)}</span>
               </div>
               <div class="td-sym-top">
@@ -6534,10 +6639,26 @@ const TradeDeskSystem = {
       <div class="td-ticket">
         <div class="td-row">
           <div style="font-family:monospace; font-size:11px; font-weight:900; color:#f8fafc;">
-            ORDER TICKET: <span style="color:#00f2fe;">${selAsset.sym}</span> (${selAsset.name}) @ $${selQuote.price.toFixed(2)} • <span style="color:#f5c841;">${selBias}</span>
+            ORDER TICKET: <span style="color:#00f2fe;">${selAsset.sym}</span> (${selAsset.name}) @ $${selQuote.price.toFixed(2)} • <span style="color:#f5c841;">${selBias}</span>${selAsset.divYield > 0 ? ` • <span style="color:#4ade80;">LONG earns ${selAsset.divYield}% div/15s</span>` : ''}
           </div>
           <div style="font-family:monospace; font-size:10.5px; color:#cbd5e1;">
             Order Collateral: <b style="color:#46d278;">$${orderSize.toLocaleString()}</b>
+          </div>
+        </div>
+        <div class="td-risk-bar-wrap">
+          <div class="td-row" style="margin-bottom:4px;">
+            <span style="font-family:monospace; font-size:9.5px; color:#cbd5e1;">
+              🛡️ EXPOSURE GUARD: <b style="color:${expCol};">${exp.curPct.toFixed(0)}% → ${exp.projPct.toFixed(0)}% NLV</b> (Cap ${exp.cap}%)${exp.exceedsCap ? ' — <b style="color:#ff5252;">EXCEEDS CAP!</b>' : ''}
+            </span>
+            <div class="td-pills">
+              ${[[40,'40% Safe'],[75,'75% Bal'],[100,'100% Max']].map(([cap, lbl]) =>
+                `<button class="td-pill td-cap ${this.riskCapPct === cap ? 'active' : ''}" data-cap="${cap}">${lbl}</button>`
+              ).join('')}
+            </div>
+          </div>
+          <div class="td-risk-track">
+            <div class="td-risk-fill" style="width:${Math.min(100, exp.projPct).toFixed(1)}%; background:${expCol};"></div>
+            ${exp.cap < 100 ? `<div class="td-risk-cap-line" style="left:${exp.cap}%;"></div>` : ''}
           </div>
         </div>
         <div class="td-row">
@@ -6610,6 +6731,7 @@ const TradeDeskSystem = {
     body.querySelectorAll('.td-sym-card').forEach(b => b.onclick = () => { this.selectedSym = b.dataset.sym; this.save(); QuantHQSystem.renderModal(); });
     body.querySelectorAll('.td-sz').forEach(b => b.onclick = () => { this.sizeMode = b.dataset.sz; this.save(); QuantHQSystem.renderModal(); });
     body.querySelectorAll('.td-dur').forEach(b => b.onclick = () => { this.durationSec = parseInt(b.dataset.dur, 10); this.save(); QuantHQSystem.renderModal(); });
+    body.querySelectorAll('.td-cap').forEach(b => b.onclick = () => { this.riskCapPct = parseInt(b.dataset.cap, 10); this.save(); QuantHQSystem.renderModal(); });
     const lBtn = document.getElementById('td-open-long'); if (lBtn) lBtn.onclick = () => this.openPosition('LONG');
     const sBtn = document.getElementById('td-open-short'); if (sBtn) sBtn.onclick = () => this.openPosition('SHORT');
     const caBtn = document.getElementById('td-close-all'); if (caBtn) caBtn.onclick = () => this.closeAllPositions();

@@ -1250,6 +1250,22 @@ body.driving #toast { bottom: 172px; }
   padding: 4px 8px; border-radius: 4px; background: rgba(6, 10, 18, 0.72);
   font-family: monospace; font-size: 10px; color: #cbd5e1;
 }
+.td-edu {
+  padding: 8px 11px; border-radius: 6px; margin-bottom: 10px;
+  background: rgba(10, 18, 32, 0.86); border: 1px solid rgba(56, 189, 248, 0.28);
+  display: flex; flex-direction: column; gap: 3px;
+}
+.td-edu-head { font-family: monospace; font-size: 10px; font-weight: 900; color: #38bdf8; letter-spacing: 0.7px; }
+.td-edu-txt { font-size: 10.5px; color: #cbd5e1; line-height: 1.38; }
+.td-div-tag {
+  font-family: monospace; font-size: 8.5px; font-weight: 800; padding: 1px 4px; border-radius: 3px;
+  background: rgba(74, 222, 128, 0.16); color: #4ade80; border: 1px solid rgba(74, 222, 128, 0.38);
+}
+.td-div-tag.zero { background: rgba(148, 163, 184, 0.12); color: #94a3b8; border-color: rgba(148, 163, 184, 0.25); }
+.td-risk-bar-wrap { padding: 6px 8px; border-radius: 5px; background: rgba(6, 10, 20, 0.75); border: 1px solid rgba(255,255,255,0.08); }
+.td-risk-track { position: relative; height: 7px; border-radius: 4px; background: rgba(255,255,255,0.08); overflow: hidden; }
+.td-risk-fill { height: 100%; border-radius: 4px; transition: width 0.2s, background 0.2s; }
+.td-risk-cap-line { position: absolute; top: 0; bottom: 0; width: 2px; background: #f8fafc; box-shadow: 0 0 6px #fff; }
 
 /* Interactive NYC MTA 4/5 Express B1 Subway Destination Picker Modal (Step 51!) */
 #subway-modal {
