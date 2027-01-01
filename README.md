@@ -1,5 +1,9 @@
 # Wall Street 3D — Open-Source Survival, Mobster Noir & Interactive Learning Sandbox
 
+<p align="center">
+  <img src="assets/social-preview.jpg" alt="Wall Street 3D — Open-Source 60 FPS WebGL1 Sandbox (Zero CDN • 100% Offline • MIT License)" width="100%" />
+</p>
+
 > **Zero dependencies. Zero build steps. Zero external CDNs. Open `index.html` and walk Lower Manhattan in 60 FPS WebGL1.**
 
 ## Live WebGL1 Gameplay Trailers
