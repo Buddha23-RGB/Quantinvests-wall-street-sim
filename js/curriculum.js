@@ -39,8 +39,51 @@ const CurriculumRegistry = {
   activeId: 'wall_street_finance',
 
   normalize(raw, isCustom = false) {
+    // Step 102: Auto-adapt module-based JSON curriculum packs ({ id, title, description, modules: [{ lessons, quiz }] })!
+    if (raw && !Array.isArray(raw.tasks) && Array.isArray(raw.modules) && raw.modules.length) {
+      const modSpots = [
+        { spot: 'hwLab',   monument: 'QuantInvests HQ — 1F Personal AI Hardware Workbench' },
+        { spot: 'qiHQ',    monument: 'QuantInvests HQ — 1F Power & Compute Floor' },
+        { spot: 'qiHQ4F',  monument: 'QuantInvests HQ — 4F QIIQ Cold-Aisle Datacenter' },
+        { spot: 'subway',  monument: 'B1 Wall St Substation & Optical Fiber Conduit' },
+        { spot: 'fedVault',monument: 'ConEd Substation / Federal Reserve Sovereign Grid' }
+      ];
+      raw = {
+        id: raw.id || (raw.title ? String(raw.title).toLowerCase().replace(/[^a-z0-9]+/g, '_') : 'custom_pack'),
+        name: raw.name || raw.title || raw.shortTitle || 'Imported Curriculum',
+        icon: raw.icon || '⚡',
+        tagline: raw.tagline || raw.description || 'Imported modular curriculum pack',
+        author: raw.author || 'Community JSON Pack',
+        ranks: raw.ranks,
+        tasks: raw.modules.map((m, idx) => {
+          const sp = modSpots[idx % modSpots.length];
+          const lessonNotes = Array.isArray(m.lessons) && m.lessons.length
+            ? m.lessons.map(l => `${l.title}: ${l.content}`).join(' • ')
+            : (m.summary || 'Study the module breakdown and pass the knowledge check.');
+          const mq = m.quiz || {};
+          return {
+            id: m.id || `mod_${idx + 1}`,
+            stage: idx + 1,
+            lesson: m.title || `Module ${idx + 1}`,
+            spot: m.spot || sp.spot,
+            monument: m.monument || sp.monument,
+            worldGoal: m.summary || lessonNotes,
+            worldTrigger: m.worldTrigger || 'always_ready',
+            rewardScrap: Number.isFinite(Number(m.rewardScrap)) ? Number(m.rewardScrap) : (90 + idx * 25),
+            rewardCash: Number.isFinite(Number(m.rewardCash)) ? Number(m.rewardCash) : (12000 + idx * 6000),
+            badge: m.badge || `Tier ${idx + 1} Certified`,
+            quiz: {
+              q: mq.q || mq.question || `Check your understanding of ${m.title || 'this module'}:`,
+              opts: mq.opts || mq.options || ['Option A', 'Option B', 'Option C'],
+              ans: Number.isFinite(Number(mq.ans)) ? Number(mq.ans) : (Number.isFinite(Number(mq.answerIndex)) ? Number(mq.answerIndex) : 0),
+              why: mq.why || lessonNotes
+            }
+          };
+        })
+      };
+    }
     if (!raw || !raw.id || !raw.name || !Array.isArray(raw.tasks) || !raw.tasks.length) {
-      throw new Error('Subject must include id, name, and a non-empty tasks array.');
+      throw new Error('Subject must include id, name/title, and a non-empty tasks or modules array.');
     }
     const id = String(raw.id).trim().toLowerCase().replace(/[^a-z0-9_-]+/g, '_');
     const tasks = raw.tasks.map((t, idx) => ({
@@ -1056,6 +1099,112 @@ registerCurriculumSubject({
         ],
         ans: 0,
         why: 'Since tan(45°) = 1.0, `19.90 + 1.0 * 0.15 * 10 = 21.40` — anchoring the geometric 1×1 ray inside a clean, deterministic, read-only public analysis pipeline.'
+      }
+    }
+  ]
+});
+
+// =========================================================================
+// BUILT-IN SUBJECT 6 (Step 102): GPU COMPUTE & FACILITY ELECTRICAL CHAIN (26-ITEM, 5-TIER SPEC)
+// Mirrors docs/PERSONAL_AI_HARDWARE_BLUEPRINT.md & 4F QIIQ Tier-4 Glass Cold-Aisle Datacenter!
+// =========================================================================
+registerCurriculumSubject({
+  id: 'personal_ai_hardware_26',
+  name: 'GPU Compute & Facility Electrical Chain (26-Item)',
+  icon: '⚡',
+  tagline: 'End-to-end 5-tier manifest: Server Motherboards, Tensor GPUs, CRPS/PDB/VRM Power, Liquid Cooling, 42U 400G Racks & Utility-to-Silicon Electrical Chains!',
+  author: 'Wall Street 3D • Tier-4 Datacenter Spec',
+  ranks: [
+    { id: 1, short: '1. Silicon Tech',   title: 'Rank 1: GPU Node Technician',          minDone: 0, era: 'Tier 1: Compute' },
+    { id: 2, short: '2. Power Eng',      title: 'Rank 2: Internal Power & VRM Eng',     minDone: 1, era: 'Tier 2: CRPS/PDB' },
+    { id: 3, short: '3. Thermal Pro',    title: 'Rank 3: Direct-to-Chip Thermal Pro',   minDone: 2, era: 'Tier 3: DLC Loop' },
+    { id: 4, short: '4. Fabric Arch',    title: 'Rank 4: 42U & 400G Fabric Architect',  minDone: 3, era: 'Tier 4: 400G/OS2' },
+    { id: 5, short: '5. Tier-IV Chief',  title: 'Rank 5: Tier-IV Datacenter Chief',     minDone: 5, era: 'Tier 5: 2N Grid' }
+  ],
+  tasks: [
+    {
+      id: 'hw26_t1', stage: 1, lesson: 'Tier 1: Board, Silicon & Local Compute (Items 1–7)',
+      spot: 'hwLab', monument: 'QuantInvests HQ — 1F Personal AI Hardware Workbench',
+      worldGoal: 'Inspect the 1F ESD Workbench [E]: E-ATX/SSI-EEB 128+ Gen5 lane boards, Dual EPYC/Xeon CPUs, PCIe/SXM5 Tensor GPUs, NVLink/PEX, 12-ch DDR5 ECC, U.2 NVMe & ASPEED AST2600 BMC',
+      worldTrigger: 'always_ready',
+      rewardScrap: 90, rewardCash: 12000, badge: 'Silicon Architect (Items 1–7)',
+      quiz: {
+        q: 'What is the primary role of the ASPEED AST2600 BMC module in a GPU server node?',
+        opts: [
+          'Providing high-speed GPU-to-GPU peer-to-peer DMA',
+          'Out-of-band remote power cycling, fan control, and thermal telemetry',
+          'Stepping 480V 3-phase power down to 12V DC'
+        ],
+        ans: 1,
+        why: 'The ASPEED AST2600 Baseboard Management Controller runs Redfish/IPMI over a dedicated 1GbE RJ45 port for remote power cycling, fan curves, and thermal telemetry even if the host OS is offline.'
+      }
+    },
+    {
+      id: 'hw26_t2', stage: 2, lesson: 'Tier 2: Internal Power Delivery & Cabling (Items 8–12)',
+      spot: 'hwLab', monument: 'QuantInvests HQ — 1F Workbench & Power Bus',
+      worldGoal: 'Master N+1/2+2 80+ Titanium CRPS PSUs (2–3.2kW), PDB OR-ing MOSFETs, multi-phase DrMOS VRMs (0.7–1.0V core), 16 AWG 12V-2x6 braided harnesses & 48–54V ORv3 copper busbars',
+      worldTrigger: 'always_ready',
+      rewardScrap: 115, rewardCash: 18000, badge: 'Internal Power Engineer (Items 8–12)',
+      quiz: {
+        q: 'How much power can a single 12V-2x6 (16-pin) braided GPU power harness typically deliver?',
+        opts: [
+          'Up to 150 W',
+          'Up to 300 W',
+          'Up to 600 W'
+        ],
+        ans: 2,
+        why: 'Heavy-gauge 16 AWG 12V-2x6 (16-pin) harnesses deliver up to 600 W per lead, while ORv3/SXM baseboards step up to solid tin-plated copper busbars carrying 100+ A at 48–54V DC.'
+      }
+    },
+    {
+      id: 'hw26_t3', stage: 3, lesson: 'Tier 3: Thermal & Liquid-Cooling Loop (Items 13–17)',
+      spot: 'qiHQ4F', monument: 'QuantInvests HQ — 4F QIIQ CRYO & CDU Loop',
+      worldGoal: 'Walk 4F QIIQ Datacenter: 15k–25k RPM counter-rotating PWM fan walls, 1,000W+ nickel-plated copper cold plates, 480mm radiators, dual D5 redundant pumps, dripless QDCs & leak ropes',
+      worldTrigger: 'always_ready',
+      rewardScrap: 140, rewardCash: 24000, badge: 'Direct-to-Chip Thermal Pro (Items 13–17)',
+      quiz: {
+        q: 'Why are dripless quick-disconnect couplings (QDCs) used in liquid-cooled server racks?',
+        opts: [
+          'To increase coolant pressure above 1,200 L/h',
+          'To allow safe hot-swap node servicing without spilling coolant',
+          'To convert AC power into 48V DC'
+        ],
+        ans: 1,
+        why: 'Blind-mate dripless QDCs seal automatically on disconnect so technicians can slide out and service live GPU nodes without spilling coolant onto energized electronics.'
+      }
+    },
+    {
+      id: 'hw26_t4', stage: 4, lesson: 'Tier 4: Rack Enclosure & 400G Networking (Items 18–21)',
+      spot: 'qiHQ4F', monument: 'QuantInvests HQ — 4F Glass Cold-Aisle Racks',
+      worldGoal: 'Inspect the 4F Glass Cold-Aisle Containment Pods: 48-inch (1,200 mm) extra-deep 42U cabinets, tool-less sliding rails/CMAs, 400G OSFP/QSFP112 ToR leaf switches & yellow OS2 overhead fiber trays',
+      worldTrigger: 'always_ready',
+      rewardScrap: 165, rewardCash: 32000, badge: '400G Rack Architect (Items 18–21)',
+      quiz: {
+        q: 'What is the typical depth of an extra-deep 42U cabinet designed for GPU servers and rear PDUs?',
+        opts: [
+          '24 inches (600 mm)',
+          '31.5 inches (800 mm)',
+          '48 inches (1,200 mm)'
+        ],
+        ans: 2,
+        why: 'Extra-deep 48-inch (1,200 mm) 42U cabinets (~3,000 lb static rating) provide room for deep multi-GPU chassis, rear cable bend radii, CMAs, and dual vertical 0U PDUs.'
+      }
+    },
+    {
+      id: 'hw26_t5', stage: 5, lesson: 'Tier 5: Rack & Upstream Facility Electrical Chain (Items 22–26)',
+      spot: 'qiHQ4F', monument: '4F Dual 0U PDUs • HQ Battery Bank • ConEd Substation',
+      worldGoal: 'Trace Utility 13.8kV → Step-Down Transformer → ATS + 2N Generators → Online LiFePO4 UPS → Overhead Blue Busway → Dual A/B 0U PDUs & Copper Ground Busbar (80% breaker sizing & EPO)',
+      worldTrigger: 'visit_hq',
+      rewardScrap: 220, rewardCash: 45000, badge: 'Tier-IV Facility Chief (Items 22–26)',
+      quiz: {
+        q: 'What is the standard continuous-load sizing threshold for data center branch circuit breakers?',
+        opts: [
+          '50% of rated capacity',
+          '80% of rated capacity',
+          '100% of rated capacity'
+        ],
+        ans: 1,
+        why: 'Sizing branch breakers at 80% continuous load (e.g., 60A 208V 3-phase = ~17.3 kW usable) prevents synchronized AI training power spikes from causing nuisance trips across A/B feeds.'
       }
     }
   ]

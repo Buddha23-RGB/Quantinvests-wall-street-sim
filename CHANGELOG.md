@@ -5,6 +5,15 @@ For plain-English instructions on how to tweak any visual or gameplay setting ad
 
 ---
 
+## Step 102 — Built-In Curriculum Track #6: GPU Compute & Facility Electrical Chain (26-Item) + Modular JSON Importer (`?v=132`)
+- **What changed:**
+  - **Modular JSON Importer Support (`js/curriculum.js`):** Upgraded `CurriculumRegistry.normalize()` to natively adapt `{ id, title, description, modules: [{ lessons, quiz: { question, options, answerIndex } }] }` JSON curriculum packs alongside the existing `{ id, name, tasks }` schema, so community JSON packs paste straight into **`+ Add / Import Subject`** inside **`Roadmap [T]`**.
+  - **Built-In Curriculum Track #6 (`personal_ai_hardware_26`):** Registered **`⚡ GPU Compute & Facility Electrical Chain (26-Item)`** with 5 progressive ranks, 5 tier quizzes (`Board & Silicon`, `Internal Power CRPS/PDB/VRM`, `Direct-to-Chip Cooling`, `42U & 400G Networking`, and `2N Facility Electrical Chain`), and 1F Workbench / 4F QIIQ landmark bindings.
+  - **Downloadable JSON Pack (`docs/personal-ai-hardware-26.curriculum.json`):** Saved the standalone 5-tier JSON curriculum pack for easy sharing, remixing, and testing.
+- **Files touched:** `js/curriculum.js`, `index.html` (`?v=132`), `docs/personal-ai-hardware-26.curriculum.json`, `TODO.md`, `PROJECT_STATUS.md`, `CHANGELOG.md`.
+
+---
+
 ## Step 101 — Tier-4 Glass Cold-Aisle Datacenter Overhaul & 26-Item 5-Tier Hardware/Electrical Blueprint (`?v=131`)
 - **What changed:**
   - **26-Item, 5-Tier GPU Compute & Facility Electrical Blueprint (`docs/PERSONAL_AI_HARDWARE_BLUEPRINT.md`):** Replaced the draft spec with the full end-to-end 26-item 5-tier engineering manifest covering Board & Silicon (01–07), Internal Power Delivery (08–12), Thermal & Liquid-Cooling Loop (13–17), Rack & 400G Networking (18–21), and Rack & Upstream Facility Electrical Chain (22–26) with Utility-to-Silicon power path diagram and Wall Street 3D asset mapping.

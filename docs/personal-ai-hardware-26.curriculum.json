@@ -1,0 +1,132 @@
+{
+  "id": "personal-ai-hardware-26",
+  "title": "Personal AI Hardware Blueprint (26-Item Spec)",
+  "shortTitle": "AI Hardware 26",
+  "description": "End-to-end engineering manifest covering server motherboards, Tensor GPUs, internal power delivery, liquid cooling, 42U rack networking, and facility electrical chains.",
+  "modules": [
+    {
+      "id": "tier-1-compute",
+      "title": "Tier 1: Board, Silicon & Local Compute (Items 1–7)",
+      "summary": "Core PCB, host CPUs, Tensor GPUs, interconnects, ECC memory, NVMe storage, and BMC management.",
+      "lessons": [
+        {
+          "title": "Dual-Socket Server Motherboard & Host CPUs",
+          "content": "E-ATX / SSI-EEB boards provide 128+ PCIe Gen5 lanes and 12-channel DDR5. Paired dual x86_64 server CPUs (AMD EPYC / Intel Xeon class, ~240–360 W each) handle host OS orchestration and feed dedicated x16 lanes to each GPU without bottlenecks."
+        },
+        {
+          "title": "Tensor GPUs & Interconnect Bridges",
+          "content": "Dual-slot PCIe Gen5 GPUs (300–600 W) or SXM5/OAM modules (700–1,000 W+) drive matrix multiplication and LLM inference. NVLink, Infinity Fabric, or PCIe Gen5 switch chips (Broadcom PEX) enable direct peer-to-peer DMA between GPUs."
+        },
+        {
+          "title": "ECC Memory, NVMe Array & BMC",
+          "content": "12–24× 64 GB DDR5-5600 Registered ECC RDIMMs stage model weights and KV-caches. Eight front hot-swap U.2/U.3 or E1.S Gen5 NVMe drives stream datasets, while an ASPEED AST2600 BMC handles out-of-band Redfish/IPMI telemetry over a dedicated 1GbE port."
+        }
+      ],
+      "quiz": {
+        "question": "What is the primary role of the ASPEED AST2600 BMC module in a GPU server node?",
+        "options": [
+          "Providing high-speed GPU-to-GPU peer-to-peer DMA",
+          "Out-of-band remote power cycling, fan control, and thermal telemetry",
+          "Stepping 480V 3-phase power down to 12V DC"
+        ],
+        "answerIndex": 1
+      }
+    },
+    {
+      "id": "tier-2-power",
+      "title": "Tier 2: Internal Power Delivery & Cabling (Items 8–12)",
+      "summary": "Redundant CRPS PSUs, PDB load balancing, multi-phase VRMs, 12V-2x6 harnesses, and copper busbars.",
+      "lessons": [
+        {
+          "title": "Redundant CRPS PSUs & Power Distribution Board",
+          "content": "Hot-swap 80+ Titanium CRPS units (2,000–3,200 W each) run in N+1 or 2+2 redundancy. The Power Distribution Board (PDB) merges feeds using OR-ing MOSFETs and distributes 12V or 48V DC power."
+        },
+        {
+          "title": "VRMs, Braided Harnesses & Busbars",
+          "content": "Multi-phase digital VRMs with DrMOS stages drop 12V/48V down to 0.7–1.0 V core voltage while absorbing rapid current spikes. 16 AWG braided 12V-2x6 leads deliver up to 600 W each, while tin-plated copper busbars handle 100+ A blind-mate loads in 48–54V ORv3 racks."
+        }
+      ],
+      "quiz": {
+        "question": "How much power can a single 12V-2x6 (16-pin) braided GPU power harness typically deliver?",
+        "options": [
+          "Up to 150 W",
+          "Up to 300 W",
+          "Up to 600 W"
+        ],
+        "answerIndex": 2
+      }
+    },
+    {
+      "id": "tier-3-cooling",
+      "title": "Tier 3: Thermal & Liquid-Cooling Loop (Items 13–17)",
+      "summary": "High-static-pressure fans, micro-channel cold plates, 480mm radiators, dual D5 pumps, and dripless QDCs.",
+      "lessons": [
+        {
+          "title": "Airflow vs. Direct-to-Chip Liquid Cooling",
+          "content": "Air-cooled chassis rely on 6–8× dual-rotor counter-rotating 60mm/80mm PWM fans (15,000–25,000 RPM). High-density nodes add nickel-plated copper micro-channel cold plates rated for 1,000 W+ TDP per block."
+        },
+        {
+          "title": "Radiators, Redundant Pumps & Leak Safety",
+          "content": "A 480mm finned copper/brass radiator with 4× 120mm fans rejects ~1.5–2.5 kW of heat. Dual D5 ceramic-bearing pumps prevent single-point flow failure, while dripless quick-disconnect couplings (QDCs) and leak-detection rope sensors protect live hardware."
+        }
+      ],
+      "quiz": {
+        "question": "Why are dripless quick-disconnect couplings (QDCs) used in liquid-cooled server racks?",
+        "options": [
+          "To increase coolant pressure above 1,200 L/h",
+          "To allow safe hot-swap node servicing without spilling coolant",
+          "To convert AC power into 48V DC"
+        ],
+        "answerIndex": 1
+      }
+    },
+    {
+      "id": "tier-4-rack-network",
+      "title": "Tier 4: Rack Enclosure & High-Speed Networking (Items 18–21)",
+      "summary": "42U extra-deep cabinets, telescopic rails, 400G NICs/ToR switches, and OM4/OS2 fiber trunks.",
+      "lessons": [
+        {
+          "title": "42U Cabinets & Sliding Rails",
+          "content": "Extra-deep 42U cabinets (48 in / 1,200 mm deep, ~3,000 lb static capacity) accommodate deep GPU chassis, rear PDUs, and fiber bend radii. Tool-less ball-bearing rails and Cable Management Arms (CMAs) let nodes slide out live."
+        },
+        {
+          "title": "400G Fabric & Fiber Trunks",
+          "content": "200G/400G OSFP or QSFP112 RoCEv2/InfiniBand NDR NICs connect to Top-of-Rack (ToR) leaf switches at U40–U42. Overhead yellow/blue cable trays route OM4/OS2 LC/MPO fiber trunks cleanly across floors."
+        }
+      ],
+      "quiz": {
+        "question": "What is the typical depth of an extra-deep 42U cabinet designed for GPU servers and rear PDUs?",
+        "options": [
+          "24 inches (600 mm)",
+          "31.5 inches (800 mm)",
+          "48 inches (1,200 mm)"
+        ],
+        "answerIndex": 2
+      }
+    },
+    {
+      "id": "tier-5-facility",
+      "title": "Tier 5: Rack & Upstream Facility Electrical Chain (Items 22–26)",
+      "summary": "Dual 0U PDUs, grounding busbars, LiFePO4 UPS banks, step-down transformers, and ATS/generator redundancy.",
+      "lessons": [
+        {
+          "title": "Rack PDUs & Grounding",
+          "content": "Dual vertical 0U switched/metered PDUs (A-Feed & B-Feed, 208V/415V 3-phase, 30–60A) provide per-outlet kWh metering and remote rebooting. A vertical copper grounding busbar with braided chassis straps prevents ESD and ground loops."
+        },
+        {
+          "title": "UPS, Transformers, ATS & EPO",
+          "content": "Online double-conversion LiFePO4 UPS banks bridge utility brownouts until 2N backup generators take over via the Automatic Transfer Switch (ATS). Branch breakers are sized at 80% continuous load, backed by Emergency Power Off (EPO) shunt-trip controls."
+        }
+      ],
+      "quiz": {
+        "question": "What is the standard continuous-load sizing threshold for data center branch circuit breakers?",
+        "options": [
+          "50% of rated capacity",
+          "80% of rated capacity",
+          "100% of rated capacity"
+        ],
+        "answerIndex": 1
+      }
+    }
+  ]
+}
