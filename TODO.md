@@ -5,7 +5,16 @@ See [PROJECT_STATUS.md](PROJECT_STATUS.md) for current health & resume notes, [C
 
 ---
 
-## Next Up / Tomorrow's Resume Queue (`Steps 95+`)
+## Next Up / Tomorrow's Resume Queue (`Steps 102+`)
+
+- [ ] **Git Push `main` → `origin/main`**: Publish committed Steps 89–101 (`02ae93e`, `8f6bdaf`, `b5b25da`, `57ca49c` + handoff commit) and refreshed README trailers to GitHub when ready.
+- [ ] **Step 102 — 5-Tier GPU Compute & Facility Electrical Chain Curriculum Pack (`js/curriculum.js`, `js/story.js`)**: Wire the updated 26-item 5-tier electrical & compute chain from [docs/PERSONAL_AI_HARDWARE_BLUEPRINT.md](docs/PERSONAL_AI_HARDWARE_BLUEPRINT.md) (`Utility 13.8kV → Transformer → ATS → UPS → 0U PDU → CRPS → PDB → VRM → GPU`, plus Cold-Aisle CRAC & 400G OSFP fabric) into interactive `Roadmap [T]` lessons & 4F QIIQ / ConEd world triggers (and optional 4F interactive CRAC / 0U PDU `[E]` inspection!).
+- [ ] **Step 103 — Re-Shoot Showcase Trailers for Steps 99–101 Polish**: Capture the upgraded reflective Central Park Pond/Lake water, smooth-lofted cast-bronze Bethesda Angel, ivy Gapstow Bridge, stepped Art-Deco CPW skyline, muted Fort Knox Fed Vault gold, Apt 4B Double-Pedestal Partner's Desk, and 4F Tier-4 Glass Cold-Aisle Datacenter — with framing tweaks (clear flagpole on Charging Bull shot, 3/4 angle on 4F QIIQ sculpture, Safe Dial inset shifted cleanly below top-right pill).
+- [ ] **Step 104 — `Int Cutaway` 60-FPS Multi-Floor Optimization (`js/main.js`)**: Apply lightweight LOD / floor culling when `camMode === 'cutaway'` views all 4 HQ stories simultaneously (currently `49 FPS / 74.5k dynV`) so `Int Cutaway` also hits a locked `60 FPS` alongside `Walk [FPS]`.
+
+---
+
+## Completed Recent Milestones (`Steps 89–101`)
 
 - [x] **Live Browser Playtest Sweep (`Steps 85–88`, `?v=112`)**: Verified **0 console/page errors** live on `http://127.0.0.1:8123/` across Harbor Outfall safe exit (`XYZ (-35, -10.0, 252)` → `(-35, 0.0, 261)` clear of headwall), `#perf-badge` WebGL1 Perf Telemetry (`4F APT` / `4F QIIQ`: `81 DC • 277k–284k dynV`, sealed `B2 SEWER`: `49–50 DC • 11.9k–13.2k dynV • 4.6–4.9ms` + `4F QIIQ` label), Nano Banana 4× signs (`mtaMap`, `fultonBoard`, `linuxFsWall`), 4F ESD Workbench `[E]` Tier-4 component sync (`Sovereign Local AI Stack`), and Trade Desk `40%` Risk Cap Guard blocking `50% AUM`, `15s` LONG dividend yield ticks (`JPM +$29`, `TLT +$2,684` → `PLG-5315DA0B`), and **`4/4` Portfolio Accounting Invariants**.
 - [x] **Steps 89–94 Complete & Live-Verified (`?v=122`, `0` console errors, `60 FPS`, `4/4` Ledger Invariants)**:

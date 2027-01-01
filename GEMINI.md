@@ -13,8 +13,8 @@ Welcome! This file gives Gemini (and any AI coding assistant) the exact architec
   - `docs/BEGINNER_CUSTOMIZATION_GUIDE.md` — Exact tuning knobs & symbol locations
   - `docs/ADD_CURRICULUM_SUBJECT.md` — Schema & 15 zero-code `WORLD_TRIGGERS` for adding learning tracks
   - `docs/AI_COMPANION_IPAD.md` — AI Companion iPad OS internals
-  - `docs/PERSONAL_AI_HARDWARE_BLUEPRINT.md` — 26-item 4-tier Personal AI hardware specs
-  - `PROJECT_STATUS.md` & `TODO.md` — Current completed milestones (`Steps 1–88`) & tomorrow's resume queue
+  - `docs/PERSONAL_AI_HARDWARE_BLUEPRINT.md` — 26-item 5-tier GPU compute, rack & facility electrical chain specs
+  - `PROJECT_STATUS.md` & `TODO.md` — Current completed milestones (`Steps 1–101`, `?v=131`, locked `60 FPS`) & tomorrow's resume queue (`Steps 102+`)
   - `docs/PROGRESSION_BLUEPRINT_WALKTHROUGH.md` — Sequential 8-Phase / 20-Step progression walkthrough & achievements
 
 ---
