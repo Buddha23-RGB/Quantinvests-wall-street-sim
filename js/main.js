@@ -241,6 +241,19 @@ const hackBanner = document.getElementById('hack-banner');
 // Sculpted I, Robot NS-5 Positronic Android Renderer!
 // Translucent pearlescent white/ice-blue cranial, thoracic, forearm & shin shells over an exposed
 // gunmetal carbon-weave & polished-chrome hydraulic endoskeleton with wasp-narrow articulated spine & glowing ice-blue positronic core!
+// Step 99 (Nano Banana 4): Static GPU Cache for Seated NS-5 Positronic Android Torso/Legs (cuts HQ 1F dynV by ~75%!)
+const _seatedAndroidDrawsCache = Object.create(null);
+function getCachedSeatedAndroidDraws(accentCol) {
+  if (typeof TEX === 'undefined' || !TEX || !TEX.solid || typeof uploadGroup !== 'function') return null;
+  const key = accentCol ? accentCol.map(c => Math.round(c * 100)).join(',') : 'def';
+  if (!_seatedAndroidDrawsCache[key]) {
+    const g = { solid: [] };
+    drawAndroidHumanoid(g, 0, 0, 0, 0, { seated: true, hideArms: true, hideHead: true, accentCol });
+    _seatedAndroidDrawsCache[key] = uploadGroup(g, false);
+  }
+  return _seatedAndroidDrawsCache[key];
+}
+
 function drawAndroidHumanoid(dynG, x, y, z, rotY, cfg) {
   const stride = cfg.stride || 0;
   const seated = !!cfg.seated;
@@ -276,6 +289,7 @@ function drawAndroidHumanoid(dynG, x, y, z, rotY, cfg) {
   const hipY   = 0.91 - hipDrop + walkBounce;
   const chestY = 1.45 - hipDrop + walkBounce;
 
+  if (!cfg.headArmsOnly) {
   // 1. SLEEK MECHANICAL LEGS (Exposed Gunmetal/Chrome Thighs -> Chrome Knee Hinges -> Pearlescent White Shin Greaves -> Articulated Android Feet!)
   for (const [side, sw] of [[-0.135, stride], [0.135, -stride]]) {
     const sgn = side > 0 ? 1 : -1;
@@ -392,6 +406,7 @@ function drawAndroidHumanoid(dynG, x, y, z, rotY, cfg) {
     const clBackIn = wpUp(sgn * 0.058, chestY + 0.150, leanZ * 0.84 - 0.045);
     addLimbSegment(dynG, 'solid', clBackIn, clOut, 0.020, 0.024, 6, chrome);
   }
+  } // end !cfg.headArmsOnly
 
   // 4. EXPOSED MECHANICAL UPPER ARMS (Dark Myofibrils + Chrome Rods) -> CHROME ELBOWS -> PEARLESCENT FOREARM SHELLS!
   if (!hideArms) {
@@ -1021,18 +1036,18 @@ function drawFPSViewmodel(camPos, activeYaw, pitch, timeSec, ms) {
     const palm  = camPt(wx - sideSign * 0.018, wy + 0.022, wz + 0.068);
     const knuck = camPt(wx - sideSign * 0.024, wy + 0.036, wz + 0.118);
 
-    // Tapered organic palm (wrist -> palm -> knuckle ridge)
-    addLimbSegment(vmG, 'solid', wrist, palm, 0.044, 0.048, 10, glove, isAndroidVM ? 0.06 : 0);
-    addLimbSegment(vmG, 'solid', palm, knuck, 0.047, 0.040, 10, isAndroidVM ? sleeve : glove, vmEm);
-    addEllipsoid(vmG, 'solid', palm[0], palm[1], palm[2], 0.046, 0.036, 0.052, activeYaw, isAndroidVM ? sleeve : glove, vmEm, 8, 5);
+    // Tapered organic palm (wrist -> palm -> knuckle ridge — Step 99 lean tessellation saves ~6k dynV/frame!)
+    addLimbSegment(vmG, 'solid', wrist, palm, 0.044, 0.048, 7, glove, isAndroidVM ? 0.06 : 0);
+    addLimbSegment(vmG, 'solid', palm, knuck, 0.047, 0.040, 7, isAndroidVM ? sleeve : glove, vmEm);
+    addEllipsoid(vmG, 'solid', palm[0], palm[1], palm[2], 0.046, 0.036, 0.052, activeYaw, isAndroidVM ? sleeve : glove, vmEm, 6, 4);
 
     // Opposable Anatomical Thumb (2 segments + articulated tip)
     const thBase = camPt(wx - sideSign * 0.042, wy + 0.026, wz + 0.058);
     const thMid  = camPt(wx - sideSign * 0.072, wy + 0.052, wz + 0.095);
     const thTip  = camPt(wx - sideSign * (0.082 - gripTight * 0.018), wy + 0.072, wz + 0.132);
-    addLimbSegment(vmG, 'solid', thBase, thMid, 0.018, 0.015, 7, glove, isAndroidVM ? 0.06 : 0);
-    addLimbSegment(vmG, 'solid', thMid, thTip, 0.014, 0.011, 7, skin, vmEm);
-    addEllipsoid(vmG, 'solid', thTip[0], thTip[1], thTip[2], 0.011, 0.011, 0.012, activeYaw, skin, vmEm, 6, 4);
+    addLimbSegment(vmG, 'solid', thBase, thMid, 0.018, 0.015, 5, glove, isAndroidVM ? 0.06 : 0);
+    addLimbSegment(vmG, 'solid', thMid, thTip, 0.014, 0.011, 5, skin, vmEm);
+    addEllipsoid(vmG, 'solid', thTip[0], thTip[1], thTip[2], 0.011, 0.011, 0.012, activeYaw, skin, vmEm, 5, 3);
 
     // 4 Individual Curled Fingers (Index, Middle, Ring, Pinky)
     const fingerSpecs = [
@@ -1046,9 +1061,9 @@ function drawFPSViewmodel(camPos, activeYaw, pitch, timeSec, ms) {
       const pBase = camPt(fx0, wy + 0.038, wz + 0.114);
       const pMid  = camPt(fx0 - sideSign * 0.004, wy + 0.044 - f.curl * 0.45, wz + 0.114 + f.len * 0.55);
       const pTip  = camPt(fx0 - sideSign * (0.010 + gripTight * 0.012), wy + 0.032 - f.curl * 1.15, wz + 0.114 + f.len * 0.92);
-      addLimbSegment(vmG, 'solid', pBase, pMid, 0.0115, 0.0098, 6, glove, isAndroidVM ? 0.06 : 0);
-      addLimbSegment(vmG, 'solid', pMid, pTip, 0.0095, 0.0078, 6, skin, vmEm);
-      addEllipsoid(vmG, 'solid', pTip[0], pTip[1], pTip[2], 0.0078, 0.0078, 0.0085, activeYaw, skin, vmEm, 6, 3);
+      addLimbSegment(vmG, 'solid', pBase, pMid, 0.0115, 0.0098, 5, glove, isAndroidVM ? 0.06 : 0);
+      addLimbSegment(vmG, 'solid', pMid, pTip, 0.0095, 0.0078, 5, skin, vmEm);
+      addEllipsoid(vmG, 'solid', pTip[0], pTip[1], pTip[2], 0.0078, 0.0078, 0.0085, activeYaw, skin, vmEm, 5, 3);
     }
   };
 
@@ -1057,8 +1072,8 @@ function drawFPSViewmodel(camPos, activeYaw, pitch, timeSec, ms) {
   const lElbow = camPt(lxOff - 0.26, lyOff - 0.24, lzOff - 0.32);
   const lCuff  = camPt(lxOff - 0.02, lyOff - 0.02, lzOff - 0.02);
   const lWrist = camPt(lxOff + 0.01, lyOff + 0.01, lzOff + 0.04);
-  addLimbSegment(vmG, 'solid', lElbow, lCuff, 0.068, 0.056, 10, sleeve, vmEm);
-  addLimbSegment(vmG, 'solid', lCuff, lWrist, 0.058, 0.047, 10, cuff);
+  addLimbSegment(vmG, 'solid', lElbow, lCuff, 0.068, 0.056, 7, sleeve, vmEm);
+  addLimbSegment(vmG, 'solid', lCuff, lWrist, 0.058, 0.047, 7, cuff);
   drawGlovedHand(lxOff + 0.01, lyOff + 0.01, lzOff + 0.04, -1, 0.25);
 
   // --- RIGHT ANGLED FOREARM, TACTICAL WATCH & ANATOMICAL HAND HOLDING QUANTINVESTS AI iPAD ---
@@ -1067,10 +1082,10 @@ function drawFPSViewmodel(camPos, activeYaw, pitch, timeSec, ms) {
   const rCuff  = camPt(rxOff + 0.02, ryOff - 0.02, rzOff - 0.02);
   const rWatch = camPt(rxOff + 0.00, ryOff + 0.00, rzOff + 0.025);
   const rWrist = camPt(rxOff - 0.01, ryOff + 0.01, rzOff + 0.05);
-  addLimbSegment(vmG, 'solid', rElbow, rCuff, 0.068, 0.056, 10, sleeve, vmEm);
-  addLimbSegment(vmG, 'solid', rCuff, rWrist, 0.058, 0.047, 10, cuff);
+  addLimbSegment(vmG, 'solid', rElbow, rCuff, 0.068, 0.056, 7, sleeve, vmEm);
+  addLimbSegment(vmG, 'solid', rCuff, rWrist, 0.058, 0.047, 7, cuff);
   // Restrained Tactical Wrist Telemetry Band wrapped cleanly around the right wrist!
-  addLimbSegment(vmG, 'solid', rWatch, rWrist, 0.052, 0.051, 10, [0.14, 0.68, 0.78], 0.52);
+  addLimbSegment(vmG, 'solid', rWatch, rWrist, 0.052, 0.051, 7, [0.14, 0.68, 0.78], 0.52);
   drawGlovedHand(rxOff - 0.01, ryOff + 0.01, rzOff + 0.05, 1, 0.85);
 
   // Step 70 (Nano Banana Anti-Cartoon): Ruggedized Matte-Obsidian Tactical AI Tablet Chassis + Corner Bumpers (zero blinding cyan bezel!)
@@ -1588,11 +1603,12 @@ function frame(now) {
       });
     }
   }
-  // QuantInvests.com HQ Quantitative Analysts & Seated AI Agents (Floor-Culled + Distance LOD — saves ~168k dynV outside HQ/4F!)
+  // QuantInvests.com HQ Quantitative Analysts & Seated AI Agents (Step 99: Static GPU Cached Seated NS-5 Body -> locked 60 FPS inside HQ!)
   if (NPCSystem.hqTraders && !bgSub && !bgSewer && !inSealedVault) {
     const hqDist = Math.hypot(camX - 40.0, camZ - 55.0);
     const showHQAgents = (camMode === 'cutaway') ? (hqDist < 110) : (hqDist < 36);
     if (showHQAgents) {
+      let _usedAgentYaw = false;
       for (const q of NPCSystem.hqTraders) {
         if (camMode === 'fps' && Math.abs(q.y - player.footY) > 4.6) continue;
         if (!inHorizView(q.x, q.z, 8)) continue;
@@ -1613,9 +1629,24 @@ function frame(now) {
           accentCol: q.accent,
           accentGlow: 0.92
         };
-        if (q.isAndroid && qd > 11.5) drawAndroidHumanoidLOD(dynG, q.x, q.y, q.z, rotQ, qCfg);
-        else drawRustHumanoid(dynG, q.x, q.y, q.z, rotQ, qCfg);
+        if (q.isAndroid && qd > 11.5) {
+          drawAndroidHumanoidLOD(dynG, q.x, q.y, q.z, rotQ, qCfg);
+        } else if (q.isAndroid && q.seated && loc.uModelPosYaw) {
+          const saDraws = getCachedSeatedAndroidDraws(q.accent);
+          if (saDraws) {
+            gl.uniform4f(loc.uModelPosYaw, q.x, q.y, q.z, rotQ);
+            for (const d of saDraws) bindDraw(d.buf, d.tex, d.count, 1.0);
+            _usedAgentYaw = true;
+            qCfg.headArmsOnly = true;
+            drawAndroidHumanoid(dynG, q.x, q.y, q.z, rotQ, qCfg);
+          } else {
+            drawRustHumanoid(dynG, q.x, q.y, q.z, rotQ, qCfg);
+          }
+        } else {
+          drawRustHumanoid(dynG, q.x, q.y, q.z, rotQ, qCfg);
+        }
       }
+      if (_usedAgentYaw && loc.uModelPosYaw) gl.uniform4f(loc.uModelPosYaw, 0, 0, 0, 0);
     }
   }
 

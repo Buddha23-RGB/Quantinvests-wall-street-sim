@@ -3862,8 +3862,10 @@ function buildManhattanWorld() {
       addBox(baseWorld, 'solid', urx, 4.18, fz, 0.05, 0.05, 23.0, fWhite);
       for (let uz = -6.25; uz <= 6.25; uz += 2.50) {
         addBox(baseWorld, 'solid', ux,             4.86, fz + uz, 0.08, 0.92, 1.75, [0.16, 0.18, 0.22]);
-        addBox(baseWorld, 'solid', ux + side*0.03, 4.86, fz + uz, 0.04, 0.78, 1.58, fGlass);
+        addBox(baseWorld, 'solid', ux + side*0.02, 4.86, fz + uz, 0.04, 0.78, 1.58, [0.76, 0.64, 0.38], { emissive: 0.36 }); // Warm upper passenger lounge glow
       }
+      // Step 99 (Nano Banana 4): Bow/Stern boarding portal arches & subtle white harbor waterline foam strips!
+      addBox(baseWorld, 'solid', fx + side * 4.22, 0.12, fz, 0.18, 0.06, 26.5, [0.88, 0.94, 0.98], { emissive: 0.22 });
       // Crisp "STATEN ISLAND FERRY • M/V NEW YORK" nameboard on upper cabin fascia
       addBox(baseWorld, 'ferrySign', fx + side * 3.09, 5.84, fz, 0.04, 0.72, 6.2, [1,1,1], { uvStretch: true, emissive: 0.22 });
       // 3 Cylindrical Inflatable Marine Life-Raft Canisters in steel cradles along each upper deck flank
@@ -4751,22 +4753,32 @@ function buildPlayerApartment() {
   addBox(baseWorld, 'solid', 5.52, flY + 1.48, 93.6, 0.07, 2.18, 0.96, warmBrass); // Tall mirror brass frame
   addBox(baseWorld, 'solid', 5.56, flY + 1.48, 93.6, 0.03, 2.04, 0.84, [0.68, 0.76, 0.82], { emissive: 0.10 }); // Mirror glass
 
-  // Step 97: 40 Broad St Apt 4B Hidden Wall Safe (South Wall X=10.55, Z=95.44 — behind hinged Bull Market oil painting!)
+  // Step 97 + 99 (Nano Banana 4): 40 Broad St Apt 4B Hidden Wall Safe (Solid Machined Brass Combination Dial, Deep Bevel & Hinge Knuckles!)
   {
     const sx = 10.55, sy = flY + 1.56, sz = 95.44;
-    // Recessed matte-charcoal armored steel wall safe box + brushed-brass outer flange
-    addBox(baseWorld, 'solid', sx, sy, sz, 0.82, 0.74, 0.18, warmBrass);
-    addBox(baseWorld, 'solid', sx, sy, sz - 0.05, 0.72, 0.64, 0.12, [0.11, 0.13, 0.16]);
-    // Knurled chrome/brass combination dial + 3-spoke mini T-handle facing North (-Z)
-    addLimbSegment(baseWorld, 'solid', [sx - 0.12, sy + 0.02, sz - 0.11], [sx - 0.12, sy + 0.02, sz - 0.17], 0.078, 0.068, 12, [0.76, 0.78, 0.82]);
-    addLimbSegment(baseWorld, 'solid', [sx + 0.16, sy - 0.04, sz - 0.11], [sx + 0.16, sy - 0.04, sz - 0.17], 0.032, 0.028, 8, warmBrass);
-    addBox(baseWorld, 'solid', sx + 0.16, sy - 0.04, sz - 0.175, 0.18, 0.028, 0.024, warmBrass);
+    // Outer chamfered matte-gunmetal steel surround + recessed shadow flange + brushed-steel armored safe door
+    addBox(baseWorld, 'solid', sx, sy, sz + 0.01, 0.92, 0.84, 0.16, [0.14, 0.16, 0.19]); // Outer steel trim flange
+    addBox(baseWorld, 'solid', sx, sy, sz - 0.04, 0.80, 0.72, 0.12, [0.07, 0.08, 0.10]); // Deep shadow recess
+    addBox(baseWorld, 'solid', sx, sy, sz - 0.08, 0.74, 0.66, 0.08, [0.18, 0.20, 0.23]); // Armored safe door slab
+    // Dual solid steel hinge knuckles on the East door edge + brass security trim
+    for (const hy of [-0.20, 0.20]) {
+      addCylinder(baseWorld, 'solid', sx + 0.35, sy + hy, sz - 0.12, 0.024, 0.024, 0.09, 8, [0.36, 0.39, 0.44]);
+    }
+    // Solid Capped Machined Brushed-Brass Combination Dial (zero hollow open ring!)
+    addEllipsoid(baseWorld, 'solid', sx - 0.10, sy + 0.01, sz - 0.125, 0.105, 0.105, 0.024, 0, [0.32, 0.26, 0.14], 0, 14, 5); // Outer dial bezel ring
+    addEllipsoid(baseWorld, 'solid', sx - 0.10, sy + 0.01, sz - 0.145, 0.086, 0.086, 0.022, 0, warmBrass, 0.06, 14, 5);       // Solid brushed-brass dial face
+    addEllipsoid(baseWorld, 'solid', sx - 0.10, sy + 0.01, sz - 0.162, 0.046, 0.046, 0.020, 0, [0.64, 0.50, 0.20], 0.05, 10, 4); // Knurled center knob
+    addBox(baseWorld, 'solid', sx - 0.10, sy + 0.118, sz - 0.132, 0.016, 0.028, 0.014, [0.92, 0.22, 0.18], { emissive: 0.70 }); // 12 o'clock red index mark
+    // Solid Machined Brass T-Handle Vault Latch (East side of door)
+    addEllipsoid(baseWorld, 'solid', sx + 0.17, sy - 0.02, sz - 0.128, 0.040, 0.040, 0.022, 0, warmBrass, 0.05, 10, 4);
+    addLimbSegment(baseWorld, 'solid', [sx + 0.17, sy - 0.02, sz - 0.125], [sx + 0.17, sy - 0.02, sz - 0.185], 0.020, 0.018, 8, warmBrass);
+    addLimbSegment(baseWorld, 'solid', [sx + 0.08, sy - 0.02, sz - 0.185], [sx + 0.26, sy - 0.02, sz - 0.185], 0.016, 0.016, 8, warmBrass);
     // Tiny warm amber lock status micro-LED
-    addBox(baseWorld, 'solid', sx, sy + 0.24, sz - 0.115, 0.045, 0.022, 0.014, [0.96, 0.74, 0.20], { emissive: 0.90 });
+    addBox(baseWorld, 'solid', sx, sy + 0.25, sz - 0.125, 0.042, 0.018, 0.012, [0.96, 0.74, 0.20], { emissive: 0.90 });
     // Hinged walnut-and-gold framed painting swung open to the East side revealing the safe!
-    addBox(baseWorld, 'solid', sx + 0.68, sy, sz - 0.34, 0.06, 0.88, 0.76, darkWalnut, { rotY: 0.62 });
-    addBox(baseWorld, 'solid', sx + 0.66, sy, sz - 0.34, 0.04, 0.74, 0.62, [0.16, 0.20, 0.28], { rotY: 0.62 });
-    addBox(baseWorld, 'solid', sx + 0.64, sy + 0.08, sz - 0.35, 0.03, 0.26, 0.34, warmBrass, { rotY: 0.62 });
+    addBox(baseWorld, 'solid', sx + 0.72, sy, sz - 0.36, 0.06, 0.88, 0.76, darkWalnut, { rotY: 0.62 });
+    addBox(baseWorld, 'solid', sx + 0.70, sy, sz - 0.36, 0.04, 0.74, 0.62, [0.16, 0.20, 0.28], { rotY: 0.62 });
+    addBox(baseWorld, 'solid', sx + 0.68, sy + 0.08, sz - 0.37, 0.03, 0.26, 0.34, warmBrass, { rotY: 0.62 });
   }
 
   // Wall Street Home Trading Desk & Dual Live Monitors (NE Corner facing QuantInvests HQ & Fed Reserve!)
@@ -5545,22 +5557,30 @@ function buildCentralPark() {
       addMeadowTuft(baseWorld, rx + Math.cos(a) * 2.4, 0.24, rz + Math.sin(a) * 2.2, 1.9, 1.05, [0.96, 1.00, 0.84], 1595 + bi);
       if (bi % 2 === 0) addGreeneryShrub(baseWorld, rx + Math.cos(a) * 1.6, 0.24, rz + Math.sin(a) * 1.6, 1.4, 1.0, [0.88, 1.00, 0.82], 1500 + bi);
     }
-    // Walkable Arched Stone Gapstow Bridge spanning Z = -436 .. -400 (rising smoothly to Y = 2.45m!)
-    const segs = 12, zStart = pz - 18, zEnd = pz + 18, segL = (zEnd - zStart) / segs;
+    // Step 99 (Nano Banana 4): Smooth 18-Segment Curved Manhattan Schist Gapstow Bridge w/ Arch Voussoirs & Draped Dark Ivy!
+    const segs = 18, zStart = pz - 18, zEnd = pz + 18, segL = (zEnd - zStart) / segs;
     for (let si = 0; si < segs; si++) {
-      const f0 = si / segs, f1 = (si + 1) / segs, fm = (f0 + f1) * 0.5;
-      const y0 = 0.24 + Math.sin(f0 * Math.PI) * 2.25;
-      const y1 = 0.24 + Math.sin(f1 * Math.PI) * 2.25;
+      const f0 = si / segs, f1 = (si + 1) / segs;
+      const y0 = 0.24 + Math.sin(f0 * Math.PI) * 2.30;
+      const y1 = 0.24 + Math.sin(f1 * Math.PI) * 2.30;
       const ym = (y0 + y1) * 0.5;
       const za = zStart + si * segL, zb = za + segL, zm = (za + zb) * 0.5;
-      addBox(baseWorld, 'solid',  px, ym - 0.16, zm, 6.2, 0.34, segL + 0.25, pathCol);
-      addBox(baseWorld, 'marble', px - 3.15, ym + 0.52, zm, 0.52, 1.12, segL + 0.22, schist, { collide: true });
-      addBox(baseWorld, 'marble', px + 3.15, ym + 0.52, zm, 0.52, 1.12, segL + 0.22, schist, { collide: true });
-      addBox(baseWorld, 'solid',  px - 3.15, ym + 1.10, zm, 0.60, 0.10, segL + 0.22, sandstone);
-      addBox(baseWorld, 'solid',  px + 3.15, ym + 1.10, zm, 0.60, 0.10, segL + 0.22, sandstone);
+      addBox(baseWorld, 'dirtTrail',  px, ym - 0.14, zm, 6.2, 0.28, segL + 0.28, [0.84, 0.82, 0.78], { uvTile: 2 });
+      addBox(baseWorld, 'schistRock', px - 3.15, ym + 0.48, zm, 0.54, 1.06, segL + 0.26, [0.86, 0.84, 0.80], { collide: true, uvTile: 2 });
+      addBox(baseWorld, 'schistRock', px + 3.15, ym + 0.48, zm, 0.54, 1.06, segL + 0.26, [0.86, 0.84, 0.80], { collide: true, uvTile: 2 });
+      // Smooth continuous curved sandstone coping & curved schist arch voussoir ribs on both bridge faces!
+      for (const side of [-3.15, 3.15]) {
+        addLimbSegment(baseWorld, 'solid', [px + side, y0 + 1.04, za], [px + side, y1 + 1.04, zb], 0.16, 0.16, 6, sandstone);
+        addLimbSegment(baseWorld, 'schistRock', [px + side, y0 - 0.28, za], [px + side, y1 - 0.28, zb], 0.26, 0.26, 6, [0.76, 0.74, 0.70]);
+      }
       // Stone arch spandrel buttresses down to water at the two abutment ends
-      if (si < 2 || si >= segs - 2) {
-        addBox(baseWorld, 'marble', px, ym * 0.5, zm, 6.6, Math.max(0.4, ym), segL + 0.15, schist);
+      if (si < 3 || si >= segs - 3) {
+        addBox(baseWorld, 'schistRock', px, ym * 0.5, zm, 6.6, Math.max(0.4, ym), segL + 0.18, [0.80, 0.78, 0.74], { uvTile: 2 });
+      }
+      // Trailing emerald-olive ivy clusters draped naturally along the stone parapet flanks!
+      if (si >= 2 && si <= segs - 3 && si % 2 === 0) {
+        addGreeneryShrub(baseWorld, px - 3.38, ym + 0.35, zm, 0.95, 0.72, [0.58, 0.76, 0.48], 1640 + si);
+        addGreeneryShrub(baseWorld, px + 3.38, ym + 0.32, zm, 0.95, 0.72, [0.56, 0.74, 0.46], 1680 + si);
       }
       floorZones.push({ minX: px - 2.9, maxX: px + 2.9, minZ: za - 0.1, maxZ: zb + 0.1, y0, y1, axis: 'z' });
     }
@@ -5604,15 +5624,56 @@ function buildCentralPark() {
     addCylinder(baseWorld, 'solid',  bx, 2.48, bz, 3.1, 1.2, 0.42, 16, bronze);            // Upper bronze water-catch tazza bowl
     addCylinder(baseWorld, 'solid',  bx, 2.66, bz, 2.7, 2.7, 0.08, 16, [0.22, 0.76, 0.86], 0.55); // Bowl water shimmer
     addCylinder(baseWorld, 'solid',  bx, 3.25, bz, 0.52, 0.76, 1.32, 10, bronze);          // Central fluted bronze column
-    // Gilded Bronze "Angel of the Waters" Sculpture w/ Swept Open Wings!
-    addCylinder(baseWorld, 'solid',  bx, 4.35, bz, 0.24, 0.38, 1.15, 10, [0.80, 0.64, 0.28], 0.12); // Draped robed figure
-    addEllipsoid(baseWorld, 'solid', bx, 5.08, bz, 0.18, 0.22, 0.18, 0, [0.84, 0.68, 0.30], 0.15, 8, 6);
-    for (const sgn of [-1, 1]) {
-      addLimbSegment(baseWorld, 'solid', [bx + sgn * 0.16, 4.72, bz - 0.10], [bx + sgn * 1.18, 5.38, bz - 0.32], 0.10, 0.04, 6, [0.86, 0.70, 0.32], 0.18); // Sweeping upper wing
-      addLimbSegment(baseWorld, 'solid', [bx + sgn * 0.18, 4.55, bz - 0.10], [bx + sgn * 0.92, 4.82, bz - 0.28], 0.08, 0.03, 5, [0.76, 0.60, 0.26], 0.12); // Lower wing feathers
-      // 8 Graceful Sparkling Water Jet Arcs cascading from upper bowl into basin
-      addLimbSegment(baseWorld, 'solid', [bx + sgn * 2.55, 2.66, bz], [bx + sgn * 4.45, 0.95, bz], 0.04, 0.08, 5, [0.68, 0.94, 1.00], 0.65);
-      addLimbSegment(baseWorld, 'solid', [bx, 2.66, bz + sgn * 2.55], [bx, 0.95, bz + sgn * 4.45], 0.04, 0.08, 5, [0.68, 0.94, 1.00], 0.65);
+    // Step 99 (Nano Banana 4): Sculpted Smooth-Lofted Cast-Bronze "Angel of the Waters" w/ Draped Robe, Layered Wings & Shimmering Water Curtains!
+    {
+      const brDark = [0.36, 0.28, 0.16], brGold = [0.68, 0.54, 0.26], brHi = [0.80, 0.64, 0.32];
+      // Lower 4 cherub pedestal figures around the fluted central bronze shaft
+      for (let ci = 0; ci < 4; ci++) {
+        const a = (ci / 4) * Math.PI * 2 + 0.4;
+        const cxC = bx + Math.cos(a) * 0.82, czC = bz + Math.sin(a) * 0.82;
+        addCylinder(baseWorld, 'solid', cxC, 3.02, czC, 0.14, 0.18, 0.62, 8, brDark);
+        addEllipsoid(baseWorld, 'solid', cxC, 3.40, czC, 0.12, 0.14, 0.12, a, brGold, 0.04, 7, 5);
+      }
+      // Smooth-lofted classical draped bronze robe from pedestal -> waist -> broad shoulders!
+      if (typeof addLoftedSculpt === 'function') {
+        const robeRings = [];
+        const robeProf = [
+          [3.88, 0.44, 0.42, brDark], [4.10, 0.36, 0.34, brDark], [4.38, 0.24, 0.22, brGold],
+          [4.62, 0.18, 0.17, brGold], [4.86, 0.26, 0.20, brHi],   [5.02, 0.15, 0.14, brGold]
+        ];
+        for (const [ry, rx, rz, col] of robeProf) {
+          const pts = [];
+          for (let k = 0; k < 10; k++) {
+            const a = (k / 10) * Math.PI * 2;
+            const fold = 1.0 + 0.08 * Math.sin(a * 5.0);
+            pts.push([bx + Math.cos(a) * rx * fold, ry, bz + Math.sin(a) * rz * fold]);
+          }
+          robeRings.push({ center: [bx, ry, bz], pts, col, em: 0.04 });
+        }
+        addLoftedSculpt(baseWorld, 'solid', robeRings, true, true);
+      } else {
+        addCylinder(baseWorld, 'solid', bx, 4.42, bz, 0.24, 0.40, 1.15, 10, brGold, 0.06);
+      }
+      // Sculpted head, laurel halo crown & outstretched blessing arms
+      addEllipsoid(baseWorld, 'solid', bx, 5.18, bz, 0.15, 0.19, 0.16, 0, brHi, 0.08, 9, 6);
+      for (const sgn of [-1, 1]) {
+        // Outstretched blessing bronze arm
+        addLimbSegment(baseWorld, 'solid', [bx + sgn * 0.22, 4.86, bz], [bx + sgn * 0.56, 4.72, bz + 0.16], 0.055, 0.038, 6, brGold, 0.05);
+        // Sculpted 3-tier sweeping arched feathered bronze wings (graceful silhouette!)
+        addLimbSegment(baseWorld, 'solid', [bx + sgn * 0.14, 4.92, bz - 0.12], [bx + sgn * 0.84, 5.46, bz - 0.28], 0.11, 0.08, 7, brHi, 0.08);
+        addLimbSegment(baseWorld, 'solid', [bx + sgn * 0.84, 5.46, bz - 0.28], [bx + sgn * 1.48, 5.64, bz - 0.40], 0.08, 0.03, 6, brHi, 0.10);
+        addLimbSegment(baseWorld, 'solid', [bx + sgn * 0.16, 4.78, bz - 0.13], [bx + sgn * 1.18, 5.12, bz - 0.34], 0.09, 0.04, 6, brGold, 0.06);
+        addLimbSegment(baseWorld, 'solid', [bx + sgn * 0.18, 4.62, bz - 0.13], [bx + sgn * 0.88, 4.74, bz - 0.28], 0.07, 0.03, 5, brDark, 0.04);
+      }
+      // 12 Graceful Translucent Water Curtain Streams cascading around the upper tazza bowl!
+      for (let wi = 0; wi < 12; wi++) {
+        const a = (wi / 12) * Math.PI * 2;
+        const r0 = 2.75, r1 = 3.65;
+        addLimbSegment(baseWorld, 'solid',
+          [bx + Math.cos(a) * r0, 2.66, bz + Math.sin(a) * r0],
+          [bx + Math.cos(a) * r1, 0.94, bz + Math.sin(a) * r1],
+          0.032, 0.065, 5, [0.74, 0.94, 1.00], 0.58);
+      }
     }
     // Bonus Central Park Exploration Rewards tucked cleanly beside Bethesda Terrace!
     addPickup('gpu', bx + 15.0, 1.10, bz + 8.0, 'CENTRAL PARK BONUS NVDA TENSOR GPU');
@@ -5771,13 +5832,41 @@ function buildCentralPark() {
     [-234, -496, 24,  84, 38, 'towerWin',   [0.82, 0.77, 0.70]],
     [-234, -578, 24,  72, 36, 'towerWin',   [0.88, 0.82, 0.74]]
   ];
-  for (const [bx, bz, bw, bh, bd, mat, col] of cpTowers) {
-    addBox(baseWorld, 'marble', bx, 2.4, bz, bw + 1.2, 4.8, bd + 1.2, [0.84, 0.81, 0.75], { collide: true });
-    addBox(baseWorld, mat,      bx, bh * 0.5 + 2.0, bz, bw, bh - 4.0, bd, col, { collide: true, uvTile: Math.max(8, Math.round(bh / 8)) });
-    addBox(baseWorld, 'solid',  bx, bh + 0.6, bz, bw + 0.8, 1.2, bd + 0.8, [0.22, 0.25, 0.30]);
+  // Step 99 (Nano Banana 4): Lush Perimeter Treeline Border + Stepped Art-Deco CPW / Fifth Ave Skyline (Zero Flat Moiré Slabs!)
+  for (let pti = 0; pti < 12; pti++) {
+    const pzLine = -376 - pti * 22.0;
+    addLeafyTree(baseWorld, -196, 0.24, pzLine, 1.65, 6100 + pti, false);
+    addConiferTree(baseWorld, -186, 0.24, pzLine - 11.0, 14.5, 6200 + pti);
+    addLeafyTree(baseWorld,  122, 0.24, pzLine, 1.60, 6300 + pti, false);
+    addConiferTree(baseWorld, 114, 0.24, pzLine - 11.0, 13.8, 6400 + pti);
+  }
+  for (let idx = 0; idx < cpTowers.length; idx++) {
+    const [bx, bz, bw, bh, bd, mat, col] = cpTowers[idx];
+    const cleanTile = Math.max(4, Math.round(bh / 18)); // Clean architectural window scale (zero moiré!)
+    const mainH = bh * 0.74;
+    const setH  = bh * 0.26;
+    // 1. Limestone Base Plinth + Main Tower Shaft + Decorative Stone Belt Course
+    addBox(baseWorld, 'marble', bx, 2.8, bz, bw + 1.4, 5.6, bd + 1.4, [0.84, 0.81, 0.75], { collide: true, uvTile: 4 });
+    addBox(baseWorld, mat,      bx, 5.6 + mainH * 0.5, bz, bw, mainH, bd, col, { collide: true, uvTile: cleanTile });
+    addBox(baseWorld, 'marble', bx, 5.6 + mainH, bz, bw + 1.0, 1.1, bd + 1.0, [0.82, 0.79, 0.73]); // Art-Deco setback cornice
+    // 2. Stepped Upper Art-Deco Setback Crown + Copper/Slate Penthouse (or Twin San Remo Towers on CPW!)
+    const isTwinCPW = bx < -200 && idx % 2 === 0;
+    if (isTwinCPW) {
+      for (const tz of [-bd * 0.26, bd * 0.26]) {
+        addBox(baseWorld, mat, bx, 5.6 + mainH + setH * 0.5, bz + tz, bw * 0.62, setH, bd * 0.34, col, { uvTile: 3 });
+        addBox(baseWorld, 'copper', bx, 5.6 + mainH + setH + 1.8, bz + tz, bw * 0.54, 3.4, bd * 0.28, [0.24, 0.48, 0.42]);
+      }
+    } else {
+      addBox(baseWorld, mat,    bx, 5.6 + mainH + setH * 0.5, bz, bw * 0.72, setH, bd * 0.72, col, { uvTile: Math.max(3, Math.round(cleanTile * 0.6)) });
+      addBox(baseWorld, 'solid',bx, 5.6 + mainH + setH + 0.6, bz, bw * 0.76, 1.2, bd * 0.76, [0.24, 0.27, 0.32]);
+      if (mat === 'towerWin') {
+        // Classic Plaza / Fifth Ave verdigris-copper chateau mansard crown!
+        addBox(baseWorld, 'copper', bx, 5.6 + mainH + setH + 3.2, bz, bw * 0.62, 4.4, bd * 0.62, [0.24, 0.50, 0.44], { uvTile: 4 });
+      }
+    }
     if (bh > 110) {
-      addCylinder(baseWorld, 'solid', bx, bh + 12.0, bz, 0.25, 1.4, 22.0, 8, [0.76, 0.80, 0.86]); // Supertall spire!
-      addEllipsoid(baseWorld, 'solid', bx, bh + 23.2, bz, 0.45, 0.45, 0.45, 0, [1.0, 0.20, 0.16], 1.0, 6, 4);
+      addCylinder(baseWorld, 'solid', bx, 5.6 + mainH + setH + 12.0, bz, 0.25, 1.35, 22.0, 8, [0.76, 0.80, 0.86]); // Supertall spire!
+      addEllipsoid(baseWorld, 'solid', bx, 5.6 + mainH + setH + 23.2, bz, 0.45, 0.45, 0.45, 0, [1.0, 0.20, 0.16], 1.0, 6, 4);
     }
   }
 }

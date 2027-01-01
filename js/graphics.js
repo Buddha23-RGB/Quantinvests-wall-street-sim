@@ -457,6 +457,10 @@ const FS_SRC = `
     float isSubway = (1.0 - smoothstep(-2.4, -0.7, vWorldPos.y)) * inSubwayArea * (1.0 - isSewer);
     float isUnderground = max(isSubway, isSewer);
     float isSewerWater = isSewer * step(vWorldPos.y, -10.20) * step(0.9, n.y);
+    // Step 99 (Nano Banana 4): Reflective Central Park Pond & Lake Water detection
+    float inPond = step(4.5, vWorldPos.x) * step(vWorldPos.x, 67.5) * step(-439.5, vWorldPos.z) * step(vWorldPos.z, -396.5);
+    float inLake = step(-162.0, vWorldPos.x) * step(vWorldPos.x, 90.0) * step(-613.0, vWorldPos.z) * step(vWorldPos.z, -555.0);
+    float isParkWater = max(inPond, inLake) * step(0.21, vWorldPos.y) * step(vWorldPos.y, 0.295) * step(0.94, n.y) * step(base.r, 0.14);
     float inNYSE = step(-29.0, vWorldPos.x) * step(vWorldPos.x, 25.0) * step(-25.0, vWorldPos.z) * step(vWorldPos.z, 15.0) * step(vWorldPos.y, 23.0);
     float inQIHQ = step(26.0, vWorldPos.x) * step(vWorldPos.x, 54.0) * step(42.0, vWorldPos.z) * step(vWorldPos.z, 68.0) * step(vWorldPos.y, 19.6);
     float inCafe = step(-45.5, vWorldPos.x) * step(vWorldPos.x, -22.5) * step(44.5, vWorldPos.z) * step(vWorldPos.z, 67.5) * step(vWorldPos.y, 10.5);
@@ -483,6 +487,24 @@ const FS_SRC = `
       vec3 lampRefl = mix(vec3(0.18, 0.42, 0.28), vec3(0.68, 0.44, 0.16), lampWave);
       float shimmer = pow(max(0.0, sw1 * 0.5 + sw3 * 0.5), 4.0) * 0.32;
       lit = murkyCol + lampRefl * (0.24 + sFres * 0.58) + vec3(0.55, 0.78, 0.58) * shimmer;
+    } else if (isParkWater > 0.5) {
+      // Step 99 (Nano Banana 4): Reflective Central Park Pond & Lake with gentle wind ripples, Fresnel sky/sunset mirror & bank AO!
+      float pw1 = sin(vWorldPos.x * 0.55 + uTime * 1.35 + cos(vWorldPos.z * 0.32) * 1.4);
+      float pw2 = cos(vWorldPos.z * 0.72 - uTime * 1.10 + sin(vWorldPos.x * 0.42) * 1.2);
+      float pw3 = sin((vWorldPos.x * 0.88 - vWorldPos.z * 0.76) + uTime * 1.85);
+      vec3 pwn = normalize(vec3(pw1 * 0.045 + pw3 * 0.025, 1.0, pw2 * 0.045 - pw3 * 0.025));
+      float pFres = 0.08 + 0.82 * pow(1.0 - max(dot(pwn, viewDir), 0.0), 3.2);
+      vec3 reflDir = reflect(-viewDir, pwn);
+      float sunGlint = pow(max(dot(reflDir, uSunDir), 0.0), 64.0) * (0.68 - uNightFactor * 0.35);
+      vec3 deepPond = mix(vec3(0.04, 0.11, 0.13), vec3(0.07, 0.16, 0.17), pw1 * 0.25 + 0.5);
+      vec3 skyRefl = mix(uSkyCol * 0.92, uSunGlowCol * 1.05, clamp(pow(max(dot(reflDir, uSunDir), 0.0), 2.2) * 0.75 + 0.18, 0.0, 1.0));
+      // Subtle dark shoreline/canopy reflection near water edges
+      float bankD = inPond > 0.5
+        ? min(min(vWorldPos.x - 5.0, 67.0 - vWorldPos.x), min(vWorldPos.z + 439.0, -397.0 - vWorldPos.z))
+        : min(min(vWorldPos.x + 161.0, 89.0 - vWorldPos.x), min(vWorldPos.z + 612.0, -556.0 - vWorldPos.z));
+      float bankAO = mix(0.54, 1.0, smoothstep(0.0, 4.5, max(0.0, bankD)));
+      lit = mix(deepPond, skyRefl * (1.0 - uNightFactor * 0.45), pFres) * bankAO + uSunCol * sunGlint;
+      lit = clamp((lit * (2.51 * lit + 0.03)) / (lit * (2.43 * lit + 0.59) + 0.14), 0.0, 1.0);
     } else {
       float ndl = max(dot(n, uSunDir), 0.0);
       float hemi = n.y * 0.5 + 0.5;
@@ -535,14 +557,20 @@ const FS_SRC = `
       vec3 sewerFill = mix(vec3(0.16, 0.26, 0.21), vec3(0.50, 0.34, 0.18), sewLamp) * isSewer * intFloorAO;
 
       vec3 halfV = normalize(uSunDir + viewDir);
-      float spec = pow(max(dot(n, halfV), 0.0), 42.0) * 0.26;
+      // Step 99 (Nano Banana 4): Subtle metallic specular boost on cast-bronze statues & brushed gold bullion!
+      float isWarmMetal = smoothstep(0.08, 0.28, base.r - base.b) * smoothstep(0.18, 0.45, base.r) * (1.0 - smoothstep(0.68, 0.88, base.b));
+      float spec = pow(max(dot(n, halfV), 0.0), mix(42.0, 26.0, isWarmMetal)) * (0.26 + isWarmMetal * 0.34);
       // Crisp sunlit architectural & character Fresnel rim highlight for richer 3D silhouette depth
       float fres = pow(1.0 - ndv, 3.2);
-      float rim = fres * (1.0 - isUnderground) * (0.10 + uNightFactor * 0.06 + ndl * 0.10);
-      // Subtle specular Fresnel sheen on indoor HQ slate floors reflecting overhead linear fixtures & CRYO cores
+      float rim = fres * (1.0 - isUnderground) * (0.10 + uNightFactor * 0.06 + ndl * 0.10 + isWarmMetal * 0.14);
+      // Subtle specular Fresnel sheen on indoor HQ slate floors (extra cool-cyan datacenter reflection on 4F QIIQ!)
       float isQIFloor = inQIHQ * step(0.92, n.y) * (1.0 - isUnderground);
-      float tileSpec = pow(1.0 - ndv, 2.6) * (0.18 + 0.12 * (sin(vWorldPos.x * 0.9) * cos(vWorldPos.z * 0.9) * 0.5 + 0.5)) * isQIFloor;
-      vec3 qiFloorRefl = vec3(0.42, 0.62, 0.72) * tileSpec;
+      float is4FFloor = isQIFloor * step(13.5, vWorldPos.y);
+      float tileSpec = pow(1.0 - ndv, 2.6) * (0.18 + is4FFloor * 0.16 + 0.12 * (sin(vWorldPos.x * 0.9) * cos(vWorldPos.z * 0.9) * 0.5 + 0.5)) * isQIFloor;
+      vec3 qiFloorRefl = mix(vec3(0.42, 0.62, 0.72), vec3(0.16, 0.72, 0.92), is4FFloor) * tileSpec;
+      // Step 99: Soft overhead Fort Knox spotlight pools & deeper cage depth inside Federal Reserve Bullion Vault
+      float fedSpot = inFed * (1.0 - isUnderground) * (0.45 + 0.55 * pow(max(0.0, cos((vWorldPos.z + 118.0) * 0.32)), 2.0) * pow(max(0.0, cos((vWorldPos.x - 94.0) * 0.16)), 2.0));
+      vec3 fedPool = vec3(0.24, 0.19, 0.10) * fedSpot * intFloorAO;
 
       // Step 53: Skyscraper dark glass Fresnel sky/sunset reflections + vibrant warm office window glow
       float maxTex = max(tex.r, max(tex.g, tex.b));
@@ -599,8 +627,8 @@ const FS_SRC = `
       vec3 sunTerm = uSunCol * ndl * (1.0 - isUnderground * 0.90);
       float qRimBoost = max(0.0, uQiiqPulse - 1.0);
       vec3 qiiqFresnel = vec3(0.10, 0.88, 1.0) * fres * qRimBoost * 0.85;
-      lit = base * (ambient * (1.0 - isUnderground * 0.62) + sunTerm + intFill + subFill + sewerFill + lampPool + qiGlow + cafeGlow + bullLampGlow + spireFlood)
-          + uSunCol * (spec * (1.0 - isUnderground) + glassSpec)
+      lit = base * (ambient * (1.0 - isUnderground * 0.62) + sunTerm + intFill + fedPool + subFill + sewerFill + lampPool + qiGlow + cafeGlow + bullLampGlow + spireFlood)
+          + mix(uSunCol, vec3(1.0, 0.84, 0.52), isWarmMetal * 0.65) * (spec * (1.0 - isUnderground) + glassSpec)
           + glassRefl + wetRoadGlow + qiFloorRefl + qiiqFresnel
           + mix(uSkyCol, uSunGlowCol, 0.42) * rim * 0.44
           + base * (vEmissive * uQiiqPulse * (0.86 + uNightFactor * 0.28) + warmGlow + tealGlow);
@@ -2377,20 +2405,29 @@ function buildTextures() {
     }
     out.checkFloor = makeTex(c);
   }
-  // Stacked Sovereign Gold Bullion Ingot Texture for Federal Reserve Vault Cages (256x256)
+  // Stacked Sovereign Gold Bullion Ingot Texture for Federal Reserve Vault Cages (Step 99 Nano Banana 4 Fort Knox Brushed Bronze-Gold, 256x256)
   {
     const c = document.createElement('canvas'); c.width = 256; c.height = 256; const x = c.getContext('2d');
-    x.fillStyle = '#3d2c08'; x.fillRect(0, 0, 256, 256);
+    x.fillStyle = '#181104'; x.fillRect(0, 0, 256, 256);
     for (let row = 0; row < 8; row++) {
       const y = row * 32, off = (row % 2) * 32;
       for (let col = -1; col < 5; col++) {
         const bx = col * 64 + off + 3, by = y + 3;
-        const g = x.createLinearGradient(bx, by, bx, by + 26);
-        g.addColorStop(0, '#ffe885'); g.addColorStop(0.45, '#e8b923'); g.addColorStop(1, '#9c720c');
-        x.fillStyle = g; x.fillRect(bx, by, 58, 26);
-        x.strokeStyle = '#fff5bd'; x.lineWidth = 1.5; x.strokeRect(bx + 1, by + 1, 56, 24);
-        x.fillStyle = 'rgba(92,62,6,0.55)'; x.font = '900 9px monospace'; x.textAlign = 'center'; x.textBaseline = 'middle';
-        x.fillText('999.9 AU', bx + 29, by + 14);
+        // Deep cast shadow between stacked bullion bars
+        x.fillStyle = '#0d0902'; x.fillRect(bx - 1, by - 1, 60, 28);
+        // Realistic muted brushed metallic 999.9 AU gold gradient (no cartoon neon yellow!)
+        const g = x.createLinearGradient(bx, by, bx + 6, by + 26);
+        g.addColorStop(0.0, '#d8b04a');
+        g.addColorStop(0.28, '#ba8c28');
+        g.addColorStop(0.68, '#8d6314');
+        g.addColorStop(1.0, '#5a3d0a');
+        x.fillStyle = g; x.fillRect(bx, by, 58, 25);
+        // Top beveled chamfer highlight + bottom shaded bevel
+        x.fillStyle = 'rgba(246,216,130,0.48)'; x.fillRect(bx + 1, by + 1, 56, 2.5);
+        x.fillStyle = 'rgba(34,20,4,0.58)'; x.fillRect(bx + 1, by + 22.5, 56, 2.5);
+        x.strokeStyle = 'rgba(64,42,8,0.75)'; x.lineWidth = 1.2; x.strokeRect(bx + 0.5, by + 0.5, 57, 24);
+        x.fillStyle = 'rgba(48,30,4,0.62)'; x.font = '900 8.5px monospace'; x.textAlign = 'center'; x.textBaseline = 'middle';
+        x.fillText('999.9 AU', bx + 29, by + 13.5);
       }
     }
     out.fedGold = makeTex(c);

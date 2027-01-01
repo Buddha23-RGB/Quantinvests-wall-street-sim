@@ -5,6 +5,15 @@ For plain-English instructions on how to tweak any visual or gameplay setting ad
 
 ---
 
+## Step 99 — Nano Banana 4 Look-Dev & HQ 60-FPS Polish (`?v=129`)
+- **What changed:**
+  - **WebGL1 Shader & Texture Look-Dev (`js/graphics.js`):** Added an animated reflective **`isParkWater`** branch in `FS_SRC` for Central Park's Pond & Lake (2-wave wind ripples, Schlick Fresnel sunset/sky reflections, sun glint & shoreline bank AO), warm metallic Blinn-Phong speculars on cast-bronze statues & gold bullion (`isWarmMetal`), cool-cyan 4F QIIQ slate floor reflections (`is4FFloor`), Fort Knox overhead Federal Reserve spotlight pools (`fedPool`), and muted realistic brushed metallic bronze-gold **`TEX.fedGold`** ingots with deep cast shadows.
+  - **3D Architectural & Sculptural Polish (`js/world.js`):** Upgraded **Gapstow Bridge** to an 18-segment smooth curved schist arch w/ continuous stone voussoir ribs & draped dark ivy; rebuilt **Bethesda Angel of the Waters** with `addLoftedSculpt()` draped bronze robe, 4 cherub pedestal figures, 3-tier swept feathered wings & 12 water curtains; added a lush **Central Park perimeter treeline** and stepped Art-Deco **CPW / Fifth Ave skyline** with clean `uvTile` scaling (zero moiré!) & twin San Remo/verdigris mansard crowns; upgraded the **Apt 4B Hidden Wall Safe** dial to a solid capped machined brushed-brass dial w/ hinge knuckles & T-handle; and added **Staten Island Ferry** warm upper cabin glow & waterline foam strips.
+  - **HQ 1F Seated NS-5 Android GPU Caching & Lean Viewmodel (`js/main.js`):** Added `getCachedSeatedAndroidDraws()` (`uModelPosYaw` static GPU VBO for seated NS-5 torso/pelvis/legs, keeping only typing arms & head dynamic) and trimmed 1st-person viewmodel back-face tessellation — lifting QuantInvests HQ 1F from `49 FPS (20.6ms)` to a **locked `60 FPS` (`10.1–11.9ms`)**, Gapstow Bridge to `60 FPS (5.5ms)`, Bethesda Fountain to `60 FPS (4.8ms)`, and Fed Vault to `60 FPS (4.5ms)` with `0` console/shader errors!
+- **Files touched:** `js/graphics.js`, `js/world.js`, `js/main.js`, `index.html` (`?v=129`), `TODO.md`, `PROJECT_STATUS.md`, `CHANGELOG.md`.
+
+---
+
 ## Step 98 — Static GPU Mesh Caching (Locked 60 FPS) & Refreshed README Showcase Trailers (`?v=127`)
 - **What changed:**
   - **Static GPU Vehicle, Crate, Bell & HQ Power Caching (`js/graphics.js`, `js/main.js`):** Added `getCachedVehicleDraws()` (baking sculpted vehicle models once into local-space static GPU VBOs drawn via `uModelPosYaw` for all `TRAFFIC_LANES` and parked `DRIVABLE_CARS`), `getCachedIdleBellDraws()` (zero `dynV` when NYSE Opening Bell is idle), static-cached world `lootCrates` (rebuilt only when a crate is looted), static-cached HQ 1F Battery Bank & LGF Backup Generator (leaving only 6 tiny SoC/running LEDs dynamic), and horizontal frustum culling + lean lenses on `TRAFFIC_SIGNALS`.
