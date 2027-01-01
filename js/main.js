@@ -2011,6 +2011,29 @@ function frame(now) {
       }
     }
     if (_usedModelYaw && loc.uModelPosYaw) gl.uniform4f(loc.uModelPosYaw, 0, 0, 0, 0);
+    // Step 103 (Nano Banana 5 Harbor): 7 Animated Circling Harbor Seagulls over Battery Park Pier & Staten Island Ferry (distance-culled!)
+    if (camZ > 110) {
+      const gWhite = [0.95, 0.96, 0.98], gWing = [0.74, 0.78, 0.84];
+      for (let gi = 0; gi < 7; gi++) {
+        const ang = timeSec * (0.24 + (gi % 3) * 0.06) + gi * 0.92;
+        const rad = 18.0 + (gi % 4) * 9.5;
+        const cx = -24.0 + Math.cos(ang) * rad;
+        const cz = 288.0 + Math.sin(ang) * (rad * 0.78);
+        if (!inHorizView(cx, cz, 8)) continue;
+        const cy = 12.2 + (gi % 3) * 3.8 + Math.sin(timeSec * 1.4 + gi * 1.7) * 0.85;
+        const yaw = Math.atan2(-Math.sin(ang), Math.cos(ang));
+        const ca = Math.cos(yaw), sa = Math.sin(yaw);
+        const flap = Math.sin(timeSec * 5.6 + gi * 1.45) * 0.46;
+        // Lean gull body + flapping swept left & right wings (ultra-lightweight 3 primitives/bird!)
+        addEllipsoid(dynG, 'solid', cx, cy, cz, 0.14, 0.11, 0.44, yaw, gWhite, 0.06, 6, 4);
+        for (const sgn of [-1, 1]) {
+          const mx = cx + ca * (sgn * 0.56), mz = cz - sa * (sgn * 0.56);
+          const tx = cx + ca * (sgn * 1.18) - sa * 0.18, tz = cz - sa * (sgn * 1.18) - ca * 0.18;
+          addLimbSegment(dynG, 'solid', [cx, cy + 0.03, cz], [mx, cy + 0.18 + flap * 0.55, mz], 0.065, 0.048, 4, gWhite);
+          addLimbSegment(dynG, 'solid', [mx, cy + 0.18 + flap * 0.55, mz], [tx, cy + 0.04 + flap * 1.05, tz], 0.046, 0.018, 4, gWing);
+        }
+      }
+    }
     // Step 95: Central Park Interactive Life — Animated Horse-Drawn Carriage, Friendly Joggers & Bethesda Fountain Wishing-Coin Splash!
     if (camZ < -260 && typeof drawCentralParkCarriage === 'function') {
       // Iconic Central Park Victoria Horse-Drawn Carriage gliding smoothly along Central Park South (Z = -355)

@@ -598,15 +598,16 @@ const FS_SRC = `
       float cafeDist = length(vWorldPos.xz - vec2(-23.0, 56.0));
       vec3 cafeGlow = vec3(0.62, 0.24, 0.10) * exp(-cafeDist * 0.058) * (0.34 + uNightFactor * 0.88 + max(0.0, uWeatherWet) * 0.42) * (1.0 - isUnderground);
       float bullLampDist = length(vWorldPos.xz - vec2(-43.2, 134.0));
-      vec3 bullLampGlow = vec3(0.54, 0.38, 0.18) * exp(-bullLampDist * 0.075) * (0.28 + uNightFactor * 0.90 + max(0.0, uWeatherWet) * 0.40) * (1.0 - isUnderground);
+      vec3 bullLampGlow = vec3(0.58, 0.40, 0.18) * exp(-bullLampDist * 0.062) * (0.30 + uNightFactor * 0.92 + max(0.0, uWeatherWet) * 0.46) * (1.0 - isUnderground);
       // Step 93 (Nano Banana 3 Wall St Noir): Warm Art-Deco architectural crown floodlighting on tall spires at dusk/night/rain!
       float spireMask = smoothstep(46.0, 76.0, vWorldPos.y) * wallMask * (1.0 - isUnderground) * (1.0 - inAnyInt);
       vec3 spireFlood = vec3(0.46, 0.35, 0.20) * spireMask * (uNightFactor * 0.72 + max(0.0, uWeatherWet) * 0.36);
 
-      // Step 53 + 93 (Nano Banana 3 Noir): Wet-asphalt/cobble specular sheen, vivid neon/café/streetlamp puddle mirrors & winter snow dusting
+      // Step 53 + 93 + 103 (Nano Banana 5 Noir): Wet-asphalt/cobble specular sheen (incl. Bowling Green Charging Bull island!), vivid neon/café/streetlamp puddle mirrors & winter snow dusting
       float isRoadY = step(-0.15, vWorldPos.y) * step(vWorldPos.y, 0.14);
       float isBridgeY = step(14.5, vWorldPos.y) * step(vWorldPos.y, 16.8) * step(140.0, vWorldPos.x);
-      float isRoadSurf = max(isRoadY, isBridgeY) * step(0.92, n.y) * (1.0 - isUnderground) * (1.0 - inAnyInt);
+      float inBullPlaza = step(-57.5, vWorldPos.x) * step(vWorldPos.x, -33.5) * step(125.5, vWorldPos.z) * step(vWorldPos.z, 150.5) * step(0.18, vWorldPos.y) * step(vWorldPos.y, 0.30);
+      float isRoadSurf = max(max(isRoadY, isBridgeY), inBullPlaza) * step(0.92, n.y) * (1.0 - isUnderground) * (1.0 - inAnyInt);
       float p1 = sin(vWorldPos.x * 0.16 + sin(vWorldPos.z * 0.12) * 1.45) * cos(vWorldPos.z * 0.18 - cos(vWorldPos.x * 0.11) * 1.25);
       float p2 = sin((vWorldPos.x * 0.41 - vWorldPos.z * 0.35) + p1 * 1.7);
       float puddle = smoothstep(-0.08, 0.55, p1 * 0.62 + p2 * 0.38);
@@ -614,6 +615,7 @@ const FS_SRC = `
       float rainBoost = max(0.0, uWeatherWet);
       float snowAmt = max(0.0, -uWeatherWet);
       float wetMask = isRoadSurf * (0.26 + 0.74 * puddle + rainBoost * 0.62) * (0.38 + 0.62 * darkSurf);
+      base *= mix(1.0, 0.44, inBullPlaza * rainBoost); // Wet rain-darkened glossy Belgian-block cobbles under Charging Bull!
       float roadFres = pow(1.0 - ndv, 3.0);
       float sunAlign = pow(max(dot(reflect(-viewDir, n), uSunDir), 0.0), 3.0);
       vec3 roadReflCol = mix(uFogCol * 0.95, uSunGlowCol, 0.22 + 0.62 * sunAlign * (1.0 - uNightFactor * 0.68));

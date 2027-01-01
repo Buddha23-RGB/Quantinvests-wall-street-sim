@@ -5,6 +5,18 @@ For plain-English instructions on how to tweak any visual or gameplay setting ad
 
 ---
 
+## Step 103 — Nano Banana 5 Exterior Detail Pass & Refreshed Cinema README Trailers (`?v=133`)
+- **What changed:**
+  - **Rainy Noir Charging Bull Wet Cobble Reflections (`js/graphics.js`):** Extended `isRoadSurf` in `FS_SRC` with `inBullPlaza` (`X: -57.5..-33.5, Z: 125.5..150.5, Y: 0.18..0.30`), widened the warm amber `bullLampGlow` reach, and added rain-wet cobble darkening so puddles & amber Bishop's-Crook streetlamp speculars reflect directly underneath the cast-bronze Charging Bull.
+  - **Central Park Gapstow Bridge & Bethesda Terrace Overhaul (`js/world.js`):**
+    - Upgraded **Gapstow Bridge** (`X=36, Z=-418`) with solid rough-hewn schist spandrel side-walls framing a crisp hollow semicircular stone arch & shaded water vault passage, 4 rounded schist corner abutment bollards w/ sandstone capstones, and foreground mossy shoreline boulders & cattail reeds.
+    - Rebuilt **Bethesda Terrace** (`X=-36, Z=-504`) into an authentic **5-bay carved sandstone arched arcade** (6 piers w/ plinths & capitals, semicircular stone arch ribs, open walkable center 3 bays w/ hanging brass globe lamps, recessed arched outer niches w/ stone rosettes, cornice frieze & upper baluster parapet) flanked on West & East by **grand twin walkable ascending sandstone staircases** (`floorZones` climbing from `Y=0.42` Plaza up to `Y=4.65` Upper Terrace) w/ raking balustrades & urn newel posts, plus a wider stepped granite Bethesda Fountain basin rim.
+  - **Manhattan Streetscape & Harbor Skyline (`js/world.js`, `js/main.js`):** Added 4 grounded **USPS Navy-Blue Corner Mailboxes** on clear sidewalks (Café Bellini, Bowling Green, Wall & Broad, NYSE portico); upgraded **Staten Island Ferry (`M/V NEW YORK`)** to **twin angled navy-black exhaust funnels** w/ Barberi-orange collars & brass steam whistles; built **4 distant Brooklyn / Red Hook Ship-to-Shore Container Port Gantry Cranes** across the harbor horizon (`X=252..356, Z=268..348`); and added **7 animated circling harbor seagulls** (`camZ > 110`, distance-culled).
+  - **Refreshed Unobstructed Cinema README Showcase Trailers (`assets/trailer.gif`, `assets/trailer-interiors.gif`, `assets/wall-street-3d-trailer.mp4`, `assets/wall-street-3d-interiors-trailer.mp4`, `README.md`):** Re-shot both exterior (`3.19 MB` GIF / `2.35 MB` 720p H.264 MP4) and interior (`2.97 MB` GIF / `2.36 MB` 720p H.264 MP4) trailers with an unobstructed cinema orbit camera showcasing Steps 99–103 (`0` console/WebGL errors, `5.1–5.2ms` CPU frame times verified live).
+- **Files touched:** `js/graphics.js`, `js/world.js`, `js/main.js`, `index.html` (`?v=133`), `assets/trailer.gif`, `assets/trailer-interiors.gif`, `assets/wall-street-3d-trailer.mp4`, `assets/wall-street-3d-interiors-trailer.mp4`, `README.md`, `TODO.md`, `PROJECT_STATUS.md`, `CHANGELOG.md`.
+
+---
+
 ## Step 102 — Built-In Curriculum Track #6: GPU Compute & Facility Electrical Chain (26-Item) + Modular JSON Importer (`?v=132`)
 - **What changed:**
   - **Modular JSON Importer Support (`js/curriculum.js`):** Upgraded `CurriculumRegistry.normalize()` to natively adapt `{ id, title, description, modules: [{ lessons, quiz: { question, options, answerIndex } }] }` JSON curriculum packs alongside the existing `{ id, name, tasks }` schema, so community JSON packs paste straight into **`+ Add / Import Subject`** inside **`Roadmap [T]`**.

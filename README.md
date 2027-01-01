@@ -11,18 +11,18 @@
         <img src="assets/trailer.gif" alt="Wall Street 3D — Charging Bull, Rainy Noir Café Bellini, Staten Island Ferry & Central Park Wilderness Trailer" width="100%" />
       </a>
       <br/>
-      <b>🌆 Lower Manhattan, Staten Island Ferry &amp; Central Park Wilderness</b><br/>
-      <sub>Smooth-Lofted Charging Bull • Rainy Noir Café Bellini &amp; 1940s Sedan • Staten Island Ferry &amp; 3D Gerstner Ocean • Central Park Conifers, Gapstow/Bow Bridges, Rowboat, Bethesda Fountain &amp; Carriage</sub><br/>
-      <a href="assets/wall-street-3d-trailer.mp4"><b>🎬 Watch Full 1280×720 HD MP4 (0.96 MB)</b></a>
+      <b>🌆 Lower Manhattan, Rainy Noir Bull, Bethesda Terrace &amp; Harbor</b><br/>
+      <sub>NYSE Hero Tracking • Rainy Wall St Noir Charging Bull w/ Wet Cobble Reflections &amp; USPS Mailboxes • Central Park Reflective Lake &amp; Hollow Ivy Gapstow Arch • Bethesda 5-Bay Sandstone Arcade, Twin Staircases &amp; Bronze Angel • Staten Island Ferry Twin Funnels, Brooklyn Port Cranes &amp; Circling Seagulls</sub><br/>
+      <a href="assets/wall-street-3d-trailer.mp4"><b>🎬 Watch Full 1280×720 HD MP4 (2.35 MB)</b></a>
     </td>
     <td align="center" width="50%">
-      <a href="assets/wall-street-3d-interiors-trailer.mp4" title="Watch Full 1280×720 HD MP4 — Safe Lock-Picking, NYSE Opening Bell, R142A Subway & 4F QIIQ">
-        <img src="assets/trailer-interiors.gif" alt="Wall Street 3D — Safe Lock-Picking, NYSE Opening Bell, R142A Subway & QuantInvests HQ Trailer" width="100%" />
+      <a href="assets/wall-street-3d-interiors-trailer.mp4" title="Watch Full 1280×720 HD MP4 — Partner's Desk, Wall Safe Lock-Picking, 4F Glass Datacenter & Fort Knox Fed Vault">
+        <img src="assets/trailer-interiors.gif" alt="Wall Street 3D — Double-Pedestal Partner's Desk, Wall Safe Lock-Picking, 4F Glass Cold-Aisle Datacenter & Fed Vault Trailer" width="100%" />
       </a>
       <br/>
-      <b>🏢 Safe Lock-Picking, NYSE Opening Bell, R142A Subway &amp; 4F QIIQ</b><br/>
-      <sub>Apt 4B Quant PC &amp; Step 97 Safe Lock-Picking Heist • Animated NYSE 2F Opening Bell • Fluted R142A (4)(5) Subway • HQ 1F AI Cubicles &amp; 4F QIIQ Datacenter • Sealed Fed Bullion Vault</sub><br/>
-      <a href="assets/wall-street-3d-interiors-trailer.mp4"><b>🎬 Watch Full 1280×720 HD MP4 (1.18 MB)</b></a>
+      <b>🏢 Partner's Desk, Safe Lock-Picking, 4F Glass Datacenter &amp; Fed Vault</b><br/>
+      <sub>Apt 4B Double-Pedestal Mahogany Partner's Desk • Solid-Brass Hidden Wall Safe &amp; Acoustic Lock-Picking Dial • 4F QIIQ Tier-4 Glass Cold-Aisle Skylights &amp; Yellow 400G Fiber Trays • 1F Quant HQ AI Agents • Fort Knox Fed Bullion Vault</sub><br/>
+      <a href="assets/wall-street-3d-interiors-trailer.mp4"><b>🎬 Watch Full 1280×720 HD MP4 (2.36 MB)</b></a>
     </td>
   </tr>
 </table>
@@ -63,7 +63,7 @@ Open **`http://127.0.0.1:8123/`** in your browser.
 
 ## Learn & Teach ANY Subject (Plug-and-Play Curriculum Engine!)
 Want to learn about **Python, Real Estate, US History, Biology, Medicine, Spanish, Law, or Exam Prep** while exploring 3D Lower Manhattan?
-- **Zero-Code In-Game Builder:** Press **`T`** (`Roadmap [T]`), switch between **5 built-in subjects** (*Wall Street & Quantitative Finance*, *Coding, WebGL & AI Engineering*, *Personal AI: Motherboards, Servers & Datacenters*, ***🐧 Linux Systems & Quant DevOps***, or ***📐 Constance Brown: Fibonacci Analysis Ch. 1–6***), or click **`+ Add / Import Subject`** to create/paste your own lessons & quizzes right inside the browser (with 1-click **`Export JSON`** to share!).
+- **Zero-Code In-Game Builder:** Press **`T`** (`Roadmap [T]`), switch between **6 built-in subjects** (*Wall Street & Quantitative Finance*, *Coding, WebGL & AI Engineering*, *Personal AI: Motherboards, Servers & Datacenters*, ***🐧 Linux Systems & Quant DevOps***, ***📐 Constance Brown: Fibonacci Analysis Ch. 1–6***, or ***⚡ GPU Compute & Facility Electrical Chain (26-Item)***), or click **`+ Add / Import Subject`** to create/paste your own lessons & quizzes right inside the browser (with 1-click **`Export JSON`** to share!).
 - **Full Step-by-Step Guides:** Read **[docs/ADD_CURRICULUM_SUBJECT.md](docs/ADD_CURRICULUM_SUBJECT.md)** for the curriculum schema & AI generator prompt, and **[docs/PERSONAL_AI_HARDWARE_BLUEPRINT.md](docs/PERSONAL_AI_HARDWARE_BLUEPRINT.md)** for the complete 26-item Motherboard, Server & Personal AI Datacenter parts blueprint!
 
 ---
