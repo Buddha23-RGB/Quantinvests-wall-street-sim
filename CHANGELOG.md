@@ -5,6 +5,15 @@ For plain-English instructions on how to tweak any visual or gameplay setting ad
 
 ---
 
+## Step 104 — `Int Cutaway` & `Exterior` Orbit 60-FPS Multi-Floor Optimization (`?v=134`)
+- **What changed:**
+  - **Ultra-Lean `drawHumanoidLOD()` (`js/main.js`):** Added a ~360-vertex humanoid LOD renderer (vs ~4,800 vertices for full sculpted limbs) used automatically in `Int Cutaway`, `Exterior` Orbit, and mid-distance views for HQ analysts/engineers, Café Bellini mobsters, and Hazmat scientists while preserving exact suit, fedora, hazmat visor, and seated/walking silhouettes.
+  - **Multi-Floor `Int Cutaway` & Underground B1 Subway Culling (`js/main.js`):** Added floor-targeted HQ agent culling when `Int Cutaway` zooms onto a specific story (`orbit.dist < 42`) and skipped rebuilding the underground 3-car R142A B1 subway train (`~25k dynV`) when orbiting above street level (`orbit.targetY >= 2.0`).
+  - **Live Verified Telemetry (`0` console errors):** Slashed **HQ `Int Cutaway`** from `74.5k dynV` → **`25.4k dynV` (`5.5ms`)**, **4F QIIQ `Int Cutaway`** to **`9.7k dynV` (`4.6ms`)**, and **Broad & Wall `Exterior` Orbit** from `72.9k dynV / 14.6ms` → **`41.3k dynV` (`7.1ms`)** — locking `Walk [FPS]`, `Int Cutaway`, and `Exterior` Orbit cleanly inside a 60 FPS budget.
+- **Files touched:** `js/main.js`, `index.html` (`?v=134`), `GEMINI.md`, `TODO.md`, `PROJECT_STATUS.md`, `CHANGELOG.md`.
+
+---
+
 ## Step 103 — Nano Banana 5 Exterior Detail Pass & Refreshed Cinema README Trailers (`?v=133`)
 - **What changed:**
   - **Rainy Noir Charging Bull Wet Cobble Reflections (`js/graphics.js`):** Extended `isRoadSurf` in `FS_SRC` with `inBullPlaza` (`X: -57.5..-33.5, Z: 125.5..150.5, Y: 0.18..0.30`), widened the warm amber `bullLampGlow` reach, and added rain-wet cobble darkening so puddles & amber Bishop's-Crook streetlamp speculars reflect directly underneath the cast-bronze Charging Bull.

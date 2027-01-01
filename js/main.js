@@ -229,6 +229,33 @@ function drawAndroidHumanoidLOD(dynG, x, y, z, rotY, cfg) {
     if (seated) addBox(dynG, 'solid', ...wp(sgn * 0.13, 0.26, 0.36), 0.11, 0.46, 0.11, pearl, { rotY });
   }
 }
+
+// Step 104: Ultra-Lean Humanoid LOD (~360 verts vs ~4,800 verts) for Int Cutaway & mid-distance NPCs!
+function drawHumanoidLOD(dynG, x, y, z, rotY, cfg) {
+  const seated = !!cfg.seated;
+  const hipDrop = seated ? 0.38 : 0;
+  const ca = Math.cos(rotY), sa = Math.sin(rotY);
+  const wp = (lx, ly, lz) => [x + lx * ca + lz * sa, y + ly, z - lx * sa + lz * ca];
+  const jCol = cfg.jacketCol || [0.16, 0.20, 0.26];
+  const pCol = cfg.pantCol || [0.10, 0.12, 0.16];
+  const skin = cfg.isHazmat ? [0.16, 0.20, 0.26] : [0.78, 0.62, 0.50];
+  const hy = 0.91 - hipDrop, cy = 1.44 - hipDrop;
+  const str = seated ? 0 : (cfg.stride || 0) * 0.22;
+  addBox(dynG, 'solid', ...wp(0, cy - 0.14, 0), 0.38, 0.48, 0.22, jCol, { rotY });
+  addBox(dynG, 'solid', ...wp(0, hy - 0.02, 0), 0.32, 0.16, 0.20, pCol, { rotY });
+  addBox(dynG, 'solid', ...wp(0, cy + 0.25, 0.01), 0.21, 0.24, 0.21, skin, { rotY });
+  if (cfg.isMobster && cfg.fedoraCol) {
+    addBox(dynG, 'solid', ...wp(0, cy + 0.38, 0.01), 0.34, 0.04, 0.34, cfg.fedoraCol, { rotY });
+    addBox(dynG, 'solid', ...wp(0, cy + 0.44, 0.01), 0.21, 0.11, 0.23, cfg.fedoraCol, { rotY });
+  } else if (cfg.isHazmat) {
+    addBox(dynG, 'solid', ...wp(0, cy + 0.26, 0.11), 0.16, 0.10, 0.04, cfg.accentCol || [0.95, 0.82, 0.16], { rotY, emissive: 0.55 });
+  }
+  for (const sgn of [-1, 1]) {
+    addBox(dynG, 'solid', ...wp(sgn * 0.24, cy - 0.14, seated ? 0.16 : -sgn * str * 0.8), 0.11, 0.44, 0.11, jCol, { rotY });
+    addBox(dynG, 'solid', ...wp(sgn * 0.12, seated ? 0.48 : 0.44, seated ? 0.22 : sgn * str), 0.13, seated ? 0.14 : 0.78, seated ? 0.40 : 0.13, pCol, { rotY });
+    if (seated) addBox(dynG, 'solid', ...wp(sgn * 0.12, 0.24, 0.36), 0.12, 0.44, 0.12, pCol, { rotY });
+  }
+}
 const compassStrip = document.getElementById('compass-strip');
 const zoneAlert = document.getElementById('zone-alert');
 const interactEl = document.getElementById('interact-prompt');
@@ -1562,12 +1589,13 @@ function frame(now) {
     });
   }
 
-  // Patrolling Hostile Hazmat Scientists (Frustum, Distance & Underground Culled for 60 FPS!)
+  // Patrolling Hostile Hazmat Scientists (Frustum, Distance, Cutaway LOD & Underground Culled for 60 FPS!)
   if (showRustProps && !bgSewer && !inSealedVault) {
     for (const s of NPCSystem.scientists) {
-      if (!s.alive || Math.hypot(s.x - camX, s.z - camZ) > 135 || !inHorizView(s.x, s.z, 10)) continue;
+      const ds = Math.hypot(s.x - camX, s.z - camZ);
+      if (!s.alive || ds > 135 || !inHorizView(s.x, s.z, 10)) continue;
       const yawS = Math.atan2(s.bx - s.ax, s.bz - s.az) + (s.dir < 0 ? Math.PI : 0);
-      drawRustHumanoid(dynG, s.x, s.y, s.z, yawS, {
+      const sCfg = {
         isHazmat: true,
         stride: Math.sin(timeSec * 6.5 + s.ax) * 0.75,
         headYaw: Math.sin(timeSec * 0.9 + s.ax) * 0.24,
@@ -1576,7 +1604,9 @@ function frame(now) {
         pantCol: [0.14, 0.38, 0.68],
         accentCol: [0.95, 0.82, 0.16],
         accentGlow: 0.55
-      });
+      };
+      if ((camMode !== 'fps' && ds > 20) || ds > 38) drawHumanoidLOD(dynG, s.x, s.y, s.z, yawS, sCfg);
+      else drawRustHumanoid(dynG, s.x, s.y, s.z, yawS, sCfg);
     }
     if (NPCSystem.empFlash > 0) {
       const rad = (0.45 - NPCSystem.empFlash) * 34 + 1.5;
@@ -1584,12 +1614,13 @@ function frame(now) {
     }
   }
 
-  // Café Bellini Wall Street Mobsters (Don Sal, Marco & Vinny — strictly inside/fronting Café Bellini, culled >58m!)
+  // Café Bellini Wall Street Mobsters (Don Sal, Marco & Vinny — strictly inside/fronting Café Bellini, culled >58m + Cutaway LOD!)
   if (NPCSystem.mobsters && !bgSub && !bgSewer && !inSealedVault && Math.hypot(camX + 34.0, camZ - 56.0) < 62) {
     for (const m of NPCSystem.mobsters) {
       if (!inHorizView(m.x, m.z, 8)) continue;
+      const dm = Math.hypot(m.x - camX, m.z - camZ);
       const rotM = m.patrol ? (Math.atan2(m.bx - m.ax, m.bz - m.az) + (m.dir < 0 ? Math.PI : 0)) : m.rotY;
-      drawRustHumanoid(dynG, m.x, m.y, m.z, rotM, {
+      const mCfg = {
         isMobster: true,
         stride: m.patrol ? Math.sin(timeSec * 5.2) * 0.58 : 0,
         headYaw: Math.sin(timeSec * 0.85 + m.x) * 0.26,
@@ -1600,17 +1631,21 @@ function frame(now) {
         gloveCol: [0.76, 0.60, 0.48],
         tieCol: m.tie,
         fedoraCol: m.fedora
-      });
+      };
+      if ((camMode !== 'fps' && dm > 18) || dm > 34) drawHumanoidLOD(dynG, m.x, m.y, m.z, rotM, mCfg);
+      else drawRustHumanoid(dynG, m.x, m.y, m.z, rotM, mCfg);
     }
   }
-  // QuantInvests.com HQ Quantitative Analysts & Seated AI Agents (Step 99: Static GPU Cached Seated NS-5 Body -> locked 60 FPS inside HQ!)
+  // QuantInvests.com HQ Quantitative Analysts & Seated AI Agents (Step 99 + 104: Static GPU Cache + Int Cutaway 60-FPS Multi-Floor LOD!)
   if (NPCSystem.hqTraders && !bgSub && !bgSewer && !inSealedVault) {
     const hqDist = Math.hypot(camX - 40.0, camZ - 55.0);
-    const showHQAgents = (camMode === 'cutaway') ? (hqDist < 110) : (hqDist < 36);
+    const showHQAgents = (camMode === 'cutaway') ? (hqDist < 85) : (hqDist < 36);
     if (showHQAgents) {
       let _usedAgentYaw = false;
       for (const q of NPCSystem.hqTraders) {
         if (camMode === 'fps' && Math.abs(q.y - player.footY) > 4.6) continue;
+        // Step 104: When Int Cutaway zooms into a specific HQ floor, cull distant non-target stories & use ultra-lean LOD!
+        if (camMode === 'cutaway' && orbit.dist < 42 && Math.abs(q.y - orbit.targetY) > 7.5) continue;
         if (!inHorizView(q.x, q.z, 8)) continue;
         const qd = Math.hypot(q.x - camX, q.z - camZ);
         const rotQ = q.patrol ? (Math.atan2(q.bx - q.ax, q.bz - q.az) + (q.dir < 0 ? Math.PI : 0)) : q.rotY;
@@ -1629,8 +1664,10 @@ function frame(now) {
           accentCol: q.accent,
           accentGlow: 0.92
         };
-        if (q.isAndroid && qd > 11.5) {
+        if (q.isAndroid && (qd > 11.5 || (camMode === 'cutaway' && qd > 10.0))) {
           drawAndroidHumanoidLOD(dynG, q.x, q.y, q.z, rotQ, qCfg);
+        } else if (!q.isAndroid && ((camMode === 'cutaway' && qd > 12.0) || qd > 24.0)) {
+          drawHumanoidLOD(dynG, q.x, q.y, q.z, rotQ, qCfg);
         } else if (q.isAndroid && q.seated && loc.uModelPosYaw) {
           const saDraws = getCachedSeatedAndroidDraws(q.accent);
           if (saDraws) {
@@ -1774,8 +1811,10 @@ function frame(now) {
     lastSubwayStop = atPlatform;
     window.subwayTrainState = { x: trainX, atPlatform };
 
-    // Skip rebuilding underground B1 subway meshes when on street/upper floors in FPS!
-    const drawSubwayNow = (camMode !== 'fps') || (player.footY < 1.5 && player.footY > -7.2);
+    // Step 104: Skip rebuilding underground B1 subway train (~25k dynV!) unless in B1/street FPS OR orbiting near the B1 station!
+    const drawSubwayNow = (camMode === 'fps')
+      ? (player.footY < 1.5 && player.footY > -7.2)
+      : (orbit.targetY < 2.0 && Math.hypot(camX + 2.0, camZ - 10.0) < 92);
     if (drawSubwayNow) {
     // Live 3-Aspect Track Signal Bulbs at West & East Tunnel Mouths (Green=Clear, Yellow=Approaching/Boarding, Red=Departing!)
     const sigCol = (cyc >= 10.5 && cyc < 16.5) ? [1.0, 0.16, 0.12] : (cyc < 10.5 ? [1.0, 0.80, 0.14] : [0.14, 0.98, 0.45]);
