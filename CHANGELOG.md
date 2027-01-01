@@ -5,6 +5,15 @@ For plain-English instructions on how to tweak any visual or gameplay setting ad
 
 ---
 
+## Step 100 — Blueprint Executive Double-Pedestal Partner's Desk (`?v=130`)
+- **What changed:**
+  - **Reusable Architectural Desk Builder (`addExecutivePartnersDesk()` in `js/graphics.js`):** Built a blueprint-exact Wall Street Double-Pedestal Executive Partner's Desk helper featuring grounded contact shadows, twin symmetrical deep pedestals with 3-step architectural plinth bases, fluted corner pilasters, raised-panel wainscot outer flanks, recessed 2-bay rear guest modesty facade, wide knee-well pencil drawer with dual handles, graduated 3-drawer stacks (utility, box & double-height legal file) with mitered frame trim and true curved brushed-brass bail drop-pulls (`addLimbSegment`), and a 3-step overhanging cornice desktop inlaid with 3 recessed gold-tooled leather writing panels.
+  - **All 3 Hero Desks Upgraded (`js/world.js`):** Replaced the **40 Broad St Apt 4B Home Trading Desk**, **QuantInvests HQ 1F Founder's Desk**, and **NYSE 2F Executive Office Partner's Desk** with custom-toned instances of `addExecutivePartnersDesk()`, preserving exact flush placement of every desktop prop (liquid-cooled Quant PC, dual VESA monitors, 75% keyboard, mini bull trophy, 3D AI iPad Desk Dock & emerald banker's lamp).
+  - **HQ Interior Designer Catalog (`js/story.js`):** Added **`🏛️ Wall St Double-Pedestal Partner's Desk`** (`partners_desk`, `35 Scrap`, `+$75/s` HQ yield, paired with a brass emerald banker's lamp & executive leather chair) inside `QI HQ [B] → 3. Interior Designer 🎨` (verified live at locked `60 FPS`, `0` console errors!).
+- **Files touched:** `js/graphics.js`, `js/world.js`, `js/story.js`, `index.html` (`?v=130`), `TODO.md`, `PROJECT_STATUS.md`, `CHANGELOG.md`.
+
+---
+
 ## Step 99 — Nano Banana 4 Look-Dev & HQ 60-FPS Polish (`?v=129`)
 - **What changed:**
   - **WebGL1 Shader & Texture Look-Dev (`js/graphics.js`):** Added an animated reflective **`isParkWater`** branch in `FS_SRC` for Central Park's Pond & Lake (2-wave wind ripples, Schlick Fresnel sunset/sky reflections, sun glint & shoreline bank AO), warm metallic Blinn-Phong speculars on cast-bronze statues & gold bullion (`isWarmMetal`), cool-cyan 4F QIIQ slate floor reflections (`is4FFloor`), Fort Knox overhead Federal Reserve spotlight pools (`fedPool`), and muted realistic brushed metallic bronze-gold **`TEX.fedGold`** ingots with deep cast shadows.

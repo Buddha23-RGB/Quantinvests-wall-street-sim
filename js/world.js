@@ -742,22 +742,15 @@ function buildNYSEComplex() {
     addCylinder(baseWorld, 'solid', rx + 0.02, ry + 1.10, rz, 0.035, 0.035, 1.4, 6, [0.36, 0.40, 0.44]); // Armored conduit riser
   }
   colliders.push({ minX: -18.5, maxX: -17.5, minZ: -20.5, maxZ: -16.8, minY: 7.2, maxY: 11.2, doorId: 'green-office' });
-  // Executive Navy Rug, Sculpted Mahogany Partner's Desk, 5-Spoke Tufted Leather Chair, Dual Monitors, Banker Lamp & Bookshelf!
+  // Executive Navy Rug, Step 100 Blueprint Double-Pedestal Mahogany Partner's Desk, 5-Spoke Tufted Leather Chair, Dual Monitors, Banker Lamp & Bookshelf!
   addBox(baseWorld, 'solid', -22.5, 7.21, -18.6, 7.4, 0.03, 6.4, navy);
   addBox(baseWorld, 'solid', -22.5, 7.225, -18.6, 6.9, 0.03, 5.9, [0.14, 0.22, 0.34]);
-  addBox(baseWorld, 'solid', -23.5, 7.235, -18.5, 2.55, 0.02, 4.15, [0.05, 0.06, 0.09]); // Desk contact shadow
-  // Recessed Kneehole Mahogany Partner's Desk w/ Twin 3-Drawer Pedestals & Brass Pulls
-  addBox(baseWorld, 'woodPanel', -23.5, 7.80, -20.02, 1.96, 1.16, 0.76, [0.76, 0.52, 0.34], { collide: true });
-  addBox(baseWorld, 'woodPanel', -23.5, 7.80, -16.98, 1.96, 1.16, 0.76, [0.76, 0.52, 0.34], { collide: true });
-  addBox(baseWorld, 'woodPanel', -22.62, 7.82, -18.5, 0.16, 1.10, 2.34, [0.64, 0.44, 0.28]); // Front modesty panel
-  for (const dz of [-20.02, -16.98]) {
-    for (const dy of [7.52, 7.82, 8.12]) {
-      addBox(baseWorld, 'solid', -24.50, dy, dz, 0.03, 0.035, 0.26, brass); // Brass drawer pulls
-    }
-  }
-  addBox(baseWorld, 'woodPanel', -23.5, 8.44, -18.5, 2.28, 0.10, 3.92, [0.66, 0.44, 0.28], { collide: true }); // Beveled mahogany top
-  addBox(baseWorld, 'solid',     -23.6, 8.50, -18.5, 1.10, 0.015, 1.75, [0.10, 0.14, 0.18]); // Stitched leather blotter
-  addBox(baseWorld, 'solid',     -24.0, 8.52, -18.5, 0.24, 0.025, 0.56, [0.14, 0.16, 0.20]); // Keyboard
+  addExecutivePartnersDesk(baseWorld, -23.5, 7.20, -18.5, {
+    w: 3.92, d: 2.28, h: 1.29, rotY: -Math.PI * 0.5,
+    woodCol: [0.46, 0.24, 0.14], darkCol: [0.22, 0.11, 0.06], trimCol: [0.34, 0.17, 0.10],
+    panelCol: [0.68, 0.44, 0.28], leather: [0.09, 0.14, 0.12], brass
+  });
+  addBox(baseWorld, 'solid',     -24.0, 8.515, -18.5, 0.24, 0.025, 0.56, [0.14, 0.16, 0.20]); // Keyboard
   // Sculpted 5-Spoke High-Back Tufted Leather Executive Swivel Chair w/ Armrests
   {
     const cx = -25.4, cz = -18.5;
@@ -2281,22 +2274,15 @@ function buildManhattanWorld() {
       }
     }
 
-    // Wall-Mounted North-Bay Brand Sign + Sculpted South-West Founder's Executive Desk & Swivel Chair + 3D AI Companion iPad Dock ([E]!)
+    // Wall-Mounted North-Bay Brand Sign + Step 100 Blueprint Double-Pedestal Founder's Partner's Desk & Swivel Chair + 3D AI Companion iPad Dock ([E]!)
     addBox(baseWorld, 'qiBrand',   27.85, 3.2, 46.6, 0.14, 2.2, 4.4, [1,1,1], { uvStretch: true, emissive: 0.78 });
     {
       const fx = 31.2, fz = 64.2;
-      addBox(baseWorld, 'solid',     fx, 0.514, fz, 3.35, 0.02, 1.72, [0.04, 0.06, 0.08]); // Contact shadow pad
-      // Sculpted Executive Desk w/ Recessed Kneehole & Twin Walnut 3-Drawer Pedestals
-      addBox(baseWorld, 'woodPanel', fx - 1.12, 0.94, fz, 0.68, 0.84, 1.24, [0.58, 0.38, 0.24], { collide: true });
-      addBox(baseWorld, 'woodPanel', fx + 1.12, 0.94, fz, 0.68, 0.84, 1.24, [0.58, 0.38, 0.24], { collide: true });
-      addBox(baseWorld, 'woodPanel', fx, 0.98, fz + 0.52, 1.56, 0.76, 0.10, [0.46, 0.30, 0.18]); // Modesty panel
-      for (const px of [fx - 1.12, fx + 1.12]) {
-        for (const dy of [0.72, 0.96, 1.20]) {
-          addBox(baseWorld, 'solid', px, dy, fz - 0.63, 0.26, 0.028, 0.03, [0.80, 0.66, 0.32]); // Brass drawer pulls
-        }
-      }
-      addBox(baseWorld, 'woodPanel', fx, 1.40, fz, 3.12, 0.08, 1.44, [0.68, 0.46, 0.28], { collide: true }); // Beveled walnut top
-      addBox(baseWorld, 'solid',     fx - 0.18, 1.445, fz - 0.12, 1.22, 0.015, 0.62, [0.10, 0.12, 0.16]); // Leather blotter
+      addExecutivePartnersDesk(baseWorld, fx, 0.50, fz, {
+        w: 3.12, d: 1.44, h: 0.94, rotY: Math.PI,
+        woodCol: [0.44, 0.28, 0.17], darkCol: [0.22, 0.13, 0.08], trimCol: [0.32, 0.20, 0.12],
+        panelCol: [0.62, 0.42, 0.26], leather: [0.08, 0.12, 0.16], brass: [0.84, 0.68, 0.30]
+      });
       addBox(baseWorld, 'solid',     fx - 0.18, 1.462, fz - 0.18, 0.52, 0.024, 0.18, [0.16, 0.18, 0.22]); // Mechanical keyboard
       addEllipsoid(baseWorld, 'solid', fx + 0.22, 1.46, fz - 0.18, 0.05, 0.022, 0.038, 0, [0.18, 0.20, 0.24], 0, 6, 4); // Wireless mouse
       // Ultrawide Curved Monitor on Brushed-Aluminum Arm
@@ -4781,19 +4767,12 @@ function buildPlayerApartment() {
     addBox(baseWorld, 'solid', sx + 0.68, sy + 0.08, sz - 0.37, 0.03, 0.26, 0.34, warmBrass, { rotY: 0.62 });
   }
 
-  // Wall Street Home Trading Desk & Dual Live Monitors (NE Corner facing QuantInvests HQ & Fed Reserve!)
-  addBox(baseWorld, 'solid', 18.8, flY + 0.008, 80.2, 3.35, 0.014, 1.50, softShadow); // Desk floor shadow
-  addBox(baseWorld, 'solid', 18.8, flY + 0.78, 80.2, 3.24, 0.09, 1.38, walnut, { collide: true }); // Beveled walnut desktop
-  addBox(baseWorld, 'solid', 18.8, flY + 0.73, 80.2, 3.16, 0.03, 1.30, darkWalnut); // Under-bevel trim
-  // Sculpted steel A-frame trestle legs & walnut 3-drawer file pedestal on right side
-  addBox(baseWorld, 'solid', 17.34, flY + 0.38, 80.2, 0.09, 0.74, 1.18, darkSteel);
-  addBox(baseWorld, 'solid', 17.34, flY + 0.06, 80.2, 0.12, 0.06, 1.24, warmBrass);
-  addBox(baseWorld, 'solid', 19.95, flY + 0.38, 80.2, 0.74, 0.70, 1.14, darkWalnut); // 3-drawer file pedestal
-  for (const dy of [0.18, 0.39, 0.59]) {
-    addBox(baseWorld, 'solid', 19.95, flY + dy, 80.78, 0.64, 0.17, 0.03, walnut); // Drawer face
-    addBox(baseWorld, 'solid', 19.95, flY + dy, 80.81, 0.18, 0.025, 0.03, warmBrass); // Brass pull
-  }
-  addBox(baseWorld, 'solid', 18.65, flY + 0.24, 79.72, 2.55, 0.06, 0.06, darkSteel); // Rear cable stretcher
+  // Step 100: Wall Street Blueprint Double-Pedestal Walnut Executive Partner's Desk & Dual Live Monitors (NE Corner facing QuantInvests HQ & Fed Reserve!)
+  addExecutivePartnersDesk(baseWorld, 18.8, flY, 80.2, {
+    w: 3.24, d: 1.38, h: 0.825, rotY: 0,
+    woodCol: walnut, darkCol: darkWalnut, trimCol: [0.30, 0.18, 0.11],
+    panelCol: [0.56, 0.38, 0.25], leather: [0.10, 0.13, 0.14], brass: warmBrass
+  });
   // Stitched leather desk blotter, Custom 75% Mechanical Keyboard + Wrist Rest + Coiled Aviator Cable, Ergonomic Mouse & Desk Audio DAC!
   {
     const dY = flY + 0.825; // Exact top surface of walnut desktop

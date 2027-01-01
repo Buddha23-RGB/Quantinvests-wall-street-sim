@@ -1390,7 +1390,8 @@ const DESIGN_LIGHTS = {
   moody:    { name: 'Moody Cold-Aisle',col: [0.42, 0.74, 1.00], em: 0.82 }
 };
 const DESIGN_CATALOG = [
-  // OFFICE INTERIOR PIECES (6)
+  // OFFICE INTERIOR PIECES (7)
+  { id: 'partners_desk', cat: 'office', icon: '🏛️', short: 'PARTNER', name: 'Wall St Double-Pedestal Partner\'s Desk', cost: 35, yieldPerSec: 75, desc: 'Blueprint mahogany partner\'s desk w/ 3-panel leather inlay, fluted pilasters, brass bail pulls & banker\'s lamp.' },
   { id: 'exec_desk',  cat: 'office', icon: '🖥️', short: 'DESK',   name: 'Executive Glass Desk & Dual Monitors', cost: 25, yieldPerSec: 45,  desc: 'Walnut/steel executive workstation with glowing twin live screens & leather chair.' },
   { id: 'lounge',     cat: 'office', icon: '🛋️', short: 'SOFA',   name: 'Wall St Leather Lounge & Table',       cost: 20, yieldPerSec: 30,  desc: 'Client lounge sofa, accent rug & glass coffee table for investor meetings.' },
   { id: 'planter',    cat: 'office', icon: '🌿', short: 'TREE',   name: 'Illuminated Indoor Ficus Planter',     cost: 15, yieldPerSec: 20,  desc: 'Architectural stone planter with organic multi-cluster foliage & LED collar.' },
@@ -1852,7 +1853,23 @@ const QuantHQSystem = {
       const rotY = ((it.rot || 0) % 4) * (Math.PI * 0.5);
       const ca = Math.cos(rotY), sa = Math.sin(rotY);
       const wp = (lx, lz) => [px + lx * ca + lz * sa, pz - lx * sa + lz * ca];
-      if (it.id === 'exec_desk') {
+      if (it.id === 'partners_desk') {
+        if (typeof addExecutivePartnersDesk === 'function') {
+          addExecutivePartnersDesk(gInt, px, py, pz, {
+            w: 2.56, d: 1.24, h: 0.84, rotY, collide: false,
+            woodCol: [0.46, 0.26, 0.15], darkCol: [0.22, 0.12, 0.07], trimCol: [0.34, 0.19, 0.11],
+            panelCol: [0.64, 0.42, 0.26], leather: [0.09, 0.14, 0.13], brass: [0.86, 0.70, 0.30]
+          });
+        }
+        // Classic brass banker's lamp & leather swivel chair paired with the Partner's Desk!
+        const [lx, lz] = wp(-0.82, -0.26);
+        addCylinder(gInt, 'solid', lx, py + 0.87, lz, 0.08, 0.11, 0.05, 8, [0.86, 0.70, 0.30]);
+        addCylinder(gInt, 'solid', lx, py + 1.03, lz, 0.02, 0.025, 0.28, 6, [0.86, 0.70, 0.30]);
+        addEllipsoid(gInt, 'solid', lx, py + 1.20, lz, 0.18, 0.08, 0.11, rotY, [0.12, 0.76, 0.38], 0.84, 8, 5);
+        const [cx, cz] = wp(0, 0.86), [bx, bz] = wp(0, 1.12);
+        addBox(gInt, 'solid', cx, py + 0.44, cz, 0.68, 0.12, 0.68, [0.26, 0.13, 0.10], { rotY });
+        addBox(gInt, 'solid', bx, py + 0.92, bz, 0.66, 0.90, 0.12, [0.28, 0.14, 0.10], { rotY });
+      } else if (it.id === 'exec_desk') {
         addBox(gInt, 'woodPanel', px, py + 0.72, pz, 2.25, 0.10, 1.15, [0.88, 0.78, 0.66], { rotY });
         for (const sx of [-1.0, 1.0]) {
           const [lx, lz] = wp(sx, 0);

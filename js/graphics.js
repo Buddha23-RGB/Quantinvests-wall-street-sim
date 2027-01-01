@@ -3684,6 +3684,164 @@ function addQIIQEmblem(group, cx, baseY, cz, scale = 1.0, rotY = 0, glowBoost = 
   addEllipsoid(group, 'solid', cx, baseY + 1.48 * s, cz, 0.13 * s, 0.13 * s, 0.16 * s, rotY, neonCore, 1.0, 10, 6);
 }
 
+// Step 100: Reusable Blueprint-Exact Wall Street Double-Pedestal Executive Partner's Desk
+// Features: 3-step overhanging cornice desktop w/ 3 recessed gold-tooled leather inlay panels,
+// stepped plinth bases, fluted corner pilasters, recessed raised-panel flanks & guest modesty bay,
+// center knee-well pencil drawer & graduated 3-drawer twin pedestals w/ curved brass bail drop-pulls!
+function addExecutivePartnersDesk(group, cx, floorY, cz, opts = {}) {
+  const W = opts.w || 3.20;
+  const D = opts.d || 1.38;
+  const H = opts.h || 0.825;
+  const rotY = opts.rotY || 0;
+  const collide = opts.collide !== false;
+  const ca = Math.cos(rotY), sa = Math.sin(rotY);
+  const wp = (lx, ly, lz) => [cx + lx * ca + lz * sa, floorY + ly, cz - lx * sa + lz * ca];
+  const box = (mat, lx, ly, lz, bw, bh, bd, col, extra = {}) => {
+    const [wx, wy, wz] = wp(lx, ly, lz);
+    addBox(group, mat, wx, wy, wz, bw, bh, bd, col, { rotY, ...extra });
+  };
+  const seg = (p0, p1, r0, r1, col, em = 0) => {
+    addLimbSegment(group, 'solid', wp(p0[0], p0[1], p0[2]), wp(p1[0], p1[1], p1[2]), r0, r1, 6, col, em);
+  };
+
+  // Rich mahogany / walnut & brushed-brass palette (customizable per room!)
+  const woodMain  = opts.woodCol  || [0.46, 0.28, 0.17];
+  const woodDark  = opts.darkCol  || [0.24, 0.14, 0.08];
+  const woodTrim  = opts.trimCol  || [0.34, 0.20, 0.12];
+  const woodPanel = opts.panelCol || [0.58, 0.40, 0.26];
+  const leather   = opts.leather  || [0.10, 0.14, 0.13]; // Deep banker's hunter/obsidian leather inlay
+  const brass     = opts.brass    || [0.84, 0.68, 0.28];
+  const brassHi   = [0.94, 0.78, 0.36];
+  const shadowC   = [0.05, 0.05, 0.06];
+
+  // Helper: True Curved Brushed-Brass Bail Drop-Pull Handle (twin rosettes + 3-segment bail loop on +Z drawer face!)
+  const addBrassBailPull = (lx, ly, lzFace, span = 0.13) => {
+    const hs = span * 0.5;
+    // Left & Right stamped brass rosette backplates
+    box('solid', lx - hs, ly, lzFace + 0.008, 0.028, 0.028, 0.012, brass);
+    box('solid', lx + hs, ly, lzFace + 0.008, 0.028, 0.028, 0.012, brass);
+    // Curved downward brass bail handle arc (exact CAD silhouette!)
+    const zOut = lzFace + 0.028, drop = Math.min(0.036, span * 0.28);
+    seg([lx - hs, ly, lzFace + 0.012], [lx - hs * 0.72, ly - drop, zOut], 0.007, 0.007, brassHi);
+    seg([lx - hs * 0.72, ly - drop, zOut], [lx + hs * 0.72, ly - drop, zOut], 0.007, 0.007, brassHi);
+    seg([lx + hs * 0.72, ly - drop, zOut], [lx + hs, ly, lzFace + 0.012], 0.007, 0.007, brassHi);
+  };
+
+  // Vertical structural proportions matching the blueprint elevation markers!
+  const plinthH = H * 0.135;
+  const topH    = Math.min(0.078, H * 0.095);
+  const apronH  = H * 0.145;
+  const bodyBot = plinthH;
+  const bodyTop = H - topH;
+  const bodyH   = bodyTop - bodyBot;
+  const pedW    = W * 0.275;         // Twin deep pedestals
+  const pedD    = D * 0.88;          // Slightly inset beneath overhanging top cornice
+  const pedX    = W * 0.5 - pedW * 0.5 - 0.04;
+  const kneeW   = Math.max(0.4, (pedX - pedW * 0.5) * 2.0);
+  const faceZ   = pedD * 0.5;        // User-facing drawer plane (+Z)
+
+  // 1. Grounded Dark Floor Contact Shadow Pads under Twin Pedestals
+  for (const sgn of [-1, 1]) {
+    box('solid', sgn * pedX, 0.007, 0, pedW + 0.16, 0.014, pedD + 0.16, shadowC);
+  }
+
+  // 2. Twin Symmetrical Deep Pedestals (Stepped Plinths, Fluted Corner Pilasters, 3 Graduated Paneled Drawers & Flank Wainscoting!)
+  for (const sgn of [-1, 1]) {
+    const px = sgn * pedX;
+    // 3-Step Architectural Plinth Base (widest shoe molding -> recessed riser -> upper plinth cap)
+    box('solid', px, plinthH * 0.22, 0, pedW + 0.09, plinthH * 0.44, pedD + 0.09, woodDark);
+    box('solid', px, plinthH * 0.62, 0, pedW + 0.045, plinthH * 0.42, pedD + 0.045, woodTrim);
+    box('solid', px, plinthH * 0.90, 0, pedW + 0.02, plinthH * 0.20, pedD + 0.02, woodDark);
+
+    // Main Pedestal Carcass (solid collider on each pedestal)
+    box('woodPanel', px, bodyBot + bodyH * 0.5, 0, pedW - 0.02, bodyH, pedD - 0.02, woodPanel, { collide, uvTile: 2.0 });
+
+    // 4 Sculpted Corner Pilasters w/ Fluted Reveal Grooves framing each pedestal!
+    const pilW = Math.min(0.085, pedW * 0.11);
+    for (const cxS of [-1, 1]) for (const czS of [-1, 1]) {
+      const pilX = px + cxS * (pedW * 0.5 - pilW * 0.35);
+      const pilZ = czS * (pedD * 0.5 - pilW * 0.35);
+      box('solid', pilX, bodyBot + bodyH * 0.5, pilZ, pilW, bodyH, pilW, woodTrim);
+      box('solid', pilX + cxS * (pilW * 0.35), bodyBot + bodyH * 0.5, pilZ + czS * (pilW * 0.35), pilW * 0.35, bodyH * 0.92, pilW * 0.35, woodDark);
+    }
+
+    // Outer Flank Recessed Architectural Wainscot Panel (+X on right ped, -X on left ped)
+    const outX = px + sgn * (pedW * 0.5);
+    const sidePanD = pedD - pilW * 2.4;
+    const lowerSideH = bodyH - apronH - 0.05;
+    const lowerSideY = bodyBot + lowerSideH * 0.5 + 0.02;
+    // Outer raised picture-frame molding + dark recessed groove + inner beveled panel
+    box('solid', outX + sgn * 0.008, lowerSideY, 0, 0.020, lowerSideH, sidePanD, woodDark);
+    box('solid', outX + sgn * 0.016, lowerSideY, 0, 0.018, lowerSideH - 0.07, sidePanD - 0.09, woodMain);
+    box('solid', outX + sgn * 0.024, lowerSideY, 0, 0.014, lowerSideH - 0.14, sidePanD - 0.18, woodTrim);
+    // Upper flank frieze bay aligning with the top utility drawers!
+    const upSideY = bodyTop - apronH * 0.5;
+    box('solid', outX + sgn * 0.008, upSideY, 0, 0.020, apronH - 0.04, sidePanD, woodDark);
+    box('solid', outX + sgn * 0.016, upSideY, 0, 0.016, apronH - 0.09, sidePanD - 0.08, woodMain);
+
+    // 3 Graduated Recessed Paneled Drawers on the User Side (+Z) matching the blueprint!
+    // Top utility drawer (apronH), Middle box drawer (34% of remaining), Tall Bottom File Drawer (58% of remaining)
+    const dW = pedW - pilW * 2.15;
+    const remH = bodyH - apronH;
+    const drawers = [
+      { cy: bodyTop - apronH * 0.5,                     dh: apronH * 0.80, pullSpan: dW * 0.28 },
+      { cy: bodyBot + remH * 0.77,                      dh: remH * 0.36,   pullSpan: dW * 0.30 },
+      { cy: bodyBot + remH * 0.29,                      dh: remH * 0.50,   pullSpan: dW * 0.32 }
+    ];
+    for (const dr of drawers) {
+      // Dark drawer gap shadow + mitered outer frame + recessed raised panel + brass bail pull!
+      box('solid', px, dr.cy, faceZ + 0.004, dW + 0.02, dr.dh + 0.018, 0.016, woodDark);
+      box('solid', px, dr.cy, faceZ + 0.014, dW,        dr.dh,         0.018, woodMain);
+      box('solid', px, dr.cy, faceZ + 0.022, dW - 0.07, dr.dh - 0.055, 0.012, woodTrim);
+      addBrassBailPull(px, dr.cy + dr.dh * 0.06, faceZ + 0.026, dr.pullSpan);
+    }
+  }
+
+  // 3. Center Knee-Well Pencil Drawer (User Side +Z w/ Dual Brass Bail Pulls!) & Rear Recessed Guest Modesty Panel (-Z)
+  const kneeDrawerY = bodyTop - apronH * 0.5;
+  box('woodPanel', 0, kneeDrawerY, 0, kneeW + 0.04, apronH, pedD - 0.04, woodPanel, { uvTile: 2.0 });
+  const kwFaceW = kneeW - 0.06;
+  box('solid', 0, kneeDrawerY, faceZ + 0.004, kwFaceW + 0.02, apronH * 0.82, 0.016, woodDark);
+  box('solid', 0, kneeDrawerY, faceZ + 0.014, kwFaceW,        apronH * 0.74, 0.018, woodMain);
+  box('solid', 0, kneeDrawerY, faceZ + 0.022, kwFaceW - 0.08, apronH * 0.52, 0.012, woodTrim);
+  addBrassBailPull(-kwFaceW * 0.28, kneeDrawerY + apronH * 0.05, faceZ + 0.026, Math.min(0.16, kwFaceW * 0.14));
+  addBrassBailPull( kwFaceW * 0.28, kneeDrawerY + apronH * 0.05, faceZ + 0.026, Math.min(0.16, kwFaceW * 0.14));
+
+  // Rear Guest-Facing Architectural Raised-Panel Modesty Facade (-Z, inset slightly for authentic partner's desk depth)
+  const modH = bodyH - apronH - 0.03;
+  const modY = bodyBot + modH * 0.5 + 0.02;
+  const modZ = -pedD * 0.42;
+  box('woodPanel', 0, modY, modZ, kneeW + 0.04, modH, 0.08, woodPanel, { uvTile: 2.0 });
+  // 2 Framed Architectural Guest Panels on Rear Modesty Wall + Baseboard Rail
+  box('solid', 0, bodyBot + 0.04, modZ - 0.03, kneeW + 0.04, 0.08, 0.05, woodDark);
+  for (const gxS of [-1, 1]) {
+    const gx = gxS * (kneeW * 0.24);
+    const gw = kneeW * 0.42;
+    box('solid', gx, modY + 0.02, modZ - 0.042, gw, modH - 0.12, 0.018, woodDark);
+    box('solid', gx, modY + 0.02, modZ - 0.050, gw - 0.08, modH - 0.20, 0.016, woodMain);
+  }
+
+  // 4. Stepped Overhanging Cornice Desktop + 3 Recessed Gold-Tooled Leather Inlay Panels (Exact Blueprint Top!)
+  // Under-bevel cove molding + main overhanging mahogany slab
+  box('solid',     0, bodyTop + topH * 0.20, 0, W - 0.07, topH * 0.40, D - 0.07, woodDark);
+  box('woodPanel', 0, bodyTop + topH * 0.65, 0, W,        topH * 0.70, D,        woodPanel, { collide, uvTile: 3.0 });
+  // Crisp mitered cornice lip trim around all 4 edges
+  box('solid', 0, H - 0.014,  D * 0.5 - 0.012, W + 0.01, 0.028, 0.026, woodDark);
+  box('solid', 0, H - 0.014, -D * 0.5 + 0.012, W + 0.01, 0.028, 0.026, woodDark);
+  box('solid',  W * 0.5 - 0.012, H - 0.014, 0, 0.026, 0.028, D + 0.01, woodDark);
+  box('solid', -W * 0.5 + 0.012, H - 0.014, 0, 0.026, 0.028, D + 0.01, woodDark);
+
+  // 3-Bay Recessed Leather Inlay Panels on Top Surface w/ Hairline Brushed-Gold Tooling (Left, Wide Center, Right!)
+  const inlayD = D - 0.20;
+  const sideInW = pedW - 0.08;
+  const ctrInW  = kneeW - 0.06;
+  const topY = H;
+  for (const [ix, iw] of [[-pedX, sideInW], [0, ctrInW], [pedX, sideInW]]) {
+    box('solid', ix, topY + 0.002, 0, iw + 0.024, 0.004, inlayD + 0.024, brass);   // Gold-tooled border line
+    box('solid', ix, topY + 0.004, 0, iw,         0.005, inlayD,         leather); // Recessed leather writing inlay
+  }
+}
+
 // Step 68: Cached Static Local-Space 3D QIIQ Sculpture Mesh (drawn via uModelPosYaw with 0 per-frame CPU verts!)
 let qiiqStatueDraws = null;
 function getQIIQStatueDraws() {
