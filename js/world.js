@@ -2767,24 +2767,76 @@ function buildManhattanWorld() {
     addBox(baseWorld, 'qiiqWall', 40.0, mineY + 1.50, 49.92, 2.12, 0.88, 0.03, [1,1,1], { uvStretch: true, emissive: 0.84 });
     addBox(baseWorld, 'solid',    40.0, mineY + 0.05, 49.8, 2.54, 0.03, 0.84, [0.10, 0.66, 0.78], { emissive: 0.45 });
 
-    // 6. 8 Tier-4 Enterprise 42U Datacenter Server Racks (4 West X=32.4, 4 East X=47.6)
-    // Complete w/ Perforated Cold-Aisle Grates, 19" U-Rails, Rear Doors, PDUs, 400GbE ToR Leaf Switches, Overhead Ladder Trays & CDU Cooling Pipes!
+    // 6. Step 80 + 101: 8 Tier-4 Enterprise 42U Datacenter Server Racks (4 West X=32.4, 4 East X=47.6)
+    // Upgraded w/ Isometric Tier-4 Glass Cold-Aisle Containment Skylights, Bright-Yellow Overhead OS2 Fiber Raceways,
+    // Cobalt-Blue Perimeter 480V Power Busways, Dual A/B 0U PDUs, Copper Grounding Busbars & Perimeter CRAC Chillers!
     const rackFrameCol = [0.11, 0.14, 0.19], railSteel = [0.36, 0.41, 0.48], pduCol = [0.16, 0.18, 0.22];
-    const coldPipe = [0.10, 0.52, 0.82], warmPipe = [0.78, 0.30, 0.20], fiberAqua = [0.06, 0.78, 0.86], fiberYel = [0.88, 0.72, 0.18];
-    for (const [rx, inSign] of [[32.4, 1], [47.6, -1]]) {
-      // Cold-aisle raised perforated floor airflow vent strip directly in front of each rack row
-      addBox(baseWorld, 'grate', rx + inSign * 1.38, mineY + 0.014, 56.0, 1.05, 0.02, 11.4, [0.68, 0.74, 0.82], { uvTile: 2.2 });
-      // Overhead steel cable-ladder tray w/ cross-rungs, copper busway power trunk & bundled optical fiber trunks!
-      addBox(baseWorld, 'solid', rx - 0.46, mineY + 3.24, 56.0, 0.06, 0.10, 12.2, [0.22, 0.26, 0.32]); // West ladder rail
-      addBox(baseWorld, 'solid', rx + 0.46, mineY + 3.24, 56.0, 0.06, 0.10, 12.2, [0.22, 0.26, 0.32]); // East ladder rail
-      for (let lz = 50.2; lz <= 61.8; lz += 0.75) {
-        addBox(baseWorld, 'solid', rx, mineY + 3.21, lz, 0.90, 0.04, 0.05, [0.26, 0.30, 0.36]); // Ladder cross-rung
+    const coldPipe = [0.10, 0.52, 0.82], warmPipe = [0.78, 0.30, 0.20], fiberAqua = [0.06, 0.78, 0.86], fiberYel = [0.95, 0.78, 0.14];
+    const powerBlue = [0.14, 0.48, 0.88], aluTrim = [0.72, 0.76, 0.82], copperGnd = [0.84, 0.50, 0.24];
+
+    // Step 101: Overhead Cross-Aisle Yellow OS2 Single-Mode Fiber Bridge & Perimeter Cobalt-Blue 480V Power Busway Trays!
+    for (const czBridge of [50.2, 62.0]) {
+      // Bright-yellow slotted OS2 fiber trough spanning West -> Center -> East rack rows!
+      addBox(baseWorld, 'solid', 40.0, mineY + 3.24, czBridge, 15.6, 0.10, 0.34, fiberYel);
+      addBox(baseWorld, 'solid', 40.0, mineY + 3.30, czBridge - 0.16, 15.6, 0.08, 0.04, [0.82, 0.64, 0.10]);
+      addBox(baseWorld, 'solid', 40.0, mineY + 3.30, czBridge + 0.16, 15.6, 0.08, 0.04, [0.82, 0.64, 0.10]);
+    }
+    // Perimeter Cobalt-Blue 480V 3-Phase Overhead Power Busway running cleanly along West, East & South walls!
+    addBox(baseWorld, 'solid', 28.4, mineY + 3.55, 56.0, 0.24, 0.16, 16.4, powerBlue);
+    addBox(baseWorld, 'solid', 51.6, mineY + 3.55, 56.0, 0.24, 0.16, 16.4, powerBlue);
+    addBox(baseWorld, 'solid', 40.0, mineY + 3.55, 64.2, 23.4, 0.16, 0.24, powerBlue);
+
+    // Step 101: 4 Perimeter CRAC / CRAH Air-Handling Chillers w/ Galvanized Supply Ducts & Chilled Headers (West X=28.5 & East X=51.5!)
+    for (const [crX, faceSign] of [[28.5, 1], [51.5, -1]]) {
+      for (const crZ of [53.2, 59.6]) {
+        // Grounded white/slate industrial CRAC cabinet tucked cleanly behind hot-aisle racks
+        addBox(baseWorld, 'solid', crX, mineY + 0.014, crZ, 1.38, 0.02, 2.24, [0.04, 0.05, 0.07]);
+        addBox(baseWorld, 'solid', crX, mineY + 1.18,  crZ, 1.24, 2.34, 2.08, [0.80, 0.84, 0.88], { collide: true });
+        addBox(baseWorld, 'solid', crX, mineY + 0.12,  crZ, 1.28, 0.22, 2.12, [0.16, 0.20, 0.26]); // Heavy plinth
+        // Top galvanized steel return-air plenum hood curving smoothly into ceiling!
+        addBox(baseWorld, 'solid', crX, mineY + 2.66,  crZ, 1.12, 0.62, 1.84, [0.58, 0.64, 0.70]);
+        addBox(baseWorld, 'solid', crX, mineY + 3.12,  crZ, 0.86, 0.34, 1.56, [0.46, 0.52, 0.58]);
+        // Recessed dark intake louver grille + cyan/blue chilled-water status panel on inner face
+        addBox(baseWorld, 'grate', crX + faceSign * 0.63, mineY + 1.58, crZ, 0.04, 0.96, 1.72, [0.22, 0.26, 0.32], { uvTile: 2.0 });
+        addBox(baseWorld, 'solid', crX + faceSign * 0.63, mineY + 0.72, crZ - 0.52, 0.04, 0.38, 0.54, [0.10, 0.14, 0.20]);
+        addBox(baseWorld, 'solid', crX + faceSign * 0.65, mineY + 0.78, crZ - 0.52, 0.02, 0.14, 0.38, [0.12, 0.78, 0.96], { emissive: 0.82 });
+        // Blue chilled-water feed line rising from CRAC unit up to overhead CDU manifold!
+        addLimbSegment(baseWorld, 'solid', [crX + faceSign * 0.45, mineY + 2.35, crZ + 0.72], [crX + faceSign * 2.85, mineY + 3.04, crZ + 0.72], 0.055, 0.055, 8, coldPipe);
       }
-      // Copper/obsidian 480V overhead busway duct + aqua OM4 & yellow single-mode fiber bundles
-      addBox(baseWorld, 'solid', rx - inSign * 0.24, mineY + 3.36, 56.0, 0.22, 0.14, 12.2, [0.20, 0.22, 0.26]);
-      addBox(baseWorld, 'solid', rx - inSign * 0.24, mineY + 3.36, 56.0, 0.24, 0.04, 12.2, [0.78, 0.48, 0.24]); // Copper busbar stripe
-      addLimbSegment(baseWorld, 'solid', [rx + inSign * 0.18, mineY + 3.28, 50.0], [rx + inSign * 0.18, mineY + 3.28, 62.2], 0.042, 0.042, 8, fiberAqua);
-      addLimbSegment(baseWorld, 'solid', [rx + inSign * 0.30, mineY + 3.28, 50.0], [rx + inSign * 0.30, mineY + 3.28, 62.2], 0.036, 0.036, 8, fiberYel);
+    }
+
+    for (const [rx, inSign] of [[32.4, 1], [47.6, -1]]) {
+      // Step 101: Raised Perforated Brushed-Aluminum Cold-Aisle Airflow Tiles directly in front of each rack row!
+      addBox(baseWorld, 'solid', rx + inSign * 1.48, mineY + 0.008, 56.0, 1.44, 0.014, 12.2, [0.44, 0.48, 0.54]); // Raised tile trim frame
+      addBox(baseWorld, 'grate', rx + inSign * 1.48, mineY + 0.018, 56.0, 1.24, 0.016, 11.8, [0.76, 0.82, 0.88], { uvTile: 2.6 });
+
+      // Step 101: Glass Cold-Aisle Containment Canopy Skylights & Brushed-Aluminum Sliding Door Portals (clear overhead Y=mineY+2.88m!)
+      const capX = rx + inSign * 1.48;
+      // Overhead skylight containment frame + translucent cyan-tinted containment glass panels!
+      addBox(baseWorld, 'solid',        capX, mineY + 2.86, 56.0, 1.62, 0.08, 12.1, aluTrim);
+      addBox(baseWorld, 'porticoGlass', capX, mineY + 2.87, 56.0, 1.42, 0.04, 11.8, [0.68, 0.92, 1.00], { uvTile: 4, emissive: 0.24 });
+      for (let gz = 50.2; gz <= 62.0; gz += 2.95) {
+        addBox(baseWorld, 'solid', capX, mineY + 2.88, gz, 1.64, 0.10, 0.09, aluTrim); // Transverse skylight mullions
+      }
+      // North (Z=50.0) & South (Z=62.0) Cold-Aisle Containment Glass Door Headers & Slim Outer Frame Jambs (100% open walkable!)
+      for (const ez of [50.0, 62.0]) {
+        addBox(baseWorld, 'solid', capX, mineY + 2.66, ez, 1.68, 0.26, 0.12, aluTrim); // Sliding door header track
+        addBox(baseWorld, 'solid', capX, mineY + 2.58, ez, 1.56, 0.04, 0.14, qiiqCyan, { emissive: 0.65 }); // Cold-aisle status bar
+        addBox(baseWorld, 'solid', capX + inSign * 0.78, mineY + 1.44, ez, 0.08, 2.88, 0.10, aluTrim); // Outer slim portal stanchion
+      }
+
+      // Step 101: Bright-Yellow Overhead OS2 Single-Mode Fiber Cable Raceway + Cobalt-Blue 480V Power Busway!
+      addBox(baseWorld, 'solid', rx, mineY + 3.24, 56.0, 0.96, 0.08, 12.2, fiberYel); // High-vis yellow fiber trough floor
+      addBox(baseWorld, 'solid', rx - 0.46, mineY + 3.30, 56.0, 0.06, 0.12, 12.2, [0.84, 0.66, 0.10]); // West yellow side rail
+      addBox(baseWorld, 'solid', rx + 0.46, mineY + 3.30, 56.0, 0.06, 0.12, 12.2, [0.84, 0.66, 0.10]); // East yellow side rail
+      for (let lz = 50.2; lz <= 61.8; lz += 0.75) {
+        addBox(baseWorld, 'solid', rx, mineY + 3.20, lz, 0.90, 0.04, 0.05, [0.34, 0.38, 0.44]); // Steel hanger cross-rung
+      }
+      // Cobalt-blue 480V overhead busway duct + copper busbar stripe + aqua OM4 & yellow OS2 fiber trunks
+      addBox(baseWorld, 'solid', rx - inSign * 0.24, mineY + 3.40, 56.0, 0.22, 0.14, 12.2, powerBlue);
+      addBox(baseWorld, 'solid', rx - inSign * 0.24, mineY + 3.40, 56.0, 0.24, 0.04, 12.2, copperGnd); // Copper busbar stripe
+      addLimbSegment(baseWorld, 'solid', [rx + inSign * 0.16, mineY + 3.30, 50.0], [rx + inSign * 0.16, mineY + 3.30, 62.2], 0.042, 0.042, 8, fiberAqua);
+      addLimbSegment(baseWorld, 'solid', [rx + inSign * 0.30, mineY + 3.30, 50.0], [rx + inSign * 0.30, mineY + 3.30, 62.2], 0.040, 0.040, 8, fiberYel);
       // Overhead chilled-water supply (blue) & warm-return (coral) CDU liquid cooling headers along rack row
       addLimbSegment(baseWorld, 'solid', [rx - inSign * 0.56, mineY + 3.04, 51.0], [rx - inSign * 0.56, mineY + 3.04, 63.4], 0.055, 0.055, 10, coldPipe);
       addLimbSegment(baseWorld, 'solid', [rx - inSign * 0.72, mineY + 3.04, 51.0], [rx - inSign * 0.72, mineY + 3.04, 63.4], 0.055, 0.055, 10, warmPipe);
@@ -2809,9 +2861,15 @@ function buildManhattanWorld() {
         addBox(baseWorld, 'solid', rx, mineY + 1.41, bz - 1.08, 1.40, 2.48, 0.04, [0.10, 0.13, 0.18]);
         addBox(baseWorld, 'solid', rx, mineY + 1.41, bz + 1.08, 1.40, 2.48, 0.04, [0.10, 0.13, 0.18]);
         addBox(baseWorld, 'grate', rx - inSign * 0.75, mineY + 1.41, bz, 0.04, 2.48, 2.04, [0.32, 0.36, 0.42], { uvTile: 2.0 });
-        // Vertical Rear Redundant PDU (Power Distribution Strip) w/ amber/green breaker LEDs
-        addBox(baseWorld, 'solid', rx - inSign * 0.56, mineY + 1.41, bz + 0.84, 0.09, 2.36, 0.10, pduCol);
+        // Step 101: Dual Rear 0U Switched/Metered PDUs (Feed A Red & Feed B Blue) + Vertical Copper Grounding Busbar!
+        addBox(baseWorld, 'solid', rx - inSign * 0.56, mineY + 1.41, bz + 0.84, 0.09, 2.36, 0.10, pduCol); // Feed A 0U PDU
+        addBox(baseWorld, 'solid', rx - inSign * 0.56, mineY + 1.41, bz + 0.895, 0.03, 2.28, 0.02, [0.84, 0.16, 0.14]); // Red A-Feed stripe
         addBox(baseWorld, 'solid', rx - inSign * 0.56, mineY + 2.38, bz + 0.84, 0.10, 0.06, 0.06, [0.16, 0.92, 0.46], { emissive: 0.75 });
+        addBox(baseWorld, 'solid', rx - inSign * 0.56, mineY + 1.41, bz - 0.84, 0.09, 2.36, 0.10, pduCol); // Feed B 0U PDU
+        addBox(baseWorld, 'solid', rx - inSign * 0.56, mineY + 1.41, bz - 0.895, 0.03, 2.28, 0.02, powerBlue); // Blue B-Feed stripe
+        addBox(baseWorld, 'solid', rx - inSign * 0.56, mineY + 2.38, bz - 0.84, 0.10, 0.06, 0.06, [0.14, 0.74, 1.00], { emissive: 0.75 });
+        // Vertical Tin-Plated Copper Grounding Busbar bonded cleanly along rear rack rail (Item #23!)
+        addBox(baseWorld, 'solid', rx - inSign * 0.65, mineY + 1.41, bz + 0.68, 0.025, 2.32, 0.045, copperGnd);
         // 4 Brushed-Steel Heavy Telescoping Server Slide Rails (2 side L-brackets per bay, open clean airflow!)
         for (let sh = 0; sh < 4; sh++) {
           const sy = mineY + 0.42 + sh * 0.54;

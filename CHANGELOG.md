@@ -5,6 +5,14 @@ For plain-English instructions on how to tweak any visual or gameplay setting ad
 
 ---
 
+## Step 101 — Tier-4 Glass Cold-Aisle Datacenter Overhaul & 26-Item 5-Tier Hardware/Electrical Blueprint (`?v=131`)
+- **What changed:**
+  - **26-Item, 5-Tier GPU Compute & Facility Electrical Blueprint (`docs/PERSONAL_AI_HARDWARE_BLUEPRINT.md`):** Replaced the draft spec with the full end-to-end 26-item 5-tier engineering manifest covering Board & Silicon (01–07), Internal Power Delivery (08–12), Thermal & Liquid-Cooling Loop (13–17), Rack & 400G Networking (18–21), and Rack & Upstream Facility Electrical Chain (22–26) with Utility-to-Silicon power path diagram and Wall Street 3D asset mapping.
+  - **4F QIIQ Tier-4 Glass Cold-Aisle Datacenter (`js/world.js`):** Added **Glass Cold-Aisle Containment skylight canopies & open walkable sliding-door portals** (`Y=16.86m`), **bright-yellow overhead OS2 single-mode fiber raceways & cross-aisle bridges**, **cobalt-blue 480V 3-phase perimeter power busways**, **raised perforated brushed-aluminum cold-aisle airflow tiles**, **dual rear 0U Switched/Metered PDUs (Feed A Red & Feed B Blue) + vertical tin-plated copper grounding busbars** on all 8 racks, and **4 perimeter CRAC air-handling chillers w/ galvanized supply plenums & chilled-water manifold lines** (verified live in both `Walk [FPS]` at `60 FPS / 3.2ms / 9.7k dynV` and `Int Cutaway` with `0` console errors!).
+- **Files touched:** `js/world.js`, `index.html` (`?v=131`), `docs/PERSONAL_AI_HARDWARE_BLUEPRINT.md`, `TODO.md`, `PROJECT_STATUS.md`, `CHANGELOG.md`.
+
+---
+
 ## Step 100 — Blueprint Executive Double-Pedestal Partner's Desk (`?v=130`)
 - **What changed:**
   - **Reusable Architectural Desk Builder (`addExecutivePartnersDesk()` in `js/graphics.js`):** Built a blueprint-exact Wall Street Double-Pedestal Executive Partner's Desk helper featuring grounded contact shadows, twin symmetrical deep pedestals with 3-step architectural plinth bases, fluted corner pilasters, raised-panel wainscot outer flanks, recessed 2-bay rear guest modesty facade, wide knee-well pencil drawer with dual handles, graduated 3-drawer stacks (utility, box & double-height legal file) with mitered frame trim and true curved brushed-brass bail drop-pulls (`addLimbSegment`), and a 3-step overhanging cornice desktop inlaid with 3 recessed gold-tooled leather writing panels.
