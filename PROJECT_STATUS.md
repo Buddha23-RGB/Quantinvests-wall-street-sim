@@ -1,8 +1,8 @@
 # Project Status — Wall Street 3D (Open-Source Standalone Game)
 
-**Last Updated:** 2026-12-31  
+**Last Updated:** 2027-01-01  
 **Repository:** `quantinvests-wall-street-sim` *(MIT Open-Source — zero external CDNs, zero backend dependencies, 100% fictional mock telemetry)*  
-**Current Milestone:** **Steps 1–88 Complete (`?v=112`, `ALL_JS_OK`) — Full Anti-Cartoon Overhaul + WebGL1 60-FPS Culling & Perf Telemetry HUD + Nano Banana 4× Architectural Signage + 4F Interactive ESD Hardware Bench Sync + Trade Desk Risk Controls, Dividend Ticks & Catalyst Education!**  
+**Current Milestone:** **Steps 1–98 Complete & Live-Verified (`?v=127`, `0` console errors, Locked `60 FPS` / `22.6k–31.2k dynV` on rainy Broad & Wall, `4/4` Ledger Invariants) — Static GPU Mesh Caching (Traffic Cars, Parked Vehicles, World Crates, Idle Opening Bell & HQ Battery Bank/Generator) + Refreshed README Trailers (`assets/trailer.gif`, `assets/trailer-interiors.gif` & 1280×720 H.264 MP4s), Wall Street Safe Lock-Picking Mini-Game (4 Sculpted 3D Safes + 3-Tumbler Brass Dial & Acoustic Stethoscope), Rust-Style Natural Central Park Wilderness Overhaul, Animated NYSE Opening Bell, Sculpted Staten Island Ferry, NYC 3-Lens Traffic Signals, Alpha-Cutout Leafy Trees, Sealed Fed Vault, Central Park Interactive Life (Drivable Lake Rowboat, Loeb Boathouse, Bethesda Arcade & Wishing Fountain, Horse-Drawn Carriage & Joggers), R142A Subway Train, Nano Banana 3 Wall Street Noir Pass & Trade Desk SL/TP Orders!**  
 **Runtime & Security Verification:**
 - All `8` classic JS modules (`graphics.js`, `world.js`, `movement.js`, `curriculum.js`, `story.js`, `pipeline.js`, `companion.js`, `main.js`) pass `node -c` with zero errors.
 - Full IP, secret, and external-CDN audit passed (`0` API keys, `0` credentials, `0` private endpoints, `0` proprietary trading algorithms).

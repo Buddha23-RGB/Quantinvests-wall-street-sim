@@ -79,12 +79,14 @@ const DRIVABLE_CAR_SPAWNS = [
   { id: 'car_apt_cab',      name: 'NYC Yellow Medallion Cab',   category: 'land',  type: 'cab',        bodyCol: [0.78, 0.56, 0.10], x: -1.4,  y: 0.16,  z: 79.0,  yaw: 0.0,        maxSpd: 29, accel: 15.0, seatH: 1.18, fuelBurn: 0.40 },
   { id: 'car_apt_sport',    name: 'Silver Executive Sport',     category: 'land',  type: 'sedan',      bodyCol: [0.34, 0.38, 0.44], x: -1.4,  y: 0.16,  z: 89.0,  yaw: 0.0,        maxSpd: 36, accel: 19.0, seatH: 1.16, fuelBurn: 0.45 },
   { id: 'car_cafe_suv',     name: 'Black Executive SUV',        category: 'land',  type: 'suv',        bodyCol: [0.11, 0.13, 0.17], x: -14.9, y: 0.16,  z: 60.0,  yaw: Math.PI,    maxSpd: 28, accel: 14.5, seatH: 1.38, fuelBurn: 0.45 },
+  { id: 'car_noir_bellini', name: '1940s Wall St Noir Sedan',   category: 'land',  type: 'noir',       bodyCol: [0.06, 0.07, 0.09], x: -14.9, y: 0.16,  z: 50.5,  yaw: Math.PI,    maxSpd: 31, accel: 15.8, seatH: 1.24, fuelBurn: 0.42 },
   { id: 'car_wall_navy',    name: 'Navy Wall St Sedan',         category: 'land',  type: 'sedan',      bodyCol: [0.12, 0.15, 0.22], x:  74.0, y: 0.16,  z: 23.4,  yaw: Math.PI/2,  maxSpd: 32, accel: 16.5, seatH: 1.18, fuelBurn: 0.40 },
   { id: 'car_wall_cab',     name: 'East Wall St Yellow Cab',    category: 'land',  type: 'cab',        bodyCol: [0.78, 0.56, 0.10], x:  86.0, y: 0.16,  z: 23.4,  yaw: Math.PI/2,  maxSpd: 29, accel: 15.0, seatH: 1.18, fuelBurn: 0.40 },
   { id: 'car_nypd_cruiser', name: 'NYPD 1st Precinct Cruiser',  category: 'land',  type: 'police',     bodyCol: [0.86, 0.88, 0.90], x: -14.9, y: 0.16,  z: 88.0,  yaw: Math.PI,    maxSpd: 38, accel: 21.0, seatH: 1.20, fuelBurn: 0.45 },
   { id: 'car_fdny_truck',   name: 'FDNY Ladder 10 Fire Truck',  category: 'land',  type: 'fire',       bodyCol: [0.72, 0.11, 0.12], x:  71.0, y: 0.16,  z: 37.2,  yaw: -Math.PI/2, maxSpd: 26, accel: 13.5, seatH: 1.88, fuelBurn: 0.55 },
   // Step 37 — Authentic Rust Water & Air Vehicles (Low-Grade Fuel!)
   { id: 'boat_harbor_rhib', name: 'Rust Harbor RHIB Speedboat', category: 'water', type: 'rhib',       bodyCol: [0.22, 0.24, 0.26], x: -35.0, y: -0.34, z: 334.2, yaw: 0.0,        maxSpd: 26, accel: 15.0, seatH: 1.92, fuelBurn: 1.05 },
+  { id: 'boat_cp_rowboat',  name: 'Central Park Wooden Rowboat',category: 'water', type: 'rowboat',    bodyCol: [0.11, 0.30, 0.19], x:  64.0, y:  0.26, z: -561.5,yaw: Math.PI,    maxSpd: 9.5,accel: 6.8,  seatH: 0.94, fuelBurn: 0.00 },
   { id: 'heli_harbor_mini', name: 'Waterfront Rust Minicopter', category: 'air',   type: 'minicopter', bodyCol: [0.42, 0.32, 0.24], x: -10.0, y: 0.36,  z: 258.0, yaw: Math.PI,    maxSpd: 34, accel: 18.0, seatH: 1.52, fuelBurn: 1.30 },
   { id: 'heli_16f_mini',    name: '16F Rooftop Rust Minicopter',category: 'air',   type: 'minicopter', bodyCol: [0.42, 0.32, 0.24], x:  19.2, y: 62.62, z: 5.2,   yaw: 0.0,        maxSpd: 34, accel: 18.0, seatH: 1.52, fuelBurn: 1.30 },
   { id: 'heli_dumbo_mini',  name: 'DUMBO Roof Rust Minicopter', category: 'air',   type: 'minicopter', bodyCol: [0.42, 0.32, 0.24], x: 491.0, y: 22.48, z: -193.0,yaw: -Math.PI/2, maxSpd: 34, accel: 18.0, seatH: 1.52, fuelBurn: 1.30 }
@@ -239,6 +241,17 @@ const DriveSystem = {
     let ex = car.x, ez = car.z, ey = car.y;
 
     if (car.category === 'water') {
+      if (car.type === 'rowboat') {
+        // Step 95: Disembark Central Park Rowboat cleanly onto Loeb Boathouse Dock or Bethesda Lakeside Plaza!
+        if (car.x > -62 && car.x < -10 && car.z > -568) {
+          ex = -36.0; ez = -541.0; ey = 0.42;
+        } else {
+          ex = 64.0; ez = -555.5; ey = 0.58;
+          if (Math.hypot(car.x - 64.0, car.z + 561.5) > 22) {
+            car.x = 64.0; car.z = -561.5; car.yaw = Math.PI; car.speed = 0;
+          }
+        }
+      } else {
       // Check if adjacent to Battery Park Pier, Docked Cargo Ship, or any of the 15 Waterfront Finger Piers!
       let docked = false;
       if (typeof WorldEventSystem !== 'undefined' && WorldEventSystem.cargo && WorldEventSystem.cargo.active && WorldEventSystem.cargo.state === 'docked') {
@@ -266,6 +279,7 @@ const DriveSystem = {
         } else {
           ex = -35.0; ez = 326.5; ey = 1.22;
         }
+      }
       }
     } else {
       // Try driver-side (left = +2.25 local X), passenger-side (-2.25), rear (-3.2), front (+3.2), then wider offsets
@@ -303,7 +317,10 @@ const DriveSystem = {
   honk() {
     if (!this.activeCar || this.hornCooldown > 0) return;
     this.hornCooldown = 0.42;
-    if (this.activeCar.category === 'water') {
+    if (this.activeCar.type === 'rowboat') {
+      if (typeof SoundFX !== 'undefined') SoundFX.tone(988, 988, 0.24, 'sine', 0.06);
+      showToast('🔔 DING! — Central Park Rowboat Brass Bell');
+    } else if (this.activeCar.category === 'water') {
       if (typeof SoundFX !== 'undefined' && SoundFX.boatHorn) SoundFX.boatHorn();
       showToast('🚢 MARINE AIR HORN! — NY Harbor RHIB');
     } else if (this.activeCar.category === 'air') {
@@ -320,7 +337,14 @@ const DriveSystem = {
       showToast('📯 BEEP BEEP! — Wall Street Horn');
     }
   },
-  isNavigableWater(nx, nz) {
+  isNavigableWater(nx, nz, car) {
+    // Step 95: Central Park Lake navigation bounds for Loeb Boathouse Wooden Rowboat (can row right UNDER Bow Bridge!)
+    if (car && car.type === 'rowboat') {
+      if (nx < -154 || nx > 82 || nz < -608 || nz > -560) return false;
+      // Stay clear of Bow Bridge's north & south stone shore abutments while leaving the center arch wide open!
+      if (Math.abs(nx + 102) < 3.6 && (nz > -566 || nz < -602)) return false;
+      return true;
+    }
     if (nx < -374 || nx > 374 || nz < -334 || nz > 415) return false;
     if (typeof pointInPoly === 'function') {
       if (pointInPoly(nx, nz, MANHATTAN_POLY)) return false;
@@ -377,22 +401,24 @@ const DriveSystem = {
     const hasFuel = car.fuel > 0.05;
 
     // -----------------------------------------------------------------
-    // A. WATER VEHICLE PHYSICS (Rust Harbor RHIB Speedboat!)
+    // A. WATER VEHICLE PHYSICS (Rust Harbor RHIB Speedboat & Central Park Wooden Rowboat!)
     // -----------------------------------------------------------------
     if (car.category === 'water') {
-      car.boost = boost && hasFuel;
+      const isRow = car.type === 'rowboat';
+      const waterFuelOk = isRow || hasFuel;
+      car.boost = boost && waterFuelOk;
       const targetSteer = left - right;
       car.steer += (targetSteer - car.steer) * Math.min(1, dt * 5.0);
       const topSpd = car.maxSpd * (car.boost ? 1.30 : 1.0);
-      if (gas > 0 && hasFuel) {
+      if (gas > 0 && waterFuelOk) {
         car.speed = Math.min(topSpd, car.speed + car.accel * (car.boost ? 1.45 : 1.0) * dt);
-        car.fuel = Math.max(0, car.fuel - (car.fuelBurn || 1.05) * (car.boost ? 1.4 : 1.0) * dt);
-      } else if (rev > 0 && hasFuel) {
-        car.speed = Math.max(-9.0, car.speed - 14.0 * dt);
-        car.fuel = Math.max(0, car.fuel - (car.fuelBurn || 1.05) * 0.55 * dt);
+        if (!isRow) car.fuel = Math.max(0, car.fuel - (car.fuelBurn || 1.05) * (car.boost ? 1.4 : 1.0) * dt);
+      } else if (rev > 0 && waterFuelOk) {
+        car.speed = Math.max(isRow ? -4.5 : -9.0, car.speed - (isRow ? 8.0 : 14.0) * dt);
+        if (!isRow) car.fuel = Math.max(0, car.fuel - (car.fuelBurn || 1.05) * 0.55 * dt);
       } else {
-        car.speed -= Math.sign(car.speed) * Math.min(Math.abs(car.speed), 6.2 * dt);
-        if ((gas > 0 || rev > 0) && !hasFuel && this.fuelWarnCd <= 0) {
+        car.speed -= Math.sign(car.speed) * Math.min(Math.abs(car.speed), (isRow ? 3.4 : 6.2) * dt);
+        if ((gas > 0 || rev > 0) && !waterFuelOk && this.fuelWarnCd <= 0) {
           this.fuelWarnCd = 3.5;
           showToast('⛽ OUT OF LOW-GRADE FUEL — Press [R] to pour LGF into the RHIB!');
         }
@@ -403,17 +429,24 @@ const DriveSystem = {
 
       const fx = Math.sin(car.yaw), fz = Math.cos(car.yaw);
       const stepX = fx * car.speed * dt, stepZ = fz * car.speed * dt;
-      if (this.isNavigableWater(car.x + stepX, car.z)) car.x += stepX; else car.speed *= 0.25;
-      if (this.isNavigableWater(car.x, car.z + stepZ)) car.z += stepZ; else car.speed *= 0.25;
+      if (this.isNavigableWater(car.x + stepX, car.z, car)) car.x += stepX; else car.speed *= 0.25;
+      if (this.isNavigableWater(car.x, car.z + stepZ, car)) car.z += stepZ; else car.speed *= 0.25;
 
-      const wave = (typeof getOceanWaveHeight === 'function') ? getOceanWaveHeight(car.x, car.z, nowSec) * 0.85 : Math.sin(nowSec * 2.3 + car.x * 0.08 + car.z * 0.05) * 0.14;
-      const waveFwd = (typeof getOceanWaveHeight === 'function') ? getOceanWaveHeight(car.x + fx * 2.6, car.z + fz * 2.6, nowSec) * 0.85 : wave;
-      const waveSide = (typeof getOceanWaveHeight === 'function') ? getOceanWaveHeight(car.x + fz * 1.6, car.z - fx * 1.6, nowSec) * 0.85 : wave;
-      car.y = -0.32 + wave + Math.min(0.24, Math.max(0, car.speed) * 0.01);
-      car.pitchTilt += ((Math.min(0.18, Math.max(-0.08, car.speed * 0.006)) + (waveFwd - wave) * 0.24) - car.pitchTilt) * Math.min(1, dt * 6.5);
-      car.rollTilt += ((-car.steer * Math.min(0.24, Math.abs(car.speed) * 0.011) + (waveSide - wave) * 0.22) - car.rollTilt) * Math.min(1, dt * 6.5);
+      if (isRow) {
+        const ripple = Math.sin(nowSec * 2.2 + car.x * 0.15 + car.z * 0.15) * 0.03;
+        car.y = 0.26 + ripple;
+        car.pitchTilt += ((Math.min(0.06, Math.max(-0.04, car.speed * 0.005))) - car.pitchTilt) * Math.min(1, dt * 6.0);
+        car.rollTilt  += ((-car.steer * Math.min(0.10, Math.abs(car.speed) * 0.01)) - car.rollTilt) * Math.min(1, dt * 6.0);
+      } else {
+        const wave = (typeof getOceanWaveHeight === 'function') ? getOceanWaveHeight(car.x, car.z, nowSec) * 0.85 : Math.sin(nowSec * 2.3 + car.x * 0.08 + car.z * 0.05) * 0.14;
+        const waveFwd = (typeof getOceanWaveHeight === 'function') ? getOceanWaveHeight(car.x + fx * 2.6, car.z + fz * 2.6, nowSec) * 0.85 : wave;
+        const waveSide = (typeof getOceanWaveHeight === 'function') ? getOceanWaveHeight(car.x + fz * 1.6, car.z - fx * 1.6, nowSec) * 0.85 : wave;
+        car.y = -0.32 + wave + Math.min(0.24, Math.max(0, car.speed) * 0.01);
+        car.pitchTilt += ((Math.min(0.18, Math.max(-0.08, car.speed * 0.006)) + (waveFwd - wave) * 0.24) - car.pitchTilt) * Math.min(1, dt * 6.5);
+        car.rollTilt += ((-car.steer * Math.min(0.24, Math.abs(car.speed) * 0.011) + (waveSide - wave) * 0.22) - car.rollTilt) * Math.min(1, dt * 6.5);
+      }
 
-      player.x = car.x; player.z = car.z; player.footY = car.y + 0.8;
+      player.x = car.x; player.z = car.z; player.footY = car.y + (isRow ? 0.35 : 0.8);
       player.yaw = wrapAngle(car.yaw + Math.PI); player.bodyYaw = player.yaw;
       const dChase = wrapAngle(car.yaw - this.chaseYaw);
       this.chaseYaw = wrapAngle(this.chaseYaw + dChase * Math.min(1, dt * 5.2));
@@ -426,12 +459,12 @@ const DriveSystem = {
       if (mphEl) mphEl.textContent = String(kts);
       if (gearEl) {
         gearEl.textContent = car.speed < -0.5 ? 'R' : (car.boost ? '⚡' : (Math.abs(car.speed) > 1 ? 'F' : 'N'));
-        gearEl.style.background = car.boost ? '#00f2fe' : '#38bdf8';
+        gearEl.style.background = isRow ? '#4ade80' : (car.boost ? '#00f2fe' : '#38bdf8');
       }
       if (rpmBar) rpmBar.style.width = `${Math.min(100, Math.round(12 + (Math.abs(car.speed) / (car.maxSpd * 1.3)) * 88))}%`;
       if (boostEl) {
-        boostEl.textContent = !hasFuel ? 'NO FUEL [R]' : (car.boost ? 'TWIN OUTBOARD MAX!' : (Math.abs(car.speed) > 12 ? 'PLANING' : 'WATER CRUISE'));
-        boostEl.style.color = !hasFuel ? '#ff4d5a' : (car.boost ? '#00f2fe' : '#7dd3fc');
+        boostEl.textContent = isRow ? (car.boost ? 'POWER STROKE!' : (Math.abs(car.speed) > 1 ? 'ROWING LAKE' : 'CENTRAL PARK LAKE')) : (!hasFuel ? 'NO FUEL [R]' : (car.boost ? 'TWIN OUTBOARD MAX!' : (Math.abs(car.speed) > 12 ? 'PLANING' : 'WATER CRUISE')));
+        boostEl.style.color = isRow ? '#86efac' : (!hasFuel ? '#ff4d5a' : (car.boost ? '#00f2fe' : '#7dd3fc'));
       }
       this.syncFuelHUD(car);
       return;
@@ -583,7 +616,7 @@ const DriveSystem = {
     const onManhattanBridge = (car.x > 142 && car.x < 452 && car.z > -255 && car.z < -235);
     const onBridge = onBrooklynBridge || onManhattanBridge;
     const inBounds = (nx, nz) =>
-      (nx > -255 && nx < 255 && nz > -325 && nz < 290) ||
+      (nx > -255 && nx < 255 && nz > -650 && nz < 290) ||
       (nx > 142 && nx < 452 && nz > -152.5 && nz < -139.5) ||
       (nx > 142 && nx < 452 && nz > -251.5 && nz < -238.5) ||
       (nx > 446 && nx < 470 && nz > -278 && nz < -112);

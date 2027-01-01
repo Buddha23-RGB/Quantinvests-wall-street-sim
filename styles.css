@@ -1880,3 +1880,141 @@ body.driving #toast { bottom: 172px; }
 }
 .bp-step-row.done { border-left-color: #00e676; }
 .bp-step-row.active { border-left-color: #00f2fe; background: rgba(0, 42, 58, 0.45); }
+
+/* Step 97: Wall Street Safe Lock-Picking Mini-Game Modal */
+#safe-modal {
+  position: fixed; inset: 0; z-index: 96; display: none;
+  align-items: center; justify-content: center;
+  background: rgba(5, 8, 14, 0.82); backdrop-filter: blur(8px);
+}
+#safe-modal.open { display: flex; }
+#safe-card {
+  width: min(820px, 95vw); max-height: 92vh; overflow-y: auto;
+  background: linear-gradient(165deg, #101622 0%, #090d14 60%, #14110b 100%);
+  border: 1.5px solid rgba(234, 179, 8, 0.55); border-radius: 12px;
+  box-shadow: 0 24px 64px rgba(0, 0, 0, 0.82), inset 0 1px 0 rgba(254, 240, 138, 0.22);
+  color: #f1f5f9; display: flex; flex-direction: column;
+}
+.safe-hdr {
+  display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+  padding: 12px 16px; border-bottom: 1px solid rgba(234, 179, 8, 0.28);
+  background: linear-gradient(90deg, rgba(120, 53, 15, 0.35), rgba(15, 23, 42, 0.65));
+}
+.safe-badge {
+  background: linear-gradient(135deg, #d97706, #eab308); color: #111827;
+  font-family: monospace; font-size: 10.5px; font-weight: 900; letter-spacing: 0.9px;
+  padding: 4px 9px; border-radius: 5px; box-shadow: 0 0 12px rgba(234, 179, 8, 0.45);
+}
+.safe-prog-pill {
+  font-family: monospace; font-size: 10.5px; font-weight: 800; color: #fde68a;
+  background: rgba(120, 53, 15, 0.4); border: 1px solid rgba(234, 179, 8, 0.45);
+  padding: 4px 9px; border-radius: 999px;
+}
+.safe-main {
+  display: grid; grid-template-columns: 330px 1fr; gap: 16px; padding: 14px 16px;
+}
+@media (max-width: 720px) { .safe-main { grid-template-columns: 1fr; } }
+.safe-dial-col {
+  display: flex; flex-direction: column; align-items: center; gap: 10px;
+}
+.safe-tumblers {
+  display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; width: 100%;
+}
+.safe-tumb {
+  background: rgba(15, 23, 42, 0.85); border: 1px solid rgba(148, 163, 184, 0.28);
+  border-radius: 7px; padding: 6px 8px; text-align: center; font-family: monospace;
+  transition: all 0.2s ease;
+}
+.safe-tumb.active {
+  border-color: #eab308; background: rgba(120, 53, 15, 0.35);
+  box-shadow: 0 0 12px rgba(234, 179, 8, 0.25);
+}
+.safe-tumb.set {
+  border-color: #22c55e; background: rgba(20, 83, 45, 0.45);
+  box-shadow: 0 0 12px rgba(34, 197, 94, 0.25);
+}
+.safe-tumb-lbl { font-size: 9.5px; color: #94a3b8; font-weight: 800; letter-spacing: 0.6px; }
+.safe-tumb-val { font-size: 12px; font-weight: 900; color: #fef3c7; margin-top: 2px; }
+.safe-tumb.set .safe-tumb-val { color: #86efac; }
+.safe-canvas-wrap {
+  position: relative; width: 290px; height: 290px; border-radius: 50%;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.72), 0 0 0 2px rgba(234, 179, 8, 0.22);
+  cursor: grab; user-select: none;
+}
+.safe-canvas-wrap:active { cursor: grabbing; }
+#safe-dial-canvas { display: block; border-radius: 50%; }
+.safe-dial-readout {
+  position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%);
+  width: 66px; height: 66px; border-radius: 50%; pointer-events: none;
+  background: radial-gradient(circle at 35% 30%, #273244, #0c111a);
+  border: 2px solid #d4af37; display: flex; align-items: center; justify-content: center;
+  font-family: monospace; font-size: 24px; font-weight: 900; color: #fef08a;
+  text-shadow: 0 0 10px rgba(234, 179, 8, 0.65);
+  box-shadow: inset 0 2px 8px rgba(0, 0, 0, 0.85);
+}
+.safe-ctrl-row {
+  display: flex; gap: 6px; width: 100%; justify-content: center; flex-wrap: wrap;
+}
+.safe-turn-btn {
+  background: #1e293b; border-color: #64748b; color: #e2e8f0; font-family: monospace; font-weight: 800;
+}
+.safe-engage-btn {
+  background: linear-gradient(135deg, #b45309, #eab308); border-color: #fef08a;
+  color: #111827; font-family: monospace; font-weight: 900; padding: 5px 12px;
+}
+.safe-engage-btn:hover { filter: brightness(1.1); }
+.safe-info-col {
+  display: flex; flex-direction: column; gap: 10px;
+}
+.safe-panel-box {
+  background: rgba(15, 23, 42, 0.72); border: 1px solid rgba(148, 163, 184, 0.22);
+  border-radius: 8px; padding: 10px 12px;
+}
+.safe-box-lbl {
+  font-family: monospace; font-size: 10px; font-weight: 900; letter-spacing: 0.7px;
+  color: #f5c841; margin-bottom: 6px;
+}
+.safe-meter-track {
+  width: 100%; height: 12px; border-radius: 999px; overflow: hidden;
+  background: rgba(2, 6, 23, 0.9); border: 1px solid rgba(148, 163, 184, 0.25);
+}
+.safe-signal-fill {
+  height: 100%; border-radius: 999px; transition: width 0.08s linear, background 0.12s ease;
+  background: linear-gradient(90deg, #38bdf8, #f59e0b);
+}
+.safe-tension-fill {
+  height: 100%; border-radius: 999px; transition: width 0.14s ease, background 0.14s ease;
+  background: linear-gradient(90deg, #22c55e, #f59e0b, #ef4444);
+}
+.safe-signal-txt {
+  margin-top: 6px; font-size: 11px; color: #cbd5e1; font-family: monospace;
+}
+.safe-loot-preview {
+  display: flex; flex-wrap: wrap; gap: 6px; font-family: monospace; font-size: 11px;
+}
+.safe-loot-chip {
+  padding: 4px 8px; border-radius: 5px; font-weight: 800;
+  background: rgba(20, 83, 45, 0.35); border: 1px solid rgba(74, 222, 128, 0.4); color: #86efac;
+}
+.safe-loot-chip.gold {
+  background: rgba(120, 53, 15, 0.4); border-color: rgba(234, 179, 8, 0.5); color: #fde68a;
+}
+.safe-loot-chip.cyan {
+  background: rgba(8, 51, 68, 0.45); border-color: rgba(56, 189, 248, 0.45); color: #7dd3fc;
+}
+.safe-targets-list {
+  display: flex; flex-direction: column; gap: 5px; font-family: monospace; font-size: 10.5px;
+}
+.safe-target-row {
+  display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  padding: 5px 8px; border-radius: 6px; background: rgba(2, 6, 23, 0.55);
+  border: 1px solid rgba(148, 163, 184, 0.18);
+}
+.safe-target-row.current {
+  border-color: rgba(234, 179, 8, 0.65); background: rgba(120, 53, 15, 0.25);
+}
+.safe-target-row.cracked { border-left: 3px solid #22c55e; }
+.safe-status-bar {
+  padding: 9px 16px; border-top: 1px solid rgba(234, 179, 8, 0.22);
+  background: rgba(2, 6, 23, 0.72); font-family: monospace; font-size: 11px; color: #fde68a;
+}

@@ -24,6 +24,10 @@ const MonumentSystem = {
   hackState: 'locked', // 'locked' | 'hacking' | 'ready' | 'looted'
   hackTimer: 15.0,
   bellCount: 0,
+  bellAnimTimer: 0,
+  bellRewardCooldown: 0,
+  fountainWishTimer: 0,
+  fountainWishCooldown: 0,
 
   inv: { fuses: 0, heavyFuses: 1, green: false, blue: false, red: false, tech: 0, gpu: 0, fiber: 0, cargo: 0, signals: 1, lgf: 150 },
 
@@ -33,6 +37,8 @@ const MonumentSystem = {
     this.blueOpen = false;  this.blueSlide = 0;
     this.fedCracked = false; this.fedSlide = 0;
     this.hackState = 'locked'; this.hackTimer = 15.0;
+    this.bellAnimTimer = 0; this.bellRewardCooldown = 0;
+    this.fountainWishTimer = 0; this.fountainWishCooldown = 0;
     this.inv = { fuses: 0, heavyFuses: 1, green: false, blue: false, red: false, tech: 0, gpu: 0, fiber: 0, cargo: 0, signals: 1, lgf: 150 };
     pickups.forEach(p => p.taken = false);
     lootCrates.forEach(c => c.looted = false);
@@ -198,8 +204,13 @@ function getInteractable() {
   }
 
   // 9. Opening Bell (2F)
-  if (Math.hypot(px - (-11.5), pz - (-15.4)) < 3.2 && Math.abs(py - 7.2) < 1.8) {
-    consider(-11.5, -15.4, 0.50, { type: 'bell', label: 'RING THE NYSE OPENING BELL' });
+  if (Math.hypot(px - (-11.5), pz - (-15.4)) < 3.6 && Math.abs(py - 7.2) < 1.8) {
+    consider(-11.5, -15.4, 0.55, { type: 'bell', label: ms.bellAnimTimer > 0.4 ? 'RING THE NYSE OPENING BELL AGAIN!' : 'RING THE NYSE OPENING BELL' });
+  }
+
+  // 9B. Step 95: Central Park Bethesda Fountain Wishing-Coin Toss (X=-36, Z=-526, Y=0.42)
+  if (Math.hypot(px - (-36.0), pz - (-526.0)) < 10.8 && py >= -0.2 && py < 3.0) {
+    consider(-36.0, -526.0, 0.55, { type: 'bethesda-fountain', label: 'TOSS LUCKY COIN INTO BETHESDA FOUNTAIN (SERENITY HEAL)' });
   }
 
   // 10. QuantInvests.com HQ Architect, Hardware Workbench & Pipeline Wall
@@ -370,6 +381,25 @@ function getInteractable() {
     }
   }
 
+  // 16. Step 97: Interactive Wall Street Safes (Lock-Picking Starter Seed Capital Heist!)
+  if (typeof WALLST_SAFES !== 'undefined' && typeof SafeLockSystem !== 'undefined') {
+    for (const sf of WALLST_SAFES) {
+      if (Math.abs(py - sf.y) > 2.4) continue;
+      if (Math.hypot(px - sf.x, pz - sf.z) < sf.range) {
+        const cd = Math.ceil(SafeLockSystem.cooldowns[sf.id] || 0);
+        const jam = Math.ceil(SafeLockSystem.jamTimers[sf.id] || 0);
+        const crackedOnce = !!SafeLockSystem.cracked[sf.id];
+        const cashVal = crackedOnce ? sf.repeatCash : sf.firstCash;
+        const lbl = jam > 0
+          ? `${sf.short} JAMMED (${jam}s LOCKOUT)`
+          : (cd > 0
+            ? `${sf.short} REFILLING (${SafeLockSystem.fmtTime(cd)})`
+            : `CRACK ${sf.short} (+$${cashVal.toLocaleString()} SEED CAPITAL)`);
+        consider(sf.x, sf.z, 0.68, { type: 'wallst-safe', safeId: sf.id, label: lbl });
+      }
+    }
+  }
+
   return best;
 }
 
@@ -471,20 +501,76 @@ function doInteract() {
     if (typeof MarketEventSystem !== 'undefined') MarketEventSystem.recordAction('recycle');
   } else if (t.type === 'bell') {
     ms.bellCount++;
+    ms.bellAnimTimer = 3.6;
     RoadmapSystem.markEvent('bell');
-    SoundFX.tone(1046, 880, 0.45, 'sine', 0.09);
+    if (typeof SoundFX !== 'undefined' && SoundFX.openingBell) SoundFX.openingBell();
+    else if (typeof SoundFX !== 'undefined') SoundFX.tone(1046, 880, 0.45, 'sine', 0.09);
     const reg = typeof MarketEventSystem !== 'undefined' ? MarketEventSystem.getActive() : null;
     if (reg && reg.id === 'SHORT_SQUEEZE' && MarketEventSystem.bellCooldown <= 0) {
       MarketEventSystem.bellCooldown = 15;
       const bellCash = Math.round(25000 * (typeof MarketEventSystem !== 'undefined' ? MarketEventSystem.getCashMult() : 1));
+      const cashBefore = Math.round(RoadmapSystem.netWorth || 0);
+      const scrapBefore = Math.round(player.scrap || 0);
       RoadmapSystem.netWorth += bellCash;
       player.scrap += 25;
+      if (typeof PortfolioLedger !== 'undefined') {
+        PortfolioLedger.record({ cat: 'AUM', asset: 'USD', delta: bellCash, balBefore: cashBefore, balAfter: Math.round(RoadmapSystem.netWorth), note: `NYSE Opening Bell Squeeze Bonus (x${ms.bellCount})` });
+        PortfolioLedger.record({ cat: 'SCRAP', asset: 'SCRAP', delta: 25, balBefore: scrapBefore, balAfter: Math.round(player.scrap), note: `NYSE Opening Bell Squeeze Bonus (x${ms.bellCount})` });
+      }
       RoadmapSystem.syncUI();
       showToast(`🔔 SQUEEZE OPENING BELL BONUS! +$${bellCash.toLocaleString()} AUM & +25 SCRAP (x${ms.bellCount})`);
+      if (typeof CompanionSystem !== 'undefined' && CompanionSystem.announce) {
+        CompanionSystem.announce(`NYSE Opening Bell rung during Short Squeeze! +$${bellCash.toLocaleString()} AUM & +25 Scrap credited.`, 'high', 'NYSE FLOOR');
+      }
+    } else if ((ms.bellRewardCooldown || 0) <= 0) {
+      ms.bellRewardCooldown = 60;
+      const honorarium = Math.round(5000 * (typeof MarketEventSystem !== 'undefined' ? MarketEventSystem.getCashMult() : 1));
+      const cashBefore = Math.round(RoadmapSystem.netWorth || 0);
+      const scrapBefore = Math.round(player.scrap || 0);
+      RoadmapSystem.netWorth += honorarium;
+      player.scrap += 10;
+      if (typeof PortfolioLedger !== 'undefined') {
+        PortfolioLedger.record({ cat: 'AUM', asset: 'USD', delta: honorarium, balBefore: cashBefore, balAfter: Math.round(RoadmapSystem.netWorth), note: `NYSE Opening Bell Ceremonial Honorarium (x${ms.bellCount})` });
+        PortfolioLedger.record({ cat: 'SCRAP', asset: 'SCRAP', delta: 10, balBefore: scrapBefore, balAfter: Math.round(player.scrap), note: `NYSE Opening Bell Ceremonial Honorarium (x${ms.bellCount})` });
+      }
+      RoadmapSystem.syncUI();
+      showToast(`🔔 DING! NYSE OPENING BELL RUNG (x${ms.bellCount}) — +$${honorarium.toLocaleString()} AUM & +10 SCRAP!`);
+      if (typeof CompanionSystem !== 'undefined' && CompanionSystem.announce) {
+        CompanionSystem.announce(`NYSE Opening Bell rung from 2F Balcony (x${ms.bellCount})! Trading floor live — +$${honorarium.toLocaleString()} ceremonial honorarium.`, 'medium', 'NYSE FLOOR');
+      }
     } else {
-      showToast(`🔔 DING! NYSE OPENING BELL RUNG (x${ms.bellCount})`);
+      showToast(`🔔 DING! NYSE OPENING BELL RUNG (x${ms.bellCount}) • Floor Cameras ON-AIR!`);
     }
     if (typeof MarketEventSystem !== 'undefined') MarketEventSystem.recordAction('ring_bell');
+  } else if (t.type === 'bethesda-fountain') {
+    ms.fountainWishTimer = 3.2;
+    if (typeof SoundFX !== 'undefined' && SoundFX.fountainWish) SoundFX.fountainWish();
+    else if (typeof SoundFX !== 'undefined') SoundFX.pickup();
+    player.hp = Math.min(100, (player.hp || 100) + 40);
+    player.rad = Math.max(0, (player.rad || 0) - 20);
+    if (typeof SurvivalSystem !== 'undefined') {
+      SurvivalSystem.hydration = Math.min(250, (SurvivalSystem.hydration || 200) + 40);
+      SurvivalSystem.comfort = Math.min(100, (SurvivalSystem.comfort || 50) + 35);
+      if (SurvivalSystem.syncHUD) SurvivalSystem.syncHUD();
+    }
+    if ((ms.fountainWishCooldown || 0) <= 0) {
+      ms.fountainWishCooldown = 90;
+      const luckyAum = 2500;
+      const cashBefore = Math.round(RoadmapSystem.netWorth || 0);
+      RoadmapSystem.netWorth += luckyAum;
+      if (typeof PortfolioLedger !== 'undefined') {
+        PortfolioLedger.record({ cat: 'AUM', asset: 'USD', delta: luckyAum, balBefore: cashBefore, balAfter: Math.round(RoadmapSystem.netWorth), note: 'Bethesda Fountain Central Park Serenity Wish' });
+      }
+      RoadmapSystem.syncUI();
+      showToast('⛲ BETHESDA FOUNTAIN WISH! +40 HP • +40 H2O • +35% Comfort • -20 Rad • +$2,500 Lucky Alpha!');
+      if (typeof CompanionSystem !== 'undefined' && CompanionSystem.announce) {
+        CompanionSystem.announce('Bethesda Fountain Serenity activated in Central Park (+40 HP, +40 H2O, -20 Rad, +$2,500 lucky alpha).', 'low', 'CENTRAL PARK');
+      }
+    } else {
+      showToast('⛲ BETHESDA FOUNTAIN WISH! +40 HP • +40 H2O • +35% Comfort • -20 Rad');
+    }
+  } else if (t.type === 'wallst-safe') {
+    if (typeof SafeLockSystem !== 'undefined') SafeLockSystem.openSafe(t.safeId);
   } else if (t.type === 'qi-hq') {
     if (typeof MarketEventSystem !== 'undefined') MarketEventSystem.recordAction('visit_hq');
     toggleHQModal(true);
@@ -3522,7 +3608,8 @@ const SaveSystem = {
           completedThisEvent: MarketEventSystem.completedThisEvent,
           completedTotal: MarketEventSystem.completedTotal,
           perpetual: { ...MarketEventSystem.perpetual }
-        }
+        },
+        safes: (typeof SafeLockSystem !== 'undefined' && SafeLockSystem.exportSave) ? SafeLockSystem.exportSave() : null
       };
       localStorage.setItem(SAVE_KEY, JSON.stringify(payload));
     } catch (_) {}
@@ -3594,6 +3681,9 @@ const SaveSystem = {
         if (Number.isFinite(d.market.timer) && d.market.timer > 1) MarketEventSystem.timer = d.market.timer;
         MarketEventSystem.syncHUD();
       }
+      if (d.safes && typeof SafeLockSystem !== 'undefined' && SafeLockSystem.importSave) {
+        SafeLockSystem.importSave(d.safes);
+      }
       MonumentSystem.syncUI();
       NPCSystem.syncHUD();
       RoadmapSystem.syncUI();
@@ -3602,6 +3692,7 @@ const SaveSystem = {
   },
   clearAndReset() {
     try { localStorage.removeItem(SAVE_KEY); } catch (_) {}
+    if (typeof SafeLockSystem !== 'undefined' && SafeLockSystem.reset) SafeLockSystem.reset();
     player.x = 14.2; player.footY = 14.0; player.z = 84.5;
     if (typeof snapPlayerHeading === 'function') snapPlayerHeading(-0.34, -0.04);
     else { player.vy = 0; player.yaw = -0.34; player.pitch = -0.04; }
@@ -6172,6 +6263,8 @@ const TradeDeskSystem = {
   sizeMode: '25pct',    // '10k' | '100k' | '25pct' | '50pct'
   durationSec: 60,      // 30 | 60 | 120
   riskCapPct: 75,       // Step 88: 40 (Conservative) | 75 (Balanced) | 100 (Full)
+  stopLossPct: 15,      // Step 94: 0 (Off) | 15 (-15%) | 25 (-25%)
+  takeProfitPct: 25,    // Step 94: 0 (Off) | 25 (+25%) | 50 (+50%)
   totalRealizedPnl: 0,
   totalDividends: 0,
   grossWins: 0,
@@ -6209,6 +6302,8 @@ const TradeDeskSystem = {
       if (typeof d.sizeMode === 'string') this.sizeMode = d.sizeMode;
       if (Number.isFinite(d.durationSec)) this.durationSec = d.durationSec;
       if (Number.isFinite(d.riskCapPct) && [40, 75, 100].includes(d.riskCapPct)) this.riskCapPct = d.riskCapPct;
+      if (Number.isFinite(d.stopLossPct) && [0, 15, 25].includes(d.stopLossPct)) this.stopLossPct = d.stopLossPct;
+      if (Number.isFinite(d.takeProfitPct) && [0, 25, 50].includes(d.takeProfitPct)) this.takeProfitPct = d.takeProfitPct;
       if (Number.isFinite(d.totalRealizedPnl)) this.totalRealizedPnl = d.totalRealizedPnl;
       if (Number.isFinite(d.totalDividends)) this.totalDividends = Math.max(0, d.totalDividends);
       if (Number.isFinite(d.grossWins)) this.grossWins = Math.max(0, d.grossWins);
@@ -6237,6 +6332,8 @@ const TradeDeskSystem = {
         sizeMode: this.sizeMode,
         durationSec: this.durationSec,
         riskCapPct: this.riskCapPct,
+        stopLossPct: this.stopLossPct,
+        takeProfitPct: this.takeProfitPct,
         totalRealizedPnl: this.totalRealizedPnl,
         totalDividends: this.totalDividends,
         grossWins: this.grossWins,
@@ -6256,6 +6353,8 @@ const TradeDeskSystem = {
     this.totalDividends = 0;
     this.divTimer = 0;
     this.riskCapPct = 75;
+    this.stopLossPct = 15;
+    this.takeProfitPct = 25;
     this.grossWins = 0;
     this.grossLosses = 0;
     this.totalFees = 0;
@@ -6364,22 +6463,25 @@ const TradeDeskSystem = {
       timeLeft: this.durationSec,
       duration: this.durationSec,
       edgeMult,
+      slPct: this.stopLossPct || 0,
+      tpPct: this.takeProfitPct || 0,
       regimeAtOpen: reg.short || 'STEADY'
     };
     this.positions.unshift(pos);
+    const brkTxt = (pos.slPct || pos.tpPct) ? ` • ${pos.slPct ? `SL -${pos.slPct}%` : 'SL Off'}/${pos.tpPct ? `TP +${pos.tpPct}%` : 'TP Off'}` : '';
     if (typeof PortfolioLedger !== 'undefined') {
       PortfolioLedger.record({
         cat: 'TRADE', asset: 'USD', delta: -size,
         balBefore: cashBefore, balAfter: RoadmapSystem.netWorth, fee: 0,
-        note: `OPEN ${side} ${pos.sym} (${shares} sh @ $${pos.entry.toFixed(2)} • Collateral Locked)`
+        note: `OPEN ${side} ${pos.sym} (${shares} sh @ $${pos.entry.toFixed(2)}${brkTxt} • Collateral Locked)`
       });
     }
     this.save();
     RoadmapSystem.syncUI();
     if (typeof SoundFX !== 'undefined') SoundFX.trade();
     if (typeof MarketEventSystem !== 'undefined') MarketEventSystem.recordAction('hq_action');
-    QuantHQSystem.setFeedback('ok', `📈 OPENED ${side} ${pos.sym} (${shares} sh • $${size.toLocaleString()} @ $${pos.entry.toFixed(2)} • ${pos.duration}s • 5 bps fee $${estFee.toLocaleString()})`);
-    showToast(`📈 ${side} ${pos.sym} OPENED — $${size.toLocaleString()} (${pos.duration}s)`);
+    QuantHQSystem.setFeedback('ok', `📈 OPENED ${side} ${pos.sym} (${shares} sh • $${size.toLocaleString()} @ $${pos.entry.toFixed(2)} • ${pos.duration}s${brkTxt} • 5 bps fee $${estFee.toLocaleString()})`);
+    showToast(`📈 ${side} ${pos.sym} OPENED — $${size.toLocaleString()} (${pos.duration}s${brkTxt})`);
     QuantHQSystem.renderModal();
   },
 
@@ -6417,12 +6519,16 @@ const TradeDeskSystem = {
       if (pnl >= 0) SoundFX.trade();
       else SoundFX.tone(240, 175, 0.22, 'sawtooth', 0.05);
     }
-    const tag = reason === 'TIMER' ? '⏱️ AUTO-SETTLED' : '✅ CLOSED';
+    const tag = reason === 'TAKE_PROFIT' ? '🎯 TAKE-PROFIT HIT'
+      : reason === 'STOP_LOSS' ? '🛡️ STOP-LOSS TRIGGERED'
+      : reason === 'TIMER' ? '⏱️ AUTO-SETTLED' : '✅ CLOSED';
     const msg = `${tag} ${pos.side} ${pos.sym}: Net ${sign}$${pnl.toLocaleString()} (${sign}${pct.toFixed(2)}%, Fee $${fee}) → Returned $${returned.toLocaleString()}!`;
     QuantHQSystem.setFeedback(pnl >= 0 ? 'ok' : 'warn', msg);
     showToast(msg);
-    if (pnl >= 10000 && typeof CompanionSystem !== 'undefined') {
-      CompanionSystem.announce('HQ', `Desk Alpha Realized! Closed ${pos.side} ${pos.sym} for Net +$${pnl.toLocaleString()} (+${pct.toFixed(2)}%). NLV: $${PortfolioLedger.getNetLiqValue().toLocaleString()}.`, 'emerald', false, pnl >= 100000 ? 'high' : 'medium');
+    if ((reason === 'TAKE_PROFIT' || reason === 'STOP_LOSS' || pnl >= 10000) && typeof CompanionSystem !== 'undefined') {
+      const col = pnl >= 0 ? 'emerald' : 'amber';
+      const sev = (reason === 'TAKE_PROFIT' || pnl >= 100000) ? 'high' : 'medium';
+      CompanionSystem.announce('HQ', `${tag}! ${pos.side} ${pos.sym} settled for Net ${sign}$${pnl.toLocaleString()} (${sign}${pct.toFixed(2)}%). NLV: $${PortfolioLedger.getNetLiqValue().toLocaleString()}.`, col, false, sev);
     }
     if (hqModal && hqModal.classList.contains('open')) QuantHQSystem.renderModal();
   },
@@ -6457,6 +6563,15 @@ const TradeDeskSystem = {
         q.series.push(q.price);
         if (q.series.length > 22) q.series.shift();
       }
+      // Step 94: Automated Stop-Loss & Take-Profit Bracket Triggers!
+      const bracketHits = [];
+      for (const p of this.positions) {
+        if (!(p.slPct > 0) && !(p.tpPct > 0)) continue;
+        const { pct } = this.calcPositionPnl(p);
+        if (p.slPct > 0 && pct <= -p.slPct) bracketHits.push([p.id, 'STOP_LOSS']);
+        else if (p.tpPct > 0 && pct >= p.tpPct) bracketHits.push([p.id, 'TAKE_PROFIT']);
+      }
+      for (const [bid, breason] of bracketHits) this.closePosition(bid, breason);
       if (hqModal && hqModal.classList.contains('open') && QuantHQSystem.tab === 'trade') {
         this.syncLiveUI();
       }
@@ -6675,6 +6790,20 @@ const TradeDeskSystem = {
             ).join('')}
           </div>
         </div>
+        <div class="td-row">
+          <div class="td-pills">
+            <span style="font-family:monospace; font-size:9.5px; color:#fca5a5; align-self:center; margin-right:3px;">🛡️ STOP-LOSS:</span>
+            ${[[0,'Off'],[15,'-15%'],[25,'-25%']].map(([sl, lbl]) =>
+              `<button class="td-pill td-sl ${this.stopLossPct === sl ? 'active' : ''}" data-sl="${sl}">${lbl}</button>`
+            ).join('')}
+          </div>
+          <div class="td-pills">
+            <span style="font-family:monospace; font-size:9.5px; color:#86efac; align-self:center; margin-right:3px;">🎯 TAKE-PROFIT:</span>
+            ${[[0,'Off'],[25,'+25%'],[50,'+50%']].map(([tp, lbl]) =>
+              `<button class="td-pill td-tp ${this.takeProfitPct === tp ? 'active' : ''}" data-tp="${tp}">${lbl}</button>`
+            ).join('')}
+          </div>
+        </div>
         <div class="td-exec-row">
           <button id="td-open-long" class="td-btn-long">▲ OPEN LONG ${selAsset.sym} ($${orderSize.toLocaleString()})</button>
           <button id="td-open-short" class="td-btn-short">▼ OPEN SHORT ${selAsset.sym} ($${orderSize.toLocaleString()})</button>
@@ -6700,7 +6829,7 @@ const TradeDeskSystem = {
                   Size $${p.size.toLocaleString()} • <span id="td-pm-${p.id}">$${p.entry.toFixed(2)} → $${mark.toFixed(2)}</span>
                 </div>
                 <div style="font-family:monospace; font-size:9.5px; color:#94a3b8;">
-                  Regime: ${p.regimeAtOpen} • Edge ${p.edgeMult.toFixed(2)}× • Auto-settles in <b id="td-pt-${p.id}" style="color:#f5c841;">${Math.ceil(p.timeLeft)}s</b>
+                  Regime: ${p.regimeAtOpen} • Edge ${p.edgeMult.toFixed(2)}×${p.slPct ? ` • <span style="color:#fca5a5;">SL -${p.slPct}%</span>` : ''}${p.tpPct ? ` • <span style="color:#86efac;">TP +${p.tpPct}%</span>` : ''} • Auto-settles in <b id="td-pt-${p.id}" style="color:#f5c841;">${Math.ceil(p.timeLeft)}s</b>
                 </div>
               </div>
               <div id="td-pp-${p.id}" style="font-family:monospace; font-size:12.5px; font-weight:900; color:${pnl >= 0 ? '#00e676' : '#ff5252'}; text-align:right;">
@@ -6732,6 +6861,8 @@ const TradeDeskSystem = {
     body.querySelectorAll('.td-sz').forEach(b => b.onclick = () => { this.sizeMode = b.dataset.sz; this.save(); QuantHQSystem.renderModal(); });
     body.querySelectorAll('.td-dur').forEach(b => b.onclick = () => { this.durationSec = parseInt(b.dataset.dur, 10); this.save(); QuantHQSystem.renderModal(); });
     body.querySelectorAll('.td-cap').forEach(b => b.onclick = () => { this.riskCapPct = parseInt(b.dataset.cap, 10); this.save(); QuantHQSystem.renderModal(); });
+    body.querySelectorAll('.td-sl').forEach(b => b.onclick = () => { this.stopLossPct = parseInt(b.dataset.sl, 10); this.save(); QuantHQSystem.renderModal(); });
+    body.querySelectorAll('.td-tp').forEach(b => b.onclick = () => { this.takeProfitPct = parseInt(b.dataset.tp, 10); this.save(); QuantHQSystem.renderModal(); });
     const lBtn = document.getElementById('td-open-long'); if (lBtn) lBtn.onclick = () => this.openPosition('LONG');
     const sBtn = document.getElementById('td-open-short'); if (sBtn) sBtn.onclick = () => this.openPosition('SHORT');
     const caBtn = document.getElementById('td-close-all'); if (caBtn) caBtn.onclick = () => this.closeAllPositions();
@@ -7089,8 +7220,9 @@ const SUBWAY_DESTINATIONS = [
   { id: 'fulton',  spot: 'fultonInt',  icon: '🏛️', name: 'Fulton Center Oculus Hub', tag: 'OCULUS CONCOURSE',  sub: '12-ribbed glass oculus dome, OMNY kiosks & North subway hub', color: '#38bdf8' },
   { id: 'harbor',  spot: 'harbor',     icon: '🚤', name: 'Battery Park Harbor & Pier', tag: 'RHIB • FISHING',  sub: 'Harbor RHIB Speedboat, Waterfront Minicopter & Cargo Ship dock', color: '#00f2fe' },
   { id: 'qihq',    spot: 'qiHQ',       icon: '💻', name: 'QuantInvests.com HQ',       tag: '2F TRADING & LAB',sub: '2-Story HQ Trading Floor, 18-Part AI Hardware Lab & Live Trade Desk', color: '#00e676' },
-  { id: 'fed',     spot: 'fedVault',   icon: '🏦', name: 'Federal Reserve Vault',     tag: 'TIER 3 VAULT',    sub: '33 Liberty St Red Keycard Sovereign Gold Vault & Fortress Compound', color: '#f5c841' },
-  { id: 'dumbo',   spot: 'dumbo',      icon: '🌉', name: 'Brooklyn DUMBO Plaza',      tag: 'EAST RIVER EXP',  sub: 'Cross East River to Brooklyn Empire Stores, Clocktower & Bonus GPU', color: '#fb923c' }
+  { id: 'fed',     spot: 'fedVault',    icon: '🏦', name: 'Federal Reserve Vault',     tag: 'TIER 3 VAULT',    sub: '33 Liberty St Red Keycard Sovereign Gold Vault & Fortress Compound', color: '#f5c841' },
+  { id: 'dumbo',   spot: 'dumbo',       icon: '🌉', name: 'Brooklyn DUMBO Plaza',      tag: 'EAST RIVER EXP',  sub: 'Cross East River to Brooklyn Empire Stores, Clocktower & Bonus GPU', color: '#fb923c' },
+  { id: 'cpark',   spot: 'centralPark', icon: '🌳', name: 'Central Park (59th St / Mall)', tag: 'SAFE SANCTUARY', sub: 'American Elm Mall, Gapstow Stone Bridge, Bethesda Fountain & Bow Bridge', color: '#4ade80' }
 ];
 
 const SubwayPicker = {
@@ -10702,6 +10834,538 @@ function toggleQIIQModal(force, tab) {
   if (typeof QIIQSystem !== 'undefined') QIIQSystem.toggle(force, tab);
 }
 QIIQSystem.init();
+
+// =========================================================================
+// STEP 97: WALL STREET SAFE LOCK-PICKING MINI-GAME (STARTER SEED CAPITAL HEIST)
+// Interactive 3-tumbler brass combination dial across 4 Wall Street safes:
+//   1. 40 Broad St Apt 4B Hidden Wall Safe    (Tier 1 • +$5K AUM, +45 Scrap, +1 Fuse)
+//   2. Café Bellini Syndicate Armored Safe    (Tier 2 • +$12.5K AUM, +90 Scrap, Green Card / Tech)
+//   3. NYPD 1st Precinct Evidence Safe        (Tier 3 • +$18K AUM, +130 Scrap, Blue Card / Heavy Fuse)
+//   4. NYSE 11 Wall Sub-Cellar Master Safe    (Tier 4 • +$25K AUM, +200 Scrap, Red Card / GPU+Tech)
+// Every payout is recorded directly into PortfolioLedger preserving 4/4 invariants!
+// =========================================================================
+const WALLST_SAFES = [
+  {
+    id: 'apt4b_wall', tier: 1, name: '40 Broad St Apt 4B Hidden Wall Safe', short: '40 BROAD WALL SAFE',
+    loc: '40 Broad St • Apt 4B South Wall', x: 10.55, y: 14.0, z: 95.44, tagY: 16.22, range: 3.6,
+    tolerance: 5.0, firstCash: 5000, repeatCash: 2000, firstScrap: 45, repeatScrap: 20,
+    bonusKind: 'fuse', bonusLabel: '+1 Electric Fuse', cooldownSec: 180
+  },
+  {
+    id: 'bellini_syndicate', tier: 2, name: 'Café Bellini Syndicate Armored Safe', short: 'SYNDICATE ARMORED SAFE',
+    loc: 'Café Bellini • Back-Room Lounge', x: -42.6, y: 0.40, z: 48.2, tagY: 2.55, range: 3.8,
+    tolerance: 4.0, firstCash: 12500, repeatCash: 4500, firstScrap: 90, repeatScrap: 35,
+    bonusKind: 'green', bonusLabel: 'Green Keycard (or +1 Tech)', cooldownSec: 240
+  },
+  {
+    id: 'nypd_evidence', tier: 3, name: 'NYPD 1st Precinct Evidence Safe', short: 'NYPD EVIDENCE SAFE',
+    loc: 'NYPD 1st Precinct • NW Lobby', x: -41.4, y: 0.50, z: 79.5, tagY: 2.52, range: 3.8,
+    tolerance: 3.2, firstCash: 18000, repeatCash: 6500, firstScrap: 130, repeatScrap: 45,
+    bonusKind: 'blue', bonusLabel: 'Blue Keycard (or +1 Heavy Fuse)', cooldownSec: 300
+  },
+  {
+    id: 'nyse_subcellar', tier: 4, name: 'NYSE 11 Wall Sub-Cellar Master Safe', short: 'NYSE SUB-CELLAR SAFE',
+    loc: 'B2 Sewer • NYSE 11 Wall Sub-Cellar', x: 15.8, y: -10.0, z: -10.1, tagY: -7.85, range: 3.8,
+    tolerance: 2.6, firstCash: 25000, repeatCash: 9000, firstScrap: 200, repeatScrap: 65,
+    bonusKind: 'red', bonusLabel: 'Red Keycard (or +1 GPU & +1 Tech)', cooldownSec: 360
+  }
+];
+
+const safeModal = document.getElementById('safe-modal');
+const SafeLockSystem = {
+  open: false,
+  activeSafe: null,
+  dial: 0,           // 0..99.99 continuous
+  lastTickInt: 0,
+  tumblers: [24, 67, 13],
+  tumblerDirs: ['CW', 'CCW', 'CW'],
+  stage: 0,          // 0, 1, 2 (3 = unlocked!)
+  pins: 3,
+  maxPins: 3,
+  tension: 0,        // 0..100
+  cracked: {},       // { safeId: count }
+  cooldowns: {},     // { safeId: remainingSec }
+  jamTimers: {},     // { safeId: remainingSec }
+  totalCashStolen: 0,
+  unlockFlash: 0,
+  keysHeld: { left: false, right: false, shift: false },
+  dragging: false,
+  dragLastAngle: 0,
+  _bound: false,
+
+  fmtTime(sec) {
+    const s = Math.max(0, Math.ceil(sec));
+    const m = Math.floor(s / 60), r = s % 60;
+    return `${m}:${r < 10 ? '0' : ''}${r}`;
+  },
+  wrapDist(a, b) {
+    const d = Math.abs(((a - b) % 100 + 100) % 100);
+    return Math.min(d, 100 - d);
+  },
+  getWarmth() {
+    if (!this.activeSafe || this.stage >= 3) return 1.0;
+    const tgt = this.tumblers[this.stage];
+    const tol = this.activeSafe.tolerance;
+    const d = this.wrapDist(this.dial, tgt);
+    if (d <= tol) return 1.0;
+    if (d <= tol * 2.6) return 0.55 + 0.42 * (1 - (d - tol) / Math.max(0.1, tol * 1.6));
+    if (d <= 20) return 0.14 + 0.40 * (1 - (d - tol * 2.6) / Math.max(1, 20 - tol * 2.6));
+    return 0.06;
+  },
+  getUniqueCrackedCount() {
+    return WALLST_SAFES.filter(s => (this.cracked[s.id] || 0) > 0).length;
+  },
+  exportSave() {
+    return {
+      cracked: { ...this.cracked },
+      cooldowns: { ...this.cooldowns },
+      jamTimers: { ...this.jamTimers },
+      totalCashStolen: Math.round(this.totalCashStolen || 0)
+    };
+  },
+  importSave(d) {
+    if (!d || typeof d !== 'object') return;
+    this.cracked = d.cracked && typeof d.cracked === 'object' ? { ...d.cracked } : {};
+    this.cooldowns = d.cooldowns && typeof d.cooldowns === 'object' ? { ...d.cooldowns } : {};
+    this.jamTimers = d.jamTimers && typeof d.jamTimers === 'object' ? { ...d.jamTimers } : {};
+    this.totalCashStolen = Number.isFinite(d.totalCashStolen) ? Math.max(0, d.totalCashStolen) : 0;
+  },
+  reset() {
+    this.cracked = {};
+    this.cooldowns = {};
+    this.jamTimers = {};
+    this.totalCashStolen = 0;
+    this.close();
+  },
+  generateCombo() {
+    const pick = () => Math.floor(Math.random() * 92) + 4;
+    const a = pick();
+    let b = pick();
+    while (this.wrapDist(a, b) < 18) b = pick();
+    let c = pick();
+    while (this.wrapDist(b, c) < 18) c = pick();
+    return [a, b, c];
+  },
+  openSafe(safeId) {
+    const sf = WALLST_SAFES.find(s => s.id === safeId);
+    if (!sf) return;
+    const jam = Math.ceil(this.jamTimers[sf.id] || 0);
+    if (jam > 0) {
+      if (typeof SoundFX !== 'undefined' && SoundFX.lockScrape) SoundFX.lockScrape();
+      showToast(`🔐 ${sf.short} TAMPER LOCKED — Wait ${jam}s before re-picking!`);
+      return;
+    }
+    const cd = Math.ceil(this.cooldowns[sf.id] || 0);
+    if (cd > 0) {
+      showToast(`🔐 ${sf.short} ALREADY CRACKED — Cash stash refills in ${this.fmtTime(cd)}!`);
+      return;
+    }
+    this.activeSafe = sf;
+    this.dial = Math.floor(Math.random() * 100);
+    this.lastTickInt = Math.floor(this.dial);
+    this.tumblers = this.generateCombo();
+    this.stage = 0;
+    this.pins = this.maxPins;
+    this.tension = 0;
+    this.unlockFlash = 0;
+    this.keysHeld = { left: false, right: false, shift: false };
+    this.open = true;
+    closeAllModals('safe');
+    clearHeldKeys();
+    if (safeModal) safeModal.classList.add('open');
+    this.bindUI();
+    this.setStatus(`Tumbler 1 (CW ↻): Sweep the brass dial slowly, watch the Acoustic Stethoscope peak, then press [SPACE]!`);
+    this.renderUI();
+    this.drawDial();
+  },
+  close() {
+    this.open = false;
+    this.keysHeld = { left: false, right: false, shift: false };
+    this.dragging = false;
+    if (safeModal) safeModal.classList.remove('open');
+  },
+  setStatus(msg, color = '#fde68a') {
+    const el = document.getElementById('safe-status-bar');
+    if (el) { el.textContent = msg; el.style.color = color; }
+  },
+  rotateDial(delta) {
+    if (!this.open || !this.activeSafe || this.stage >= 3) return;
+    this.dial = ((this.dial + delta) % 100 + 100) % 100;
+    const curInt = Math.floor(this.dial);
+    if (curInt !== this.lastTickInt) {
+      this.lastTickInt = curInt;
+      const w = this.getWarmth();
+      if (typeof SoundFX !== 'undefined' && SoundFX.lockTick) SoundFX.lockTick(w);
+    }
+    this.renderMeters();
+    this.drawDial();
+  },
+  buyEmergencyPin() {
+    if (!this.open || !this.activeSafe || this.stage >= 3) return;
+    if (this.pins >= this.maxPins) {
+      this.setStatus('You already have a full set of 3 Bobby Pins!', '#7dd3fc');
+      return;
+    }
+    if ((player.scrap || 0) < 15) {
+      this.setStatus('Need 15 Scrap to craft an emergency spare Bobby Pin.', '#fca5a5');
+      return;
+    }
+    const scrapBefore = Math.round(player.scrap || 0);
+    player.scrap -= 15;
+    if (typeof PortfolioLedger !== 'undefined') {
+      PortfolioLedger.record({ cat: 'SCRAP', asset: 'SCRAP', delta: -15, balBefore: scrapBefore, balAfter: Math.round(player.scrap), note: 'Crafted Emergency Lock-Pick Bobby Pin' });
+    }
+    this.pins = Math.min(this.maxPins, this.pins + 1);
+    this.tension = Math.max(0, this.tension - 20);
+    if (typeof MonumentSystem !== 'undefined') MonumentSystem.syncUI();
+    if (typeof SoundFX !== 'undefined') SoundFX.pickup();
+    this.setStatus(`🧷 Crafted spare Bobby Pin (-15 Scrap) — ${this.pins}/${this.maxPins} Pins ready!`, '#86efac');
+    this.renderUI();
+  },
+  testTumbler() {
+    if (!this.open || !this.activeSafe || this.stage >= 3) return;
+    const sf = this.activeSafe;
+    const tgt = this.tumblers[this.stage];
+    const d = this.wrapDist(this.dial, tgt);
+    if (d <= sf.tolerance) {
+      // SUCCESS! Tumbler engages!
+      this.stage++;
+      this.tension = Math.max(0, this.tension - 26);
+      if (this.stage >= 3) {
+        this.completeHeist();
+      } else {
+        if (typeof SoundFX !== 'undefined' && SoundFX.lockClick) SoundFX.lockClick();
+        const dir = this.tumblerDirs[this.stage];
+        this.setStatus(`✓ TUMBLER ${this.stage} ENGAGED! Now rotate ${dir === 'CCW' ? 'CCW ↺' : 'CW ↻'} to locate Tumbler ${this.stage + 1}...`, '#86efac');
+        this.renderUI();
+        this.drawDial();
+      }
+      return;
+    }
+    // MISS! Tension spikes based on distance
+    const penalty = d <= sf.tolerance * 2.5 ? 26 : 38;
+    this.tension = Math.min(100, this.tension + penalty);
+    if (this.tension >= 100) {
+      this.pins--;
+      this.tension = 0;
+      if (typeof SoundFX !== 'undefined' && SoundFX.lockBreak) SoundFX.lockBreak();
+      if (this.pins <= 0) {
+        this.jamTimers[sf.id] = 25;
+        this.setStatus(`💥 ALL BOBBY PINS SNAPPED! ${sf.short} tamper-locked for 25s.`, '#fca5a5');
+        showToast(`💥 Lock-pick snapped! ${sf.short} tamper-locked for 25s.`);
+        this.renderUI();
+        setTimeout(() => { if (this.open && this.activeSafe && this.activeSafe.id === sf.id && this.pins <= 0) this.close(); }, 1100);
+        return;
+      }
+      this.setStatus(`💥 BOBBY PIN SNAPPED! (${this.pins}/${this.maxPins} Pins left) — Tension reset. Listen closer to the stethoscope!`, '#fca5a5');
+      this.renderUI();
+      this.drawDial();
+      return;
+    }
+    if (typeof SoundFX !== 'undefined' && SoundFX.lockScrape) SoundFX.lockScrape();
+    const diffSigned = ((tgt - this.dial + 150) % 100) - 50;
+    const hint = d <= 14
+      ? (diffSigned > 0 ? 'Almost there — nudge slightly CW ↻!' : 'Almost there — nudge slightly CCW ↺!')
+      : 'Cold metal bind — sweep further around the dial!';
+    this.setStatus(`⚠ Pin slipped (+${penalty}% tension) — ${hint}`, '#fdba74');
+    this.renderUI();
+    this.drawDial();
+  },
+  completeHeist() {
+    const sf = this.activeSafe;
+    if (!sf) return;
+    const firstTime = !(this.cracked[sf.id] > 0);
+    this.cracked[sf.id] = (this.cracked[sf.id] || 0) + 1;
+    this.cooldowns[sf.id] = sf.cooldownSec;
+    this.unlockFlash = 1.6;
+    if (typeof SoundFX !== 'undefined' && SoundFX.safeUnlock) SoundFX.safeUnlock();
+
+    const mult = (typeof MarketEventSystem !== 'undefined' && MarketEventSystem.getCashMult) ? MarketEventSystem.getCashMult() : 1;
+    const cashGain = Math.round((firstTime ? sf.firstCash : sf.repeatCash) * mult);
+    const scrapGain = firstTime ? sf.firstScrap : sf.repeatScrap;
+    this.totalCashStolen += cashGain;
+
+    // Credit AUM & Scrap with exact PortfolioLedger double-entry logging (4/4 invariants!)
+    const cashBefore = Math.round((typeof RoadmapSystem !== 'undefined' ? RoadmapSystem.netWorth : 0) || 0);
+    const scrapBefore = Math.round((typeof player !== 'undefined' ? player.scrap : 0) || 0);
+    if (typeof RoadmapSystem !== 'undefined') RoadmapSystem.netWorth += cashGain;
+    if (typeof player !== 'undefined') player.scrap += scrapGain;
+    if (typeof PortfolioLedger !== 'undefined') {
+      PortfolioLedger.record({
+        cat: 'AUM', asset: 'USD', delta: cashGain,
+        balBefore: cashBefore, balAfter: Math.round(RoadmapSystem.netWorth),
+        note: `Safe Cracked: ${sf.short} (${firstTime ? 'Seed Heist' : 'Refill Stash'})`
+      });
+      PortfolioLedger.record({
+        cat: 'SCRAP', asset: 'SCRAP', delta: scrapGain,
+        balBefore: scrapBefore, balAfter: Math.round(player.scrap),
+        note: `Safe Salvage: ${sf.short}`
+      });
+    }
+
+    // Bonus Keycard / Supply Drop on first crack!
+    let bonusTxt = '';
+    const ms = typeof MonumentSystem !== 'undefined' ? MonumentSystem : null;
+    if (firstTime && ms) {
+      if (sf.bonusKind === 'fuse') {
+        ms.inv.fuses = (ms.inv.fuses || 0) + 1;
+        bonusTxt = ' + 1 Electric Fuse';
+      } else if (sf.bonusKind === 'green') {
+        if (!ms.inv.green) { ms.inv.green = true; bonusTxt = ' + GREEN KEYCARD'; }
+        else { ms.inv.tech = (ms.inv.tech || 0) + 1; bonusTxt = ' + 1 Tech Trash'; }
+      } else if (sf.bonusKind === 'blue') {
+        if (!ms.inv.blue) { ms.inv.blue = true; bonusTxt = ' + BLUE KEYCARD'; }
+        else { ms.inv.heavyFuses = (ms.inv.heavyFuses || 0) + 1; bonusTxt = ' + 1 Heavy Fuse'; }
+      } else if (sf.bonusKind === 'red') {
+        if (!ms.inv.red) { ms.inv.red = true; bonusTxt = ' + RED KEYCARD'; }
+        else { ms.inv.gpu = (ms.inv.gpu || 0) + 1; ms.inv.tech = (ms.inv.tech || 0) + 1; bonusTxt = ' + 1 GPU & +1 Tech'; }
+      }
+      ms.syncUI();
+    }
+    if (typeof RoadmapSystem !== 'undefined') RoadmapSystem.syncUI();
+    if (typeof SaveSystem !== 'undefined') SaveSystem.save();
+
+    const msg = `🔓 CRACKED ${sf.short}! +$${cashGain.toLocaleString()} AUM • +${scrapGain} Scrap${bonusTxt}`;
+    this.setStatus(msg + ' — Ledger verified (4/4 invariants)!', '#4ade80');
+    showToast(msg);
+    if (typeof CompanionSystem !== 'undefined' && CompanionSystem.announce) {
+      CompanionSystem.announce(`Wall Street Safe Cracked: ${sf.name}! Credited +$${cashGain.toLocaleString()} starter seed AUM & +${scrapGain} Scrap${bonusTxt} to PortfolioLedger.`, 'high', 'SAFE HEIST');
+    }
+    this.renderUI();
+    this.drawDial();
+  },
+  tick(dt) {
+    // Tick down safe cooldowns & tamper lockouts in real time
+    for (const sf of WALLST_SAFES) {
+      if ((this.cooldowns[sf.id] || 0) > 0) this.cooldowns[sf.id] = Math.max(0, this.cooldowns[sf.id] - dt);
+      if ((this.jamTimers[sf.id] || 0) > 0) this.jamTimers[sf.id] = Math.max(0, this.jamTimers[sf.id] - dt);
+    }
+    if (!this.open || !this.activeSafe) return;
+    if (this.unlockFlash > 0) {
+      this.unlockFlash = Math.max(0, this.unlockFlash - dt);
+      this.drawDial();
+    }
+    // Smooth held-key dial rotation (Shift = fine-tune 9/sec, normal = 26/sec)
+    const dir = (this.keysHeld.right ? 1 : 0) - (this.keysHeld.left ? 1 : 0);
+    if (dir !== 0 && this.stage < 3) {
+      const spd = this.keysHeld.shift ? 9.0 : 26.0;
+      this.rotateDial(dir * spd * dt);
+    }
+  },
+  renderMeters() {
+    const w = this.getWarmth();
+    const sigFill = document.getElementById('safe-signal-fill');
+    const sigTxt = document.getElementById('safe-signal-txt');
+    const readout = document.getElementById('safe-dial-readout');
+    if (readout) readout.textContent = String(Math.floor(this.dial)).padStart(2, '0');
+    if (sigFill) {
+      const pct = Math.round(w * 100);
+      sigFill.style.width = `${pct}%`;
+      sigFill.style.background = w >= 0.99
+        ? 'linear-gradient(90deg, #22c55e, #facc15)'
+        : (w >= 0.55 ? 'linear-gradient(90deg, #f59e0b, #fbbf24)' : 'linear-gradient(90deg, #334155, #38bdf8)');
+    }
+    if (sigTxt) {
+      if (this.stage >= 3) sigTxt.textContent = '🔓 VAULT BOLTS RETRACTED — SEED CAPITAL SECURED!';
+      else if (w >= 0.99) sigTxt.textContent = '🎯 SWEET SPOT CLICK! Press [SPACE] NOW to engage tumbler!';
+      else if (w >= 0.55) sigTxt.textContent = '🔥 HOT — Deep brass resonance! Hold [Shift] to fine-tune...';
+      else if (w >= 0.20) sigTxt.textContent = '🌡️ WARMER — Acoustic tick shifting closer to notch...';
+      else sigTxt.textContent = '🎧 Listening... sweep the dial to locate the tumbler notch.';
+    }
+    const tenFill = document.getElementById('safe-tension-fill');
+    const tenTxt = document.getElementById('safe-tension-txt');
+    const pinsLbl = document.getElementById('safe-pins-lbl');
+    if (tenFill) tenFill.style.width = `${Math.round(this.tension)}%`;
+    if (tenTxt) tenTxt.textContent = `Tension: ${Math.round(this.tension)}% (${this.tension >= 70 ? 'CRITICAL!' : this.tension >= 40 ? 'Tight' : 'Safe'})`;
+    if (pinsLbl) pinsLbl.textContent = `${this.pins} / ${this.maxPins} PINS`;
+  },
+  renderUI() {
+    const sf = this.activeSafe;
+    if (!sf) return;
+    const titleEl = document.getElementById('safe-title');
+    const subEl = document.getElementById('safe-sub');
+    const progEl = document.getElementById('safe-progress-pill');
+    if (titleEl) titleEl.textContent = sf.name.toUpperCase();
+    if (subEl) subEl.textContent = `Tier ${sf.tier} Safe • ${sf.loc} • Tolerance ±${sf.tolerance} • 3 Tumblers`;
+    if (progEl) progEl.textContent = `SAFES CRACKED: ${this.getUniqueCrackedCount()}/${WALLST_SAFES.length} • $${Math.round(this.totalCashStolen).toLocaleString()} HEISTED`;
+
+    const tumbEl = document.getElementById('safe-tumblers');
+    if (tumbEl) {
+      tumbEl.innerHTML = [0, 1, 2].map(i => {
+        const isSet = i < this.stage;
+        const isAct = i === this.stage && this.stage < 3;
+        const dir = this.tumblerDirs[i] === 'CCW' ? 'CCW ↺' : 'CW ↻';
+        return `<div class="safe-tumb ${isSet ? 'set' : ''} ${isAct ? 'active' : ''}">
+          <div class="safe-tumb-lbl">TUMBLER ${i + 1} (${dir})</div>
+          <div class="safe-tumb-val">${isSet ? `✓ ${String(this.tumblers[i]).padStart(2, '0')}` : (isAct ? 'PICKING...' : 'LOCKED')}</div>
+        </div>`;
+      }).join('');
+    }
+
+    const firstTime = !(this.cracked[sf.id] > 0);
+    const cashVal = firstTime ? sf.firstCash : sf.repeatCash;
+    const scrapVal = firstTime ? sf.firstScrap : sf.repeatScrap;
+    const lootEl = document.getElementById('safe-loot-preview');
+    if (lootEl) {
+      lootEl.innerHTML = `
+        <span class="safe-loot-chip">+$${cashVal.toLocaleString()} SEED AUM</span>
+        <span class="safe-loot-chip gold">+${scrapVal} SCRAP</span>
+        ${firstTime ? `<span class="safe-loot-chip cyan">🎁 ${sf.bonusLabel}</span>` : `<span class="safe-loot-chip cyan">♻️ Refill Stash</span>`}
+      `;
+    }
+
+    const listEl = document.getElementById('safe-targets-list');
+    if (listEl) {
+      listEl.innerHTML = WALLST_SAFES.map(item => {
+        const cnt = this.cracked[item.id] || 0;
+        const cd = Math.ceil(this.cooldowns[item.id] || 0);
+        const cur = item.id === sf.id;
+        const badge = cd > 0 ? `<span style="color:#94a3b8;">⏳ ${this.fmtTime(cd)}</span>` : (cnt > 0 ? `<span style="color:#4ade80;">✓ CRACKED (x${cnt})</span>` : `<span style="color:#fde68a;">+$${(item.firstCash / 1000).toFixed(item.firstCash % 1000 ? 1 : 0)}K</span>`);
+        return `<div class="safe-target-row ${cur ? 'current' : ''} ${cnt > 0 ? 'cracked' : ''}">
+          <span><b>T${item.tier}</b> ${item.short}</span>
+          ${badge}
+        </div>`;
+      }).join('');
+    }
+
+    const testBtn = document.getElementById('safe-test-btn');
+    if (testBtn) {
+      testBtn.disabled = this.stage >= 3 || this.pins <= 0;
+      testBtn.textContent = this.stage >= 3 ? '🔓 VAULT OPEN!' : '🔧 ENGAGE PIN [SPACE]';
+    }
+    this.renderMeters();
+  },
+  drawDial() {
+    const cv = document.getElementById('safe-dial-canvas');
+    if (!cv) return;
+    const ctx = cv.getContext('2d');
+    const W = cv.width, H = cv.height, cx = W * 0.5, cy = H * 0.5;
+    ctx.clearRect(0, 0, W, H);
+
+    // Outer cast-steel bevel bezel
+    const bezelG = ctx.createRadialGradient(cx - 24, cy - 28, 30, cx, cy, 142);
+    bezelG.addColorStop(0, '#334155');
+    bezelG.addColorStop(0.75, '#111827');
+    bezelG.addColorStop(1, '#030712');
+    ctx.beginPath(); ctx.arc(cx, cy, 142, 0, Math.PI * 2); ctx.fillStyle = bezelG; ctx.fill();
+    ctx.lineWidth = 3; ctx.strokeStyle = this.stage >= 3 ? '#22c55e' : '#b45309'; ctx.stroke();
+
+    // Acoustic stethoscope glow ring reacting to proximity warmth!
+    const warmth = this.getWarmth();
+    ctx.beginPath(); ctx.arc(cx, cy, 130, 0, Math.PI * 2);
+    ctx.lineWidth = 5;
+    ctx.strokeStyle = this.stage >= 3
+      ? 'rgba(34, 197, 94, 0.92)'
+      : (warmth >= 0.99 ? 'rgba(74, 222, 128, 0.95)' : `rgba(234, 179, 8, ${(0.14 + warmth * 0.72).toFixed(2)})`);
+    ctx.stroke();
+
+    // Rotating brushed-brass combination dial face
+    const rotRad = -(this.dial / 100) * Math.PI * 2;
+    ctx.save();
+    ctx.translate(cx, cy);
+    ctx.rotate(rotRad);
+
+    const dialG = ctx.createRadialGradient(-18, -22, 12, 0, 0, 120);
+    dialG.addColorStop(0, '#5a4522');
+    dialG.addColorStop(0.45, '#2b2416');
+    dialG.addColorStop(0.85, '#17130c');
+    dialG.addColorStop(1, '#0c0a07');
+    ctx.beginPath(); ctx.arc(0, 0, 120, 0, Math.PI * 2); ctx.fillStyle = dialG; ctx.fill();
+    ctx.lineWidth = 2; ctx.strokeStyle = '#d4af37'; ctx.stroke();
+
+    // 100 etched graduation ticks & 0..90 numbers
+    for (let i = 0; i < 100; i++) {
+      const a = (i / 100) * Math.PI * 2 - Math.PI * 0.5;
+      const major = i % 10 === 0, med = i % 5 === 0;
+      const r0 = major ? 96 : (med ? 103 : 109), r1 = 117;
+      ctx.beginPath();
+      ctx.moveTo(Math.cos(a) * r0, Math.sin(a) * r0);
+      ctx.lineTo(Math.cos(a) * r1, Math.sin(a) * r1);
+      ctx.lineWidth = major ? 2.4 : (med ? 1.5 : 0.9);
+      ctx.strokeStyle = major ? '#fef08a' : (med ? '#d4af37' : 'rgba(212,175,55,0.45)');
+      ctx.stroke();
+      if (major) {
+        ctx.save();
+        ctx.rotate(a + Math.PI * 0.5);
+        ctx.fillStyle = '#fef3c7';
+        ctx.font = 'bold 12px monospace';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(String(i), 0, -82);
+        ctx.restore();
+      }
+    }
+
+    // Inner brass 4-spoke grip hub
+    for (let s = 0; s < 4; s++) {
+      const a = (s / 4) * Math.PI * 2 + 0.4;
+      ctx.beginPath();
+      ctx.moveTo(Math.cos(a) * 34, Math.sin(a) * 34);
+      ctx.lineTo(Math.cos(a) * 64, Math.sin(a) * 64);
+      ctx.lineWidth = 6; ctx.strokeStyle = '#b48a2c'; ctx.stroke();
+    }
+    ctx.beginPath(); ctx.arc(0, 0, 56, 0, Math.PI * 2);
+    ctx.lineWidth = 2; ctx.strokeStyle = 'rgba(234, 179, 8, 0.55)'; ctx.stroke();
+    ctx.restore();
+
+    // Fixed crimson-gold top index marker needle at 12 o'clock
+    ctx.beginPath();
+    ctx.moveTo(cx, 6); ctx.lineTo(cx - 8, 24); ctx.lineTo(cx + 8, 24); ctx.closePath();
+    ctx.fillStyle = warmth >= 0.99 || this.stage >= 3 ? '#4ade80' : '#ef4444';
+    ctx.fill();
+    ctx.lineWidth = 1.5; ctx.strokeStyle = '#fef08a'; ctx.stroke();
+  },
+  bindUI() {
+    if (this._bound) return;
+    this._bound = true;
+    const closeBtn = document.getElementById('safe-close');
+    if (closeBtn) closeBtn.onclick = () => this.close();
+    if (safeModal) safeModal.onclick = e => { if (e.target === safeModal) this.close(); };
+    const ccwBtn = document.getElementById('safe-ccw-btn');
+    const cwBtn = document.getElementById('safe-cw-btn');
+    const testBtn = document.getElementById('safe-test-btn');
+    const pinBtn = document.getElementById('safe-buy-pin');
+    if (ccwBtn) ccwBtn.onclick = () => this.rotateDial(-1);
+    if (cwBtn) cwBtn.onclick = () => this.rotateDial(1);
+    if (testBtn) testBtn.onclick = () => this.testTumbler();
+    if (pinBtn) pinBtn.onclick = () => this.buyEmergencyPin();
+
+    const cv = document.getElementById('safe-dial-canvas');
+    if (cv) {
+      const getAng = ev => {
+        const r = cv.getBoundingClientRect();
+        return Math.atan2(ev.clientY - (r.top + r.height * 0.5), ev.clientX - (r.left + r.width * 0.5));
+      };
+      cv.addEventListener('pointerdown', ev => {
+        if (!this.open || this.stage >= 3) return;
+        this.dragging = true;
+        this.dragLastAngle = getAng(ev);
+        try { cv.setPointerCapture(ev.pointerId); } catch (_) {}
+      });
+      cv.addEventListener('pointermove', ev => {
+        if (!this.dragging || !this.open) return;
+        const a = getAng(ev);
+        let da = a - this.dragLastAngle;
+        if (da > Math.PI) da -= Math.PI * 2;
+        if (da < -Math.PI) da += Math.PI * 2;
+        this.dragLastAngle = a;
+        this.rotateDial((-da / (Math.PI * 2)) * 100);
+      });
+      const stopDrag = () => { this.dragging = false; };
+      cv.addEventListener('pointerup', stopDrag);
+      cv.addEventListener('pointercancel', stopDrag);
+      cv.addEventListener('wheel', ev => {
+        if (!this.open || this.stage >= 3) return;
+        ev.preventDefault();
+        this.rotateDial(ev.deltaY > 0 ? 1 : -1);
+      }, { passive: false });
+    }
+  }
+};
+function toggleSafeModal(force) {
+  if (typeof SafeLockSystem === 'undefined') return;
+  if (force === false || (force === undefined && SafeLockSystem.open)) SafeLockSystem.close();
+}
 
 
 

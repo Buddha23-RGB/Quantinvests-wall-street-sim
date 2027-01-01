@@ -190,6 +190,24 @@ const SoundFX = {
   emp() { this.tone(680, 55, 0.38, 'sawtooth', 0.085); this.tone(240, 42, 0.42, 'sine', 0.09, 0.04); },
   heal() { this.tone(392, 523, 0.14, 'sine', 0.065); this.tone(523, 659, 0.18, 'sine', 0.065, 0.10); },
   trade() { this.tone(880, 1175, 0.07, 'sine', 0.032); },
+  // Step 89: Authentic NYSE Cast-Bronze Opening Bell (gavel tap + 4 metallic brass bell strikes & shimmer)
+  openingBell() {
+    // Crisp ceremonial rosewood gavel tap on sounding block
+    this.tone(240, 92, 0.07, 'triangle', 0.11, 0.00);
+    this.tone(185, 76, 0.06, 'sine',     0.08, 0.11);
+    // 4 rapid metallic cast-bronze strikes with authentic inharmonic bell partials
+    const strikes = [0.20, 0.44, 0.68, 0.94];
+    strikes.forEach((d, idx) => {
+      const tail = idx === strikes.length - 1 ? 1.85 : 0.65;
+      const amp  = idx === strikes.length - 1 ? 1.15 : 0.92;
+      this.tone(523.25, 521.5, tail,        'sine',     0.12 * amp, d);       // Hum fundamental
+      this.tone(1046.5, 1044.0, tail * 0.9, 'triangle', 0.13 * amp, d);       // Prime strike tone
+      this.tone(1244.5, 1242.0, tail * 0.7, 'sine',     0.075 * amp, d);      // Minor-third bell partial
+      this.tone(1568.0, 1565.0, tail * 0.6, 'sine',     0.068 * amp, d);      // Fifth partial
+      this.tone(2093.0, 2088.0, tail * 0.5, 'sine',     0.052 * amp, d);      // Nominal octave shimmer
+      this.tone(3136.0, 3110.0, 0.24,       'triangle', 0.038 * amp, d);      // Clapper metallic ping
+    });
+  },
   subwayChime() { this.tone(587, 587, 0.14, 'sine', 0.045); this.tone(440, 440, 0.18, 'sine', 0.045, 0.14); },
   marketBull() { this.tone(523, 523, 0.11, 'triangle', 0.06); this.tone(659, 659, 0.11, 'triangle', 0.06, 0.09); this.tone(784, 1046, 0.18, 'sine', 0.065, 0.18); },
   marketCrash() { this.tone(440, 293, 0.16, 'sawtooth', 0.065); this.tone(330, 185, 0.24, 'sawtooth', 0.07, 0.14); },
@@ -209,6 +227,47 @@ const SoundFX = {
   refuel() { this.tone(220, 310, 0.10, 'sine', 0.055); this.tone(260, 370, 0.11, 'sine', 0.055, 0.11); this.tone(320, 440, 0.12, 'triangle', 0.055, 0.22); },
   castSplash() { this.tone(480, 140, 0.14, 'sine', 0.055); this.tone(260, 95, 0.18, 'triangle', 0.048, 0.08); },
   fishBite() { this.tone(520, 780, 0.09, 'triangle', 0.065); this.tone(780, 1040, 0.11, 'sine', 0.06, 0.09); },
+  // Step 95: Bethesda Fountain Wishing-Coin Toss (silver coin ping + water plop + serene harp arpeggio!)
+  fountainWish() {
+    this.tone(2480, 2240, 0.12, 'sine',     0.07, 0.00);
+    this.tone(420,  140,  0.14, 'sine',     0.065, 0.16);
+    this.tone(523.3, 523.3, 0.22, 'triangle', 0.065, 0.28);
+    this.tone(659.3, 659.3, 0.24, 'triangle', 0.065, 0.38);
+    this.tone(784.0, 784.0, 0.26, 'sine',     0.070, 0.48);
+    this.tone(1046.5, 1046.5, 0.42, 'sine',   0.075, 0.58);
+  },
+  // Step 97: Wall Street Safe Brass Combination Dial & Tumbler Lock-Picking Foley
+  lockTick(warmth = 0) {
+    // Crisp brass detent notch tick; subtly deeper/resonant as dial enters sweet spot!
+    const f0 = 1320 - warmth * 420;
+    this.tone(f0, f0 * 0.72, 0.024, 'triangle', 0.028 + warmth * 0.022, 0.0);
+    if (warmth > 0.65) this.tone(410, 310, 0.036, 'sine', 0.032 * warmth, 0.008);
+  },
+  lockClick() {
+    // Solid brass tumbler pin drop & engage clunk
+    this.tone(290, 145, 0.075, 'triangle', 0.095, 0.00);
+    this.tone(880, 1320, 0.095, 'sine',    0.075, 0.03);
+    this.tone(1760, 1760, 0.11, 'sine',    0.045, 0.06);
+  },
+  lockScrape() {
+    // Tense steel bobby-pin bind & slip
+    this.tone(520, 260, 0.09, 'sawtooth', 0.055, 0.00);
+    this.tone(310, 180, 0.10, 'square',   0.035, 0.04);
+  },
+  lockBreak() {
+    // Metallic bobby-pin snap!
+    this.tone(1680, 420, 0.08, 'sawtooth', 0.09, 0.00);
+    this.tone(220,  90,  0.16, 'triangle', 0.085, 0.03);
+  },
+  safeUnlock() {
+    // Heavy vault deadbolt throw + triumphant brass heist chord!
+    this.tone(145, 68,  0.18, 'triangle', 0.11, 0.00);
+    this.tone(190, 92,  0.16, 'sawtooth', 0.07, 0.12);
+    this.tone(523.3, 523.3, 0.18, 'triangle', 0.075, 0.24);
+    this.tone(659.3, 659.3, 0.18, 'triangle', 0.075, 0.34);
+    this.tone(784.0, 784.0, 0.22, 'sine',     0.080, 0.44);
+    this.tone(1046.5, 1046.5, 0.40, 'sine',   0.090, 0.54);
+  },
   voiceCadence(pitch = 1.0) {
     const f = 190 * Math.max(0.65, Math.min(1.4, pitch));
     this.tone(f, f * 1.12, 0.07, 'triangle', 0.045, 0.0);
@@ -389,6 +448,7 @@ const FS_SRC = `
   varying vec3 vWorldPos; varying vec3 vNorm; varying vec2 vUV; varying vec3 vCol; varying float vEmissive;
   void main() {
     vec4 tex = texture2D(uTex, vUV);
+    if (uAlpha > 0.99 && tex.a < 0.35) discard;
     vec3 base = tex.rgb * vCol;
     vec3 n = normalize(vNorm);
 
@@ -506,11 +566,16 @@ const FS_SRC = `
       float qiDist = length(vWorldPos.xz - vec2(40.0, 46.0));
       vec3 qiGlow = vec3(0.0, 0.38, 0.45) * exp(-qiDist * 0.055) * (0.22 + uNightFactor * 0.82 + max(0.0, uWeatherWet) * 0.35) * (1.0 - isUnderground);
 
-      // Warm crimson-amber neon & patio spill outside Café Bellini (SW corner of Broad & Wall)
+      // Warm crimson-amber neon & patio spill outside Café Bellini (SW corner of Broad & Wall) + Bishop's-Crook Bull Lamp
       float cafeDist = length(vWorldPos.xz - vec2(-23.0, 56.0));
-      vec3 cafeGlow = vec3(0.48, 0.22, 0.10) * exp(-cafeDist * 0.065) * (0.28 + uNightFactor * 0.78 + max(0.0, uWeatherWet) * 0.30) * (1.0 - isUnderground);
+      vec3 cafeGlow = vec3(0.62, 0.24, 0.10) * exp(-cafeDist * 0.058) * (0.34 + uNightFactor * 0.88 + max(0.0, uWeatherWet) * 0.42) * (1.0 - isUnderground);
+      float bullLampDist = length(vWorldPos.xz - vec2(-43.2, 134.0));
+      vec3 bullLampGlow = vec3(0.54, 0.38, 0.18) * exp(-bullLampDist * 0.075) * (0.28 + uNightFactor * 0.90 + max(0.0, uWeatherWet) * 0.40) * (1.0 - isUnderground);
+      // Step 93 (Nano Banana 3 Wall St Noir): Warm Art-Deco architectural crown floodlighting on tall spires at dusk/night/rain!
+      float spireMask = smoothstep(46.0, 76.0, vWorldPos.y) * wallMask * (1.0 - isUnderground) * (1.0 - inAnyInt);
+      vec3 spireFlood = vec3(0.46, 0.35, 0.20) * spireMask * (uNightFactor * 0.72 + max(0.0, uWeatherWet) * 0.36);
 
-      // Step 53 + Nano Banana Optimization: Wet-asphalt specular sheen, neon/streetlamp puddle reflections & winter snow dusting
+      // Step 53 + 93 (Nano Banana 3 Noir): Wet-asphalt/cobble specular sheen, vivid neon/café/streetlamp puddle mirrors & winter snow dusting
       float isRoadY = step(-0.15, vWorldPos.y) * step(vWorldPos.y, 0.14);
       float isBridgeY = step(14.5, vWorldPos.y) * step(vWorldPos.y, 16.8) * step(140.0, vWorldPos.x);
       float isRoadSurf = max(isRoadY, isBridgeY) * step(0.92, n.y) * (1.0 - isUnderground) * (1.0 - inAnyInt);
@@ -520,13 +585,13 @@ const FS_SRC = `
       float darkSurf = 1.0 - smoothstep(0.48, 0.85, (base.r + base.g + base.b) * 0.333);
       float rainBoost = max(0.0, uWeatherWet);
       float snowAmt = max(0.0, -uWeatherWet);
-      float wetMask = isRoadSurf * (0.24 + 0.76 * puddle + rainBoost * 0.55) * (0.38 + 0.62 * darkSurf);
-      float roadFres = pow(1.0 - ndv, 3.2);
+      float wetMask = isRoadSurf * (0.26 + 0.74 * puddle + rainBoost * 0.62) * (0.38 + 0.62 * darkSurf);
+      float roadFres = pow(1.0 - ndv, 3.0);
       float sunAlign = pow(max(dot(reflect(-viewDir, n), uSunDir), 0.0), 3.0);
       vec3 roadReflCol = mix(uFogCol * 0.95, uSunGlowCol, 0.22 + 0.62 * sunAlign * (1.0 - uNightFactor * 0.68));
-      vec3 neonPuddleRefl = (lampPool * 1.35 + qiGlow * 2.15 + cafeGlow * 1.55) * (0.35 + 0.65 * puddle) * (0.35 + rainBoost * 0.95);
-      float roadSpec = pow(max(dot(n, halfV), 0.0), mix(36.0, 96.0, puddle)) * (0.42 + 0.38 * puddle + rainBoost * 0.48) * (1.0 - uNightFactor * 0.30);
-      vec3 wetRoadGlow = ((roadReflCol + neonPuddleRefl) * roadFres * (0.34 + 0.36 * puddle + rainBoost * 0.50) + neonPuddleRefl * 0.24 + uSunCol * roadSpec) * wetMask;
+      vec3 neonPuddleRefl = (lampPool * 1.65 + qiGlow * 2.25 + cafeGlow * 2.35 + bullLampGlow * 1.85) * (0.38 + 0.62 * puddle) * (0.42 + rainBoost * 1.15);
+      float roadSpec = pow(max(dot(n, halfV), 0.0), mix(36.0, 96.0, puddle)) * (0.42 + 0.38 * puddle + rainBoost * 0.55) * (1.0 - uNightFactor * 0.28);
+      vec3 wetRoadGlow = ((roadReflCol + neonPuddleRefl) * roadFres * (0.36 + 0.38 * puddle + rainBoost * 0.56) + neonPuddleRefl * 0.30 + uSunCol * roadSpec) * wetMask;
       // Optional Winter Snow dusting on upward-facing outdoor surfaces (streets, roofs, sidewalks & bridges)
       float snowCover = snowAmt * step(0.76, n.y) * (1.0 - isUnderground) * (1.0 - inAnyInt) * (0.42 + 0.38 * puddle);
       base = mix(base, vec3(0.88, 0.93, 0.99), clamp(snowCover, 0.0, 0.76));
@@ -534,7 +599,7 @@ const FS_SRC = `
       vec3 sunTerm = uSunCol * ndl * (1.0 - isUnderground * 0.90);
       float qRimBoost = max(0.0, uQiiqPulse - 1.0);
       vec3 qiiqFresnel = vec3(0.10, 0.88, 1.0) * fres * qRimBoost * 0.85;
-      lit = base * (ambient * (1.0 - isUnderground * 0.62) + sunTerm + intFill + subFill + sewerFill + lampPool + qiGlow + cafeGlow)
+      lit = base * (ambient * (1.0 - isUnderground * 0.62) + sunTerm + intFill + subFill + sewerFill + lampPool + qiGlow + cafeGlow + bullLampGlow + spireFlood)
           + uSunCol * (spec * (1.0 - isUnderground) + glassSpec)
           + glassRefl + wetRoadGlow + qiFloorRefl + qiiqFresnel
           + mix(uSkyCol, uSunGlowCol, 0.42) * rim * 0.44
@@ -1409,23 +1474,38 @@ function buildTextures() {
     x.fillRect(248, 0, 5, 512); x.fillRect(259, 0, 5, 512);
     out.asphalt=makeTex(c);
   }
-  // QuantInvests.com Official Brand Billboard (#070B14 Void + #00F2FE Electric Cyan + #D4AF37 Gold)
+  // QuantInvests.com Official Brand Billboard (1024x512 — #070B14 Void + #00F2FE Electric Cyan + #D4AF37 Gold)
   {
-    const c=document.createElement('canvas'); c.width=512; c.height=256; const x=c.getContext('2d');
-    x.fillStyle='#070b14'; x.fillRect(0,0,512,256);
-    x.strokeStyle='rgba(0,242,254,0.12)'; x.lineWidth=1;
-    for (let gx=0;gx<512;gx+=32) { x.beginPath(); x.moveTo(gx,0); x.lineTo(gx,256); x.stroke(); }
-    for (let gy=0;gy<256;gy+=32) { x.beginPath(); x.moveTo(0,gy); x.lineTo(512,gy); x.stroke(); }
-    x.strokeStyle='#00f2fe'; x.lineWidth=5; x.strokeRect(8,8,496,240);
-    x.strokeStyle='rgba(168,85,247,0.45)'; x.lineWidth=2; x.strokeRect(15,15,482,226);
-    const bars=[34,48,42,68,82,74,102,118,96,138,154,170];
-    bars.forEach((h,i)=>{ x.fillStyle=i%4===2?'rgba(255,23,68,0.28)':'rgba(0,230,118,0.22)'; x.fillRect(34+i*38,236-h,20,h); });
-    x.fillStyle='#00f2fe'; x.font='900 48px sans-serif'; x.textAlign='center';
-    x.fillText('QUANTINVESTS.COM', 256, 114);
-    x.fillStyle='#f8fafc'; x.font='700 20px sans-serif';
-    x.fillText('NEURAL CORE & SIGNAL ROUTING PIPELINE', 256, 158);
-    x.fillStyle='#d4af37'; x.font='700 13px monospace';
-    x.fillText('TACTICAL COMMAND HQ  •  2D FLOW  •  3D BRAIN SPACE', 256, 204);
+    const c=document.createElement('canvas'); c.width=1024; c.height=512; const x=c.getContext('2d');
+    const bg=x.createLinearGradient(0,0,0,512);
+    bg.addColorStop(0,'#060b16'); bg.addColorStop(0.55,'#091426'); bg.addColorStop(1,'#050912');
+    x.fillStyle=bg; x.fillRect(0,0,1024,512);
+    x.strokeStyle='rgba(0,242,254,0.10)'; x.lineWidth=1.5;
+    for (let gx=0;gx<1024;gx+=48) { x.beginPath(); x.moveTo(gx,0); x.lineTo(gx,512); x.stroke(); }
+    for (let gy=0;gy<512;gy+=48) { x.beginPath(); x.moveTo(0,gy); x.lineTo(1024,gy); x.stroke(); }
+    // Subtle background candlestick bars along bottom third
+    const bars=[64,92,80,126,154,136,188,214,176,246,272,304];
+    bars.forEach((h,i)=>{ x.fillStyle=i%4===2?'rgba(255,23,68,0.22)':'rgba(0,230,118,0.18)'; x.fillRect(68+i*76,472-h,38,h); });
+    // Crisp double neon-cyan & gold-violet perimeter frame
+    x.strokeStyle='#00f2fe'; x.lineWidth=9; x.strokeRect(18,18,988,476);
+    x.strokeStyle='rgba(212,175,55,0.65)'; x.lineWidth=3; x.strokeRect(32,32,960,448);
+    // Corner accent brackets
+    x.fillStyle='#d4af37';
+    for (const [bx,by] of [[32,32],[976,32],[32,464],[976,464]]) x.fillRect(bx,by,16,16);
+    // Main Brand Title with generous left/right margin & maxWidth guard (zero cut-off!)
+    x.textAlign='center'; x.textBaseline='middle';
+    x.shadowColor='rgba(0,242,254,0.45)'; x.shadowBlur=18;
+    x.fillStyle='#00f2fe'; x.font='900 78px sans-serif';
+    x.fillText('QUANTINVESTS.COM', 512, 188, 860);
+    x.shadowBlur=0;
+    // Gold divider rule
+    x.fillStyle='#d4af37'; x.fillRect(192, 250, 640, 4);
+    // Official Brand Slogan
+    x.fillStyle='#f8fafc'; x.font='800 38px sans-serif';
+    x.fillText('WHERE THE QUANT INVESTS FOR YOU', 512, 316, 860);
+    // Subtle tactical footer
+    x.fillStyle='#d4af37'; x.font='700 22px monospace';
+    x.fillText('WALL STREET HQ  •  AUTONOMOUS AI TRADING', 512, 398, 840);
     out.qiBrand=makeTex(c, true);
   }
   // QuantInvests Multi-Monitor Workstation Telemetry Texture (#070B14 + #00F2FE + #00E676 + #D4AF37)
@@ -1737,6 +1817,259 @@ function buildTextures() {
     x.stroke();
     out.nyseBoard = makeTex(c, true);
   }
+  // Step 89: Ceremonial NYSE Opening Bell Balcony Brass & Navy Plaque (512x128)
+  {
+    const c = document.createElement('canvas'); c.width = 512; c.height = 128; const x = c.getContext('2d');
+    const bg = x.createLinearGradient(0, 0, 0, 128);
+    bg.addColorStop(0, '#0a192f'); bg.addColorStop(0.5, '#0d223f'); bg.addColorStop(1, '#071224');
+    x.fillStyle = bg; x.fillRect(0, 0, 512, 128);
+    // Double brushed-brass perimeter border & corner rivets
+    x.strokeStyle = '#d4af37'; x.lineWidth = 6; x.strokeRect(5, 5, 502, 118);
+    x.strokeStyle = 'rgba(245, 208, 96, 0.55)'; x.lineWidth = 1.5; x.strokeRect(14, 14, 484, 100);
+    for (const [rx, ry] of [[24, 24], [488, 24], [24, 104], [488, 104]]) {
+      x.fillStyle = '#e5c158'; x.beginPath(); x.arc(rx, ry, 4.5, 0, Math.PI * 2); x.fill();
+      x.fillStyle = '#7c5d16'; x.beginPath(); x.arc(rx + 1, ry + 1, 2, 0, Math.PI * 2); x.fill();
+    }
+    x.textAlign = 'center'; x.textBaseline = 'middle';
+    x.fillStyle = '#93c5fd'; x.font = '700 13px monospace';
+    x.fillText('EST. 1792  •  11 WALL STREET  •  NEW YORK', 256, 32);
+    x.fillStyle = '#f8d568'; x.font = '900 28px Georgia, serif';
+    x.fillText('NEW YORK STOCK EXCHANGE', 256, 67);
+    x.fillStyle = '#e2e8f0'; x.font = '800 13px sans-serif';
+    x.fillText('THE OPENING BELL BALCONY', 256, 100);
+    out.nyseBellPlaque = makeTex(c, true);
+  }
+  // Sculpted Staten Island / NYC Harbor Ferry Nameboard (512x128)
+  {
+    const c = document.createElement('canvas'); c.width = 512; c.height = 128; const x = c.getContext('2d');
+    x.fillStyle = '#f4f6f8'; x.fillRect(0, 0, 512, 128);
+    x.fillStyle = '#e55b14'; x.fillRect(0, 0, 512, 16); x.fillRect(0, 112, 512, 16);
+    x.fillStyle = '#0f2544'; x.fillRect(0, 16, 512, 4); x.fillRect(0, 108, 512, 4);
+    x.textAlign = 'center'; x.textBaseline = 'middle';
+    x.fillStyle = '#0f2544'; x.font = '900 32px sans-serif';
+    x.fillText('STATEN ISLAND FERRY', 256, 54, 464);
+    x.fillStyle = '#c2410c'; x.font = '800 16px monospace';
+    x.fillText('M/V NEW YORK  •  WHITEHALL TERMINAL', 256, 88, 460);
+    out.ferrySign = makeTex(c, true);
+  }
+  // Step 90: Fissured Manhattan London-Plane & Oak Tree Bark Texture (256x256)
+  {
+    const c = document.createElement('canvas'); c.width = 256; c.height = 256; const x = c.getContext('2d');
+    x.fillStyle = '#4a3b2c'; x.fillRect(0, 0, 256, 256);
+    const rng = mulberry32(904);
+    for (let i = 0; i < 160; i++) {
+      const bx = rng() * 256, bw = 2 + rng() * 7;
+      x.fillStyle = rng() > 0.45 ? 'rgba(32,23,16,0.52)' : 'rgba(104,88,68,0.34)';
+      x.fillRect(bx, 0, bw, 256);
+    }
+    // Exfoliating London-plane pale-olive bark plates & dark vertical bark fissures
+    for (let i = 0; i < 85; i++) {
+      const px = rng() * 256, py = rng() * 256, pw = 6 + rng() * 14, ph = 18 + rng() * 44;
+      x.fillStyle = rng() > 0.35 ? 'rgba(98,86,66,0.28)' : 'rgba(54,64,44,0.22)';
+      x.fillRect(px, py, pw, ph);
+    }
+    for (let i = 0; i < 42; i++) {
+      x.strokeStyle = 'rgba(20,14,10,0.62)'; x.lineWidth = 1.5 + rng() * 2.0;
+      x.beginPath();
+      let sx = rng() * 256;
+      x.moveTo(sx, 0);
+      for (let sy = 32; sy <= 256; sy += 32) { sx += (rng() - 0.5) * 8; x.lineTo(sx, sy); }
+      x.stroke();
+    }
+    out.treeBark = makeTex(c);
+  }
+  // Step 90: High-Detail RGBA Alpha-Cutout Leaf Sprig & Twig Cluster Texture (256x256)
+  {
+    const c = document.createElement('canvas'); c.width = 256; c.height = 256; const x = c.getContext('2d');
+    x.clearRect(0, 0, 256, 256);
+    const rng = mulberry32(919);
+    // Radiating dark woody branchlets & fine twigs from center
+    const twigAngles = [-2.55, -2.05, -1.55, -1.05, -0.55, 0.0, 0.55, 1.10, 1.65, 2.25, 2.80];
+    x.lineCap = 'round';
+    for (const ang of twigAngles) {
+      const len = 62 + rng() * 46;
+      const ex = 128 + Math.cos(ang) * len, ey = 128 + Math.sin(ang) * len;
+      x.strokeStyle = '#3b2b1d'; x.lineWidth = 3.2;
+      x.beginPath(); x.moveTo(128, 128); x.quadraticCurveTo(128 + Math.cos(ang + 0.18) * len * 0.5, 128 + Math.sin(ang + 0.18) * len * 0.5, ex, ey); x.stroke();
+    }
+    // Helper to paint an individual pointed elliptical leaf w/ center midrib vein
+    const drawLeaf = (lx, ly, len, wid, rot, fill, vein) => {
+      x.save(); x.translate(lx, ly); x.rotate(rot);
+      x.fillStyle = fill;
+      x.beginPath();
+      x.moveTo(-len * 0.52, 0);
+      x.quadraticCurveTo(-len * 0.08, -wid, len * 0.56, 0);
+      x.quadraticCurveTo(-len * 0.08,  wid, -len * 0.52, 0);
+      x.closePath(); x.fill();
+      x.strokeStyle = vein; x.lineWidth = 1.0;
+      x.beginPath(); x.moveTo(-len * 0.42, 0); x.lineTo(len * 0.44, 0); x.stroke();
+      x.restore();
+    };
+    const deepCols = ['#1e3818', '#24421c', '#294a1f', '#1c3316'];
+    const midCols  = ['#325924', '#3c6829', '#45732d', '#376123'];
+    const tipCols  = ['#548534', '#63943a', '#6fa140', '#7ca844'];
+    // Layer 1: Deep shaded interior leaves
+    for (let i = 0; i < 64; i++) {
+      const a = rng() * Math.PI * 2, r = Math.sqrt(rng()) * 78;
+      drawLeaf(128 + Math.cos(a) * r, 128 + Math.sin(a) * r, 22 + rng() * 16, 8 + rng() * 6, a + (rng() - 0.5) * 1.1, deepCols[i % deepCols.length], 'rgba(18,32,12,0.55)');
+    }
+    // Layer 2: Lush mid-canopy emerald/olive leaves
+    for (let i = 0; i < 72; i++) {
+      const a = rng() * Math.PI * 2, r = 18 + Math.sqrt(rng()) * 86;
+      drawLeaf(128 + Math.cos(a) * r, 128 + Math.sin(a) * r, 20 + rng() * 15, 7.5 + rng() * 5.5, a + (rng() - 0.5) * 0.9, midCols[i % midCols.length], 'rgba(110,155,70,0.42)');
+    }
+    // Layer 3: Sunlit outer tip leaves creating crisp serrated leafy edges with sky gaps!
+    for (let i = 0; i < 48; i++) {
+      const a = rng() * Math.PI * 2, r = 42 + rng() * 66;
+      drawLeaf(128 + Math.cos(a) * r, 128 + Math.sin(a) * r, 16 + rng() * 12, 6.0 + rng() * 4.5, a + (rng() - 0.5) * 0.75, tipCols[i % tipCols.length], 'rgba(165,205,105,0.48)');
+    }
+    out.leafBranch = makeTex(c, true);
+  }
+  // Step 96 (Rust Wilderness Central Park): Natural Mottled Olive-Moss Meadow Turf Texture (512x512)
+  {
+    const c = document.createElement('canvas'); c.width = 512; c.height = 512; const x = c.getContext('2d');
+    x.fillStyle = '#3f4a2a'; x.fillRect(0, 0, 512, 512);
+    const rng = mulberry32(9601);
+    // Broad organic soil, moss & dry-grass dapple blotches (anti-flat-slab!)
+    for (let i = 0; i < 240; i++) {
+      const bx = rng() * 512, by = rng() * 512, r = 14 + rng() * 44;
+      const roll = rng();
+      x.fillStyle = roll < 0.34 ? 'rgba(54,66,34,0.34)' : (roll < 0.68 ? 'rgba(78,86,44,0.28)' : 'rgba(72,62,42,0.26)');
+      x.beginPath(); x.arc(bx, by, r, 0, Math.PI * 2); x.fill();
+    }
+    // Fine woven grass blade micro-texture & tiny clover/wildflower flecks
+    for (let i = 0; i < 1800; i++) {
+      const gx = rng() * 512, gy = rng() * 512, gl = 4 + rng() * 7;
+      x.strokeStyle = rng() > 0.35 ? 'rgba(96,112,56,0.42)' : 'rgba(42,50,24,0.46)';
+      x.lineWidth = 1.2;
+      x.beginPath(); x.moveTo(gx, gy); x.lineTo(gx + (rng() - 0.5) * 4, gy - gl); x.stroke();
+    }
+    for (let i = 0; i < 95; i++) {
+      x.fillStyle = rng() > 0.3 ? 'rgba(218,214,178,0.45)' : 'rgba(176,120,76,0.40)';
+      x.fillRect(rng() * 512, rng() * 512, 2.2, 2.2);
+    }
+    out.parkGrass = makeTex(c);
+  }
+  // Step 96: Compacted Wilderness Dirt & Gravel Footpath Texture (256x256)
+  {
+    const c = document.createElement('canvas'); c.width = 256; c.height = 256; const x = c.getContext('2d');
+    x.fillStyle = '#736858'; x.fillRect(0, 0, 256, 256);
+    const rng = mulberry32(9602);
+    for (let i = 0; i < 180; i++) {
+      const rx = rng() * 256, ry = rng() * 256, r = 6 + rng() * 22;
+      x.fillStyle = rng() > 0.5 ? 'rgba(136,126,108,0.32)' : 'rgba(84,74,60,0.34)';
+      x.beginPath(); x.arc(rx, ry, r, 0, Math.PI * 2); x.fill();
+    }
+    for (let i = 0; i < 420; i++) {
+      x.fillStyle = rng() > 0.45 ? 'rgba(168,160,145,0.45)' : 'rgba(56,50,42,0.42)';
+      x.fillRect(rng() * 256, rng() * 256, 2 + rng() * 3, 1.5 + rng() * 2.5);
+    }
+    out.dirtTrail = makeTex(c);
+  }
+  // Step 96: Fractured Manhattan Schist & Mossy Cliff Granite Texture (256x256)
+  {
+    const c = document.createElement('canvas'); c.width = 256; c.height = 256; const x = c.getContext('2d');
+    x.fillStyle = '#585a5c'; x.fillRect(0, 0, 256, 256);
+    const rng = mulberry32(9603);
+    for (let i = 0; i < 95; i++) {
+      const y = rng() * 256, h = 4 + rng() * 16;
+      x.fillStyle = rng() > 0.45 ? 'rgba(116,118,120,0.28)' : 'rgba(42,45,48,0.38)';
+      x.fillRect(0, y, 256, h);
+    }
+    for (let i = 0; i < 65; i++) {
+      x.strokeStyle = 'rgba(28,30,32,0.58)'; x.lineWidth = 1.5 + rng() * 2;
+      const sx = rng() * 256, sy = rng() * 256;
+      x.beginPath(); x.moveTo(sx, sy); x.lineTo(sx + (rng() - 0.5) * 65, sy + (rng() - 0.5) * 35); x.stroke();
+    }
+    for (let i = 0; i < 40; i++) {
+      x.fillStyle = 'rgba(72,88,48,0.28)';
+      x.beginPath(); x.arc(rng() * 256, rng() * 256, 8 + rng() * 18, 0, Math.PI * 2); x.fill();
+    }
+    out.schistRock = makeTex(c);
+  }
+  // Step 96: RGBA Alpha-Cutout Evergreen Pine / Spruce Bough Texture (256x256)
+  {
+    const c = document.createElement('canvas'); c.width = 256; c.height = 256; const x = c.getContext('2d');
+    x.clearRect(0, 0, 256, 256);
+    const rng = mulberry32(9604);
+    // Central woody branch ribs fanning downward like real spruce fronds
+    const stems = [[-0.85, 88], [-0.45, 102], [0.0, 110], [0.45, 102], [0.85, 88]];
+    for (const [ang, len] of stems) {
+      const ex = 128 + Math.sin(ang) * len, ey = 28 + Math.cos(ang) * len * 1.65;
+      x.strokeStyle = '#382a1e'; x.lineWidth = 3.5;
+      x.beginPath(); x.moveTo(128, 22); x.lineTo(ex, ey); x.stroke();
+      // Dense radiating pine/spruce needle clusters along each stem
+      const steps = 24;
+      for (let s = 2; s <= steps; s++) {
+        const f = s / steps;
+        const bx = 128 + (ex - 128) * f, by = 22 + (ey - 22) * f;
+        const spread = (1.1 - f * 0.45) * 30;
+        for (const side of [-1, 1]) {
+          for (let n = 0; n < 3; n++) {
+            const na = ang + side * (0.55 + rng() * 0.65);
+            const nl = spread * (0.55 + rng() * 0.65);
+            x.strokeStyle = n === 0 ? '#182e1d' : (n === 1 ? '#254229' : '#355936');
+            x.lineWidth = 2.6 - n * 0.5;
+            x.beginPath(); x.moveTo(bx, by); x.lineTo(bx + Math.sin(na) * nl, by + Math.cos(na) * nl * 0.72); x.stroke();
+          }
+        }
+      }
+    }
+    out.pineBranch = makeTex(c, true);
+  }
+  // Step 96: RGBA Alpha-Cutout Tall Wild Meadow Grass & Wildflower Tuft Texture (256x256)
+  {
+    const c = document.createElement('canvas'); c.width = 256; c.height = 256; const x = c.getContext('2d');
+    x.clearRect(0, 0, 256, 256);
+    const rng = mulberry32(9605);
+    const grassCols = ['#3c4e24', '#4d602c', '#5e6f34', '#747f3d', '#8a8244'];
+    // 85 curved natural grass blades rising from bottom edge (y=252 -> y=28..140)
+    for (let i = 0; i < 85; i++) {
+      const bx = 18 + rng() * 220;
+      const h = 95 + rng() * 135;
+      const bend = (rng() - 0.5) * 72;
+      x.strokeStyle = grassCols[i % grassCols.length];
+      x.lineWidth = 2.6 + rng() * 2.4;
+      x.lineCap = 'round';
+      x.beginPath();
+      x.moveTo(bx, 254);
+      x.quadraticCurveTo(bx + bend * 0.45, 254 - h * 0.58, bx + bend, 254 - h);
+      x.stroke();
+    }
+    // Delicate meadow wildflowers (white daisies, wild crimson poppies & pale violet clover heads!)
+    const flowerCols = ['#f4f1dc', '#e8d882', '#c8422e', '#9c7eb8'];
+    for (let i = 0; i < 16; i++) {
+      const fx = 28 + rng() * 200, fy = 46 + rng() * 115;
+      x.fillStyle = flowerCols[i % flowerCols.length];
+      x.beginPath(); x.arc(fx, fy, 4.2 + rng() * 3.0, 0, Math.PI * 2); x.fill();
+    }
+    out.meadowGrass = makeTex(c, true);
+  }
+  // Step 96: RGBA Alpha-Cutout Shoreline Cattails & Marsh Reeds Texture (256x256)
+  {
+    const c = document.createElement('canvas'); c.width = 256; c.height = 256; const x = c.getContext('2d');
+    x.clearRect(0, 0, 256, 256);
+    const rng = mulberry32(9606);
+    // Tall slender lakeside reed blades
+    for (let i = 0; i < 42; i++) {
+      const bx = 24 + rng() * 208, h = 120 + rng() * 120, bend = (rng() - 0.5) * 58;
+      x.strokeStyle = i % 2 === 0 ? '#4e632b' : '#6b7a38';
+      x.lineWidth = 3.2 + rng() * 2.0;
+      x.beginPath(); x.moveTo(bx, 254); x.quadraticCurveTo(bx + bend * 0.4, 254 - h * 0.6, bx + bend, 254 - h); x.stroke();
+    }
+    // 7 iconic tall brown fuzzy cattail stalks & seed heads!
+    for (let i = 0; i < 7; i++) {
+      const sx = 34 + i * 31 + (rng() - 0.5) * 10;
+      const topY = 38 + rng() * 52;
+      const lean = (rng() - 0.5) * 18;
+      x.strokeStyle = '#627236'; x.lineWidth = 3.4;
+      x.beginPath(); x.moveTo(sx, 254); x.lineTo(sx + lean, topY); x.stroke();
+      // Fuzzy tan/velvet-brown cylindrical cattail head
+      x.strokeStyle = i % 2 === 0 ? '#6e4926' : '#a8844c'; x.lineWidth = 11.5; x.lineCap = 'round';
+      x.beginPath(); x.moveTo(sx + lean * 0.72, topY + 46); x.lineTo(sx + lean * 0.92, topY + 12); x.stroke();
+    }
+    out.cattails = makeTex(c, true);
+  }
   // Rich Wall Street Mahogany / Walnut Wood Paneling Texture (256x256)
   {
     const c=document.createElement('canvas'); c.width=256; c.height=256; const x=c.getContext('2d');
@@ -1876,28 +2209,87 @@ function buildTextures() {
     }
     out.cafeBrick = makeTex(c);
   }
-  // Classic Italian-American Crimson & Cream Striped Café Awning (256x256)
+  // Step 93 (Nano Banana 3 Noir): Deep Crimson Bistro Canvas Awning w/ Forest-Green Valance & Gold Piping (256x256)
   {
     const c = document.createElement('canvas'); c.width = 256; c.height = 256; const x = c.getContext('2d');
     for (let i = 0; i < 8; i++) {
-      x.fillStyle = i % 2 === 0 ? '#9e1b24' : '#f2e8d5';
-      x.fillRect(i * 32, 0, 32, 256);
+      x.fillStyle = i % 2 === 0 ? '#7c181d' : '#962228';
+      x.fillRect(i * 32, 0, 32, 224);
     }
-    x.fillStyle = '#d4af37'; x.fillRect(0, 232, 256, 8);
-    x.fillStyle = '#6b0f16'; x.fillRect(0, 240, 256, 16);
+    x.fillStyle = '#c89e3c'; x.fillRect(0, 220, 256, 6);
+    x.fillStyle = '#0f2e1f'; x.fillRect(0, 226, 256, 30);
+    x.fillStyle = '#c89e3c'; x.fillRect(0, 251, 256, 5);
     out.cafeAwning = makeTex(c);
   }
-  // Glowing Vintage Neon Marquee: CAFÉ BELLINI • ESPRESSO • BACK ROOM (512x128)
+  // Step 93 (Nano Banana 3 Noir): Deep Forest-Green Enameled Corner Fascia w/ Coral-Amber Neon CAFÉ BELLINI (512x128)
   {
     const c = document.createElement('canvas'); c.width = 512; c.height = 128; const x = c.getContext('2d');
-    x.fillStyle = '#14080a'; x.fillRect(0, 0, 512, 128);
-    x.strokeStyle = '#ff2a3c'; x.lineWidth = 6; x.strokeRect(7, 7, 498, 114);
-    x.strokeStyle = '#f5c841'; x.lineWidth = 2; x.strokeRect(14, 14, 484, 100);
-    x.fillStyle = '#fff1d6'; x.font = '900 44px Georgia, serif'; x.textAlign = 'center'; x.textBaseline = 'middle';
-    x.fillText('CAFÉ BELLINI', 256, 52);
-    x.fillStyle = '#ff4d5a'; x.font = '800 17px monospace';
-    x.fillText('ESPRESSO  •  CANNOLI  •  SYNDICATE LOUNGE', 256, 95);
+    const g = x.createLinearGradient(0, 0, 0, 128);
+    g.addColorStop(0, '#0a2216'); g.addColorStop(0.5, '#0f3020'); g.addColorStop(1, '#081b11');
+    x.fillStyle = g; x.fillRect(0, 0, 512, 128);
+    x.strokeStyle = '#c8a24a'; x.lineWidth = 4; x.strokeRect(5, 5, 502, 118);
+    x.strokeStyle = 'rgba(255, 118, 68, 0.45)'; x.lineWidth = 1.5; x.strokeRect(12, 12, 488, 104);
+    x.textAlign = 'center'; x.textBaseline = 'middle';
+    x.shadowColor = 'rgba(255, 92, 44, 0.85)'; x.shadowBlur = 14;
+    x.fillStyle = '#ff9860'; x.font = '900 44px Georgia, serif';
+    x.fillText('CAFÉ BELLINI', 256, 50, 456);
+    x.shadowBlur = 8;
+    x.fillStyle = '#ffd5a8'; x.font = '800 18px sans-serif';
+    x.fillText('WALL ST. GRILL & LOUNGE  •  ESPRESSO', 256, 94, 460);
+    x.shadowBlur = 0;
     out.cafeSign = makeTex(c, true);
+  }
+  // Step 93: Cantilevered Sidewalk Neon Blade Sign: WALL ST. GRILL & LOUNGE (256x128)
+  {
+    const c = document.createElement('canvas'); c.width = 256; c.height = 128; const x = c.getContext('2d');
+    x.fillStyle = '#28080b'; x.fillRect(0, 0, 256, 128);
+    x.strokeStyle = '#ff4838'; x.lineWidth = 7; x.strokeRect(6, 6, 244, 116);
+    x.strokeStyle = '#ffd1a6'; x.lineWidth = 2; x.strokeRect(14, 14, 228, 100);
+    x.textAlign = 'center'; x.textBaseline = 'middle';
+    x.shadowColor = 'rgba(255, 72, 44, 0.85)'; x.shadowBlur = 10;
+    x.fillStyle = '#fff1dc'; x.font = '900 32px sans-serif';
+    x.fillText('WALL ST.', 128, 46, 212);
+    x.fillStyle = '#ff9468'; x.font = '800 18px sans-serif';
+    x.fillText('GRILL & LOUNGE', 128, 86, 212);
+    x.shadowBlur = 0;
+    out.cafeBladeSign = makeTex(c, true);
+  }
+  // Step 93: Crisp Wall Street Architectural American Flag Texture (256x128)
+  {
+    const c = document.createElement('canvas'); c.width = 256; c.height = 128; const x = c.getContext('2d');
+    const sh = 128 / 13;
+    for (let i = 0; i < 13; i++) {
+      x.fillStyle = i % 2 === 0 ? '#9c1c26' : '#e8e2d6';
+      x.fillRect(0, i * sh, 256, sh + 0.5);
+    }
+    x.fillStyle = '#14284e'; x.fillRect(0, 0, 104, sh * 7);
+    x.fillStyle = '#f0ebe0';
+    for (let r = 0; r < 5; r++) {
+      for (let col = 0; col < 6; col++) {
+        x.beginPath(); x.arc(10 + col * 16 + (r % 2) * 4, 8 + r * 13, 2.1, 0, Math.PI * 2); x.fill();
+      }
+    }
+    // Subtle woven fabric vertical fold shading
+    for (let fx = 0; fx < 256; fx += 32) {
+      x.fillStyle = (fx % 64 === 0) ? 'rgba(0,0,0,0.12)' : 'rgba(255,255,255,0.06)';
+      x.fillRect(fx, 0, 16, 128);
+    }
+    out.usFlag = makeTex(c, true);
+  }
+  // Step 95: Central Park Loeb Boathouse Heritage Pavilion Signboard (512x128)
+  {
+    const c = document.createElement('canvas'); c.width = 512; c.height = 128; const x = c.getContext('2d');
+    const g = x.createLinearGradient(0, 0, 0, 128);
+    g.addColorStop(0, '#0c2718'); g.addColorStop(0.5, '#133a24'); g.addColorStop(1, '#0a1f13');
+    x.fillStyle = g; x.fillRect(0, 0, 512, 128);
+    x.strokeStyle = '#d4af37'; x.lineWidth = 5; x.strokeRect(5, 5, 502, 118);
+    x.strokeStyle = 'rgba(245, 224, 150, 0.45)'; x.lineWidth = 1.5; x.strokeRect(13, 13, 486, 102);
+    x.textAlign = 'center'; x.textBaseline = 'middle';
+    x.fillStyle = '#f8df86'; x.font = '900 34px Georgia, serif';
+    x.fillText('THE LOEB BOATHOUSE', 256, 48, 464);
+    x.fillStyle = '#e2f5e9'; x.font = '800 16px monospace';
+    x.fillText('CENTRAL PARK LAKE  •  ROWBOAT RENTALS [E]', 256, 92, 464);
+    out.boathouseSign = makeTex(c, true);
   }
   // Pre-War Luxury Financial District Residential Marquee Plaque: 40 BROAD STREET • RESIDENCES (512x128)
   {
@@ -2847,6 +3239,253 @@ function addLoftedSculpt(group, mat, rings, capStart = true, capEnd = true) {
   if (capEnd) emitCap(R - 1, 1);
 }
 
+// Step 89: Smooth-Lofted Animated Cast-Bronze NYSE Opening Bell + Articulated Clapper + Gavel + Chime Rings
+function drawOpeningBell(group, cx, pivotY, cz, swingRad = 0, clapperRad = 0, gavelDrop = 0, glowPulse = 0) {
+  const sinB = Math.sin(swingRad), cosB = Math.cos(swingRad);
+  const bellColTop = [0.76 + glowPulse * 0.14, 0.58 + glowPulse * 0.12, 0.20 + glowPulse * 0.08];
+  const bellColMid = [0.88 + glowPulse * 0.10, 0.70 + glowPulse * 0.10, 0.26 + glowPulse * 0.08];
+  const bellColRim = [0.96, 0.80, 0.34];
+  const bellEm = glowPulse * 0.38;
+
+  // Classic cast-bronze tulip bell profile (dy below pivotY, radius)
+  const profile = [
+    [0.05, 0.045, bellColTop, bellEm * 0.6],   // Crown lug
+    [0.10, 0.115, bellColTop, bellEm * 0.7],   // Upper shoulder
+    [0.16, 0.168, bellColMid, bellEm * 0.8],   // Shoulder bead
+    [0.24, 0.175, bellColTop, bellEm * 0.7],   // Sculpted waist top
+    [0.36, 0.198, bellColMid, bellEm * 0.85],  // Waist mid
+    [0.44, 0.224, bellColRim, bellEm * 0.95],  // Decorative double-band rib
+    [0.52, 0.262, bellColMid, bellEm * 0.9],   // Concave sound-bow transition
+    [0.60, 0.332, bellColRim, bellEm],         // Flared sound bow
+    [0.66, 0.392, bellColRim, bellEm],         // Outer lip flare
+    [0.69, 0.376, [0.58, 0.43, 0.14], bellEm * 0.4], // Thickened cast rim underside
+  ];
+  const M = 14;
+  const rings = profile.map(([dy, rad, col, em]) => {
+    // Rotate center & radial ring in Y-Z plane (bell swings toward/away from trading floor!)
+    const rcY = pivotY - dy * cosB;
+    const rcZ = cz + dy * sinB;
+    const pts = [];
+    for (let i = 0; i < M; i++) {
+      const a = (i / M) * Math.PI * 2;
+      const lx = Math.cos(a) * rad;
+      const lz = Math.sin(a) * rad;
+      pts.push([cx + lx, rcY + lz * sinB, rcZ + lz * cosB]);
+    }
+    return { center: [cx, rcY, rcZ], pts, col, em };
+  });
+  addLoftedSculpt(group, 'solid', rings, true, false);
+
+  // Brass clevis hanger block & pivot axle pins inside the arch yoke
+  addBox(group, 'solid', cx, pivotY + 0.02, cz, 0.16, 0.10, 0.12, [0.52, 0.39, 0.15]);
+  addLimbSegment(group, 'solid', [cx - 0.16, pivotY + 0.02, cz], [cx + 0.16, pivotY + 0.02, cz], 0.026, 0.026, 6, [0.78, 0.62, 0.24]);
+
+  // Articulated Hanging Brass Clapper Rod & Heavy Cast-Bronze Strike Ball
+  const cSin = Math.sin(clapperRad), cCos = Math.cos(clapperRad);
+  const cTop = [cx, pivotY - 0.10, cz];
+  const cEnd = [cx, pivotY - 0.67 * cCos, cz + 0.67 * cSin];
+  addLimbSegment(group, 'solid', cTop, cEnd, 0.018, 0.022, 6, [0.46, 0.34, 0.14]);
+  addEllipsoid(group, 'solid', cEnd[0], cEnd[1] - 0.02, cEnd[2], 0.072, 0.072, 0.072, 0, [0.95, 0.78, 0.30], 0.15 + glowPulse * 0.45, 8, 6);
+
+  // Animated Ceremonial Rosewood Gavel on Sounding Block (right of bell at cx+1.05, Z=cz+0.20)
+  const gx = cx + 1.05, gy = 8.66, gz = cz + 0.20;
+  const lift = Math.max(0, Math.min(1, gavelDrop));
+  const pitch = 0.06 + lift * 0.68;
+  const gTail = [gx + 0.28, gy + 0.05 + lift * 0.06, gz - 0.08];
+  const gHead = [gx - 0.02, gy + 0.07 + Math.sin(pitch) * 0.34, gz + 0.02];
+  addLimbSegment(group, 'solid', gTail, gHead, 0.018, 0.022, 6, [0.42, 0.21, 0.11]); // Turned rosewood handle
+  // Double-ferrule rosewood gavel head perpendicular to handle
+  addLimbSegment(group, 'solid', [gHead[0] - 0.02, gHead[1], gHead[2] - 0.11], [gHead[0] + 0.02, gHead[1], gHead[2] + 0.11], 0.048, 0.048, 8, [0.36, 0.16, 0.09]);
+  addLimbSegment(group, 'solid', [gHead[0] - 0.01, gHead[1], gHead[2] - 0.055], [gHead[0] + 0.01, gHead[1], gHead[2] + 0.055], 0.051, 0.051, 8, [0.88, 0.72, 0.26]); // Brass center band
+
+  // Ceremonial Crimson NYSE Push-Button glow pulse (left of bell at cx-0.88, Z=cz+0.18)
+  const bx = cx - 0.88, bz = cz + 0.18;
+  const btnPress = glowPulse > 0.65 ? 0.014 : 0;
+  addEllipsoid(group, 'solid', bx, 8.695 - btnPress, bz, 0.058, 0.032, 0.058, 0, [0.95, 0.16 + glowPulse * 0.24, 0.14], 0.45 + glowPulse * 0.55, 8, 5);
+
+  // Expanding Golden Acoustic Chime Rings when ringing!
+  if (glowPulse > 0.04) {
+    const waveR = 0.42 + (1.0 - glowPulse) * 1.15;
+    const waveY = pivotY - 0.62;
+    const wSegs = 16;
+    for (let i = 0; i < wSegs; i++) {
+      const a0 = (i / wSegs) * Math.PI * 2, a1 = ((i + 1) / wSegs) * Math.PI * 2;
+      addLimbSegment(group, 'solid',
+        [cx + Math.cos(a0) * waveR, waveY, cz + Math.sin(a0) * waveR],
+        [cx + Math.cos(a1) * waveR, waveY, cz + Math.sin(a1) * waveR],
+        0.012 * glowPulse, 0.012 * glowPulse, 4, [1.0, 0.86, 0.36], 0.98);
+    }
+  }
+}
+
+// Step 90: Alpha-Cutout 3D Foliage Card + Lush Leafy Manhattan Tree & Shrub Builders!
+function addLeafCard(group, cx, cy, cz, w, h, yaw, tilt, normVec, col) {
+  const arr = group.leafBranch || group.solid;
+  const hw = w * 0.5, hh = h * 0.5;
+  const cyw = Math.cos(yaw), syw = Math.sin(yaw);
+  const ct = Math.cos(tilt), st = Math.sin(tilt);
+  // Local quad corners (lx, ly, 0) tilted around X then rotated around Y
+  const xform = (lx, ly) => {
+    const y1 = ly * ct;
+    const z1 = ly * st;
+    return [cx + lx * cyw + z1 * syw, cy + y1, cz - lx * syw + z1 * cyw];
+  };
+  const p0 = xform(-hw, -hh), p1 = xform(hw, -hh), p2 = xform(hw, hh), p3 = xform(-hw, hh);
+  pushQ(arr, p0, p1, p2, p3, normVec, [0, 0], [1, 0], [1, 1], [0, 1], col, 0);
+}
+
+function addGreeneryShrub(group, cx, floorY, cz, radius = 0.85, height = 0.72, tint = [1.0, 1.0, 1.0], seed = 1) {
+  const rng = mulberry32(Math.floor(Math.abs(seed * 7919 + cx * 31 + cz * 17)) + 11);
+  const cy = floorY + height * 0.50;
+  for (let i = 0; i < 6; i++) {
+    const ang = (i / 6) * Math.PI + (rng() - 0.5) * 0.35;
+    const ox = (rng() - 0.5) * radius * 0.38, oz = (rng() - 0.5) * radius * 0.38;
+    const tilt = (i % 2 === 0 ? 0.24 : -0.32) + (rng() - 0.5) * 0.2;
+    const shade = 0.84 + rng() * 0.26;
+    const nLen = Math.hypot(ox, 0.75, oz) || 1;
+    addLeafCard(group, cx + ox, cy + (rng() - 0.4) * 0.12, cz + oz,
+      radius * (1.35 + rng() * 0.35), height * (1.10 + rng() * 0.25),
+      ang, tilt, [ox / nLen, 0.75 / nLen, oz / nLen],
+      [tint[0] * shade, tint[1] * shade, tint[2] * shade]);
+  }
+}
+
+function addLeafyTree(group, tx, floorY, tz, scale = 1.0, seed = 1, hasPit = true) {
+  const rng = mulberry32(Math.floor(Math.abs(seed * 104729 + tx * 41 + tz * 29)) + 7);
+  if (hasPit) {
+    // Granite tree-pit curb + dark mulch soil + wrought-iron NYC perimeter tree guard fence
+    addBox(group, 'solid', tx, floorY + 0.06, tz, 2.20, 0.20, 2.20, [0.68, 0.67, 0.64]);
+    addBox(group, 'solid', tx, floorY + 0.12, tz, 1.72, 0.12, 1.72, [0.20, 0.16, 0.12]);
+    for (const sgn of [-0.98, 0.98]) {
+      addBox(group, 'solid', tx, floorY + 0.48, tz + sgn, 2.02, 0.055, 0.055, [0.16, 0.18, 0.20]);
+      addBox(group, 'solid', tx + sgn, floorY + 0.48, tz, 0.055, 0.055, 2.02, [0.16, 0.18, 0.20]);
+      addCylinder(group, 'solid', tx + sgn, floorY + 0.32, tz + sgn, 0.038, 0.038, 0.42, 5, [0.16, 0.18, 0.20]);
+      addCylinder(group, 'solid', tx + sgn, floorY + 0.32, tz - sgn, 0.038, 0.038, 0.42, 5, [0.16, 0.18, 0.20]);
+    }
+    // Lush understory tree-pit ivy/hosta greenery & seasonal flower accents!
+    addGreeneryShrub(group, tx - 0.38, floorY + 0.14, tz + 0.34, 0.54, 0.42, [0.92, 1.02, 0.86], seed + 3);
+    addGreeneryShrub(group, tx + 0.40, floorY + 0.14, tz - 0.32, 0.52, 0.38, [0.88, 0.98, 0.84], seed + 9);
+  }
+  const s = scale;
+  const barkTint = [0.92, 0.88, 0.84];
+  // Flared root buttress + fissured bark trunk + 5 organic forked primary & secondary boughs
+  addCylinder(group, 'treeBark', tx, floorY + 0.28 * s, tz, 0.22 * s, 0.34 * s, 0.56 * s, 8, barkTint);
+  addCylinder(group, 'treeBark', tx, floorY + 1.68 * s, tz, 0.13 * s, 0.24 * s, 2.88 * s, 8, barkTint);
+  const boughBaseY = floorY + 2.55 * s;
+  const crownCY = floorY + 4.55 * s;
+  const boughs = [];
+  for (let b = 0; b < 5; b++) {
+    const ba = (b / 5) * Math.PI * 2 + (rng() - 0.5) * 0.45;
+    const rad = (1.15 + rng() * 0.55) * s;
+    const by = floorY + (4.15 + rng() * 0.85) * s;
+    const bx = Math.cos(ba) * rad, bz = Math.sin(ba) * rad;
+    boughs.push([bx, by, bz, ba]);
+    addLimbSegment(group, 'treeBark', [tx, boughBaseY, tz], [tx + bx, by, tz + bz], 0.105 * s, 0.042 * s, 6, barkTint);
+    // Secondary upward-spreading fork twig
+    const ba2 = ba + (b % 2 === 0 ? 0.55 : -0.55);
+    addLimbSegment(group, 'treeBark', [tx + bx * 0.55, boughBaseY + (by - boughBaseY) * 0.58, tz + bz * 0.55],
+      [tx + Math.cos(ba2) * rad * 1.15, by + 0.55 * s, tz + Math.sin(ba2) * rad * 1.15], 0.052 * s, 0.022 * s, 5, barkTint);
+  }
+  // 28 Intersecting 3D Alpha-Cutout Leaf Sprig Cards w/ Soft Spherical Canopy Normals (Zero Balloon Spheres!)
+  const emitLeafCluster = (lx, ly, lz, sz, shadeBoost) => {
+    const dx = lx - tx, dy = ly - crownCY, dz = lz - tz;
+    const nLen = Math.hypot(dx, dy + 0.85 * s, dz) || 1;
+    const norm = [dx / nLen, (dy + 0.85 * s) / nLen, dz / nLen];
+    const warm = 0.86 + rng() * 0.24;
+    const col = [Math.min(1.15, warm * shadeBoost * 0.98), Math.min(1.18, warm * shadeBoost * 1.04), Math.min(1.08, warm * shadeBoost * 0.88)];
+    const yaw = rng() * Math.PI;
+    // Two crossed angled leaf cards + one tilted horizontal canopy bough card per cluster!
+    addLeafCard(group, lx, ly, lz, sz, sz * 0.92, yaw, 0.18 + (rng() - 0.5) * 0.28, norm, col);
+    addLeafCard(group, lx, ly + 0.06 * s, lz, sz * 0.95, sz * 0.88, yaw + Math.PI * 0.52, -0.22 + (rng() - 0.5) * 0.28, norm, [col[0]*0.92, col[1]*0.95, col[2]*0.92]);
+    addLeafCard(group, lx, ly + 0.14 * s, lz, sz * 0.92, sz * 0.92, yaw + 0.78, 1.08 + (rng() - 0.5) * 0.24, norm, [col[0]*1.04, col[1]*1.05, col[2]*0.96]);
+  };
+  // Inner dense shaded crown core + 5 outer bough leaf canopies + 3 sunlit upper crown tufts + 2 lower skirts
+  emitLeafCluster(tx, crownCY - 0.15 * s, tz, 2.35 * s, 0.74);
+  for (const [bx, by, bz] of boughs) {
+    emitLeafCluster(tx + bx * 1.05, by + 0.20 * s, tz + bz * 1.05, (2.05 + rng() * 0.45) * s, 0.96);
+    emitLeafCluster(tx + bx * 0.55, by + 0.75 * s, tz + bz * 0.55, (1.85 + rng() * 0.35) * s, 1.08);
+  }
+  emitLeafCluster(tx + (rng() - 0.5) * 0.4 * s, crownCY + 1.15 * s, tz + (rng() - 0.5) * 0.4 * s, 2.15 * s, 1.12);
+}
+
+// Step 96: Generalized Alpha-Cutout Foliage Card + Evergreen Conifer, Tall Meadow Grass, Cattails & Rolling Terrain Knolls!
+function addFoliageCard(group, mat, cx, cy, cz, w, h, yaw, tilt, normVec, col) {
+  const arr = group[mat] || group.solid;
+  const hw = w * 0.5, hh = h * 0.5;
+  const cyw = Math.cos(yaw), syw = Math.sin(yaw);
+  const ct = Math.cos(tilt), st = Math.sin(tilt);
+  const xform = (lx, ly) => {
+    const y1 = ly * ct, z1 = ly * st;
+    return [cx + lx * cyw + z1 * syw, cy + y1, cz - lx * syw + z1 * cyw];
+  };
+  const p0 = xform(-hw, -hh), p1 = xform(hw, -hh), p2 = xform(hw, hh), p3 = xform(-hw, hh);
+  pushQ(arr, p0, p1, p2, p3, normVec, [0, 0], [1, 0], [1, 1], [0, 1], col, 0);
+}
+
+function addConiferTree(group, tx, floorY, tz, height = 11.0, seed = 1) {
+  const rng = mulberry32(Math.floor(Math.abs(seed * 9187 + tx * 37 + tz * 53)) + 19);
+  const h = height;
+  const barkTint = [0.76, 0.68, 0.60];
+  addCylinder(group, 'treeBark', tx, floorY + h * 0.46, tz, 0.06, 0.28, h * 0.92, 7, barkTint);
+  // 6 tiered whorls of drooping evergreen pine/spruce boughs tapering to a natural spire tip!
+  const tiers = 6;
+  for (let ti = 0; ti < tiers; ti++) {
+    const f = ti / (tiers - 1); // 0 = lower wide skirt, 1 = spire top
+    const ty = floorY + h * (0.24 + f * 0.70);
+    const rad = h * (0.26 * (1.0 - f * 0.72));
+    const cardW = rad * 1.45, cardH = rad * 1.25;
+    const branches = ti === tiers - 1 ? 3 : 5;
+    for (let bi = 0; bi < branches; bi++) {
+      const a = (bi / branches) * Math.PI * 2 + ti * 0.68 + (rng() - 0.5) * 0.35;
+      const bx = tx + Math.cos(a) * rad * 0.52, bz = tz + Math.sin(a) * rad * 0.52;
+      const shade = 0.76 + f * 0.32 + (rng() - 0.5) * 0.14;
+      const nLen = Math.hypot(Math.cos(a), 0.72, Math.sin(a)) || 1;
+      const norm = [Math.cos(a) / nLen, 0.72 / nLen, Math.sin(a) / nLen];
+      const col = [shade * 0.94, shade * 1.02, shade * 0.92];
+      addFoliageCard(group, 'pineBranch', bx, ty, bz, cardW, cardH, a + Math.PI * 0.5, 0.68 + (rng() - 0.5) * 0.16, norm, col);
+      addFoliageCard(group, 'pineBranch', bx, ty + 0.12, bz, cardW * 0.88, cardH * 0.92, a, 0.22, norm, [col[0]*0.92, col[1]*0.96, col[2]*0.92]);
+    }
+  }
+}
+
+function addMeadowTuft(group, cx, floorY, cz, width = 1.65, height = 0.92, tint = [1.0, 1.0, 1.0], seed = 1) {
+  const rng = mulberry32(Math.floor(Math.abs(seed * 6131 + cx * 23 + cz * 47)) + 5);
+  const cy = floorY + height * 0.46;
+  const yaw0 = rng() * Math.PI;
+  const shade = 0.86 + rng() * 0.24;
+  const col = [tint[0] * shade, tint[1] * shade, tint[2] * shade];
+  for (let i = 0; i < 3; i++) {
+    addFoliageCard(group, 'meadowGrass', cx, cy, cz, width, height, yaw0 + (i * Math.PI) / 3, 0.08, [0, 1, 0], col);
+  }
+}
+
+function addCattailCluster(group, cx, floorY, cz, width = 1.25, height = 1.42, seed = 1) {
+  const rng = mulberry32(Math.floor(Math.abs(seed * 4999 + cx * 19 + cz * 61)) + 3);
+  const cy = floorY + height * 0.46;
+  const yaw0 = rng() * Math.PI;
+  for (let i = 0; i < 3; i++) {
+    addFoliageCard(group, 'cattails', cx, cy, cz, width, height, yaw0 + (i * Math.PI) / 3, 0.05, [0, 1, 0], [0.96, 0.98, 0.90]);
+  }
+}
+
+function addTerrainKnoll(group, cx, baseY, cz, rx, ry, rz, mat = 'parkGrass', col = [1, 1, 1], segs = 14) {
+  // Smooth organic terrain dome/hill using addLoftedSculpt (4 contour rings rising smoothly from ground to crown!)
+  const levels = [
+    [0.00, 1.00], [0.38, 0.82], [0.76, 0.54], [0.97, 0.22]
+  ];
+  const rings = levels.map(([hf, rf]) => {
+    const y = baseY + ry * hf;
+    const pts = [];
+    for (let i = 0; i < segs; i++) {
+      const a = (i / segs) * Math.PI * 2;
+      const wobble = 1.0 + 0.10 * Math.sin(a * 3.0 + cx * 0.1) + 0.06 * Math.cos(a * 5.0 + cz * 0.1);
+      pts.push([cx + Math.cos(a) * rx * rf * wobble, y, cz + Math.sin(a) * rz * rf * wobble]);
+    }
+    return { center: [cx, y, cz], pts, col, em: 0 };
+  });
+  addLoftedSculpt(group, mat, rings, false, true);
+}
+
 function clipPolyHalfPlane(pts, fnVal) {
   if (!pts || pts.length < 3) return [];
   const out = [];
@@ -3017,6 +3656,32 @@ function getQIIQStatueDraws() {
     qiiqStatueDraws = uploadGroup(g, false);
   }
   return qiiqStatueDraws;
+}
+
+// Step 98: Static GPU Mesh Cache for Vehicles & Idle Opening Bell (eliminates ~60k+ dynV/frame on Broad & Wall St!)
+const _vehDrawsCache = Object.create(null);
+function getCachedVehicleDraws(type, bodyCol = null, parked = false) {
+  if (typeof TEX === 'undefined' || !TEX || !TEX.solid) return null;
+  const colKey = bodyCol ? bodyCol.map(c => Math.round(c * 100)).join(',') : 'def';
+  const key = `${type}|${colKey}|${parked ? 1 : 0}`;
+  if (!_vehDrawsCache[key]) {
+    const g = { solid: [] };
+    if (type === 'rowboat') drawSculptedRowboat(g, 0, 0, 0, 0, { speed: 0, timeSec: 0, occupied: false });
+    else if (type === 'rhib') drawSculptedRHIB(g, 0, 0, 0, 0, { speed: 0, timeSec: 0, occupied: false });
+    else if (type === 'minicopter') drawSculptedMinicopter(g, 0, 0, 0, 0, { rotorAngle: 0, spinning: false });
+    else drawSculptedVehicle(g, 0, 0, 0, 0, type, { bodyCol, parked, steer: 0, pitchTilt: 0, rollTilt: 0, braking: false, timeSec: 0 });
+    _vehDrawsCache[key] = uploadGroup(g, false);
+  }
+  return _vehDrawsCache[key];
+}
+let _idleBellDraws = null;
+function getCachedIdleBellDraws() {
+  if (!_idleBellDraws && typeof TEX !== 'undefined' && TEX && TEX.solid && typeof drawOpeningBell === 'function') {
+    const g = { solid: [] };
+    drawOpeningBell(g, -11.50, 9.52, -15.40, 0, 0, 0, 0);
+    _idleBellDraws = uploadGroup(g, false);
+  }
+  return _idleBellDraws;
 }
 
 function freeDraws(draws) {
@@ -3558,21 +4223,22 @@ function drawSculptedVehicle(targetG, vx, vy, vz, rotY, type = 'cab', opts = {})
     return;
   }
 
-  // --- 3. SCULPTED NYC YELLOW CAB ('cab'), NYPD CRUISER ('police'), BLACK SUV ('suv') OR EXECUTIVE SEDAN ('sedan') ---
+  // --- 3. SCULPTED NYC YELLOW CAB ('cab'), NYPD CRUISER ('police'), BLACK SUV ('suv'), 1940s NOIR SEDAN ('noir') OR EXECUTIVE SEDAN ('sedan') ---
   const isCab = type === 'cab';
   const isPolice = type === 'police';
   const isSuv = type === 'suv';
-  const bodyCol = opts.bodyCol || (isPolice ? [0.86, 0.88, 0.90] : (isCab ? [0.78, 0.56, 0.10] : (isSuv ? [0.09, 0.11, 0.14] : [0.20, 0.23, 0.28])));
+  const isNoir = type === 'noir';
+  const bodyCol = opts.bodyCol || (isNoir ? [0.06, 0.07, 0.09] : (isPolice ? [0.86, 0.88, 0.90] : (isCab ? [0.78, 0.56, 0.10] : (isSuv ? [0.09, 0.11, 0.14] : [0.20, 0.23, 0.28]))));
   const roofCol = [bodyCol[0] * 0.92, bodyCol[1] * 0.92, bodyCol[2] * 0.92];
-  const halfLen = isSuv ? 2.46 : 2.28;
-  const wBody   = isSuv ? 1.98 : 1.88;
-  const waistY  = isSuv ? 1.02 : 0.90;
-  addShadowPad(wBody + 0.14, halfLen * 2.04);
-  const roofY   = isSuv ? 1.72 : 1.44;
-  const cabBack = isSuv ? -2.14 : -1.50;
-  const cabTopB = isSuv ? -1.86 : -1.04;
-  const cabFront= isSuv ? 0.92 : 0.78;
-  const cabTopF = isSuv ? 0.34 : 0.16;
+  const halfLen = isSuv ? 2.46 : (isNoir ? 2.42 : 2.28);
+  const wBody   = isSuv ? 1.98 : (isNoir ? 1.84 : 1.88);
+  const waistY  = isSuv ? 1.02 : (isNoir ? 0.96 : 0.90);
+  addShadowPad(wBody + 0.18, halfLen * 2.04);
+  const roofY   = isSuv ? 1.72 : (isNoir ? 1.58 : 1.44);
+  const cabBack = isSuv ? -2.14 : (isNoir ? -1.68 : -1.50);
+  const cabTopB = isSuv ? -1.86 : (isNoir ? -1.08 : -1.04);
+  const cabFront= isSuv ? 0.92 : (isNoir ? 0.62 : 0.78);
+  const cabTopF = isSuv ? 0.34 : (isNoir ? 0.14 : 0.16);
 
   // Lower rocker skirt + sculpted main body hull (tapers gently at hood & tail!)
   addSlopedHull(0.28, 0.46, wBody - 0.08, wBody, -halfLen + 0.14, halfLen - 0.12, -halfLen + 0.04, halfLen - 0.02, trimCol);
@@ -3627,6 +4293,42 @@ function drawSculptedVehicle(targetG, vx, vy, vz, rotY, type = 'cab', opts = {})
     for (const sgn of [-1, 1]) {
       addLimbSegment(targetG, 'solid', wp3(sgn * 0.62, roofY + 0.06, cabTopB + 0.18), wp3(sgn * 0.62, roofY + 0.06, cabTopF - 0.12), 0.03, 0.03, 5, chromeCol);
     }
+  } else if (isNoir) {
+    // Step 93 (Nano Banana 3): Classic 1940s Wall Street Noir Sedan — Flared Fenders, Chrome Running Boards, Vertical Waterfall Grille, Round Halogen Pods & Whitewall Tires!
+    for (const sgn of [-1, 1]) {
+      // Sculpted rounded front & rear teardrop fenders aligned strictly to wheelZ=1.38 + chrome running board
+      const [ffx, ffy, ffz] = wp3(sgn * 0.86, 0.62, 1.38);
+      const [rfx, rfy, rfz] = wp3(sgn * 0.86, 0.62, -1.38);
+      addEllipsoid(targetG, 'solid', ffx, ffy, ffz, 0.20, 0.24, 0.62, rotY, bodyCol, 0, 8, 5);
+      addEllipsoid(targetG, 'solid', rfx, rfy, rfz, 0.20, 0.22, 0.60, rotY, bodyCol, 0, 8, 5);
+      const [rbx, rby, rbz] = wp3(sgn * 0.92, 0.34, 0.0);
+      addBox(targetG, 'solid', rbx, rby, rbz, 0.18, 0.06, 1.56, chromeCol, { rotY });
+      // Freestanding round chrome-rimmed warm halogen headlamp pods!
+      const [podX, podY, podZ] = wp3(sgn * 0.68, 0.82, halfLen - 0.22);
+      addEllipsoid(targetG, 'solid', podX, podY, podZ, 0.15, 0.15, 0.22, rotY, chromeCol, 0, 8, 5);
+      const [hlX, hlY, hlZ] = wp3(sgn * 0.68, 0.82, halfLen - 0.04);
+      addEllipsoid(targetG, 'solid', hlX, hlY, hlZ, 0.125, 0.125, 0.06, rotY, [1.0, 0.92, 0.68], parked ? 0.62 : 1.0, 8, 5);
+    }
+    // Tall vertical chrome waterfall radiator grille + polished bullnose chrome hood ornament + heavy chrome front bumper!
+    for (let gi = -2; gi <= 2; gi++) {
+      const [gx, gy, gz] = wp3(gi * 0.11, 0.72, halfLen + 0.01);
+      addBox(targetG, 'solid', gx, gy, gz, 0.045, 0.50, 0.08, chromeCol, { rotY });
+    }
+    const [hox, hoy, hoz] = wp3(0, 1.02, halfLen - 0.10);
+    addEllipsoid(targetG, 'solid', hox, hoy, hoz, 0.05, 0.05, 0.22, rotY, chromeCol, 0.15, 6, 4);
+    const [nbx, nby, nbz] = wp3(0, 0.42, halfLen + 0.08);
+    addBox(targetG, 'solid', nbx, nby, nbz, 1.92, 0.14, 0.14, chromeCol, { rotY });
+    // Flush Classic Whitewall Rings + Chrome Hubcaps centered cleanly on the outer face of each wheel (wheelZ=1.38, wheelR=0.34)!
+    for (const sgn of [-1, 1]) {
+      const wwSide = sgn * (wBody * 0.48 + 0.122);
+      const hcSide = sgn * (wBody * 0.48 + 0.132);
+      for (const wz of [-1.38, 1.38]) {
+        const [wwx, wwy, wwz] = wp3(wwSide, 0.34, wz);
+        const [hcx, hcy, hcz] = wp3(hcSide, 0.34, wz);
+        addEllipsoid(targetG, 'solid', wwx, wwy, wwz, 0.018, 0.24, 0.24, rotY, [0.92, 0.90, 0.84], 0, 10, 5);
+        addEllipsoid(targetG, 'solid', hcx, hcy, hcz, 0.022, 0.135, 0.135, rotY, chromeCol, 0.08, 8, 4);
+      }
+    }
   }
 
   // Sculpted Front Chrome Grille, Lower Air Dam, Dual Curved Headlamps, Red Taillights, Exhaust & NYC Plate!
@@ -3656,6 +4358,116 @@ function drawSculptedVehicle(targetG, vx, vy, vz, rotY, type = 'cab', opts = {})
   const wheelZ = isSuv ? 1.48 : 1.38;
   for (const wx of [-(wBody * 0.48), wBody * 0.48]) {
     for (const wz of [-wheelZ, wheelZ]) addRoundWheel(wx, wz, wheelR, 0.24, 10);
+  }
+}
+
+// =========================================================================
+// Step 95: SCULPTED CENTRAL PARK WOODEN ROWBOAT (Animated Dipping Oars!)
+// & CENTRAL PARK HORSE-DRAWN VICTORIA CARRIAGE!
+// =========================================================================
+function drawSculptedRowboat(targetG, vx, vy, vz, rotY, opts = {}) {
+  const ca = Math.cos(rotY), sa = Math.sin(rotY);
+  const spd = Math.abs(opts.speed || 0);
+  const t = opts.timeSec || 0;
+  const bob = Math.sin(t * 2.2 + vx * 0.2) * 0.035;
+  const pitch = (opts.pitchTilt || 0) + Math.sin(t * 1.9) * 0.015;
+  const roll  = (opts.rollTilt  || 0) + Math.cos(t * 1.7) * 0.015;
+  const wp3 = (lx, ly, lz) => {
+    const yT = ly + bob + lx * roll + lz * pitch;
+    return [vx + lx * ca + lz * sa, vy + yT, vz - lx * sa + lz * ca];
+  };
+  const hullGreen = [0.11, 0.30, 0.19], cedar = [0.56, 0.35, 0.18], cedarDark = [0.38, 0.22, 0.11], brass = [0.84, 0.68, 0.28];
+  // Curved tapered clinker-built wooden rowboat hull (forest green outside, warm cedar gunwales & interior floorboards)
+  const [hx, hy, hz] = wp3(0, 0.18, 0);
+  addEllipsoid(targetG, 'solid', hx, hy, hz, 0.92, 0.38, 2.28, rotY, hullGreen, 0, 12, 5);
+  const [ix, iy, iz] = wp3(0, 0.26, 0);
+  addEllipsoid(targetG, 'solid', ix, iy, iz, 0.78, 0.24, 1.96, rotY, cedarDark, 0, 10, 4);
+  // Swept cedar gunwale rails & curved bow/stern stems
+  for (const sgn of [-1, 1]) {
+    addLimbSegment(targetG, 'solid', wp3(sgn * 0.84, 0.42, -1.45), wp3(sgn * 0.84, 0.42, 1.45), 0.045, 0.045, 6, cedar);
+    addLimbSegment(targetG, 'solid', wp3(sgn * 0.84, 0.42,  1.45), wp3(0, 0.56, 2.28), 0.045, 0.038, 6, cedar);
+    addLimbSegment(targetG, 'solid', wp3(sgn * 0.84, 0.42, -1.45), wp3(0, 0.50, -2.20), 0.045, 0.038, 6, cedar);
+    // Brass oarlock pin on gunwale
+    const [ox, oy, oz] = wp3(sgn * 0.84, 0.50, 0.10);
+    addCylinder(targetG, 'solid', ox, oy, oz, 0.025, 0.025, 0.12, 5, brass);
+  }
+  // 3 Oak thwart bench seats + bow mooring ring
+  for (const sz of [-1.25, 0.0, 1.18]) {
+    const [sx, sy, szw] = wp3(0, 0.36, sz);
+    addBox(targetG, 'solid', sx, sy, szw, sz === 0 ? 1.42 : 1.04, 0.06, 0.34, cedar, { rotY });
+  }
+  // Animated Twin Wooden Oars (sweeping & dipping smoothly when rowing!)
+  const strokePhase = spd > 0.3 ? (t * (3.2 + spd * 0.35)) : (t * 0.4);
+  const sweep = spd > 0.3 ? Math.sin(strokePhase) * 0.55 : 0.0;
+  const dip   = spd > 0.3 ? (Math.cos(strokePhase) * 0.22 - 0.10) : 0.16;
+  for (const sgn of [-1, 1]) {
+    const grip = wp3(sgn * 0.22, 0.54 - dip * 0.4, 0.12 - sweep * 0.35);
+    const tip  = wp3(sgn * 1.95, 0.26 + dip,       0.06 + sweep * 1.05);
+    addLimbSegment(targetG, 'solid', grip, tip, 0.024, 0.028, 6, cedar);
+    // Flat varnished oar blade at outer tip
+    addEllipsoid(targetG, 'solid', tip[0], tip[1], tip[2], 0.26, 0.04, 0.10, rotY + sgn * sweep * 0.4, [0.76, 0.56, 0.30], 0, 6, 4);
+  }
+  // Seated rower silhouette when occupied in 3rd-person chase view
+  if (opts.occupied) {
+    const [px, py, pz] = wp3(0, 0.84, -0.04);
+    addBox(targetG, 'solid', px, py, pz, 0.42, 0.56, 0.26, opts.pilotJacket || [0.16, 0.26, 0.36], { rotY });
+    const [hdx, hdy, hdz] = wp3(0, 1.24, -0.04);
+    addEllipsoid(targetG, 'solid', hdx, hdy, hdz, 0.14, 0.16, 0.15, rotY, [0.80, 0.64, 0.52], 0, 7, 5);
+  }
+}
+
+function drawCentralParkCarriage(targetG, cx, cy, cz, yaw, timeSec) {
+  const ca = Math.cos(yaw), sa = Math.sin(yaw);
+  const wp = (lx, ly, lz) => [cx + lx * ca + lz * sa, cy + ly, cz - lx * sa + lz * ca];
+  const carGreen = [0.09, 0.22, 0.14], velvet = [0.58, 0.11, 0.14], brass = [0.88, 0.72, 0.28];
+  const horseCoat = [0.42, 0.21, 0.11], maneCol = [0.12, 0.08, 0.06], darkLth = [0.10, 0.10, 0.12];
+
+  // 1. Open Lacquered Victoria Carriage Body + Tufted Crimson Bench + Folded Black Hood + Brass Lanterns!
+  addBox(targetG, 'solid', ...wp(0, 0.82, -1.15), 1.56, 0.34, 2.25, carGreen, { rotY: yaw }); // Carriage floor & lower tub
+  addBox(targetG, 'solid', ...wp(0, 1.18, -1.78), 1.52, 0.62, 0.86, carGreen, { rotY: yaw }); // Rear passenger seat tub
+  addBox(targetG, 'solid', ...wp(0, 1.28, -1.72), 1.38, 0.34, 0.68, velvet,   { rotY: yaw }); // Crimson velvet passenger bench
+  addBox(targetG, 'solid', ...wp(0, 1.66, -2.18), 1.56, 0.48, 0.42, darkLth,  { rotY: yaw }); // Folded black leather canopy hood
+  addBox(targetG, 'solid', ...wp(0, 1.38, -0.18), 1.36, 0.42, 0.56, carGreen, { rotY: yaw }); // Elevated coachman box seat
+  // Twin glowing warm brass carriage side lanterns
+  for (const sgn of [-0.84, 0.84]) {
+    addBox(targetG, 'solid', ...wp(sgn, 1.44, -0.15), 0.12, 0.22, 0.12, brass, { rotY: yaw });
+    addEllipsoid(targetG, 'solid', ...wp(sgn, 1.44, -0.15), 0.085, 0.095, 0.085, yaw, [1.0, 0.90, 0.58], 1.0, 6, 4);
+  }
+  // Coachman in dark coat & classic Central Park top hat!
+  addBox(targetG, 'solid', ...wp(0, 1.84, -0.18), 0.42, 0.54, 0.28, [0.12, 0.14, 0.18], { rotY: yaw });
+  addEllipsoid(targetG, 'solid', ...wp(0, 2.22, -0.18), 0.13, 0.15, 0.14, yaw, [0.80, 0.64, 0.52], 0, 7, 4);
+  addCylinder(targetG, 'solid', ...wp(0, 2.40, -0.18), 0.13, 0.12, 0.22, 8, darkLth); // Top hat crown
+  addCylinder(targetG, 'solid', ...wp(0, 2.30, -0.18), 0.22, 0.22, 0.03, 8, darkLth); // Top hat brim
+  // 4 Spoked Brass-Rimmed Carriage Wheels (larger rear wheels, smaller steerable front wheels)
+  for (const [wz, r] of [[-1.75, 0.58], [-0.25, 0.44]]) {
+    for (const sgn of [-0.86, 0.86]) {
+      addLimbSegment(targetG, 'solid', wp(sgn - 0.04, r, wz), wp(sgn + 0.04, r, wz), r, r, 10, darkLth);
+      addLimbSegment(targetG, 'solid', wp(sgn - 0.05, r, wz), wp(sgn + 0.05, r, wz), r * 0.72, r * 0.72, 8, brass);
+    }
+  }
+  // Twin Wooden Harness Shafts linking Carriage to Horse
+  for (const sgn of [-0.44, 0.44]) {
+    addLimbSegment(targetG, 'solid', wp(sgn, 0.92, -0.10), wp(sgn * 0.86, 1.18, 2.35), 0.035, 0.03, 5, [0.28, 0.18, 0.10]);
+  }
+
+  // 2. Sculpted Trotting Chestnut Carriage Horse (Animated 4-Leg Trot Cycle + Head Bob + Flowing Tail!)
+  const trot = timeSec * 5.8;
+  const bob = Math.abs(Math.sin(trot)) * 0.05;
+  addEllipsoid(targetG, 'solid', ...wp(0, 1.32 + bob, 1.95), 0.40, 0.42, 0.96, yaw, horseCoat, 0, 10, 5); // Horse barrel torso
+  addLimbSegment(targetG, 'solid', wp(0, 1.46 + bob, 2.65), wp(0, 1.98 + bob * 1.4, 3.16), 0.22, 0.15, 7, horseCoat); // Arched neck
+  addLimbSegment(targetG, 'solid', wp(0, 1.62 + bob, 2.62), wp(0, 2.08 + bob * 1.4, 3.06), 0.07, 0.05, 5, maneCol);   // Flowing dark mane
+  addLimbSegment(targetG, 'solid', wp(0, 2.02 + bob * 1.4, 3.12), wp(0, 1.84 + bob * 1.4, 3.58), 0.14, 0.085, 7, horseCoat); // Sculpted equine muzzle
+  for (const sgn of [-0.08, 0.08]) addEllipsoid(targetG, 'solid', ...wp(sgn, 2.18 + bob * 1.4, 3.14), 0.035, 0.09, 0.04, yaw, horseCoat, 0, 5, 4); // Ears
+  addLimbSegment(targetG, 'solid', wp(0, 1.42 + bob, 1.06), wp(Math.sin(trot * 0.5) * 0.08, 0.72, 0.82), 0.075, 0.04, 6, maneCol); // Swishing tail
+  // 4 Animated Trotting Legs (diagonal pair trot gait!)
+  for (const [lx, lz, ph] of [[-0.22, 2.52, 0], [0.22, 2.52, Math.PI], [-0.22, 1.32, Math.PI], [0.22, 1.32, 0]]) {
+    const sw = Math.sin(trot + ph) * 0.34;
+    const lift = Math.max(0, Math.cos(trot + ph)) * 0.14;
+    const knee = wp(lx, 0.62 + lift, lz + sw * 0.55);
+    const hoof = wp(lx, 0.06 + lift, lz + sw);
+    addLimbSegment(targetG, 'solid', wp(lx, 1.15 + bob, lz), knee, 0.085, 0.055, 6, horseCoat);
+    addLimbSegment(targetG, 'solid', knee, hoof, 0.052, 0.045, 6, horseCoat);
+    addCylinder(targetG, 'solid', hoof[0], hoof[1], hoof[2], 0.055, 0.062, 0.09, 6, darkLth); // Hoof
   }
 }
 

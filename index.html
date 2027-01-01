@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>QuantInvests // Wall Street 3D Survival &amp; Hedge Fund Game</title>
-  <link rel="stylesheet" href="styles.css?v=112" />
+  <link rel="stylesheet" href="styles.css?v=126" />
 </head>
 <body>
   <canvas id="gl"></canvas>
@@ -202,6 +202,9 @@
       <button class="jump-btn" data-spot="dumbo"><span>Brooklyn DUMBO Plaza</span><span class="jump-tag" style="background:#6d2e20;color:#ffe6d6;">DUMBO</span></button>
       <button class="jump-btn" data-spot="dumboLoft" style="border-color:rgba(251,146,60,0.55); background:rgba(124,45,18,0.28);"><span style="color:#ffedd5;">DUMBO Empire Loft &amp; Café</span><span class="jump-tag" style="background:#ea580c;color:#fff;">LOFT</span></button>
       <button class="jump-btn" data-spot="dumboHeli" style="border-color:rgba(250,204,21,0.55); background:rgba(120,86,12,0.28);"><span style="color:#fef9c3;">DUMBO Roof Helipad (Mini)</span><span class="jump-tag" style="background:#facc15;color:#090b0e;">HELI</span></button>
+      <button class="jump-btn" data-spot="centralPark" style="border-color:rgba(74,222,128,0.62); background:rgba(12,56,28,0.48);"><span style="color:#dcfce7;">Central Park (Bethesda &amp; Mall)</span><span class="jump-tag" style="background:#4ade80;color:#052e16;">PARK</span></button>
+      <button class="jump-btn" data-spot="gapstowBridge" style="border-color:rgba(56,189,248,0.55); background:rgba(12,48,68,0.42);"><span style="color:#e0f2fe;">Gapstow Bridge &amp; Pond</span><span class="jump-tag" style="background:#38bdf8;color:#082f49;">POND</span></button>
+      <button class="jump-btn" data-spot="boathouse" style="border-color:rgba(245,200,65,0.55); background:rgba(20,58,36,0.48);"><span style="color:#fef9c3;">Loeb Boathouse &amp; Rowboat</span><span class="jump-tag" style="background:#f5c841;color:#052e16;">ROW</span></button>
     </div>
   </div>
 
@@ -1378,14 +1381,89 @@ out body; >; out skel qt;</textarea>
     </div>
   </div>
 
+  <!-- Step 97: Wall Street Safe Lock-Picking Mini-Game Modal (Starter Seed Capital Heist!) -->
+  <div id="safe-modal">
+    <div id="safe-card">
+      <div class="safe-hdr">
+        <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+          <span class="safe-badge">🔐 WALL ST SAFE CRACKER</span>
+          <div>
+            <div id="safe-title" style="font-size:15px; font-weight:900; color:#fef3c7; letter-spacing:0.6px;">40 BROAD ST HIDDEN WALL SAFE</div>
+            <div id="safe-sub" style="font-size:10.5px; color:#cbd5e1; font-family:monospace;">Tier 1 Starter Seed Heist • 3-Tumbler Brass Combination Lock • Acoustic Stethoscope</div>
+          </div>
+        </div>
+        <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+          <span id="safe-progress-pill" class="safe-prog-pill">SAFES CRACKED: 0/4</span>
+          <button id="safe-close" class="btn btn-sm">Close [ESC]</button>
+        </div>
+      </div>
+
+      <div class="safe-main">
+        <div class="safe-dial-col">
+          <div class="safe-tumblers" id="safe-tumblers"></div>
+          <div class="safe-canvas-wrap">
+            <canvas id="safe-dial-canvas" width="290" height="290" title="Drag, scroll, or use A/D / Arrow keys to rotate the brass dial"></canvas>
+            <div id="safe-dial-readout" class="safe-dial-readout">00</div>
+          </div>
+          <div class="safe-ctrl-row">
+            <button id="safe-ccw-btn" class="btn btn-sm safe-turn-btn" title="Rotate Counter-Clockwise [A / Left]">↺ CCW [A]</button>
+            <button id="safe-test-btn" class="btn btn-sm safe-engage-btn" title="Test &amp; Engage Tumbler Pin [Space / Enter]">🔧 ENGAGE PIN [SPACE]</button>
+            <button id="safe-cw-btn" class="btn btn-sm safe-turn-btn" title="Rotate Clockwise [D / Right]">CW [D] ↻</button>
+          </div>
+          <div style="font-size:10px; color:#94a3b8; font-family:monospace; text-align:center;">
+            Drag dial, scroll wheel, or hold <b>[A]/[D]</b> (<b>[Shift]</b> = fine tune) • Press <b>[Space]</b> at peak acoustic pulse!
+          </div>
+        </div>
+
+        <div class="safe-info-col">
+          <div class="safe-panel-box">
+            <div class="safe-box-lbl">🎧 ACOUSTIC STETHOSCOPE SIGNAL</div>
+            <div class="safe-meter-track">
+              <div id="safe-signal-fill" class="safe-signal-fill" style="width:8%;"></div>
+            </div>
+            <div id="safe-signal-txt" class="safe-signal-txt">Sweep the dial slowly and listen for the deep brass click...</div>
+          </div>
+
+          <div class="safe-panel-box">
+            <div style="display:flex; justify-content:space-between; align-items:center;">
+              <span class="safe-box-lbl">🧷 BOBBY-PIN TENSION &amp; PICKS</span>
+              <span id="safe-pins-lbl" style="font-family:monospace; font-size:11px; font-weight:800; color:#fde68a;">3 / 3 PINS</span>
+            </div>
+            <div class="safe-meter-track">
+              <div id="safe-tension-fill" class="safe-tension-fill" style="width:0%;"></div>
+            </div>
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; margin-top:6px;">
+              <span id="safe-tension-txt" style="font-size:10.5px; color:#94a3b8; font-family:monospace;">Tension: 0% (Safe)</span>
+              <button id="safe-buy-pin" class="btn btn-sm" style="font-size:9.5px; padding:2px 7px; border-color:#f5c841; color:#fef08a;" title="Craft an emergency spare bobby pin for 15 Scrap">+1 Pin (15 Scrap)</button>
+            </div>
+          </div>
+
+          <div class="safe-panel-box">
+            <div class="safe-box-lbl">💰 TARGET VAULT PAYOUT (LEDGER-VERIFIED)</div>
+            <div id="safe-loot-preview" class="safe-loot-preview"></div>
+          </div>
+
+          <div class="safe-panel-box" style="flex:1;">
+            <div class="safe-box-lbl">🗺️ WALL STREET SAFE TARGETS (4 LOCATIONS)</div>
+            <div id="safe-targets-list" class="safe-targets-list"></div>
+          </div>
+        </div>
+      </div>
+
+      <div id="safe-status-bar" class="safe-status-bar">
+        Ready — Rotate the brass dial to Tumbler 1's acoustic sweet spot, then press [SPACE] to set the pin.
+      </div>
+    </div>
+  </div>
+
   <!-- Modular Zero-CDN Standalone 3D Game Scripts (works on file:// and http://) -->
-  <script src="js/graphics.js?v=111"></script>
-  <script src="js/world.js?v=108"></script>
-  <script src="js/movement.js?v=84"></script>
+  <script src="js/graphics.js?v=127"></script>
+  <script src="js/world.js?v=126"></script>
+  <script src="js/movement.js?v=87"></script>
   <script src="js/curriculum.js?v=82"></script>
-  <script src="js/story.js?v=112"></script>
+  <script src="js/story.js?v=126"></script>
   <script src="js/pipeline.js?v=68"></script>
   <script src="js/companion.js?v=83"></script>
-  <script src="js/main.js?v=110"></script>
+  <script src="js/main.js?v=127"></script>
 </body>
 </html>

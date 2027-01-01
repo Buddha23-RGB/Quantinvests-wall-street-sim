@@ -46,6 +46,12 @@ document.addEventListener('keydown', e => {
     if (e.code === 'ArrowLeft' || e.code === 'KeyA') { e.preventDefault(); QIIQArcade.keysHeld.left = true; return; }
     if (e.code === 'ArrowRight' || e.code === 'KeyD') { e.preventDefault(); QIIQArcade.keysHeld.right = true; return; }
   }
+  if (typeof SafeLockSystem !== 'undefined' && SafeLockSystem.open) {
+    if (e.code === 'ArrowLeft' || e.code === 'KeyA') { e.preventDefault(); SafeLockSystem.keysHeld.left = true; return; }
+    if (e.code === 'ArrowRight' || e.code === 'KeyD') { e.preventDefault(); SafeLockSystem.keysHeld.right = true; return; }
+    if (e.code === 'ShiftLeft' || e.code === 'ShiftRight') { SafeLockSystem.keysHeld.shift = true; return; }
+    if (e.code === 'Space' || e.code === 'Enter') { e.preventDefault(); SafeLockSystem.testTumbler(); return; }
+  }
   if (isModalOpen()) return;
   if (e.code === 'KeyF') { player.actionKick = 1.0; NPCSystem.fireEMP(); return; }
   if (e.code === 'KeyH') {
@@ -74,6 +80,11 @@ document.addEventListener('keyup', e => {
   if (typeof QIIQArcade !== 'undefined') {
     if (e.code === 'ArrowLeft' || e.code === 'KeyA') QIIQArcade.keysHeld.left = false;
     if (e.code === 'ArrowRight' || e.code === 'KeyD') QIIQArcade.keysHeld.right = false;
+  }
+  if (typeof SafeLockSystem !== 'undefined') {
+    if (e.code === 'ArrowLeft' || e.code === 'KeyA') SafeLockSystem.keysHeld.left = false;
+    if (e.code === 'ArrowRight' || e.code === 'KeyD') SafeLockSystem.keysHeld.right = false;
+    if (e.code === 'ShiftLeft' || e.code === 'ShiftRight') SafeLockSystem.keysHeld.shift = false;
   }
 });
 window.addEventListener('blur', () => clearHeldKeys());
@@ -178,6 +189,45 @@ const TRAFFIC_LANES = [
 
 function drawVehicle(dynG, vx, vy, vz, rotY, type) {
   drawSculptedVehicle(dynG, vx, vy, vz, rotY, type, { parked: false });
+}
+// Step 91: Ultra-Fast Mid-Range Vehicle LOD (~140 verts vs ~3,500 verts for cars 92m..195m away!)
+function drawVehicleLOD(dynG, vx, vy, vz, rotY, type, customCol) {
+  const isBus = type === 'bus', isTruck = type === 'truck', isFire = type === 'fire';
+  const w = isBus ? 2.45 : isTruck || isFire ? 2.35 : 1.92;
+  const l = isBus ? 8.8 : isTruck || isFire ? 6.8 : (type === 'suv' ? 4.6 : 4.25);
+  const h = isBus ? 2.35 : isTruck || isFire ? 2.15 : (type === 'suv' ? 1.15 : 0.92);
+  const col = customCol || (type === 'cab' ? [0.84, 0.64, 0.14] : type === 'bus' ? [0.88, 0.90, 0.92]
+    : type === 'truck' ? [0.72, 0.74, 0.76] : type === 'nypd' ? [0.90, 0.92, 0.95]
+    : type === 'fire' ? [0.78, 0.14, 0.14] : type === 'suv' ? [0.14, 0.16, 0.20] : [0.24, 0.28, 0.34]);
+  const ca = Math.cos(rotY), sa = Math.sin(rotY);
+  addBox(dynG, 'solid', vx, vy + 0.34 + h * 0.48, vz, w, h, l, col, { rotY });
+  if (!isBus && !isTruck && !isFire) {
+    addBox(dynG, 'solid', vx - sa * 0.22, vy + 0.34 + h + 0.28, vz - ca * 0.22, w * 0.84, 0.56, l * 0.48, [0.14, 0.20, 0.28], { rotY });
+  } else {
+    addBox(dynG, 'solid', vx, vy + 0.34 + h * 0.66, vz, w + 0.04, h * 0.32, l * 0.82, [0.14, 0.20, 0.28], { rotY });
+  }
+  // Glowing headlights & taillights so Manhattan traffic streams look crisp at distance!
+  addBox(dynG, 'solid', vx + sa * (l * 0.50), vy + 0.68, vz + ca * (l * 0.50), w * 0.72, 0.18, 0.08, [1.0, 0.96, 0.82], { rotY, emissive: 0.92 });
+  addBox(dynG, 'solid', vx - sa * (l * 0.50), vy + 0.68, vz - ca * (l * 0.50), w * 0.72, 0.16, 0.08, [1.0, 0.16, 0.14], { rotY, emissive: 0.90 });
+}
+
+// Step 91: Ultra-Lean NS-5 Android LOD (~900 verts vs ~14,000 verts for seated/distant HQ agents >12m away!)
+function drawAndroidHumanoidLOD(dynG, x, y, z, rotY, cfg) {
+  const seated = !!cfg.seated;
+  const hipDrop = seated ? 0.38 : 0;
+  const ca = Math.cos(rotY), sa = Math.sin(rotY);
+  const wp = (lx, ly, lz) => [x + lx * ca + lz * sa, y + ly, z - lx * sa + lz * ca];
+  const pearl = [0.85, 0.91, 0.97], myoDark = [0.15, 0.17, 0.21], coreBlue = cfg.accentCol || [0.16, 0.82, 1.00];
+  const hy = 0.91 - hipDrop, cy = 1.44 - hipDrop;
+  addBox(dynG, 'solid', ...wp(0, cy - 0.14, 0), 0.36, 0.44, 0.22, pearl, { rotY });
+  addBox(dynG, 'solid', ...wp(0, cy - 0.12, 0.11), 0.10, 0.10, 0.03, coreBlue, { rotY, emissive: 0.92 });
+  addBox(dynG, 'solid', ...wp(0, hy - 0.02, 0), 0.30, 0.16, 0.20, myoDark, { rotY });
+  addBox(dynG, 'solid', ...wp(0, cy + 0.24, 0.02), 0.20, 0.24, 0.21, pearl, { rotY });
+  for (const sgn of [-1, 1]) {
+    addBox(dynG, 'solid', ...wp(sgn * 0.22, cy - 0.12, seated ? 0.18 : 0), 0.10, 0.44, 0.10, pearl, { rotY });
+    addBox(dynG, 'solid', ...wp(sgn * 0.13, seated ? 0.48 : 0.46, seated ? 0.22 : 0), 0.12, seated ? 0.14 : 0.78, seated ? 0.40 : 0.12, myoDark, { rotY });
+    if (seated) addBox(dynG, 'solid', ...wp(sgn * 0.13, 0.26, 0.36), 0.11, 0.46, 0.11, pearl, { rotY });
+  }
 }
 const compassStrip = document.getElementById('compass-strip');
 const zoneAlert = document.getElementById('zone-alert');
@@ -1156,14 +1206,19 @@ function frame(now) {
     hackBanner.style.display = 'none';
   }
 
-  // Animate Sliding Puzzle Doors
+  // Animate Sliding Puzzle Doors & NYSE Opening Bell Swing / Cooldown
   if (ms.greenOpen && ms.greenSlide < 3.6) ms.greenSlide = Math.min(3.6, ms.greenSlide + 3.4 * dt);
   if (ms.blueOpen  && ms.blueSlide  < 3.9) ms.blueSlide  = Math.min(3.9, ms.blueSlide  + 3.2 * dt);
   if (ms.fedCracked && ms.fedSlide  < 8.2) ms.fedSlide   = Math.min(8.2, ms.fedSlide   + 3.8 * dt);
+  if (ms.bellAnimTimer > 0) ms.bellAnimTimer = Math.max(0, ms.bellAnimTimer - dt);
+  if (ms.bellRewardCooldown > 0) ms.bellRewardCooldown = Math.max(0, ms.bellRewardCooldown - dt);
+  if (ms.fountainWishTimer > 0) ms.fountainWishTimer = Math.max(0, ms.fountainWishTimer - dt);
+  if (ms.fountainWishCooldown > 0) ms.fountainWishCooldown = Math.max(0, ms.fountainWishCooldown - dt);
   NPCSystem.tick(dt);
   if (typeof PowerGridSystem !== 'undefined') PowerGridSystem.tick(dt);
   if (typeof FishingSystem !== 'undefined') FishingSystem.tick(dt);
   if (typeof SafehouseSystem !== 'undefined') SafehouseSystem.tick(dt);
+  if (typeof SafeLockSystem !== 'undefined') SafeLockSystem.tick(dt);
   if (typeof HumanSimSystem !== 'undefined') HumanSimSystem.tick(dt, now);
 
   // 1. Update Movement & Camera (js/movement.js)
@@ -1241,10 +1296,25 @@ function frame(now) {
     }
   }
 
-  // Dynamic Monument Entities (Doors, LEDs, Pickups, Chinook Crate, Loot Crates — distance & floor culled!)
+  // Dynamic Monument Entities (Doors, LEDs, Pickups, Chinook Crate, Loot Crates — frustum, distance & floor culled!)
   _dynSolid.length = 0;
   const dyn = _dynSolid, dynG = _dynG;
   const camX = camPos[0], camZ = camPos[2];
+  const _cfx = camTgt[0] - camPos[0], _cfz = camTgt[2] - camPos[2];
+  const _cfl = Math.hypot(_cfx, _cfz) || 1;
+  const camFwdX = _cfx / _cfl, camFwdZ = _cfz / _cfl;
+  // Fast horizontal frustum check: returns false when object is >14m away and behind camera cone!
+  const inHorizView = (ox, oz, nearR = 14) => {
+    const dx = ox - camX, dz = oz - camZ;
+    const d2 = dx * dx + dz * dz;
+    if (d2 <= nearR * nearR) return true;
+    const invD = 1.0 / Math.sqrt(d2);
+    return (dx * camFwdX + dz * camFwdZ) * invD > -0.22;
+  };
+  // Detect sealed windowless vaults in FPS mode so outside street traffic/cars aren't emitted needlessly!
+  const inFedVaultNow = camMode === 'fps' && player.x > 73 && player.x < 115 && player.z > -134 && player.z < -105 && player.footY < 8.4;
+  const inNyseVaultNow = camMode === 'fps' && player.x > 4.5 && player.x < 23.5 && player.z > -23 && player.z < -11.5 && player.footY < 5.5;
+  const inSealedVault = inFedVaultNow || inNyseVaultNow;
   const powered = ms.powerTimer > 0;
   const blink = Math.sin(now * 0.01) > 0;
   // Shared Sculpted Dynamic Prop Helpers (Dual-Barrel Auto-Turrets, Tactical Armored Crates & HV Heavy-Fuse Switchgear!)
@@ -1336,10 +1406,56 @@ function frame(now) {
   if (!bgSewer && Math.hypot(camX, camZ + 4.0) < 175) {
     addBox(dynG, 'solid', 4.65, 3.0, 10.29, 0.14, 0.20, 0.04, powered ? [0.18, 0.98, 0.55] : [0.98, 0.22, 0.18], { emissive: 0.95 });
 
-    // 2F Green Keycard Security Door + Flush Reader Status LED
-    addBox(dynG, 'solid', -18.0, 9.2, -18.6 - ms.greenSlide, 0.4, 4.0, 3.6, [0.22, 0.38, 0.26]);
-    const gLed = ms.greenOpen ? [0.18,0.98,0.42] : (powered ? [0.98,0.75,0.18] : [0.95,0.20,0.18]);
-    addBox(dynG, 'solid', -17.34, 9.06, -16.47, 0.04, 0.09, 0.20, gLed, { emissive: 0.95 });
+    // Step 89: Sculpted Brushed-Steel & Emerald 2F Green Keycard Armored Door + Flush Reader Status LED
+    {
+      const gdz = -18.6 - ms.greenSlide;
+      const gLed = ms.greenOpen ? [0.18, 0.98, 0.42] : (powered ? [0.98, 0.75, 0.18] : [0.95, 0.20, 0.18]);
+      // Armored dark-gunmetal door slab with recessed emerald-enamel panels & brass border trim
+      addBox(dynG, 'solid', -18.0,  9.22, gdz, 0.34, 4.02, 3.62, [0.14, 0.18, 0.17]); // Main armored steel core
+      addBox(dynG, 'solid', -17.81, 9.22, gdz, 0.04, 3.74, 3.36, [0.16, 0.30, 0.22]); // Recessed emerald architectural face
+      addBox(dynG, 'solid', -17.78, 8.28, gdz, 0.04, 1.56, 2.86, [0.11, 0.22, 0.16]); // Lower beveled security panel
+      addBox(dynG, 'solid', -17.78, 10.64, gdz, 0.04, 0.68, 2.86, [0.11, 0.22, 0.16]); // Upper beveled security panel
+      // Horizontal brushed-brass center rail & top/bottom kickplate
+      addBox(dynG, 'solid', -17.77, 9.24, gdz, 0.05, 0.09, 3.38, [0.82, 0.66, 0.28]);
+      addBox(dynG, 'solid', -17.77, 7.36, gdz, 0.05, 0.28, 3.38, [0.58, 0.62, 0.66]); // Brushed-steel kickplate
+      // Armored Observation Vision-Lite Window w/ Glass Tint & Steel Mullions (lets you glimpse 2F Executive Office!)
+      addBox(dynG, 'solid', -17.79, 9.76, gdz, 0.06, 0.72, 2.26, [0.09, 0.12, 0.14]); // Window bezel frame
+      addBox(dynG, 'solid', -17.76, 9.76, gdz, 0.03, 0.58, 2.12, [0.16, 0.30, 0.36], { emissive: 0.22 }); // Armored tinted glass
+      for (const mz of [-0.70, 0.0, 0.70]) {
+        addBox(dynG, 'solid', -17.74, 9.76, gdz + mz, 0.04, 0.60, 0.05, [0.82, 0.66, 0.28]); // Brass mullions
+      }
+      // Vertical Brushed-Stainless Executive Pull Bar & Heavy Locking Bolts along South Jamb Seam
+      addCylinder(dynG, 'solid', -17.68, 8.85, gdz + 1.32, 0.024, 0.024, 0.74, 8, [0.76, 0.80, 0.84]);
+      addBox(dynG, 'solid', -17.73, 9.18, gdz + 1.32, 0.10, 0.04, 0.04, [0.76, 0.80, 0.84]);
+      addBox(dynG, 'solid', -17.73, 8.52, gdz + 1.32, 0.10, 0.04, 0.04, [0.76, 0.80, 0.84]);
+      for (const by of [7.85, 8.85, 10.35]) {
+        addBox(dynG, 'solid', -17.76, by, gdz + 1.66, 0.06, 0.14, 0.22, [0.72, 0.76, 0.80]); // Steel locking bolts
+      }
+      // Horizontal Door Lock Status Strip + Flush Green Keycard Reader Status LED
+      addBox(dynG, 'solid', -17.75, 10.88, gdz, 0.04, 0.08, 2.20, gLed, { emissive: 0.95 });
+      addBox(dynG, 'solid', -17.34, 9.06, -16.37, 0.04, 0.09, 0.20, gLed, { emissive: 0.95 });
+    }
+
+    // Step 89 + 98: Animated Smooth-Lofted Cast-Bronze NYSE Opening Bell (Static GPU Cached when idle -> 0 dynV!)
+    if (Math.hypot(camX + 11.5, camZ + 15.4) < 62 && inHorizView(-11.5, -15.4, 16) && typeof drawOpeningBell === 'function') {
+      const anim = ms.bellAnimTimer || 0;
+      const elapsed = anim > 0 ? (3.6 - anim) : 0;
+      const glowPulse = anim > 0 ? Math.max(0, Math.min(1, (anim / 3.6) * (0.65 + 0.35 * Math.sin(elapsed * 18.0)))) : 0;
+      if (anim > 0) {
+        const decay = Math.exp(-elapsed * 0.95);
+        const swingRad = Math.sin(elapsed * 14.5) * 0.34 * decay;
+        const clapperRad = Math.sin(elapsed * 14.5 - 0.85) * 0.56 * decay;
+        const gavelDrop = (anim > 3.0) ? Math.sin(((3.6 - anim) / 0.6) * Math.PI * 2) * 0.9 : 0;
+        drawOpeningBell(dynG, -11.50, 9.52, -15.40, swingRad, clapperRad, Math.max(0, gavelDrop), glowPulse);
+      } else {
+        const bDraws = typeof getCachedIdleBellDraws === 'function' ? getCachedIdleBellDraws() : null;
+        if (bDraws) { for (const d of bDraws) bindDraw(d.buf, d.tex, d.count, 1.0); }
+      }
+
+      // Broadcast ENG Camera Sleek Micro ON-AIR Red Tally LED on top of carry handle (pulses bright when bell rings!)
+      const tallyBright = anim > 0 ? (0.75 + 0.25 * Math.sin(timeSec * 16.0)) : (0.55 + 0.25 * Math.sin(timeSec * 2.5));
+      addBox(dynG, 'solid', -5.50, 9.085, -16.775, 0.042, 0.022, 0.026, [1.0, 0.14 + glowPulse * 0.20, 0.10], { emissive: tallyBright });
+    }
 
     // 1F Blue Keycard Gold Vault Door + Flush Reader Status LED
     addBox(dynG, 'solid', 13.5 + ms.blueSlide, 3.6, -11.0, 4.0, 4.8, 0.45, [0.24, 0.32, 0.42]);
@@ -1395,12 +1511,12 @@ function frame(now) {
     drawAutoTurret(-99.0, 2.75, 19.0, Math.sin(now * 0.0014) * 1.1, [0.20, 1.0, 0.45], [0.20, 0.30, 0.25], false);
   }
 
-  // User's Articulated Rust-Style Survivor Body (hidden when seated inside a drivable NYC vehicle!)
-  if (!(typeof DriveSystem !== 'undefined' && DriveSystem.activeCar)) {
+  // User's Articulated Rust-Style Survivor Body (hidden when seated in vehicle OR when looking straight ahead in 1st-person FPS!)
+  const isFirstPerson = (camMode === 'fps' && !player.thirdPerson);
+  if (!(typeof DriveSystem !== 'undefined' && DriveSystem.activeCar) && (!isFirstPerson || viewPitch < -0.32)) {
     const userRotY = player.bodyYaw + Math.PI;
     const userStride = Math.sin(player.bobPhase) * player.strideAmt;
     const heldCol = ms.inv.red ? [1.0, 0.24, 0.18] : ms.inv.blue ? [0.22, 0.66, 1.0] : ms.inv.green ? [0.22, 0.95, 0.42] : [0.00, 0.95, 0.76];
-    const isFirstPerson = (camMode === 'fps' && !player.thirdPerson);
     const backOff = isFirstPerson ? 0.24 : 0.0;
     const bx = player.x + Math.sin(player.bodyYaw) * backOff;
     const bz = player.z + Math.cos(player.bodyYaw) * backOff;
@@ -1431,10 +1547,10 @@ function frame(now) {
     });
   }
 
-  // Patrolling Hostile Hazmat Scientists (Distance & Underground Culled for 60 FPS!)
-  if (showRustProps && !bgSewer) {
+  // Patrolling Hostile Hazmat Scientists (Frustum, Distance & Underground Culled for 60 FPS!)
+  if (showRustProps && !bgSewer && !inSealedVault) {
     for (const s of NPCSystem.scientists) {
-      if (!s.alive || Math.hypot(s.x - camX, s.z - camZ) > 180) continue;
+      if (!s.alive || Math.hypot(s.x - camX, s.z - camZ) > 135 || !inHorizView(s.x, s.z, 10)) continue;
       const yawS = Math.atan2(s.bx - s.ax, s.bz - s.az) + (s.dir < 0 ? Math.PI : 0);
       drawRustHumanoid(dynG, s.x, s.y, s.z, yawS, {
         isHazmat: true,
@@ -1453,10 +1569,10 @@ function frame(now) {
     }
   }
 
-  // Café Bellini Wall Street Mobsters (Don Sal, Marco & Vinny — Pinstripe Suits, Crimson Ties & Fedoras!)
-  if (NPCSystem.mobsters && !bgSub && !bgSewer) {
+  // Café Bellini Wall Street Mobsters (Don Sal, Marco & Vinny — strictly inside/fronting Café Bellini, culled >58m!)
+  if (NPCSystem.mobsters && !bgSub && !bgSewer && !inSealedVault && Math.hypot(camX + 34.0, camZ - 56.0) < 62) {
     for (const m of NPCSystem.mobsters) {
-      if (Math.hypot(m.x - camX, m.z - camZ) > 155) continue;
+      if (!inHorizView(m.x, m.z, 8)) continue;
       const rotM = m.patrol ? (Math.atan2(m.bx - m.ax, m.bz - m.az) + (m.dir < 0 ? Math.PI : 0)) : m.rotY;
       drawRustHumanoid(dynG, m.x, m.y, m.z, rotM, {
         isMobster: true,
@@ -1472,26 +1588,34 @@ function frame(now) {
       });
     }
   }
-  // QuantInvests.com HQ Quantitative Analysts & 2F Glass Catwalk Operators (Ref #1 & #2!)
-  if (NPCSystem.hqTraders && !bgSub && !bgSewer) {
-    for (const q of NPCSystem.hqTraders) {
-      if (Math.hypot(q.x - camX, q.z - camZ) > 145) continue;
-      const rotQ = q.patrol ? (Math.atan2(q.bx - q.ax, q.bz - q.az) + (q.dir < 0 ? Math.PI : 0)) : q.rotY;
-      drawRustHumanoid(dynG, q.x, q.y, q.z, rotQ, {
-        isAndroid: !!q.isAndroid,
-        seated: !!q.seated,
-        typing: q.seated ? (timeSec * 14.0 + q.z * 3.1) : 0,
-        stride: q.patrol ? Math.sin(timeSec * 5.4 + q.x) * 0.60 : 0,
-        headYaw: Math.sin(timeSec * (q.seated ? 1.55 : 0.95) + q.z * 1.7) * (q.seated ? 0.34 : 0.30),
-        jacketCol: q.suit,
-        vestCol: q.suit,
-        pantCol: [0.08, 0.10, 0.14],
-        bootCol: [0.06, 0.07, 0.09],
-        gloveCol: [0.76, 0.60, 0.48],
-        heldColor: q.patrol ? q.accent : null,
-        accentCol: q.accent,
-        accentGlow: 0.92
-      });
+  // QuantInvests.com HQ Quantitative Analysts & Seated AI Agents (Floor-Culled + Distance LOD — saves ~168k dynV outside HQ/4F!)
+  if (NPCSystem.hqTraders && !bgSub && !bgSewer && !inSealedVault) {
+    const hqDist = Math.hypot(camX - 40.0, camZ - 55.0);
+    const showHQAgents = (camMode === 'cutaway') ? (hqDist < 110) : (hqDist < 36);
+    if (showHQAgents) {
+      for (const q of NPCSystem.hqTraders) {
+        if (camMode === 'fps' && Math.abs(q.y - player.footY) > 4.6) continue;
+        if (!inHorizView(q.x, q.z, 8)) continue;
+        const qd = Math.hypot(q.x - camX, q.z - camZ);
+        const rotQ = q.patrol ? (Math.atan2(q.bx - q.ax, q.bz - q.az) + (q.dir < 0 ? Math.PI : 0)) : q.rotY;
+        const qCfg = {
+          isAndroid: !!q.isAndroid,
+          seated: !!q.seated,
+          typing: q.seated ? (timeSec * 14.0 + q.z * 3.1) : 0,
+          stride: q.patrol ? Math.sin(timeSec * 5.4 + q.x) * 0.60 : 0,
+          headYaw: Math.sin(timeSec * (q.seated ? 1.55 : 0.95) + q.z * 1.7) * (q.seated ? 0.34 : 0.30),
+          jacketCol: q.suit,
+          vestCol: q.suit,
+          pantCol: [0.08, 0.10, 0.14],
+          bootCol: [0.06, 0.07, 0.09],
+          gloveCol: [0.76, 0.60, 0.48],
+          heldColor: q.patrol ? q.accent : null,
+          accentCol: q.accent,
+          accentGlow: 0.92
+        };
+        if (q.isAndroid && qd > 11.5) drawAndroidHumanoidLOD(dynG, q.x, q.y, q.z, rotQ, qCfg);
+        else drawRustHumanoid(dynG, q.x, q.y, q.z, rotQ, qCfg);
+      }
     }
   }
 
@@ -1629,85 +1753,209 @@ function frame(now) {
     addEllipsoid(dynG, 'solid',  23.18, sigY, 6.3, 0.14, 0.14, 0.14, 0, sigCol, 1.0, 6, 4);
 
     if (trainX > -62 && trainX < 58) {
+      const steelCar  = [0.73, 0.77, 0.81];
+      const steelRib  = [0.58, 0.62, 0.67];
+      const steelDoor = [0.66, 0.70, 0.75];
+      const mtaBlue   = [0.04, 0.32, 0.72];
+      const rubberBlk = [0.08, 0.09, 0.11];
+      const underDark = [0.14, 0.16, 0.19];
       for (let car = -1; car <= 1; car++) {
         const cx = trainX + car * 13.8;
         if (cx < -54 || cx > 50) continue;
-        // Brushed stainless-steel R142 car body, MTA blue lower stripe, curved dark roof & rooftop HVAC pods!
-        addBox(dynG, 'solid', cx, -4.95, 10.1, 13.2, 3.15, 3.05, [0.70, 0.74, 0.78]);
-        addBox(dynG, 'solid', cx, -5.85, 8.54, 13.2, 0.30, 0.08, [0.06, 0.36, 0.72]);
-        addBox(dynG, 'solid', cx, -3.32, 10.1, 13.0, 0.26, 2.75, [0.34, 0.37, 0.40]);
-        for (const hz of [-3.4, 3.4]) addBox(dynG, 'solid', cx + hz, -3.14, 10.1, 2.4, 0.24, 1.75, [0.46, 0.50, 0.54]);
-        // True round cylindrical steel bogie wheelsets riding on the rails!
+        // 1. Brushed Stainless-Steel R142A Car Shell, Arched 3-Step Roof, Rooftop HVAC Pods & Under-Car Traction Equipment!
+        addBox(dynG, 'solid', cx, -4.92, 10.1, 13.2, 2.95, 3.00, steelCar); // Main stainless hull
+        // Sculpted 3-step arched stainless/charcoal roof + twin louvered HVAC AC shrouds
+        addBox(dynG, 'solid', cx, -3.38, 10.1, 13.1, 0.18, 2.74, [0.44, 0.48, 0.52]);
+        addBox(dynG, 'solid', cx, -3.24, 10.1, 12.8, 0.16, 2.28, [0.34, 0.37, 0.41]);
+        for (const hz of [-3.5, 3.5]) {
+          addBox(dynG, 'solid', cx + hz, -3.08, 10.1, 2.55, 0.22, 1.68, [0.48, 0.52, 0.56]);
+          addBox(dynG, 'solid', cx + hz, -3.08, 9.24, 2.15, 0.12, 0.04, [0.18, 0.20, 0.24]); // HVAC intake grille
+        }
+        // Horizontal brushed-stainless side corrugation fluting ribs + authentic MTA Blue lower beltline stripe!
+        addBox(dynG, 'solid', cx, -3.60, 8.58, 13.22, 0.07, 0.06, [0.84, 0.88, 0.92]); // Upper rain gutter molding
+        for (const ry of [-5.28, -5.42, -5.56]) {
+          addBox(dynG, 'solid', cx, ry, 8.58, 13.22, 0.055, 0.05, steelRib); // Iconic stainless side fluting!
+        }
+        addBox(dynG, 'solid', cx, -5.84, 8.56, 13.24, 0.26, 0.07, mtaBlue); // MTA Royal Blue lower beltline stripe
+        addBox(dynG, 'solid', cx, -6.02, 8.57, 13.22, 0.06, 0.06, [0.86, 0.90, 0.94]); // Lower chrome threshold trim
+        // Recessed Under-Car Traction Boxes, Bogie Side-Frames & Round Cylindrical Steel Wheelsets!
+        addBox(dynG, 'solid', cx, -6.34, 10.1, 5.2, 0.46, 2.25, underDark); // Center traction inverter & battery bay
+        for (const bogX of [-3.9, 3.9]) {
+          addBox(dynG, 'solid', cx + bogX, -6.38, 8.76, 2.35, 0.34, 0.18, [0.18, 0.20, 0.23]); // Bogie truck side-frame
+        }
         for (const wx of [-4.6, -3.2, 3.2, 4.6]) {
-          addLimbSegment(dynG, 'solid', [cx + wx, -6.58, 8.75], [cx + wx, -6.58, 11.45], 0.38, 0.38, 8, [0.20, 0.22, 0.25]);
+          addLimbSegment(dynG, 'solid', [cx + wx, -6.58, 8.75], [cx + wx, -6.58, 11.45], 0.36, 0.36, 8, [0.22, 0.24, 0.28]);
         }
-        // Flexible dark rubber accordion gangway connector between cars
-        if (car < 1) addBox(dynG, 'solid', cx + 6.9, -4.95, 10.1, 0.72, 2.65, 2.15, [0.14, 0.15, 0.17]);
-        // Warm illuminated passenger windows + 2 sets of PHYSICALLY SLIDING stainless doors facing the platform!
+
+        // 2. Pleated Flexible Rubber Accordion Gangway Connector & Safety Chains between Cars
+        if (car < 1) {
+          for (const gx of [6.65, 6.90, 7.15]) {
+            addBox(dynG, 'solid', cx + gx, -4.92, 10.1, 0.16, 2.62, 2.18, [0.13, 0.14, 0.16]);
+          }
+          addBox(dynG, 'solid', cx + 6.90, -4.92, 10.1, 0.72, 2.52, 2.02, [0.18, 0.19, 0.21]);
+          addBox(dynG, 'solid', cx + 6.90, -6.22, 10.1, 0.78, 0.24, 0.42, [0.24, 0.26, 0.30]); // Coupler drawbar
+        }
+
+        // 3. Recessed Rubber-Gasketed Passenger Windows WITH VISIBLE LIT SUBWAY INTERIOR (Blue Seats, Grab Poles & Warm Cabin Ceiling!)
         for (const wi of [-5.0, 0.0, 5.0]) {
-          addBox(dynG, 'solid', cx + wi, -4.55, 8.54, 1.95, 0.96, 0.08, [1.0, 0.93, 0.74], { emissive: atPlatform ? 0.95 : 0.72 });
+          // Matte-black rounded-profile rubber window gasket bezel
+          addBox(dynG, 'solid', cx + wi, -4.48, 8.57, 2.14, 1.08, 0.08, rubberBlk);
+          // Deep shaded cabin interior backing (subtle dark-blue tinted glazing over warm interior!)
+          addBox(dynG, 'solid', cx + wi, -4.48, 8.59, 1.94, 0.90, 0.05, [0.20, 0.27, 0.34], { emissive: atPlatform ? 0.42 : 0.30 });
+          // Warm interior fluorescent ceiling light strip visible inside top of window
+          addBox(dynG, 'solid', cx + wi, -4.11, 8.575, 1.88, 0.14, 0.03, [1.0, 0.95, 0.80], { emissive: atPlatform ? 0.92 : 0.75 });
+          // Classic MTA Bright-Blue molded bench seat back visible along lower interior of window!
+          addBox(dynG, 'solid', cx + wi, -4.82, 8.575, 1.76, 0.20, 0.03, [0.14, 0.48, 0.82], { emissive: 0.22 });
+          // Vertical interior brushed-stainless passenger grab poles visible through glass!
+          for (const gp of [-0.48, 0.48]) {
+            addBox(dynG, 'solid', cx + wi + gp, -4.48, 8.568, 0.035, 0.86, 0.025, [0.78, 0.82, 0.86], { emissive: 0.18 });
+          }
+          // Subtle diagonal glass specular reflection streak
+          addBox(dynG, 'solid', cx + wi - 0.55, -4.34, 8.564, 0.10, 0.54, 0.015, [0.72, 0.86, 0.96], { emissive: 0.25 });
         }
+
+        // 4. Physically Sliding R142A Double Stainless Pocket Doors + Rubber Astragals + Door Vision Windows + Amber Open Lamps!
         for (const dx of [-2.5, 2.5]) {
-          // Warm lit cabin interior doorway revealed as sliding doors open!
-          addBox(dynG, 'solid', cx + dx, -4.95, 8.56, 1.55, 2.18, 0.06, [1.0, 0.91, 0.68], { emissive: 0.78 });
+          // Outer matte-black rubber door portal frame
+          addBox(dynG, 'solid', cx + dx, -4.92, 8.58, 1.72, 2.28, 0.06, rubberBlk);
+          // Warm illuminated cabin vestibule interior revealed as doors slide open!
+          addBox(dynG, 'solid', cx + dx, -4.92, 8.60, 1.54, 2.14, 0.04, [0.88, 0.82, 0.66], { emissive: 0.68 });
+          if (doorOpen > 0.12) {
+            // Center vertical stainless stanchion pole inside doorway!
+            addCylinder(dynG, 'solid', cx + dx, -4.92, 8.68, 0.028, 0.028, 2.10, 6, [0.82, 0.86, 0.90]);
+          }
           const slide = doorOpen * 0.66;
-          addBox(dynG, 'solid', cx + dx - 0.38 - slide, -4.95, 8.51, 0.74, 2.16, 0.08, [0.60, 0.64, 0.68]);
-          addBox(dynG, 'solid', cx + dx + 0.38 + slide, -4.95, 8.51, 0.74, 2.16, 0.08, [0.60, 0.64, 0.68]);
-          addBox(dynG, 'solid', cx + dx - 0.38 - slide, -4.52, 8.48, 0.42, 0.88, 0.05, [0.14, 0.20, 0.26]);
-          addBox(dynG, 'solid', cx + dx + 0.38 + slide, -4.52, 8.48, 0.42, 0.88, 0.05, [0.14, 0.20, 0.26]);
+          for (const ds of [-1, 1]) {
+            const leafX = cx + dx + ds * (0.39 + slide);
+            // Brushed stainless sliding door leaf + black center rubber bumper edge
+            addBox(dynG, 'solid', leafX, -4.92, 8.53, 0.74, 2.16, 0.07, steelDoor);
+            addBox(dynG, 'solid', leafX - ds * 0.36, -4.92, 8.51, 0.045, 2.16, 0.08, rubberBlk);
+            // Recessed rubber-gasketed door vision-lite window showing warm interior glow
+            addBox(dynG, 'solid', leafX, -4.44, 8.50, 0.48, 0.94, 0.04, rubberBlk);
+            addBox(dynG, 'solid', leafX, -4.44, 8.49, 0.38, 0.82, 0.03, [0.22, 0.30, 0.38], { emissive: 0.38 });
+            addBox(dynG, 'solid', leafX, -4.08, 8.485, 0.34, 0.10, 0.02, [1.0, 0.94, 0.78], { emissive: 0.85 });
+          }
+          // Authentic NYC MTA Exterior Amber Door-Open Indicator Lamp mounted directly above each doorway!
+          addBox(dynG, 'solid', cx + dx, -3.72, 8.55, 0.18, 0.09, 0.06, doorOpen > 0.05 ? [1.0, 0.62, 0.10] : [0.22, 0.14, 0.08], { emissive: doorOpen > 0.05 ? 0.98 : 0.05 });
         }
-        // Glowing Green MTA 4/5 Route LED Indicator above center window
-        addBox(dynG, 'solid', cx, -3.72, 8.53, 1.05, 0.28, 0.08, [0.05, 0.88, 0.38], { emissive: 0.95 });
+
+        // 5. Authentic R142A Side Electronic Route & Destination LCD Sign (Circular Emerald (4) Bullet + Amber LED Matrix!)
+        addBox(dynG, 'solid', cx, -3.72, 8.56, 1.82, 0.30, 0.07, rubberBlk);
+        addEllipsoid(dynG, 'solid', cx - 0.64, -3.72, 8.52, 0.11, 0.11, 0.03, 0, [0.02, 0.68, 0.28], 0.96, 8, 5); // Crisp round (4) bullet!
+        addBox(dynG, 'solid', cx + 0.16, -3.72, 8.52, 1.18, 0.12, 0.03, [1.0, 0.76, 0.14], { emissive: 0.94 }); // Amber LED "WALL ST EXP" bar
       }
-      // Lead car operator windshield, green route circle, round glowing headlights (West front) & red tail-lights (East rear)
-      addBox(dynG, 'solid', trainX - 20.42, -4.45, 10.1, 0.14, 1.15, 2.45, [0.10, 0.15, 0.22]);
-      addEllipsoid(dynG, 'solid', trainX - 20.46, -3.72, 10.1, 0.08, 0.26, 0.26, 0, [0.05, 0.92, 0.42], 1.0, 8, 5);
-      addEllipsoid(dynG, 'solid', trainX - 20.48, -5.22, 9.32, 0.14, 0.22, 0.22, 0, [1.0, 0.98, 0.86], 1.0, 7, 4);
-      addEllipsoid(dynG, 'solid', trainX - 20.48, -5.22, 10.88, 0.14, 0.22, 0.22, 0, [1.0, 0.98, 0.86], 1.0, 7, 4);
-      addEllipsoid(dynG, 'solid', trainX + 20.48, -5.22, 9.32, 0.14, 0.20, 0.20, 0, [1.0, 0.16, 0.12], 1.0, 7, 4);
-      addEllipsoid(dynG, 'solid', trainX + 20.48, -5.22, 10.88, 0.14, 0.20, 0.20, 0, [1.0, 0.16, 0.12], 1.0, 7, 4);
+
+      // 6. Sculpted Lead & Rear R142A Cab Fronts (Black Fiberglass Mask, Split Windshields, Emerald (4) Bullet, Headlights, Anti-Climber & Coupler!)
+      for (const endDir of [-1, 1]) {
+        const ex = trainX + endDir * 20.42;
+        const isFront = endDir < 0;
+        addBox(dynG, 'solid', ex, -4.78, 10.1, 0.16, 2.72, 2.94, [0.10, 0.12, 0.15]); // Black fiberglass R142 front cab mask
+        // Split operator windshields + center cab end-door window
+        addBox(dynG, 'solid', ex + endDir * 0.06, -4.34, 9.25,  0.06, 0.96, 0.88, [0.14, 0.22, 0.30], { emissive: 0.26 });
+        addBox(dynG, 'solid', ex + endDir * 0.06, -4.34, 10.95, 0.06, 0.96, 0.88, [0.14, 0.22, 0.30], { emissive: 0.26 });
+        addBox(dynG, 'solid', ex + endDir * 0.06, -4.40, 10.10, 0.06, 0.86, 0.56, [0.14, 0.22, 0.30], { emissive: 0.26 });
+        // Circular Emerald (4) Route Bullet + Amber Headsign Marquee above windshield
+        addEllipsoid(dynG, 'solid', ex + endDir * 0.09, -3.66, 9.42, 0.05, 0.20, 0.20, 0, [0.02, 0.78, 0.34], 1.0, 8, 5);
+        addBox(dynG, 'solid', ex + endDir * 0.09, -3.66, 10.35, 0.05, 0.22, 1.25, [1.0, 0.76, 0.14], { emissive: 0.94 });
+        // Twin Round LED Headlights (Front) or Crimson Marker Tail-Lights (Rear) + Ribbed Steel Anti-Climber Bumper!
+        const lCol = isFront ? [1.0, 0.98, 0.86] : [1.0, 0.16, 0.12];
+        addEllipsoid(dynG, 'solid', ex + endDir * 0.10, -5.24, 9.24,  0.08, 0.17, 0.17, 0, lCol, 1.0, 7, 4);
+        addEllipsoid(dynG, 'solid', ex + endDir * 0.10, -5.24, 10.96, 0.08, 0.17, 0.17, 0, lCol, 1.0, 7, 4);
+        addBox(dynG, 'solid', ex + endDir * 0.12, -5.88, 10.1, 0.26, 0.26, 2.86, [0.34, 0.37, 0.41]); // Ribbed anti-climber bumper
+        addBox(dynG, 'solid', ex + endDir * 0.34, -6.18, 10.1, 0.42, 0.24, 0.48, [0.20, 0.22, 0.26]); // Automatic Scharfenberg coupler
+      }
     }
     }
   }
 
-  // Live Changing NYC Traffic Signals (Culled when underground in B1/B2!)
-  if (!bgSub && !bgSewer) {
+  // Live Changing NYC Traffic Signals (Step 98: Frustum Culled + Lean Lenses — cuts ~14k dynV!)
+  if (!bgSub && !bgSewer && !inSealedVault) {
     const phase = timeSec % 12.0;
     const ewState = phase < 5.0 ? 'G' : phase < 6.0 ? 'Y' : 'R';
     const nsState = phase < 6.0 ? 'R' : phase < 11.0 ? 'G' : 'Y';
     for (const s of TRAFFIC_SIGNALS) {
-      if (Math.hypot(s.x - camX, s.z - camZ) > 220) continue;
+      const dSig = Math.hypot(s.x - camX, s.z - camZ);
+      if (dSig > 195 || !inHorizView(s.x, s.z, 18)) continue;
       const st = s.axis === 'ew' ? ewState : nsState;
+      const isEW = s.axis === 'ew';
       const tx = s.x + s.armDx, tz = s.z + s.armDz;
-      const bulbY = st === 'R' ? 5.82 : st === 'Y' ? 5.45 : 5.08;
-      const bulbCol = st === 'R' ? [1.0, 0.16, 0.12] : st === 'Y' ? [1.0, 0.82, 0.14] : [0.14, 0.98, 0.44];
-      addBox(dynG, 'solid', tx, bulbY, tz, 0.48, 0.24, 0.48, bulbCol, { emissive: 1.0 });
-      // Eye-level Pedestrian WALK (white/cyan) vs DON'T WALK (amber/red) indicator on pole
-      const walkCol = st === 'G' ? [0.92, 0.98, 1.0] : [1.0, 0.38, 0.14];
-      addBox(dynG, 'solid', s.x, 2.75, s.z, 0.40, 0.24, 0.40, walkCol, { emissive: 0.95 });
+      const litY = st === 'R' ? 5.79 : (st === 'Y' ? 5.45 : 5.11);
+      const litC = st === 'R' ? [1.00, 0.14, 0.10] : (st === 'Y' ? [1.00, 0.78, 0.08] : [0.08, 0.98, 0.52]);
+      for (const faceDir of [-1, 1]) {
+        const lx = isEW ? tx + faceDir * 0.185 : tx;
+        const lz = isEW ? tz : tz + faceDir * 0.185;
+        if (dSig < 78) {
+          // Close signals: smooth circular lit lens + crisp dark unlit discs
+          for (const [ly, lit, offCol] of [[5.79, st === 'R', [0.16,0.04,0.04]], [5.45, st === 'Y', [0.16,0.12,0.03]], [5.11, st === 'G', [0.03,0.14,0.08]]]) {
+            if (lit) addEllipsoid(dynG, 'solid', lx, ly, lz, isEW ? 0.025 : 0.112, 0.112, isEW ? 0.112 : 0.025, 0, litC, 1.0, 6, 3);
+            else addBox(dynG, 'solid', lx, ly, lz, isEW ? 0.03 : 0.18, 0.18, isEW ? 0.18 : 0.03, offCol, { emissive: 0.05 });
+          }
+        } else {
+          // Mid/far signals: bright emissive lit lens box (saves ~96% verts at distance!)
+          addBox(dynG, 'solid', lx, litY, lz, isEW ? 0.04 : 0.22, 0.22, isEW ? 0.22 : 0.04, litC, { emissive: 1.0 });
+        }
+      }
+      if (dSig < 110) {
+        const pxOff = isEW ? 0 : (s.armDx >= 0 ? 0.28 : -0.28);
+        const pzOff = isEW ? (s.armDz >= 0 ? 0.28 : -0.28) : 0;
+        const walkCol = st === 'G' ? [0.92, 0.98, 1.0] : [1.0, 0.32, 0.10];
+        const pedX = s.x + pxOff, pedZ = s.z + pzOff;
+        addBox(dynG, 'solid', pedX + (isEW ? 0.175 : 0), 2.78, pedZ + (isEW ? 0 : 0.175), isEW ? 0.02 : 0.22, 0.24, isEW ? 0.22 : 0.02, walkCol, { emissive: 0.95 });
+        addBox(dynG, 'solid', pedX - (isEW ? 0.175 : 0), 2.78, pedZ - (isEW ? 0 : 0.175), isEW ? 0.02 : 0.22, 0.24, isEW ? 0.22 : 0.02, walkCol, { emissive: 0.95 });
+      }
     }
   }
 
-  // Ambient Realistic NYC Traffic Stream (Distance & Underground Culled for 60 FPS!)
-  if (!bgSub && !bgSewer) {
+  // Ambient Realistic NYC Traffic Stream (Step 98: Static GPU Cached via uModelPosYaw -> 0 dynV!)
+  let _usedModelYaw = false;
+  if (!bgSub && !bgSewer && !inSealedVault) {
     for (const tr of TRAFFIC_LANES) {
       const dx = tr.x2 - tr.x1, dz = tr.z2 - tr.z1, len = Math.hypot(dx, dz) || 1;
       const t = ((timeSec * tr.spd) / len + tr.phase) % 1.0;
       const vx = tr.x1 + dx * t, vz = tr.z1 + dz * t;
-      if (Math.hypot(vx - camX, vz - camZ) > 260) continue;
+      const dCar = Math.hypot(vx - camX, vz - camZ);
+      if (dCar > 195 || !inHorizView(vx, vz, 14)) continue;
       const rotY = Math.atan2(dx, dz);
-      drawVehicle(dynG, vx, tr.y, vz, rotY, tr.type);
+      const cDraws = typeof getCachedVehicleDraws === 'function' ? getCachedVehicleDraws(tr.type, null, false) : null;
+      if (cDraws && loc.uModelPosYaw) {
+        gl.uniform4f(loc.uModelPosYaw, vx, tr.y, vz, rotY);
+        for (const d of cDraws) bindDraw(d.buf, d.tex, d.count, 1.0);
+        _usedModelYaw = true;
+      } else if (dCar > 92) {
+        drawVehicleLOD(dynG, vx, tr.y, vz, rotY, tr.type);
+      } else {
+        drawVehicle(dynG, vx, tr.y, vz, rotY, tr.type);
+      }
     }
   }
 
-  // Live Drivable NYC Land, Water & Air Vehicles (Distance & Underground Culled!)
-  if (typeof DRIVABLE_CARS !== 'undefined' && !bgSub && !bgSewer) {
+  // Live Drivable NYC Land, Water & Air Vehicles (Step 98: Parked vehicles Static GPU Cached via uModelPosYaw -> 0 dynV!)
+  if (typeof DRIVABLE_CARS !== 'undefined' && !bgSub && !bgSewer && !inSealedVault) {
     const activeCar = (typeof DriveSystem !== 'undefined') ? DriveSystem.activeCar : null;
     for (const car of DRIVABLE_CARS) {
       const isCockpit = (car === activeCar && camMode === 'fps' && !player.thirdPerson);
-      if (isCockpit) continue; // Rendered with detailed 3D interior cockpit instead of opaque exterior windshield!
-      if (car !== activeCar && car.category !== 'air' && Math.hypot(car.x - camX, car.z - camZ) > 260) continue;
-      if (car.type === 'rhib') {
+      if (isCockpit && car.type !== 'rowboat') continue;
+      const dCar = Math.hypot(car.x - camX, car.z - camZ);
+      if (car !== activeCar && car.category !== 'air' && (dCar > 195 || !inHorizView(car.x, car.z, 16))) continue;
+      if (car !== activeCar && car.category === 'air' && dCar > 260) continue;
+      const isIdleParked = (car !== activeCar) && Math.abs(car.speed || 0) < 0.04 && (!car.rotorSpd || car.rotorSpd < 0.5);
+      if (isIdleParked && typeof getCachedVehicleDraws === 'function' && loc.uModelPosYaw) {
+        const cDraws = getCachedVehicleDraws(car.type, car.bodyCol || null, true);
+        if (cDraws) {
+          gl.uniform4f(loc.uModelPosYaw, car.x, car.y, car.z, car.yaw);
+          for (const d of cDraws) bindDraw(d.buf, d.tex, d.count, 1.0);
+          _usedModelYaw = true;
+          continue;
+        }
+      }
+      if (car.type === 'rowboat') {
+        const gPilot = (typeof SurvivalSystem !== 'undefined' && SurvivalSystem.getGear) ? SurvivalSystem.getGear() : null;
+        drawSculptedRowboat(dynG, car.x, car.y, car.z, car.yaw, {
+          speed: car.speed, pitchTilt: car.pitchTilt, rollTilt: car.rollTilt, timeSec,
+          occupied: car === activeCar && !isCockpit,
+          pilotJacket: gPilot ? gPilot.jacketCol : undefined
+        });
+      } else if (car.type === 'rhib') {
         const gPilot = (typeof SurvivalSystem !== 'undefined' && SurvivalSystem.getGear) ? SurvivalSystem.getGear() : null;
         drawSculptedRHIB(dynG, car.x, car.y, car.z, car.yaw, {
           speed: car.speed, pitchTilt: car.pitchTilt, rollTilt: car.rollTilt, timeSec,
@@ -1729,6 +1977,67 @@ function frame(now) {
           braking: car === activeCar && car.braking,
           timeSec
         });
+      }
+    }
+    if (_usedModelYaw && loc.uModelPosYaw) gl.uniform4f(loc.uModelPosYaw, 0, 0, 0, 0);
+    // Step 95: Central Park Interactive Life — Animated Horse-Drawn Carriage, Friendly Joggers & Bethesda Fountain Wishing-Coin Splash!
+    if (camZ < -260 && typeof drawCentralParkCarriage === 'function') {
+      // Iconic Central Park Victoria Horse-Drawn Carriage gliding smoothly along Central Park South (Z = -355)
+      const cLoop = ((timeSec * 3.8) % 440);
+      const goEast = cLoop < 220;
+      const carX = goEast ? (-145 + cLoop) : (75 - (cLoop - 220));
+      const carZ = goEast ? -352.5 : -357.5;
+      const carYaw = goEast ? Math.PI * 0.5 : -Math.PI * 0.5;
+      if (Math.hypot(carX - camX, carZ - camZ) < 160 && inHorizView(carX, carZ, 18)) {
+        drawCentralParkCarriage(dynG, carX, 0.24, carZ, carYaw, timeSec);
+      }
+      // 3 Friendly Central Park Joggers / Strollers (The Mall, Gapstow Bridge & Bethesda Plaza — frustum culled!)
+      const joggers = [
+        // 1. Mall Jogger running North-South beneath the American Elms
+        (() => {
+          const p = (timeSec * 3.4) % 210, north = p < 105;
+          return { x: north ? -32.2 : -39.8, y: 0.26, z: north ? (-382 - p) : (-487 + (p - 105)), yaw: north ? Math.PI : 0, spd: 8.5, jacket: [0.16, 0.44, 0.72], pant: [0.12, 0.14, 0.18] };
+        })(),
+        // 2. Gapstow Bridge Stroller walking smoothly over the stone arch
+        (() => {
+          const p = (timeSec * 1.9) % 72, north = p < 36;
+          const gz = north ? (-400 - p) : (-436 + (p - 36));
+          const f = Math.max(0, Math.min(1, (gz + 436) / 36));
+          return { x: 36 + (north ? 1.1 : -1.1), y: 0.24 + Math.sin(f * Math.PI) * 2.25, z: gz, yaw: north ? Math.PI : 0, spd: 4.8, jacket: [0.58, 0.20, 0.24], pant: [0.18, 0.20, 0.24] };
+        })(),
+        // 3. Bethesda Fountain Stroller circling the Angel of the Waters basin
+        (() => {
+          const a = timeSec * 0.28;
+          return { x: -36 + Math.cos(a) * 10.6, y: 0.42, z: -526 + Math.sin(a) * 10.6, yaw: -a, spd: 4.2, jacket: [0.20, 0.36, 0.26], pant: [0.16, 0.16, 0.18] };
+        })()
+      ];
+      for (const jg of joggers) {
+        if (Math.hypot(jg.x - camX, jg.z - camZ) > 95 || !inHorizView(jg.x, jg.z, 10)) continue;
+        drawRustHumanoid(dynG, jg.x, jg.y, jg.z, jg.yaw, {
+          stride: Math.sin(timeSec * jg.spd + jg.x) * 0.72,
+          headYaw: Math.sin(timeSec * 0.9 + jg.z) * 0.18,
+          jacketCol: jg.jacket, vestCol: jg.jacket, pantCol: jg.pant,
+          bootCol: [0.84, 0.86, 0.88], gloveCol: [0.78, 0.62, 0.50]
+        });
+      }
+      // Animated Bethesda Fountain Wishing-Coin Arc & Expanding Golden Water Splash Ring!
+      if (ms.fountainWishTimer > 0 && Math.hypot(-36 - camX, -526 - camZ) < 65) {
+        const el = 3.2 - ms.fountainWishTimer;
+        if (el < 0.75) {
+          const u = el / 0.75;
+          const coinY = 1.45 + Math.sin(u * Math.PI) * 2.15;
+          const coinZ = -518.5 - u * 5.2;
+          addEllipsoid(dynG, 'solid', -36, coinY, coinZ, 0.11, 0.11, 0.03, timeSec * 14, [1.0, 0.86, 0.28], 1.0, 7, 4);
+        } else {
+          const u = Math.min(1, (el - 0.75) / 2.45);
+          const r = 0.6 + u * 5.8;
+          const fade = 1.0 - u;
+          for (let i = 0; i < 16; i++) {
+            const a0 = (i / 16) * Math.PI * 2, a1 = ((i + 1) / 16) * Math.PI * 2;
+            addLimbSegment(dynG, 'solid', [-36 + Math.cos(a0) * r, 1.06, -526 + Math.sin(a0) * r],
+              [-36 + Math.cos(a1) * r, 1.06, -526 + Math.sin(a1) * r], 0.04 * fade, 0.04 * fade, 4, [0.82, 0.96, 1.0], 0.98);
+          }
+        }
       }
     }
   }
@@ -1835,21 +2144,29 @@ function frame(now) {
     }
   }
 
-  // Step 62: Rust Cargo Crates (textured w/ TEX.cargoCrate + glowing LIB/BIN/Tier-3 top seal!)
+  // Step 62 + 98: Static GPU Cached Rust Cargo Crates (rebuilt ONLY when a crate is looted -> 0 dynV/frame!)
   _dynCargo.length = 0;
-  const cargoBodyVerts = _dynCargo, cargoBodyG = _dynCargoG;
+  const cargoBodyVerts = _dynCargo;
   if (showRustProps) {
-    for (const c of lootCrates) {
-      if (c.looted) continue;
-      if (bgSewer && c.y > -4.0) continue;
-      if (camMode === 'fps' && !bgSub && c.y < -3.5) continue;
-      if (Math.hypot(c.x - camX, c.z - camZ) > 220) continue;
-      const rot = (c.x + c.z) * 0.2;
-      const isBin = c.crateKind === 'bin';
-      const latchCol = c.tier === 3 ? [0.18, 0.96, 0.52] : (isBin ? [0.00, 0.92, 1.00] : [0.98, 0.64, 0.16]);
-      addBox(cargoBodyG, 'solid', c.x, c.y + 0.56, c.z, 1.48, 1.10, 1.12, c.col, { rotY: rot, uvStretch: true });
-      addBox(dynG, 'solid', c.x, c.y + 1.14, c.z, 1.54, 0.08, 1.18, [0.22, 0.16, 0.12], { rotY: rot });
-      addBox(dynG, 'solid', c.x, c.y + 1.20, c.z, 0.56, 0.06, 0.24, latchCol, { rotY: rot, emissive: 0.96 });
+    let crateMask = '';
+    for (let i = 0; i < lootCrates.length; i++) crateMask += lootCrates[i].looted ? '0' : '1';
+    if (window._staticCrateKey !== crateMask) {
+      if (window._staticCrateDraws && typeof freeDraws === 'function') freeDraws(window._staticCrateDraws);
+      const cg = { cargoCrate: [], solid: [] };
+      for (const c of lootCrates) {
+        if (c.looted) continue;
+        const rot = (c.x + c.z) * 0.2;
+        const isBin = c.crateKind === 'bin';
+        const latchCol = c.tier === 3 ? [0.18, 0.96, 0.52] : (isBin ? [0.00, 0.92, 1.00] : [0.98, 0.64, 0.16]);
+        addBox(cg, 'cargoCrate', c.x, c.y + 0.56, c.z, 1.48, 1.10, 1.12, c.col, { rotY: rot, uvStretch: true });
+        addBox(cg, 'solid', c.x, c.y + 1.14, c.z, 1.54, 0.08, 1.18, [0.22, 0.16, 0.12], { rotY: rot });
+        addBox(cg, 'solid', c.x, c.y + 1.20, c.z, 0.56, 0.06, 0.24, latchCol, { rotY: rot, emissive: 0.96 });
+      }
+      window._staticCrateDraws = uploadGroup(cg, false);
+      window._staticCrateKey = crateMask;
+    }
+    if (window._staticCrateDraws) {
+      for (const d of window._staticCrateDraws) bindDraw(d.buf, d.tex, d.count, 1.0);
     }
     // Dropped Hazmat Scientist Loot Bags (36.3% Green Keycard glow!)
     if (typeof SurvivalSystem !== 'undefined') {
@@ -1885,7 +2202,7 @@ function frame(now) {
         addEllipsoid(dynG, 'solid', wx, hubY, hubZ, 0.36, 0.36, 0.36, 0, [0.00, 0.95, 1.00], 0.95, 7, 4);
       }
     }
-    // 3. Inside QuantInvests HQ 1F: Sculpted Industrial Rechargeable Battery Bank + Optional LGF Backup Generator (culled outside HQ 1F/2F!)
+    // 3. Inside QuantInvests HQ 1F: Static GPU Cached Rechargeable Battery Bank & LGF Backup Generator (Step 98 -> only 6 tiny LEDs dynamic!)
     if (!bgSub && !bgSewer && Math.hypot(camX - 34.0, camZ - 55.0) < 62 && (camMode !== 'fps' || player.footY < 9.0)) {
       const bx = 28.9, bz = 56.0, by = 0.50;
       const batSpec = (typeof BATTERY_SPECS !== 'undefined' && BATTERY_SPECS[pg.batteryTier]) || { cap: 400, maxOut: 10 };
@@ -1893,89 +2210,87 @@ function frame(now) {
       const modCount = pg.batteryTier === 'large' ? 3 : (pg.batteryTier === 'medium' ? 2 : 1);
       const modH = 0.30;
       const batH = 0.24 + modCount * modH;
-      const shellCol = [0.13, 0.16, 0.20];
-      const tierTrim = pg.batteryTier === 'large' ? [0.10, 0.78, 0.46] : (pg.batteryTier === 'medium' ? [0.14, 0.60, 0.92] : [0.88, 0.68, 0.16]);
-      // Grounded contact shadow + bolted industrial steel skid base w/ high-vis amber safety corner bumpers!
-      addBox(dynG, 'solid', bx + 0.04, by + 0.010, bz, 1.32, 0.016, 1.68, [0.04, 0.05, 0.07]);
-      addBox(dynG, 'solid', bx, by + 0.055, bz, 1.16, 0.09, 1.52, [0.16, 0.19, 0.24]);
-      for (const cz of [-0.72, 0.72]) addBox(dynG, 'solid', bx + 0.56, by + 0.065, bz + cz, 0.08, 0.09, 0.12, [0.92, 0.72, 0.12]);
-      // Modular Stacked LiFePO4 Cell Modules w/ Brushed Aluminum Cooling Rails & Sculpted 3D Side Louver Vents!
-      addBox(dynG, 'solid', bx, by + 0.10 + batH * 0.5, bz, 1.06, batH, 1.42, shellCol);
-      for (let m = 0; m < modCount; m++) {
-        const my = by + 0.25 + m * modH;
-        addBox(dynG, 'solid', bx + 0.535, my, bz, 0.02, 0.22, 1.28, [0.08, 0.10, 0.14]);     // Recessed front cell bay
-        addBox(dynG, 'solid', bx + 0.545, my + 0.135, bz, 0.03, 0.024, 1.32, [0.46, 0.50, 0.56]); // Brushed aluminum divider rail
-        addBox(dynG, 'solid', bx + 0.545, my, bz - 0.55, 0.03, 0.18, 0.06, tierTrim, { emissive: 0.45 }); // Tier accent stripe
-        // Sculpted 3D side cooling louver cavities & horizontal aluminum fins (North & South faces)
-        for (const sz of [-0.715, 0.715]) {
-          addBox(dynG, 'solid', bx, my, bz + sz, 0.78, 0.18, 0.02, [0.06, 0.08, 0.10]);
-          for (const ly of [-0.055, 0.0, 0.055]) {
-            addBox(dynG, 'solid', bx, my + ly, bz + sz + (sz > 0 ? 0.012 : -0.012), 0.74, 0.018, 0.02, [0.34, 0.38, 0.44]);
+      const topY = by + 0.10 + batH;
+      const pgKey = `${pg.batteryTier}|${pg.generatorBuilt ? 1 : 0}`;
+      if (window._pgStaticKey !== pgKey) {
+        if (window._pgStaticDraws && typeof freeDraws === 'function') freeDraws(window._pgStaticDraws);
+        const pgG = { solid: [] };
+        const shellCol = [0.13, 0.16, 0.20];
+        const tierTrim = pg.batteryTier === 'large' ? [0.10, 0.78, 0.46] : (pg.batteryTier === 'medium' ? [0.14, 0.60, 0.92] : [0.88, 0.68, 0.16]);
+        addBox(pgG, 'solid', bx + 0.04, by + 0.010, bz, 1.32, 0.016, 1.68, [0.04, 0.05, 0.07]);
+        addBox(pgG, 'solid', bx, by + 0.055, bz, 1.16, 0.09, 1.52, [0.16, 0.19, 0.24]);
+        for (const cz of [-0.72, 0.72]) addBox(pgG, 'solid', bx + 0.56, by + 0.065, bz + cz, 0.08, 0.09, 0.12, [0.92, 0.72, 0.12]);
+        addBox(pgG, 'solid', bx, by + 0.10 + batH * 0.5, bz, 1.06, batH, 1.42, shellCol);
+        for (let m = 0; m < modCount; m++) {
+          const my = by + 0.25 + m * modH;
+          addBox(pgG, 'solid', bx + 0.535, my, bz, 0.02, 0.22, 1.28, [0.08, 0.10, 0.14]);
+          addBox(pgG, 'solid', bx + 0.545, my + 0.135, bz, 0.03, 0.024, 1.32, [0.46, 0.50, 0.56]);
+          addBox(pgG, 'solid', bx + 0.545, my, bz - 0.55, 0.03, 0.18, 0.06, tierTrim, { emissive: 0.45 });
+          for (const sz of [-0.715, 0.715]) {
+            addBox(pgG, 'solid', bx, my, bz + sz, 0.78, 0.18, 0.02, [0.06, 0.08, 0.10]);
+            for (const ly of [-0.055, 0.0, 0.055]) {
+              addBox(pgG, 'solid', bx, my + ly, bz + sz + (sz > 0 ? 0.012 : -0.012), 0.74, 0.018, 0.02, [0.34, 0.38, 0.44]);
+            }
           }
         }
+        addBox(pgG, 'solid', bx, topY + 0.025, bz, 1.10, 0.05, 1.46, [0.18, 0.22, 0.27]);
+        for (const hz of [-0.62, 0.62]) addBox(pgG, 'solid', bx + 0.34, topY + 0.06, bz + hz, 0.18, 0.025, 0.035, [0.42, 0.46, 0.52]);
+        addCylinder(pgG, 'solid', bx + 0.10, topY + 0.09, bz - 0.38, 0.10, 0.12, 0.09, 10, [0.78, 0.14, 0.14]);
+        addCylinder(pgG, 'solid', bx + 0.10, topY + 0.175, bz - 0.38, 0.055, 0.055, 0.11, 8, [0.86, 0.56, 0.24]);
+        addBox(pgG, 'solid', bx + 0.35, topY + 0.055, bz - 0.38, 0.16, 0.016, 0.04, [0.95, 0.18, 0.16], { emissive: 0.48 });
+        addBox(pgG, 'solid', bx + 0.35, topY + 0.055, bz - 0.38, 0.04, 0.016, 0.16, [0.95, 0.18, 0.16], { emissive: 0.48 });
+        addCylinder(pgG, 'solid', bx + 0.10, topY + 0.09, bz + 0.38, 0.10, 0.12, 0.09, 10, [0.12, 0.34, 0.72]);
+        addCylinder(pgG, 'solid', bx + 0.10, topY + 0.175, bz + 0.38, 0.055, 0.055, 0.11, 8, [0.70, 0.74, 0.80]);
+        addBox(pgG, 'solid', bx + 0.35, topY + 0.055, bz + 0.38, 0.04, 0.016, 0.16, [0.22, 0.64, 0.98], { emissive: 0.48 });
+        const jBoxY = 0.88;
+        addLimbSegment(pgG, 'solid', [bx + 0.10, topY + 0.19, bz - 0.38], [28.26, topY + 0.14, bz - 0.32], 0.030, 0.030, 6, [0.78, 0.16, 0.14]);
+        addLimbSegment(pgG, 'solid', [28.26, topY + 0.14, bz - 0.32], [28.04, jBoxY + 0.08, bz - 0.24], 0.030, 0.030, 6, [0.78, 0.16, 0.14]);
+        addLimbSegment(pgG, 'solid', [bx + 0.10, topY + 0.19, bz + 0.38], [28.26, topY + 0.14, bz + 0.32], 0.030, 0.030, 6, [0.14, 0.18, 0.24]);
+        addLimbSegment(pgG, 'solid', [28.26, topY + 0.14, bz + 0.32], [28.04, jBoxY + 0.08, bz + 0.24], 0.030, 0.030, 6, [0.14, 0.18, 0.24]);
+        addBox(pgG, 'solid', 27.94, jBoxY, bz, 0.22, 0.42, 0.84, [0.18, 0.21, 0.26]);
+        addBox(pgG, 'solid', 28.06, jBoxY + 0.12, bz, 0.02, 0.04, 0.64, [0.92, 0.72, 0.14]);
+        addLimbSegment(pgG, 'solid', [27.96, 0.64, bz - 0.42], [27.96, 0.64, 49.4], 0.038, 0.038, 6, [0.28, 0.32, 0.38]);
+        const metY = topY - 0.18;
+        addBox(pgG, 'solid', bx + 0.545, metY, bz + 0.04, 0.04, 0.22, 0.84, [0.06, 0.08, 0.11]);
+        addBox(pgG, 'solid', bx + 0.552, metY, bz + 0.55, 0.03, 0.13, 0.13, [0.92, 0.74, 0.14]);
+        addBox(pgG, 'solid', bx + 0.575, metY, bz + 0.55, 0.035, 0.030, 0.085, [0.84, 0.14, 0.14]);
+        if (pg.generatorBuilt) {
+          const gx = 28.9, gz = 53.8, gy = 0.50;
+          const cageR = [0.76, 0.16, 0.14], engCol = [0.22, 0.25, 0.30];
+          addBox(pgG, 'solid', gx + 0.02, gy + 0.010, gz, 1.12, 0.016, 1.32, [0.04, 0.05, 0.07]);
+          addBox(pgG, 'solid', gx, gy + 0.05, gz, 0.94, 0.08, 1.14, [0.14, 0.16, 0.20]);
+          for (const cx of [-0.44, 0.44]) for (const cz of [-0.54, 0.54]) {
+            addCylinder(pgG, 'solid', gx + cx, gy + 0.46, gz + cz, 0.026, 0.026, 0.80, 6, cageR);
+          }
+          addLimbSegment(pgG, 'solid', [gx - 0.44, gy + 0.86, gz - 0.54], [gx + 0.44, gy + 0.86, gz - 0.54], 0.026, 0.026, 6, cageR);
+          addLimbSegment(pgG, 'solid', [gx - 0.44, gy + 0.86, gz + 0.54], [gx + 0.44, gy + 0.86, gz + 0.54], 0.026, 0.026, 6, cageR);
+          addLimbSegment(pgG, 'solid', [gx - 0.44, gy + 0.86, gz - 0.54], [gx - 0.44, gy + 0.86, gz + 0.54], 0.026, 0.026, 6, cageR);
+          addLimbSegment(pgG, 'solid', [gx + 0.44, gy + 0.86, gz - 0.54], [gx + 0.44, gy + 0.86, gz + 0.54], 0.026, 0.026, 6, cageR);
+          addBox(pgG, 'solid', gx - 0.04, gy + 0.34, gz - 0.14, 0.56, 0.44, 0.48, engCol);
+          addLimbSegment(pgG, 'solid', [gx - 0.04, gy + 0.34, gz + 0.10], [gx - 0.04, gy + 0.34, gz + 0.44], 0.19, 0.19, 10, [0.58, 0.62, 0.68]);
+          addLimbSegment(pgG, 'solid', [gx, gy + 0.72, gz - 0.40], [gx, gy + 0.72, gz + 0.40], 0.16, 0.16, 10, [0.82, 0.18, 0.16]);
+          addCylinder(pgG, 'solid', gx, gy + 0.90, gz - 0.18, 0.05, 0.05, 0.05, 8, [0.76, 0.80, 0.84]);
+          addCylinder(pgG, 'solid', gx - 0.34, gy + 0.68, gz - 0.38, 0.04, 0.04, 0.58, 8, [0.16, 0.18, 0.22]);
+          addBox(pgG, 'solid', gx + 0.44, gy + 0.44, gz, 0.06, 0.34, 0.58, [0.10, 0.12, 0.16]);
+          addLimbSegment(pgG, 'solid', [gx + 0.22, gy + 0.32, gz + 0.54], [28.9, gy + 0.44, 55.28], 0.028, 0.028, 6, [0.16, 0.18, 0.22]);
+        }
+        window._pgStaticDraws = uploadGroup(pgG, false);
+        window._pgStaticKey = pgKey;
       }
-      // Top Brushed Cap + Unmistakable Heavy-Duty Battery Terminals (RED + Positive & BLUE/BLACK - Negative)!
-      const topY = by + 0.10 + batH;
-      addBox(dynG, 'solid', bx, topY + 0.025, bz, 1.10, 0.05, 1.46, [0.18, 0.22, 0.27]);
-      // Recessed Top Carry Handles / Lifting Brackets
-      for (const hz of [-0.62, 0.62]) {
-        addBox(dynG, 'solid', bx + 0.34, topY + 0.06, bz + hz, 0.18, 0.025, 0.035, [0.42, 0.46, 0.52]);
+      if (window._pgStaticDraws) {
+        for (const d of window._pgStaticDraws) bindDraw(d.buf, d.tex, d.count, 1.0);
       }
-      // Positive (+) RED Copper Binding Post w/ Ceramic Insulator Collar & Raised "+" Signifier
-      addCylinder(dynG, 'solid', bx + 0.10, topY + 0.09, bz - 0.38, 0.10, 0.12, 0.09, 10, [0.78, 0.14, 0.14]);
-      addCylinder(dynG, 'solid', bx + 0.10, topY + 0.175, bz - 0.38, 0.055, 0.055, 0.11, 8, [0.86, 0.56, 0.24]);
-      addBox(dynG, 'solid', bx + 0.35, topY + 0.055, bz - 0.38, 0.16, 0.016, 0.04, [0.95, 0.18, 0.16], { emissive: 0.48 }); // "+" bar 1
-      addBox(dynG, 'solid', bx + 0.35, topY + 0.055, bz - 0.38, 0.04, 0.016, 0.16, [0.95, 0.18, 0.16], { emissive: 0.48 }); // "+" bar 2
-      // Negative (-) BLUE/CHROME Binding Post w/ Ceramic Insulator Collar & Raised "-" Signifier
-      addCylinder(dynG, 'solid', bx + 0.10, topY + 0.09, bz + 0.38, 0.10, 0.12, 0.09, 10, [0.12, 0.34, 0.72]);
-      addCylinder(dynG, 'solid', bx + 0.10, topY + 0.175, bz + 0.38, 0.055, 0.055, 0.11, 8, [0.70, 0.74, 0.80]);
-      addBox(dynG, 'solid', bx + 0.35, topY + 0.055, bz + 0.38, 0.04, 0.016, 0.16, [0.22, 0.64, 0.98], { emissive: 0.48 }); // "-" bar
-      // Armored Red (+) & Dark (-) Heavy Power Feeder Conduits routed cleanly into Wainscot HV Junction Box (below Y=1.28m charts!)
-      const jBoxY = 0.88;
-      addLimbSegment(dynG, 'solid', [bx + 0.10, topY + 0.19, bz - 0.38], [28.26, topY + 0.14, bz - 0.32], 0.030, 0.030, 6, [0.78, 0.16, 0.14]);
-      addLimbSegment(dynG, 'solid', [28.26, topY + 0.14, bz - 0.32], [28.04, jBoxY + 0.08, bz - 0.24], 0.030, 0.030, 6, [0.78, 0.16, 0.14]);
-      addLimbSegment(dynG, 'solid', [bx + 0.10, topY + 0.19, bz + 0.38], [28.26, topY + 0.14, bz + 0.32], 0.030, 0.030, 6, [0.14, 0.18, 0.24]);
-      addLimbSegment(dynG, 'solid', [28.26, topY + 0.14, bz + 0.32], [28.04, jBoxY + 0.08, bz + 0.24], 0.030, 0.030, 6, [0.14, 0.18, 0.24]);
-      addBox(dynG, 'solid', 27.94, jBoxY, bz, 0.22, 0.42, 0.84, [0.18, 0.21, 0.26]); // Baseboard HV Breaker Junction Box
-      addBox(dynG, 'solid', 28.06, jBoxY + 0.12, bz, 0.02, 0.04, 0.64, [0.92, 0.72, 0.14]); // HV warning stripe
-      addLimbSegment(dynG, 'solid', [27.96, 0.64, bz - 0.42], [27.96, 0.64, 49.4], 0.038, 0.038, 6, [0.28, 0.32, 0.38]); // Wainscot armored feeder conduit to rooftop solar bus
-      // Front Recessed Telemetry Control Bezel: Live 5-Segment State-of-Charge (SoC) LED Bar Meter + Rotary Disconnect Switch!
+      // Only the 5 tiny SoC LEDs & 1 Generator status LED stay dynamic!
       const metY = topY - 0.18;
-      addBox(dynG, 'solid', bx + 0.545, metY, bz + 0.04, 0.04, 0.22, 0.84, [0.06, 0.08, 0.11]);
       const litBars = Math.max(pg.gridPowered ? 1 : 0, Math.round(batPct * 5));
       const barCol = !pg.gridPowered ? [0.96, 0.22, 0.16] : (batPct > 0.45 ? [0.04, 0.94, 0.52] : [0.98, 0.72, 0.14]);
       for (let bi = 0; bi < 5; bi++) {
         const isLit = bi < litBars;
         addBox(dynG, 'solid', bx + 0.568, metY, bz - 0.24 + bi * 0.135, 0.015, 0.13, 0.095, isLit ? barCol : [0.14, 0.17, 0.21], { emissive: isLit ? 0.95 : 0 });
       }
-      // Red/Amber High-Voltage Rotary Disconnect Breaker Dial beside SoC meter
-      addBox(dynG, 'solid', bx + 0.552, metY, bz + 0.55, 0.03, 0.13, 0.13, [0.92, 0.74, 0.14]);
-      addBox(dynG, 'solid', bx + 0.575, metY, bz + 0.55, 0.035, 0.030, 0.085, [0.84, 0.14, 0.14]);
       if (pg.generatorBuilt) {
-      // Sculpted Industrial LGF Backup Generator w/ Red Tubular Roll-Cage, Cylindrical Fuel Tank, Alternator Drum & Muffler!
-      const gx = 28.9, gz = 53.8, gy = 0.50;
-      const cageR = [0.76, 0.16, 0.14], engCol = [0.22, 0.25, 0.30];
-      addBox(dynG, 'solid', gx + 0.02, gy + 0.010, gz, 1.12, 0.016, 1.32, [0.04, 0.05, 0.07]);
-      addBox(dynG, 'solid', gx, gy + 0.05, gz, 0.94, 0.08, 1.14, [0.14, 0.16, 0.20]); // Anti-vibration base skid
-      // Tubular Red Steel Roll-Cage (4 vertical posts + top perimeter frame)
-      for (const cx of [-0.44, 0.44]) for (const cz of [-0.54, 0.54]) {
-        addCylinder(dynG, 'solid', gx + cx, gy + 0.46, gz + cz, 0.026, 0.026, 0.80, 6, cageR);
+        addBox(dynG, 'solid', 28.9 + 0.48, 0.50 + 0.50, 53.8 - 0.10, 0.02, 0.08, 0.22, pg.generatorOn ? [1.0, 0.76, 0.14] : [0.22, 0.24, 0.28], { emissive: pg.generatorOn ? 0.95 : 0 });
       }
-      addLimbSegment(dynG, 'solid', [gx - 0.44, gy + 0.86, gz - 0.54], [gx + 0.44, gy + 0.86, gz - 0.54], 0.026, 0.026, 6, cageR);
-      addLimbSegment(dynG, 'solid', [gx - 0.44, gy + 0.86, gz + 0.54], [gx + 0.44, gy + 0.86, gz + 0.54], 0.026, 0.026, 6, cageR);
-      addLimbSegment(dynG, 'solid', [gx - 0.44, gy + 0.86, gz - 0.54], [gx - 0.44, gy + 0.86, gz + 0.54], 0.026, 0.026, 6, cageR);
-      addLimbSegment(dynG, 'solid', [gx + 0.44, gy + 0.86, gz - 0.54], [gx + 0.44, gy + 0.86, gz + 0.54], 0.026, 0.026, 6, cageR);
-      // Engine Block, Silver Cylindrical Alternator Drum, Top Cylindrical LGF Tank w/ Chrome Cap & Exhaust Muffler!
-      addBox(dynG, 'solid', gx - 0.04, gy + 0.34, gz - 0.14, 0.56, 0.44, 0.48, engCol);
-      addLimbSegment(dynG, 'solid', [gx - 0.04, gy + 0.34, gz + 0.10], [gx - 0.04, gy + 0.34, gz + 0.44], 0.19, 0.19, 10, [0.58, 0.62, 0.68]); // Alternator
-      addLimbSegment(dynG, 'solid', [gx, gy + 0.72, gz - 0.40], [gx, gy + 0.72, gz + 0.40], 0.16, 0.16, 10, [0.82, 0.18, 0.16]); // LGF Fuel Tank
-      addCylinder(dynG, 'solid', gx, gy + 0.90, gz - 0.18, 0.05, 0.05, 0.05, 8, [0.76, 0.80, 0.84]); // Chrome fuel cap
-      addCylinder(dynG, 'solid', gx - 0.34, gy + 0.68, gz - 0.38, 0.04, 0.04, 0.58, 8, [0.16, 0.18, 0.22]); // Exhaust pipe
-      // Front Breaker Control Panel + Live Running Amber Indicator + Armored Umbilical Cable -> Battery Bank!
-      addBox(dynG, 'solid', gx + 0.44, gy + 0.44, gz, 0.06, 0.34, 0.58, [0.10, 0.12, 0.16]);
-      addBox(dynG, 'solid', gx + 0.48, gy + 0.50, gz - 0.10, 0.02, 0.08, 0.22, pg.generatorOn ? [1.0, 0.76, 0.14] : [0.22, 0.24, 0.28], { emissive: pg.generatorOn ? 0.95 : 0 });
-      addLimbSegment(dynG, 'solid', [gx + 0.22, gy + 0.32, gz + 0.54], [28.9, gy + 0.44, 55.28], 0.028, 0.028, 6, [0.16, 0.18, 0.22]);
-    }
     }
     // 4. HQ Entrance Dual-Barrel Auto-Turret (10 rW at X=34.0, Z=41.4) & HBHF Ultrasonic Motion Sensor (1 rW above HQ door X=40.0, Z=42.6, Y=3.9)
     if (!bgSub && !bgSewer && Math.hypot(camX - 37.0, camZ - 42.0) < 145) {
@@ -2061,8 +2376,8 @@ function frame(now) {
     };
     // 1. NYSE Exterior Portico Entablature (visible in Exterior & FPS modes)
     if (camMode !== 'cutaway') pushTicker(-22.8, -0.2, 21.82, 23.08, 17.92, 1);
-    // 2. NYSE 2F Mezzanine Balcony Ribbon facing the Main Trading Floor (visible in Cutaway & FPS)
-    pushTicker(-23.5, 0.5, 6.45, 7.35, -14.18, 1);
+    // 2. NYSE 2F Mezzanine Balcony Ribbon facing the Main Trading Floor (flush below Y=7.20 floor & stops at East balustrade!)
+    pushTicker(-25.8, -1.65, 6.44, 7.16, -14.18, 1);
     // 3. QuantInvests.com HQ North Street Marquee facing Wall St & NYSE
     pushTicker(31.0, 49.0, 5.15, 6.05, 42.75, -1);
 
@@ -2136,6 +2451,17 @@ function frame(now) {
       }
     }
     if (sv.length) drawDynamic(dynBuf, sv, TEX.steamPuff || TEX.solid, inSewerNow ? 0.46 : 0.52);
+    // Step 95: Soft Sparkling Aqua-White Fountain Mist rising from Central Park Bethesda Fountain!
+    if (!inSewerNow && Math.hypot(-36 - camX, -526 - camZ) < 95) {
+      sv.length = 0;
+      for (let wi = 0; wi < 6; wi++) {
+        const age = ((timeSec * 0.44 + wi / 6) % 1.0);
+        const ang = wi * 1.05 + timeSec * 0.22;
+        const rad = (0.45 + age * 1.15) * Math.sin(age * Math.PI);
+        pushCloudPuff(sv, -36 + Math.cos(ang) * (1.8 + age * 1.4), 1.15 + age * 2.4, -526 + Math.sin(ang) * (1.8 + age * 1.4), rad, timeSec * 0.25 + wi, [0.76, 0.95, 1.0], 0.72);
+      }
+      if (sv.length) drawDynamic(dynBuf, sv, TEX.steamPuff || TEX.solid, 0.42);
+    }
     // Translucent World Event Smoke Plumes (Soft Volumetric Purple Supply Signals / Airdrops, Satellite Smoke & Patrol Heli Spotlight!)
     if (!inSewerNow && typeof WorldEventSystem !== 'undefined') {
       _dynEvSmoke.length = 0; _dynEvBeam.length = 0;
@@ -2197,7 +2523,7 @@ function frame(now) {
   // 1st-Person Vehicle Interior Cockpit OR Rust-Style Gloved Arms & AI iPad Viewmodel!
   if (camMode === 'fps' && !player.thirdPerson) {
     if (typeof DriveSystem !== 'undefined' && DriveSystem.activeCar) {
-      drawVehicleInterior(DriveSystem.activeCar, timeSec);
+      if (DriveSystem.activeCar.type !== 'rowboat') drawVehicleInterior(DriveSystem.activeCar, timeSec);
     } else {
       drawFPSViewmodel(camPos, activeYaw, viewPitch, timeSec, ms);
     }
@@ -2245,6 +2571,13 @@ function frame(now) {
         : (player.footY >= 4.5
           ? 'BROOKLYN DUMBO — EMPIRE STORES 2F GALLERY MEZZANINE'
           : 'BROOKLYN DUMBO — EMPIRE STORES LOFT & WATERFRONT CAFÉ (SAFE)');
+    }
+    else if (rz < -364 && rx > -196 && rx < 124 && player.footY >= 0 && player.footY < 16) {
+      if (rz < -548) roomName = rx < -68 ? 'CENTRAL PARK — BOW BRIDGE & THE LAKE (SAFE)' : 'CENTRAL PARK — THE LAKE & LOEB BOATHOUSE (SAFE)';
+      else if (rz < -508 && rx > -64 && rx < -8) roomName = 'CENTRAL PARK — BETHESDA TERRACE & ANGEL FOUNTAIN (SAFE)';
+      else if (rx > 4 && rz > -454 && rz < -386) roomName = 'CENTRAL PARK — GAPSTOW STONE BRIDGE & THE POND (SAFE)';
+      else if (rx < -74 && rz > -525 && rz < -410) roomName = 'CENTRAL PARK — SHEEP MEADOW LAWN (SAFE)';
+      else roomName = 'CENTRAL PARK — THE MALL & LITERARY WALK (SAFE)';
     }
     else if (player.footY > 55.0) roomName = '16F 11 WALL ROOF TERRACE (CHINOOK CRATE)';
     else if (player.footY < -7.2) {
@@ -2550,6 +2883,20 @@ function frame(now) {
           projTag(bag.x, bag.y + 0.85, bag.z, d, true, d < 3.6 && Math.abs(player.footY - bag.y) < 2.2, d < 3.6 ? bag.label : `${bag.label} • ${Math.round(d)}m`);
         }
       }
+      if (player.footY > 5.0 && player.footY < 10.5 && player.x > -28 && player.x < 4 && player.z > -24 && player.z < -6) {
+        const dBell = Math.hypot(-11.5 - player.x, -15.4 - player.z);
+        if (dBell < 16) {
+          projTag(-11.5, 9.95, -15.4, dBell, ms.bellAnimTimer > 0, dBell < 3.6, ms.bellAnimTimer > 0 ? `🔔 OPENING BELL LIVE ON-AIR! (x${ms.bellCount})` : `🔔 NYSE OPENING BELL (x${ms.bellCount})`, 'TO RING');
+        }
+        if (!ms.greenOpen) {
+          const dGr = Math.hypot(-17.3 - player.x, -16.4 - player.z);
+          if (dGr < 16) {
+            projTag(-17.35, 9.55, -16.30, dGr, ms.powerTimer > 0 && ms.inv.green, dGr < 3.2,
+              ms.powerTimer <= 0 ? '🟩 2F EXECUTIVE DOOR (NEEDS B1 FUSE)' : (ms.inv.green ? '🟩 2F EXECUTIVE GREEN READER' : '🟩 2F EXECUTIVE DOOR (NEED GREEN CARD)'),
+              ms.powerTimer > 0 && ms.inv.green ? 'TO UNLOCK' : 'TO CHECK');
+          }
+        }
+      }
       if (player.footY < -3.0 && player.footY > -7.5) {
         const dBrk = Math.hypot(-3.6 - player.x, -16.6 - player.z);
         if (dBrk < 24) {
@@ -2575,16 +2922,40 @@ function frame(now) {
           if (df < 24 && Math.abs(player.footY - 0.22) < 3.5) projTag(-20.0, 2.15, -188.0, df, false, df < 3.8, '⚡ FULTON POWERGRID VAULT CRATE');
         }
       }
+      if (player.z < -480 && player.x > -72 && player.x < 4 && player.footY >= 0 && player.footY < 4) {
+        const dFnt = Math.hypot(-36.0 - player.x, -526.0 - player.z);
+        if (dFnt < 26) {
+          projTag(-36.0, 5.45, -526.0, dFnt, true, dFnt < 10.8, dFnt < 10.8 ? '⛲ BETHESDA FOUNTAIN (SERENITY WISH)' : `⛲ BETHESDA FOUNTAIN • ${Math.round(dFnt)}m`, 'TO WISH');
+        }
+      }
+      // Step 97: Floating 3D [E] Badges over Wall Street Safes (Apt 4B, Café Bellini, NYPD, NYSE Sub-Cellar)
+      if (typeof WALLST_SAFES !== 'undefined' && typeof SafeLockSystem !== 'undefined') {
+        for (const sf of WALLST_SAFES) {
+          if (Math.abs(sf.y - player.footY) > 2.8) continue;
+          const d = Math.hypot(sf.x - player.x, sf.z - player.z);
+          if (d > 16) continue;
+          const cd = Math.ceil(SafeLockSystem.cooldowns[sf.id] || 0);
+          const jam = Math.ceil(SafeLockSystem.jamTimers[sf.id] || 0);
+          const inR = d < sf.range;
+          const cashVal = (SafeLockSystem.cracked[sf.id] > 0) ? sf.repeatCash : sf.firstCash;
+          const lbl = jam > 0
+            ? `🔐 ${sf.short} (JAMMED ${jam}s)`
+            : (cd > 0
+              ? `🔐 ${sf.short} (REFILLS ${SafeLockSystem.fmtTime(cd)})`
+              : `🔐 ${sf.short} (+$${(cashVal / 1000).toFixed(cashVal % 1000 ? 1 : 0)}K)`);
+          projTag(sf.x, sf.tagY, sf.z, d, cd <= 0 && jam <= 0, inR, inR ? lbl : `${lbl} • ${Math.round(d)}m`, cd > 0 || jam > 0 ? 'LOCKED' : 'TO CRACK');
+        }
+      }
       if (typeof DRIVABLE_CARS !== 'undefined' && !(typeof DriveSystem !== 'undefined' && DriveSystem.activeCar)) {
         for (const v of DRIVABLE_CARS) {
           if (v.category !== 'water' && v.category !== 'air') continue;
           if (Math.abs(v.y - player.footY) > 6.0) continue;
           const d = Math.hypot(v.x - player.x, v.z - player.z);
           if (d > 28) continue;
-          const inRange = d < 6.2 && Math.abs(player.footY - v.y) < 3.8;
-          const icon = v.category === 'water' ? '🚤' : '🚁';
-          const verb = v.category === 'water' ? 'TO BOARD' : 'TO FLY';
-          projTag(v.x, v.y + (v.category === 'air' ? 2.8 : 2.5), v.z, d, true, inRange, inRange ? `${icon} ${v.name.toUpperCase()}` : `${icon} ${v.name.toUpperCase()} • ${Math.round(d)}m`, verb);
+          const inRange = d < 6.8 && Math.abs(player.footY - v.y) < 3.8;
+          const icon = v.type === 'rowboat' ? '🚣' : (v.category === 'water' ? '🚤' : '🚁');
+          const verb = v.type === 'rowboat' ? 'TO ROW' : (v.category === 'water' ? 'TO BOARD' : 'TO FLY');
+          projTag(v.x, v.y + (v.type === 'rowboat' ? 1.45 : (v.category === 'air' ? 2.8 : 2.5)), v.z, d, true, inRange, inRange ? `${icon} ${v.name.toUpperCase()}` : `${icon} ${v.name.toUpperCase()} • ${Math.round(d)}m`, verb);
         }
       }
       tags.sort((a, b) => a.dist - b.dist);
