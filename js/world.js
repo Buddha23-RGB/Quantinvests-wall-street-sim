@@ -3762,8 +3762,8 @@ function buildManhattanWorld() {
     addBox(baseWorld, 'solid', bx, 0.92, bat.z - 8.85, 2.4, 0.48, 0.10, [0.44, 0.30, 0.18]);
     for (const lx of [-1.0, 1.0]) addBox(baseWorld, 'solid', bx + lx, 0.42, bat.z - 8.5, 0.12, 0.72, 0.62, [0.16, 0.18, 0.20]);
   }
-  // Timber Ferry Slip Dolphin Clusters & Floating Red/Green Harbor Channel Buoys
-  for (const [dx, dz] of [[bat.x - 15, bat.z + 58], [bat.x + 15, bat.z + 58], [bat.x + 28, bat.z + 32]]) {
+  // Timber Ferry Slip Dolphin Clusters (all 100% in open harbor water!) & Floating Red/Green Harbor Channel Buoys
+  for (const [dx, dz] of [[bat.x - 15, bat.z + 58], [bat.x + 15, bat.z + 86], [bat.x + 28, bat.z + 75]]) {
     for (const [ox, oz] of [[0,0],[0.65,0],[-0.65,0],[0,0.65],[0,-0.65]]) {
       addCylinder(baseWorld, 'solid', dx + ox, 0.2, dz + oz, 0.26, 0.30, 5.2, 6, [0.30, 0.23, 0.16]);
     }
@@ -3774,9 +3774,26 @@ function buildManhattanWorld() {
     addCylinder(baseWorld, 'solid', bx, 0.55, bz, 0.18, 0.55, 2.1, 6, col);
     addEllipsoid(baseWorld, 'solid', bx, 1.75, bz, 0.26, 0.26, 0.26, 0, col, 0.95, 7, 4); // Glowing channel buoy beacon
   }
-  // Sculpted Double-Ended NYC Staten Island Ferry (M/V NEW YORK — Smooth-Lofted Hull, Open Promenades, Mullioned Windows, Twin Pilot Houses, Life-Rafts & Lattice Radar Mast!)
+  // Step 112: Seaward Timber Ferry Slip Finger Walkway extending out into deep 3D Gerstner Harbor water (X=-24.4, Z=324..354)
   {
-    const fx = bat.x + 19.5, fz = bat.z + 25.0;
+    const slX = bat.x + 10.6; // Aligns seamlessly with East edge of Battery Pier (-24.4)
+    addBox(baseWorld, 'solid',    slX, 0.06, bat.z + 67.0, 3.6, 0.92, 30.0, [0.28, 0.30, 0.33]);
+    addBox(baseWorld, 'pierDeck', slX, 0.72, bat.z + 67.0, 3.2, 0.55, 29.6, [0.96, 0.94, 0.90], { uvTile: 3 });
+    addBox(baseWorld, 'solid', slX + 1.65, 0.38, bat.z + 67.0, 0.22, 0.44, 29.2, [0.14, 0.16, 0.18]); // Rubber fender facing ferry
+    floorZones.push({ minX: slX - 1.7, maxX: slX + 1.7, minZ: bat.z + 52.0, maxZ: bat.z + 82.0, y0: 1.0, y1: 1.0, axis: null });
+    for (let pz = bat.z + 55; pz <= bat.z + 80; pz += 8) {
+      addCylinder(baseWorld, 'solid', slX - 1.3, -0.75, pz, 0.30, 0.36, 4.0, 7, [0.28, 0.22, 0.16]);
+      addCylinder(baseWorld, 'solid', slX + 1.3, -0.75, pz, 0.30, 0.36, 4.0, 7, [0.28, 0.22, 0.16]);
+      addCylinder(baseWorld, 'solid', slX + 1.15, 1.36, pz, 0.18, 0.22, 0.40, 8, [0.18, 0.20, 0.23]); // Mooring bollard
+    }
+    for (const lz of [bat.z + 60, bat.z + 76]) {
+      addCylinder(baseWorld, 'solid', slX - 1.2, 2.55, lz, 0.06, 0.10, 2.9, 6, [0.15, 0.17, 0.20]);
+      addEllipsoid(baseWorld, 'solid', slX - 1.2, 4.10, lz, 0.22, 0.26, 0.22, 0, [1.0, 0.88, 0.56], 0.96, 7, 5);
+    }
+  }
+  // Sculpted Double-Ended NYC Staten Island Ferry (M/V NEW YORK — Floating 100% in Open 3D Gerstner Harbor Water at Z=325..355!)
+  {
+    const fx = bat.x + 19.5, fz = bat.z + 68.0;
     const fHull   = [0.10, 0.14, 0.21]; // Deep marine navy-charcoal topsides
     const fBoot   = [0.54, 0.16, 0.13]; // Anti-fouling red-oxide waterline stripe
     const fOrange = [0.90, 0.40, 0.09]; // Iconic Barberi Staten Island Ferry Orange
@@ -3817,10 +3834,10 @@ function buildManhattanWorld() {
     for (const endS of [-1, 1]) {
       addEllipsoid(baseWorld, 'solid', fx, 1.14, fz + endS * 14.3, 1.55, 0.20, 0.95, 0, fRubber, 0, 10, 4); // Bow/stern rubber docking apron
     }
-    // Non-skid dark marine main deck surface + twin tensioned mooring lines tied to Battery Pier bollards!
+    // Non-skid dark marine main deck surface + twin tensioned mooring lines tied to Seaward Ferry Slip bollards!
     addBox(baseWorld, 'solid', fx, 1.16, fz, 7.6, 0.08, 25.4, fDeck);
-    for (const [mShipZ, mPierZ] of [[fz - 11.2, bat.z + 10], [fz - 6.8, bat.z + 17], [fz + 6.8, bat.z + 31], [fz + 11.2, bat.z + 38]]) {
-      addLimbSegment(baseWorld, 'solid', [fx - 3.6, 1.38, mShipZ], [bat.x + 10.6, 1.56, mPierZ], 0.032, 0.032, 5, [0.76, 0.68, 0.52]);
+    for (const [mShipZ, mPierZ] of [[fz - 11.2, bat.z + 55], [fz - 5.2, bat.z + 63], [fz + 5.2, bat.z + 71], [fz + 11.2, bat.z + 79]]) {
+      addLimbSegment(baseWorld, 'solid', [fx - 3.6, 1.38, mShipZ], [bat.x + 11.75, 1.48, mPierZ], 0.032, 0.032, 5, [0.76, 0.68, 0.52]);
     }
 
     // 2. Main Deck (Deck 1 — Iconic Barberi Orange Cabin, Open Side Walkaround Promenades & 8 Individual Illuminated Windows per Side!)

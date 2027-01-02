@@ -2220,8 +2220,8 @@ function frame(now) {
       for (let gi = 0; gi < 7; gi++) {
         const ang = timeSec * (0.24 + (gi % 3) * 0.06) + gi * 0.92;
         const rad = 18.0 + (gi % 4) * 9.5;
-        const cx = -24.0 + Math.cos(ang) * rad;
-        const cz = 288.0 + Math.sin(ang) * (rad * 0.78);
+        const cx = -22.0 + Math.cos(ang) * rad;
+        const cz = 335.0 + Math.sin(ang) * (rad * 0.78);
         if (!inHorizView(cx, cz, 8)) continue;
         const cy = 12.2 + (gi % 3) * 3.8 + Math.sin(timeSec * 1.4 + gi * 1.7) * 0.85;
         const yaw = Math.atan2(-Math.sin(ang), Math.cos(ang));
