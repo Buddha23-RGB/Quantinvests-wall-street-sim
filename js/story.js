@@ -3943,6 +3943,11 @@ const VoiceActors = {
     if (!('speechSynthesis' in window)) return null;
     const voices = window.speechSynthesis.getVoices() || [];
     if (!voices.length) return null;
+    // Respect explicit user voice pick from AI Companion Voice HUD if available
+    if (typeof CompanionSystem !== 'undefined' && CompanionSystem.voiceName) {
+      const picked = voices.find(v => v.name === CompanionSystem.voiceName);
+      if (picked) return picked;
+    }
     // Prefer LOCAL offline OS voices first (Microsoft David/Mark/Zira, macOS Daniel/Alex) — remote cloud voices often fail silently!
     const enLocal = voices.filter(v => v.localService && /^en/i.test(v.lang));
     const enAny   = voices.filter(v => /^en/i.test(v.lang));
@@ -3957,11 +3962,13 @@ const VoiceActors = {
     }
     return null;
   },
+  _activeActIdx: -1,
   stop() {
     clearTimeout(this._timer);
     clearTimeout(this._watchdog);
     this._queue = [];
     this._curUtterance = null;
+    this._activeActIdx = -1;
     if ('speechSynthesis' in window) {
       try { window.speechSynthesis.cancel(); } catch (_) {}
     }
@@ -3969,7 +3976,7 @@ const VoiceActors = {
     this.syncBadge();
   },
   _playNext(castId, retryDefault = false) {
-    if (!this._queue.length) { this.speaking = false; this._curUtterance = null; this.syncBadge(); return; }
+    if (!this._queue.length) { this.speaking = false; this._curUtterance = null; this._activeActIdx = -1; this.syncBadge(); return; }
     const ss = window.speechSynthesis;
     const chunk = this._queue[0];
     const profile = VOICE_CAST[castId] || VOICE_CAST.narrator;
@@ -3996,43 +4003,46 @@ const VoiceActors = {
       clearTimeout(this._watchdog);
       if (this._curUtterance !== u) return;
       if (!retryDefault) { this._playNext(castId, true); return; }
-      this._queue = []; this.speaking = false; this._curUtterance = null; this.syncBadge();
+      this._queue = []; this.speaking = false; this._curUtterance = null; this._activeActIdx = -1; this.syncBadge();
       this._fallbackAudio(profile.pitch);
     };
     try { if (ss.paused) ss.resume(); } catch (_) {}
     try { ss.speak(u); } catch (_) { this._fallbackAudio(profile.pitch); return; }
     this.speaking = true;
     this.syncBadge();
-    // Watchdog: if Chromium/WebView fails to start speech within 950ms, retry OS default or notify!
+    // Fast 650ms watchdog: if embedded IDE WebView lacks OS SpeechSynthesis voices, trigger audible fallback + clear notice immediately!
     this._watchdog = setTimeout(() => {
       if (started || this._curUtterance !== u) return;
       if (!retryDefault) {
         try { ss.cancel(); } catch (_) {}
-        this._timer = setTimeout(() => this._playNext(castId, true), 60);
+        this._playNext(castId, true);
       } else {
-        this._queue = []; this.speaking = false; this._curUtterance = null; this.syncBadge();
+        this._queue = []; this.speaking = false; this._curUtterance = null; this._activeActIdx = -1; this.syncBadge();
         this._fallbackAudio(profile.pitch);
       }
-    }, 950);
+    }, 650);
   },
   _fallbackAudio(pitch = 1.0) {
     if (typeof SoundFX !== 'undefined' && SoundFX.voiceCadence) SoundFX.voiceCadence(pitch);
-    if (!this._warnedNoTTS) {
-      this._warnedNoTTS = true;
-      showToast('🔇 Browser Speech TTS blocked/no OS voices in this tab — open http://127.0.0.1:8123/ in Chrome or Edge for full voice narration!');
-    }
+    const hasVoices = ('speechSynthesis' in window) && ((window.speechSynthesis.getVoices() || []).length > 0);
+    showToast(hasVoices
+      ? '🔇 Browser blocked Web Speech TTS — click again or check system volume / Chrome tab audio!'
+      : '🔇 Embedded IDE browser has 0 OS speech voices — open http://127.0.0.1:8123/ in Chrome or Edge for full spoken narration!');
   },
   speak(castId, rawText, force = false) {
     if (!force && (!this.enabled || (typeof SoundFX !== 'undefined' && !SoundFX.enabled))) return;
+    if (force && typeof SoundFX !== 'undefined' && SoundFX.init) {
+      const ctx = SoundFX.init();
+      if (ctx && ctx.state === 'suspended') { try { ctx.resume(); } catch (_) {} }
+    }
     const clean = String(rawText || '').replace(/["""`]/g, '').replace(/\[E\]/g, 'E').replace(/\[B\]/g, 'B').replace(/\[P\]/g, 'P').replace(/\[C\]/g, 'C').replace(/\s+/g, ' ').trim();
     if (!clean) return;
     if (!('speechSynthesis' in window)) { this._fallbackAudio(); return; }
     try {
       const ss = window.speechSynthesis;
-      const wasBusy = ss.speaking || ss.pending;
       clearTimeout(this._timer);
       clearTimeout(this._watchdog);
-      if (wasBusy) ss.cancel();
+      if (ss.speaking || ss.pending) ss.cancel();
       // Split long chronicles into <=180-char sentence chunks so Chromium's 15s cutoff never drops audio!
       const sentences = clean.match(/[^.!?]+[.!?]*/g) || [clean];
       this._queue = [];
@@ -4042,9 +4052,8 @@ const VoiceActors = {
         else cur = (cur + ' ' + s).trim();
       }
       if (cur) this._queue.push(cur);
-      const go = () => this._playNext(castId, false);
-      if (wasBusy) this._timer = setTimeout(go, 60);
-      else go();
+      // Invoke synchronously inside user click gesture so Chrome/Edge autoplay policy NEVER blocks narration!
+      this._playNext(castId, false);
     } catch (_) { this._fallbackAudio(); }
   },
   syncBadge() {
@@ -4057,6 +4066,11 @@ const VoiceActors = {
       vb.classList.toggle('active', this.enabled);
       vb.textContent = this.enabled ? '🔊 Voice: ON' : '🔇 Voice: OFF';
     }
+    document.querySelectorAll('.st-narrate-btn').forEach(btn => {
+      const isThis = this.speaking && Number(btn.dataset.act) === this._activeActIdx;
+      btn.classList.toggle('active', isThis);
+      btn.textContent = isThis ? '■ Stop' : '🔊 Narrate';
+    });
   }
 };
 if ('speechSynthesis' in window) {
@@ -4256,8 +4270,17 @@ const StoryDialogue = {
       `;
       body.querySelectorAll('.st-narrate-btn').forEach(nb => {
         nb.onclick = () => {
-          const act = acts[Number(nb.dataset.act)];
-          if (act) VoiceActors.speak('narrator', `${act.num}, ${act.title}. ${act.story}`, true);
+          const idx = Number(nb.dataset.act);
+          if (VoiceActors.speaking && VoiceActors._activeActIdx === idx) {
+            VoiceActors.stop();
+            return;
+          }
+          const act = acts[idx];
+          if (act) {
+            VoiceActors._activeActIdx = idx;
+            showToast(`🎙️ Narrating ${act.num}: ${act.title}...`);
+            VoiceActors.speak('narrator', `${act.num}, ${act.title}. ${act.story}`, true);
+          }
         };
       });
       const jb = document.getElementById('st-jump-cafe');

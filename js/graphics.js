@@ -269,10 +269,14 @@ const SoundFX = {
     this.tone(1046.5, 1046.5, 0.40, 'sine',   0.090, 0.54);
   },
   voiceCadence(pitch = 1.0) {
-    const f = 190 * Math.max(0.65, Math.min(1.4, pitch));
-    this.tone(f, f * 1.12, 0.07, 'triangle', 0.045, 0.0);
-    this.tone(f * 1.06, f * 0.94, 0.08, 'sine', 0.040, 0.10);
-    this.tone(f * 1.15, f * 1.02, 0.09, 'triangle', 0.038, 0.21);
+    const c = this.init();
+    if (!c) return;
+    if (c.state === 'suspended') { try { c.resume(); } catch (_) {} }
+    const f = 210 * Math.max(0.65, Math.min(1.4, pitch));
+    // Audible warm Noir cadence motif when OS SpeechSynthesis is unavailable (e.g. embedded IDE preview tabs)
+    this.tone(f, f * 1.14, 0.11, 'triangle', 0.18, 0.00, 'chimes');
+    this.tone(f * 1.08, f * 0.96, 0.12, 'sine', 0.16, 0.12, 'chimes');
+    this.tone(f * 1.18, f * 1.04, 0.15, 'triangle', 0.17, 0.25, 'chimes');
   },
 
   // Step 52: Tiered AI Companion iPad Event Notification Chimes ('low' | 'medium' | 'high' | 'critical')
