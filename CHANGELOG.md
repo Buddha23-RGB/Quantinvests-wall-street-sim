@@ -5,6 +5,14 @@ For plain-English instructions on how to tweak any visual or gameplay setting ad
 
 ---
 
+## Step 118 — Canonical Default 3D Models Inventory (`DEFAULT_3D_MODELS`) & Blueprint Subway / Metro Car (`addBlueprintSubwayCar()`, `?v=148`)
+- **What changed:**
+  - **Default Model #3 (`addBlueprintSubwayCar()` in `js/graphics.js`):** Built the CAD cutaway Blueprint Subway / Metro Car as a reusable default 3D model featuring Driver Cabin (sloped cab mask, operator desk glow, route bullet, dual headlights & Scharfenberg coupler), Passenger Saloon (longitudinal blue benches, overhead grab-rails & hanging strap loops), Sliding Pocket Doors w/ overhead pneumatic Door Actuators, twin louvered Rooftop Air Conditioning Units w/ condenser fans, High-Voltage Roof Equipment (ceramic insulators + arrestor box) & articulated Pantograph Assembly, twin Bogie Wheel Trucks w/ coil suspension springs, inline cylindrical Traction Motors, flanged Wheelsets, and a louvered Undercarriage Electrical Bay.
+  - **Canonical Registry (`DEFAULT_3D_MODELS` in `js/graphics.js`) & Inventory Doc ([docs/DEFAULT_3D_MODELS_INVENTORY.md](docs/DEFAULT_3D_MODELS_INVENTORY.md)):** Registered all 3 official reusable default 3D models (`partnersDesk`, `pottedPlant`, `subwayCar`) with metadata, dimensions, variants, sub-assembly manifests, in-world placement inventory & copy-paste modding examples, and wired the animated 3-car B1 Wall St MTA `(4)(5)` Subway Train in `js/main.js` directly to `addBlueprintSubwayCar()`.
+- **Files touched:** `js/graphics.js`, `js/main.js`, `index.html` (`?v=148`), `docs/DEFAULT_3D_MODELS_INVENTORY.md`, `README.md`, `GEMINI.md`, `CHANGELOG.md`.
+
+---
+
 ## Steps 114–117 — HQ 1F Declutter + `[Backspace]` Unstuck, Nano Banana Minicopter Cockpit, Central Park Overhaul & Manhattan Intersections / Street Lights (`?v=147`)
 - **What changed:**
   - **Step 114 (`a175a16`):** Decluttered QuantInvests HQ 1F South-East & South-West corners (relocated twin `gpuCluster` towers into sleek low-profile immersion pods flanking the Pipeline Pedestal at `(36.3, 61.6)` & `(43.7, 61.6)`, flush-aligned `fiber`, `servers` & the SE 42U Hardware Lab along the East wall opening a `3.5m` East Cold Aisle & `5.1m` SE viewing promenade, updated `HW_3D_HITBOXES` & `datacenter` preset), and added a 1-key **`[Backspace]`** emergency **`unstuckPlayer()`** safety hotkey (`js/movement.js`, `js/main.js`).

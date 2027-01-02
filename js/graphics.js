@@ -5165,3 +5165,197 @@ function drawSculptedMinicopter(targetG, x, y, z, rotY, opts = {}) {
   }
 }
 
+// =========================================================================
+// DEFAULT 3D MODEL #3: BLUEPRINT SUBWAY / METRO CAR (Step 118 — CAD Cutaway Spec!)
+// Includes: Driver Cabin, Passenger Saloon w/ benches & hanging grab-straps,
+// Sliding Pocket Doors + Door Actuators, Rooftop Air Conditioning Units,
+// High-Voltage Roof Equipment & Folded/Raised Pantograph Assembly,
+// Bogie Wheel Trucks w/ Wheelsets & Suspension Springs, Traction Motors &
+// Undercarriage Electrical Bay!
+// =========================================================================
+function addBlueprintSubwayCar(group, cx, railY, cz, opts = {}) {
+  const doorOpen = opts.doorOpen || 0.0;
+  const atPlatform = !!opts.atPlatform;
+  const cabEnd = opts.cabEnd || 0; // -1 = lead front cab on -X, +1 = rear cab on +X, 0 = middle car
+  const withGangway = !!opts.withGangway;
+  const pantographRaised = !!opts.pantographRaised;
+  const showPantograph = opts.showPantograph !== false;
+
+  const steelCar  = opts.bodyCol || [0.73, 0.77, 0.81];
+  const steelRib  = [0.58, 0.62, 0.67];
+  const steelDoor = [0.66, 0.70, 0.75];
+  const mtaBlue   = opts.stripeCol || [0.04, 0.32, 0.72];
+  const rubberBlk = [0.08, 0.09, 0.11];
+  const underDark = [0.14, 0.16, 0.19];
+  const ceramic   = [0.68, 0.72, 0.76];
+
+  // Vertical anchors relative to top-of-rail (railY = -6.94 in B1 Wall St Station)
+  const hullY   = railY + 2.02; // -4.92
+  const roofY   = railY + 3.56; // -3.38
+  const northZ  = cz - 1.52;    // 8.58 (platform-facing side)
+
+  // 1. Brushed Stainless-Steel Car Shell, Arched 3-Step Roof, Fluting Ribs & MTA Beltline
+  addBox(group, 'solid', cx, hullY, cz, 13.2, 2.95, 3.00, steelCar);
+  addBox(group, 'solid', cx, roofY, cz, 13.1, 0.18, 2.74, [0.44, 0.48, 0.52]);
+  addBox(group, 'solid', cx, roofY + 0.14, cz, 12.8, 0.16, 2.28, [0.34, 0.37, 0.41]);
+  addBox(group, 'solid', cx, railY + 3.34, northZ, 13.22, 0.07, 0.06, [0.84, 0.88, 0.92]);
+  for (const ryOff of [1.66, 1.52, 1.38]) {
+    addBox(group, 'solid', cx, railY + ryOff, northZ, 13.22, 0.055, 0.05, steelRib);
+  }
+  addBox(group, 'solid', cx, railY + 1.10, northZ - 0.02, 13.24, 0.26, 0.07, mtaBlue);
+  addBox(group, 'solid', cx, railY + 0.92, northZ - 0.01, 13.22, 0.06, 0.06, [0.86, 0.90, 0.94]);
+
+  // 2. Rooftop Air Conditioning Units (HVAC Pods w/ Dual Condenser Fan Grilles)
+  for (const hx of [-2.4, 2.2]) {
+    addBox(group, 'solid', cx + hx, roofY + 0.30, cz, 2.85, 0.22, 1.72, [0.48, 0.52, 0.56]);
+    addBox(group, 'solid', cx + hx, roofY + 0.30, cz - 0.87, 2.35, 0.12, 0.04, [0.18, 0.20, 0.24]);
+    for (const fx of [-0.65, 0.65]) {
+      addCylinder(group, 'solid', cx + hx + fx, roofY + 0.42, cz, 0.42, 0.42, 0.04, 8, [0.22, 0.25, 0.29]);
+    }
+  }
+
+  // 3. High-Voltage Roof Equipment (Ceramic Insulators + Arrestor Box) & Articulated Pantograph Assembly!
+  if (showPantograph) {
+    const px = cx + 4.9;
+    const py0 = roofY + 0.24;
+    // High-voltage roof equipment bay & ceramic standoff insulators
+    addBox(group, 'solid', px + 0.85, py0 + 0.10, cz, 0.82, 0.22, 1.18, [0.26, 0.30, 0.35]);
+    for (const iz of [-0.46, 0.46]) {
+      addCylinder(group, 'solid', px - 0.35, py0 + 0.08, cz + iz, 0.07, 0.09, 0.16, 6, ceramic);
+      addCylinder(group, 'solid', px + 0.25, py0 + 0.08, cz + iz, 0.07, 0.09, 0.16, 6, ceramic);
+    }
+    // Pantograph base frame + folded (in low tunnels) or raised single-arm collector head!
+    const pLift = pantographRaised ? 0.82 : 0.22;
+    addBox(group, 'solid', px - 0.05, py0 + 0.16, cz, 0.88, 0.06, 1.10, [0.24, 0.27, 0.31]);
+    addLimbSegment(group, 'solid', [px - 0.32, py0 + 0.18, cz], [px + 0.36, py0 + 0.18 + pLift * 0.55, cz], 0.032, 0.028, 5, [0.58, 0.62, 0.68]);
+    addLimbSegment(group, 'solid', [px + 0.36, py0 + 0.18 + pLift * 0.55, cz], [px - 0.12, py0 + 0.18 + pLift, cz], 0.026, 0.024, 5, [0.68, 0.72, 0.76]);
+    addBox(group, 'solid', px - 0.12, py0 + 0.20 + pLift, cz, 0.16, 0.04, 1.48, [0.84, 0.62, 0.24]); // Carbon collector shoe
+  }
+
+  // 4. Undercarriage Electrical Bay, Bogie Wheel Trucks, Suspension Springs, Traction Motors & Steel Wheelsets!
+  addBox(group, 'solid', cx, railY + 0.60, cz, 4.95, 0.46, 2.28, underDark); // Main undercarriage electrical bay
+  for (const bx of [-1.45, 0.0, 1.45]) {
+    addBox(group, 'solid', cx + bx, railY + 0.60, cz - 1.15, 1.24, 0.34, 0.04, [0.24, 0.27, 0.32]); // Louvered bay hatches
+  }
+  for (const bogX of [-3.9, 3.9]) {
+    // Bogie wheel truck side-frames + twin helical coil suspension springs + inline Traction Motor cylinder!
+    addBox(group, 'solid', cx + bogX, railY + 0.56, cz - 1.34, 2.42, 0.32, 0.18, [0.18, 0.20, 0.23]);
+    addBox(group, 'solid', cx + bogX, railY + 0.56, cz + 1.34, 2.42, 0.32, 0.18, [0.18, 0.20, 0.23]);
+    for (const spX of [-0.42, 0.42]) {
+      addCylinder(group, 'solid', cx + bogX + spX, railY + 0.64, cz - 1.34, 0.11, 0.11, 0.26, 6, [0.34, 0.38, 0.44]); // Suspension coil
+    }
+    addLimbSegment(group, 'solid', [cx + bogX, railY + 0.46, cz - 0.85], [cx + bogX, railY + 0.46, cz + 0.85], 0.24, 0.24, 7, [0.22, 0.26, 0.32]); // Traction motor
+  }
+  for (const wx of [-4.6, -3.2, 3.2, 4.6]) {
+    addLimbSegment(group, 'solid', [cx + wx, railY + 0.36, cz - 1.35], [cx + wx, railY + 0.36, cz + 1.35], 0.36, 0.36, 8, [0.22, 0.24, 0.28]);
+  }
+
+  // 5. Pleated Flexible Rubber Accordion Gangway Connector & Drawbar (between coupled cars)
+  if (withGangway) {
+    for (const gx of [6.65, 6.90, 7.15]) {
+      addBox(group, 'solid', cx + gx, hullY, cz, 0.16, 2.62, 2.18, [0.13, 0.14, 0.16]);
+    }
+    addBox(group, 'solid', cx + 6.90, hullY, cz, 0.72, 2.52, 2.02, [0.18, 0.19, 0.21]);
+    addBox(group, 'solid', cx + 6.90, railY + 0.72, cz, 0.78, 0.24, 0.42, [0.24, 0.26, 0.30]);
+  }
+
+  // 6. Passenger Saloon Windows (Longitudinal Seating, Overhead Grab-Rails, Hanging Strap Loops & Warm Lighting!)
+  for (const wi of [-5.0, 0.0, 5.0]) {
+    addBox(group, 'solid', cx + wi, railY + 2.46, northZ - 0.01, 2.14, 1.08, 0.06, rubberBlk);
+    addBox(group, 'solid', cx + wi, railY + 2.46, northZ - 0.046, 1.94, 0.90, 0.02, [0.22, 0.30, 0.38], { emissive: atPlatform ? 0.48 : 0.34 });
+    addBox(group, 'solid', cx + wi, railY + 2.83, northZ - 0.058, 1.88, 0.14, 0.015, [1.0, 0.95, 0.80], { emissive: atPlatform ? 0.94 : 0.78 });
+    // Overhead stainless grab-rail + 3 hanging passenger strap loops visible inside top of saloon window
+    addBox(group, 'solid', cx + wi, railY + 2.71, northZ - 0.062, 1.82, 0.028, 0.015, [0.78, 0.82, 0.88], { emissive: 0.28 });
+    for (const hs of [-0.54, 0.0, 0.54]) {
+      addBox(group, 'solid', cx + wi + hs, railY + 2.61, northZ - 0.062, 0.045, 0.15, 0.015, [0.72, 0.76, 0.82], { emissive: 0.24 });
+    }
+    // Longitudinal MTA bright-blue bench seating + vertical brushed-stainless grab poles
+    addBox(group, 'solid', cx + wi, railY + 2.12, northZ - 0.058, 1.76, 0.20, 0.015, [0.16, 0.52, 0.88], { emissive: 0.32 });
+    for (const gp of [-0.48, 0.48]) {
+      addBox(group, 'solid', cx + wi + gp, railY + 2.46, northZ - 0.062, 0.036, 0.86, 0.015, [0.80, 0.84, 0.88], { emissive: 0.24 });
+    }
+    addBox(group, 'solid', cx + wi - 0.55, railY + 2.60, northZ - 0.066, 0.10, 0.54, 0.010, [0.74, 0.88, 0.98], { emissive: 0.28 });
+  }
+
+  // 7. Physically Sliding Double Pocket Doors + Overhead Door Actuators + Amber Open Lamps!
+  for (const dx of [-2.5, 2.5]) {
+    addBox(group, 'solid', cx + dx, hullY, northZ, 1.72, 2.28, 0.04, rubberBlk);
+    addBox(group, 'solid', cx + dx, hullY, northZ - 0.025, 1.54, 2.14, 0.02, [0.90, 0.84, 0.68], { emissive: 0.72 });
+    // Overhead pneumatic Door Actuator rail & drive motor box above pocket door header!
+    addBox(group, 'solid', cx + dx, railY + 3.10, northZ - 0.03, 1.76, 0.14, 0.09, [0.22, 0.25, 0.30]);
+    if (doorOpen > 0.12) {
+      addCylinder(group, 'solid', cx + dx, hullY, northZ - 0.04, 0.028, 0.028, 2.10, 6, [0.82, 0.86, 0.90]);
+    }
+    const slide = doorOpen * 0.66;
+    for (const ds of [-1, 1]) {
+      const leafX = cx + dx + ds * (0.39 + slide);
+      addBox(group, 'solid', leafX, hullY, northZ - 0.05, 0.74, 2.16, 0.07, steelDoor);
+      addBox(group, 'solid', leafX - ds * 0.36, hullY, northZ - 0.07, 0.045, 2.16, 0.08, rubberBlk);
+      addBox(group, 'solid', leafX, railY + 2.50, northZ - 0.08, 0.48, 0.94, 0.04, rubberBlk);
+      addBox(group, 'solid', leafX, railY + 2.50, northZ - 0.09, 0.38, 0.82, 0.03, [0.22, 0.30, 0.38], { emissive: 0.38 });
+      addBox(group, 'solid', leafX, railY + 2.86, northZ - 0.095, 0.34, 0.10, 0.02, [1.0, 0.94, 0.78], { emissive: 0.85 });
+    }
+    addBox(group, 'solid', cx + dx, railY + 3.22, northZ - 0.03, 0.18, 0.09, 0.06, doorOpen > 0.05 ? [1.0, 0.62, 0.10] : [0.22, 0.14, 0.08], { emissive: doorOpen > 0.05 ? 0.98 : 0.05 });
+  }
+
+  // 8. Side Electronic Route & Destination LED Matrix ((4) Bullet + Amber Banner)
+  addBox(group, 'solid', cx, railY + 3.22, northZ - 0.02, 1.82, 0.30, 0.07, rubberBlk);
+  addEllipsoid(group, 'solid', cx - 0.64, railY + 3.22, northZ - 0.06, 0.11, 0.11, 0.03, 0, [0.02, 0.68, 0.28], 0.96, 8, 5);
+  addBox(group, 'solid', cx + 0.16, railY + 3.22, northZ - 0.06, 1.18, 0.12, 0.03, [1.0, 0.76, 0.14], { emissive: 0.94 });
+
+  // 9. Sculpted Driver Cabin Front / Rear Mask (Split Windshields, Control Desk Glow, Headlights, Anti-Climber & Coupler!)
+  if (cabEnd !== 0) {
+    const ex = cx + cabEnd * 6.62;
+    const isFront = cabEnd < 0;
+    addBox(group, 'solid', ex, railY + 2.16, cz, 0.16, 2.72, 2.94, [0.10, 0.12, 0.15]);
+    addBox(group, 'solid', ex + cabEnd * 0.06, railY + 2.60, cz - 0.85, 0.06, 0.96, 0.88, [0.14, 0.22, 0.30], { emissive: 0.26 });
+    addBox(group, 'solid', ex + cabEnd * 0.06, railY + 2.60, cz + 0.85, 0.06, 0.96, 0.88, [0.14, 0.22, 0.30], { emissive: 0.26 });
+    addBox(group, 'solid', ex + cabEnd * 0.06, railY + 2.54, cz,        0.06, 0.86, 0.56, [0.14, 0.22, 0.30], { emissive: 0.26 });
+    // Subtle Driver Cabin Console Telemetry Glow visible behind right operator windshield
+    addBox(group, 'solid', ex + cabEnd * 0.04, railY + 2.26, cz - 0.85, 0.03, 0.18, 0.54, [0.12, 0.76, 0.88], { emissive: 0.55 });
+    addEllipsoid(group, 'solid', ex + cabEnd * 0.09, railY + 3.28, cz - 0.68, 0.05, 0.20, 0.20, 0, [0.02, 0.78, 0.34], 1.0, 8, 5);
+    addBox(group, 'solid', ex + cabEnd * 0.09, railY + 3.28, cz + 0.25, 0.05, 0.22, 1.25, [1.0, 0.76, 0.14], { emissive: 0.94 });
+    const lCol = isFront ? [1.0, 0.98, 0.86] : [1.0, 0.16, 0.12];
+    addEllipsoid(group, 'solid', ex + cabEnd * 0.10, railY + 1.70, cz - 0.86, 0.08, 0.17, 0.17, 0, lCol, 1.0, 7, 4);
+    addEllipsoid(group, 'solid', ex + cabEnd * 0.10, railY + 1.70, cz + 0.86, 0.08, 0.17, 0.17, 0, lCol, 1.0, 7, 4);
+    addBox(group, 'solid', ex + cabEnd * 0.12, railY + 1.06, cz, 0.26, 0.26, 2.86, [0.34, 0.37, 0.41]);
+    addBox(group, 'solid', ex + cabEnd * 0.34, railY + 0.76, cz, 0.42, 0.24, 0.48, [0.20, 0.22, 0.26]);
+  }
+}
+
+// =========================================================================
+// CANONICAL DEFAULT 3D MODELS INVENTORY REGISTRY (Step 118)
+// See docs/DEFAULT_3D_MODELS_INVENTORY.md for full CAD specs & placements!
+// =========================================================================
+const DEFAULT_3D_MODELS = {
+  partnersDesk: {
+    id: 'partnersDesk',
+    index: 1,
+    name: "Executive Double-Pedestal Partner's Desk",
+    category: 'Furniture / Executive Office',
+    builder: addExecutivePartnersDesk,
+    dimensions: { w: 2.56, d: 1.24, h: 0.84 },
+    subAssemblies: ['3-Step Overhanging Cornice', '3 Gold-Tooled Leather Inlays', 'Twin Graduated 3-Drawer Pedestals', 'Curved Brass Bail Pulls', 'Fluted Corner Pilasters', 'Stepped Plinth Bases', 'Rear Guest Modesty Facade', 'Knee-Well Pencil Drawer']
+  },
+  pottedPlant: {
+    id: 'pottedPlant',
+    index: 2,
+    name: 'Universal Botanical Potted Plant',
+    category: 'Greenery / Architectural Prop',
+    builder: addPottedPlant,
+    dimensions: { w: 0.90, d: 0.90, h: 1.65 },
+    variants: ['olive', 'fiddle', 'boxwood', 'palm', 'succulent'],
+    pots: ['terracotta', 'limestone', 'obsidian', 'aluminum', 'designer', 'ceramic'],
+    subAssemblies: ['Grounded Contact Shadow', 'Multi-Tier Sculpted Urn/Pot', 'River-Pebble Soil Bed', 'Fissured Bark Forked Trunk (TEX.treeBark)', 'Crossed Alpha-Cutout Leaf Sprigs (TEX.leafBranch)']
+  },
+  subwayCar: {
+    id: 'subwayCar',
+    index: 3,
+    name: 'Blueprint Subway / Metro Rail Car (R142A)',
+    category: 'Transit / Rolling Stock',
+    builder: addBlueprintSubwayCar,
+    dimensions: { l: 13.2, w: 3.00, h: 3.92 },
+    subAssemblies: ['Driver Cabin & Control Desk', 'Passenger Saloon w/ Benches & Hanging Grab-Straps', 'Sliding Pocket Doors & Door Actuators', 'Rooftop Air Conditioning Units', 'High-Voltage Roof Equipment & Pantograph Assembly', 'Bogie Wheel Trucks w/ Wheelsets & Suspension Coils', 'Inline Traction Motors', 'Undercarriage Electrical Bay', 'Scharfenberg Coupler & Gangway']
+  }
+};
+

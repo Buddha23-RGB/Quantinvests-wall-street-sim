@@ -2038,116 +2038,18 @@ function frame(now) {
     addEllipsoid(dynG, 'solid',  23.18, sigY, 6.3, 0.14, 0.14, 0.14, 0, sigCol, 1.0, 6, 4);
 
     if (trainX > -62 && trainX < 58) {
-      const steelCar  = [0.73, 0.77, 0.81];
-      const steelRib  = [0.58, 0.62, 0.67];
-      const steelDoor = [0.66, 0.70, 0.75];
-      const mtaBlue   = [0.04, 0.32, 0.72];
-      const rubberBlk = [0.08, 0.09, 0.11];
-      const underDark = [0.14, 0.16, 0.19];
+      // Step 118: Render all 3 B1 Wall St R142A Subway Cars via Canonical Default Model #3 (`addBlueprintSubwayCar`)!
       for (let car = -1; car <= 1; car++) {
         const cx = trainX + car * 13.8;
         if (cx < -54 || cx > 50) continue;
-        // 1. Brushed Stainless-Steel R142A Car Shell, Arched 3-Step Roof, Rooftop HVAC Pods & Under-Car Traction Equipment!
-        addBox(dynG, 'solid', cx, -4.92, 10.1, 13.2, 2.95, 3.00, steelCar); // Main stainless hull
-        // Sculpted 3-step arched stainless/charcoal roof + twin louvered HVAC AC shrouds
-        addBox(dynG, 'solid', cx, -3.38, 10.1, 13.1, 0.18, 2.74, [0.44, 0.48, 0.52]);
-        addBox(dynG, 'solid', cx, -3.24, 10.1, 12.8, 0.16, 2.28, [0.34, 0.37, 0.41]);
-        for (const hz of [-3.5, 3.5]) {
-          addBox(dynG, 'solid', cx + hz, -3.08, 10.1, 2.55, 0.22, 1.68, [0.48, 0.52, 0.56]);
-          addBox(dynG, 'solid', cx + hz, -3.08, 9.24, 2.15, 0.12, 0.04, [0.18, 0.20, 0.24]); // HVAC intake grille
-        }
-        // Horizontal brushed-stainless side corrugation fluting ribs + authentic MTA Blue lower beltline stripe!
-        addBox(dynG, 'solid', cx, -3.60, 8.58, 13.22, 0.07, 0.06, [0.84, 0.88, 0.92]); // Upper rain gutter molding
-        for (const ry of [-5.28, -5.42, -5.56]) {
-          addBox(dynG, 'solid', cx, ry, 8.58, 13.22, 0.055, 0.05, steelRib); // Iconic stainless side fluting!
-        }
-        addBox(dynG, 'solid', cx, -5.84, 8.56, 13.24, 0.26, 0.07, mtaBlue); // MTA Royal Blue lower beltline stripe
-        addBox(dynG, 'solid', cx, -6.02, 8.57, 13.22, 0.06, 0.06, [0.86, 0.90, 0.94]); // Lower chrome threshold trim
-        // Recessed Under-Car Traction Boxes, Bogie Side-Frames & Round Cylindrical Steel Wheelsets!
-        addBox(dynG, 'solid', cx, -6.34, 10.1, 5.2, 0.46, 2.25, underDark); // Center traction inverter & battery bay
-        for (const bogX of [-3.9, 3.9]) {
-          addBox(dynG, 'solid', cx + bogX, -6.38, 8.76, 2.35, 0.34, 0.18, [0.18, 0.20, 0.23]); // Bogie truck side-frame
-        }
-        for (const wx of [-4.6, -3.2, 3.2, 4.6]) {
-          addLimbSegment(dynG, 'solid', [cx + wx, -6.58, 8.75], [cx + wx, -6.58, 11.45], 0.36, 0.36, 8, [0.22, 0.24, 0.28]);
-        }
-
-        // 2. Pleated Flexible Rubber Accordion Gangway Connector & Safety Chains between Cars
-        if (car < 1) {
-          for (const gx of [6.65, 6.90, 7.15]) {
-            addBox(dynG, 'solid', cx + gx, -4.92, 10.1, 0.16, 2.62, 2.18, [0.13, 0.14, 0.16]);
-          }
-          addBox(dynG, 'solid', cx + 6.90, -4.92, 10.1, 0.72, 2.52, 2.02, [0.18, 0.19, 0.21]);
-          addBox(dynG, 'solid', cx + 6.90, -6.22, 10.1, 0.78, 0.24, 0.42, [0.24, 0.26, 0.30]); // Coupler drawbar
-        }
-
-        // 3. Recessed Rubber-Gasketed Passenger Windows WITH VISIBLE LIT SUBWAY INTERIOR (Blue Seats, Grab Poles & Warm Cabin Ceiling!)
-        for (const wi of [-5.0, 0.0, 5.0]) {
-          // Matte-black rounded-profile rubber window gasket bezel
-          addBox(dynG, 'solid', cx + wi, -4.48, 8.57, 2.14, 1.08, 0.08, rubberBlk);
-          // Deep shaded cabin interior backing (subtle dark-blue tinted glazing over warm interior!)
-          addBox(dynG, 'solid', cx + wi, -4.48, 8.59, 1.94, 0.90, 0.05, [0.20, 0.27, 0.34], { emissive: atPlatform ? 0.42 : 0.30 });
-          // Warm interior fluorescent ceiling light strip visible inside top of window
-          addBox(dynG, 'solid', cx + wi, -4.11, 8.575, 1.88, 0.14, 0.03, [1.0, 0.95, 0.80], { emissive: atPlatform ? 0.92 : 0.75 });
-          // Classic MTA Bright-Blue molded bench seat back visible along lower interior of window!
-          addBox(dynG, 'solid', cx + wi, -4.82, 8.575, 1.76, 0.20, 0.03, [0.14, 0.48, 0.82], { emissive: 0.22 });
-          // Vertical interior brushed-stainless passenger grab poles visible through glass!
-          for (const gp of [-0.48, 0.48]) {
-            addBox(dynG, 'solid', cx + wi + gp, -4.48, 8.568, 0.035, 0.86, 0.025, [0.78, 0.82, 0.86], { emissive: 0.18 });
-          }
-          // Subtle diagonal glass specular reflection streak
-          addBox(dynG, 'solid', cx + wi - 0.55, -4.34, 8.564, 0.10, 0.54, 0.015, [0.72, 0.86, 0.96], { emissive: 0.25 });
-        }
-
-        // 4. Physically Sliding R142A Double Stainless Pocket Doors + Rubber Astragals + Door Vision Windows + Amber Open Lamps!
-        for (const dx of [-2.5, 2.5]) {
-          // Outer matte-black rubber door portal frame
-          addBox(dynG, 'solid', cx + dx, -4.92, 8.58, 1.72, 2.28, 0.06, rubberBlk);
-          // Warm illuminated cabin vestibule interior revealed as doors slide open!
-          addBox(dynG, 'solid', cx + dx, -4.92, 8.60, 1.54, 2.14, 0.04, [0.88, 0.82, 0.66], { emissive: 0.68 });
-          if (doorOpen > 0.12) {
-            // Center vertical stainless stanchion pole inside doorway!
-            addCylinder(dynG, 'solid', cx + dx, -4.92, 8.68, 0.028, 0.028, 2.10, 6, [0.82, 0.86, 0.90]);
-          }
-          const slide = doorOpen * 0.66;
-          for (const ds of [-1, 1]) {
-            const leafX = cx + dx + ds * (0.39 + slide);
-            // Brushed stainless sliding door leaf + black center rubber bumper edge
-            addBox(dynG, 'solid', leafX, -4.92, 8.53, 0.74, 2.16, 0.07, steelDoor);
-            addBox(dynG, 'solid', leafX - ds * 0.36, -4.92, 8.51, 0.045, 2.16, 0.08, rubberBlk);
-            // Recessed rubber-gasketed door vision-lite window showing warm interior glow
-            addBox(dynG, 'solid', leafX, -4.44, 8.50, 0.48, 0.94, 0.04, rubberBlk);
-            addBox(dynG, 'solid', leafX, -4.44, 8.49, 0.38, 0.82, 0.03, [0.22, 0.30, 0.38], { emissive: 0.38 });
-            addBox(dynG, 'solid', leafX, -4.08, 8.485, 0.34, 0.10, 0.02, [1.0, 0.94, 0.78], { emissive: 0.85 });
-          }
-          // Authentic NYC MTA Exterior Amber Door-Open Indicator Lamp mounted directly above each doorway!
-          addBox(dynG, 'solid', cx + dx, -3.72, 8.55, 0.18, 0.09, 0.06, doorOpen > 0.05 ? [1.0, 0.62, 0.10] : [0.22, 0.14, 0.08], { emissive: doorOpen > 0.05 ? 0.98 : 0.05 });
-        }
-
-        // 5. Authentic R142A Side Electronic Route & Destination LCD Sign (Circular Emerald (4) Bullet + Amber LED Matrix!)
-        addBox(dynG, 'solid', cx, -3.72, 8.56, 1.82, 0.30, 0.07, rubberBlk);
-        addEllipsoid(dynG, 'solid', cx - 0.64, -3.72, 8.52, 0.11, 0.11, 0.03, 0, [0.02, 0.68, 0.28], 0.96, 8, 5); // Crisp round (4) bullet!
-        addBox(dynG, 'solid', cx + 0.16, -3.72, 8.52, 1.18, 0.12, 0.03, [1.0, 0.76, 0.14], { emissive: 0.94 }); // Amber LED "WALL ST EXP" bar
-      }
-
-      // 6. Sculpted Lead & Rear R142A Cab Fronts (Black Fiberglass Mask, Split Windshields, Emerald (4) Bullet, Headlights, Anti-Climber & Coupler!)
-      for (const endDir of [-1, 1]) {
-        const ex = trainX + endDir * 20.42;
-        const isFront = endDir < 0;
-        addBox(dynG, 'solid', ex, -4.78, 10.1, 0.16, 2.72, 2.94, [0.10, 0.12, 0.15]); // Black fiberglass R142 front cab mask
-        // Split operator windshields + center cab end-door window
-        addBox(dynG, 'solid', ex + endDir * 0.06, -4.34, 9.25,  0.06, 0.96, 0.88, [0.14, 0.22, 0.30], { emissive: 0.26 });
-        addBox(dynG, 'solid', ex + endDir * 0.06, -4.34, 10.95, 0.06, 0.96, 0.88, [0.14, 0.22, 0.30], { emissive: 0.26 });
-        addBox(dynG, 'solid', ex + endDir * 0.06, -4.40, 10.10, 0.06, 0.86, 0.56, [0.14, 0.22, 0.30], { emissive: 0.26 });
-        // Circular Emerald (4) Route Bullet + Amber Headsign Marquee above windshield
-        addEllipsoid(dynG, 'solid', ex + endDir * 0.09, -3.66, 9.42, 0.05, 0.20, 0.20, 0, [0.02, 0.78, 0.34], 1.0, 8, 5);
-        addBox(dynG, 'solid', ex + endDir * 0.09, -3.66, 10.35, 0.05, 0.22, 1.25, [1.0, 0.76, 0.14], { emissive: 0.94 });
-        // Twin Round LED Headlights (Front) or Crimson Marker Tail-Lights (Rear) + Ribbed Steel Anti-Climber Bumper!
-        const lCol = isFront ? [1.0, 0.98, 0.86] : [1.0, 0.16, 0.12];
-        addEllipsoid(dynG, 'solid', ex + endDir * 0.10, -5.24, 9.24,  0.08, 0.17, 0.17, 0, lCol, 1.0, 7, 4);
-        addEllipsoid(dynG, 'solid', ex + endDir * 0.10, -5.24, 10.96, 0.08, 0.17, 0.17, 0, lCol, 1.0, 7, 4);
-        addBox(dynG, 'solid', ex + endDir * 0.12, -5.88, 10.1, 0.26, 0.26, 2.86, [0.34, 0.37, 0.41]); // Ribbed anti-climber bumper
-        addBox(dynG, 'solid', ex + endDir * 0.34, -6.18, 10.1, 0.42, 0.24, 0.48, [0.20, 0.22, 0.26]); // Automatic Scharfenberg coupler
+        addBlueprintSubwayCar(dynG, cx, -6.94, 10.1, {
+          doorOpen,
+          atPlatform,
+          cabEnd: car === -1 ? -1 : (car === 1 ? 1 : 0),
+          withGangway: car < 1,
+          showPantograph: true,
+          pantographRaised: false
+        });
       }
     }
     }
