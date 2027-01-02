@@ -4210,9 +4210,9 @@ const CryptogramSystem = {
       const scrapBefore = Math.round(player.scrap || 0);
       RoadmapSystem.netWorth = (RoadmapSystem.netWorth || 0) + p.rewardCash;
       player.scrap = (player.scrap || 0) + p.rewardScrap;
-      if (typeof PortfolioLedger !== 'undefined' && PortfolioLedger.log) {
-        PortfolioLedger.log('CRYPTOGRAM', `Broadsheet Cipher Solved: ${p.id}`, 'AUM', p.rewardCash, RoadmapSystem.netWorth - cashBefore, 'USD', `CRYPTO-${p.id}`);
-        PortfolioLedger.log('CRYPTOGRAM', `Broadsheet Scrap Bonus`, 'SCRAP', p.rewardScrap, player.scrap - scrapBefore, 'SCRAP', `CRYPTO-S-${p.id}`);
+      if (typeof PortfolioLedger !== 'undefined' && PortfolioLedger.record) {
+        PortfolioLedger.record({ cat: 'AUM', asset: 'USD', delta: p.rewardCash, balBefore: cashBefore, balAfter: Math.round(RoadmapSystem.netWorth), note: `Broadsheet Cryptogram Solved (${p.id})` });
+        PortfolioLedger.record({ cat: 'SCRAP', asset: 'SCRAP', delta: p.rewardScrap, balBefore: scrapBefore, balAfter: Math.round(player.scrap), note: `Broadsheet Cryptogram Scrap Bonus (${p.id})` });
       }
       if (typeof RoadmapSystem !== 'undefined') RoadmapSystem.syncUI();
       if (typeof MonumentSystem !== 'undefined') MonumentSystem.syncUI();
@@ -11157,11 +11157,17 @@ const QIIQSystem = {
     this.stressTimer = 0;
     this.stressEventsCleared++;
     this.cryo = Math.min(100, this.cryo + 10);
+    const qstBefore = Math.floor(this.qst);
+    const scrapBefore = (typeof player !== 'undefined') ? Math.round(player.scrap || 0) : 0;
     this.qiiq += 12.0;
     this.qst += 35;
     if (typeof player !== 'undefined') player.scrap = (player.scrap || 0) + 40;
     if (typeof MonumentSystem !== 'undefined') MonumentSystem.syncUI();
     this.logTx('EPO-RESET', '+12.00 QIIQ • +35 QST', `Cleared ${this.stressSide.toUpperCase()} 4F PDU surge (${source})`);
+    if (typeof PortfolioLedger !== 'undefined' && PortfolioLedger.record) {
+      PortfolioLedger.record({ cat: 'QST', asset: 'QST', delta: 35, balBefore: qstBefore, balAfter: Math.floor(this.qst), note: `EPO/ATS Reset Bonus (${source})` });
+      if (typeof player !== 'undefined') PortfolioLedger.record({ cat: 'SCRAP', asset: 'SCRAP', delta: 40, balBefore: scrapBefore, balAfter: Math.round(player.scrap), note: `EPO/ATS Reset Scrap (${source})` });
+    }
     if (typeof SoundFX !== 'undefined' && SoundFX.card) SoundFX.card();
     showToast(`🔴 EPO / ATS RESET COMPLETE! +12.00 QIIQ, +35 QST, +40 Scrap & +10% CRYO!`);
     if (typeof CompanionSystem !== 'undefined') {
