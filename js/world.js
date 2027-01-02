@@ -6257,11 +6257,46 @@ function buildEmergencyStations() {
     for (const bx of [60.8, 71.0, 81.2]) {
       addEllipsoid(baseWorld, 'solid', bx, 4.45, 43.25, 0.26, 0.26, 0.26, 0, [1.0, 0.16, 0.12], 1.0, 8, 5);
     }
-    // Enterable Apparatus Bay Interior: Brass Fireman's Pole Flush to Ceiling + Curved Brass Safety Guard Rail!
-    addCylinder(baseWorld, 'solid', 63.0, fy + 0.014, 58.0, 0.84, 0.84, 0.02, 12, [0.06, 0.07, 0.09]); // Contact shadow
-    addCylinder(baseWorld, 'solid', 63.0, 2.98, 58.0, 0.10, 0.10, 5.36, 10, brass, 0.30);              // Brass fireman's pole!
-    addCylinder(baseWorld, 'solid', 63.0, 5.46, 58.0, 0.66, 0.66, 0.22, 12, brass);                    // Flush ceiling pole collar
-    addCylinder(baseWorld, 'solid', 63.0, fy + 0.07, 58.0, 0.68, 0.72, 0.14, 12, [0.14, 0.15, 0.17]);  // Rubber landing mat
+    // Step 113: FDNY Engine 10 / Ladder 10 ("Ten House") Full Authentic NYC Firehouse Interior Overhaul!
+    const hazYel = [0.94, 0.76, 0.14], chrome = [0.76, 0.80, 0.85], oak = [0.54, 0.34, 0.20];
+    // Classic FDNY Crimson-and-Gold Interior Brick Beltline Wainscot Trim wrapping West, East & South walls
+    addBox(baseWorld, 'solid', 60.54, fy + 1.18, fz, 0.08, 0.14, 21.0, fdRed);
+    addBox(baseWorld, 'solid', 60.55, fy + 1.27, fz, 0.08, 0.04, 21.0, brass);
+    addBox(baseWorld, 'solid', 81.46, fy + 1.18, fz, 0.08, 0.14, 21.0, fdRed);
+    addBox(baseWorld, 'solid', 81.45, fy + 1.27, fz, 0.08, 0.04, 21.0, brass);
+    addBox(baseWorld, 'solid', fx,    fy + 1.18, 65.46, 21.0, 0.14, 0.08, fdRed);
+    addBox(baseWorld, 'solid', fx,    fy + 1.27, 65.45, 21.0, 0.04, 0.08, brass);
+
+    // Apparatus Bay High-Visibility Yellow Parking Guide Stripes, Cast-Iron Floor Drainage Trench Grates & Wheel Stops (Bay 1 & Bay 2!)
+    for (const bx of [66.0, 75.8]) {
+      // Slotted recessed steel floor drainage trench running down center of each truck bay
+      addBox(baseWorld, 'solid', bx, fy + 0.008, 53.5, 0.44, 0.016, 15.2, [0.16, 0.18, 0.21]);
+      for (let gz = 46.4; gz <= 60.6; gz += 0.55) {
+        addBox(baseWorld, 'solid', bx, fy + 0.016, gz, 0.36, 0.008, 0.14, [0.34, 0.37, 0.42]);
+      }
+      // Twin yellow safety parking bay lane lines + rubber wheel-stop curb at rear of bay
+      for (const sx of [-2.45, 2.45]) {
+        addBox(baseWorld, 'solid', bx + sx, fy + 0.010, 53.0, 0.14, 0.012, 14.6, hazYel);
+      }
+      addBox(baseWorld, 'solid', bx, fy + 0.08, 60.2, 3.2, 0.16, 0.28, hazYel);
+    }
+
+    // PARKED RESERVE FDNY ENGINE 10 PUMPER TRUCK INSIDE BAY 2 (X=75.8, Z=53.2 — Facing Wall St Ready to Roll!)
+    if (typeof drawSculptedVehicle === 'function') {
+      drawSculptedVehicle(baseWorld, 75.8, fy + 0.02, 53.2, Math.PI, 'fire', { bodyCol: [0.76, 0.11, 0.12], parked: true });
+      colliders.push({ minX: 74.1, maxX: 77.5, minZ: 48.2, maxZ: 58.2, minY: fy, maxY: fy + 3.4 });
+      // Yellow rubber wheel chocks tucked snugly against front & rear tires + overhead Plymovent diesel exhaust hose!
+      addBox(baseWorld, 'solid', 74.45, fy + 0.10, 50.4, 0.26, 0.18, 0.34, hazYel);
+      addBox(baseWorld, 'solid', 77.15, fy + 0.10, 50.4, 0.26, 0.18, 0.34, hazYel);
+      addLimbSegment(exteriorShell, 'solid', [75.8, 5.20, 56.2], [77.1, 3.60, 56.8], 0.11, 0.10, 8, [0.88, 0.24, 0.14]);
+      addLimbSegment(exteriorShell, 'solid', [77.1, 3.60, 56.8], [76.9, 1.45, 57.1], 0.10, 0.09, 8, hazYel);
+    }
+
+    // Enterable Apparatus Bay Interior: Brass Fireman's Pole Flush to Ceiling + Curved Brass Safety Guard Rail + Safety Floor Ring!
+    addCylinder(baseWorld, 'solid', 63.0, fy + 0.012, 58.0, 0.96, 0.96, 0.018, 16, hazYel);            // High-vis landing zone ring
+    addCylinder(baseWorld, 'solid', 63.0, fy + 0.07, 58.0, 0.68, 0.72, 0.14, 14, [0.14, 0.15, 0.17]);  // Cushioned rubber landing mat
+    addCylinder(baseWorld, 'solid', 63.0, 2.98, 58.0, 0.10, 0.10, 5.36, 10, brass, 0.30);              // Gleaming brass fireman's pole!
+    addCylinder(baseWorld, 'solid', 63.0, 5.42, 58.0, 0.68, 0.68, 0.24, 12, brass);                    // Flush ceiling pole collar
     {
       const rPts = [Math.PI * 0.55, Math.PI * 0.85, Math.PI * 1.15, Math.PI * 1.45];
       for (let i = 0; i < rPts.length; i++) {
@@ -6274,17 +6309,28 @@ function buildEmergencyStations() {
         }
       }
     }
-    // Housewatch Dispatch Podium near Bay 1 Entrance (X=62.0, Z=46.4)
-    addBox(baseWorld, 'solid', 62.0, fy + 0.014, 46.4, 1.38, 0.02, 1.38, [0.06, 0.07, 0.09]);
-    addBox(baseWorld, 'woodPanel', 62.0, fy + 0.56, 46.4, 1.12, 1.08, 1.08, [0.58, 0.36, 0.22], { collide: true });
-    addBox(baseWorld, 'solid', 62.0, fy + 1.13, 46.4, 1.22, 0.08, 1.18, fdRed);
-    addCylinder(baseWorld, 'solid', 61.85, fy + 1.30, 46.25, 0.03, 0.038, 0.26, 6, darkIron);
-    addBox(baseWorld, 'solid', 61.90, fy + 1.48, 46.25, 0.06, 0.38, 0.58, darkIron);
-    addBox(baseWorld, 'qiScreen', 61.94, fy + 1.48, 46.25, 0.03, 0.32, 0.52, [1,1,1], { uvStretch: true, emissive: 0.78 });
-    addBox(baseWorld, 'solid', 62.18, fy + 1.20, 46.66, 0.34, 0.04, 0.28, [0.76, 0.14, 0.14]); // Housewatch leather logbook
+
+    // Authentic Glass-Fronted NYC Firehouse Housewatch Dispatch Booth near Bay 1 Entrance (X=62.1, Z=46.2) + Red Alarm Bell!
+    addBox(baseWorld, 'solid', 62.1, fy + 0.014, 46.2, 1.85, 0.02, 2.25, [0.06, 0.07, 0.09]);
+    addBox(baseWorld, 'woodPanel', 62.1, fy + 0.56, 46.2, 1.56, 1.08, 1.96, [0.56, 0.34, 0.20], { collide: true });
+    addBox(baseWorld, 'solid', 62.1, fy + 1.13, 46.2, 1.66, 0.08, 2.06, fdRed);
+    // Angled Brass & Glass Housewatch Privacy Partition + Dual Dispatch CAD Monitors + Vintage Red Telegraph Fire Bell!
+    addBox(baseWorld, 'porticoGlass', 62.88, fy + 1.58, 46.2, 0.05, 0.82, 1.90, [0.74, 0.88, 0.96]);
+    addBox(baseWorld, 'solid', 62.88, fy + 2.01, 46.2, 0.08, 0.06, 1.96, brass);
+    for (const mz of [45.85, 46.55]) {
+      addCylinder(baseWorld, 'solid', 61.95, fy + 1.30, mz, 0.028, 0.036, 0.26, 6, darkIron);
+      addBox(baseWorld, 'solid', 62.00, fy + 1.48, mz, 0.05, 0.36, 0.54, darkIron);
+      addBox(baseWorld, 'qiScreen', 62.04, fy + 1.48, mz, 0.025, 0.30, 0.48, [1,1,1], { uvStretch: true, emissive: 0.80 });
+    }
+    addBox(baseWorld, 'solid', 62.35, fy + 1.20, 46.2, 0.36, 0.04, 0.30, [0.78, 0.14, 0.14]); // Housewatch leather logbook
+    // Wall-mounted Red Firehouse Dispatch Alarm Bell & Flashing Klaxon Beacon right beside Watch Booth!
+    addEllipsoid(baseWorld, 'solid', 60.56, fy + 2.55, 46.2, 0.05, 0.24, 0.24, 0, fdRed, 0, 10, 6);
+    addEllipsoid(baseWorld, 'solid', 60.66, fy + 2.55, 46.2, 0.11, 0.20, 0.20, 0, brass, 0.25, 10, 6);
+    addEllipsoid(baseWorld, 'solid', 60.68, fy + 3.02, 46.2, 0.11, 0.14, 0.11, 0, [1.0, 0.18, 0.14], 0.98, 7, 4);
+
     // Sculpted Open Steel-Mesh Firefighter Turnout Gear Lockers w/ Coats, Rubber Boots & Helmets (West Wall X = 61.2)
     addBox(baseWorld, 'solid', 61.25, fy + 0.014, 51.75, 1.05, 0.02, 8.8, [0.06, 0.07, 0.09]); // Contact shadow strip
-    for (let gz = 48.0; gz <= 55.5; gz += 1.5) {
+    for (let gz = 48.2; gz <= 55.7; gz += 1.5) {
       addBox(baseWorld, 'solid', 61.2, fy + 0.07, gz, 0.76, 0.12, 1.26, [0.16, 0.18, 0.22], { collide: true }); // Locker plinth
       addBox(baseWorld, 'solid', 61.2, fy + 2.16, gz, 0.76, 0.08, 1.26, fdRed);                                  // Top locker cap
       addBox(baseWorld, 'solid', 61.2, fy + 1.78, gz, 0.72, 0.05, 1.22, [0.22, 0.25, 0.29]);                     // Upper helmet shelf
@@ -6299,28 +6345,102 @@ function buildEmergencyStations() {
       for (const bz of [-0.14, 0.14]) {
         addCylinder(baseWorld, 'solid', 61.26, fy + 0.28, gz + bz, 0.09, 0.10, 0.34, 6, [0.10, 0.11, 0.13]);    // Rubber bunker boots
       }
-      addEllipsoid(baseWorld, 'solid', 61.26, fy + 1.94, gz, 0.18, 0.14, 0.22, 0, gz % 3 === 0 ? fdRed : [0.92, 0.76, 0.16], 0, 7, 5); // Helmet
+      addEllipsoid(baseWorld, 'solid', 61.26, fy + 1.94, gz, 0.18, 0.14, 0.22, 0, Math.round(gz * 2) % 2 === 0 ? fdRed : [0.92, 0.76, 0.16], 0, 7, 5); // Helmet
     }
-    // Wall-Mounted Red Fire Hose Reel Racks (Horizontal Coiled Drums + Brackets + Brass Nozzles!) & Framed Dispatch Screen
-    addBox(baseWorld, 'solid',    71.0, 2.75, 65.42, 4.44, 2.04, 0.14, darkIron);
-    addBox(baseWorld, 'qiScreen', 71.0, 2.75, 65.32, 4.20, 1.84, 0.06, [1,1,1], { uvStretch: true, emissive: 0.82 });
-    for (const hx of [65.5, 76.5]) {
-      addBox(baseWorld, 'solid', hx, 1.50, 65.38, 1.18, 1.18, 0.08, darkIron); // Wall mount backplate
-      for (const sx of [-0.46, 0.46]) {
-        addBox(baseWorld, 'solid', hx + sx, 1.50, 65.06, 0.08, 0.14, 0.62, [0.22, 0.25, 0.30]); // Steel support arms
+
+    // EAST WALL: SCBA Yellow Breathing-Air Tank Cascade Bank (X=80.8, Z=47.5..51.8) + Red Mechanic Tool Chest & Wall Axe/Halligan Rack (Z=54.5..57.8)!
+    {
+      // SCBA 6-Cylinder Pressurized Breathing-Air Cascade Rack
+      addBox(baseWorld, 'solid', 80.75, fy + 0.014, 49.6, 1.10, 0.02, 4.6, [0.06, 0.07, 0.09]);
+      addBox(baseWorld, 'solid', 80.85, fy + 0.14, 49.6, 0.85, 0.26, 4.2, darkIron, { collide: true });
+      addBox(baseWorld, 'solid', 80.85, fy + 1.78, 49.6, 0.85, 0.12, 4.2, fdRed);
+      for (let ti = 0; ti < 6; ti++) {
+        const tz = 47.95 + ti * 0.66;
+        addCylinder(baseWorld, 'solid', 80.82, fy + 0.94, tz, 0.16, 0.16, 1.30, 10, hazYel);     // Pressurized yellow SCBA bottle
+        addEllipsoid(baseWorld, 'solid', 80.82, fy + 1.60, tz, 0.15, 0.12, 0.15, 0, hazYel, 0, 8, 4);
+        addCylinder(baseWorld, 'solid', 80.82, fy + 1.72, tz, 0.045, 0.045, 0.18, 6, brass);     // Brass valve manifold
       }
-      // Horizontal coiled red fire-hose drum + flanged steel side discs + gleaming brass nozzle!
+      // Rolling Red Mechanic's Tool Chest + Wall-Mounted Chrome Fire Axes & Halligan Pry Bars (Z=54.8..57.6)
+      addBox(baseWorld, 'solid', 80.75, fy + 0.64, 55.6, 0.82, 1.12, 1.85, fdRed, { collide: true });
+      addBox(baseWorld, 'solid', 80.75, fy + 1.24, 55.6, 0.86, 0.08, 1.90, [0.16, 0.18, 0.21]); // Rubber tool mat top
+      for (let dy = 0; dy < 4; dy++) {
+        addBox(baseWorld, 'solid', 80.32, fy + 0.30 + dy * 0.24, 55.6, 0.04, 0.18, 1.62, [0.64, 0.10, 0.10]);
+        addBox(baseWorld, 'solid', 80.29, fy + 0.34 + dy * 0.24, 55.6, 0.03, 0.03, 1.28, chrome); // Chrome drawer pulls
+      }
+      // Wall Tool Pegboard w/ Crossed Fire Axes & Halligan Bar mounted above chest
+      addBox(baseWorld, 'solid', 81.36, fy + 2.05, 55.6, 0.08, 1.25, 2.20, darkIron);
+      addLimbSegment(baseWorld, 'solid', [81.28, fy + 1.65, 54.9], [81.28, fy + 2.45, 55.7], 0.028, 0.028, 5, oak);    // Axe handle 1
+      addBox(baseWorld, 'solid', 81.26, fy + 2.40, 55.75, 0.04, 0.26, 0.18, fdRed);                                    // Axe head 1
+      addLimbSegment(baseWorld, 'solid', [81.28, fy + 1.65, 55.7], [81.28, fy + 2.45, 54.9], 0.028, 0.028, 5, oak);    // Axe handle 2
+      addBox(baseWorld, 'solid', 81.26, fy + 2.40, 54.85, 0.04, 0.26, 0.18, chrome);                                   // Chrome axe head 2
+      addLimbSegment(baseWorld, 'solid', [81.28, fy + 1.65, 56.25], [81.28, fy + 2.48, 56.25], 0.026, 0.026, 6, chrome); // Halligan bar
+    }
+
+    // SOUTH-EAST CREW KITCHEN DINING TABLE & CHAIRS (X=77.6, Z=62.0 — Classic Firehouse Brotherhood Table!)
+    {
+      const tx = 77.6, tz = 62.2;
+      addBox(baseWorld, 'solid', tx, fy + 0.012, tz, 3.6, 0.02, 1.7, [0.06, 0.07, 0.09]);
+      addBox(baseWorld, 'woodPanel', tx, fy + 0.78, tz, 3.2, 0.09, 1.25, oak, { collide: true });
+      for (const lx of [-1.35, 1.35]) for (const lz of [-0.46, 0.46]) {
+        addBox(baseWorld, 'solid', tx + lx, fy + 0.38, tz + lz, 0.09, 0.76, 0.09, darkIron);
+      }
+      // Stainless coffee percolator & 3 firehouse mugs on the table
+      addCylinder(baseWorld, 'solid', tx - 0.85, fy + 1.00, tz, 0.10, 0.12, 0.34, 10, chrome);
+      for (const mx of [-0.45, 0.25, 0.85]) addCylinder(baseWorld, 'solid', tx + mx, fy + 0.89, tz + 0.22, 0.045, 0.042, 0.11, 7, fdRed);
+      // 4 Crimson-Seat Firehouse Diner Chairs flanking the oak table
+      for (const cxC of [tx - 0.85, tx + 0.85]) for (const sgn of [-1, 1]) {
+        const czC = tz + sgn * 0.86;
+        addBox(baseWorld, 'solid', cxC, fy + 0.46, czC, 0.46, 0.07, 0.46, fdRed);
+        addBox(baseWorld, 'solid', cxC, fy + 0.76, czC + sgn * 0.21, 0.46, 0.46, 0.06, fdRed);
+        for (const llx of [-0.19, 0.19]) for (const llz of [-0.19, 0.19]) {
+          addCylinder(baseWorld, 'solid', cxC + llx, fy + 0.23, czC + llz, 0.02, 0.02, 0.46, 5, chrome);
+        }
+      }
+    }
+
+    // SOUTH-WEST CAST-IRON STAIRCASE UP TO 2F BUNKHOUSE (X=61.4..66.2, Z=63.6) + MALTESE CROSS SHIELD & REAR DISPATCH BOARD!
+    for (let si = 0; si < 11; si++) {
+      const sxS = 61.5 + si * 0.44, syS = fy + 0.24 + si * 0.42;
+      addBox(baseWorld, 'solid', sxS, syS, 64.1, 0.42, 0.09, 1.35, darkIron);
+    }
+    addLimbSegment(baseWorld, 'solid', [61.3, fy + 1.05, 63.45], [66.2, fy + 5.15, 63.45], 0.035, 0.035, 6, fdRed); // Stair handrail
+    // Framed Rear Dispatch Status Screen + Sculpted Brass-and-Crimson FDNY Ten House Shield Emblem above it!
+    addBox(baseWorld, 'solid',    71.0, 2.55, 65.42, 4.44, 2.04, 0.14, darkIron);
+    addBox(baseWorld, 'qiScreen', 71.0, 2.55, 65.32, 4.20, 1.84, 0.06, [1,1,1], { uvStretch: true, emissive: 0.82 });
+    addCylinder(baseWorld, 'solid', 71.0, 4.22, 65.38, 0.54, 0.54, 0.08, 8, brass);
+    addCylinder(baseWorld, 'solid', 71.0, 4.22, 65.32, 0.42, 0.42, 0.06, 8, fdRed);
+    addEllipsoid(baseWorld, 'solid', 71.0, 4.22, 65.28, 0.18, 0.18, 0.06, 0, brass, 0.35, 8, 5);
+    // Wall-Mounted Red Fire Hose Reel Racks (Horizontal Coiled Drums + Brackets + Brass Nozzles!)
+    for (const hx of [67.2, 74.8]) {
+      addBox(baseWorld, 'solid', hx, 1.50, 65.38, 1.18, 1.18, 0.08, darkIron);
+      for (const sx of [-0.46, 0.46]) addBox(baseWorld, 'solid', hx + sx, 1.50, 65.06, 0.08, 0.14, 0.62, [0.22, 0.25, 0.30]);
       addLimbSegment(baseWorld, 'solid', [hx - 0.40, 1.50, 64.94], [hx + 0.40, 1.50, 64.94], 0.36, 0.36, 12, fdRed);
       addLimbSegment(baseWorld, 'solid', [hx - 0.43, 1.50, 64.94], [hx - 0.39, 1.50, 64.94], 0.44, 0.44, 12, [0.24, 0.26, 0.30]);
       addLimbSegment(baseWorld, 'solid', [hx + 0.39, 1.50, 64.94], [hx + 0.43, 1.50, 64.94], 0.44, 0.44, 12, [0.24, 0.26, 0.30]);
-      addLimbSegment(baseWorld, 'solid', [hx + 0.28, 1.24, 64.68], [hx + 0.28, 0.96, 64.68], 0.055, 0.032, 8, brass); // Brass fire nozzle
+      addLimbSegment(baseWorld, 'solid', [hx + 0.28, 1.24, 64.68], [hx + 0.28, 0.96, 64.68], 0.055, 0.032, 8, brass);
     }
-    // High-Bay Ceiling Industrial Troffer Lights (in exteriorShell so Int Cutaway works!)
-    for (const lx of [66.0, 76.0]) {
-      addBox(exteriorShell, 'solid', lx, 5.30, 55.0, 0.62, 0.12, 14.2, darkIron, { bottomFace: true });
-      addBox(exteriorShell, 'solid', lx, 5.22, 55.0, 0.36, 0.05, 13.8, [0.95, 0.97, 1.0], { emissive: 0.88, bottomFace: true });
+
+    // EXPOSED STEEL I-BEAM CEILING TRUSSES, HORIZONTAL RED SPRINKLER PIPING, ROLLED-UP GARAGE DOORS & ENAMEL PENDANT LAMPS (exteriorShell for Int Cutaway!)
+    for (const tz of [47.2, 52.4, 57.6, 62.8]) {
+      addBox(exteriorShell, 'solid', fx, 5.26, tz, 21.2, 0.24, 0.26, darkIron, { bottomFace: true }); // Transverse steel I-beam girder
+      addLimbSegment(exteriorShell, 'solid', [60.6, 5.06, tz + 0.35], [81.4, 5.06, tz + 0.35], 0.045, 0.045, 6, fdRed); // Horizontal red sprinkler pipe!
+      for (const lx of [66.0, 75.8]) {
+        if (tz >= 50 && tz <= 60) {
+          addCylinder(exteriorShell, 'solid', lx, 4.92, tz, 0.025, 0.025, 0.56, 5, darkIron);
+          addCylinder(exteriorShell, 'solid', lx, 4.62, tz, 0.14, 0.34, 0.20, 10, [0.16, 0.30, 0.22]); // Vintage green enamel dome shade
+          addEllipsoid(exteriorShell, 'solid', lx, 4.52, tz, 0.18, 0.08, 0.18, 0, [1.0, 0.92, 0.72], 0.96, 7, 4);
+        }
+      }
     }
-    addCrate(78.5, fy, 62.5, 1);
+    // Overhead Rolled-Up Red Sectional Garage Door Tracks & Glass-Panel Door Leaves tucked beneath ceiling above Bay 1 & Bay 2!
+    for (const bx of [66.0, 75.8]) {
+      for (const tx of [bx - 4.0, bx + 4.0]) {
+        addBox(exteriorShell, 'solid', tx, 4.86, 47.6, 0.08, 0.10, 6.4, chrome);
+      }
+      addBox(exteriorShell, 'solid', bx, 4.92, 47.2, 7.9, 0.08, 4.6, fdRed, { bottomFace: true });
+      addBox(exteriorShell, 'porticoGlass', bx, 4.87, 46.2, 6.8, 0.05, 1.1, [0.70, 0.86, 0.96]);
+    }
+    addCrate(68.2, fy, 62.6, 1);
   }
 }
 

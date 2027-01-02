@@ -5,6 +5,16 @@ For plain-English instructions on how to tweak any visual or gameplay setting ad
 
 ---
 
+## Steps 110–113 — VoiceActors TTS Fix, Minicopter 3RD Pilot, Ferry Deep-Water Relocation & FDNY "Ten House" Firehouse Overhaul (`?v=142`)
+- **What changed:**
+  - **Step 110 (`d1dd423`):** Made `VoiceActors.speak()` synchronous inside click gestures, wired `CompanionSystem.voiceName` preference, added live `■ Stop` toggle on `🔊 Narrate` buttons, and boosted `SoundFX.voiceCadence()` fallback with clear IDE-tab vs Chrome/Edge voice diagnostic.
+  - **Step 111 (`751724b`):** Added live seated pilot rendering inside the Minicopter rear bucket seat during `3RD CHASE [V]` wearing your exact equipped `[K]` gear outfit & turning their head with camera look.
+  - **Step 112 (`5886f4c`):** Relocated the **Staten Island Ferry (`M/V NEW YORK`)** and slip dolphins completely south of Battery Park's southern seawall (`Z = 325..355`) so the hull floats 100% in open 3D Gerstner harbor water, added a walkable 30m Seaward Timber Ferry Slip Finger Walkway, and shifted circling harbor seagulls over the water.
+  - **Step 113 (`?v=142`):** Overhauled **FDNY Engine 10 / Ladder 10 ("Ten House")** inside `js/world.js` with a **parked Reserve FDNY Engine 10 Pumper Truck** in Bay 2 (w/ wheel chocks & overhead Plymovent diesel exhaust hose), yellow bay parking stripes & cast-iron floor drainage trench grates, glass-fronted Housewatch booth w/ red fire alarm bell & klaxon, 6-cylinder yellow SCBA breathing-air cascade rack, rolling red tool chest w/ crossed fire axes & Halligan bar, oak firehouse crew dining table & chairs, cast-iron 2F bunkhouse staircase, crimson-and-gold brick beltline trim, Maltese Cross shield, and exposed ceiling steel I-beam girders, horizontal red sprinkler pipes, rolled-up red sectional garage doors & vintage green enamel pendant lights (`60 FPS / 5.0ms`, `0` console errors verified live!).
+- **Files touched:** `js/world.js`, `js/main.js`, `js/story.js`, `js/graphics.js`, `index.html` (`?v=142`), `CHANGELOG.md`, `TODO.md`, `PROJECT_STATUS.md`.
+
+---
+
 ## Step 109 — Sculpted 3D "Nano-Banana" EMP Pulse Rifle Viewmodel (`🍌⚡ Nano EMP`, `?v=138`)
 - **What changed:**
   - **Custom 3D Nano-Banana EMP Pulse Rifle (`drawFPSViewmodel()` in `js/main.js`, slot `[2]` in `index.html`):** Sculpted the user's Nano-Banana EMP concept art directly into the 1st-person `[2]` tactical belt weapon — featuring curved banana-yellow rear shoulder stock & ergonomic carbon grip, iconic upward-curved rear banana stem w/ woody tip cap, matte-gunmetal holographic reflex sight w/ glowing cyan reticle dot, side capacitor telemetry display, exposed pulsing electric-blue plasma core chamber, 9-ring copper-wound Tesla induction coil barrel, twin circular metallic muzzle emitter rings, signature peeled upward/downward banana armor shrouds w/ carbon inner liners, and live animated crackling blue electric lightning arcs (`60 FPS / 5.2ms`, `0` console errors, toast cleanly 10px above `#equip-belt`!).

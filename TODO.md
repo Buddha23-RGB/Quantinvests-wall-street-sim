@@ -5,14 +5,17 @@ See [PROJECT_STATUS.md](PROJECT_STATUS.md) for current health & resume notes, [C
 
 ---
 
-## Next Up / Resume Queue (`Steps 110+`)
+## Next Up / Resume Queue (`Steps 114+`)
 
-- [ ] **Git Push `main` → `origin/main` & Upload GitHub Social Preview**: Run `git push origin main` to publish Steps 89–109 + refreshed cinema trailers + `assets/social-preview.jpg`, then upload `assets/social-preview.jpg` under GitHub → Settings → General → Social preview.
-- [ ] **Step 110 — Live 4F PDU / Breaker Load Stress Event & Interactive EPO Reset (`js/story.js`, `js/main.js`)**: Trigger optional AI training surge events on 4F QIIQ where imbalanced rack load tests the 80% breaker margin & lets players flip the red EPO / ATS reset switch or rebalance racks in `[Q]` for bonus `QIIQ` yield!
+- [ ] **Git Push `main` → `origin/main` & Upload GitHub Social Preview**: Run `git push origin main` to publish Steps 89–113 + refreshed cinema trailers + `assets/social-preview.jpg`, then upload `assets/social-preview.jpg` under GitHub → Settings → General → Social preview.
+- [ ] **Step 114 — Live 4F PDU / Breaker Load Stress Event & Interactive EPO Reset (`js/story.js`, `js/main.js`)**: Trigger optional AI training surge events on 4F QIIQ where imbalanced rack load tests the 80% breaker margin & lets players flip the red EPO / ATS reset switch or rebalance racks in `[Q]` for bonus `QIIQ` yield!
 
 ---
 
-## Completed Recent Milestones (`Steps 97–109`, `?v=138`)
+## Completed Recent Milestones (`Steps 97–113`, `?v=142`)
+
+- [x] **Step 113 — FDNY Engine 10 / Ladder 10 ("Ten House") Full Architectural Interior Overhaul (`js/world.js`, `?v=142`, `60 FPS / 5.0ms`, `0` console errors)**: Added parked Reserve FDNY Pumper Truck in Bay 2 w/ wheel chocks & Plymovent exhaust hose, yellow bay lane stripes & slotted floor drainage trench grates, glass Housewatch booth w/ telegraph fire bell, 6-cylinder yellow SCBA air-tank cascade rack, red tool chest & crossed fire axes/Halligan rack, oak crew dining table & chairs, cast-iron 2F stairs, Maltese Cross shield, and exposed ceiling steel I-beams, red sprinkler piping, rolled-up sectional garage doors & vintage green enamel pendant lights!
+- [x] **Steps 110–112 (`d1dd423`, `751724b`, `5886f4c`)**: Synchronous `VoiceActors` TTS + Stop toggle, live seated 3D Minicopter pilot in `3RD CHASE [V]`, and Staten Island Ferry deep-water Gerstner harbor relocation (`Z = 325..355`) + walkable 30m seaward timber ferry slip!
 
 - [x] **Step 109 — Sculpted 3D "Nano-Banana" EMP Pulse Rifle (`🍌⚡ Nano EMP`, `js/main.js`, `index.html`, `?v=138`, `60 FPS / 5.2ms`, `0` console errors)**: Modeled the user's Nano-Banana EMP concept art as the 1st-person `[2]` quick-equip weapon with peeled upper/lower banana armor shrouds, curved rear banana stem, cyan holographic reflex sight, pulsing plasma core chamber, 9-ring copper Tesla coils, twin muzzle rings & live crackling lightning arcs!
 
