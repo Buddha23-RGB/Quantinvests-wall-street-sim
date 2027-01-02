@@ -199,11 +199,11 @@ const TRAFFIC_LANES = [
   { x1: 192,  z1: -149.5, x2: 386,  z2: -149.5, y: 16.02, spd: 17.5, phase: 0.10, type: 'cab' },
   { x1: 386,  z1: -142.5, x2: 192,  z2: -142.5, y: 16.02, spd: 15.5, phase: 0.58, type: 'bus' },
   // Manhattan Bridge Elevated Deck (continuous East River two-bridge traffic loop!)
-  { x1: 202,  z1: -248.5, x2: 408,  z2: -248.5, y: 16.02, spd: 18.0, phase: 0.25, type: 'suv' },
-  { x1: 408,  z1: -241.5, x2: 202,  z2: -241.5, y: 16.02, spd: 16.0, phase: 0.72, type: 'cab' },
-  // Brooklyn DUMBO Waterfront Boulevard connecting both bridge landings!
-  { x1: 454.0, z1: -125, x2: 454.0, z2: -265, y: 0.16, spd: 12.5, phase: 0.18, type: 'cab' },
-  { x1: 462.0, z1: -265, x2: 462.0, z2: -125, y: 0.16, spd: 12.0, phase: 0.64, type: 'truck' }
+  { x1: 202,  z1: -248.5, x2: 386,  z2: -248.5, y: 16.02, spd: 18.0, phase: 0.25, type: 'suv' },
+  { x1: 386,  z1: -241.5, x2: 202,  z2: -241.5, y: 16.02, spd: 16.0, phase: 0.72, type: 'cab' },
+  // Brooklyn DUMBO Waterfront Boulevard connecting both bridge landings cleanly inside paved curb bounds!
+  { x1: 454.0, z1: -132, x2: 454.0, z2: -256, y: 0.16, spd: 12.5, phase: 0.18, type: 'cab' },
+  { x1: 462.0, z1: -256, x2: 462.0, z2: -132, y: 0.16, spd: 12.0, phase: 0.64, type: 'truck' }
 ];
 
 function drawVehicle(dynG, vx, vy, vz, rotY, type) {
@@ -740,6 +740,17 @@ function drawRustHumanoid(dynG, x, y, z, rotY, cfg) {
       const pPt = wpUp(0.24, chestY - 0.18, leanZ * 0.92 + 0.44);
       addBox(dynG, 'solid', pPt[0], pPt[1], pPt[2], 0.20, 0.26, 0.032, [0.10, 0.13, 0.18], { rotY: upperRotY });
       addBox(dynG, 'solid', pPt[0], pPt[1], pPt[2], 0.16, 0.21, 0.038, cfg.heldColor, { rotY: upperRotY, emissive: 0.92 });
+    }
+    // Step 119: Simulated Cloth / Wind Hem Sway (fluttering rear jacket coat-tail & necktie drift in wind/stride!)
+    if (!cfg.isHazmat && !cfg.seated) {
+      const clothT = performance.now() * 0.0055 + x * 0.2;
+      const windWave = Math.sin(clothT) * (0.035 + spd * 0.055);
+      const tailPt = wpUp(0, chestY - 0.46, -0.17 - spd * 0.09 + windWave * 0.6);
+      addBox(dynG, 'solid', tailPt[0], tailPt[1], tailPt[2], 0.34, 0.22, 0.04, jacketCol, { rotY: upperRotY + windWave * 0.4 });
+      if (cfg.tieCol) {
+        const tiePt = wpUp(windWave * 0.65, chestY - 0.20, 0.15 + Math.abs(windWave) * 0.4);
+        addBox(dynG, 'solid', tiePt[0], tiePt[1], tiePt[2], 0.055, 0.18, 0.025, cfg.tieCol, { rotY: upperRotY + windWave * 1.1 });
+      }
     }
   }
 
@@ -2053,6 +2064,28 @@ function frame(now) {
       }
     }
     }
+  }
+
+  // Step 119: Simulated Wind-Rippling Multi-Segment Cloth Flags atop Brooklyn Bridge Gothic Towers & Belvedere Castle (Strict Entity/Frustum Culled!)
+  if (!bgSub && !bgSewer && !inSealedVault) {
+    const drawClothFlag = (fx, fy, fz, flagW, flagH, poleH, seed) => {
+      const df = Math.hypot(fx - camX, fz - camZ);
+      if (df > 280 || !inHorizView(fx, fz, 16)) return;
+      addCylinder(dynG, 'solid', fx, fy + poleH * 0.5, fz, 0.08, 0.12, poleH, 6, [0.76, 0.78, 0.82]);
+      const segs = 4, sw = flagW / segs;
+      for (let si = 0; si < segs; si++) {
+        const u = (si + 0.5) / segs;
+        const ripple = Math.sin(timeSec * 4.4 - u * 4.2 + seed) * (0.28 * u);
+        const lift   = Math.cos(timeSec * 3.1 - u * 2.8 + seed) * (0.10 * u);
+        const sx = fx + (si + 0.5) * sw;
+        const sy = fy + poleH - flagH * 0.55 + lift;
+        const sz = fz + ripple;
+        const stripCol = si === 0 ? [0.14, 0.28, 0.64] : (si % 2 === 1 ? [0.84, 0.18, 0.20] : [0.94, 0.92, 0.88]);
+        addBox(dynG, 'solid', sx, sy, sz, sw + 0.06, flagH, 0.08, stripCol, { rotY: -ripple * 0.65, emissive: 0.08 });
+      }
+    };
+    drawClothFlag(243.7, 58.6, -146.0, 4.4, 2.4, 6.2, 0.0); // Brooklyn Bridge West Gothic Tower US Flag
+    drawClothFlag(334.3, 58.6, -146.0, 4.4, 2.4, 6.2, 1.8); // Brooklyn Bridge East Gothic Tower US Flag
   }
 
   // Live Changing NYC Traffic Signals (Step 98: Frustum Culled + Lean Lenses — cuts ~14k dynV!)

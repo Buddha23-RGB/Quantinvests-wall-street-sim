@@ -541,11 +541,18 @@ const FS_SRC = `
       float floorCrease = mix(0.42, 1.0, smoothstep(0.0, 0.48, max(0.0, localY)));
       float intFloorAO = mix(1.0, floorCrease, wallMask * max(inAnyInt, isUnderground));
 
+      // Step 119: Bridge Deck Overhead Ambient Occlusion (casts realistic AO beneath Brooklyn & Manhattan Bridge spans & viaduct arches!)
+      float underBK = exp(-pow((vWorldPos.z + 146.0) * 0.085, 2.0)) * step(140.0, vWorldPos.x) * step(vWorldPos.x, 452.0) * (1.0 - smoothstep(12.5, 16.0, vWorldPos.y));
+      float underMH = exp(-pow((vWorldPos.z + 245.0) * 0.085, 2.0)) * step(140.0, vWorldPos.x) * step(vWorldPos.x, 452.0) * (1.0 - smoothstep(12.5, 16.0, vWorldPos.y));
+      float bridgeUnderAO = 1.0 - max(underBK, underMH) * 0.42 * (1.0 - isUnderground);
+
       // Deeper height-based contact AO so bridge piers, curbs, desks & walls feel physically grounded to every floor
-      float contactAO = mix(1.0, mix(0.42, 1.0, smoothstep(0.0, 3.6, max(0.0, vWorldPos.y))) * floorCrease, wallMask * (1.0 - isUnderground));
-      // Subtle cool-sky shadow-side bounce tint contrasting warm sunlit faces
-      vec3 shadowTint = mix(vec3(0.80, 0.85, 1.04), vec3(1.0), smoothstep(0.0, 0.38, ndl));
-      vec3 ambient = mix(uGroundCol * 0.88, uSkyCol, hemi) * contactAO * intFloorAO * mix(shadowTint, vec3(1.0), isUnderground);
+      float contactAO = mix(1.0, mix(0.40, 1.0, smoothstep(0.0, 3.6, max(0.0, vWorldPos.y))) * floorCrease, wallMask * (1.0 - isUnderground)) * bridgeUnderAO;
+      // Step 119: Approximated Multi-Bounce Global Illumination (Hemisphere Sky + Warm Sunset Ground Bounce + Opposing Wall Bounce!)
+      vec3 shadowTint = mix(vec3(0.78, 0.84, 1.05), vec3(1.0), smoothstep(0.0, 0.38, ndl));
+      float backBounce = max(dot(n, normalize(vec3(-uSunDir.x, 0.32, -uSunDir.z))), 0.0) * (1.0 - isUnderground) * (1.0 - inAnyInt);
+      vec3 giBounce = mix(uGroundCol * 0.92, uSunGlowCol * 0.48, 0.45 * (1.0 - uNightFactor * 0.72)) * (0.24 * (1.0 - hemi) + 0.16 * backBounce);
+      vec3 ambient = (mix(uGroundCol * 0.86, uSkyCol, hemi) + giBounce) * contactAO * intFloorAO * mix(shadowTint, vec3(1.0), isUnderground);
       vec3 intFill = (vec3(0.34, 0.30, 0.24) * inNYSE * (1.0 - isUnderground)
                    + vec3(0.14, 0.22, 0.25) * inQIHQ * (1.0 - isUnderground)
                    + vec3(0.36, 0.21, 0.12) * inCafe * (1.0 - isUnderground)
@@ -561,12 +568,30 @@ const FS_SRC = `
       vec3 sewerFill = mix(vec3(0.16, 0.26, 0.21), vec3(0.50, 0.34, 0.18), sewLamp) * isSewer * intFloorAO;
 
       vec3 halfV = normalize(uSunDir + viewDir);
-      // Step 99 (Nano Banana 4): Subtle metallic specular boost on cast-bronze statues & brushed gold bullion!
+      // Step 119: Physically-Based Cook-Torrance GGX Microfacet Specular + Metallic/Roughness Material Model!
       float isWarmMetal = smoothstep(0.08, 0.28, base.r - base.b) * smoothstep(0.18, 0.45, base.r) * (1.0 - smoothstep(0.68, 0.88, base.b));
-      float spec = pow(max(dot(n, halfV), 0.0), mix(42.0, 26.0, isWarmMetal)) * (0.26 + isWarmMetal * 0.34);
+      float sat = max(base.r, max(base.g, base.b)) - min(base.r, min(base.g, base.b));
+      float isBridgeSteel = step(140.0, vWorldPos.x) * step(vWorldPos.x, 452.0) * (step(-256.0, vWorldPos.z) * step(vWorldPos.z, -234.0) + step(-157.0, vWorldPos.z) * step(vWorldPos.z, -135.0));
+      float isCoolMetal = clamp(isBridgeSteel, 0.0, 1.0) * (1.0 - smoothstep(0.08, 0.22, sat)) * step(0.18, base.b) * step(base.b, 0.78);
+      float metallic = clamp(isWarmMetal * 0.86 + isCoolMetal * 0.72, 0.0, 0.92);
+      float rough = mix(0.66, 0.24, max(isWarmMetal, isCoolMetal * 0.85));
+      float a2 = rough * rough * rough * rough;
+      float ndh = max(dot(n, halfV), 0.0);
+      float denom = ndh * ndh * (a2 - 1.0) + 1.0;
+      float D_ggx = a2 / max(3.14159 * denom * denom, 0.0005);
+      float kG = (rough + 1.0) * (rough + 1.0) * 0.125;
+      float G_smith = (ndv / (ndv * (1.0 - kG) + kG)) * (max(ndl, 0.001) / (max(ndl, 0.001) * (1.0 - kG) + kG));
+      vec3 F0 = mix(vec3(0.04), base, metallic);
+      vec3 F_schlick = F0 + (1.0 - F0) * pow(1.0 - max(dot(halfV, viewDir), 0.0), 5.0);
+      vec3 pbrSpec = (D_ggx * G_smith * F_schlick) / max(4.0 * ndv * max(ndl, 0.05), 0.08);
+      pbrSpec = clamp(pbrSpec, vec3(0.0), vec3(1.45)) * (1.0 - isUnderground) * (0.48 + 0.52 * ndl);
+      // Analytical IBL / SSR-Style Metallic Environment Reflection for bridge cables, steel trusses & bronze statues
+      vec3 reflEnv = reflect(-viewDir, n);
+      vec3 envSample = mix(uGroundCol * 0.85, mix(uSkyCol, uSunGlowCol, pow(max(dot(reflEnv, uSunDir), 0.0), 2.5) * 0.65), clamp(reflEnv.y * 0.5 + 0.5, 0.0, 1.0));
+      vec3 metalIBL = envSample * F0 * (1.0 - rough) * (0.42 + 0.58 * pow(1.0 - ndv, 3.0)) * (1.0 - isUnderground) * metallic;
       // Crisp sunlit architectural & character Fresnel rim highlight for richer 3D silhouette depth
       float fres = pow(1.0 - ndv, 3.2);
-      float rim = fres * (1.0 - isUnderground) * (0.10 + uNightFactor * 0.06 + ndl * 0.10 + isWarmMetal * 0.14);
+      float rim = fres * (1.0 - isUnderground) * (0.10 + uNightFactor * 0.06 + ndl * 0.10 + metallic * 0.16);
       // Subtle specular Fresnel sheen on indoor HQ slate floors (extra cool-cyan datacenter reflection on 4F QIIQ!)
       float isQIFloor = inQIHQ * step(0.92, n.y) * (1.0 - isUnderground);
       float is4FFloor = isQIFloor * step(13.5, vWorldPos.y);
@@ -607,34 +632,37 @@ const FS_SRC = `
       float spireMask = smoothstep(46.0, 76.0, vWorldPos.y) * wallMask * (1.0 - isUnderground) * (1.0 - inAnyInt);
       vec3 spireFlood = vec3(0.46, 0.35, 0.20) * spireMask * (uNightFactor * 0.72 + max(0.0, uWeatherWet) * 0.36);
 
-      // Step 53 + 93 + 103 (Nano Banana 5 Noir): Wet-asphalt/cobble specular sheen (incl. Bowling Green Charging Bull island!), vivid neon/café/streetlamp puddle mirrors & winter snow dusting
-      float isRoadY = step(-0.15, vWorldPos.y) * step(vWorldPos.y, 0.14);
+      // Step 53 + 93 + 103 + 119 (PBR Analytical SSR-Style Wet Road/Bridge Reflections + Winter Snow):
+      float isRoadY = step(-0.15, vWorldPos.y) * step(vWorldPos.y, 0.20);
       float isBridgeY = step(14.5, vWorldPos.y) * step(vWorldPos.y, 16.8) * step(140.0, vWorldPos.x);
       float inBullPlaza = step(-57.5, vWorldPos.x) * step(vWorldPos.x, -33.5) * step(125.5, vWorldPos.z) * step(vWorldPos.z, 150.5) * step(0.18, vWorldPos.y) * step(vWorldPos.y, 0.30);
-      float isRoadSurf = max(max(isRoadY, isBridgeY), inBullPlaza) * step(0.92, n.y) * (1.0 - isUnderground) * (1.0 - inAnyInt);
+      float isRoadSurf = max(max(isRoadY, isBridgeY), inBullPlaza) * step(0.88, n.y) * (1.0 - isUnderground) * (1.0 - inAnyInt);
       float p1 = sin(vWorldPos.x * 0.16 + sin(vWorldPos.z * 0.12) * 1.45) * cos(vWorldPos.z * 0.18 - cos(vWorldPos.x * 0.11) * 1.25);
       float p2 = sin((vWorldPos.x * 0.41 - vWorldPos.z * 0.35) + p1 * 1.7);
       float puddle = smoothstep(-0.08, 0.55, p1 * 0.62 + p2 * 0.38);
       float darkSurf = 1.0 - smoothstep(0.48, 0.85, (base.r + base.g + base.b) * 0.333);
       float rainBoost = max(0.0, uWeatherWet);
       float snowAmt = max(0.0, -uWeatherWet);
-      float wetMask = isRoadSurf * (0.26 + 0.74 * puddle + rainBoost * 0.62) * (0.38 + 0.62 * darkSurf);
+      float wetMask = isRoadSurf * (0.28 + 0.72 * puddle + rainBoost * 0.64) * (0.38 + 0.62 * darkSurf);
       base *= mix(1.0, 0.44, inBullPlaza * rainBoost); // Wet rain-darkened glossy Belgian-block cobbles under Charging Bull!
       float roadFres = pow(1.0 - ndv, 3.0);
-      float sunAlign = pow(max(dot(reflect(-viewDir, n), uSunDir), 0.0), 3.0);
-      vec3 roadReflCol = mix(uFogCol * 0.95, uSunGlowCol, 0.22 + 0.62 * sunAlign * (1.0 - uNightFactor * 0.68));
-      vec3 neonPuddleRefl = (lampPool * 1.65 + qiGlow * 2.25 + cafeGlow * 2.35 + bullLampGlow * 1.85) * (0.38 + 0.62 * puddle) * (0.42 + rainBoost * 1.15);
-      float roadSpec = pow(max(dot(n, halfV), 0.0), mix(36.0, 96.0, puddle)) * (0.42 + 0.38 * puddle + rainBoost * 0.55) * (1.0 - uNightFactor * 0.28);
-      vec3 wetRoadGlow = ((roadReflCol + neonPuddleRefl) * roadFres * (0.36 + 0.38 * puddle + rainBoost * 0.56) + neonPuddleRefl * 0.30 + uSunCol * roadSpec) * wetMask;
+      vec3 roadReflDir = reflect(-viewDir, n);
+      float sunAlign = pow(max(dot(roadReflDir, uSunDir), 0.0), 3.0);
+      // SSR-style horizon skyline & sunset reflection band mirrored across glossy wet asphalt & bridge decks!
+      float horizonMirror = exp(-pow(abs(roadReflDir.y) * 5.2, 2.0));
+      vec3 skylineSSR = mix(uSkyCol * 0.72, uSunGlowCol * 1.12, 0.38 + 0.55 * sunAlign * (1.0 - uNightFactor * 0.62)) * (0.45 + 0.55 * horizonMirror);
+      vec3 neonPuddleRefl = (lampPool * 1.75 + qiGlow * 2.25 + cafeGlow * 2.35 + bullLampGlow * 1.85) * (0.38 + 0.62 * puddle) * (0.44 + rainBoost * 1.15);
+      float roadSpec = pow(max(dot(n, halfV), 0.0), mix(42.0, 110.0, puddle)) * (0.48 + 0.42 * puddle + rainBoost * 0.55) * (1.0 - uNightFactor * 0.28);
+      vec3 wetRoadGlow = ((skylineSSR + neonPuddleRefl) * roadFres * (0.40 + 0.40 * puddle + rainBoost * 0.56) + neonPuddleRefl * 0.32 + uSunCol * roadSpec) * wetMask;
       // Optional Winter Snow dusting on upward-facing outdoor surfaces (streets, roofs, sidewalks & bridges)
       float snowCover = snowAmt * step(0.76, n.y) * (1.0 - isUnderground) * (1.0 - inAnyInt) * (0.42 + 0.38 * puddle);
       base = mix(base, vec3(0.88, 0.93, 0.99), clamp(snowCover, 0.0, 0.76));
 
-      vec3 sunTerm = uSunCol * ndl * (1.0 - isUnderground * 0.90);
+      vec3 sunTerm = uSunCol * ndl * (1.0 - isUnderground * 0.90) * bridgeUnderAO;
       float qRimBoost = max(0.0, uQiiqPulse - 1.0);
       vec3 qiiqFresnel = vec3(0.10, 0.88, 1.0) * fres * qRimBoost * 0.85;
-      lit = base * (ambient * (1.0 - isUnderground * 0.62) + sunTerm + intFill + fedPool + subFill + sewerFill + lampPool + qiGlow + cafeGlow + bullLampGlow + spireFlood)
-          + mix(uSunCol, vec3(1.0, 0.84, 0.52), isWarmMetal * 0.65) * (spec * (1.0 - isUnderground) + glassSpec)
+      lit = base * (1.0 - metallic * 0.38) * (ambient * (1.0 - isUnderground * 0.62) + sunTerm + intFill + fedPool + subFill + sewerFill + lampPool + qiGlow + cafeGlow + bullLampGlow + spireFlood)
+          + pbrSpec * uSunCol + metalIBL + uSunCol * glassSpec
           + glassRefl + wetRoadGlow + qiFloorRefl + qiiqFresnel
           + mix(uSkyCol, uSunGlowCol, 0.42) * rim * 0.44
           + base * (vEmissive * uQiiqPulse * (0.86 + uNightFactor * 0.28) + warmGlow + tealGlow);
@@ -647,14 +675,19 @@ const FS_SRC = `
 
     float dist = length(uCamPos - vWorldPos);
     float fDens = mix(mix(uFogDensity, 0.008, isSubway), 0.014, isSewer);
-    // Step 53 + Nano Banana: Directional Golden-Hour Aerial Perspective + Cool Blue-Silver Winter Snow Mist
+    // Step 119: Volumetric Atmospheric River Mist + Mie Forward-Scattering Golden Sun-Shafts!
     float sunView = max(dot(-viewDir, uSunDir), 0.0);
-    vec3 atmFogCol = mix(uFogCol, uSunGlowCol * 0.94, pow(sunView, 3.2) * 0.48 * (1.0 - uNightFactor * 0.78));
+    float miePhase = pow(sunView, 4.5) * 0.58 + pow(sunView, 18.0) * 0.42;
+    float lowRiverBand = (1.0 - smoothstep(1.0, 26.0, max(0.0, vWorldPos.y))) * (1.0 - isUnderground) * (1.0 - inAnyInt);
+    float mistNoise = 0.75 + 0.25 * sin(vWorldPos.x * 0.022 + uTime * 0.22) * cos(vWorldPos.z * 0.025 - uTime * 0.18);
+    float riverMist = (1.0 - exp(-dist * 0.0022 * mistNoise)) * lowRiverBand * (0.28 + max(0.0, uWeatherWet) * 0.24);
+    vec3 atmFogCol = mix(uFogCol, uSunGlowCol * 1.06, clamp(miePhase * 0.62 * (1.0 - uNightFactor * 0.78), 0.0, 0.85));
     atmFogCol = mix(atmFogCol, vec3(0.72, 0.80, 0.90), max(0.0, -uWeatherWet) * (0.30 - uNightFactor * 0.16));
     vec3 fCol = mix(mix(atmFogCol, vec3(0.05, 0.07, 0.09), isSubway), vec3(0.03, 0.055, 0.048), isSewer);
-    float hFade = mix(mix(1.0, 0.74, smoothstep(10.0, 115.0, max(0.0, vWorldPos.y))), 1.0, isUnderground);
-    float fogF = 1.0 - exp(-pow(dist * fDens * hFade, 1.55));
-    gl_FragColor = vec4(mix(lit, fCol, clamp(fogF, 0.0, 1.0)), uAlpha * tex.a);
+    float hFade = mix(mix(1.0, 0.72, smoothstep(10.0, 115.0, max(0.0, vWorldPos.y))), 1.0, isUnderground);
+    float fogF = clamp((1.0 - exp(-pow(dist * fDens * hFade, 1.55))) + riverMist * 0.55, 0.0, 1.0);
+    vec3 volShaft = uSunGlowCol * pow(sunView, 9.0) * smoothstep(28.0, 240.0, dist) * (1.0 - isUnderground) * (1.0 - inAnyInt) * (1.0 - uNightFactor * 0.85) * 0.26;
+    gl_FragColor = vec4(clamp(mix(lit, fCol, fogF) + volShaft, 0.0, 1.0), uAlpha * tex.a);
   }
 `;
 
@@ -3110,6 +3143,19 @@ function buildTextures() {
     x.fillStyle = '#ef4444'; x.beginPath(); x.arc(446, 180, 7, 0, Math.PI * 2); x.fill();
     out.heliAvionics = makeTex(c, true);
   }
+  // Step 119 (Nano Banana Bridges): NYC DOT Reflective Highway Overhead Gantry Signs (512x128 Power-of-Two!)
+  const makeBridgeGantryTex = (line1, line2) => {
+    const c = document.createElement('canvas'); c.width = 512; c.height = 128; const x = c.getContext('2d');
+    x.fillStyle = '#006241'; x.fillRect(0, 0, 512, 128);
+    x.strokeStyle = '#f8fafc'; x.lineWidth = 7; x.strokeRect(8, 8, 496, 112);
+    x.fillStyle = '#ffffff'; x.textAlign = 'center';
+    x.font = 'bold 34px "Segoe UI", Arial, sans-serif'; x.fillText(line1, 256, 62);
+    x.fillStyle = '#fde68a';
+    x.font = 'bold 24px "Segoe UI", Arial, sans-serif'; x.fillText(line2, 256, 100);
+    return makeTex(c, true);
+  };
+  out.bridgeGantryBK = makeBridgeGantryTex('BROOKLYN BRIDGE', '← TO MANHATTAN • WALL ST');
+  out.bridgeGantryMH = makeBridgeGantryTex('MANHATTAN BRIDGE', '← TO MANHATTAN • CANAL ST');
   return out;
 }
 let tickerCanvas = null;

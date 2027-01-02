@@ -59,7 +59,7 @@ const WATERFRONT_PIERS = (() => {
 // East River Bridges (Both Brooklyn & Manhattan Bridges connect Manhattan Water St -> East River -> Brooklyn DUMBO Blvd!)
 const BRIDGES = [
   { name: 'BROOKLYN BRIDGE',  x1: 186, z1: -146, x2: 392, z2: -146, w: 16, deckY: 16 },
-  { name: 'MANHATTAN BRIDGE', x1: 195, z1: -245, x2: 415, z2: -245, w: 16, deckY: 16 }
+  { name: 'MANHATTAN BRIDGE', x1: 195, z1: -245, x2: 392, z2: -245, w: 16, deckY: 16 }
 ];
 
 const ROADS = [
@@ -1335,9 +1335,22 @@ function buildManhattanWorld() {
         addBox(baseWorld, 'solid',  tx, topY + 0.8, mz, 7.6, 1.8, b.w + 8.6, capCol);
         addBox(baseWorld, 'marble', tx, topY + 2.0, mz, 6.8, 0.8, b.w + 7.6, trimCol);
       } else {
-        // Manhattan Bridge steel Beaux-Arts portal beam & crown
-        addBox(baseWorld, 'marble', tx, 42.0, mz, 6.2, 24.0, b.w + 6.6, towerCol, { uvTile: 10 });
-        addBox(baseWorld, 'solid',  tx, topY + 1.0, mz, 7.0, 2.0, b.w + 7.6, capCol);
+        // Step 119 (Nano Banana): Authentic Powder-Blue Beaux-Arts Open Steel X-Braced Manhattan Bridge Towers!
+        const blueSteel = [0.28, 0.45, 0.56], blueHi = [0.42, 0.60, 0.72], blueDark = [0.18, 0.30, 0.40];
+        // Open arched portal beams spanning BOTH carriageways (Y = 32..36 & 46..51) + X-bracing diagonals!
+        addBox(baseWorld, 'solid', tx, 34.5, mz, 4.8, 3.2, b.w + 6.4, blueSteel);
+        addBox(baseWorld, 'solid', tx, 49.0, mz, 5.2, 4.2, b.w + 6.8, blueSteel);
+        addBox(baseWorld, 'solid', tx, 51.6, mz, 6.2, 1.1, b.w + 8.0, blueHi); // Beaux-Arts cornice crown
+        for (const pz of [mz - b.w / 2 - 1.8, mz, mz + b.w / 2 + 1.8]) {
+          // Decorative Beaux-Arts corner turret pinnacles crowning each steel tower pier!
+          addBox(baseWorld, 'solid', tx, 54.4, pz, 3.8, 4.2, 2.8, blueSteel);
+          addCylinder(baseWorld, 'solid', tx, 57.6, pz, 0.35, 1.85, 2.4, 8, blueDark);
+        }
+        // Horizontal X-braced steel lattice web inside upper portal bays
+        for (const aCenter of [mz - 4.25, mz + 4.25]) {
+          addLimbSegment(baseWorld, 'solid', [tx, 36.2, aCenter - 3.0], [tx, 47.0, aCenter + 3.0], 0.24, 0.24, 5, blueHi);
+          addLimbSegment(baseWorld, 'solid', [tx, 47.0, aCenter - 3.0], [tx, 36.2, aCenter + 3.0], 0.24, 0.24, 5, blueHi);
+        }
       }
       // Aviation warning red beacon lights atop each bridge tower
       addEllipsoid(baseWorld, 'solid', tx, topY + 3.0, mz, 0.55, 0.55, 0.55, 0, [1.0, 0.16, 0.12], 1.0, 6, 4);
@@ -1356,8 +1369,8 @@ function buildManhattanWorld() {
         return deckY + 2.4 + (topY - deckY - 2.4) * (u * u * 0.65 + u * 0.35);
       }
     };
-    const steps = isBK ? 28 : 20;
-    const cableSides = isBK ? [-b.w / 2 + 0.35, -1.15, 1.15, b.w / 2 - 0.35] : [-b.w / 2 + 0.45, b.w / 2 - 0.45];
+    const steps = isBK ? 28 : 24;
+    const cableSides = [-b.w / 2 + 0.35, -1.15, 1.15, b.w / 2 - 0.35];
     for (const side of cableSides) {
       const cz = mz + side;
       const isOuter = Math.abs(side) > 4.0;
@@ -1435,24 +1448,119 @@ function buildManhattanWorld() {
   addBox(baseWorld, 'marble', 389.0, 7.6, -146.0, 7.5, 15.2, 18.2, [0.64, 0.60, 0.54], { collide: true, uvTile: 10 }); // Brooklyn DUMBO Anchorage Pier!
   floorZones.push({ minX: 186.0, maxX: 392.0, minZ: -154.0, maxZ: -138.0, y0: 16.0, y1: 16.0, axis: null });
 
-  // 2. MANHATTAN BRIDGE (Z=-245): West Ramp (Water St -> Span) + Span + East Ramp (Span -> Brooklyn DUMBO Blvd!)
+  // 2. MANHATTAN BRIDGE (Z=-245): Smooth 57m East Viaduct Ramp matching Brooklyn Bridge (zero ski-jump drop!)
   addBridgeViaductRamp(143.5, 195.0, 0.16, 16.02, -245.0, 7.8, [0.46, 0.54, 0.60], [0.56, 0.64, 0.70]);
-  addBridgeViaductRamp(415.0, 449.0, 16.02, 0.16, -245.0, 7.8, [0.46, 0.54, 0.60], [0.56, 0.64, 0.70]);
+  addBridgeViaductRamp(392.0, 449.0, 16.02, 0.16, -245.0, 7.8, [0.46, 0.54, 0.60], [0.56, 0.64, 0.70]);
   addBox(baseWorld, 'marble', 206.0, 7.6, -245.0, 7.5, 15.2, 18.2, [0.44, 0.52, 0.58], { collide: true, uvTile: 10 }); // Manhattan North Anchorage Pier
-  addBox(baseWorld, 'marble', 412.0, 7.6, -245.0, 7.5, 15.2, 18.2, [0.44, 0.52, 0.58], { collide: true, uvTile: 10 }); // Brooklyn North Anchorage Pier
-  floorZones.push({ minX: 195.0, maxX: 415.0, minZ: -253.0, maxZ: -237.0, y0: 16.0, y1: 16.0, axis: null });
+  addBox(baseWorld, 'marble', 389.0, 7.6, -245.0, 7.5, 15.2, 18.2, [0.44, 0.52, 0.58], { collide: true, uvTile: 10 }); // Brooklyn North Anchorage Pier
+  floorZones.push({ minX: 195.0, maxX: 392.0, minZ: -253.0, maxZ: -237.0, y0: 16.0, y1: 16.0, axis: null });
 
-  // 3. BROOKLYN DUMBO WATERFRONT DESTINATION PLAZA & BRICK WAREHOUSE DISTRICT (X: 449..516, Z: -275..-115)
-  // Gives BOTH bridges a real, drivable Brooklyn destination & continuous two-bridge NYC loop!
+  // 2B. Step 119 (Nano Banana Bridges): Overhead Galvanized Steel Highway Sign Gantries spanning BOTH Bridge Connectors (DUMBO & Manhattan)!
+  const addBridgeGantry = (gx, gz, texKey, faceEast) => {
+    const galv = [0.54, 0.58, 0.62], galvDark = [0.34, 0.38, 0.42];
+    for (const sgn of [-1, 1]) {
+      addCylinder(baseWorld, 'solid', gx, 4.4, gz + sgn * 8.6, 0.24, 0.30, 8.8, 8, galv);
+      addBox(baseWorld, 'solid', gx, 0.55, gz + sgn * 8.6, 0.85, 1.1, 0.85, [0.64, 0.63, 0.60]); // Concrete plinth
+    }
+    // Overhead open truss cross-beam
+    addBox(baseWorld, 'solid', gx, 7.9, gz, 0.36, 0.22, 17.6, galv);
+    addBox(baseWorld, 'solid', gx, 8.8, gz, 0.36, 0.22, 17.6, galv);
+    for (let tz = -7.8; tz <= 7.8; tz += 2.6) {
+      addBox(baseWorld, 'solid', gx, 8.35, gz + tz, 0.24, 0.90, 0.14, galvDark);
+    }
+    // Double-sided reflective NYC DOT Interstate-Green Bridge Signboard
+    addBox(baseWorld, 'solid', gx, 7.95, gz, 0.18, 2.35, 9.8, galvDark);
+    addBox(baseWorld, texKey, gx + (faceEast ? 0.12 : -0.12), 7.95, gz, 0.06, 2.22, 9.5, [1, 1, 1], { uvStretch: true, emissive: 0.32 });
+    addBox(baseWorld, texKey, gx + (faceEast ? -0.12 : 0.12), 7.95, gz, 0.06, 2.22, 9.5, [1, 1, 1], { uvStretch: true, emissive: 0.32 });
+  };
+  addBridgeGantry(446.2, -146.0, 'bridgeGantryBK', true);  // DUMBO -> Brooklyn Bridge entry gantry
+  addBridgeGantry(446.2, -245.0, 'bridgeGantryMH', true);  // DUMBO -> Manhattan Bridge entry gantry
+  addBridgeGantry(146.2, -146.0, 'bridgeGantryBK', false); // Manhattan -> Brooklyn Bridge entry gantry
+  addBridgeGantry(146.2, -245.0, 'bridgeGantryMH', false); // Manhattan -> Manhattan Bridge entry gantry
+
+  // 3. BROOKLYN DUMBO WATERFRONT DESTINATION PLAZA, BROOKLYN BRIDGE PARK & BRICK WAREHOUSE DISTRICT (X: 372..516, Z: -275..-115)
+  // Gives BOTH bridges a real, lush, drivable Brooklyn waterfront destination & seamless two-bridge NYC connectors!
   {
     const brickD = [0.64, 0.34, 0.26], brickW = [0.56, 0.30, 0.24], stoneD = [0.74, 0.72, 0.68];
     // Raised DUMBO Waterfront Granite Sidewalk Promenade flanking DUMBO Waterfront Blvd (East side X: 467..514)
     addBox(baseWorld, 'sidewalk', 490.5, 0.12, -195.0, 47.0, 0.24, 156.0, [0.90, 0.89, 0.86], { uvTile: 6 });
     addBox(baseWorld, 'solid',    467.2, 0.14, -195.0, 0.4,  0.28, 156.0, [0.72, 0.71, 0.68]);
     floorZones.push({ minX: 467.0, maxX: 514.0, minZ: -273.0, maxZ: -117.0, y0: 0.24, y1: 0.24, axis: null });
-    // Flush Asphalt Landing Junction Pads where BOTH Bridge East Ramps meet DUMBO Waterfront Blvd (X=458)
-    addBox(baseWorld, 'solid', 458.0, 0.168, -146.0, 18.4, 0.04, 16.4, [0.19, 0.20, 0.22]);
-    addBox(baseWorld, 'solid', 458.0, 0.168, -245.0, 18.4, 0.04, 16.4, [0.19, 0.20, 0.22]);
+
+    // Step 119 (Nano Banana): Seamless Flush Bridge-to-DUMBO Junction Boxes + Crisp NYC Zebra Crosswalks + Live Traffic Signals!
+    for (const bz of [-146.0, -245.0]) {
+      // Flush matte dark-asphalt landing junction pad (top = 0.172m, barely +1.6cm above Blvd — zero floating step!)
+      addBox(baseWorld, 'solid', 458.0, 0.160, bz, 18.2, 0.024, 16.4, [0.18, 0.19, 0.21]);
+      // Crisp white NYC Zebra Crosswalks + White Stop Bars on North, South & West Bridge-Entry legs!
+      for (const zOff of [-10.2, 10.2]) {
+        for (let si = -3; si <= 3; si++) {
+          addBox(baseWorld, 'solid', 458.0 + si * 2.15, 0.178, bz + zOff, 0.95, 0.018, 2.8, [0.93, 0.92, 0.88]);
+        }
+        addBox(baseWorld, 'solid', 458.0, 0.179, bz + zOff + Math.sign(zOff) * 2.2, 15.8, 0.018, 0.48, [0.95, 0.94, 0.90]);
+      }
+      for (let si = -3; si <= 3; si++) {
+        addBox(baseWorld, 'solid', 447.8, 0.178, bz + si * 2.1, 2.6, 0.018, 0.95, [0.93, 0.92, 0.88]);
+      }
+      // Curb-aligned Live NYC DOT Cantilevered Traffic Signals at SE & NE corners of BOTH DUMBO bridge connectors!
+      TRAFFIC_SIGNALS.push({ x: 468.2, z: bz + 9.4, armDx: -5.2, armDz: 0.0, axis: 'ns' });
+      TRAFFIC_SIGNALS.push({ x: 468.2, z: bz - 9.4, armDx:  0.0, armDz: 4.8, axis: 'ew' });
+    }
+
+    // Step 119 (Nano Banana): BROOKLYN BRIDGE PARK & EMPIRE FULTON FERRY WATERFRONT (X: 374..449, Z: -268..-122)
+    // Replaces bare beige concrete slab with lush emerald waterfront park lawns, granite seawall, iron railings, mature trees & 2 scenic piers!
+    {
+      // Main emerald waterfront lawn between Brooklyn Bridge (-146) and Manhattan Bridge (-245)
+      addBox(baseWorld, 'parkGrass', 413.0, 0.13, -195.5, 68.0, 0.24, 82.0, [1.04, 1.12, 0.94], { uvTile: 12 });
+      // Crisp granite West curb sidewalk along DUMBO Blvd between both bridge ramps (X: 445.5..449.0, Z: -236..-155)
+      addBox(baseWorld, 'sidewalk', 447.2, 0.13, -195.5, 3.6, 0.26, 80.5, [0.88, 0.87, 0.84], { uvTile: 4 });
+      addBox(baseWorld, 'solid',    448.9, 0.145, -195.5, 0.32, 0.29, 80.5, [0.72, 0.71, 0.68]);
+      // Granite East River Seawall Promenade Walk (X: 375..384, Z: -262..-128) + low stone wall & wrought-iron railing!
+      addBox(baseWorld, 'sidewalk', 379.5, 0.16, -195.0, 9.2, 0.32, 134.0, [0.82, 0.81, 0.78], { uvTile: 6 });
+      addBox(baseWorld, 'marble',   374.6, 0.36, -195.0, 1.2, 0.72, 134.0, [0.64, 0.63, 0.60], { collide: true, uvTile: 8 }); // Seawall coping
+      addBox(baseWorld, 'solid',    374.6, 1.14, -195.0, 0.10, 0.08, 134.0, [0.14, 0.16, 0.18]); // Iron top rail
+      for (let rz = -258; rz <= -132; rz += 9.0) {
+        addCylinder(baseWorld, 'solid', 374.6, 0.88, rz, 0.05, 0.06, 0.60, 6, [0.14, 0.16, 0.18]);
+        if (Math.abs(rz + 195) % 18 < 2.0) {
+          // Warm Victorian Harbor Globe Lamp along Brooklyn Bridge Park seawall!
+          addCylinder(baseWorld, 'solid', 376.4, 2.0, rz, 0.07, 0.11, 3.6, 6, [0.12, 0.15, 0.16]);
+          addEllipsoid(baseWorld, 'solid', 376.4, 4.02, rz, 0.22, 0.26, 0.22, 0, [1.0, 0.88, 0.56], 0.96, 8, 5);
+        }
+      }
+      // Curved-feel park promenade walkway linking Empire Stores crossing (-195) straight to the East River seawall
+      addBox(baseWorld, 'dirtTrail', 414.5, 0.258, -195.5, 62.0, 0.04, 6.2, [0.92, 0.90, 0.86], { uvTile: 8 });
+      // Low carved sandstone park entry piers & benches framing the lawn
+      for (const pz of [-201.5, -189.5]) {
+        addBox(baseWorld, 'marble', 445.0, 0.82, pz, 1.15, 1.24, 1.15, stoneD, { collide: true });
+        addBox(baseWorld, 'solid',  445.0, 1.50, pz, 1.28, 0.14, 1.28, [0.64, 0.62, 0.58]);
+      }
+      for (const [bx, bz] of [[422, -191.5], [404, -191.5], [422, -199.5], [404, -199.5], [381.8, -176], [381.8, -214]]) {
+        addBox(baseWorld, 'solid', bx, 0.60, bz, 2.1, 0.10, 0.54, [0.46, 0.30, 0.18]);
+        addBox(baseWorld, 'solid', bx, 0.92, bz + 0.22, 2.1, 0.42, 0.08, [0.46, 0.30, 0.18]);
+      }
+      // 2 Scenic Timber-and-Granite Brooklyn Bridge Park Waterfront Piers jutting into the East River!
+      for (const pz of [-172.0, -218.0]) {
+        addBox(baseWorld, 'pierDeck', 358.0, 0.52, pz, 34.0, 0.46, 8.6, [0.84, 0.78, 0.68], { uvTile: 4 });
+        addBox(baseWorld, 'solid',    358.0, 0.98, pz - 4.2, 34.0, 0.08, 0.10, [0.16, 0.18, 0.20]);
+        addBox(baseWorld, 'solid',    358.0, 0.98, pz + 4.2, 34.0, 0.08, 0.10, [0.16, 0.18, 0.20]);
+        floorZones.push({ minX: 341.0, maxX: 375.5, minZ: pz - 4.2, maxZ: pz + 4.2, y0: 0.75, y1: 0.75, axis: null });
+        for (const lx of [345.0, 358.0, 370.0]) {
+          addCylinder(baseWorld, 'solid', lx, 2.15, pz - 3.9, 0.06, 0.09, 2.9, 6, [0.14, 0.16, 0.18]);
+          addEllipsoid(baseWorld, 'solid', lx, 3.72, pz - 3.9, 0.18, 0.22, 0.18, 0, [1.0, 0.88, 0.56], 0.96, 7, 4);
+        }
+      }
+      // Mature Multi-Tone Golden-Hour Emerald & Autumn-Gold Trees framing Brooklyn Bridge Park & both bridge anchorages!
+      const dumboTrees = [
+        [434, -162, 1.85, [0.92, 1.12, 0.78]], [414, -160, 1.95, [1.34, 0.92, 0.38]], [394, -164, 1.82, [1.04, 1.16, 0.74]],
+        [436, -182, 1.72, [0.86, 1.08, 0.76]], [400, -182, 1.80, [0.94, 1.12, 0.78]],
+        [434, -228, 1.88, [1.28, 0.74, 0.36]], [414, -230, 1.92, [0.92, 1.12, 0.78]], [392, -226, 1.84, [1.06, 1.18, 0.72]],
+        [436, -210, 1.76, [0.90, 1.10, 0.76]], [400, -210, 1.82, [1.36, 0.94, 0.38]],
+        [432, -130, 1.78, [0.94, 1.12, 0.78]], [408, -130, 1.84, [1.30, 0.88, 0.40]], [432, -260, 1.80, [0.92, 1.10, 0.76]]
+      ];
+      dumboTrees.forEach(([tx, tz, sc, tint], idx) => {
+        addLeafyTree(baseWorld, tx, 0.24, tz, sc, 7200 + idx, false, tint);
+      });
+      floorZones.push({ minX: 374.0, maxX: 449.5, minZ: -268.0, maxZ: -122.0, y0: 0.25, y1: 0.25, axis: null });
+    }
     // Architectural Mullioned Loft Window Helper (replaces flat yellow stripes with real Brooklyn red-brick warehouse window bays!)
     const addDumboLoftWindows = (group, faceX, zCenter, spanD, yStart, yEnd, seed = 0) => {
       const bayCount = Math.max(4, Math.floor((spanD - 4.0) / 4.8));
