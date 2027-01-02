@@ -400,6 +400,12 @@ function getInteractable() {
     }
   }
 
+  // 17. Step 106: Interactive 42U Rack & ConEd Facility Electrical Chain Telemetry Inspector (26-Item Blueprint!)
+  if (inspHit && inspHit.facility) {
+    const f = inspHit.facility;
+    consider(f.box.cx, f.box.cz, 0.16, { type: 'facility-chain-inspect', facility: f, label: `INSPECT ${f.short.toUpperCase()} (${f.blueprintRef})` });
+  }
+
   return best;
 }
 
@@ -579,6 +585,18 @@ function doInteract() {
     QuantHQSystem.tab = 'hw';
     if (t.tier) QuantHQSystem.hwTierFilter = t.tier;
     toggleHQModal(true);
+  } else if (t.type === 'facility-chain-inspect' && t.facility) {
+    const f = t.facility;
+    const live = typeof f.getTelemetry === 'function' ? f.getTelemetry() : { status: '● ONLINE', metrics: f.spec };
+    if (typeof SoundFX !== 'undefined' && SoundFX.uiClick) SoundFX.uiClick();
+    showToast(`⚡ ${f.name} (${f.blueprintRef}) — ${live.metrics}`);
+    if (typeof CompanionSystem !== 'undefined' && CompanionSystem.announce) {
+      CompanionSystem.announce('GRID', `Facility Telemetry [${f.blueprintRef}]: ${f.name} • ${live.status} • ${live.metrics} — ${f.why}`, 'cyan');
+    }
+    if (typeof CurriculumRegistry !== 'undefined' && CurriculumRegistry.setActive) {
+      CurriculumRegistry.setActive('personal_ai_hardware_26');
+    }
+    if (typeof toggleRoadmap === 'function') toggleRoadmap(true);
   } else if (t.type === 'companion-dock') {
     if (typeof SoundFX !== 'undefined') SoundFX.pickup();
     if (typeof CompanionSystem !== 'undefined') {
@@ -1451,6 +1469,122 @@ const HW_4F_BENCH_HITBOXES = {
   localStack: { cx: 41.48, cy: 15.360, cz: 61.56, rx: 0.56, ry: 0.33, rz: 0.12, prio: 4 }
 };
 
+// Step 106: Interactive 4F QIIQ & ConEd Substation 26-Item Facility Electrical Chain Telemetry Nodes!
+const FACILITY_CHAIN_NODES = [
+  {
+    id: 'pdu_ab_west', zone: '4f', blueprintRef: 'BLUEPRINT #18, #22–23', tierLabel: 'TIER 5 • 42U RACK PDU & GROUNDING',
+    short: 'West 42U Dual 0U A/B PDUs', name: '42U Cabinet • Dual 0U Switched PDUs (Feed A/B) & Copper Busbar',
+    spec: '208V/415V 3-Phase • IEC C19/C21 • Vertical Tin-Plated Copper Ground',
+    why: 'Balances L1/L2/L3 across redundant A/B feeds with per-outlet kWh metering and low-impedance ESD bonding.',
+    box: { cx: 32.4, cy: 15.35, cz: 56.0, rx: 0.95, ry: 1.25, rz: 5.8, prio: 2 },
+    getTelemetry() {
+      const q = typeof QIIQSystem !== 'undefined' ? QIIQSystem : null;
+      const rigs = q ? q.rigs.filter(r => r.rack >= 0 && r.rack < 4).length : 0;
+      const kw = (6.4 + rigs * 2.8).toFixed(1);
+      const pct = Math.min(98, Math.round((parseFloat(kw) / 48.0) * 100));
+      const online = typeof PowerGridSystem === 'undefined' || PowerGridSystem.gridPowered;
+      return {
+        status: online ? `● FEED A/B BALANCED (${pct}% LOAD)` : '⚠ BATTERY RIDE-THROUGH',
+        metrics: `${kw} kW Draw • 80% Breaker Margin: ${Math.max(0, 80 - pct)}% • PF 0.99 • <0.1Ω Ground`
+      };
+    }
+  },
+  {
+    id: 'pdu_ab_east', zone: '4f', blueprintRef: 'BLUEPRINT #18, #22–23', tierLabel: 'TIER 5 • 42U RACK PDU & GROUNDING',
+    short: 'East 42U Dual 0U A/B PDUs', name: '42U Cabinet • Dual 0U Switched PDUs (Feed A/B) & Copper Busbar',
+    spec: '208V/415V 3-Phase • IEC C19/C21 • Vertical Tin-Plated Copper Ground',
+    why: 'Dual independent A-Feed (Red) & B-Feed (Blue) vertical PDUs keep every GPU node alive if either utility feed trips.',
+    box: { cx: 47.6, cy: 15.35, cz: 56.0, rx: 0.95, ry: 1.25, rz: 5.8, prio: 2 },
+    getTelemetry() {
+      const q = typeof QIIQSystem !== 'undefined' ? QIIQSystem : null;
+      const rigs = q ? q.rigs.filter(r => r.rack >= 4 && r.rack < 8).length : 0;
+      const kw = (6.4 + rigs * 2.8).toFixed(1);
+      const pct = Math.min(98, Math.round((parseFloat(kw) / 48.0) * 100));
+      const online = typeof PowerGridSystem === 'undefined' || PowerGridSystem.gridPowered;
+      return {
+        status: online ? `● FEED A/B BALANCED (${pct}% LOAD)` : '⚠ BATTERY RIDE-THROUGH',
+        metrics: `${kw} kW Draw • 80% Breaker Margin: ${Math.max(0, 80 - pct)}% • PF 0.99 • <0.1Ω Ground`
+      };
+    }
+  },
+  {
+    id: 'fiber_tray_400g', zone: '4f', blueprintRef: 'BLUEPRINT #20–21', tierLabel: 'TIER 4 • 400G OPTICAL FABRIC',
+    short: 'Overhead Yellow 400G OS2 Fiber Tray', name: 'Overhead Yellow OS2 Fiber Raceway & ToR 400GbE Leaf Fabric',
+    spec: '400G OSFP / QSFP112 RoCEv2 & InfiniBand NDR • LC/MPO Trunks',
+    why: 'Separates high-radix 400G optical patch trunks cleanly above cold-aisle skylights for 1:1 GPU-to-NIC rail sync.',
+    box: { cx: 40.0, cy: 17.05, cz: 56.0, rx: 8.8, ry: 0.45, rz: 6.2, prio: 1 },
+    getTelemetry() {
+      const q = typeof QIIQSystem !== 'undefined' ? QIIQSystem : null;
+      const links = 8 + (q ? q.rigs.length * 2 : 0);
+      return {
+        status: '● 400G FABRIC LOCKED',
+        metrics: `${links} Active OS2 Links • ${(links * 0.4).toFixed(1)} Tbps Bisection • 1.8 µs Latency`
+      };
+    }
+  },
+  {
+    id: 'cold_aisle_crac', zone: '4f', blueprintRef: 'BLUEPRINT #13–17', tierLabel: 'TIER 3 • THERMAL & COLD-AISLE LOOP',
+    short: 'CRAC Chiller & Cold-Aisle Containment', name: 'Perimeter CRAC Air-Handling Chiller & Glass Cold-Aisle Loop',
+    spec: 'Raised Perforated Grates • Nickel Cold Plates • Dripless QDCs • Dual D5',
+    why: 'Isolates 21°C cold-aisle supply air under glass skylight canopies while chilled water manifolds reject 130+ kW.',
+    box: { cx: 28.4, cy: 15.55, cz: 56.0, rx: 1.5, ry: 1.65, rz: 6.6, prio: 3 },
+    getTelemetry() {
+      const q = typeof QIIQSystem !== 'undefined' ? QIIQSystem : null;
+      const cryo = q ? Math.round(q.cryo) : 100;
+      const supplyC = (20.4 + (100 - cryo) * 0.14).toFixed(1);
+      return {
+        status: cryo > 25 ? `● COLD AISLE OPTIMAL (${cryo}% CRYO)` : '⚠ LOW CRYO COOLANT',
+        metrics: `Supply ${supplyC}°C • ΔT 11.8°C • PUE 1.12 • Leak Rope: DRY ✓`
+      };
+    }
+  },
+  {
+    id: 'busway_480v', zone: '4f', blueprintRef: 'BLUEPRINT #25', tierLabel: 'TIER 5 • 480V 3-PHASE BUSWAY',
+    short: 'Cobalt-Blue 480V Overhead Busway', name: 'Cobalt-Blue 480Y/277V 3-Phase Overhead Power Busway & RPP',
+    spec: '480V 3-Phase Copper Busway • Overhead Tap-Off Boxes → 208V/415V PDUs',
+    why: 'Feeds every 42U rack row from overhead tap-off breakers sized at 80% continuous AI training load.',
+    box: { cx: 40.0, cy: 17.10, cz: 45.2, rx: 11.5, ry: 0.55, rz: 1.4, prio: 2 },
+    getTelemetry() {
+      const q = typeof QIIQSystem !== 'undefined' ? QIIQSystem : null;
+      const totalKw = (14.2 + (q ? q.rigs.length * 2.8 : 0)).toFixed(1);
+      return {
+        status: '● 480Y/277V BUS ENERGIZED',
+        metrics: `4F Facility Load: ${totalKw} kW • 3-Phase Balanced • TVSS Armed ✓`
+      };
+    }
+  },
+  {
+    id: 'coned_xfmr', zone: 'coned', blueprintRef: 'BLUEPRINT #25', tierLabel: 'TIER 5 • UTILITY SUBSTATION',
+    short: 'ConEd 13.8kV Step-Down Transformer', name: 'ConEd 13.8 kV → 480Y/277V 3-Phase Step-Down Transformer',
+    spec: 'Medium-Voltage Switchgear • Oil-Cooled Radiators • 80% Continuous Rated',
+    why: 'Steps Lower Manhattan utility grid medium voltage down to 480V 3-phase for QuantHQ & Financial District feeds.',
+    box: { cx: 78.0, cy: 2.35, cz: 2.5, rx: 6.2, ry: 2.15, rz: 5.2, prio: 2 },
+    getTelemetry() {
+      const pg = typeof PowerGridSystem !== 'undefined' ? PowerGridSystem : null;
+      const fuses = pg ? pg.getTotalFuses() : 0;
+      return {
+        status: (pg && pg.isIslandOnline()) ? '● 13.8 kV → 480V ONLINE ⚡' : `⏳ STANDBY (${fuses}/2 HEAVY FUSES)`,
+        metrics: `Grid Input: 13.8 kV • Output: 480Y/277V • Heavy Fuses: ${fuses}/2 • Harmonic Filter ON`
+      };
+    }
+  },
+  {
+    id: 'coned_ats_ups', zone: 'coned', blueprintRef: 'BLUEPRINT #24 & #26', tierLabel: 'TIER 5 • 2N ATS, LiFePO₄ UPS & EPO',
+    short: '2N ATS, Online LiFePO₄ UPS & EPO', name: '2N Automatic Transfer Switch (ATS), Online LiFePO₄ UPS & EPO',
+    spec: 'Double-Conversion LiFePO₄ Bank • 2N Generator Transfer • Shunt-Trip EPO',
+    why: 'Bridges utility brownouts with 15-min zero-transfer LiFePO₄ ride-through until backup generators synchronize.',
+    box: { cx: 78.0, cy: 2.10, cz: 11.8, rx: 5.6, ry: 1.95, rz: 3.6, prio: 1 },
+    getTelemetry() {
+      const pg = typeof PowerGridSystem !== 'undefined' ? PowerGridSystem : null;
+      const pct = pg ? Math.round(((pg.batteryCharge || 0) / Math.max(1, (typeof BATTERY_SPECS !== 'undefined' && BATTERY_SPECS[pg.batteryTier] ? BATTERY_SPECS[pg.batteryTier].cap : 400))) * 100) : 100;
+      return {
+        status: (pg && pg.isIslandOnline()) ? '● 2N A/B REDUNDANT ARMED' : '● UPS RIDE-THROUGH READY',
+        metrics: `HQ Battery Reserve: ${pct}% • Ride-Through: 15 min • VESDA / EPO: ARMED ✓`
+      };
+    }
+  }
+];
+
 const QuantHQSystem = {
   built: {},
   acquired: {},
@@ -1705,12 +1839,13 @@ const QuantHQSystem = {
     const inFootprint = camMode === 'fps' && !isModalOpen() && player.x > 27 && player.x < 53 && player.z > 43 && player.z < 67;
     const inHQ1F = inFootprint && player.footY >= 0 && player.footY < 8;
     const inHQ4F = inFootprint && player.footY >= 12.6 && player.footY < 19.5;
-    if (!inHQ1F && !inHQ4F) {
+    const inConEd = camMode === 'fps' && !isModalOpen() && player.x > 64 && player.x < 92 && player.z > -11 && player.z < 22 && player.footY >= -0.5 && player.footY < 7.5;
+    if (!inHQ1F && !inHQ4F && !inConEd) {
       this.inspectedPart = null;
       if (panel) panel.classList.remove('show');
       return null;
     }
-    const rayAABB = (ox, oy, oz, dx, dy, dz, b) => {
+    const rayAABB = (ox, oy, oz, dx, dy, dz, b, maxDist = 8.5) => {
       let tmin = -1e9, tmax = 1e9;
       const axes = [[ox, dx, b.cx - b.rx, b.cx + b.rx], [oy, dy, b.cy - b.ry, b.cy + b.ry], [oz, dz, b.cz - b.rz, b.cz + b.rz]];
       for (const [o, d, mn, mx] of axes) {
@@ -1721,7 +1856,7 @@ const QuantHQSystem = {
         if (t2 < tmax) tmax = t2;
         if (tmin > tmax) return -1;
       }
-      if (tmax < 0.1 || tmin > 8.5) return -1;
+      if (tmax < 0.1 || tmin > maxDist) return -1;
       return tmin > 0 ? tmin : tmax;
     };
     const [ox, oy, oz] = camPos, [dx, dy, dz] = lookDir;
@@ -1731,10 +1866,33 @@ const QuantHQSystem = {
       for (const part of AI_HW_PARTS) {
         const box = HW_4F_BENCH_HITBOXES[part.id];
         if (!box) continue;
-        const t = rayAABB(ox, oy, oz, dx, dy, dz, box);
+        const t = rayAABB(ox, oy, oz, dx, dy, dz, box, 6.5);
         if (t > 0 && t < 6.5) {
           const score = t - box.prio * 0.22;
           if (!best || score < best.score) best = { part, box, t, score, empty: false, on4F: true, mounted: !!this.hw[part.id] };
+        }
+      }
+      // Step 106: If not aiming at the ESD bench, inspect live 4F Tier-4 42U PDUs, Yellow 400G Fiber Trays, CRAC Chillers & 480V Busways!
+      if (!best && typeof FACILITY_CHAIN_NODES !== 'undefined') {
+        for (const f of FACILITY_CHAIN_NODES) {
+          if (f.zone !== '4f') continue;
+          const t = rayAABB(ox, oy, oz, dx, dy, dz, f.box, 12.0);
+          if (t > 0 && t < 12.0) {
+            const score = t - (f.box.prio || 1) * 0.25;
+            if (!best || score < best.score) best = { part: null, facility: f, box: f.box, t, score, empty: false, on4F: true };
+          }
+        }
+      }
+    } else if (inConEd) {
+      // Step 106: ConEd Manhattan Powergrid Substation — inspect 13.8kV Transformer & 2N ATS / Online LiFePO4 UPS Chain!
+      if (typeof FACILITY_CHAIN_NODES !== 'undefined') {
+        for (const f of FACILITY_CHAIN_NODES) {
+          if (f.zone !== 'coned') continue;
+          const t = rayAABB(ox, oy, oz, dx, dy, dz, f.box, 16.0);
+          if (t > 0 && t < 16.0) {
+            const score = t - (f.box.prio || 1) * 0.25;
+            if (!best || score < best.score) best = { part: null, facility: f, box: f.box, t, score, empty: false, on4F: false };
+          }
         }
       }
     } else {
@@ -1761,6 +1919,18 @@ const QuantHQSystem = {
     if (panel) {
       if (!best) {
         panel.classList.remove('show');
+      } else if (best.facility) {
+        const f = best.facility;
+        const live = typeof f.getTelemetry === 'function' ? f.getTelemetry() : { status: '● ONLINE', metrics: f.spec };
+        panel.classList.add('show');
+        panel.classList.remove('empty');
+        document.getElementById('hwi-tier').textContent = `${f.tierLabel} • ${f.blueprintRef}`;
+        document.getElementById('hwi-status').textContent = live.status;
+        document.getElementById('hwi-name').textContent = f.name;
+        document.getElementById('hwi-spec').textContent = f.spec;
+        document.getElementById('hwi-why').textContent = f.why;
+        document.getElementById('hwi-metrics').textContent = live.metrics;
+        document.getElementById('hwi-foot').textContent = 'Live 26-Item Electrical Chain Telemetry • Press [E] to study in Roadmap [T]';
       } else if (best.empty) {
         const salvCount = Object.keys(this.salvaged || {}).filter(k => this.salvaged[k] && !this.hw[k]).length;
         panel.classList.add('show', 'empty');

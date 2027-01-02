@@ -887,6 +887,11 @@ document.querySelectorAll('.jump-btn').forEach(btn => {
     player.x = s.x; player.footY = s.y; player.z = s.z;
     snapPlayerHeading(s.yaw, s.pitch);
     [orbit.targetX, orbit.targetY, orbit.targetZ, orbit.yaw, orbit.pitch, orbit.dist] = s.orbit;
+    if (s.preset && typeof PRESETS !== 'undefined' && PRESETS[s.preset]) {
+      activePreset = s.preset;
+      document.querySelectorAll('[data-preset]').forEach(pBtn => pBtn.classList.toggle('active', pBtn.dataset.preset === s.preset));
+    }
+    if (s.weather && typeof setWeatherMode === 'function') setWeatherMode(s.weather, true);
     setMode(s.mode);
     showToast(`JUMPED TO: ${s.label.toUpperCase()}`);
   };

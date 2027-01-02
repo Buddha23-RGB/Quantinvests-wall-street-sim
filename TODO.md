@@ -5,15 +5,17 @@ See [PROJECT_STATUS.md](PROJECT_STATUS.md) for current health & resume notes, [C
 
 ---
 
-## Next Up / Tomorrow's Resume Queue (`Steps 105+`)
+## Next Up / Resume Queue (`Steps 107+`)
 
-- [ ] **Git Push `main` → `origin/main`**: Publish committed Steps 89–104 (8 clean commits ahead of `origin/main`) and refreshed cinema README trailers to GitHub when ready (`git push origin main`).
-- [ ] **Step 105 — Central Park Jump List Quick-Spots & Charging Bull Direct Jump (`index.html`, `js/world.js`)**: Add dedicated `#interior-jumps` pills for `Charging Bull Plaza (Rainy Noir)` and `Bethesda Terrace & Angel Fountain` alongside Gapstow Bridge so players can jump directly into every showcase landmark in 1 click.
-- [ ] **Step 106 — Interactive 42U Rack Facility Electrical Chain Inspector (`js/story.js`)**: Wire the new 26-item 5-tier GPU Compute & Facility Electrical Chain (`Step 101–102`) into live 3D rack PDU / UPS / ATS telemetry tooltips inside 4F QIIQ & ConEd Substation.
+- [ ] **Git Push `main` → `origin/main` & Upload GitHub Social Preview**: Run `git push origin main` to publish Steps 89–106 + refreshed cinema trailers + `assets/social-preview.jpg`, then upload `assets/social-preview.jpg` under GitHub → Settings → General → Social preview.
+- [ ] **Step 107 — Live 4F PDU / Breaker Load Stress Event & Interactive EPO Reset (`js/story.js`, `js/main.js`)**: Trigger optional AI training surge events on 4F QIIQ where imbalanced rack load tests the 80% breaker margin & lets players flip the red EPO / ATS reset switch or rebalance racks in `[Q]` for bonus `QIIQ` yield!
 
 ---
 
-## Completed Today (`Steps 97–104`, `?v=134`)
+## Completed Recent Milestones (`Steps 97–106`, `?v=135`)
+
+- [x] **Step 106 — Interactive 42U Rack & ConEd Facility Electrical Chain Telemetry Inspector (`js/story.js`, `?v=135`, `0` console errors)**: Added 7 live 3D crosshair telemetry nodes (`FACILITY_CHAIN_NODES`) across **4F QIIQ Datacenter** (West/East 42U Dual 0U A/B PDUs & Copper Grounding Busbars `#18/#22–23`, Overhead Yellow 400G OS2 Fiber Raceway `#20–21`, Perimeter CRAC Chillers & Glass Cold-Aisle Loop `#13–17`, Cobalt-Blue 480V 3-Phase Overhead Busway `#25`) and **ConEd Powergrid Substation** (13.8 kV → 480Y/277V Step-Down Transformer `#25`, 2N ATS / Online LiFePO₄ UPS / EPO `#24 & #26`). Aiming at any node displays real-time calculated kW load, 80% breaker margin, supply °C, 400G bisection Tbps, and battery reserve in `#hw-inspector`, and pressing **`[E]`** announces live telemetry to AI Companion iPad (`[C]`) and opens **`Roadmap [T]` directly onto Track #6 (`⚡ GPU Compute & Facility Electrical Chain`)**!
+- [x] **Step 105 — Direct Showcase Jump List Spots (`index.html`, `js/world.js`, `js/movement.js`, `?v=135`, `0` console errors)**: Added 1-click **`🐂 Charging Bull (Rainy Noir)`** (`bullNoir`, auto-switches to Night + Rain facing the cast-bronze bull & wet cobble reflections) and **`⛲ Bethesda Terrace & Angel`** (`bethesda`, auto-switches to Golden Sunset centered on the smooth-lofted Bronze Angel, 5-Bay Carved Sandstone Arcade & Grand Twin Staircases) to `#interior-jumps`, with automatic lighting/weather mood sync in the `.jump-btn` handler!
 
 - [x] **Step 104 — `Int Cutaway` & `Exterior` Orbit 60-FPS Multi-Floor Optimization (`js/main.js`, `?v=134`, `0` console errors)**: Added ultra-lean **`drawHumanoidLOD()`** (`~360` verts vs `~4,800` verts) for `Int Cutaway` and mid-distance human NPCs (HQ analysts, Café Bellini mobsters, Hazmat scientists), floor-targeted `Int Cutaway` HQ story culling, and underground B1 R142A subway train culling (`~25k dynV` saved) when orbiting above street level (`orbit.targetY >= 2.0`). Slashed **HQ `Int Cutaway`** from `74.5k dynV` → **`25.4k dynV` (`5.5ms`)**, **4F QIIQ `Int Cutaway`** to **`9.7k dynV` (`4.6ms`)**, and **Broad & Wall `Exterior` Orbit** from `72.9k dynV / 14.6ms` → **`41.3k dynV` (`7.1ms`)** — locking `Walk [FPS]`, `Int Cutaway`, and `Exterior` Orbit well inside a 60 FPS budget!
 - [x] **Step 103 — Nano Banana 5 Exterior Detail Pass & Refreshed Cinema Showcase Trailers (`?v=133`, `0` console/shader errors, `5.1–5.2ms` Park/Harbor)**:

@@ -5,6 +5,14 @@ For plain-English instructions on how to tweak any visual or gameplay setting ad
 
 ---
 
+## Steps 105 & 106 — Direct Showcase Jump Spots & Interactive 26-Item Facility Electrical Chain Telemetry Inspector (`?v=135`)
+- **What changed:**
+  - **Step 105 — Showcase Jump List Quick-Spots (`index.html`, `js/world.js`, `js/movement.js`):** Added 1-click **`🐂 Charging Bull (Rainy Noir)`** (`bullNoir`) and **`⛲ Bethesda Terrace & Angel`** (`bethesda`) buttons to `#interior-jumps`, and extended the `.jump-btn` handler in `js/movement.js` to automatically apply optional `preset` (`night`/`sunset`) and `weather` (`rain`/`clear`) showcase moods cleanly on jump.
+  - **Step 106 — Live 4F QIIQ & ConEd Substation 26-Item Electrical Chain Inspector (`js/story.js`):** Added 7 physical 3D crosshair telemetry nodes (`FACILITY_CHAIN_NODES`) across **4F QIIQ Datacenter** (West/East 42U Dual 0U A/B Switched PDUs & Copper Grounding Busbar `#18/#22–23`, Overhead Yellow 400G OS2 Fiber Raceway `#20–21`, Perimeter CRAC Chillers & Glass Cold-Aisle Loop `#13–17`, Cobalt-Blue 480V 3-Phase Overhead Busway `#25`) and **ConEd Powergrid Substation** (13.8 kV Step-Down Transformer `#25`, 2N ATS / Online LiFePO₄ UPS / EPO `#24 & #26`). Aiming at any node displays live calculated kW draw, 80% continuous breaker margin, supply °C, 400G optical Tbps, and battery reserve in `#hw-inspector`, and pressing **`[E]`** pushes live telemetry to AI Companion iPad (`[C]`) and opens **`Roadmap [T]` directly onto Track #6 (`⚡ GPU Compute & Facility Electrical Chain`)** (`0` console errors verified live!).
+- **Files touched:** `index.html` (`?v=135`), `js/world.js`, `js/movement.js`, `js/story.js`, `GEMINI.md`, `TODO.md`, `PROJECT_STATUS.md`, `CHANGELOG.md`.
+
+---
+
 ## Step 104 — `Int Cutaway` & `Exterior` Orbit 60-FPS Multi-Floor Optimization (`?v=134`)
 - **What changed:**
   - **Ultra-Lean `drawHumanoidLOD()` (`js/main.js`):** Added a ~360-vertex humanoid LOD renderer (vs ~4,800 vertices for full sculpted limbs) used automatically in `Int Cutaway`, `Exterior` Orbit, and mid-distance views for HQ analysts/engineers, Café Bellini mobsters, and Hazmat scientists while preserving exact suit, fedora, hazmat visor, and seated/walking silhouettes.

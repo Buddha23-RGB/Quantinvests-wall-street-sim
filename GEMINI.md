@@ -14,7 +14,7 @@ Welcome! This file gives Gemini (and any AI coding assistant) the exact architec
   - `docs/ADD_CURRICULUM_SUBJECT.md` — Schema & 15 zero-code `WORLD_TRIGGERS` for adding learning tracks
   - `docs/AI_COMPANION_IPAD.md` — AI Companion iPad OS internals
   - `docs/PERSONAL_AI_HARDWARE_BLUEPRINT.md` — 26-item 5-tier GPU compute, rack & facility electrical chain specs
-  - `PROJECT_STATUS.md` & `TODO.md` — Current completed milestones (`Steps 1–104`, `?v=134`, locked `60 FPS` across Walk, `Int Cutaway` & `Exterior` Orbit) & tomorrow's resume queue (`Steps 105+`)
+  - `PROJECT_STATUS.md` & `TODO.md` — Current completed milestones (`Steps 1–106`, `?v=135`, locked `60 FPS` across Walk, `Int Cutaway` & `Exterior` Orbit) & next resume queue (`Steps 107+`)
   - `docs/PROGRESSION_BLUEPRINT_WALKTHROUGH.md` — Sequential 8-Phase / 20-Step progression walkthrough & achievements
 
 ---

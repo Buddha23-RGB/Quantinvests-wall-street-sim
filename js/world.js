@@ -365,8 +365,10 @@ const SPOTS = {
   dumboLoft:     { x: 480.5,y: 0.24, z: -195, yaw: -1.57,   pitch: 0.02, orbit: [492, 10, -195, -0.80, 0.42, 46],label: 'DUMBO Empire Stores Loft & Café', mode: 'fps' },
   dumboHeli:     { x: 483.5,y: 22.4, z: -193, yaw: -1.57,   pitch: -0.04,orbit: [492, 28, -195, -0.78, 0.36, 44],label: 'DUMBO Empire Roof Helipad (Mini)', mode: 'fps' },
   centralPark:   { x: -36.0,y: 0.28, z: -468, yaw: 0.0,     pitch: 0.03, orbit: [-36, 36, -505, 0.52, 0.32, 118],label: 'Central Park — The Mall & Bethesda', mode: 'fps' },
+  bethesda:      { x: -44.0,y: 0.42, z: -539.5,yaw: -2.62,  pitch: 0.05, orbit: [-36, 4.2, -520, -0.58, 0.24, 34],label: 'Bethesda Terrace, 5-Bay Arcade & Bronze Angel', mode: 'fps', preset: 'sunset', weather: 'clear' },
   gapstowBridge: { x:  36.0,y: 0.28, z: -446, yaw: Math.PI, pitch: 0.06, orbit: [36, 22, -418, -0.58, 0.32, 68], label: 'Central Park — Gapstow Bridge & Pond', mode: 'fps' },
-  boathouse:     { x:  64.0,y: 0.58, z: -555, yaw: 0.0,     pitch: -0.05,orbit: [64, 14, -562, 0.55, 0.36, 48], label: 'Central Park — Loeb Boathouse & Rowboat', mode: 'fps' }
+  boathouse:     { x:  64.0,y: 0.58, z: -555, yaw: 0.0,     pitch: -0.05,orbit: [64, 14, -562, 0.55, 0.36, 48], label: 'Central Park — Loeb Boathouse & Rowboat', mode: 'fps' },
+  bullNoir:      { x: -46.8,y: 0.24, z: 130.6,yaw: Math.PI, pitch: -0.02,orbit: [-46, 2.2, 138, 0.52, 0.22, 14], label: 'Charging Bull Plaza (Rainy Wall St Noir)', mode: 'fps', preset: 'night', weather: 'rain' }
 };
 
 const getGridCoord = (x, z) => {
