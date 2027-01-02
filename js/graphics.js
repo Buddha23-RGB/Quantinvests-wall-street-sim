@@ -3023,6 +3023,93 @@ function buildTextures() {
     }
     out.steamPuff = makeTex(c, true);
   }
+  // Step 115: Salvaged Rust Minicopter Analog/Backlit Avionics Instrument Cluster (512x256 Power-of-Two, Nano Banana Look-Dev!)
+  {
+    const c = document.createElement('canvas'); c.width = 512; c.height = 256; const x = c.getContext('2d');
+    // Weathered dark gunmetal sheet-metal chassis + chamfered rivet border
+    x.fillStyle = '#181b20'; x.fillRect(0, 0, 512, 256);
+    const pat = x.createLinearGradient(0, 0, 512, 256);
+    pat.addColorStop(0, 'rgba(92,58,36,0.22)'); pat.addColorStop(0.5, 'rgba(20,24,30,0.0)'); pat.addColorStop(1, 'rgba(84,48,28,0.24)');
+    x.fillStyle = pat; x.fillRect(0, 0, 512, 256);
+    x.strokeStyle = '#3b414c'; x.lineWidth = 8; x.strokeRect(8, 8, 496, 240);
+    x.strokeStyle = '#0c0e12'; x.lineWidth = 3; x.strokeRect(16, 16, 480, 224);
+    // Corner slotted steel panel screws
+    for (const [rx, ry] of [[28, 28], [484, 28], [28, 228], [484, 228], [256, 24], [256, 232]]) {
+      x.fillStyle = '#4b5563'; x.beginPath(); x.arc(rx, ry, 7, 0, Math.PI * 2); x.fill();
+      x.strokeStyle = '#111827'; x.lineWidth = 2; x.beginPath(); x.moveTo(rx - 4, ry - 2); x.lineTo(rx + 4, ry + 2); x.stroke();
+    }
+    const drawBezel = (cx, cy, r) => {
+      x.fillStyle = '#0a0c10'; x.beginPath(); x.arc(cx, cy, r + 6, 0, Math.PI * 2); x.fill();
+      x.strokeStyle = '#47505c'; x.lineWidth = 4; x.beginPath(); x.arc(cx, cy, r + 4, 0, Math.PI * 2); x.stroke();
+      x.fillStyle = '#0f1318'; x.beginPath(); x.arc(cx, cy, r, 0, Math.PI * 2); x.fill();
+    };
+    // 1. Left Large Dial: Altimeter / Airspeed Indicator (cx=116, cy=88, r=50)
+    drawBezel(116, 88, 50);
+    for (let i = 0; i < 12; i++) {
+      const a = (i / 12) * Math.PI * 2 - Math.PI / 2;
+      x.strokeStyle = i % 3 === 0 ? '#e2e8f0' : '#64748b'; x.lineWidth = i % 3 === 0 ? 3 : 1.5;
+      x.beginPath(); x.moveTo(116 + Math.cos(a) * 36, 88 + Math.sin(a) * 36); x.lineTo(116 + Math.cos(a) * 46, 88 + Math.sin(a) * 46); x.stroke();
+    }
+    x.fillStyle = '#94a3b8'; x.font = 'bold 11px monospace'; x.textAlign = 'center'; x.fillText('ALT', 116, 118);
+    x.strokeStyle = '#f8fafc'; x.lineWidth = 3.5; x.beginPath(); x.moveTo(116, 88); x.lineTo(116 + 26, 88 - 22); x.stroke();
+    x.strokeStyle = '#38bdf8'; x.lineWidth = 2.2; x.beginPath(); x.moveTo(116, 88); x.lineTo(116 - 14, 88 - 24); x.stroke();
+    x.fillStyle = '#cbd5e1'; x.beginPath(); x.arc(116, 88, 5, 0, Math.PI * 2); x.fill();
+
+    // 2. Center Large Dial: Artificial Horizon Attitude Indicator (cx=256, cy=88, r=50)
+    drawBezel(256, 88, 50);
+    x.save(); x.beginPath(); x.arc(256, 88, 48, 0, Math.PI * 2); x.clip();
+    x.fillStyle = '#0284c7'; x.fillRect(204, 38, 104, 52); // Sky blue upper hemisphere
+    x.fillStyle = '#7c4a26'; x.fillRect(204, 90, 104, 52); // Earth ochre lower hemisphere
+    x.strokeStyle = '#f8fafc'; x.lineWidth = 2.2; x.beginPath(); x.moveTo(206, 90); x.lineTo(306, 90); x.stroke();
+    for (const dy of [-22, -11, 11, 22]) {
+      const hw = Math.abs(dy) > 15 ? 14 : 22;
+      x.strokeStyle = 'rgba(255,255,255,0.85)'; x.lineWidth = 1.6;
+      x.beginPath(); x.moveTo(256 - hw, 90 + dy); x.lineTo(256 + hw, 90 + dy); x.stroke();
+    }
+    x.restore();
+    // Amber miniature aircraft wings reticle
+    x.strokeStyle = '#facc15'; x.lineWidth = 3.5;
+    x.beginPath(); x.moveTo(228, 90); x.lineTo(246, 90); x.lineTo(250, 96); x.moveTo(284, 90); x.lineTo(266, 90); x.lineTo(262, 96); x.stroke();
+    x.fillStyle = '#facc15'; x.beginPath(); x.arc(256, 90, 3.5, 0, Math.PI * 2); x.fill();
+
+    // 3. Right Large Dial: Rotor RPM Tachometer (cx=396, cy=88, r=50)
+    drawBezel(396, 88, 50);
+    x.strokeStyle = '#22c55e'; x.lineWidth = 6; x.beginPath(); x.arc(396, 88, 41, Math.PI * 0.85, Math.PI * 1.95); x.stroke();
+    x.strokeStyle = '#ef4444'; x.lineWidth = 6; x.beginPath(); x.arc(396, 88, 41, Math.PI * 1.95, Math.PI * 2.22); x.stroke();
+    for (let i = 0; i <= 10; i++) {
+      const a = Math.PI * 0.80 + (i / 10) * Math.PI * 1.42;
+      x.strokeStyle = '#e2e8f0'; x.lineWidth = 2;
+      x.beginPath(); x.moveTo(396 + Math.cos(a) * 32, 88 + Math.sin(a) * 32); x.lineTo(396 + Math.cos(a) * 44, 88 + Math.sin(a) * 44); x.stroke();
+    }
+    x.fillStyle = '#86efac'; x.font = 'bold 11px monospace'; x.fillText('RPM', 396, 118);
+    x.strokeStyle = '#fb923c'; x.lineWidth = 3.2; x.beginPath(); x.moveTo(396, 88); x.lineTo(396 + 26, 88 - 20); x.stroke();
+    x.fillStyle = '#cbd5e1'; x.beginPath(); x.arc(396, 88, 5, 0, Math.PI * 2); x.fill();
+
+    // 4. Lower Backlit Sub-Gauges: LGF Fuel & Oil Temp (cx=148 & cx=238, cy=190, r=30)
+    for (const [gx, col, lbl, ang] of [[148, '#22c55e', 'LGF', -0.55], [238, '#f59e0b', 'TMP', -0.95]]) {
+      drawBezel(gx, 190, 29);
+      x.strokeStyle = col; x.lineWidth = 4.5; x.beginPath(); x.arc(gx, 190, 22, Math.PI * 0.85, Math.PI * 2.15); x.stroke();
+      x.strokeStyle = '#ffffff'; x.lineWidth = 2.5;
+      x.beginPath(); x.moveTo(gx, 190); x.lineTo(gx + Math.cos(ang) * 20, 190 + Math.sin(ang) * 20); x.stroke();
+      x.fillStyle = col; x.font = 'bold 10px monospace'; x.fillText(lbl, gx, 212);
+    }
+
+    // 5. Lower-Right Industrial Switchgear Plate: 4 Metal Toggle Switches, Green Avionics LED & Glowing Red Master Lamp!
+    x.fillStyle = '#111419'; x.fillRect(298, 156, 168, 66);
+    x.strokeStyle = '#334155'; x.lineWidth = 2; x.strokeRect(298, 156, 168, 66);
+    for (let si = 0; si < 4; si++) {
+      const sx = 320 + si * 32;
+      x.fillStyle = '#64748b'; x.beginPath(); x.arc(sx, 202, 7, 0, Math.PI * 2); x.fill();
+      x.strokeStyle = '#e2e8f0'; x.lineWidth = 3.5; x.beginPath(); x.moveTo(sx, 202); x.lineTo(sx + (si % 2 ? 4 : -3), 186); x.stroke();
+      x.fillStyle = si === 0 ? '#22c55e' : '#38bdf8'; x.beginPath(); x.arc(sx, 172, 4.5, 0, Math.PI * 2); x.fill();
+    }
+    // Bright Red Master Warning / Rotor Armed Jewel Lamp
+    const rg = x.createRadialGradient(446, 180, 2, 446, 180, 16);
+    rg.addColorStop(0, '#ffffff'); rg.addColorStop(0.35, '#ff453a'); rg.addColorStop(1, 'rgba(239,68,68,0)');
+    x.fillStyle = rg; x.beginPath(); x.arc(446, 180, 16, 0, Math.PI * 2); x.fill();
+    x.fillStyle = '#ef4444'; x.beginPath(); x.arc(446, 180, 7, 0, Math.PI * 2); x.fill();
+    out.heliAvionics = makeTex(c, true);
+  }
   return out;
 }
 let tickerCanvas = null;

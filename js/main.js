@@ -865,30 +865,104 @@ function drawVehicleInterior(car, timeSec) {
     return;
   }
 
-  // B. 1ST-PERSON RUST MINICOPTER OPEN-FRAME COCKPIT (Roll-Cage, Cyclic Stick, Altimeter/LGF Pod & Spinning Rotor!)
+  // B. 1ST-PERSON RUST MINICOPTER OPEN-FRAME COCKPIT (Step 115 Nano Banana Overhaul: Wide Unobstructed Horizon, Welded A-Pillars, Analog Avionics Pod, Cyclic + Collective w/ Gloved Hands & Rudder Pedals!)
   if (car.type === 'minicopter') {
-    const steel = [0.16, 0.18, 0.21], rust = [0.46, 0.32, 0.22], accent = [0.98, 0.78, 0.16], glove = [0.14, 0.13, 0.13];
-    for (const sgn of [-0.56, 0.56]) {
-      addLimbSegment(cabG, 'solid', wp3(sgn, 0.85, 1.45), wp3(sgn * 0.78, 1.98, 0.15), 0.038, 0.038, 5, steel);
-      addLimbSegment(cabG, 'solid', wp3(sgn * 0.88, 0.22, 0.40), wp3(sgn * 0.88, 0.28, 2.25), 0.052, 0.048, 5, steel);
+    const grateBuf = [], avioBuf = [];
+    const miniG = { solid: cab, grate: grateBuf, heliAvionics: avioBuf };
+    const steel = [0.18, 0.20, 0.23], weldSteel = [0.27, 0.25, 0.24], rustTube = [0.36, 0.26, 0.20];
+    const gunmetal = [0.11, 0.13, 0.16], accent = [0.98, 0.78, 0.16], glove = [0.18, 0.15, 0.12], gripCol = [0.09, 0.10, 0.12];
+    const gPilot = (typeof SurvivalSystem !== 'undefined' && SurvivalSystem.getGear) ? SurvivalSystem.getGear() : null;
+    const sleeveCol = gPilot && gPilot.jacketCol ? gPilot.jacketCol : [0.28, 0.24, 0.18];
+
+    // 1. Wide-Splayed Welded Tubular Roll-Cage framing ONLY the far-left & far-right viewport edges (zero center obstruction!)
+    for (const sgn of [-1, 1]) {
+      // Main outer A-pillar sweeping cleanly along far screen margins (+lx = left, -lx = right)
+      addLimbSegment(miniG, 'solid', wp3(sgn * 0.64, 0.86, 0.94), wp3(sgn * 0.86, 1.54, 0.56), 0.036, 0.034, 7, weldSteel);
+      addLimbSegment(miniG, 'solid', wp3(sgn * 0.86, 1.54, 0.56), wp3(sgn * 0.66, 2.02, 0.34), 0.034, 0.034, 7, rustTube);
+      // Bolted gusset clamp sleeves at mid-pillar & top brow joint
+      addLimbSegment(miniG, 'solid', wp3(sgn * 0.83, 1.46, 0.60), wp3(sgn * 0.87, 1.58, 0.54), 0.044, 0.044, 7, steel);
+      addLimbSegment(miniG, 'solid', wp3(sgn * 0.69, 1.96, 0.36), wp3(sgn * 0.64, 2.04, 0.33), 0.043, 0.043, 7, steel);
+      // Side waist tubular guard rail + lower floor frame rail
+      addLimbSegment(miniG, 'solid', wp3(sgn * 0.64, 0.86, 0.94), wp3(sgn * 0.72, 1.00, 0.06), 0.032, 0.032, 6, rustTube);
+      addLimbSegment(miniG, 'solid', wp3(sgn * 0.52, 0.68, 0.98), wp3(sgn * 0.58, 0.70, 0.05), 0.028, 0.028, 6, steel);
+      // Low curved front nose bumper hoop sweeping neatly BELOW the horizon & avionics pod
+      addLimbSegment(miniG, 'solid', wp3(sgn * 0.64, 0.86, 0.94), wp3(sgn * 0.34, 0.91, 1.06), 0.028, 0.026, 6, weldSteel);
+      // Upturned tubular landing skid tips peeking cleanly at bottom-left & bottom-right corners
+      addLimbSegment(miniG, 'solid', wp3(sgn * 0.72, 0.42, 0.78), wp3(sgn * 0.76, 0.56, 1.38), 0.036, 0.034, 6, steel);
+      addLimbSegment(miniG, 'solid', wp3(sgn * 0.76, 0.56, 1.38), wp3(sgn * 0.78, 0.76, 1.54), 0.034, 0.030, 6, rustTube);
     }
-    addLimbSegment(cabG, 'solid', wp3(-0.46, 1.98, 0.15), wp3(0.46, 1.98, 0.15), 0.036, 0.036, 5, steel);
-    const [nx, ny, nz] = wp3(0, 0.92, 1.65);
-    addEllipsoid(cabG, 'solid', nx, ny, nz, 0.44, 0.26, 0.62, car.yaw, [0.58, 0.24, 0.16], 0, 7, 4);
-    // Glowing Altimeter + Low-Grade Fuel Gauge Console ahead of cyclic stick!
-    const [px, py, pz] = wp3(0, 1.24, 0.66);
-    addBox(cabG, 'solid', px, py, pz, 0.44, 0.18, 0.16, steel, { rotY: car.yaw });
-    const [px2, py2, pz2] = wp3(0, 1.25, 0.56);
-    addBox(cabG, 'solid', px2, py2, pz2, 0.36 * Math.max(0.1, (car.fuel || 0) / 100), 0.045, 0.02, car.fuel < 22 ? [1.0, 0.22, 0.18] : accent, { rotY: car.yaw, emissive: 1.0 });
-    // Center Cyclic Flight Stick + Gloved Pilot Hand tilting with steering & airspeed!
-    const stX = car.steer * 0.09, stZ = Math.max(-0.08, Math.min(0.08, car.speed * 0.003));
-    const stickTop = wp3(stX, 1.22, 0.16 + stZ);
-    addLimbSegment(cabG, 'solid', wp3(0, 0.82, 0.18), stickTop, 0.022, 0.018, 6, steel);
-    addEllipsoid(cabG, 'solid', stickTop[0], stickTop[1], stickTop[2], 0.042, 0.038, 0.042, car.yaw, glove, 0, 6, 4);
-    // Overhead Spinning Rotor Blades visible above the open roll cage!
-    const [mhx, mhy, mhz] = wp3(0, 2.48, -0.55);
-    addBox(cabG, 'solid', mhx, mhy, mhz, 6.4, 0.05, 0.28, [0.12, 0.14, 0.18], { rotY: car.rotorAngle || 0 });
+    // High upper brow crossbar well above the skyline + lower bumper bridge
+    addLimbSegment(miniG, 'solid', wp3(-0.66, 2.02, 0.34), wp3(0.66, 2.02, 0.34), 0.032, 0.032, 6, weldSteel);
+    addLimbSegment(miniG, 'solid', wp3(-0.34, 0.91, 1.06), wp3(0.34, 0.91, 1.06), 0.026, 0.026, 6, steel);
+
+    // 2. Perforated Anti-Slip Steel Floorplate (`TEX.grate`), Center Rib & Articulated Anti-Torque Rudder Pedals!
+    const [flx, fly, flz] = wp3(0, 0.69, 0.62);
+    addBox(miniG, 'grate', flx, fly, flz, 0.98, 0.035, 0.92, [0.46, 0.42, 0.38], { rotY: car.yaw, uvTile: 1.4 });
+    const [rbx, rby, rbz] = wp3(0, 0.71, 0.62);
+    addBox(miniG, 'solid', rbx, rby, rbz, 0.14, 0.04, 0.92, rustTube, { rotY: car.yaw });
+    for (const sgn of [-1, 1]) {
+      const pedShift = sgn * (car.steer || 0) * 0.05;
+      addLimbSegment(miniG, 'solid', wp3(sgn * 0.25, 0.70, 0.84 + pedShift), wp3(sgn * 0.25, 0.84, 0.88 + pedShift), 0.016, 0.014, 5, steel);
+      const [pdx, pdy, pdz] = wp3(sgn * 0.25, 0.87, 0.89 + pedShift);
+      addBox(miniG, 'solid', pdx, pdy, pdz, 0.11, 0.12, 0.022, [0.24, 0.25, 0.28], { rotY: car.yaw });
+    }
+
+    // 3. Low-Mounted Salvaged Analog & Backlit Avionics Console Pod (`TEX.heliAvionics`) on Welded Pedestal Stanchion!
+    addLimbSegment(miniG, 'solid', wp3(-0.08, 0.70, 0.76), wp3(-0.08, 0.96, 0.76), 0.020, 0.018, 5, steel);
+    addLimbSegment(miniG, 'solid', wp3( 0.08, 0.70, 0.76), wp3( 0.08, 0.96, 0.76), 0.020, 0.018, 5, steel);
+    // Braided red & dark instrumentation wiring loops tucked underneath the console
+    addLimbSegment(miniG, 'solid', wp3(-0.11, 0.95, 0.74), wp3(-0.14, 0.72, 0.80), 0.008, 0.008, 4, [0.76, 0.18, 0.14]);
+    addLimbSegment(miniG, 'solid', wp3( 0.11, 0.95, 0.74), wp3( 0.14, 0.72, 0.80), 0.008, 0.008, 4, [0.14, 0.16, 0.20]);
+    const [px, py, pz] = wp3(0, 1.05, 0.74);
+    addBox(miniG, 'solid', px, py, pz, 0.39, 0.21, 0.075, gunmetal, { rotY: car.yaw });
+    const [phx, phy, phz] = wp3(0, 1.158, 0.725);
+    addBox(miniG, 'solid', phx, phy, phz, 0.40, 0.018, 0.105, weldSteel, { rotY: car.yaw }); // Glare shield lip
+    const [pfx, pfy, pfz] = wp3(0, 1.05, 0.70);
+    addBox(miniG, 'heliAvionics', pfx, pfy, pfz, 0.365, 0.185, 0.008, [1, 1, 1], { rotY: car.yaw, uvStretch: true, emissive: 0.76 });
+    // Live Dynamic LGF Fuel Bar Strip along the lower bezel lip (turns red when LGF < 22%!)
+    const fuelFrac = Math.max(0.06, Math.min(1.0, (car.fuel || 0) / 100));
+    const [flbx, flby, flbz] = wp3(0, 0.946, 0.70);
+    addBox(miniG, 'solid', flbx, flby, flbz, 0.34, 0.018, 0.012, [0.05, 0.06, 0.08], { rotY: car.yaw });
+    const [flgx, flgy, flgz] = wp3((1 - fuelFrac) * 0.16, 0.946, 0.692);
+    addBox(miniG, 'solid', flgx, flgy, flgz, 0.32 * fuelFrac, 0.012, 0.008, car.fuel < 22 ? [1.0, 0.22, 0.18] : [0.14, 0.95, 0.56], { rotY: car.yaw, emissive: 0.95 });
+
+    // 4. Sculpted Center Cyclic Flight Stick + Right Gloved Hand & Forearm Sleeve (tilts live with steering & airspeed!)
+    const stX = (car.steer || 0) * 0.08, stZ = Math.max(-0.07, Math.min(0.07, (car.speed || 0) * 0.0025));
+    const stickBase = wp3(0, 0.72, 0.34);
+    const stickMid  = wp3(stX * 0.55, 0.96, 0.35 + stZ * 0.55);
+    const stickTop  = wp3(stX, 1.13, 0.36 + stZ);
+    const [sbx, sby, sbz] = wp3(0, 0.76, 0.34);
+    addCylinder(miniG, 'solid', sbx, sby, sbz, 0.036, 0.052, 0.09, 8, gripCol); // Rubber accordion boot
+    addLimbSegment(miniG, 'solid', stickBase, stickMid, 0.016, 0.014, 6, [0.58, 0.62, 0.66]); // Chrome shaft
+    addLimbSegment(miniG, 'solid', stickMid, stickTop, 0.024, 0.026, 7, gripCol); // Ribbed pistol grip
+    const [btx, bty, btz] = wp3(stX + 0.015, 1.145, 0.355 + stZ);
+    addEllipsoid(miniG, 'solid', btx, bty, btz, 0.012, 0.012, 0.012, car.yaw, [0.96, 0.18, 0.14], 0.85, 6, 4); // Red PTT button
+    // Right Gloved Hand gripping Cyclic Stick + Right Forearm Sleeve extending down-right (-lx = right)
+    const rWrist = wp3(stX - 0.045, 1.03, 0.28 + stZ * 0.7);
+    const rElbow = wp3(-0.22, 0.84, -0.06);
+    addEllipsoid(miniG, 'solid', stickTop[0] - 0.012 * ca, stickTop[1] - 0.035, stickTop[2] + 0.012 * sa, 0.044, 0.042, 0.046, car.yaw, glove, 0, 7, 5);
+    addLimbSegment(miniG, 'solid', rWrist, rElbow, 0.038, 0.052, 7, sleeveCol);
+
+    // 5. Left-Side Collective Pitch / Throttle Lever + Left Gloved Hand & Forearm (+lx = left)
+    const climbLift = Math.max(-0.04, Math.min(0.08, (car.vy || 0) * 0.008));
+    const colBase = wp3(0.46, 0.78, 0.14);
+    const colGrip = wp3(0.44, 1.07 + climbLift, 0.38);
+    addLimbSegment(miniG, 'solid', colBase, colGrip, 0.018, 0.022, 6, steel);
+    addLimbSegment(miniG, 'solid', wp3(0.44, 1.05 + climbLift, 0.34), wp3(0.42, 1.08 + climbLift, 0.44), 0.026, 0.024, 7, gripCol);
+    addEllipsoid(miniG, 'solid', colGrip[0], colGrip[1] + 0.01, colGrip[2], 0.044, 0.038, 0.048, car.yaw, glove, 0, 7, 5);
+    addLimbSegment(miniG, 'solid', wp3(0.46, 1.04 + climbLift, 0.30), wp3(0.48, 0.84, -0.06), 0.038, 0.052, 7, sleeveCol);
+
+    // 6. Overhead Spinning Main Rotor Blades passing cleanly across the top edge of the open canopy!
+    const [mhx, mhy, mhz] = wp3(0, 2.22, 0.32);
+    const rSpin = (car.rotorSpd || 0) > 1.5;
+    addBox(miniG, 'solid', mhx, mhy, mhz, 6.2, 0.032, rSpin ? 0.22 : 0.18, [0.11, 0.13, 0.17], { rotY: car.rotorAngle || 0 });
+    if (rSpin) {
+      addBox(miniG, 'solid', mhx, mhy - 0.01, mhz, 0.20, 0.022, 6.2, [0.14, 0.16, 0.20], { rotY: (car.rotorAngle || 0) + 0.55 });
+    }
+
     if (cab.length) drawDynamic(dynBuf, cab, TEX.solid, 1.0);
+    if (grateBuf.length) drawDynamic(dynBuf, grateBuf, TEX.grate, 1.0);
+    if (avioBuf.length) drawDynamic(dynBuf, avioBuf, TEX.heliAvionics, 1.0);
     return;
   }
 
