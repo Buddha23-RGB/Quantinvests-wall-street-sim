@@ -1746,28 +1746,29 @@ function buildManhattanWorld() {
   addPickup('fiber', 260.0, 16.85, -152.6, 'BRIDGE OPTICAL FIBER RELAY');
   addPickup('gpu',   264.0, 16.85, -152.6, 'BRIDGE TENSOR GPU CHIP');
 
-  // Clean Staggered Orthogonal Asphalt Roadways (uvTile = r.width so every street has exactly 1 centered double-yellow line!)
+  // Clean Staggered Orthogonal Asphalt Roadways (Step 117: tight 0.0008m stagger keeps ALL roads below 0.156m so intersection boxes & crosswalks NEVER Z-fight!)
   ROADS.forEach((r, idx) => {
     const dx = r.x2 - r.x1, dz = r.z2 - r.z1, len = Math.hypot(dx, dz), angle = Math.atan2(dx, dz);
-    addBox(baseWorld, 'asphalt', (r.x1 + r.x2) / 2, 0.08 + idx * 0.003, (r.z1 + r.z2) / 2, r.width, 0.14, len, [1, 1, 1], { rotY: angle, uvTile: r.width });
+    addBox(baseWorld, 'asphalt', (r.x1 + r.x2) / 2, 0.07 + idx * 0.0008, (r.z1 + r.z2) / 2, r.width, 0.14, len, [1, 1, 1], { rotY: angle, uvTile: r.width });
   });
 
-  // Automatic Intersection Junction Pads, White Stop Bars & Crisp White NYC Zebra Crosswalks at EVERY Road Crossing!
+  // Automatic Intersection Junction Pads, White Stop Bars, Crisp White NYC Zebra Crosswalks & Citywide Live Traffic Signals!
   const addCrosswalk = (cx, cz, horizontal, width, stopSide = 0) => {
     const count = Math.max(4, Math.floor(width / 2.2));
     for (let i = 0; i < count; i++) {
       const off = (i - (count - 1) / 2) * 2.1;
       const sx = horizontal ? cx + off : cx, sz = horizontal ? cz : cz + off;
-      addBox(baseWorld, 'solid', sx, 0.195, sz, horizontal ? 0.95 : 3.0, 0.03, horizontal ? 3.0 : 0.95, [0.92, 0.91, 0.87]);
+      addBox(baseWorld, 'solid', sx, 0.198, sz, horizontal ? 0.95 : 2.9, 0.022, horizontal ? 2.9 : 0.95, [0.92, 0.91, 0.87]);
     }
     if (stopSide !== 0) {
-      const bx = horizontal ? cx : cx + stopSide * 2.45;
-      const bz = horizontal ? cz + stopSide * 2.45 : cz;
-      addBox(baseWorld, 'solid', bx, 0.196, bz, horizontal ? width * 0.88 : 0.52, 0.03, horizontal ? 0.52 : width * 0.88, [0.94, 0.93, 0.90]);
+      const bx = horizontal ? cx : cx + stopSide * 2.35;
+      const bz = horizontal ? cz + stopSide * 2.35 : cz;
+      addBox(baseWorld, 'solid', bx, 0.199, bz, horizontal ? width * 0.88 : 0.50, 0.022, horizontal ? 0.50 : width * 0.88, [0.94, 0.93, 0.90]);
     }
   };
   const ewRoads = ROADS.filter(r => Math.abs(r.z1 - r.z2) < 0.1);
   const nsRoads = ROADS.filter(r => Math.abs(r.x1 - r.x2) < 0.1);
+  const intersectionBoxes = [];
   for (const ew of ewRoads) {
     for (const ns of nsRoads) {
       const ix = ns.x1, iz = ew.z1;
@@ -1775,15 +1776,38 @@ function buildManhattanWorld() {
       const nMinZ = Math.min(ns.z1, ns.z2) - 0.5, nMaxZ = Math.max(ns.z1, ns.z2) + 0.5;
       if (ix < eMinX || ix > eMaxX || iz < nMinZ || iz > nMaxZ) continue;
       if (!pointInPoly(ix, iz, MANHATTAN_POLY)) continue;
-      // Flush dark-asphalt intersection junction box covering both intersecting roads seamlessly!
-      addBox(baseWorld, 'solid', ix, 0.168, iz, ns.width + 0.4, 0.04, ew.width + 0.4, [0.19, 0.20, 0.22]);
-      // Crisp NYC Zebra Crosswalks on every outgoing arm of major intersections (skip ultra-narrow Exchange Pl outside Broad St)
+      const hwX = ns.width * 0.5, hwZ = ew.width * 0.5;
+      intersectionBoxes.push({ x0: ix - hwX - 3.6, x1: ix + hwX + 3.6, z0: iz - hwZ - 3.6, z1: iz + hwZ + 3.6 });
+      // Flush matte dark-asphalt intersection box (top = 0.186m — cleanly +3cm ABOVE all E-W & N-S road stripes, zero overlap!)
+      addBox(baseWorld, 'solid', ix, 0.168, iz, ns.width + 0.6, 0.036, ew.width + 0.6, [0.18, 0.19, 0.21]);
+      // Crisp NYC Zebra Crosswalks ONLY on genuine outgoing road legs (never across dead-end park walls or T-caps!)
       if (ew.width >= 14) {
-        const hwX = ns.width * 0.5, hwZ = ew.width * 0.5;
         if (iz - hwZ > nMinZ + 4) addCrosswalk(ix, iz - hwZ - 1.8, true,  ns.width - 2.2, -1);
         if (iz + hwZ < nMaxZ - 4) addCrosswalk(ix, iz + hwZ + 1.8, true,  ns.width - 2.2,  1);
         if (ix - hwX > eMinX + 4) addCrosswalk(ix - hwX - 1.8, iz, false, ew.width - 2.2, -1);
         if (ix + hwX < eMaxX - 4) addCrosswalk(ix + hwX + 1.8, iz, false, ew.width - 2.2,  1);
+
+        // Step 117: Auto-place curb-aligned NYC DOT Cantilevered Traffic Signals at major Manhattan intersections!
+        const majorEW = (iz === -355 || iz === -305 || iz === -205 || iz === -94 || iz === -34 || iz === 112 || iz === 228);
+        const majorNS = (ix === -142 || ix === -76 || ix === 56 || ix === 134);
+        if (majorEW && majorNS) {
+          const tryAddSig = (sx, sz, armDx, armDz, axis) => {
+            if (!pointInPoly(sx, sz, MANHATTAN_POLY)) return;
+            if (Math.hypot(sx + 40, sz - 246) < 62) return;
+            if (TRAFFIC_SIGNALS.some(t => Math.hypot(t.x - sx, t.z - sz) < 7.0)) return;
+            TRAFFIC_SIGNALS.push({ x: sx, z: sz, armDx, armDz, axis });
+          };
+          // SE sidewalk corner controlling N-S avenue traffic + SW sidewalk corner controlling E-W crosstown traffic
+          const hasSouthLeg = (iz + hwZ < nMaxZ - 4);
+          const hasWestLeg  = (ix - hwX > eMinX + 4);
+          const hasEastLeg  = (ix + hwX < eMaxX - 4);
+          if (hasSouthLeg || iz > -350) {
+            tryAddSig(ix + hwX + 1.15, iz + hwZ + 1.15, -Math.min(5.2, hwX * 0.56), 0, 'ns');
+          }
+          if (hasWestLeg || hasEastLeg) {
+            tryAddSig(ix - hwX - 1.15, iz + hwZ + 1.15, 0, -Math.min(4.8, hwZ * 0.56), 'ew');
+          }
+        }
       }
     }
   }
@@ -1847,6 +1871,10 @@ function buildManhattanWorld() {
 
   // Compute Structured Manhattan City Blocks directly from the straight N–S / E–W Street Grid!
   const STRUCTURED_BLOCKS = [];
+  // Step 117: Billionaires' Row granite sidewalks & curbs (Z = -346..-313) without procedural skyscraper overlap with cpTowers!
+  for (const [bx0, bx1] of [[-198,-149.5],[-134.5,-86],[-66,49],[63,125],[143,186]]) {
+    if (pointInPoly((bx0 + bx1) * 0.5, -329.5, MANHATTAN_POLY)) addBlockSidewalk(bx0, bx1, -346.0, -313.0);
+  }
   const zBands = [
     { z0: -296.5, z1: -262.5, xs: [[-198,-149.5],[-134.5,-86],[-66,49],[63,125],[143,186]] },
     { z0: -247.5, z1: -213.0, xs: [[-198,-149.5],[-134.5,-86],[-66,49],[63,125],[143,186]] },
@@ -1939,7 +1967,7 @@ function buildManhattanWorld() {
   // 3. Fulton Transit Hub Entrance (North Tunnel Exit)
   addSubwayKiosk(-10.0, -159.2, 7.2, 13.6, Math.PI);
 
-  // Historic Wall St, Broad St, Broadway, Liberty St & Water St Cast-Iron Streetlamps (strictly on curb edges!)
+  // Historic Wall St, Broad St, Broadway, Liberty St, Central Park South & Fifth Ave Cast-Iron Streetlamps (strictly on curb edges!)
   const STREETLAMPS = [
     [-26, 20.4], [-48, 20.4], [14, 20.4], [35, 20.4], [64, 20.4], [95, 20.4], [122, 20.4],
     [-26, 39.8], [-48, 39.8], [24, 39.8], [56, 39.8], [88, 39.8], [120, 39.8],
@@ -1949,6 +1977,29 @@ function buildManhattanWorld() {
     [-86.8, -55], [-86.8, -120], [124.2, -55], [124.2, 55], [124.2, 135],
     [82, -103], [106, -103], [24, -103], [-24, -103]
   ];
+  // Step 117: Auto-populate NYC curbside streetlamps along Central Park South, Chambers, Fulton, Broadway, Church, Fifth Ave & CPW!
+  const addAutoLamp = (lx, lz) => {
+    if (!pointInPoly(lx, lz, MANHATTAN_POLY)) return;
+    if (intersectionBoxes.some(b => lx >= b.x0 && lx <= b.x1 && lz >= b.z0 && lz <= b.z1)) return;
+    if (TRAFFIC_SIGNALS.some(t => Math.hypot(t.x - lx, t.z - lz) < 5.0)) return;
+    if (STREETLAMPS.some(([ex, ez]) => Math.hypot(ex - lx, ez - lz) < 14.0)) return;
+    STREETLAMPS.push([lx, lz]);
+  };
+  for (let lx = -184; lx <= 176; lx += 30) {
+    addAutoLamp(lx, -345.2); // Central Park South (South Curb)
+    addAutoLamp(lx, -364.8); // Central Park South (Park Wall Curb)
+    addAutoLamp(lx, -296.2); // Chambers St
+    addAutoLamp(lx, -196.2); // Fulton St
+  }
+  for (let lz = -336; lz <= -180; lz += 34) {
+    addAutoLamp(-65.2, lz);  // Broadway East Curb
+    addAutoLamp(-133.8, lz); // Church St East Curb
+    addAutoLamp(124.2, lz);  // Fifth Ave / Water St West Curb
+  }
+  for (let lz = -608; lz <= -382; lz += 38) {
+    addAutoLamp(-197.2, lz); // Central Park West Curb
+    addAutoLamp(124.2, lz);  // Fifth Ave Museum Mile Curb
+  }
   for (const [lx, lz] of STREETLAMPS) {
     addCylinder(baseWorld, 'solid', lx, 0.45, lz, 0.26, 0.34, 0.9, 6, [0.13, 0.16, 0.16]);
     addCylinder(baseWorld, 'solid', lx, 3.6,  lz, 0.11, 0.19, 6.2, 6, [0.16, 0.20, 0.19]);
