@@ -5,6 +5,14 @@ For plain-English instructions on how to tweak any visual or gameplay setting ad
 
 ---
 
+## Step 108 — ConEd Substation Industrial Brick Hall & Steel-Truss Roof + Rust 6-Slot Quick-Equip Tactical Belt & 3D EMP Emitter (`?v=137`)
+- **What changed:**
+  - **ConEd Manhattan Powergrid Substation Overhaul (`js/world.js`):** Replaced the roofless flat-box yard with a full architectural industrial brick substation hall (`cafeBrick` walls, limestone parapet coping, steel I-beam pilasters, recessed louver vents, South entry steel gantry portal w/ clearance lights), an exposed **dark-steel roof truss structure + pitched galvanized roof + raised frosted-glass clerestory skylight monitor + hanging industrial high-bay pendant fixtures** in `exteriorShell` (visible in `Walk [FPS]` & `Exterior` Orbit, cleanly hidden in `Int Cutaway`!), safety pipe bollards around the finned step-down transformers, armored East Loot Room framing, and a physical **2N ATS / Online LiFePO₄ UPS Switchgear Bank** with live meters & red shunt-trip EPO mushroom button.
+  - **Rust-Style 6-Slot Quick-Equip Tactical Belt (`#equip-belt` in `index.html`, `styles.css`, `js/movement.js`, `js/main.js`):** Added an interactive `[1]`–`[6]` bottom tactical equipment belt (**`[1] 📱 AI iPad`**, **`[2] ⚡ EMP Pulse`**, **`[3] 💉 Medkit`**, **`[4] 💧 Water`**, **`[5] 🟣 Signal`**, **`[6] 🎣 Rod`**) that physically swaps your 1st-person 3D held item in `drawFPSViewmodel()` — including a **sculpted 3D Handheld Tactical EMP Pulse Emitter** (obsidian receiver, cyan charge strip, titanium barrel, twin copper-wound Tesla induction rings & glowing arc core), 3D medical syringe, canteen, purple smoke flare & fishing rod! Press **`1`–`6`** or click a slot to equip; **Left-Click (in FPS)**, press **`[F]`/`[H]`/`[U]`/`[X]`/`[Y]`**, or click the active slot to fire/use (`60 FPS / 4.5ms / 18.4k dynV` & `0` console errors verified live inside ConEd Hall!).
+- **Files touched:** `js/world.js`, `js/movement.js`, `js/main.js`, `index.html` (`?v=137`), `styles.css` (`?v=137`), `CHANGELOG.md`, `TODO.md`, `PROJECT_STATUS.md`.
+
+---
+
 ## Step 107 — Universal Default 3D Potted Plant Model (`addPottedPlant()`, `?v=136`)
 - **What changed:**
   - **Reusable Botanical Plant Builder (`addPottedPlant(group, cx, floorY, cz, opts)` in `js/graphics.js`):** Replaced every lumpy green-ellipsoid potted plant across the game with one universal, high-craftsmanship 3D botanical plant model featuring a grounded contact shadow, multi-tier sculpted urn/pot (`terracotta`, `limestone`, `obsidian`, `aluminum`, `designer`, `ceramic`), river-pebble dark potting soil, curved fissured-bark woody trunks & forked branches (`TEX.treeBark`), and crisp double-sided alpha-cutout leaf-sprig cards (`TEX.leafBranch`) with sunlit depth gradients across 5 botanical styles (`olive`, `fiddle`, `boxwood`, `palm`, and compact multi-ring `succulent` rosettes).

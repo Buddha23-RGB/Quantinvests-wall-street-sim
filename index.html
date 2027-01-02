@@ -15,7 +15,7 @@
   <meta name="twitter:title" content="Wall Street 3D — Open-Source 60 FPS WebGL1 Sandbox" />
   <meta name="twitter:description" content="Zero CDN. Zero build steps. 100% offline 60 FPS WebGL1 Lower Manhattan sandbox & interactive learning world." />
   <meta name="twitter:image" content="assets/social-preview.jpg" />
-  <link rel="stylesheet" href="styles.css?v=126" />
+  <link rel="stylesheet" href="styles.css?v=137" />
 </head>
 <body>
   <canvas id="gl"></canvas>
@@ -219,6 +219,28 @@
       <button class="jump-btn" data-spot="gapstowBridge" style="border-color:rgba(56,189,248,0.55); background:rgba(12,48,68,0.42);"><span style="color:#e0f2fe;">Gapstow Bridge &amp; Pond</span><span class="jump-tag" style="background:#38bdf8;color:#082f49;">POND</span></button>
       <button class="jump-btn" data-spot="boathouse" style="border-color:rgba(245,200,65,0.55); background:rgba(20,58,36,0.48);"><span style="color:#fef9c3;">Loeb Boathouse &amp; Rowboat</span><span class="jump-tag" style="background:#f5c841;color:#052e16;">ROW</span></button>
     </div>
+  </div>
+
+  <!-- Step 108: Rust-Style 6-Slot Interactive Quick-Equip Tactical Belt ([1]-[6] to Equip in 3D Hand, Left-Click or Hotkey to Use!) -->
+  <div id="equip-belt" aria-label="Tactical Quick-Equip Belt">
+    <button class="eq-slot active" data-eq="1" title="Equip AI Companion iPad [1] • Click again or [C] to open">
+      <span class="eq-num">1</span><span class="eq-ico">📱</span><span class="eq-lbl">AI iPad</span>
+    </button>
+    <button class="eq-slot" data-eq="2" title="Equip Handheld EMP Pulse Emitter [2] • Left-Click or [F] to fire EMP">
+      <span class="eq-num">2</span><span class="eq-ico">⚡</span><span class="eq-lbl">EMP Pulse</span>
+    </button>
+    <button class="eq-slot" data-eq="3" title="Equip Medical Syringe [3] • Left-Click or [H] to heal +40 HP">
+      <span class="eq-num">3</span><span class="eq-ico">💉</span><span class="eq-lbl">Medkit</span>
+    </button>
+    <button class="eq-slot" data-eq="4" title="Equip Tactical Water Canteen [4] • Left-Click or [U] to drink">
+      <span class="eq-num">4</span><span class="eq-ico">💧</span><span class="eq-lbl">Water</span>
+    </button>
+    <button class="eq-slot" data-eq="5" title="Equip Supply Signal Flare [5] • Left-Click or [X] to call Airdrop">
+      <span class="eq-num">5</span><span class="eq-ico">🟣</span><span class="eq-lbl">Signal</span>
+    </button>
+    <button class="eq-slot" data-eq="6" title="Equip Waterfront Fishing Rod [6] • Left-Click or [Y] to fish">
+      <span class="eq-num">6</span><span class="eq-ico">🎣</span><span class="eq-lbl">Rod</span>
+    </button>
   </div>
 
   <!-- Rust Keycard, Electronics & Component Hotbar (click any slot to open Briefcase [Tab]!) -->
@@ -1471,12 +1493,12 @@ out body; >; out skel qt;</textarea>
 
   <!-- Modular Zero-CDN Standalone 3D Game Scripts (works on file:// and http://) -->
   <script src="js/graphics.js?v=136"></script>
-  <script src="js/world.js?v=136"></script>
-  <script src="js/movement.js?v=135"></script>
+  <script src="js/world.js?v=137"></script>
+  <script src="js/movement.js?v=137"></script>
   <script src="js/curriculum.js?v=132"></script>
   <script src="js/story.js?v=136"></script>
   <script src="js/pipeline.js?v=68"></script>
   <script src="js/companion.js?v=83"></script>
-  <script src="js/main.js?v=134"></script>
+  <script src="js/main.js?v=137"></script>
 </body>
 </html>

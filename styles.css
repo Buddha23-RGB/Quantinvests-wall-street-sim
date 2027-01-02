@@ -115,6 +115,33 @@ canvas#gl { display: block; width: 100vw; height: 100vh; }
 .jump-tag { font-size: 9px; font-weight: 800; padding: 1px 4px; border-radius: 2px; text-transform: uppercase; }
 
 /* Rust Keycard & Component Hotbar (clickable — opens Wall St Briefcase [Tab]!) */
+#equip-belt {
+  position: fixed; bottom: 44px; left: 50%; transform: translateX(-50%);
+  display: flex; gap: 5px; z-index: 21; pointer-events: none;
+}
+.eq-slot {
+  position: relative; min-width: 78px; height: 42px; padding: 4px 8px;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px;
+  background: rgba(11,15,22,0.88); border: 1.5px solid rgba(148,163,184,0.28); border-radius: 6px;
+  color: #cbd5e1; font-family: inherit; cursor: pointer; pointer-events: auto;
+  transition: transform 0.1s, border-color 0.12s, background 0.12s, box-shadow 0.14s;
+}
+.eq-slot:hover { transform: translateY(-2px); border-color: #f5c841; color: #fff; }
+.eq-slot.active {
+  background: rgba(8,42,60,0.94); border-color: #00f2fe; color: #ecfeff;
+  box-shadow: 0 0 12px rgba(0,242,254,0.38), inset 0 0 8px rgba(0,242,254,0.18);
+  transform: translateY(-2px);
+}
+.eq-slot[data-eq="2"].active {
+  background: rgba(6,52,72,0.95); border-color: #38bdf8;
+  box-shadow: 0 0 14px rgba(56,189,248,0.52), inset 0 0 10px rgba(0,242,254,0.26);
+}
+.eq-num {
+  position: absolute; top: 2px; left: 5px; font-family: monospace; font-size: 9px; font-weight: 900;
+  color: #f5c841; line-height: 1;
+}
+.eq-ico { font-size: 14px; line-height: 1.05; }
+.eq-lbl { font-size: 8.5px; font-weight: 800; letter-spacing: 0.4px; text-transform: uppercase; line-height: 1; }
 #inv-strip {
   position: fixed; bottom: 10px; left: 50%; transform: translateX(-50%);
   display: flex; gap: 4px; z-index: 20; pointer-events: none; flex-wrap: nowrap; justify-content: center;
@@ -139,8 +166,9 @@ canvas#gl { display: block; width: 100vw; height: 100vh; }
 /* Crosshair & Interact Prompt */
 #crosshair { display: none; position: fixed; top: 50%; left: 50%; transform: translate(-50%,-50%); width: 6px; height: 6px; border-radius: 50%; background: rgba(255,255,255,0.88); box-shadow: 0 0 4px #000; pointer-events: none; z-index: 15; }
 #interact-prompt { display: none; position: fixed; top: 55%; left: 50%; transform: translateX(-50%); padding: 7px 14px; font-size: 12px; font-weight: 800; letter-spacing: 0.7px; text-transform: uppercase; pointer-events: none; z-index: 22; border-left: 3px solid #ffc83d; }
-#toast { position: fixed; bottom: 60px; left: 50%; transform: translateX(-50%); padding: 8px 16px; font-size: 12px; font-weight: 800; border-left: 4px solid #00e676; background: rgba(9, 14, 22, 0.96); box-shadow: 0 8px 28px rgba(0,0,0,0.65); opacity: 0; transition: opacity 0.22s, bottom 0.18s; pointer-events: none; z-index: 120; text-align: center; max-width: min(640px, 92vw); }
+#toast { position: fixed; bottom: 96px; left: 50%; transform: translateX(-50%); padding: 8px 16px; font-size: 12px; font-weight: 800; border-left: 4px solid #00e676; background: rgba(9, 14, 22, 0.96); box-shadow: 0 8px 28px rgba(0,0,0,0.65); opacity: 0; transition: opacity 0.22s, bottom 0.18s; pointer-events: none; z-index: 120; text-align: center; max-width: min(640px, 92vw); }
 body.driving #toast { bottom: 172px; }
+body.driving #equip-belt { display: none; }
 
 /* Live Drivable Vehicle Digital Dashboard HUD */
 #drive-hud {

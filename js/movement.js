@@ -1054,12 +1054,22 @@ window.addEventListener('mouseup', () => {
   // Click directly on a hovered 3D Personal AI Hardware part inside HQ to open its Tier Lab!
   if (dragging && dragMoved < 6 && camMode === 'fps' && !isModalOpen() && typeof QuantHQSystem !== 'undefined' && QuantHQSystem.inspectedPart) {
     if ((dragBtn === 0 && document.pointerLockElement === glCanvas) || dragBtn === 2) {
-      QuantHQSystem.tab = 'hw';
-      if (QuantHQSystem.inspectedPart.part) QuantHQSystem.hwTierFilter = QuantHQSystem.inspectedPart.part.tier;
-      if (typeof toggleHQModal === 'function') toggleHQModal(true);
+      if (QuantHQSystem.inspectedPart.facility) {
+        if (typeof doInteract === 'function') doInteract();
+      } else {
+        QuantHQSystem.tab = 'hw';
+        if (QuantHQSystem.inspectedPart.part) QuantHQSystem.hwTierFilter = QuantHQSystem.inspectedPart.part.tier;
+        if (typeof toggleHQModal === 'function') toggleHQModal(true);
+      }
       dragging = false;
       return;
     }
+  }
+  // Step 108: Left-click while pointer-locked in Walk [FPS] fires / uses your equipped Tactical Belt item ([2] EMP, [3] Medkit, [4] Water, [5] Signal, [6] Rod)!
+  if (dragging && dragBtn === 0 && dragMoved < 6 && camMode === 'fps' && !isModalOpen() && document.pointerLockElement === glCanvas && (player.equippedSlot || 1) !== 1 && typeof useEquippedBeltItem === 'function') {
+    useEquippedBeltItem();
+    dragging = false;
+    return;
   }
   // Quick left-click on the 3D viewport in Walk [FPS] automatically engages Rust 360° Mouse Look!
   if (dragging && dragBtn === 0 && dragMoved < 6 && camMode === 'fps' && RUST_MOVE.clickToLock && !isModalOpen() && document.pointerLockElement !== glCanvas && glCanvas.requestPointerLock) {

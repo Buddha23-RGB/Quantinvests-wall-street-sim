@@ -5,14 +5,16 @@ See [PROJECT_STATUS.md](PROJECT_STATUS.md) for current health & resume notes, [C
 
 ---
 
-## Next Up / Resume Queue (`Steps 108+`)
+## Next Up / Resume Queue (`Steps 109+`)
 
-- [ ] **Git Push `main` → `origin/main` & Upload GitHub Social Preview**: Run `git push origin main` to publish Steps 89–107 + refreshed cinema trailers + `assets/social-preview.jpg`, then upload `assets/social-preview.jpg` under GitHub → Settings → General → Social preview.
-- [ ] **Step 108 — Live 4F PDU / Breaker Load Stress Event & Interactive EPO Reset (`js/story.js`, `js/main.js`)**: Trigger optional AI training surge events on 4F QIIQ where imbalanced rack load tests the 80% breaker margin & lets players flip the red EPO / ATS reset switch or rebalance racks in `[Q]` for bonus `QIIQ` yield!
+- [ ] **Git Push `main` → `origin/main` & Upload GitHub Social Preview**: Run `git push origin main` to publish Steps 89–108 + refreshed cinema trailers + `assets/social-preview.jpg`, then upload `assets/social-preview.jpg` under GitHub → Settings → General → Social preview.
+- [ ] **Step 109 — Live 4F PDU / Breaker Load Stress Event & Interactive EPO Reset (`js/story.js`, `js/main.js`)**: Trigger optional AI training surge events on 4F QIIQ where imbalanced rack load tests the 80% breaker margin & lets players flip the red EPO / ATS reset switch or rebalance racks in `[Q]` for bonus `QIIQ` yield!
 
 ---
 
-## Completed Recent Milestones (`Steps 97–107`, `?v=136`)
+## Completed Recent Milestones (`Steps 97–108`, `?v=137`)
+
+- [x] **Step 108 — ConEd Substation Architectural Brick Hall & Steel-Truss Roof + Rust 6-Slot Quick-Equip Tactical Belt & 3D EMP Emitter (`?v=137`, `60 FPS / 4.5ms / 18.4k dynV`, `0` console errors)**: Rebuilt ConEd Powergrid Substation into an industrial brick hall with exposed steel roof trusses, pitched galvanized roof, frosted-glass clerestory skylight monitor, hanging high-bay lamps (`exteriorShell`), safety bollards, and sculpted 2N ATS/UPS switchgear + red EPO switch; added the interactive **`[1]`–`[6]` Quick-Equip Tactical Belt (`#equip-belt`)** with 6 live 3D handheld viewmodels (AI iPad, **Sculpted 3D EMP Pulse Emitter**, Medical Syringe, Water Canteen, Supply Signal Flare & Fishing Rod) fired via Left-Click, hotkey, or clicking the active slot!
 
 - [x] **Step 107 — Universal Default 3D Potted Plant Model (`addPottedPlant()`, `js/graphics.js`, `js/world.js`, `js/story.js`, `?v=136`, `0` console errors)**: Replaced every ellipsoid-blob potted plant across all 9 locations (Café Bellini olive urns, 40 Broad St boxwoods, Apt 4B fiddle-leaf tree, NYSE Lobby palms, QuantHQ 1F corner ficus & 1F/3F cubicle desk succulent rosettes, Fulton Oculus planters & HQ Interior Designer `planter`) with a single reusable alpha-cutout botanical 3D plant model (`TEX.treeBark` forked trunks + `TEX.leafBranch` crossed leaf sprigs + river-pebble soil urns; `0 dynV` added, verified live at Café Bellini & QuantHQ!).
 

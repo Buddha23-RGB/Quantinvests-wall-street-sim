@@ -53,16 +53,34 @@ document.addEventListener('keydown', e => {
     if (e.code === 'Space' || e.code === 'Enter') { e.preventDefault(); SafeLockSystem.testTumbler(); return; }
   }
   if (isModalOpen()) return;
-  if (e.code === 'KeyF') { player.actionKick = 1.0; NPCSystem.fireEMP(); return; }
+  // Step 108: Rust-Style 6-Slot Quick-Equip Tactical Belt ([1]-[6]!)
+  if (e.code >= 'Digit1' && e.code <= 'Digit6') {
+    const slot = parseInt(e.code.charAt(5), 10);
+    if (typeof equipBeltSlot === 'function') equipBeltSlot(slot);
+    return;
+  }
+  if (e.code === 'KeyF') {
+    if (typeof equipBeltSlot === 'function') equipBeltSlot(2, true);
+    player.actionKick = 1.0; NPCSystem.fireEMP(); return;
+  }
   if (e.code === 'KeyH') {
     if (typeof DriveSystem !== 'undefined' && DriveSystem.activeCar) { DriveSystem.honk(); return; }
+    if (typeof equipBeltSlot === 'function') equipBeltSlot(3, true);
     player.actionKick = 0.85; NPCSystem.useMedkit(); return;
   }
   if (e.code === 'KeyL') { e.preventDefault(); togglePointerLock(); return; }
   if (e.code === 'KeyV') { e.preventDefault(); toggleBodyView(); return; }
   if (e.code === 'KeyN') { e.preventDefault(); MarketEventSystem.triggerNext(); return; }
-  if (e.code === 'KeyX') { e.preventDefault(); if (typeof WorldEventSystem !== 'undefined') WorldEventSystem.throwSupplySignal(); return; }
-  if (e.code === 'KeyU') { e.preventDefault(); if (typeof SurvivalSystem !== 'undefined') SurvivalSystem.drinkWater(); return; }
+  if (e.code === 'KeyX') {
+    if (typeof equipBeltSlot === 'function') equipBeltSlot(5, true);
+    player.actionKick = 0.9;
+    if (typeof WorldEventSystem !== 'undefined') WorldEventSystem.throwSupplySignal(); return;
+  }
+  if (e.code === 'KeyU') {
+    if (typeof equipBeltSlot === 'function') equipBeltSlot(4, true);
+    player.actionKick = 0.7;
+    if (typeof SurvivalSystem !== 'undefined') SurvivalSystem.drinkWater(); return;
+  }
   if (e.code === 'KeyK') { e.preventDefault(); if (typeof SurvivalSystem !== 'undefined') SurvivalSystem.cycleGear(); return; }
   if (e.code === 'KeyR') { e.preventDefault(); if (typeof DriveSystem !== 'undefined') DriveSystem.refuel(); return; }
   if (e.code === 'KeyY') { e.preventDefault(); if (typeof FishingSystem !== 'undefined') FishingSystem.toggle(); return; }
@@ -1115,29 +1133,64 @@ function drawFPSViewmodel(camPos, activeYaw, pitch, timeSec, ms) {
   addLimbSegment(vmG, 'solid', rWatch, rWrist, 0.052, 0.051, 7, [0.14, 0.68, 0.78], 0.52);
   drawGlovedHand(rxOff - 0.01, ryOff + 0.01, rzOff + 0.05, 1, 0.85);
 
-  // Step 70 (Nano Banana Anti-Cartoon): Ruggedized Matte-Obsidian Tactical AI Tablet Chassis + Corner Bumpers (zero blinding cyan bezel!)
-  const cardCol = ms.inv.red ? [0.88, 0.22, 0.18] : ms.inv.blue ? [0.22, 0.58, 0.88] : ms.inv.green ? [0.22, 0.78, 0.38] : null;
+  // Step 108: Render Currently Equipped Tactical Belt Item in 3D Right Hand ([1] AI iPad, [2] EMP Emitter, [3] Medkit, [4] Water, [5] Supply Signal, [6] Fishing Rod!)
+  const eqSlot = player.equippedSlot || 1;
   const padX = rxOff - 0.015, padY = ryOff + 0.095, padZ = rzOff + 0.23;
-  // Heavy anodized dark-graphite armor shell + brushed gunmetal inner frame + 4 corner shock bumpers
-  addCamBox(padX, padY, padZ, 0.172, 0.204, 0.018, [0.09, 0.11, 0.14]);
-  addCamBox(padX, padY, padZ - 0.006, 0.162, 0.192, 0.006, [0.18, 0.22, 0.27]);
-  for (const bx of [-0.084, 0.084]) for (const by of [-0.099, 0.099]) {
-    addCamBox(padX + bx, padY + by, padZ - 0.002, 0.018, 0.018, 0.022, [0.14, 0.17, 0.21]);
-  }
-  // Subtle top-right NVDA GPU Link status LED on rugged tablet bezel
-  addCamBox(padX + 0.058, padY + 0.089, padZ - 0.0115, 0.022, 0.007, 0.004, ms.inv.gpu > 0 ? [0.12, 0.82, 0.46] : [0.56, 0.34, 0.82], 0.82);
-  // If holding a Security Keycard, clip it visibly on the upper-left corner of the tablet!
-  if (cardCol) {
-    addCamBox(padX - 0.064, padY + 0.100, padZ + 0.004, 0.066, 0.044, 0.010, [0.08, 0.10, 0.14]);
-    addCamBox(padX - 0.064, padY + 0.100, padZ - 0.002, 0.055, 0.032, 0.006, cardCol, 0.72);
-  }
-
-  // Live Textured iPad Glass Display Quad facing the player (TEX.ipadScreen: Restrained Tactical HUD Glass!)
   const scr = [];
-  {
+  if (eqSlot === 1) {
+    // [1] Ruggedized Matte-Obsidian Tactical AI Tablet Chassis + Corner Bumpers + Live TEX.ipadScreen
+    const cardCol = ms.inv.red ? [0.88, 0.22, 0.18] : ms.inv.blue ? [0.22, 0.58, 0.88] : ms.inv.green ? [0.22, 0.78, 0.38] : null;
+    addCamBox(padX, padY, padZ, 0.172, 0.204, 0.018, [0.09, 0.11, 0.14]);
+    addCamBox(padX, padY, padZ - 0.006, 0.162, 0.192, 0.006, [0.18, 0.22, 0.27]);
+    for (const bx of [-0.084, 0.084]) for (const by of [-0.099, 0.099]) {
+      addCamBox(padX + bx, padY + by, padZ - 0.002, 0.018, 0.018, 0.022, [0.14, 0.17, 0.21]);
+    }
+    addCamBox(padX + 0.058, padY + 0.089, padZ - 0.0115, 0.022, 0.007, 0.004, ms.inv.gpu > 0 ? [0.12, 0.82, 0.46] : [0.56, 0.34, 0.82], 0.82);
+    if (cardCol) {
+      addCamBox(padX - 0.064, padY + 0.100, padZ + 0.004, 0.066, 0.044, 0.010, [0.08, 0.10, 0.14]);
+      addCamBox(padX - 0.064, padY + 0.100, padZ - 0.002, 0.055, 0.032, 0.006, cardCol, 0.72);
+    }
     const sw = 0.144 * 0.5, sh = 0.172 * 0.5, sz = padZ - 0.011;
     const ptS = (lx, ly) => camPt(padX + lx, padY + ly, sz);
     pushQ(scr, ptS(-sw, -sh), ptS(sw, -sh), ptS(sw, sh), ptS(-sw, sh), [-fx, -fy, -fz], [0, 0], [1, 0], [1, 1], [0, 1], [0.94, 0.97, 1.0], 0.76);
+  } else if (eqSlot === 2) {
+    // [2] Sculpted Handheld 3D Tactical EMP Pulse Emitter (Obsidian Grip, Titanium Barrel, Copper-Wound Tesla Rings & Glowing Cyan Arc Core!)
+    const empPulse = 0.75 + 0.25 * Math.sin(timeSec * 9.0) + (NPCSystem.empFlash > 0 ? 0.6 : 0);
+    const gripTop = camPt(padX - 0.01, padY + 0.01, padZ - 0.02);
+    const gripBot = camPt(padX - 0.01, padY - 0.09, padZ - 0.05);
+    const barBack = camPt(padX - 0.01, padY + 0.04, padZ - 0.04);
+    const barMid  = camPt(padX - 0.01, padY + 0.05, padZ + 0.11);
+    const barTip  = camPt(padX - 0.01, padY + 0.055, padZ + 0.23);
+    addLimbSegment(vmG, 'solid', gripBot, gripTop, 0.024, 0.028, 7, [0.12, 0.14, 0.18]);       // Ergonomic pistol grip
+    addCamBox(padX - 0.01, padY + 0.04, padZ + 0.03, 0.068, 0.066, 0.14, [0.14, 0.17, 0.22]);  // Capacitor receiver housing
+    addCamBox(padX - 0.01, padY + 0.076, padZ + 0.02, 0.036, 0.012, 0.10, [0.00, 0.95, 1.00], empPulse); // Top charge strip
+    addLimbSegment(vmG, 'solid', barBack, barTip, 0.024, 0.018, 8, [0.36, 0.40, 0.46]);        // Brushed titanium emitter barrel
+    // Twin copper-wound Tesla induction collars + glowing electric-cyan discharge core!
+    addLimbSegment(vmG, 'solid', camPt(padX - 0.01, padY + 0.05, padZ + 0.10), camPt(padX - 0.01, padY + 0.052, padZ + 0.13), 0.036, 0.036, 8, [0.84, 0.50, 0.22]);
+    addLimbSegment(vmG, 'solid', camPt(padX - 0.01, padY + 0.053, padZ + 0.16), camPt(padX - 0.01, padY + 0.055, padZ + 0.19), 0.034, 0.034, 8, [0.84, 0.50, 0.22]);
+    addEllipsoid(vmG, 'solid', barTip[0], barTip[1], barTip[2], 0.030, 0.030, 0.030, activeYaw, [0.00, 0.96, 1.00], Math.min(1.0, empPulse), 7, 5);
+  } else if (eqSlot === 3) {
+    // [3] 3D Rust Medical Syringe (Glass Cylinder, Glowing Emerald Serum, Chrome Plunger & Needle!)
+    const sBot = camPt(padX, padY - 0.05, padZ - 0.02), sTop = camPt(padX, padY + 0.11, padZ + 0.05);
+    const sTip = camPt(padX, padY + 0.18, padZ + 0.08);
+    addLimbSegment(vmG, 'solid', sBot, sTop, 0.026, 0.026, 8, [0.76, 0.84, 0.86]);
+    addLimbSegment(vmG, 'solid', camPt(padX, padY - 0.02, padZ - 0.01), camPt(padX, padY + 0.08, padZ + 0.035), 0.021, 0.021, 8, [0.16, 0.95, 0.46], 0.72);
+    addLimbSegment(vmG, 'solid', sTop, sTip, 0.008, 0.003, 5, [0.84, 0.88, 0.92]);
+    addCamBox(padX, padY - 0.06, padZ - 0.03, 0.052, 0.014, 0.032, [0.88, 0.20, 0.18]);
+  } else if (eqSlot === 4) {
+    // [4] 3D Tactical Water Canteen Bottle
+    addLimbSegment(vmG, 'solid', camPt(padX, padY - 0.07, padZ), camPt(padX, padY + 0.08, padZ + 0.02), 0.044, 0.042, 8, [0.14, 0.48, 0.78]);
+    addLimbSegment(vmG, 'solid', camPt(padX, padY + 0.08, padZ + 0.02), camPt(padX, padY + 0.12, padZ + 0.025), 0.022, 0.022, 8, [0.12, 0.14, 0.18]);
+  } else if (eqSlot === 5) {
+    // [5] 3D Purple Smoke Supply Signal Flare Canister
+    addLimbSegment(vmG, 'solid', camPt(padX, padY - 0.06, padZ), camPt(padX, padY + 0.09, padZ + 0.02), 0.034, 0.034, 8, [0.24, 0.30, 0.22]);
+    addLimbSegment(vmG, 'solid', camPt(padX, padY + 0.03, padZ + 0.01), camPt(padX, padY + 0.08, padZ + 0.02), 0.037, 0.037, 8, [0.76, 0.24, 0.98], 0.85);
+    addCamBox(padX, padY + 0.105, padZ + 0.025, 0.032, 0.024, 0.032, [0.76, 0.78, 0.82]);
+  } else if (eqSlot === 6) {
+    // [6] 3D Waterfront Fishing Rod (Cork Grip, Brass Reel & Tapered Graphite Pole!)
+    addLimbSegment(vmG, 'solid', camPt(padX, padY - 0.07, padZ - 0.04), camPt(padX, padY + 0.04, padZ + 0.06), 0.018, 0.016, 6, [0.64, 0.46, 0.26]);
+    addLimbSegment(vmG, 'solid', camPt(padX, padY + 0.04, padZ + 0.06), camPt(padX - 0.06, padY + 0.34, padZ + 0.56), 0.012, 0.004, 5, [0.16, 0.18, 0.22]);
+    addEllipsoid(vmG, 'solid', ...camPt(padX, padY - 0.02, padZ + 0.05), 0.026, 0.026, 0.020, activeYaw, [0.84, 0.68, 0.28], 0, 6, 4);
   }
 
   if (vm.length) {
@@ -3089,6 +3142,44 @@ const plBtn = document.getElementById('btn-pipeline');
 if (plBtn) plBtn.onclick = () => togglePipelineModal(true);
 const qiiqBtn = document.getElementById('btn-qiiq');
 if (qiiqBtn) qiiqBtn.onclick = () => toggleQIIQModal(true);
+
+// Step 108: Rust-Style 6-Slot Quick-Equip Tactical Belt Controller ([1]-[6]!)
+const EQUIP_BELT_NAMES = {
+  1: '📱 AI Companion iPad ([C] to open)',
+  2: '⚡ Handheld EMP Pulse Emitter (Left-Click or [F] to fire within 18m of Scientist!)',
+  3: '💉 Medical Syringe (Left-Click or [H] to heal +40 HP)',
+  4: '💧 Tactical Water Canteen (Left-Click or [U] to drink)',
+  5: '🟣 Supply Signal Flare (Left-Click or [X] to call C-130 Airdrop)',
+  6: '🎣 Waterfront Fishing Rod (Left-Click or [Y] at harbor to fish)'
+};
+function equipBeltSlot(slot, silent = false) {
+  const n = Math.max(1, Math.min(6, slot | 0));
+  player.equippedSlot = n;
+  document.querySelectorAll('#equip-belt .eq-slot').forEach(el => {
+    el.classList.toggle('active', parseInt(el.dataset.eq, 10) === n);
+  });
+  if (!silent) {
+    if (typeof SoundFX !== 'undefined' && SoundFX.uiClick) SoundFX.uiClick();
+    showToast(`EQUIPPED [${n}]: ${EQUIP_BELT_NAMES[n] || ''}`);
+  }
+}
+function useEquippedBeltItem() {
+  const n = player.equippedSlot || 1;
+  if (n === 1) { if (typeof CompanionSystem !== 'undefined') CompanionSystem.toggle(); return; }
+  if (n === 2) { player.actionKick = 1.0; NPCSystem.fireEMP(); return; }
+  if (n === 3) { player.actionKick = 0.85; NPCSystem.useMedkit(); return; }
+  if (n === 4) { player.actionKick = 0.70; if (typeof SurvivalSystem !== 'undefined') SurvivalSystem.drinkWater(); return; }
+  if (n === 5) { player.actionKick = 0.90; if (typeof WorldEventSystem !== 'undefined') WorldEventSystem.throwSupplySignal(); return; }
+  if (n === 6) { if (typeof FishingSystem !== 'undefined') FishingSystem.toggle(true); return; }
+}
+document.querySelectorAll('#equip-belt .eq-slot').forEach(btn => {
+  btn.onclick = () => {
+    const slot = parseInt(btn.dataset.eq, 10);
+    if ((player.equippedSlot || 1) === slot) useEquippedBeltItem();
+    else equipBeltSlot(slot, false);
+  };
+});
+equipBeltSlot(1, true);
 const restoredSave = SaveSystem.load();
 setMode(camMode);
 MonumentSystem.syncUI();

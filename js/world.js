@@ -4001,17 +4001,71 @@ function buildManhattanWorld() {
     floorZones.push({ minX: hx - 5.6, maxX: hx + 5.6, minZ: hz - 5.6, maxZ: hz + 5.6, y0: 0.34, y1: 0.34, axis: null });
   }
 
-  // --- CONED MANHATTAN POWERGRID SUBSTATION (X=78, Z=4, Y=0.24 — 2026 Rust Heavy-Fuse Island Powergrid!) ---
+  // --- CONED MANHATTAN POWERGRID SUBSTATION HALL (X=78, Z=4, Y=0.24 — Step 108 Architectural Brick Hall, Steel-Truss Roof w/ Clerestory Skylight & 2N ATS/UPS Switchgear!) ---
   {
     const sx = 78.0, sz = 4.0, sy = 0.24;
-    const brickD = [0.46, 0.26, 0.22], steel = [0.24, 0.28, 0.32], copper = [0.84, 0.50, 0.22], hazard = [0.95, 0.72, 0.14];
-    // Concrete substation apron slab + perimeter industrial walls (open South entry facing Wall St!)
-    addBox(baseWorld, 'solid', sx, sy + 0.06, sz, 22.0, 0.12, 26.0, [0.34, 0.36, 0.38]);
-    addBox(baseWorld, 'solid', sx, sy + 2.4, sz - 12.8, 22.0, 4.8, 0.6, brickD, { collide: true }); // North wall
-    addBox(baseWorld, 'solid', sx - 10.8, sy + 2.4, sz, 0.6, 4.8, 26.0, brickD, { collide: true }); // West wall
-    addBox(baseWorld, 'solid', sx + 10.8, sy + 2.4, sz, 0.6, 4.8, 26.0, brickD, { collide: true }); // East wall
-    addBox(baseWorld, 'solid', sx - 6.8, sy + 2.4, sz + 12.8, 8.0, 4.8, 0.6, brickD, { collide: true }); // SW wall
-    addBox(baseWorld, 'solid', sx + 6.8, sy + 2.4, sz + 12.8, 8.0, 4.8, 0.6, brickD, { collide: true }); // SE wall
+    const brickTint = [0.76, 0.58, 0.52], stoneTrim = [0.68, 0.66, 0.62], steel = [0.22, 0.26, 0.30];
+    const steelDark = [0.13, 0.16, 0.20], galvRoof = [0.46, 0.50, 0.54], copper = [0.84, 0.50, 0.22], hazard = [0.92, 0.68, 0.14];
+    const wallH = 6.2;
+
+    // Concrete substation apron slab w/ dark expansion joints & perimeter masonry brick walls (wide 6.0m open South gantry portal!)
+    addBox(baseWorld, 'solid', sx, sy + 0.06, sz, 22.2, 0.12, 26.2, [0.34, 0.36, 0.38]);
+    addBox(baseWorld, 'cafeBrick', sx, sy + wallH * 0.5, sz - 12.8, 22.0, wallH, 0.65, brickTint, { collide: true, uvTile: 5 }); // North brick wall
+    addBox(baseWorld, 'cafeBrick', sx - 10.8, sy + wallH * 0.5, sz, 0.65, wallH, 26.0, brickTint, { collide: true, uvTile: 6 }); // West brick wall
+    addBox(baseWorld, 'cafeBrick', sx + 10.8, sy + wallH * 0.5, sz, 0.65, wallH, 26.0, brickTint, { collide: true, uvTile: 6 }); // East brick wall
+    addBox(baseWorld, 'cafeBrick', sx - 7.0, sy + wallH * 0.5, sz + 12.8, 8.0, wallH, 0.65, brickTint, { collide: true, uvTile: 3 }); // SW brick wall
+    addBox(baseWorld, 'cafeBrick', sx + 7.0, sy + wallH * 0.5, sz + 12.8, 8.0, wallH, 0.65, brickTint, { collide: true, uvTile: 3 }); // SE brick wall
+    // South Entry Industrial Gantry Header Lintel (clears 4.3m tall entry!) + Safety-Striped Clearance Beam & Entrance Floodlights
+    addBox(baseWorld, 'cafeBrick', sx, sy + 5.25, sz + 12.8, 6.4, 1.9, 0.70, brickTint, { uvTile: 2 });
+    addBox(baseWorld, 'solid',     sx, sy + 4.30, sz + 13.12, 6.2, 0.24, 0.16, hazard);
+    addBox(baseWorld, 'solid',     sx, sy + 4.72, sz + 13.18, 5.6, 0.54, 0.10, steelDark);
+    addBox(baseWorld, 'solid',     sx, sy + 4.72, sz + 13.24, 5.2, 0.08, 0.04, [0.00, 0.94, 1.00], { emissive: 0.95 });
+    for (const lx of [sx - 2.4, sx + 2.4]) {
+      addBox(baseWorld, 'solid', lx, sy + 4.95, sz + 13.25, 0.36, 0.22, 0.26, steelDark);
+      addEllipsoid(baseWorld, 'solid', lx, sy + 4.82, sz + 13.30, 0.14, 0.10, 0.12, 0, [1.0, 0.90, 0.60], 0.98, 6, 4);
+    }
+    // Limestone parapet coping & architectural steel structural wall pilasters + recessed ventilation louvers
+    addBox(baseWorld, 'marble', sx, sy + wallH + 0.12, sz - 12.8, 22.4, 0.24, 0.85, stoneTrim);
+    addBox(baseWorld, 'marble', sx - 10.8, sy + wallH + 0.12, sz, 0.85, 0.24, 26.4, stoneTrim);
+    addBox(baseWorld, 'marble', sx + 10.8, sy + wallH + 0.12, sz, 0.85, 0.24, 26.4, stoneTrim);
+    addBox(baseWorld, 'marble', sx, sy + wallH + 0.12, sz + 12.8, 22.4, 0.24, 0.85, stoneTrim);
+    for (let pz = sz - 10.0; pz <= sz + 10.0; pz += 5.0) {
+      addBox(baseWorld, 'solid', sx - 10.42, sy + wallH * 0.5, pz, 0.28, wallH, 0.34, steelDark);
+      addBox(baseWorld, 'solid', sx + 10.42, sy + wallH * 0.5, pz, 0.28, wallH, 0.34, steelDark);
+      // Recessed industrial exhaust louver frames along West/East upper walls
+      if (Math.abs(pz - sz) <= 6.0) {
+        addBox(baseWorld, 'solid', sx - 11.14, sy + 4.2, pz, 0.10, 1.35, 2.2, steelDark);
+        addBox(baseWorld, 'solid', sx + 11.14, sy + 4.2, pz, 0.10, 1.35, 2.2, steelDark);
+      }
+    }
+
+    // FULL INDUSTRIAL STEEL-TRUSS SUBSTATION ROOF & FROSTED CLERESTORY SKYLIGHT MONITOR (exteriorShell -> hidden cleanly in Int Cutaway!)
+    for (let tz = sz - 10.0; tz <= sz + 10.0; tz += 5.0) {
+      // Exposed riveted horizontal steel roof truss lower chord + pitched rafters + vertical king-post & diagonal web struts!
+      addBox(exteriorShell, 'solid', sx, sy + wallH - 0.18, tz, 21.4, 0.24, 0.22, steelDark, { bottomFace: true });
+      addLimbSegment(exteriorShell, 'solid', [sx - 10.6, sy + wallH - 0.10, tz], [sx, sy + wallH + 1.55, tz], 0.14, 0.14, 6, steelDark);
+      addLimbSegment(exteriorShell, 'solid', [sx + 10.6, sy + wallH - 0.10, tz], [sx, sy + wallH + 1.55, tz], 0.14, 0.14, 6, steelDark);
+      addLimbSegment(exteriorShell, 'solid', [sx, sy + wallH - 0.15, tz], [sx, sy + wallH + 1.50, tz], 0.10, 0.10, 5, steel);
+      for (const sgn of [-1, 1]) {
+        addLimbSegment(exteriorShell, 'solid', [sx + sgn * 5.2, sy + wallH - 0.12, tz], [sx + sgn * 5.2, sy + wallH + 0.72, tz], 0.08, 0.08, 5, steel);
+        addLimbSegment(exteriorShell, 'solid', [sx + sgn * 5.2, sy + wallH - 0.12, tz], [sx, sy + wallH + 1.48, tz], 0.07, 0.07, 5, steel);
+      }
+      // Hanging warm industrial high-bay pendant fixtures along the truss centerline!
+      if (tz >= sz - 6 && tz <= sz + 6) {
+        for (const lx of [sx - 4.2, sx + 4.2]) {
+          addCylinder(exteriorShell, 'solid', lx, sy + wallH - 0.55, tz, 0.03, 0.03, 0.55, 5, steelDark);
+          addCylinder(exteriorShell, 'solid', lx, sy + wallH - 0.90, tz, 0.16, 0.36, 0.24, 8, steel);
+          addEllipsoid(exteriorShell, 'solid', lx, sy + wallH - 1.02, tz, 0.22, 0.08, 0.22, 0, [1.0, 0.92, 0.72], 0.95, 7, 4);
+        }
+      }
+    }
+    // Pitched Corrugated Galvanized Steel Roof Slabs (West & East wings flanking central Frosted Clerestory Skylight Monitor!)
+    addBox(exteriorShell, 'solid', sx - 6.8, sy + wallH + 0.55, sz, 9.2, 0.22, 26.6, galvRoof, { bottomFace: true });
+    addBox(exteriorShell, 'solid', sx + 6.8, sy + wallH + 0.55, sz, 9.2, 0.22, 26.6, galvRoof, { bottomFace: true });
+    // Raised Clerestory Glass Skylight Monitor running the full ridge length (lets golden light flood the transformers!)
+    addBox(exteriorShell, 'porticoGlass', sx - 2.35, sy + wallH + 1.18, sz, 0.10, 1.10, 24.4, [0.76, 0.90, 0.98]);
+    addBox(exteriorShell, 'porticoGlass', sx + 2.35, sy + wallH + 1.18, sz, 0.10, 1.10, 24.4, [0.76, 0.90, 0.98]);
+    addBox(exteriorShell, 'solid', sx, sy + wallH + 1.76, sz, 5.2, 0.18, 25.0, steelDark, { bottomFace: true });
     // Twin Detailed High-Voltage Step-Down Transformers (Radiator Cooling Fins, Conservator Oil Tanks & Ribbed Porcelain Bushings!)
     for (const tz of [-5.5, 4.5]) {
       addBox(baseWorld, 'solid', 71.2, sy + 0.16, tz, 4.6, 0.22, 5.6, [0.46, 0.48, 0.50]); // Concrete oil containment plinth
@@ -4024,7 +4078,7 @@ function buildManhattanWorld() {
       }
       // Overhead cylindrical expansion conservator tank on angled brackets
       addLimbSegment(baseWorld, 'solid', [72.2, sy + 4.32, tz - 1.4], [72.2, sy + 4.32, tz + 1.4], 0.46, 0.46, 10, [0.30, 0.34, 0.38]);
-      for (const sz of [-0.95, 0.95]) addLimbSegment(baseWorld, 'solid', [71.8, sy + 3.68, tz + sz], [72.2, sy + 4.02, tz + sz], 0.06, 0.06, 5, steel);
+      for (const szB of [-0.95, 0.95]) addLimbSegment(baseWorld, 'solid', [71.8, sy + 3.68, tz + szB], [72.2, sy + 4.02, tz + szB], 0.06, 0.06, 5, steel);
       // 3 Ribbed Porcelain High-Voltage Insulator Stacks w/ Ceramic Skirts & Brass Terminals
       for (const iz of [-1.4, 0, 1.4]) {
         addCylinder(baseWorld, 'solid', 71.0, sy + 4.48, tz + iz, 0.14, 0.24, 1.52, 8, [0.58, 0.38, 0.28]); // Porcelain core
@@ -4034,16 +4088,44 @@ function buildManhattanWorld() {
         addCylinder(baseWorld, 'solid', 71.0, sy + 5.30, tz + iz, 0.08, 0.08, 0.20, 6, copper); // Copper terminal lug
         addEllipsoid(baseWorld, 'solid', 71.0, sy + 5.44, tz + iz, 0.10, 0.10, 0.10, 0, [0.00, 0.94, 1.00], 0.85, 6, 4);
       }
+      // Yellow industrial safety pipe bollards around transformer containment pad
+      for (const bxP of [73.75]) for (const bzP of [tz - 2.4, tz + 2.4]) {
+        addCylinder(baseWorld, 'solid', bxP, sy + 0.56, bzP, 0.06, 0.06, 1.05, 6, hazard);
+      }
+      addLimbSegment(baseWorld, 'solid', [73.75, sy + 0.95, tz - 2.4], [73.75, sy + 0.95, tz + 2.4], 0.04, 0.04, 5, hazard);
     }
     addLimbSegment(baseWorld, 'solid', [71.0, sy + 5.38, -6.9], [71.0, sy + 5.38, 5.9], 0.08, 0.08, 6, copper);
     addLimbSegment(baseWorld, 'solid', [71.0, sy + 5.38,  4.5], [73.5, sy + 2.60, 14.5], 0.06, 0.06, 6, copper);
-    // Enclosed High-Voltage Powergrid Loot Room Vault (East Bay: X=79.5..88.2, Z=-3.5..7.5 — unlocked by 2/2 Heavy Fuses!)
-    addBox(baseWorld, 'solid', 83.8, sy + 2.4, -3.5, 9.0, 4.8, 0.5, steel, { collide: true });
-    addBox(baseWorld, 'solid', 83.8, sy + 2.4,  7.5, 9.0, 4.8, 0.5, steel, { collide: true });
-    addBox(baseWorld, 'solid', 83.8, sy + 4.8,  2.0, 9.2, 0.35, 11.4, steel);
-    addBox(baseWorld, 'solid', 79.5, sy + 2.4, -1.2, 0.5, 4.8, 4.6, steel, { collide: true });
-    addBox(baseWorld, 'solid', 79.5, sy + 2.4,  5.2, 0.5, 4.8, 4.6, steel, { collide: true });
-    addBox(baseWorld, 'solid', 79.5, sy + 4.1,  2.0, 0.5, 1.4, 2.6, hazard);
+    // Sculpted 2N ATS, Online LiFePO4 UPS & Shunt-Trip EPO Switchgear Bank (SE Bay X=80.6..86.6, Z=11.8 — matches Step 106 Inspector!)
+    {
+      const swZ = 11.8;
+      addBox(baseWorld, 'solid', 83.6, sy + 0.08, swZ, 6.4, 0.16, 2.2, [0.16, 0.18, 0.22]); // Raised steel switchgear plinth
+      for (let ci = 0; ci < 3; ci++) {
+        const cxS = 81.6 + ci * 2.0;
+        addBox(baseWorld, 'solid', cxS, sy + 1.56, swZ, 1.82, 2.80, 1.65, steelDark, { collide: true });
+        addBox(baseWorld, 'solid', cxS, sy + 1.56, swZ + 0.84, 1.62, 2.55, 0.06, steel);
+        addBox(baseWorld, 'solid', cxS, sy + 2.46, swZ + 0.88, 1.15, 0.42, 0.04, [0.06, 0.10, 0.16]); // Meter readout window
+        addBox(baseWorld, 'solid', cxS - 0.35, sy + 2.46, swZ + 0.90, 0.30, 0.08, 0.02, [0.14, 0.96, 0.56], { emissive: 0.92 });
+        addBox(baseWorld, 'solid', cxS + 0.25, sy + 2.46, swZ + 0.90, 0.34, 0.08, 0.02, [0.00, 0.90, 1.00], { emissive: 0.92 });
+        // Copper busbar riser stub up into overhead rack feed
+        addCylinder(baseWorld, 'solid', cxS, sy + 3.55, swZ, 0.055, 0.055, 1.25, 6, copper);
+      }
+      // Iconic Red EPO (Emergency Power Off) Shunt-Trip Mushroom Button beside ATS cabinet!
+      addBox(baseWorld, 'solid', 80.52, sy + 1.55, swZ + 0.86, 0.22, 0.28, 0.10, hazard);
+      addCylinder(baseWorld, 'solid', 80.52, sy + 1.55, swZ + 0.94, 0.055, 0.055, 0.08, 8, [0.96, 0.16, 0.14], 0.90);
+    }
+    // Enclosed High-Voltage Powergrid Loot Room Vault (East Bay: X=79.5..88.2, Z=-3.5..7.5 — Armored Steel Frame, Ribbed Walls & Caution Header!)
+    addBox(baseWorld, 'solid', 83.8, sy + 2.4, -3.5, 9.0, 4.8, 0.5, steelDark, { collide: true });
+    addBox(baseWorld, 'solid', 83.8, sy + 2.4,  7.5, 9.0, 4.8, 0.5, steelDark, { collide: true });
+    addBox(baseWorld, 'solid', 83.8, sy + 4.85, 2.0, 9.2, 0.32, 11.4, galvRoof, { bottomFace: true });
+    addBox(baseWorld, 'solid', 79.5, sy + 2.4, -1.2, 0.5, 4.8, 4.6, steelDark, { collide: true });
+    addBox(baseWorld, 'solid', 79.5, sy + 2.4,  5.2, 0.5, 4.8, 4.6, steelDark, { collide: true });
+    // Industrial ribbed door jamb pilasters + caution-striped transom & warning beacon over Loot Room portal
+    addBox(baseWorld, 'solid', 79.22, sy + 2.0, 0.85, 0.22, 4.0, 0.24, steel);
+    addBox(baseWorld, 'solid', 79.22, sy + 2.0, 3.15, 0.22, 4.0, 0.24, steel);
+    addBox(baseWorld, 'solid', 79.5, sy + 4.15, 2.0, 0.56, 1.35, 2.6, steelDark);
+    addBox(baseWorld, 'solid', 79.20, sy + 3.62, 2.0, 0.14, 0.24, 2.55, hazard);
+    addEllipsoid(baseWorld, 'solid', 79.20, sy + 4.48, 2.0, 0.14, 0.14, 0.14, 0, [0.00, 0.94, 1.00], 0.95, 7, 4);
     // Heavy Fuse Pickups (1 at ConEd Yard, 1 on B2 Sewer Wall St Cross-Trunk!)
     addPickup('hfuse', 70.0, sy + 0.95, 12.2, 'HEAVY FUSE (CONED SUBSTATION YARD)');
     addPickup('hfuse', 40.0, -9.10,     33.5, 'HEAVY FUSE (B2 WALL ST SEWER POWERGRID)');
