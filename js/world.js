@@ -367,6 +367,7 @@ const SPOTS = {
   centralPark:   { x: -36.0,y: 0.28, z: -468, yaw: 0.0,     pitch: 0.03, orbit: [-36, 36, -505, 0.52, 0.32, 118],label: 'Central Park — The Mall & Bethesda', mode: 'fps' },
   bethesda:      { x: -44.0,y: 0.42, z: -539.5,yaw: -2.62,  pitch: 0.05, orbit: [-36, 4.2, -520, -0.58, 0.24, 34],label: 'Bethesda Terrace, 5-Bay Arcade & Bronze Angel', mode: 'fps', preset: 'sunset', weather: 'clear' },
   gapstowBridge: { x:  36.0,y: 0.28, z: -446, yaw: Math.PI, pitch: 0.06, orbit: [36, 22, -418, -0.58, 0.32, 68], label: 'Central Park — Gapstow Bridge & Pond', mode: 'fps' },
+  belvedere:     { x: -134.0,y: 0.28,z: -402, yaw: 1.57,    pitch: 0.14, orbit: [-154, 14, -402, 0.65, 0.34, 48], label: 'Central Park — Belvedere Castle (Vista Rock)', mode: 'fps', preset: 'sunset', weather: 'clear' },
   boathouse:     { x:  64.0,y: 0.58, z: -555, yaw: 0.0,     pitch: -0.05,orbit: [64, 14, -562, 0.55, 0.36, 48], label: 'Central Park — Loeb Boathouse & Rowboat', mode: 'fps' },
   bullNoir:      { x: -46.8,y: 0.24, z: 130.6,yaw: Math.PI, pitch: -0.02,orbit: [-46, 2.2, 138, 0.52, 0.22, 14], label: 'Charging Bull Plaza (Rainy Wall St Noir)', mode: 'fps', preset: 'night', weather: 'rain' }
 };
@@ -5578,15 +5579,79 @@ function buildCentralPark() {
   const schist    = [0.46, 0.45, 0.42];
   const sandstone = [0.76, 0.70, 0.58];
   const parkGreen = [0.12, 0.24, 0.16];
-  const waterPond = [0.05, 0.12, 0.14];
+  const waterPond = [0.11, 0.26, 0.34];
+  const waterMid  = [0.16, 0.36, 0.44];
   const whiteIron = [0.90, 0.91, 0.88];
   const bronze    = [0.68, 0.52, 0.24];
 
-  // 1. Expansive Central Park Natural Mottled-Turf Wilderness Sanctuary (TEX.parkGrass — ZERO flat solid green slab!)
-  addBox(baseWorld, 'parkGrass', -36, 0.11, -496, 316, 0.22, 260, [1.0, 1.0, 0.96], { uvTile: 22 });
-  // Sunlit Sheep Meadow warm-sage wildflower glade
-  addBox(baseWorld, 'parkGrass', -132, 0.228, -468, 92, 0.03, 96, [1.08, 1.06, 0.94], { uvTile: 10 });
+  // Step 116 (Nano Banana Central Park): Vibrant Emerald & Autumn-Gold Canopy Palette!
+  const CP_TINTS = [
+    [0.92, 1.12, 0.78], // Lush Central Park emerald oak
+    [1.06, 1.18, 0.72], // Sunlit lime American Elm
+    [0.82, 1.04, 0.74], // Deep woodland canopy green
+    [1.36, 0.94, 0.38], // Golden-hour autumn sugar maple
+    [1.28, 0.70, 0.34], // Warm copper-amber oak
+    [0.96, 1.14, 0.76]  // Vibrant meadow birch
+  ];
+
+  // 1. Expansive Central Park Vibrant Emerald Wilderness Sanctuary (TEX.parkGrass — ZERO flat solid green slab!)
+  addBox(baseWorld, 'parkGrass', -36, 0.11, -496, 316, 0.22, 260, [1.02, 1.08, 0.94], { uvTile: 22 });
+  // Sunlit Sheep Meadow bright manicured emerald lawn + scattered colorful NYC picnic blankets!
+  addBox(baseWorld, 'parkGrass', -120, 0.228, -468, 84, 0.03, 76, [1.14, 1.20, 0.92], { uvTile: 10 });
+  const picnicBlankets = [
+    [-136, -456, 2.6, 2.0, 0.25, [0.92, 0.34, 0.32]], [-122, -464, 2.4, 2.2, -0.35, [0.34, 0.68, 0.92]],
+    [-108, -452, 2.5, 1.9, 0.52, [0.96, 0.84, 0.40]], [-132, -478, 2.4, 2.0, -0.18, [0.96, 0.94, 0.88]],
+    [-114, -482, 2.7, 2.1, 0.40, [0.74, 0.48, 0.88]], [-98,  -472, 2.3, 1.9, -0.42, [0.94, 0.54, 0.36]],
+    [-142, -468, 2.2, 1.8, 0.15, [0.32, 0.80, 0.62]], [-104, -460, 2.4, 2.0, 0.68, [0.96, 0.44, 0.56]],
+    [-126, -448, 2.3, 1.9, -0.22, [0.96, 0.90, 0.72]], [-94,  -484, 2.5, 2.0, 0.12, [0.42, 0.76, 0.92]]
+  ];
+  for (const [bxP, bzP, bwP, bdP, rotP, colP] of picnicBlankets) {
+    addBox(baseWorld, 'solid', bxP, 0.252, bzP, bwP, 0.025, bdP, colP, { rotY: rotP });
+    addBox(baseWorld, 'solid', bxP, 0.266, bzP, bwP * 0.62, 0.014, bdP * 0.62, [0.98, 0.96, 0.92], { rotY: rotP });
+  }
+  // Great Lawn East Meadow + Classic Central Park Softball Diamond (X=56, Z=-494 — clay infield, white chalk baselines & bases!)
+  addBox(baseWorld, 'parkGrass', 54, 0.228, -494, 68, 0.03, 58, [1.14, 1.22, 0.92], { uvTile: 8 });
+  {
+    const dx = 54, dz = -494;
+    addBox(baseWorld, 'dirtTrail', dx, 0.246, dz, 17.5, 0.026, 17.5, [1.06, 0.92, 0.74], { rotY: Math.PI / 4, uvTile: 3 });
+    addBox(baseWorld, 'parkGrass', dx, 0.256, dz, 11.4, 0.022, 11.4, [1.16, 1.24, 0.92], { rotY: Math.PI / 4, uvTile: 2 });
+    addCylinder(baseWorld, 'dirtTrail', dx, 0.278, dz, 1.45, 1.85, 0.04, 10, [1.04, 0.88, 0.70]); // Pitcher's mound
+    // White chalk 1st-base & 3rd-base foul lines + crisp base bags!
+    addBox(baseWorld, 'solid', dx + 9.2, 0.268, dz - 9.2, 26.0, 0.014, 0.22, [0.96, 0.96, 0.94], { rotY: -Math.PI / 4 });
+    addBox(baseWorld, 'solid', dx - 9.2, 0.268, dz - 9.2, 26.0, 0.014, 0.22, [0.96, 0.96, 0.94], { rotY:  Math.PI / 4 });
+    for (const [bpx, bpz] of [[dx, dz + 11.2], [dx + 11.2, dz], [dx, dz - 11.2], [dx - 11.2, dz]]) {
+      addBox(baseWorld, 'solid', bpx, 0.280, bpz, 0.65, 0.04, 0.65, [0.98, 0.98, 0.96], { rotY: Math.PI / 4 });
+    }
+  }
   floorZones.push({ minX: -196, maxX: 124, minZ: -628, maxZ: -364, y0: 0.24, y1: 0.24, axis: null });
+
+  // 1B. Step 116 (Nano Banana): Iconic Central Park Loop Drive (Perimeter Asphalt Drive w/ White Dashed Lane & Green Cycling Stripe!)
+  {
+    const loopAsph = [0.22, 0.23, 0.25], bikeG = [0.16, 0.56, 0.36], dashW = [0.92, 0.92, 0.88];
+    // South Drive (Z = -375), West Drive (X = -182), East Drive (X = 110), North Drive (Z = -619)
+    addBox(baseWorld, 'solid', -36, 0.248, -375, 298, 0.032, 6.4, loopAsph);
+    addBox(baseWorld, 'solid', -36, 0.248, -619, 298, 0.032, 6.2, loopAsph);
+    addBox(baseWorld, 'solid', -182, 0.248, -497, 6.4, 0.032, 248, loopAsph);
+    addBox(baseWorld, 'solid',  110, 0.248, -497, 6.4, 0.032, 248, loopAsph);
+    // Emerald NYC Parks cycling lane stripe & crisp white dashed running/carriage center divider
+    addBox(baseWorld, 'solid', -36, 0.266, -372.6, 292, 0.012, 0.95, bikeG);
+    addBox(baseWorld, 'solid', -179.6, 0.266, -497, 0.95, 0.012, 242, bikeG);
+    addBox(baseWorld, 'solid',  107.6, 0.266, -497, 0.95, 0.012, 242, bikeG);
+    for (let dx = -176; dx <= 104; dx += 10) {
+      addBox(baseWorld, 'solid', dx, 0.268, -375.6, 4.2, 0.012, 0.16, dashW);
+      addBox(baseWorld, 'solid', dx, 0.268, -619.0, 4.2, 0.012, 0.16, dashW);
+    }
+    for (let dz = -612; dz <= -382; dz += 10) {
+      addBox(baseWorld, 'solid', -182.6, 0.268, dz, 0.16, 0.012, 4.2, dashW);
+      addBox(baseWorld, 'solid',  110.6, 0.268, dz, 0.16, 0.012, 4.2, dashW);
+    }
+    // Pedestrian zebra crosswalks at The Mall (-36) & Gapstow (+36) South Drive gateways
+    for (const cwX of [-36, 36]) {
+      for (let si = -3; si <= 3; si++) {
+        addBox(baseWorld, 'solid', cwX + si * 1.15, 0.269, -375, 0.55, 0.012, 5.2, dashW);
+      }
+    }
+  }
 
   // 2. Historic Cut-Stone Perimeter Park Wall (with wide open pedestrian & carriage gateways!)
   const addParkWall = (cx, cz, w, d) => {
@@ -5637,23 +5702,34 @@ function buildCentralPark() {
     addEllipsoid(baseWorld, 'solid', lx, 4.08, lz, 0.22, 0.26, 0.22, 0, [1.0, 0.90, 0.62], 0.96, 8, 5);
   };
 
-  // 4. THE MALL & LITERARY WALK — Double Row of Towering Leafy American Elms, Benches, Lamps & Shrub Beds!
-  for (let mz = -384; mz >= -492; mz -= 18) {
+  // 4. THE MALL & LITERARY WALK — Dense Cathedral Double-Row of Mature Interlocking American Elms, Benches, Lamps & Shrub Beds!
+  for (let mz = -382; mz >= -492; mz -= 11) {
     for (const side of [-1, 1]) {
-      const ex = -36 + side * 11.2;
-      addLeafyTree(baseWorld, ex, 0.24, mz, 1.48 + (Math.abs(mz) % 7) * 0.02, 1000 + Math.abs(mz) + side * 17, false);
-      addGreeneryShrub(baseWorld, ex + side * 1.8, 0.24, mz + 5.5, 1.15, 0.85, [0.94, 1.05, 0.86], 1200 + Math.abs(mz) + side);
-      addParkBench(-36 + side * 8.4, mz + 9.0, side > 0 ? Math.PI / 2 : -Math.PI / 2);
-      addParkLamp(-36 + side * 8.2, mz);
+      const ex = -36 + side * 11.4;
+      const elmTint = (Math.abs(mz) % 33 === 0) ? CP_TINTS[3] : CP_TINTS[1];
+      addLeafyTree(baseWorld, ex, 0.24, mz, 2.38 + (Math.abs(mz) % 7) * 0.04, 1000 + Math.abs(mz) + side * 17, false, elmTint);
+      // Outer cathedral companion elm row giving the authentic lush overarching Mall boulevard canopy!
+      if (Math.abs(mz) % 22 === 0) {
+        addLeafyTree(baseWorld, ex + side * 8.6, 0.24, mz - 4.5, 2.55, 1080 + Math.abs(mz) + side * 23, false, CP_TINTS[(Math.abs(mz) + (side > 0 ? 1 : 4)) % CP_TINTS.length]);
+      }
+      addGreeneryShrub(baseWorld, ex + side * 1.8, 0.24, mz + 4.5, 1.15, 0.85, [0.94, 1.08, 0.84], 1200 + Math.abs(mz) + side);
+      if (Math.abs(mz) % 22 === 0) {
+        addParkBench(-36 + side * 8.2, mz + 5.5, side > 0 ? Math.PI / 2 : -Math.PI / 2);
+        addParkLamp(-36 + side * 8.0, mz);
+      }
     }
   }
 
   // 5. THE POND & WALKABLE SCULPTED SCHIST-STONE ARCHED GAPSTOW BRIDGE (X = +36, Z = -418)
   {
     const px = 36, pz = -418;
-    // Recessed deep reflective forest-slate Central Park Pond basin + natural Manhattan schist boulders & lush cattails
-    addBox(baseWorld, 'solid', px, 0.245, pz, 62, 0.04, 42, waterPond, { emissive: 0.03 });
-    addBox(baseWorld, 'solid', px, 0.258, pz, 56, 0.02, 36, [0.07, 0.17, 0.20], { emissive: 0.05 });
+    // Recessed glistening cerulean-emerald Central Park Pond basin + organic curved schist shoreline promontories & lush reeds
+    addBox(baseWorld, 'solid', px, 0.245, pz, 62, 0.04, 42, waterPond, { emissive: 0.06 });
+    addBox(baseWorld, 'solid', px, 0.258, pz, 55, 0.02, 35, waterMid, { emissive: 0.09 });
+    // Soft mossy shoreline turf promontories breaking up rectangular pond corners organically
+    for (const [cxP, czP, rxP, rzP] of [[8, -399, 10, 7], [64, -399, 10, 7], [8, -437, 11, 7], [64, -437, 11, 7]]) {
+      addEllipsoid(baseWorld, 'parkGrass', cxP, 0.14, czP, rxP, 0.24, rzP, 0.3, [1.04, 1.12, 0.92], 0, 10, 4);
+    }
     for (let bi = 0; bi < 16; bi++) {
       const a = (bi / 16) * Math.PI * 2;
       const rx = px + Math.cos(a) * 30.5, rz = pz + Math.sin(a) * 20.5;
@@ -5714,9 +5790,13 @@ function buildCentralPark() {
       addEllipsoid(baseWorld, 'schistRock', bxR, 0.46, bzR, rx, ry, rz, 0.3, [0.76, 0.78, 0.72], 0, 7, 4);
       addCattailCluster(baseWorld, bxR - 1.2, 0.24, bzR - 1.1, 1.6, 1.75, 1710 + Math.round(bxR));
     }
-    // Weeping shoreline trees framing the iconic Gapstow Bridge postcard silhouette!
-    for (const [tx, tz, sc] of [[68, -404, 1.45], [72, -432, 1.38], [4, -402, 1.36], [6, -434, 1.42]]) {
-      addLeafyTree(baseWorld, tx, 0.24, tz, sc, 1600 + Math.abs(tz), false);
+    // Lush multi-tone mature weeping willows & golden autumn maples framing the Gapstow Bridge postcard silhouette!
+    for (const [tx, tz, sc, ti] of [
+      [68, -404, 2.48, 0], [72, -420, 2.56, 3], [72, -434, 2.44, 1], [58, -442, 2.38, 0],
+      [ 4, -402, 2.46, 1], [ 3, -418, 2.58, 4], [ 6, -436, 2.48, 0], [18, -442, 2.34, 3],
+      [16, -394, 2.36, 0], [56, -394, 2.42, 1]
+    ]) {
+      addLeafyTree(baseWorld, tx, 0.24, tz, sc, 1600 + Math.abs(tz) + Math.abs(tx), false, CP_TINTS[ti]);
     }
   }
 
@@ -5878,8 +5958,12 @@ function buildCentralPark() {
   // 7. THE LAKE, SCULPTED WHITE CAST-IRON BOW BRIDGE (X = -102, Z = -584) & LOEB BOATHOUSE DOCK!
   {
     const lx = -36, lz = -584;
-    addBox(baseWorld, 'solid', lx, 0.245, lz, 250, 0.04, 56, waterPond, { emissive: 0.03 });
-    addBox(baseWorld, 'solid', lx, 0.258, lz, 236, 0.02, 48, [0.07, 0.17, 0.20], { emissive: 0.05 });
+    addBox(baseWorld, 'solid', lx, 0.245, lz, 250, 0.04, 56, waterPond, { emissive: 0.06 });
+    addBox(baseWorld, 'solid', lx, 0.258, lz, 236, 0.02, 48, waterMid, { emissive: 0.09 });
+    // Natural curved mossy peninsulas softening the Lake's 4 corners & Ramble shore!
+    for (const [pxL, pzL, rxL, rzL] of [[-156, -558, 18, 9], [84, -558, 16, 9], [-156, -610, 18, 9], [84, -610, 16, 9], [-72, -556, 14, 6], [18, -556, 16, 6]]) {
+      addEllipsoid(baseWorld, 'parkGrass', pxL, 0.16, pzL, rxL, 0.26, rzL, 0.2, [1.02, 1.10, 0.92], 0, 10, 4);
+    }
     // Walkable White Cast-Iron Bow Bridge spanning the West Arm of The Lake (X = -102, Z = -608 .. -560)
     const bbx = -102, bSegs = 12, bz0 = -608, bz1 = -560, bLen = (bz1 - bz0) / bSegs;
     for (let si = 0; si < bSegs; si++) {
@@ -5909,12 +5993,17 @@ function buildCentralPark() {
     // Step 95: THE LOEB BOATHOUSE LAKESIDE PAVILION, CAFÉ VERANDA & TIMBER ROWBOAT DOCK (X = 64, Z = -544..-558)
     addBox(baseWorld, 'solid', 64, 0.245, -536, 12.0, 0.05, 36.0, pathCol); // Path linking Boathouse to East Park
     addBox(baseWorld, 'solid', 14, 0.245, -536, 98.0, 0.05, 6.5, pathCol);  // Lakeside promenade linking Bethesda -> Boathouse!
-    // Loeb Boathouse Classic Brick & Heritage-Green Timber Lakeside Pavilion (X = 64, Z = -545)
+    // Loeb Boathouse Classic Brick, Terracotta-Red Hipped Roof & Heritage-Green Timber Lakeside Pavilion (X = 64, Z = -545)
     {
       const lbx = 64, lbz = -545;
       addBox(baseWorld, 'cafeBrick', lbx, 2.35, lbz, 19.5, 4.2, 8.6, [0.88, 0.82, 0.78], { collide: true, uvTile: 5 });
-      addBox(baseWorld, 'solid',     lbx, 4.65, lbz - 1.2, 21.4, 0.42, 11.4, [0.12, 0.30, 0.20]); // Overhanging veranda roof
-      addBox(baseWorld, 'copper',    lbx, 5.25, lbz - 0.6, 20.6, 0.82, 9.8,  [0.24, 0.50, 0.42], { uvTile: 6 }); // Verdigris copper roof
+      addBox(baseWorld, 'solid',     lbx, 4.58, lbz - 1.2, 21.6, 0.34, 11.6, [0.92, 0.90, 0.86]); // Crisp white veranda fascia
+      // Iconic Nano Banana Terracotta-Red Stepped Hipped Roof + Central Cupola Lantern!
+      addBox(baseWorld, 'solid',     lbx, 5.05, lbz - 0.8, 20.8, 0.62, 10.6, [0.68, 0.26, 0.20]);
+      addBox(baseWorld, 'solid',     lbx, 5.58, lbz - 0.6, 17.6, 0.56,  8.2, [0.74, 0.30, 0.22]);
+      addBox(baseWorld, 'solid',     lbx, 6.02, lbz - 0.6, 13.8, 0.42,  5.6, [0.64, 0.24, 0.18]);
+      addBox(baseWorld, 'solid',     lbx, 6.52, lbz - 0.6,  3.2, 0.68,  2.6, [0.92, 0.90, 0.86]); // White roof cupola
+      addBox(baseWorld, 'solid',     lbx, 7.02, lbz - 0.6,  3.6, 0.36,  3.0, [0.18, 0.44, 0.36]); // Verdigris cupola cap
       // Warm glowing lakeside veranda windows + timber porch columns + heritage Loeb Boathouse signboard!
       for (const wx of [lbx - 6.0, lbx, lbx + 6.0]) {
         addBox(baseWorld, 'solid', wx, 2.35, lbz - 4.35, 4.2, 2.2, 0.10, [0.10, 0.22, 0.15]);
@@ -5930,60 +6019,135 @@ function buildCentralPark() {
         addCylinder(baseWorld, 'solid', tx, 1.06, lbz - 5.4, 0.56, 0.56, 0.06, 10, [0.92, 0.90, 0.85]);
       }
     }
-    // Loeb Boathouse Timber Rowboat Dock + 2 Static Rental Rowboats flanking the LIVE DRIVABLE Rowboat at X=64!
-    addBox(baseWorld, 'pierDeck', 64, 0.42, -556, 18.0, 0.34, 5.2, [0.82, 0.74, 0.62], { uvTile: 3 });
-    floorZones.push({ minX: 55, maxX: 73, minZ: -559, maxZ: -551, y0: 0.58, y1: 0.58, axis: null });
-    for (const rbx of [58.5, 69.5]) {
-      addEllipsoid(baseWorld, 'solid', rbx, 0.38, -561.5, 0.82, 0.30, 2.15, 0.12, [0.16, 0.38, 0.24], 0, 8, 4);
-      addBox(baseWorld, 'solid', rbx, 0.48, -561.5, 1.15, 0.06, 0.34, [0.58, 0.40, 0.22]);
+    // Loeb Boathouse Timber Rowboat Dock + 4 Moored Rental Rowboats flanking the LIVE DRIVABLE Rowboat at X=64!
+    addBox(baseWorld, 'pierDeck', 64, 0.42, -556, 20.0, 0.34, 5.2, [0.82, 0.74, 0.62], { uvTile: 3 });
+    floorZones.push({ minX: 54, maxX: 74, minZ: -559, maxZ: -551, y0: 0.58, y1: 0.58, axis: null });
+    for (const [rbx, rbCol] of [[56.2, [0.16, 0.42, 0.28]], [59.4, [0.76, 0.28, 0.22]], [68.6, [0.18, 0.38, 0.58]], [71.8, [0.16, 0.42, 0.28]]]) {
+      addEllipsoid(baseWorld, 'solid', rbx, 0.38, -561.5, 0.82, 0.30, 2.15, 0.10, rbCol, 0, 8, 4);
+      addBox(baseWorld, 'solid', rbx, 0.48, -561.5, 1.15, 0.06, 0.34, [0.64, 0.46, 0.26]);
     }
   }
 
-  // 8. STEP 96 — RUST-STYLE ROLLING GRASSY KNOLLS, FRACTURED SCHIST RIDGES, HILLSIDE PALISADE, EVERGREEN CONIFERS, WILDFLOWER MEADOWS & LAKESIDE CATTAILS!
-  // Rolling grassy & rocky terrain hills framing Sheep Meadow, Cedar Hill, Ramble & North Woods
-  addTerrainKnoll(baseWorld, -154, 0.22, -402, 26, 3.8, 22, 'schistRock', [0.86, 0.86, 0.84], 14); // Umpire / Ramble Rocky Ridge
-  addTerrainKnoll(baseWorld, -138, 0.22, -392, 18, 2.4, 15, 'parkGrass',  [0.98, 0.98, 0.92], 12);
-  addTerrainKnoll(baseWorld,  -84, 0.22, -442, 24, 2.2, 22, 'parkGrass',  [1.02, 1.00, 0.92], 12); // Central Ramble Grassy Knoll
-  addTerrainKnoll(baseWorld,   88, 0.22, -474, 26, 3.2, 24, 'parkGrass',  [0.98, 0.98, 0.90], 14); // Cedar Hill East Knoll
-  addTerrainKnoll(baseWorld,   98, 0.22, -482, 14, 3.9, 12, 'schistRock', [0.88, 0.88, 0.86], 10); // Cedar Hill rocky crown
-  addTerrainKnoll(baseWorld, -136, 0.22, -616, 30, 4.4, 16, 'schistRock', [0.84, 0.84, 0.82], 14); // North Woods West Cliff Ridge
-  addTerrainKnoll(baseWorld,   46, 0.22, -616, 34, 4.0, 15, 'parkGrass',  [0.94, 0.96, 0.88], 14); // North Woods East Ridge
-  // Rustic Weathered Wooden Palisade Survival Overlook on Umpire / Ramble Ridge (-154, -402 — inspired by Rust hillside camp!)
+  // 8. STEP 96 + 116 (Nano Banana): BELVEDERE CASTLE ON VISTA ROCK, ROLLING HILLS & LUSH MULTI-TONE CENTRAL PARK FOREST!
+  // Rolling grassy & rocky terrain hills framing Sheep Meadow, Cedar Hill, Vista Rock & North Woods
+  addTerrainKnoll(baseWorld, -154, 0.22, -402, 26, 3.8, 22, 'schistRock', [0.86, 0.86, 0.84], 14); // Vista Rock Schist Outcrop
+  addTerrainKnoll(baseWorld, -138, 0.22, -392, 18, 2.4, 15, 'parkGrass',  [1.04, 1.12, 0.92], 12);
+  addTerrainKnoll(baseWorld,  -84, 0.22, -442, 24, 2.2, 22, 'parkGrass',  [1.06, 1.14, 0.92], 12); // Central Ramble Grassy Knoll
+  addTerrainKnoll(baseWorld,   88, 0.22, -474, 22, 3.0, 20, 'parkGrass',  [1.04, 1.12, 0.92], 14); // Cedar Hill East Knoll
+  addTerrainKnoll(baseWorld,   98, 0.22, -482, 12, 3.6, 11, 'schistRock', [0.88, 0.88, 0.86], 10); // Cedar Hill rocky crown
+  addTerrainKnoll(baseWorld, -136, 0.22, -616, 26, 4.0, 14, 'schistRock', [0.84, 0.84, 0.82], 14); // North Woods West Cliff Ridge
+  addTerrainKnoll(baseWorld,   46, 0.22, -616, 30, 3.8, 14, 'parkGrass',  [1.00, 1.08, 0.90], 14); // North Woods East Ridge
+
+  // ICONIC BELVEDERE CASTLE perched atop Vista Rock (-154, -402, Y = 3.85m — Nano Banana Landmark Overhaul!)
   {
-    const px = -154, pz = -402, py = 3.55;
-    for (let pi = 0; pi < 14; pi++) {
-      const a = (pi / 14) * Math.PI * 1.45 - 0.5;
-      const sx = px + Math.cos(a) * 10.5, sz = pz + Math.sin(a) * 8.8;
-      addCylinder(baseWorld, 'treeBark', sx, py + 0.35, sz, 0.14, 0.22, 2.35, 6, [0.78, 0.68, 0.54]);
+    const cx = -154, cz = -402, baseY = 3.85;
+    const castleStone = [0.64, 0.62, 0.58], trimStone = [0.78, 0.75, 0.69], slateRoof = [0.22, 0.26, 0.33], archDark = [0.11, 0.12, 0.15];
+    // Walkable X-axis cut-stone grand staircase climbing Vista Rock from East path (-137.0 -> -145.8, Y: 0.24 -> 4.03)
+    {
+      const steps = 12, xBot = -137.0, xTop = -145.8, yBot = 0.24, yTop = baseY + 0.18;
+      const stepW = (xBot - xTop) / steps, stepH = (yTop - yBot) / steps;
+      for (let ti = 0; ti < steps; ti++) {
+        const sx = xBot - (ti + 0.5) * stepW;
+        const sy = yBot + (ti + 1) * stepH;
+        addBox(baseWorld, 'marble', sx, sy - stepH * 0.5, cz, stepW + 0.08, stepH + 0.04, 4.4, trimStone, { uvTile: 2 });
+        addBox(baseWorld, 'schistRock', sx, (sy - stepH) * 0.5 + 0.10, cz, stepW + 0.10, Math.max(0.25, sy - stepH), 4.7, castleStone, { uvTile: 2 });
+      }
+      // Solid raking stone cheek walls & carved coping flanking the East castle steps!
+      for (const sSide of [-1, 1]) {
+        const wz = cz + sSide * 2.42;
+        addLimbSegment(baseWorld, 'marble', [xBot + 0.2, yBot + 0.92, wz], [xTop - 0.1, yTop + 0.92, wz], 0.26, 0.26, 6, trimStone);
+        addLimbSegment(baseWorld, 'schistRock', [xBot + 0.2, yBot + 0.42, wz], [xTop - 0.1, yTop + 0.42, wz], 0.34, 0.34, 6, castleStone);
+        addBox(baseWorld, 'marble', xBot + 0.35, yBot + 0.65, wz, 0.88, 1.32, 0.88, trimStone, { collide: true });
+      }
+      // Note: floorZone axis='x' interpolates y0 at minX (xTop = -145.8, yTop) -> y1 at maxX (xBot = -137.0, yBot)!
+      floorZones.push({ minX: xTop - 0.3, maxX: xBot + 0.3, minZ: cz - 2.2, maxZ: cz + 2.2, y0: yTop, y1: yBot, axis: 'x' });
     }
-    addBox(baseWorld, 'pierDeck', px, py + 0.35, pz, 5.2, 0.24, 4.6, [0.76, 0.66, 0.52], { uvTile: 2 });
-    addEllipsoid(baseWorld, 'solid', px + 1.2, py + 0.72, pz + 0.8, 0.34, 0.30, 0.34, 0, [1.0, 0.54, 0.14], 0.96, 7, 4); // Ridge campfire glow
+    // Broad Stone Castle Terrace Platform & Walkable Floor Zone overlooking Central Park
+    addBox(baseWorld, 'schistRock', cx, baseY - 0.65, cz, 16.4, 1.35, 13.8, castleStone, { uvTile: 4 });
+    addBox(baseWorld, 'marble',     cx, baseY + 0.08, cz, 16.8, 0.20, 14.2, trimStone, { uvTile: 4 });
+    floorZones.push({ minX: cx - 8.2, maxX: cx + 8.2, minZ: cz - 6.9, maxZ: cz + 6.9, y0: baseY + 0.18, y1: baseY + 0.18, axis: null });
+    // Crenellated Terrace Parapet Battlements (East entry left cleanly open!)
+    for (const [bxB, bzB, bwB, bdB] of [
+      [cx, cz - 6.7, 16.4, 0.55], [cx, cz + 6.7, 16.4, 0.55], [cx - 7.9, cz, 0.55, 13.4]
+    ]) {
+      addBox(baseWorld, 'schistRock', bxB, baseY + 0.65, bzB, bwB, 0.95, bdB, castleStone, { collide: true, uvTile: 3 });
+    }
+    for (let mi = -6; mi <= 6; mi += 2) {
+      addBox(baseWorld, 'marble', cx + mi * 1.15, baseY + 1.32, cz - 6.7, 0.95, 0.42, 0.60, trimStone);
+      addBox(baseWorld, 'marble', cx + mi * 1.15, baseY + 1.32, cz + 6.7, 0.95, 0.42, 0.60, trimStone);
+    }
+    // Lower Stone Arched Loggia Pavilion (West-Center Keep) w/ Warm Lit Arched Windows & Upper Viewing Balcony!
+    const kx = cx - 1.8, kz = cz + 0.6;
+    addBox(baseWorld, 'schistRock', kx, baseY + 2.55, kz, 9.6, 4.8, 7.6, castleStone, { collide: true, uvTile: 4 });
+    addBox(baseWorld, 'marble',     kx, baseY + 5.06, kz, 10.2, 0.28, 8.2, trimStone); // Upper cornice belt
+    for (const wz of [kz - 2.2, kz, kz + 2.2]) {
+      addBox(baseWorld, 'solid', kx + 4.84, baseY + 2.45, wz, 0.14, 2.35, 1.35, archDark);
+      addBox(baseWorld, 'porticoGlass', kx + 4.88, baseY + 2.45, wz, 0.06, 2.05, 1.05, [0.92, 0.78, 0.46], { emissive: 0.55 });
+    }
+    for (const wx of [kx - 2.8, kx, kx + 2.8]) {
+      addBox(baseWorld, 'solid', wx, baseY + 2.45, kz - 3.84, 1.45, 2.35, 0.14, archDark);
+      addBox(baseWorld, 'porticoGlass', wx, baseY + 2.45, kz - 3.88, 1.15, 2.05, 0.06, [0.92, 0.78, 0.46], { emissive: 0.55 });
+    }
+    // Upper Balcony Crenellations around Keep Roof
+    for (let mi = -4; mi <= 4; mi += 2) {
+      addBox(baseWorld, 'marble', kx + mi * 1.1, baseY + 5.55, kz - 3.8, 0.88, 0.72, 0.48, trimStone);
+      addBox(baseWorld, 'marble', kx + mi * 1.1, baseY + 5.55, kz + 3.8, 0.88, 0.72, 0.48, trimStone);
+    }
+    // Signature Tall Square Corner Watchtower + Steep Conical Dark-Slate Spire Turret + Flagstaff!
+    const tx = cx - 4.4, tz = cz - 3.2;
+    addBox(baseWorld, 'schistRock', tx, baseY + 5.6, tz, 4.6, 11.0, 4.6, castleStone, { collide: true, uvTile: 4 });
+    addBox(baseWorld, 'marble',     tx, baseY + 11.2, tz, 5.1, 0.36, 5.1, trimStone); // Corbelled turret cornice
+    // Arched turret observation belfry windows on all 4 faces
+    for (const [ox, oz, w, d] of [[0, -2.34, 1.4, 0.14], [0, 2.34, 1.4, 0.14], [-2.34, 0, 0.14, 1.4], [2.34, 0, 0.14, 1.4]]) {
+      addBox(baseWorld, 'solid', tx + ox, baseY + 9.1, tz + oz, w, 2.1, d, archDark);
+      addBox(baseWorld, 'porticoGlass', tx + ox * 1.01, baseY + 9.1, tz + oz * 1.01, w * 0.8, 1.75, d * 0.8, [1.0, 0.86, 0.52], { emissive: 0.65 });
+    }
+    // Steep Octagonal Dark-Slate Turret Spire + Finial + NYC/US Flag!
+    addCylinder(baseWorld, 'solid', tx, baseY + 13.4, tz, 0.18, 3.15, 4.2, 8, slateRoof);
+    addCylinder(baseWorld, 'solid', tx, baseY + 16.8, tz, 0.06, 0.09, 3.2, 6, [0.76, 0.78, 0.82]); // Flagpole
+    addBox(baseWorld, 'solid', tx + 0.95, baseY + 17.8, tz, 1.85, 1.05, 0.08, [0.84, 0.18, 0.20], { emissive: 0.18 });
+    addBox(baseWorld, 'solid', tx + 0.42, baseY + 18.04, tz, 0.75, 0.52, 0.10, [0.14, 0.28, 0.64]);
+    addEllipsoid(baseWorld, 'solid', cx + 4.8, baseY + 0.55, cz + 4.2, 0.24, 0.28, 0.24, 0, [1.0, 0.88, 0.52], 0.95, 8, 5); // Warm terrace lantern
   }
 
-  // Mixed Woodland Silhouette: Broadleaf Oaks/Birches + Towering Rust Evergreen Pines & Spruces (10m–15m)!
+  // Dense Multi-Tone Central Park Forest Canopy (Emerald Oaks, Sunlit Elms, Golden-Amber Maples & Copper Oaks!)
   const CP_GROVE = [
-    [-176, -424, 1.48], [-174, -462, 1.56], [-172, -504, 1.44], [-146, -522, 1.52],
-    [-112, -518, 1.42], [-96,  -416, 1.48], [-128, -384, 1.45], [-86,  -388, 1.38],
-    [ 92, -388, 1.46], [104, -424, 1.54], [ 96, -468, 1.48], [ 84, -508, 1.52],
-    [ 44, -496, 1.44], [ 14, -498, 1.46], [104, -542, 1.42], [-164, -546, 1.48],
-    [-156, -616, 1.52], [-66, -618, 1.48], [ 18, -616, 1.54], [ 88, -618, 1.46]
+    // West Perimeter & Sheep Meadow Western Woodland Wall
+    [-176, -396, 1.56], [-174, -424, 1.62], [-174, -452, 1.58], [-172, -482, 1.64], [-172, -512, 1.56], [-168, -542, 1.58],
+    [-162, -438, 1.52], [-160, -472, 1.56], [-158, -504, 1.50], [-148, -522, 1.58], [-132, -518, 1.52], [-116, -520, 1.54],
+    // South Sheep Meadow & Vista Rock / Belvedere Castle Framing Groves
+    [-132, -384, 1.54], [-114, -386, 1.50], [-96, -388, 1.52], [-78, -390, 1.48], [-62, -392, 1.46],
+    [-124, -422, 1.52], [-102, -418, 1.54], [-86, -426, 1.56], [-72, -414, 1.48], [-64, -448, 1.54], [-68, -478, 1.52],
+    [-82, -464, 1.50], [-88, -506, 1.54], [-72, -516, 1.52], [-140, -536, 1.50], [-118, -544, 1.48], [-86, -546, 1.54],
+    // East Central Park, Cedar Hill, Great Lawn Rim & Bethesda-to-Boathouse Woodland Belt
+    [ -10, -390, 1.50], [  8, -388, 1.48], [ 76, -388, 1.56], [ 94, -388, 1.58], [ 98, -412, 1.54], [ 98, -438, 1.60],
+    [  96, -464, 1.58], [ 98, -496, 1.56], [ 96, -526, 1.54], [ 98, -548, 1.50], [ 84, -528, 1.52], [ 42, -528, 1.50],
+    [  22, -528, 1.54], [  2, -524, 1.52], [ -8, -498, 1.48], [ 14, -496, 1.54], [ 24, -468, 1.50], [  8, -468, 1.48],
+    [ -12, -468, 1.52], [ 34, -464, 1.46], [ 76, -456, 1.52], [ 84, -482, 1.56], [ 78, -512, 1.50], [ 42, -544, 1.46],
+    [  12, -548, 1.52], [ -8, -548, 1.50], [-66, -548, 1.56], [-134, -550, 1.52], [-152, -552, 1.54],
+    // Lush North Woods & Far Lake Shoreline Canopy (Framing the entire North side of the Lake!)
+    [-162, -612, 1.62], [-142, -614, 1.58], [-122, -614, 1.54], [-82, -614, 1.60], [-62, -614, 1.56],
+    [ -42, -614, 1.58], [ -22, -614, 1.54], [  -2, -614, 1.62], [ 18, -614, 1.58], [ 38, -614, 1.56],
+    [  58, -614, 1.60], [  78, -614, 1.54], [  96, -610, 1.56]
   ];
   CP_GROVE.forEach(([tx, tz, sc], idx) => {
-    addLeafyTree(baseWorld, tx, 0.24, tz, sc, 2000 + idx, false);
-    addGreeneryShrub(baseWorld, tx + 2.2, 0.24, tz + 1.6, 1.35, 0.96, [0.90, 1.00, 0.82], 2200 + idx);
-    addGreeneryShrub(baseWorld, tx - 2.0, 0.24, tz - 1.5, 1.15, 0.85, [0.84, 0.96, 0.80], 2400 + idx);
+    const tint = CP_TINTS[(idx * 5 + Math.abs(Math.round(tx))) % CP_TINTS.length];
+    addLeafyTree(baseWorld, tx, 0.24, tz, sc * 1.62, 2000 + idx, false, tint);
+    if (idx % 2 === 0) {
+      addGreeneryShrub(baseWorld, tx + 2.4, 0.24, tz + 1.8, 1.65, 1.12, [0.92, 1.08, 0.80], 2200 + idx);
+    }
   });
-  // 18 Towering Evergreen Pine & Spruce Conifers adding dramatic vertical wilderness silhouettes against the sky!
+  // 22 Towering Evergreen Pine & Spruce Conifers adding dramatic vertical contrast & Belvedere Castle framing!
   const CP_CONIFERS = [
-    [-178, -396, 13.5], [-162, -438, 11.8], [-174, -484, 14.2], [-152, -536, 12.6],
-    [-118, -434, 11.2], [ -74, -432, 12.8], [ -66, -478, 11.5], [ -94, -522, 13.0],
-    [  74, -386, 12.4], [ 106, -448, 14.0], [  82, -492, 13.2], [ 108, -514, 12.0],
-    [  10, -474, 11.6], [  54, -478, 12.8], [-142, -614, 14.8], [ -88, -616, 13.6],
-    [ -14, -616, 14.4], [  58, -614, 13.8]
+    [-176, -388, 14.0], [-164, -418, 13.2], [-142, -416, 12.6], [-174, -468, 14.5], [-156, -534, 13.0],
+    [-118, -432, 11.8], [ -74, -434, 13.2], [ -66, -482, 12.0], [ -94, -526, 13.4], [ -72, -552, 12.8],
+    [  74, -386, 12.8], [ 104, -448, 14.2], [  86, -492, 13.6], [ 104, -514, 12.4], [  86, -544, 13.0],
+    [  10, -478, 12.0], [  26, -544, 12.8], [-146, -614, 15.0], [ -90, -615, 13.8], [ -14, -615, 14.6],
+    [  48, -614, 14.0], [  90, -612, 13.6]
   ];
   CP_CONIFERS.forEach(([tx, tz, ht], idx) => {
     addConiferTree(baseWorld, tx, 0.24, tz, ht, 3000 + idx);
-    addGreeneryShrub(baseWorld, tx + 1.8, 0.24, tz - 1.4, 1.1, 0.78, [0.84, 0.92, 0.76], 3200 + idx);
+    if (idx % 2 === 0) addGreeneryShrub(baseWorld, tx + 1.8, 0.24, tz - 1.4, 1.15, 0.82, [0.86, 0.98, 0.76], 3200 + idx);
   });
 
   // 120 Lush Wild Meadow Grass, Autumn Ferns & Wildflower Tufts carpeting Sheep Meadow, Cedar Hill, Ramble & Trail Edges!

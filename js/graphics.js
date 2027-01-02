@@ -1959,27 +1959,27 @@ function buildTextures() {
     }
     out.leafBranch = makeTex(c, true);
   }
-  // Step 96 (Rust Wilderness Central Park): Natural Mottled Olive-Moss Meadow Turf Texture (512x512)
+  // Step 96 + 116 (Nano Banana Central Park): Vibrant Sunlit Emerald Meadow Turf Texture (512x512)
   {
     const c = document.createElement('canvas'); c.width = 512; c.height = 512; const x = c.getContext('2d');
-    x.fillStyle = '#3f4a2a'; x.fillRect(0, 0, 512, 512);
+    x.fillStyle = '#487634'; x.fillRect(0, 0, 512, 512);
     const rng = mulberry32(9601);
-    // Broad organic soil, moss & dry-grass dapple blotches (anti-flat-slab!)
-    for (let i = 0; i < 240; i++) {
-      const bx = rng() * 512, by = rng() * 512, r = 14 + rng() * 44;
+    // Broad organic sunlit meadow, deep emerald shade & clover dapple blotches (anti-flat-slab!)
+    for (let i = 0; i < 260; i++) {
+      const bx = rng() * 512, by = rng() * 512, r = 14 + rng() * 46;
       const roll = rng();
-      x.fillStyle = roll < 0.34 ? 'rgba(54,66,34,0.34)' : (roll < 0.68 ? 'rgba(78,86,44,0.28)' : 'rgba(72,62,42,0.26)');
+      x.fillStyle = roll < 0.36 ? 'rgba(54,96,38,0.34)' : (roll < 0.76 ? 'rgba(98,148,58,0.30)' : 'rgba(116,136,56,0.22)');
       x.beginPath(); x.arc(bx, by, r, 0, Math.PI * 2); x.fill();
     }
-    // Fine woven grass blade micro-texture & tiny clover/wildflower flecks
-    for (let i = 0; i < 1800; i++) {
+    // Fine woven grass blade micro-texture & tiny sunlit wildflower/clover flecks
+    for (let i = 0; i < 2000; i++) {
       const gx = rng() * 512, gy = rng() * 512, gl = 4 + rng() * 7;
-      x.strokeStyle = rng() > 0.35 ? 'rgba(96,112,56,0.42)' : 'rgba(42,50,24,0.46)';
+      x.strokeStyle = rng() > 0.35 ? 'rgba(126,174,72,0.44)' : 'rgba(38,68,26,0.44)';
       x.lineWidth = 1.2;
       x.beginPath(); x.moveTo(gx, gy); x.lineTo(gx + (rng() - 0.5) * 4, gy - gl); x.stroke();
     }
-    for (let i = 0; i < 95; i++) {
-      x.fillStyle = rng() > 0.3 ? 'rgba(218,214,178,0.45)' : 'rgba(176,120,76,0.40)';
+    for (let i = 0; i < 110; i++) {
+      x.fillStyle = rng() > 0.35 ? 'rgba(232,230,188,0.48)' : 'rgba(242,208,96,0.42)';
       x.fillRect(rng() * 512, rng() * 512, 2.2, 2.2);
     }
     out.parkGrass = makeTex(c);
@@ -3480,7 +3480,7 @@ function addGreeneryShrub(group, cx, floorY, cz, radius = 0.85, height = 0.72, t
   }
 }
 
-function addLeafyTree(group, tx, floorY, tz, scale = 1.0, seed = 1, hasPit = true) {
+function addLeafyTree(group, tx, floorY, tz, scale = 1.0, seed = 1, hasPit = true, tintCol = null) {
   const rng = mulberry32(Math.floor(Math.abs(seed * 104729 + tx * 41 + tz * 29)) + 7);
   if (hasPit) {
     // Granite tree-pit curb + dark mulch soil + wrought-iron NYC perimeter tree guard fence
@@ -3522,7 +3522,8 @@ function addLeafyTree(group, tx, floorY, tz, scale = 1.0, seed = 1, hasPit = tru
     const nLen = Math.hypot(dx, dy + 0.85 * s, dz) || 1;
     const norm = [dx / nLen, (dy + 0.85 * s) / nLen, dz / nLen];
     const warm = 0.86 + rng() * 0.24;
-    const col = [Math.min(1.15, warm * shadeBoost * 0.98), Math.min(1.18, warm * shadeBoost * 1.04), Math.min(1.08, warm * shadeBoost * 0.88)];
+    const tR = tintCol ? tintCol[0] : 0.98, tG = tintCol ? tintCol[1] : 1.04, tB = tintCol ? tintCol[2] : 0.88;
+    const col = [Math.min(1.38, warm * shadeBoost * tR), Math.min(1.26, warm * shadeBoost * tG), Math.min(1.12, warm * shadeBoost * tB)];
     const yaw = rng() * Math.PI;
     // Two crossed angled leaf cards + one tilted horizontal canopy bough card per cluster!
     addLeafCard(group, lx, ly, lz, sz, sz * 0.92, yaw, 0.18 + (rng() - 0.5) * 0.28, norm, col);
