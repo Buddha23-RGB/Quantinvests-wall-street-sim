@@ -2177,6 +2177,30 @@ function frame(now) {
           rotorAngle: car.rotorAngle, spinning: car === activeCar || car.rotorSpd > 1.5,
           pitchTilt: car.pitchTilt, rollTilt: car.rollTilt
         });
+        // Step 111: Render player's live equipped 3D pilot body seated in the Minicopter rear pilot bucket seat in 3RD CHASE!
+        if (car === activeCar && !isCockpit) {
+          const caM = Math.cos(car.yaw), saM = Math.sin(car.yaw);
+          const pilotZ = -0.30;
+          const pilotY = car.y + 0.52 + pilotZ * Math.sin(car.pitchTilt || 0);
+          const pilotX = car.x + pilotZ * saM;
+          const pilotZW = car.z + pilotZ * caM;
+          const gPilot = (typeof SurvivalSystem !== 'undefined' && SurvivalSystem.getGear) ? SurvivalSystem.getGear() : null;
+          drawRustHumanoid(dynG, pilotX, pilotY, pilotZW, car.yaw, {
+            seated: true,
+            headYaw: (typeof DriveSystem !== 'undefined' ? -(DriveSystem.lookYaw || 0) * 0.45 : 0),
+            headPitch: (car.pitchTilt || 0) * 0.6,
+            isAndroid: gPilot ? !!gPilot.isAndroid : false,
+            isHazmat: gPilot ? gPilot.isHazmat : false,
+            isMobster: gPilot ? gPilot.isMobster : false,
+            jacketCol: gPilot ? gPilot.jacketCol : undefined,
+            vestCol: gPilot ? gPilot.vestCol : undefined,
+            pantCol: gPilot ? gPilot.pantCol : undefined,
+            tieCol: gPilot ? gPilot.tieCol : undefined,
+            fedoraCol: gPilot ? gPilot.fedoraCol : undefined,
+            accentCol: gPilot ? gPilot.accentCol : [0.00, 0.95, 0.76],
+            accentGlow: 0.85
+          });
+        }
       } else {
         drawSculptedVehicle(dynG, car.x, car.y, car.z, car.yaw, car.type, {
           bodyCol: car.bodyCol,
