@@ -743,9 +743,10 @@ function drawRustHumanoid(dynG, x, y, z, rotY, cfg) {
     }
     // Step 119: Simulated Cloth / Wind Hem Sway (fluttering rear jacket coat-tail & necktie drift in wind/stride!)
     if (!cfg.isHazmat && !cfg.seated) {
+      const clothSpd = Math.abs(stride) + lean * 0.6;
       const clothT = performance.now() * 0.0055 + x * 0.2;
-      const windWave = Math.sin(clothT) * (0.035 + spd * 0.055);
-      const tailPt = wpUp(0, chestY - 0.46, -0.17 - spd * 0.09 + windWave * 0.6);
+      const windWave = Math.sin(clothT) * (0.035 + clothSpd * 0.055);
+      const tailPt = wpUp(0, chestY - 0.46, -0.17 - clothSpd * 0.09 + windWave * 0.6);
       addBox(dynG, 'solid', tailPt[0], tailPt[1], tailPt[2], 0.34, 0.22, 0.04, jacketCol, { rotY: upperRotY + windWave * 0.4 });
       if (cfg.tieCol) {
         const tiePt = wpUp(windWave * 0.65, chestY - 0.20, 0.15 + Math.abs(windWave) * 0.4);

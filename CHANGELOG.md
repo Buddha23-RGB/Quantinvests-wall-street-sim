@@ -5,6 +5,24 @@ For plain-English instructions on how to tweak any visual or gameplay setting ad
 
 ---
 
+## Step 120 — Refreshed Cinema Showcase Trailers & Animated GIFs + Cloth-Sway Hotfix (`?v=150`)
+- **What changed:**
+  - **Refreshed Unobstructed 1280×720 H.264 MP4 Trailers & Bayer-Dithered GIFs (`assets/trailer.gif` `3.47 MB`, `assets/trailer-interiors.gif` `3.30 MB`, `assets/wall-street-3d-trailer.mp4` `2.55 MB`, `assets/wall-street-3d-interiors-trailer.mp4` `2.59 MB`):** Re-recorded both showcase reels live with `0` console/WebGL errors and live `#weather-canvas` rain compositing — showcasing **Brooklyn Bridge Park & Twin Bridges**, **Flush DUMBO Connector w/ Live NYC Signals & Highway Gantry**, **Central Park Belvedere Castle**, **Rainy Noir Charging Bull**, **Deep-Water Staten Island Ferry**, **B1 CAD Blueprint Metro Car**, **FDNY Engine 10 "Ten House"**, **ConEd Brick Hall**, **Apt 4B Partner's Desk & Botanical Loft**, and **4F QIIQ Tier-4 Glass Cold-Aisle Datacenter**.
+  - **Humanoid Cloth-Sway Hotfix (`js/main.js?v=150`):** Replaced undefined `spd` with `Math.abs(stride) + lean * 0.6` inside `drawRustHumanoid()` coat-tail/tie wind sway (`0` console errors verified across all 10 live scenes).
+- **Files touched:** `assets/trailer.gif`, `assets/trailer-interiors.gif`, `assets/wall-street-3d-trailer.mp4`, `assets/wall-street-3d-interiors-trailer.mp4`, `js/main.js`, `index.html` (`?v=150`), `README.md`, `TODO.md`, `PROJECT_STATUS.md`, `CHANGELOG.md`, `GEMINI.md`.
+
+---
+
+## Step 119 — Nano Banana Brooklyn/Manhattan Bridge Connectors, Brooklyn Bridge Park & WebGL1 PBR/GI/Volumetric/SSR/Cloth Overhaul (`?v=149`)
+- **What changed:**
+  - **Flush DUMBO Bridge Connectors & Highway Gantries (`js/world.js`, `js/graphics.js`):** Replaced floating DUMBO junction pads with flush crosswalk intersections, crisp white zebra stripes/stop bars, 4 live NYC DOT cantilevered traffic signals, and 4 galvanized overhead highway gantry signs (`TEX.bridgeGantryBK` & `TEX.bridgeGantryMH`).
+  - **Manhattan Bridge Re-Grade & Powder-Blue X-Braced Towers (`js/world.js`):** Extended Manhattan Bridge's East approach ramp from `34m` → `57m` (`X = 392..449`) matching Brooklyn Bridge and rebuilt its towers as Powder-Blue Beaux-Arts open steel X-braced suspension towers with corner cupolas.
+  - **Brooklyn Bridge Park Waterfront (`js/world.js`, `js/main.js`):** Replaced the bare beige DUMBO slab (`X = 374..449`) with emerald lawns, granite East River seawall & iron railings, harbor globe lamps, 13 multi-tone trees, wooden benches, and 2 walkable waterfront piers (`Z = -172` & `Z = -218`); clamped DUMBO traffic cleanly inside curb bounds.
+  - **WebGL1 Cook-Torrance GGX PBR, GI, Bridge AO, Volumetric Mist, Analytical SSR & Cloth (`js/graphics.js`, `js/main.js`):** Added Cook-Torrance GGX microfacet speculars + metallic IBL, multi-bounce hemisphere GI, `bridgeUnderAO`, low-altitude East River volumetric mist + Mie golden sun-shafts, analytical SSR wet-road/bridge reflections, frustum-culled wind-rippling cloth US flags atop Brooklyn Bridge Gothic towers, and coat-tail/tie wind sway (`60 FPS / 3.4–4.6ms`, `0` shader/console errors).
+- **Files touched:** `js/graphics.js`, `js/world.js`, `js/main.js`, `index.html` (`?v=149`).
+
+---
+
 ## Step 118 — Canonical Default 3D Models Inventory (`DEFAULT_3D_MODELS`) & Blueprint Subway / Metro Car (`addBlueprintSubwayCar()`, `?v=148`)
 - **What changed:**
   - **Default Model #3 (`addBlueprintSubwayCar()` in `js/graphics.js`):** Built the CAD cutaway Blueprint Subway / Metro Car as a reusable default 3D model featuring Driver Cabin (sloped cab mask, operator desk glow, route bullet, dual headlights & Scharfenberg coupler), Passenger Saloon (longitudinal blue benches, overhead grab-rails & hanging strap loops), Sliding Pocket Doors w/ overhead pneumatic Door Actuators, twin louvered Rooftop Air Conditioning Units w/ condenser fans, High-Voltage Roof Equipment (ceramic insulators + arrestor box) & articulated Pantograph Assembly, twin Bogie Wheel Trucks w/ coil suspension springs, inline cylindrical Traction Motors, flanged Wheelsets, and a louvered Undercarriage Electrical Bay.

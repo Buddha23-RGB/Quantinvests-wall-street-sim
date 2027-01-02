@@ -11,22 +11,22 @@
 <table>
   <tr>
     <td align="center" width="50%">
-      <a href="assets/wall-street-3d-trailer.mp4" title="Watch Full 1280×720 HD MP4 — Open World, Central Park Wilderness, Ferry & Noir Rain">
-        <img src="assets/trailer.gif" alt="Wall Street 3D — Charging Bull, Rainy Noir Café Bellini, Staten Island Ferry & Central Park Wilderness Trailer" width="100%" />
+      <a href="assets/wall-street-3d-trailer.mp4" title="Watch Full 1280×720 HD MP4 — Brooklyn/Manhattan Bridges, Central Park Belvedere Castle, Rainy Noir Bull & Deep-Water Ferry">
+        <img src="assets/trailer.gif" alt="Wall Street 3D — Brooklyn Bridge Park, DUMBO Gantry Connector, Central Park Belvedere Castle, Rainy Noir Charging Bull & Staten Island Ferry Trailer" width="100%" />
       </a>
       <br/>
-      <b>🌆 Lower Manhattan, Rainy Noir Bull, Bethesda Terrace &amp; Harbor</b><br/>
-      <sub>NYSE Hero Tracking • Rainy Wall St Noir Charging Bull w/ Wet Cobble Reflections &amp; USPS Mailboxes • Central Park Reflective Lake &amp; Hollow Ivy Gapstow Arch • Bethesda 5-Bay Sandstone Arcade, Twin Staircases &amp; Bronze Angel • Staten Island Ferry Twin Funnels, Brooklyn Port Cranes &amp; Circling Seagulls</sub><br/>
-      <a href="assets/wall-street-3d-trailer.mp4"><b>🎬 Watch Full 1280×720 HD MP4 (2.35 MB)</b></a>
+      <b>🌆 Bridges, DUMBO Park, Belvedere Castle, Noir Bull &amp; Harbor</b><br/>
+      <sub>Brooklyn Bridge Park &amp; Twin Bridges (Gothic Cloth Flags, Powder-Blue Manhattan Bridge &amp; Volumetric Mist) • Flush DUMBO Connector, Live NYC Signals &amp; Highway Gantry • Central Park Belvedere Castle on Vista Rock • Rainy Noir Charging Bull (GGX Bronze &amp; Falling Rain) • Deep-Water Staten Island Ferry &amp; 3D Gerstner Ocean</sub><br/>
+      <a href="assets/wall-street-3d-trailer.mp4"><b>🎬 Watch Full 1280×720 HD MP4 (2.55 MB)</b></a>
     </td>
     <td align="center" width="50%">
-      <a href="assets/wall-street-3d-interiors-trailer.mp4" title="Watch Full 1280×720 HD MP4 — Partner's Desk, Wall Safe Lock-Picking, 4F Glass Datacenter & Fort Knox Fed Vault">
-        <img src="assets/trailer-interiors.gif" alt="Wall Street 3D — Double-Pedestal Partner's Desk, Wall Safe Lock-Picking, 4F Glass Cold-Aisle Datacenter & Fed Vault Trailer" width="100%" />
+      <a href="assets/wall-street-3d-interiors-trailer.mp4" title="Watch Full 1280×720 HD MP4 — Blueprint Subway Car, FDNY Ten House, ConEd Brick Hall, Apt 4B Partner's Desk & 4F Glass Datacenter">
+        <img src="assets/trailer-interiors.gif" alt="Wall Street 3D — CAD Blueprint Subway Car, FDNY Ten House Firehouse, ConEd Brick Hall, Apt 4B Partner's Desk & 4F QIIQ Glass Datacenter Trailer" width="100%" />
       </a>
       <br/>
-      <b>🏢 Partner's Desk, Safe Lock-Picking, 4F Glass Datacenter &amp; Fed Vault</b><br/>
-      <sub>Apt 4B Double-Pedestal Mahogany Partner's Desk • Solid-Brass Hidden Wall Safe &amp; Acoustic Lock-Picking Dial • 4F QIIQ Tier-4 Glass Cold-Aisle Skylights &amp; Yellow 400G Fiber Trays • 1F Quant HQ AI Agents • Fort Knox Fed Bullion Vault</sub><br/>
-      <a href="assets/wall-street-3d-interiors-trailer.mp4"><b>🎬 Watch Full 1280×720 HD MP4 (2.36 MB)</b></a>
+      <b>🏢 Blueprint Subway, FDNY Ten House, ConEd Hall &amp; 4F Datacenter</b><br/>
+      <sub>B1 Wall St CAD Blueprint Metro Car (Default Model #3 w/ Lit Saloon &amp; Bogies) • FDNY Engine 10 "Ten House" Reserve Pumper &amp; SCBA Bank • ConEd Industrial Brick Hall &amp; Frosted Skylight • Apt 4B Partner's Desk &amp; Botanical Loft • 4F QIIQ Tier-4 Glass Cold-Aisle Datacenter</sub><br/>
+      <a href="assets/wall-street-3d-interiors-trailer.mp4"><b>🎬 Watch Full 1280×720 HD MP4 (2.59 MB)</b></a>
     </td>
   </tr>
 </table>
@@ -109,7 +109,7 @@ We wrote detailed guides so anyone can understand, customize, and expand this ga
 - **[docs/AI_COMPANION_IPAD.md](docs/AI_COMPANION_IPAD.md)** — Deep dive into the AI Companion iPad (`AgentFace`, `MIND` constellation, `VOICE` HUD, live announcements, and held 3D tablet).
 - **[docs/PERSONAL_AI_HARDWARE_BLUEPRINT.md](docs/PERSONAL_AI_HARDWARE_BLUEPRINT.md)** — **Build your own Personal AI!** Complete 5-tier 26-item real-world parts list covering Motherboards, VRMs, GPUs, 4U Rack Servers, 100GbE Fiber, UPS Power & Datacenter Cooling.
 - **[docs/DEFAULT_3D_MODELS_INVENTORY.md](docs/DEFAULT_3D_MODELS_INVENTORY.md)** — **Canonical Default 3D Models Inventory (`DEFAULT_3D_MODELS`):** Exact specs, CAD sub-assemblies & 1-line drop-in helpers for all 3 official default models (`1. Executive Partner's Desk`, `2. Universal Botanical Potted Plant`, `3. Blueprint Subway / Metro Car`).
-- **[PROJECT_STATUS.md](PROJECT_STATUS.md)** • **[CHANGELOG.md](CHANGELOG.md)** • **[TODO.md](TODO.md)** — Full step-by-step history (`Steps 1–117`, `?v=147`), current status, and open community ideas.
+- **[PROJECT_STATUS.md](PROJECT_STATUS.md)** • **[CHANGELOG.md](CHANGELOG.md)** • **[TODO.md](TODO.md)** — Full step-by-step history (`Steps 1–120`, `?v=150`), current status, and open community ideas.
 - **[docs/NYSE_MOCKUP_SPEC.md](docs/NYSE_MOCKUP_SPEC.md)** • **[docs/USER_EVOLUTION_ROADMAP.md](docs/USER_EVOLUTION_ROADMAP.md)** — Architectural dimensions & 6-rank evolution design docs.
 
 ---
