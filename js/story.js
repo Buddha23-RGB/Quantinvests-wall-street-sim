@@ -3634,6 +3634,10 @@ const MarketEventSystem = {
           regImp
         );
       }
+      if (typeof NewsBroadcastSystem !== 'undefined' && reg.id !== 'NORMAL') {
+        const newsId = reg.id === 'FLASH_CRASH' ? 'vix_crash' : 'fomc_wave';
+        NewsBroadcastSystem.triggerAlert(newsId, { autoOpen: true });
+      }
     }
   },
   triggerNext() {
@@ -4866,6 +4870,7 @@ const WorldEventSystem = {
     cg.x = -175; cg.y = 0; cg.z = 365; cg.yaw = 0.72;
     cg.round = 1; cg.roundTimer = 45; cg.dockTimer = 140;
     this.refreshCargoLoot(1);
+    if (typeof NewsBroadcastSystem !== 'undefined') NewsBroadcastSystem.triggerAlert('cargo_ship', { autoOpen: true });
     if (typeof SoundFX !== 'undefined' && SoundFX.shipHorn) SoundFX.shipHorn();
     showToast('🚢 CARGO SHIP ENTERING NY HARBOR — Docking at Battery Park Pier with 3 Loot Rounds & Locked Crate!');
     if (typeof CompanionSystem !== 'undefined') {
@@ -4893,6 +4898,7 @@ const WorldEventSystem = {
     hl.lockedOnPlayer = false; hl.warnCd = 0;
     if (typeof SoundFX !== 'undefined' && SoundFX.heliWarning) SoundFX.heliWarning();
     showToast('🚁 PATROL HELICOPTER SWEEP OVER LOWER MANHATTAN — Duck indoors / B2 Sewers or press [F] EMP to jam!');
+    if (typeof NewsBroadcastSystem !== 'undefined') NewsBroadcastSystem.triggerAlert('patrol_heli', { autoOpen: true });
     if (typeof CompanionSystem !== 'undefined') {
       CompanionSystem.announce('CATALYST', 'ALERT: Patrol Helicopter sweeping Wall St! Take cover inside buildings, B1 Subway, or B2 Sewers — or jam it with [F] EMP!', 'rose', false, 'critical');
     }

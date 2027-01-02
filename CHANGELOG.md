@@ -5,6 +5,14 @@ For plain-English instructions on how to tweak any visual or gameplay setting ad
 
 ---
 
+## Step 121 — QNN Breaking News Alert Cutscene & Live 512×512 In-Hand 3D iPad TV Broadcast (`?v=152`)
+- **What changed:**
+  - **Live 512×512 In-Hand 3D iPad TV Mirror (`js/graphics.js`, `js/companion.js`, `js/main.js`):** Upgraded `ipadScreenCanvas` / `TEX.ipadScreen` from `256×256` → **`512×512`** so active Breaking News broadcasts render **Anchor Elena Vance**, live incident schematics, and red/gold `🔴 BREAKING NEWS • QNN` banners directly on the 3D iPad in your right hand—with a smooth spring lift (`newsLift`) whenever a fresh alert fires!
+  - **Interactive Breaking News Cutscene Overlay (`NewsBroadcastSystem`, `#news-cutscene-modal` in `index.html`, `styles.css`, `js/world.js`):** Built a 1.15s kinetic broadcast alert stinger + `SoundFX.newsStinger()`, 60-FPS lip-synced female news anchor **Elena Vance** w/ Web Speech TTS (`🔊 Mute/Replay`), **7 full-motion animated schematics** (`🎯 Active Mission Goal`, `⚡ VIX Flash Crash`, `📈 FOMC Liquidity Wave`, `🔌 NYSE 600V Grid Repair`, `⚡ ConEd / 4F 80% Breaker Surge`, `🚁 Patrol Heli Radar`, `🚢 Harbor Cargo Ship`), structured **What's Happening / How to Proceed / Consequences & Reward** tactical cards, 1-click **`📍 Pin on 3D Compass`** & **`🚀 Deploy to Site`**, and auto-triggers wired into `MarketEventSystem` & `WorldEventSystem` (`js/story.js`).
+- **Files touched:** `js/graphics.js`, `js/world.js`, `js/story.js`, `js/companion.js`, `js/main.js`, `index.html` (`?v=152`), `styles.css`, `TODO.md`, `CHANGELOG.md`.
+
+---
+
 ## Step 120 — Refreshed Cinema Showcase Trailers & Animated GIFs + Cloth-Sway Hotfix (`?v=150`)
 - **What changed:**
   - **Refreshed Unobstructed 1280×720 H.264 MP4 Trailers & Bayer-Dithered GIFs (`assets/trailer.gif` `3.47 MB`, `assets/trailer-interiors.gif` `3.30 MB`, `assets/wall-street-3d-trailer.mp4` `2.55 MB`, `assets/wall-street-3d-interiors-trailer.mp4` `2.59 MB`):** Re-recorded both showcase reels live with `0` console/WebGL errors and live `#weather-canvas` rain compositing — showcasing **Brooklyn Bridge Park & Twin Bridges**, **Flush DUMBO Connector w/ Live NYC Signals & Highway Gantry**, **Central Park Belvedere Castle**, **Rainy Noir Charging Bull**, **Deep-Water Staten Island Ferry**, **B1 CAD Blueprint Metro Car**, **FDNY Engine 10 "Ten House"**, **ConEd Brick Hall**, **Apt 4B Partner's Desk & Botanical Loft**, and **4F QIIQ Tier-4 Glass Cold-Aisle Datacenter**.

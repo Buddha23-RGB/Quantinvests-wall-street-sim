@@ -7775,6 +7775,7 @@ function isModalOpen() {
     (typeof safeModal !== 'undefined' && safeModal && safeModal.classList.contains('open')) ||
     (typeof pipelineModal !== 'undefined' && pipelineModal && pipelineModal.classList.contains('open')) ||
     (typeof CompanionSystem !== 'undefined' && CompanionSystem.mode === 'ipad') ||
+    (typeof NewsBroadcastSystem !== 'undefined' && NewsBroadcastSystem.open) ||
     (typeof StoryDialogue !== 'undefined' && StoryDialogue.open)
   );
 }
@@ -7792,6 +7793,7 @@ function closeAllModals(except) {
   if (except !== 'safe' && typeof safeModal !== 'undefined' && safeModal && safeModal.classList.contains('open')) toggleSafeModal(false);
   if (except !== 'pipeline' && typeof pipelineModal !== 'undefined' && pipelineModal && pipelineModal.classList.contains('open')) togglePipelineModal(false);
   if (except !== 'companion' && typeof CompanionSystem !== 'undefined' && CompanionSystem.mode === 'ipad') CompanionSystem.setMode('minimized');
+  if (except !== 'news' && typeof NewsBroadcastSystem !== 'undefined' && NewsBroadcastSystem.open) NewsBroadcastSystem.close();
   if (except !== 'story' && typeof StoryDialogue !== 'undefined' && StoryDialogue.open) StoryDialogue.close();
 }
 function toggleGeoModal(force) {

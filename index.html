@@ -15,7 +15,7 @@
   <meta name="twitter:title" content="Wall Street 3D — Open-Source 60 FPS WebGL1 Sandbox" />
   <meta name="twitter:description" content="Zero CDN. Zero build steps. 100% offline 60 FPS WebGL1 Lower Manhattan sandbox & interactive learning world." />
   <meta name="twitter:image" content="assets/social-preview.jpg" />
-  <link rel="stylesheet" href="styles.css?v=140" />
+  <link rel="stylesheet" href="styles.css?v=151" />
 </head>
 <body>
   <canvas id="gl"></canvas>
@@ -105,8 +105,9 @@
       <div class="row">
         <button id="btn-fish" class="btn btn-sm" style="background:#0c4a6e; border-color:#38bdf8; color:#e0f2fe;" title="Cast Handmade Fishing Rod near Battery Harbor, piers, or RHIB [Y]">🎣 Fish [Y]</button>
         <button id="btn-qiiq" class="btn btn-sm" style="background:#0b1f3a; border-color:#00f2fe; color:#cffafe;" title="Open QIIQ (QuantInvests IQ) Mining, Flash Store &amp; Rig Forge [Q]">◈ QIIQ [Q]</button>
+        <button id="btn-news-alert" class="btn btn-sm" style="background:#6b1122; border-color:#ff3b5c; color:#ffe4e6;" title="Open QNN Breaking News Alert Cutscene &amp; Live Repair Briefing on your iPad [Shift+N]">📺 News</button>
         <button id="btn-weather" class="btn btn-sm" style="background:#163044; border-color:#38bdf8; color:#e0f2fe;" title="Cycle Dynamic Manhattan Weather Overlay (Clear / Rain / Winter Snow)">⛅ Clear</button>
-        <button id="btn-reset-hero" class="btn btn-sm">Hero 3/4</button>
+        <button id="btn-reset-hero" class="btn btn-sm">Hero</button>
         <button id="btn-reset-mon" class="btn btn-sm" title="Respawn crates, keycards, fuses, scientists and lock doors">Reset</button>
       </div>
       <div class="toggle-row">
@@ -153,6 +154,7 @@
       <div id="mkt-perpetual">∞ PERPETUAL VAULT: Complete any Liquidity Event to lock permanent buffs forever!</div>
       <div class="mkt-foot">
         <div class="mkt-track"><div id="mkt-bar"></div></div>
+        <button id="btn-mkt-brief" class="btn btn-sm" style="background:#6b1122; border-color:#ff3b5c; color:#ffe4e6;" title="Watch QNN Live Breaking News Cutscene &amp; Graphical Briefing [Shift+N]">📺 Brief</button>
         <button id="btn-mkt-pin" class="btn btn-sm" title="Pin 3D Destination Marker to this Liquidity Event goal">📍 Pin</button>
         <button id="btn-mkt-hold" class="btn btn-sm" title="Hold / Resume this Liquidity Event timer indefinitely">⏸ Hold</button>
         <button id="btn-mkt-next" class="btn btn-sm" title="Trigger next Wall Street liquidity catalyst [N]">Next [N]</button>
@@ -1492,14 +1494,65 @@ out body; >; out skel qt;</textarea>
     </div>
   </div>
 
+  <!-- Step 121: QNN Live Breaking News Alert Cutscene & In-Hand iPad Tactical Briefing Modal -->
+  <div id="news-cutscene-modal" aria-hidden="true">
+    <div class="news-ipad-shell">
+      <div class="news-top-bar">
+        <div class="news-top-left">
+          <span id="news-badge-pill" class="news-badge-pill">🔴 BREAKING NEWS • QNN LIVE</span>
+          <span id="news-headline-text" class="news-headline-text">WALL STREET MISSION DIRECTIVE UPDATED</span>
+        </div>
+        <div class="news-top-actions">
+          <button id="news-mute-btn" class="btn btn-sm">🔊 Elena Voice: ON</button>
+          <button id="news-replay-btn" class="btn btn-sm">🔁 Replay</button>
+          <button id="news-auto-btn" class="btn btn-sm">📱 Held iPad Only</button>
+          <button id="news-close-btn" class="btn btn-sm" style="background:#7f1d1d; border-color:#ef4444; color:#fee2e2;">✕ [Esc]</button>
+        </div>
+      </div>
+
+      <div class="news-screen-wrap">
+        <canvas id="news-canvas" width="960" height="390"></canvas>
+      </div>
+
+      <div class="news-intel-grid">
+        <div class="news-card">
+          <div class="news-card-hdr" style="color:#38bdf8;">⚠️ WHAT IS HAPPENING</div>
+          <p id="news-what-body" class="news-card-text"></p>
+        </div>
+        <div class="news-card">
+          <div class="news-card-hdr" style="color:#4ade80;">🔧 HOW TO PROCEED / REPAIR PROTOCOL</div>
+          <ol id="news-steps-list" class="news-steps-list"></ol>
+        </div>
+        <div class="news-card">
+          <div class="news-card-hdr" style="color:#fb7185;">🔥 CONSEQUENCES &amp; REWARD</div>
+          <div class="news-sev-row">
+            <span id="news-severity-lbl">HIGH PRIORITY</span>
+            <div class="news-sev-track"><div id="news-severity-fill"></div></div>
+          </div>
+          <p id="news-conseq-body" class="news-card-text" style="color:#fecdd3;"></p>
+          <p id="news-reward-body" class="news-card-text" style="color:#86efac; margin-top:6px;"></p>
+        </div>
+      </div>
+
+      <div class="news-footer-bar">
+        <div id="news-channel-row" class="news-channel-row"></div>
+        <div class="news-cta-row">
+          <button id="news-pin-btn" class="btn btn-sm" style="background:#0c4a6e; border-color:#00f2fe; color:#e0f2fe;">📍 Pin on 3D Compass</button>
+          <button id="news-jump-btn" class="btn btn-sm" style="background:#14532d; border-color:#22c55e; color:#dcfce7;">🚀 Deploy to Site</button>
+          <button id="news-skip-btn" class="btn btn-sm" style="background:#1e293b; border-color:#64748b; color:#f8fafc;">Continue [Esc]</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <!-- Modular Zero-CDN Standalone 3D Game Scripts (works on file:// and http://) -->
-  <script src="js/graphics.js?v=149"></script>
-  <script src="js/world.js?v=149"></script>
+  <script src="js/graphics.js?v=151"></script>
+  <script src="js/world.js?v=151"></script>
   <script src="js/movement.js?v=143"></script>
   <script src="js/curriculum.js?v=132"></script>
-  <script src="js/story.js?v=143"></script>
+  <script src="js/story.js?v=151"></script>
   <script src="js/pipeline.js?v=68"></script>
-  <script src="js/companion.js?v=83"></script>
-  <script src="js/main.js?v=150"></script>
+  <script src="js/companion.js?v=152"></script>
+  <script src="js/main.js?v=151"></script>
 </body>
 </html>

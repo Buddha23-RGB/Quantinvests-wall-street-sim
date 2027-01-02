@@ -24,6 +24,11 @@ document.addEventListener('keydown', e => {
     if (typeof CompanionSystem !== 'undefined') CompanionSystem.toggle();
     return;
   }
+  if (e.code === 'KeyN' && e.shiftKey) {
+    e.preventDefault();
+    if (typeof NewsBroadcastSystem !== 'undefined') NewsBroadcastSystem.toggle();
+    return;
+  }
   if (e.code === 'Tab' || e.code === 'KeyI') { e.preventDefault(); if (typeof toggleBriefcaseModal === 'function') toggleBriefcaseModal(); return; }
   if (e.code === 'KeyG' || e.code === 'KeyM') { e.preventDefault(); toggleMap(); return; }
   if (e.code === 'KeyT') { e.preventDefault(); toggleRoadmap(); return; }
@@ -1225,21 +1230,29 @@ function drawFPSViewmodel(camPos, activeYaw, pitch, timeSec, ms) {
   const padX = rxOff - 0.015, padY = ryOff + 0.095, padZ = rzOff + 0.23;
   const scr = [];
   if (eqSlot === 1) {
-    // [1] Ruggedized Matte-Obsidian Tactical AI Tablet Chassis + Corner Bumpers + Live TEX.ipadScreen
+    // [1] Ruggedized Matte-Obsidian Tactical AI Tablet Chassis + Corner Bumpers + Live 512x512 TEX.ipadScreen
+    // Step 121: Smoothly raises & centers slightly when a Live Breaking News Broadcast hits your in-hand iPad!
+    const newsLive = (typeof NewsBroadcastSystem !== 'undefined' && NewsBroadcastSystem.isLiveOnIpad());
+    const newsLift = (typeof NewsBroadcastSystem !== 'undefined' && NewsBroadcastSystem.ipadRaiseTimer > 0)
+      ? Math.min(1, NewsBroadcastSystem.ipadRaiseTimer * 0.7) : (newsLive ? 0.35 : 0);
+    const ipX = padX - newsLift * 0.048;
+    const ipY = padY + newsLift * 0.042;
+    const ipZ = padZ - newsLift * 0.045;
     const cardCol = ms.inv.red ? [0.88, 0.22, 0.18] : ms.inv.blue ? [0.22, 0.58, 0.88] : ms.inv.green ? [0.22, 0.78, 0.38] : null;
-    addCamBox(padX, padY, padZ, 0.172, 0.204, 0.018, [0.09, 0.11, 0.14]);
-    addCamBox(padX, padY, padZ - 0.006, 0.162, 0.192, 0.006, [0.18, 0.22, 0.27]);
-    for (const bx of [-0.084, 0.084]) for (const by of [-0.099, 0.099]) {
-      addCamBox(padX + bx, padY + by, padZ - 0.002, 0.018, 0.018, 0.022, [0.14, 0.17, 0.21]);
+    addCamBox(ipX, ipY, ipZ, 0.188, 0.214, 0.018, [0.09, 0.11, 0.14]);
+    addCamBox(ipX, ipY, ipZ - 0.006, 0.178, 0.202, 0.006, newsLive ? [0.52, 0.14, 0.18] : [0.18, 0.22, 0.27]);
+    for (const bx of [-0.092, 0.092]) for (const by of [-0.104, 0.104]) {
+      addCamBox(ipX + bx, ipY + by, ipZ - 0.002, 0.018, 0.018, 0.022, [0.14, 0.17, 0.21]);
     }
-    addCamBox(padX + 0.058, padY + 0.089, padZ - 0.0115, 0.022, 0.007, 0.004, ms.inv.gpu > 0 ? [0.12, 0.82, 0.46] : [0.56, 0.34, 0.82], 0.82);
+    const ledCol = newsLive ? [1.0, 0.18, 0.22] : (ms.inv.gpu > 0 ? [0.12, 0.82, 0.46] : [0.56, 0.34, 0.82]);
+    addCamBox(ipX + 0.064, ipY + 0.094, ipZ - 0.0115, 0.024, 0.007, 0.004, ledCol, 0.92);
     if (cardCol) {
-      addCamBox(padX - 0.064, padY + 0.100, padZ + 0.004, 0.066, 0.044, 0.010, [0.08, 0.10, 0.14]);
-      addCamBox(padX - 0.064, padY + 0.100, padZ - 0.002, 0.055, 0.032, 0.006, cardCol, 0.72);
+      addCamBox(ipX - 0.070, ipY + 0.105, ipZ + 0.004, 0.066, 0.044, 0.010, [0.08, 0.10, 0.14]);
+      addCamBox(ipX - 0.070, ipY + 0.105, ipZ - 0.002, 0.055, 0.032, 0.006, cardCol, 0.72);
     }
-    const sw = 0.144 * 0.5, sh = 0.172 * 0.5, sz = padZ - 0.011;
-    const ptS = (lx, ly) => camPt(padX + lx, padY + ly, sz);
-    pushQ(scr, ptS(-sw, -sh), ptS(sw, -sh), ptS(sw, sh), ptS(-sw, sh), [-fx, -fy, -fz], [0, 0], [1, 0], [1, 1], [0, 1], [0.94, 0.97, 1.0], 0.76);
+    const sw = 0.162 * 0.5, sh = 0.184 * 0.5, sz = ipZ - 0.011;
+    const ptS = (lx, ly) => camPt(ipX + lx, ipY + ly, sz);
+    pushQ(scr, ptS(-sw, -sh), ptS(sw, -sh), ptS(sw, sh), ptS(-sw, sh), [-fx, -fy, -fz], [0, 0], [1, 0], [1, 1], [0, 1], [0.97, 0.98, 1.0], 0.88);
   } else if (eqSlot === 2) {
     // [2] Step 109: Sculpted 3D "Nano-Banana" EMP Pulse Rifle (Peeled Banana Armor Shrouds, Rear Stem, Holo Sight,
     // Glowing Plasma Core, 9-Ring Copper Tesla Coil Barrel, Twin Muzzle Rings & Animated Crackling Lightning Arcs!)
@@ -2804,6 +2817,7 @@ function frame(now) {
   if (typeof QIIQSystem !== 'undefined') QIIQSystem.tick(dt);
   if (typeof MissionSystem !== 'undefined') MissionSystem.tick();
   if (typeof CompanionSystem !== 'undefined') CompanionSystem.tick(dt, timeSec);
+  if (typeof NewsBroadcastSystem !== 'undefined') NewsBroadcastSystem.tick(dt, timeSec);
   SaveSystem.tick(dt);
 
   // Zone / Room Detection HUD
@@ -3287,7 +3301,14 @@ function equipBeltSlot(slot, silent = false) {
 }
 function useEquippedBeltItem() {
   const n = player.equippedSlot || 1;
-  if (n === 1) { if (typeof CompanionSystem !== 'undefined') CompanionSystem.toggle(); return; }
+  if (n === 1) {
+    if (typeof NewsBroadcastSystem !== 'undefined' && NewsBroadcastSystem.isLiveOnIpad()) {
+      NewsBroadcastSystem.openModal(NewsBroadcastSystem.activeId, true);
+      return;
+    }
+    if (typeof CompanionSystem !== 'undefined') CompanionSystem.toggle();
+    return;
+  }
   if (n === 2) { player.actionKick = 1.0; NPCSystem.fireEMP(); return; }
   if (n === 3) { player.actionKick = 0.85; NPCSystem.useMedkit(); return; }
   if (n === 4) { player.actionKick = 0.70; if (typeof SurvivalSystem !== 'undefined') SurvivalSystem.drinkWater(); return; }

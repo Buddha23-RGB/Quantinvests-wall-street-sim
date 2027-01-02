@@ -1631,59 +1631,76 @@ const CompanionSystem = {
   },
 
   // =========================================================================
-  // 6. LIVE 3D HELD QUANTINVESTS iPAD GLASS SCREEN TEXTURE (TEX.ipadScreen)
+  // 6. LIVE 3D HELD QUANTINVESTS iPAD GLASS SCREEN TEXTURE (TEX.ipadScreen, 512x512 HD)
+  //    Supports both Live QNN Breaking News TV Feed (Anchor Elena + Schematic) & AI Companion OS!
   // =========================================================================
   updateHeldIpadTexture(force = false) {
     if (typeof ipadScreenCanvas === 'undefined' || !ipadScreenCanvas || !TEX || !TEX.ipadScreen) return;
     const now = performance.now();
-    if (!force && now - this.lastIpadTexTime < 110) return; // ~9 FPS smooth live tablet screen
+    const newsLive = (typeof NewsBroadcastSystem !== 'undefined' && NewsBroadcastSystem.isLiveOnIpad());
+    const minInterval = newsLive ? 75 : 110; // ~13 FPS smooth live newsroom feed on held 3D iPad!
+    if (!force && now - this.lastIpadTexTime < minInterval) return;
     this.lastIpadTexTime = now;
 
     const c = ipadScreenCanvas;
+    const W = c.width, H = c.height;
     const x = c.getContext('2d');
+    const t = now * 0.001;
+
+    // Step 121: If a Breaking News Alert is broadcasting, render LIVE QNN TV Feed directly onto the 3D iPad in your hand!
+    if (newsLive && typeof NewsBroadcastSystem.renderOnHeldIpad === 'function') {
+      NewsBroadcastSystem.renderOnHeldIpad(x, W, H, t);
+      gl.bindTexture(gl.TEXTURE_2D, TEX.ipadScreen);
+      gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true);
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, c);
+      gl.generateMipmap(gl.TEXTURE_2D);
+      return;
+    }
+
     const mood = this.getLiveMood();
     const pal = COMPANION_PALETTES[mood];
-    const t = now * 0.001;
     const tel = this.getTelemetry();
     const af = this.alertFlash && now < this.alertFlash.until ? this.alertFlash : null;
     const pulseOn = af ? (Math.sin(t * (af.level === 'critical' ? 16 : af.level === 'high' ? 10 : 6)) > -0.15) : false;
     const frameCol = (af && pulseOn) ? af.color : pal.primary;
 
-    // Step 70 (Nano Banana Anti-Cartoon): Deep tactical navy glass screen w/ fine instrument grid & restrained cyan HUD border
-    x.fillStyle = '#040a14'; x.fillRect(0, 0, 256, 256);
-    x.strokeStyle = 'rgba(56, 189, 248, 0.09)'; x.lineWidth = 1;
-    for (let gx = 16; gx < 256; gx += 24) { x.beginPath(); x.moveTo(gx, 0); x.lineTo(gx, 256); x.stroke(); }
-    for (let gy = 16; gy < 256; gy += 24) { x.beginPath(); x.moveTo(0, gy); x.lineTo(256, gy); x.stroke(); }
-    x.strokeStyle = (af && pulseOn) ? frameCol : 'rgba(56, 189, 248, 0.48)'; x.lineWidth = af ? 4 : 2; x.strokeRect(4, 4, 248, 248);
+    // Deep tactical navy glass screen w/ fine instrument grid & restrained cyan HUD border (512x512 HD)
+    x.fillStyle = '#040a14'; x.fillRect(0, 0, W, H);
+    x.strokeStyle = 'rgba(56, 189, 248, 0.09)'; x.lineWidth = 1.5;
+    for (let gx = 32; gx < W; gx += 48) { x.beginPath(); x.moveTo(gx, 0); x.lineTo(gx, H); x.stroke(); }
+    for (let gy = 32; gy < H; gy += 48) { x.beginPath(); x.moveTo(0, gy); x.lineTo(W, gy); x.stroke(); }
+    x.strokeStyle = (af && pulseOn) ? frameCol : 'rgba(56, 189, 248, 0.54)'; x.lineWidth = af ? 7 : 4; x.strokeRect(8, 8, W - 16, H - 16);
 
     // Top tactical tablet status bar
-    x.fillStyle = (af && af.level === 'critical' && pulseOn) ? '#320d14' : '#0a1220';
-    x.fillRect(6, 6, 244, 26);
-    x.fillStyle = (af && pulseOn) ? frameCol : '#7dd3fc'; x.font = '800 11px monospace'; x.textAlign = 'left'; x.textBaseline = 'middle';
-    x.fillText(af ? `🔔 ${af.label}` : 'QI AI iPAD [C]', 14, 19);
+    x.fillStyle = (af && af.level === 'critical' && pulseOn) ? '#3b0e18' : '#0a1220';
+    x.fillRect(12, 12, W - 24, 50);
+    x.fillStyle = (af && pulseOn) ? frameCol : '#7dd3fc'; x.font = '800 22px monospace'; x.textAlign = 'left'; x.textBaseline = 'middle';
+    x.fillText(af ? `🔔 ${af.label}` : 'QI AI iPAD [C]', 26, 37);
     x.fillStyle = af ? af.color : (tel.ms.inv.gpu > 0 ? '#4ade80' : '#a78bfa'); x.textAlign = 'right';
-    x.fillText(af ? af.cat : (tel.ms.inv.gpu > 0 ? `NVDA GPU x${tel.ms.inv.gpu}` : `SCORE ${tel.readiness.toFixed(1)}`), 242, 19);
+    x.fillText(af ? af.cat : (tel.ms.inv.gpu > 0 ? `NVDA GPU x${tel.ms.inv.gpu}` : `SCORE ${tel.readiness.toFixed(1)}`), W - 26, 37);
 
-    // Mini Holographic AgentFace right in the center of the held 3D iPad!
+    // Holographic AgentFace right in the center of the held 3D iPad!
     x.save();
-    x.translate(58, 34);
-    drawAgentFaceCanvas(x, 140, 140, t, (af && af.level === 'critical') ? 'bearish' : mood, this.activity, { particles: 16 });
+    x.translate(116, 68);
+    drawAgentFaceCanvas(x, 280, 280, t, (af && af.level === 'critical') ? 'bearish' : mood, this.activity, { particles: 20 });
     x.restore();
 
-    // Mini 16-bar live waveform strip above bottom readout
-    for (let i = 0; i < 16; i++) {
-      const h = 6 + (Math.sin(t * (af ? 9.5 : 5.2) + i * 0.55) * 0.5 + 0.5) * (af ? 24 : 20);
+    // 18-bar live waveform strip above bottom readout
+    for (let i = 0; i < 18; i++) {
+      const h = 10 + (Math.sin(t * (af ? 9.5 : 5.2) + i * 0.55) * 0.5 + 0.5) * (af ? 44 : 36);
       x.fillStyle = af ? af.color : (i % 3 === 0 ? pal.secondary : pal.primary);
-      x.fillRect(18 + i * 14, 206 - h, 8, h);
+      x.fillRect(32 + i * 25, 404 - h, 15, h);
     }
 
-    // Bottom live catalyst & hint ticker bar
-    x.fillStyle = (af && pulseOn) ? '#141926' : '#0f131e';
-    x.fillRect(6, 212, 244, 38);
-    x.fillStyle = af ? af.color : '#f8fafc'; x.font = '800 11px monospace'; x.textAlign = 'center';
-    x.fillText((af ? `${af.label} • ${af.cat}` : tel.reg.title).slice(0, 26), 128, 224);
-    x.fillStyle = pal.primary; x.font = '700 10px monospace';
-    x.fillText('PRESS [C] FOR HINTS & ANALYSIS', 128, 240);
+    // Bottom live catalyst + QNN News Briefing cue bar
+    x.fillStyle = (af && pulseOn) ? '#141926' : '#0e1422';
+    x.fillRect(12, 414, W - 24, 86);
+    x.fillStyle = af ? af.color : '#f8fafc'; x.font = '800 20px monospace'; x.textAlign = 'center';
+    x.fillText((af ? `${af.label} • ${af.cat}` : tel.reg.title).slice(0, 28), W / 2, 438);
+    x.fillStyle = '#f87171'; x.font = '800 17px monospace';
+    x.fillText('🔴 [Shift+N] QNN BREAKING NEWS', W / 2, 466);
+    x.fillStyle = pal.primary; x.font = '700 15px monospace';
+    x.fillText('PRESS [C] FOR AI COMPANION OS', W / 2, 488);
 
     gl.bindTexture(gl.TEXTURE_2D, TEX.ipadScreen);
     gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true);
@@ -2153,3 +2170,941 @@ const CompanionSystem = {
     }
   }
 };
+
+// ============================================================================
+// STEP 121: LIVE BREAKING NEWS ALERT CUTSCENE & IN-HAND 3D iPAD BROADCAST FEED
+// "QNN // Wall Street 3D Breaking News" — Anchor Elena Vance + Full Live Schematics
+// ============================================================================
+const NEWS_BRIEFINGS = {
+  mission: {
+    id: 'mission',
+    shortLabel: '🎯 Active Goal',
+    badge: 'SPECIAL REPORT • GOAL BRIEFING',
+    severity: 'high',
+    accent: '#00f2fe',
+    bannerBg: '#0c2340',
+    headline: 'WALL STREET MISSION DIRECTIVE UPDATED',
+    subhead: 'QNN Tactical Desk • Live Objective Tracking & Payout Breakdown',
+    ticker: 'LIVE BRIEFING • FOLLOW COMPASS WAYPOINT TO COMPLETE YOUR ACTIVE PHASE OBJECTIVE • UNLOCK PERMANENT HQ YIELD & CAPITAL REWARDS •',
+    whatIsHappening: 'Your current Wall Street progression milestone is live across Lower Manhattan. Use the tactical radar on screen to lock onto your objective zone and verify required tools before entry.',
+    repairSteps: [
+      'Check your active objective pin on the 3D top compass & green sky-beam.',
+      'Equip [1] AI iPad or [2] Nano-Banana EMP Rifle before approaching contested zones.',
+      'Complete the target interaction [E] or modal objective to bank Scrap & AUM.'
+    ],
+    consequences: 'Delaying phase progression leaves high-yield HQ multipliers, keycard vaults & Tier-4 compute upgrades locked while rivals compound ahead.',
+    consequencePct: 58,
+    reward: 'Unlocks next Wall Street Campaign Phase, bonus Scrap, AUM capital & permanent Empire buffs.',
+    spotId: 'hq',
+    pinCoords: [40, 2.0, 56],
+    graphicType: 'mission',
+    anchorScript: 'Breaking desk update from Wall Street. Your next mission directive is now active on your iPad radar. Review the repair and action checklist on screen, pin the location to your compass, and move out to lock in your next capital milestone.'
+  },
+  vix_crash: {
+    id: 'vix_crash',
+    shortLabel: '⚡ VIX Crash',
+    badge: 'BREAKING NEWS • FLASH CRASH ALERT',
+    severity: 'critical',
+    accent: '#ff3b5c',
+    bannerBg: '#5c0b1b',
+    headline: 'VIX 44 LIQUIDITY FLASH CRASH HITS BROAD ST',
+    subhead: 'Orderbook Cascade Detected • Hazmat Patrols Sweeping Wall Street',
+    ticker: 'CRITICAL MARKET ALERT • VIX SPIKING ABOVE 44 • STUN HAZMAT SCIENTISTS WITH [2] NANO EMP [F] FOR +2 BONUS GPUS • HEDGE VIA PIPELINE [P] •',
+    whatIsHappening: 'Sudden algorithmic liquidation has spiked implied volatility to VIX 44. Unhedged long positions face rapid drawdown while hostile Hazmat Scientists guard high-value GPU crates along Broad & Wall.',
+    repairSteps: [
+      'Press [2] to equip your sculpted Nano-Banana EMP Rifle & press [F] near any Hazmat Scientist (+2 Bonus GPUs!).',
+      'OR open Pipeline [P] to hedge volatility & verify Risk Cap Guards inside Trade Desk [B].',
+      'OR duck into Café Bellini [E] for a Double Espresso to stabilize vitals & complete the Flash Crash playbook.'
+    ],
+    consequences: 'CRITICAL RISK: Ignoring VIX 44 leaves your portfolio exposed to sharp unhedged swings and forfeits the permanent +15% AI Core Alpha perpetual buff!',
+    consequencePct: 92,
+    reward: '+15% AI Core Alpha (Kept in Perpetuity!) + 2.6× AI SHORT Alpha + Bonus GPUs from EMP stuns.',
+    spotId: 'street',
+    pinCoords: [-8, 1.5, 42],
+    graphicType: 'vix_crash',
+    anchorScript: 'This is a QNN Breaking News Alert. A VIX 44 Liquidity Flash Crash is slamming Lower Manhattan right now! Equip your Nano Banana E M P rifle on slot two and press F to stun Hazmat Scientists for bonus G P Us, or open Pipeline P to hedge volatility immediately. If ignored, you lose the perpetual fifteen percent AI Alpha bonus.'
+  },
+  fomc_wave: {
+    id: 'fomc_wave',
+    shortLabel: '📈 FOMC Wave',
+    badge: 'BREAKING NEWS • FED LIQUIDITY WAVE',
+    severity: 'high',
+    accent: '#10b981',
+    bannerBg: '#064e3b',
+    headline: 'FOMC 25BPS LIQUIDITY WAVE — CAPITAL SURGE',
+    subhead: 'Federal Reserve Pivot • 2× HQ Compute Yield & Safe-Zone Heal Window',
+    ticker: 'FED BREAKING NEWS • 25BPS LIQUIDITY INJECTION ACTIVE • DEPLOY CAPITAL AT QUANTINVESTS HQ [B] OR CLAIM ROADMAP [T] FOR PERPETUAL +12% YIELD •',
+    whatIsHappening: 'The Federal Reserve has triggered a 25-basis-point liquidity injection across Lower Manhattan. Institutional capital is flooding into QuantInvests HQ, doubling compute yield for the active window.',
+    repairSteps: [
+      'Enter QuantInvests HQ [B] and deploy liquidity on any build, AI Hardware part, or Trade Desk position.',
+      'OR open Roadmap [T] and claim an interactive finance/hardware lesson to capture the surge.',
+      'OR infiltrate the Federal Reserve Vault [E] while liquidity multipliers are boosted.'
+    ],
+    consequences: 'OPPORTUNITY LOSS: Letting the 4-minute FOMC window expire without deploying capital forfeits a permanent +12% HQ Yield & Safe-Heal buff.',
+    consequencePct: 64,
+    reward: '+12% HQ Yield & Heal (Kept in Perpetuity!) + 1.8× AI P&L + 2× HQ Yield during wave.',
+    spotId: 'hq',
+    pinCoords: [40, 2.0, 56],
+    graphicType: 'fomc_wave',
+    anchorScript: 'Breaking financial news from Liberty Street. The Federal Reserve has just unleashed a twenty five basis point liquidity wave! Deploy capital inside Quant Invests H Q or claim a Roadmap lesson right now to lock in a permanent twelve percent yield boost forever.'
+  },
+  nyse_grid: {
+    id: 'nyse_grid',
+    shortLabel: '🔌 NYSE Grid',
+    badge: 'INFRASTRUCTURE ALERT • GRID REPAIR',
+    severity: 'critical',
+    accent: '#f59e0b',
+    bannerBg: '#522c05',
+    headline: 'NYSE 600V GRID OFFLINE — B1 FUSE BREAKER BLOWN',
+    subhead: 'Subway Sub-Station Fault • Keycard Doors & 16F Express Elevator Locked',
+    ticker: 'GRID REPAIR PROTOCOL • DESCEND TO B1 WALL ST SUBWAY BREAKER (X=-3.6) • INSERT ELECTRIC FUSE [E] TO RESTORE 300s NYSE POWER •',
+    whatIsHappening: 'The main 600-volt NYSE distribution bus has tripped offline beneath Wall Street. Without an active Electric Fuse in the B1 Subway Breaker Box, the 2F Green Card Office, 1F Blue Gold Vault, and 16F Roof Elevator stay sealed.',
+    repairSteps: [
+      'Grab an Electric Fuse from any crate or loot drop (check Briefcase [Tab] for FUSE count).',
+      'Descend to B1 Wall St Subway Station & walk to the Breaker Box at X=-3.6 (West platform).',
+      'Press [E] to slot the Fuse (restores 300s of grid power) → Swipe Green [2F] & Blue [1F] keycards!'
+    ],
+    consequences: 'SYSTEM LOCKOUT: NYSE vaults, 2F Opening Bell security doors, and the 16F Chinook Hackable Crate remain completely offline until the B1 breaker is repaired.',
+    consequencePct: 84,
+    reward: '300s Full NYSE Grid Power → Unlocks 2F Green Card Office, 1F Gold Vault & 16F Roof Crate!',
+    spotId: 'subway',
+    pinCoords: [-3.6, -5.0, -9.5],
+    graphicType: 'nyse_grid',
+    anchorScript: 'Infrastructure alert on Wall Street. The New York Stock Exchange six hundred volt power grid is down due to a blown fuse in the B one subway breaker box. Follow the schematic on screen: carry an electric fuse down to B one Wall Street station and press E on the breaker panel to restore three hundred seconds of full vault power.'
+  },
+  coned_overload: {
+    id: 'coned_overload',
+    shortLabel: '⚡ ConEd / 4F',
+    badge: 'CRITICAL POWER ALERT • 80% BREAKER MARGIN',
+    severity: 'critical',
+    accent: '#38bdf8',
+    bannerBg: '#0c2d48',
+    headline: 'CONED SUBSTATION & 4F GPU RACK LOAD SURGE',
+    subhead: '13.8kV → 480V Facility Chain • Dual 0U PDU Balance & Heavy Fuse Check',
+    ticker: 'POWERGRID ALERT • INSPECT 13.8kV STEP-DOWN TRANSFORMER & 2N ATS/UPS AT CONED HALL • SLOT 2 HEAVY FUSES TO UNLOCK HIGH-VOLTAGE LOOT ROOMS •',
+    whatIsHappening: 'High-density Tensor GPU training bursts on the 4F QIIQ Datacenter are pushing upstream 3-phase 0U PDUs toward the 80% continuous breaker threshold. ConEd Substation requires Heavy Fuses to stabilize 2N A/B backup feeds.',
+    repairSteps: [
+      'Visit ConEd Brick Substation Hall (Wall St East) and aim at the 13.8kV Transformer & 2N ATS/UPS bank.',
+      'Insert Heavy Fuses [E] at ConEd Switchgear & B2 Sewer console to energize Elite Powergrid Loot Rooms.',
+      'Inspect 4F QIIQ 0U PDUs & Cold-Aisle chillers (press [Q] to balance compute racks for +10% Set Bonus!).'
+    ],
+    consequences: 'THERMAL / BREAKER TRIP: Exceeding 80% continuous branch load trips the shunt-trip EPO breaker, halting 4F QIIQ block rewards until reset!',
+    consequencePct: 88,
+    reward: 'Unlocks ConEd & Fulton Oculus High-Voltage Loot Rooms + maxes 4F QIIQ datacenter uptime!',
+    spotId: 'substation',
+    pinCoords: [78, 2.0, 12],
+    graphicType: 'coned_overload',
+    anchorScript: 'Critical electrical chain alert from Con Ed Substation. Synchronized A I training bursts on floor four are stressing your dual zero U rack P D Us near the eighty percent breaker margin. Inspect the thirteen point eight kilovolt transformer and two N transfer switch at Con Ed Hall, and slot heavy fuses to keep your datacenter online.'
+  },
+  patrol_heli: {
+    id: 'patrol_heli',
+    shortLabel: '🚁 Patrol Heli',
+    badge: 'AIRSPACE ALERT • HOSTILE PATROL HELI',
+    severity: 'critical',
+    accent: '#ef4444',
+    bannerBg: '#4c0d14',
+    headline: 'HOSTILE PATROL HELICOPTER SWEEPING LOWER MANHATTAN',
+    subhead: 'Thermal Spotlight Lock-On Active • Seek Cover or Fire [F] Nano-EMP Jammer',
+    ticker: 'TACTICAL WARNING • PATROL HELICOPTER OVERHEAD • DUCK INDOORS OR INTO B2 SEWERS IMMEDIATELY • PRESS [F] NANO EMP TO JAM SPOTLIGHT FOR BONUS SCRAP •',
+    whatIsHappening: 'An armed Patrol Helicopter has entered Lower Manhattan airspace with thermal target tracking. Players caught exposed on open streets take heavy burst damage and bleeding.',
+    repairSteps: [
+      'Move immediately under solid cover: QuantHQ, Apt 4B, Café Bellini, FDNY Ten House, or B2 Sewers.',
+      'OR equip [2] Nano-Banana EMP Rifle and fire [F] when overhead to JAM the chopper optics!',
+      'Keep [3] Medkit [H] ready in case you suffer Bleeding or Wounded crawl status.'
+    ],
+    consequences: 'LETHAL EXPOSURE: Staying in open street lanes triggers thermal spotlight lock-on, heavy HP drain & Bleeding wounds!',
+    consequencePct: 95,
+    reward: 'Jamming the Patrol Heli with [F] EMP clears airspace early and awards emergency Scrap & Tech!',
+    spotId: 'hq',
+    pinCoords: [40, 2.0, 56],
+    graphicType: 'patrol_heli',
+    anchorScript: 'Emergency airspace alert over Lower Manhattan! A hostile Patrol Helicopter is sweeping Wall Street with thermal lock on. Take shelter inside any building or B two sewer immediately, or fire your Nano Banana E M P pulse on key F to jam its targeting array. Remaining on open streets risks critical bleeding damage.'
+  },
+  cargo_ship: {
+    id: 'cargo_ship',
+    shortLabel: '🚢 Cargo Ship',
+    badge: 'MARITIME ALERT • BATTERY HARBOR DOCKING',
+    severity: 'high',
+    accent: '#a855f7',
+    bannerBg: '#311054',
+    headline: '52M CARGO SHIP & SUPPLY AIRDROP AT BATTERY PIER',
+    subhead: '3 Timed Loot Rounds • 12-Second Hackable Locked Crate On Deck',
+    ticker: 'HARBOR DISPATCH • CARGO SHIP APPROACHING BATTERY PARK PIER • BOARD VIA GANGPLANK OR RHIB SPEEDBOAT • HACK 12s LOCKED CRATE FOR GPUS & FUSES •',
+    whatIsHappening: 'A 52-meter autonomous Cargo Ship is docking at Battery Park Pier with three staggered rounds of high-tier GPU, Tech Trash, and Heavy Fuse crates—plus a timed 12-second Hackable Locked Crate.',
+    repairSteps: [
+      'Head South to Battery Park Harbor Pier (or sail out directly in your moored Harbor RHIB Speedboat!).',
+      'Board via the pier gangplank and clear deck crates across all 3 timed cargo rounds.',
+      'Hold position during the 12-second Locked Crate hack before the vessel departs harbor!'
+    ],
+    consequences: 'TIMED DEPARTURE: Once the harbor dock timer expires, the Cargo Ship casts off into deep water taking all unclaimed Tier-3 crates with it.',
+    consequencePct: 72,
+    reward: 'Massive Tier-3 haul: GPUs, Heavy Fuses, Tech Trash, Low-Grade Fuel & high-value Scrap!',
+    spotId: 'battery',
+    pinCoords: [-35, 2.0, 285],
+    graphicType: 'cargo_ship',
+    anchorScript: 'Maritime breaking news from Battery Park Harbor. A fifty two meter Cargo Ship is docking right now with three timed rounds of Tier three hardware crates and a twelve second hackable locked crate. Head to Battery Pier or launch your R H I B speedboat before the ship departs.'
+  }
+};
+
+const NewsBroadcastSystem = {
+  open: false,
+  activeId: 'mission',
+  liveBannerUntil: 0,
+  ipadRaiseTimer: 0,
+  introElapsed: 0,
+  speaking: false,
+  muted: false,
+  autoCutscene: false, // Smart default: immediately broadcasts LIVE on the 3D iPad in your hand + stinger chime; toggle ON for automatic full-screen cutscenes!
+  lastAutoTime: 0,
+  speechTimer: 0,
+  _lastDraw: 0,
+
+  init() {
+    try {
+      const savedAuto = localStorage.getItem('qi_news_auto_cutscene');
+      if (savedAuto === '1') this.autoCutscene = true;
+      const savedMute = localStorage.getItem('qi_news_muted');
+      if (savedMute === '1') this.muted = true;
+    } catch (_) {}
+
+    const closeBtn = document.getElementById('news-close-btn');
+    if (closeBtn) closeBtn.onclick = () => this.close();
+    const skipBtn = document.getElementById('news-skip-btn');
+    if (skipBtn) skipBtn.onclick = () => this.close();
+    const muteBtn = document.getElementById('news-mute-btn');
+    if (muteBtn) muteBtn.onclick = () => this.toggleMute();
+    const replayBtn = document.getElementById('news-replay-btn');
+    if (replayBtn) replayBtn.onclick = () => { this.introElapsed = 0; this.speakActive(); };
+    const autoBtn = document.getElementById('news-auto-btn');
+    if (autoBtn) autoBtn.onclick = () => this.toggleAutoCutscene();
+    const pinBtn = document.getElementById('news-pin-btn');
+    if (pinBtn) pinBtn.onclick = () => this.pinActiveLocation();
+    const jumpBtn = document.getElementById('news-jump-btn');
+    if (jumpBtn) jumpBtn.onclick = () => this.fastTravelActive();
+    const hudBtn = document.getElementById('btn-news-alert');
+    if (hudBtn) hudBtn.onclick = () => this.toggle();
+    const mktBriefBtn = document.getElementById('btn-mkt-brief');
+    if (mktBriefBtn) mktBriefBtn.onclick = () => this.openForCurrentRegime();
+
+    // Render 7 briefing channel pills
+    this.renderChannels();
+    this.syncToolbarButtons();
+    // Kick off a subtle live Mission Goal broadcast on the 3D held iPad right at launch so the user sees it immediately in hand!
+    this.liveBannerUntil = performance.now() + 26000;
+  },
+
+  isLiveOnIpad() {
+    return this.open || performance.now() < this.liveBannerUntil;
+  },
+
+  getActiveBriefing() {
+    const base = NEWS_BRIEFINGS[this.activeId] || NEWS_BRIEFINGS.mission;
+    // Dynamically enrich 'mission' briefing with the player's REAL active STORY_MISSIONS objective!
+    if (base.id === 'mission' && typeof MissionSystem !== 'undefined' && MissionSystem.getCurrent) {
+      const m = MissionSystem.getCurrent();
+      if (m) {
+        const idx = m.step || 1;
+        const tot = (typeof STORY_MISSIONS !== 'undefined') ? STORY_MISSIONS.length : 20;
+        const targetPos = (m.dest && Number.isFinite(m.dest.x)) ? [m.dest.x, m.dest.y || 1.5, m.dest.z] : [40, 2.0, 56];
+        const locName = (m.dest && m.dest.name) ? m.dest.name : 'Lower Manhattan';
+        const instr = m.instruction || m.desc || base.whatIsHappening;
+        const rewStr = `+${m.rewardScrap || 40} Scrap • +$${(m.rewardCash || 2500).toLocaleString()} AUM${m.achievement ? ` • 🏆 "${m.achievement}"` : ''}`;
+        return Object.assign({}, base, {
+          badge: `MISSION ${idx}/${tot} • ${m.phaseName || m.act || 'WALL STREET CAMPAIGN'}`,
+          headline: (m.title || base.headline).toUpperCase(),
+          subhead: `QNN Live Tactical Brief • ${locName}`,
+          ticker: `ACTIVE MISSION ${idx}/${tot}: ${(m.title || '').toUpperCase()} • TARGET: ${locName} • REWARD: ${rewStr} • PRESS [Shift+N] ANYTIME •`,
+          whatIsHappening: instr,
+          repairSteps: [
+            `Head to ${locName} (click "Pin on 3D Compass" or "Deploy to Site" below).`,
+            instr,
+            `Complete the objective to unlock ${rewStr} and advance to Mission ${Math.min(tot, idx + 1)}/${tot}.`
+          ],
+          reward: rewStr,
+          pinCoords: targetPos,
+          spotId: m.spot || 'hq',
+          anchorScript: `Q N N Mission Briefing! Mission ${idx} of ${tot}: ${m.title}. ${instr} Pin ${locName} to your compass or deploy directly from your iPad to claim your reward.`
+        });
+      }
+    }
+    // Live dynamic checkmarks for NYSE Grid repair steps!
+    if (base.id === 'nyse_grid' && typeof MonumentSystem !== 'undefined') {
+      const ms = MonumentSystem;
+      const hasFuse = (ms.inv && ms.inv.fuse > 0);
+      const pwrOn = (ms.powerTimer > 0);
+      return Object.assign({}, base, {
+        repairSteps: [
+          `${hasFuse || pwrOn ? '✅' : '1.'} Carry an Electric Fuse (You hold: ${ms.inv ? ms.inv.fuse : 0} Fuse${(ms.inv && ms.inv.fuse === 1) ? '' : 's'}).`,
+          `${pwrOn ? '✅' : '2.'} Descend to B1 Wall St Subway Breaker Box (X=-3.6) & press [E] to restore 300s power.`,
+          `${ms.solved && ms.solved.blue ? '✅' : '3.'} Swipe Green Card (2F Office) & Blue Card (1F Gold Vault) while grid is energized!`
+        ]
+      });
+    }
+    return base;
+  },
+
+  triggerAlert(id, opts = {}) {
+    if (!NEWS_BRIEFINGS[id]) id = 'mission';
+    this.activeId = id;
+    const b = this.getActiveBriefing();
+    const now = performance.now();
+    this.liveBannerUntil = now + (opts.durationMs || 34000);
+    this.ipadRaiseTimer = 4.5; // Smoothly lifts & angles the 3D held iPad toward camera so you see the live Breaking News feed in hand!
+    this.introElapsed = 0;
+
+    if (typeof SoundFX !== 'undefined' && SoundFX.newsStinger && !opts.silent) {
+      SoundFX.newsStinger(b.severity);
+    }
+    // Force immediate redraw of the 3D held iPad screen!
+    if (typeof CompanionSystem !== 'undefined' && CompanionSystem.updateHeldIpadTexture) {
+      CompanionSystem.updateHeldIpadTexture(true);
+    }
+    // Pulse HUD News button so player knows a fresh Breaking News briefing is live on their iPad
+    const hudBtn = document.getElementById('btn-news-alert');
+    if (hudBtn) {
+      hudBtn.classList.add('news-live-pulse');
+      setTimeout(() => { if (!this.isLiveOnIpad()) hudBtn.classList.remove('news-live-pulse'); }, 35000);
+    }
+
+    const canAutoOpen = opts.forceOpen || (opts.autoOpen && this.autoCutscene && (typeof isModalOpen !== 'function' || !isModalOpen()) && (now - this.lastAutoTime > 25000));
+    if (canAutoOpen) {
+      this.lastAutoTime = now;
+      this.openModal(id, true);
+    }
+  },
+
+  openForCurrentRegime() {
+    let targetId = 'mission';
+    if (typeof WorldEventSystem !== 'undefined' && WorldEventSystem.heli && WorldEventSystem.heli.active) targetId = 'patrol_heli';
+    else if (typeof WorldEventSystem !== 'undefined' && WorldEventSystem.cargo && WorldEventSystem.cargo.active) targetId = 'cargo_ship';
+    else if (typeof MarketEventSystem !== 'undefined') {
+      if (MarketEventSystem.activeId === 'FLASH_CRASH') targetId = 'vix_crash';
+      else if (MarketEventSystem.activeId && MarketEventSystem.activeId !== 'NORMAL') targetId = 'fomc_wave';
+    }
+    this.openModal(targetId, true);
+  },
+
+  toggle(id) {
+    if (this.open) this.close();
+    else this.openModal(id || this.activeId || 'mission', true);
+  },
+
+  openModal(id, playStinger = true) {
+    if (id && NEWS_BRIEFINGS[id]) this.activeId = id;
+    if (typeof closeAllModals === 'function') closeAllModals('news');
+    if (typeof clearHeldKeys === 'function') clearHeldKeys();
+    const modal = document.getElementById('news-cutscene-modal');
+    if (!modal) return;
+    this.open = true;
+    this.introElapsed = 0;
+    this.liveBannerUntil = Math.max(this.liveBannerUntil, performance.now() + 36000);
+    modal.classList.add('open');
+    this.renderDetails();
+    this.renderChannels();
+    this.syncToolbarButtons();
+    if (playStinger && typeof SoundFX !== 'undefined' && SoundFX.newsStinger) {
+      SoundFX.newsStinger(this.getActiveBriefing().severity);
+    }
+    this.speakActive();
+  },
+
+  close() {
+    this.open = false;
+    this.speaking = false;
+    this.speechTimer = 0;
+    const modal = document.getElementById('news-cutscene-modal');
+    if (modal) modal.classList.remove('open');
+    try { if (window.speechSynthesis) window.speechSynthesis.cancel(); } catch (_) {}
+    if (typeof CompanionSystem !== 'undefined' && CompanionSystem.updateHeldIpadTexture) {
+      CompanionSystem.updateHeldIpadTexture(true);
+    }
+  },
+
+  toggleMute() {
+    this.muted = !this.muted;
+    try { localStorage.setItem('qi_news_muted', this.muted ? '1' : '0'); } catch (_) {}
+    if (this.muted) {
+      this.speaking = false;
+      this.speechTimer = 0;
+      try { if (window.speechSynthesis) window.speechSynthesis.cancel(); } catch (_) {}
+    } else {
+      this.speakActive();
+    }
+    this.syncToolbarButtons();
+  },
+
+  toggleAutoCutscene() {
+    this.autoCutscene = !this.autoCutscene;
+    try { localStorage.setItem('qi_news_auto_cutscene', this.autoCutscene ? '1' : '0'); } catch (_) {}
+    this.syncToolbarButtons();
+    showToast(`📺 Breaking News Auto-Cutscene: ${this.autoCutscene ? 'ON (Full Screen on Major Alerts)' : 'OFF (Live on 3D Held iPad Only)'}`);
+  },
+
+  syncToolbarButtons() {
+    const muteBtn = document.getElementById('news-mute-btn');
+    if (muteBtn) muteBtn.textContent = this.muted ? '🔇 Anchor Muted' : '🔊 Elena Voice: ON';
+    const autoBtn = document.getElementById('news-auto-btn');
+    if (autoBtn) {
+      autoBtn.textContent = this.autoCutscene ? '⚡ Auto-Cutscene: ON' : '📱 Held iPad Only';
+      autoBtn.style.borderColor = this.autoCutscene ? '#ef4444' : '#38bdf8';
+    }
+  },
+
+  speakActive() {
+    if (this.muted) return;
+    const b = this.getActiveBriefing();
+    const text = b.anchorScript || b.whatIsHappening;
+    this.speaking = true;
+    this.speechTimer = Math.max(4.5, Math.min(14.0, text.length * 0.055));
+    try {
+      if (typeof window !== 'undefined' && window.speechSynthesis && typeof SpeechSynthesisUtterance !== 'undefined') {
+        window.speechSynthesis.cancel();
+        const u = new SpeechSynthesisUtterance(text);
+        u.rate = 1.06;
+        u.pitch = 1.12;
+        u.volume = 0.92;
+        const voices = window.speechSynthesis.getVoices() || [];
+        const femaleVoice =
+          voices.find(v => /en/i.test(v.lang) && /(zira|jenny|aria|samantha|victoria|karen|susan|hazel|female|google us english)/i.test(v.name)) ||
+          voices.find(v => /en-US/i.test(v.lang)) ||
+          voices[0];
+        if (femaleVoice) u.voice = femaleVoice;
+        u.onend = () => { this.speaking = false; this.speechTimer = 0; };
+        u.onerror = () => { this.speaking = false; };
+        window.speechSynthesis.speak(u);
+      }
+    } catch (_) {}
+  },
+
+  pinActiveLocation() {
+    const b = this.getActiveBriefing();
+    const p = b.pinCoords || [40, 2.0, 56];
+    if (typeof MissionSystem !== 'undefined' && typeof MissionSystem.setCustomDestination === 'function') {
+      MissionSystem.setCustomDestination(p[0], p[1], p[2], `📺 ${b.shortLabel}: ${b.headline.slice(0, 26)}`, b.accent);
+    }
+    if (typeof SoundFX !== 'undefined' && SoundFX.uiClick) SoundFX.uiClick();
+    showToast(`📍 PINNED TO 3D COMPASS: ${b.headline}`);
+    this.close();
+  },
+
+  fastTravelActive() {
+    const b = this.getActiveBriefing();
+    this.close();
+    if (b.spotId && typeof SPOTS !== 'undefined' && SPOTS[b.spotId] && typeof jumpToSpot === 'function') {
+      jumpToSpot(b.spotId);
+      showToast(`🚀 DEPLOYED TO ${b.shortLabel.toUpperCase()} — Follow Elena's repair protocol!`);
+    } else {
+      const btn = document.querySelector(`#interior-jumps button[data-spot="${b.spotId}"]`);
+      if (btn) btn.click();
+    }
+  },
+
+  renderChannels() {
+    const row = document.getElementById('news-channel-row');
+    if (!row) return;
+    row.innerHTML = Object.values(NEWS_BRIEFINGS).map(ch => {
+      const act = ch.id === this.activeId ? ' active' : '';
+      return `<button class="news-ch-btn${act}" data-news-id="${ch.id}" style="--ch-col:${ch.accent};">${ch.shortLabel}</button>`;
+    }).join('');
+    row.querySelectorAll('.news-ch-btn').forEach(btn => {
+      btn.onclick = () => {
+        this.activeId = btn.dataset.newsId;
+        this.introElapsed = 0;
+        this.renderDetails();
+        this.renderChannels();
+        if (typeof SoundFX !== 'undefined' && SoundFX.newsStinger) SoundFX.newsStinger(this.getActiveBriefing().severity);
+        this.speakActive();
+      };
+    });
+  },
+
+  renderDetails() {
+    const b = this.getActiveBriefing();
+    const set = (id, html) => { const el = document.getElementById(id); if (el) el.innerHTML = html; };
+    set('news-badge-pill', `🔴 ${b.badge}`);
+    const pill = document.getElementById('news-badge-pill');
+    if (pill) { pill.style.background = b.bannerBg; pill.style.borderColor = b.accent; }
+    set('news-headline-text', b.headline);
+    set('news-what-body', b.whatIsHappening);
+    set('news-steps-list', b.repairSteps.map((s, i) => `<li><span class="ns-num">${s.startsWith('✅') ? '✓' : (i + 1)}</span><span>${s.replace(/^✅\s*|^\d+\.\s*/, '')}</span></li>`).join(''));
+    set('news-conseq-body', b.consequences);
+    set('news-reward-body', b.reward);
+    const bar = document.getElementById('news-severity-fill');
+    if (bar) {
+      bar.style.width = `${b.consequencePct || 75}%`;
+      bar.style.background = b.severity === 'critical' ? 'linear-gradient(90deg,#f59e0b,#ef4444)' : 'linear-gradient(90deg,#00f2fe,#10b981)';
+    }
+    set('news-severity-lbl', `${b.severity === 'critical' ? 'CRITICAL IMPACT' : 'HIGH PRIORITY'} (${b.consequencePct || 75}%)`);
+  },
+
+  // -------------------------------------------------------------------------
+  // SHARED 60-FPS BROADCAST GRAPHICS ENGINE (Full Cutscene + 3D Held iPad!)
+  // -------------------------------------------------------------------------
+  drawAnchorElena(ctx, x, y, w, h, t, speaking, accent) {
+    ctx.save();
+    ctx.beginPath(); ctx.rect(x, y, w, h); ctx.clip();
+
+    // 1. Newsroom Studio Background w/ Wall Street Skyline Bokeh & Live Monitors
+    const bg = ctx.createLinearGradient(x, y, x, y + h);
+    bg.addColorStop(0, '#091124');
+    bg.addColorStop(0.65, '#121d38');
+    bg.addColorStop(1, '#080e1c');
+    ctx.fillStyle = bg; ctx.fillRect(x, y, w, h);
+
+    // Subtle newsroom diagonal accent beam
+    ctx.fillStyle = accent + '1c';
+    ctx.beginPath();
+    ctx.moveTo(x + w * 0.1, y); ctx.lineTo(x + w * 0.55, y);
+    ctx.lineTo(x + w * 0.25, y + h); ctx.lineTo(x - w * 0.1, y + h);
+    ctx.closePath(); ctx.fill();
+
+    // Background studio skyline silhouette & glowing ticker bars
+    ctx.fillStyle = '#0c162b';
+    const bldgs = [0.06, 0.14, 0.23, 0.72, 0.81, 0.89];
+    const bHs   = [0.42, 0.56, 0.36, 0.48, 0.62, 0.40];
+    for (let i = 0; i < bldgs.length; i++) {
+      const bx = x + w * bldgs[i], bw = w * 0.085, bh = h * bHs[i];
+      ctx.fillRect(bx, y + h * 0.74 - bh, bw, bh);
+      ctx.fillStyle = i % 2 === 0 ? 'rgba(56,189,248,0.22)' : 'rgba(251,191,36,0.20)';
+      for (let wy = y + h * 0.70 - bh; wy < y + h * 0.68; wy += h * 0.055) {
+        ctx.fillRect(bx + 3, wy, bw - 6, 2);
+      }
+      ctx.fillStyle = '#0c162b';
+    }
+    // Glowing studio horizon bar
+    ctx.fillStyle = accent + '55';
+    ctx.fillRect(x, y + h * 0.68, w, 2);
+
+    // 2. Anchor Elena Vance (Centered Portrait with Natural Breathing, Blinking & Lip-Sync!)
+    const cx = x + w * 0.50;
+    const bob = Math.sin(t * 2.2) * (h * 0.006);
+    const headY = y + h * 0.36 + bob;
+    const headR = Math.min(w, h) * 0.165;
+
+    // Back studio hair volume (layered dark-chestnut)
+    ctx.fillStyle = '#241512';
+    ctx.beginPath();
+    ctx.ellipse(cx, headY + headR * 0.28, headR * 1.28, headR * 1.55, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Tailored Deep-Crimson Broadcast Blazer & Shoulders
+    const shY = headY + headR * 1.25;
+    const blzG = ctx.createLinearGradient(cx - headR * 2.2, shY, cx + headR * 2.2, y + h);
+    blzG.addColorStop(0, '#991b2e');
+    blzG.addColorStop(0.5, '#7f1d2c');
+    blzG.addColorStop(1, '#4c0d18');
+    ctx.fillStyle = blzG;
+    ctx.beginPath();
+    ctx.moveTo(cx - headR * 2.15, y + h * 0.88);
+    ctx.quadraticCurveTo(cx - headR * 1.95, shY + headR * 0.1, cx - headR * 0.65, shY);
+    ctx.lineTo(cx + headR * 0.65, shY);
+    ctx.quadraticCurveTo(cx + headR * 1.95, shY + headR * 0.1, cx + headR * 2.15, y + h * 0.88);
+    ctx.closePath(); ctx.fill();
+
+    // Crisp Ivory Silk V-Neck Blouse & Tailored Blazer Lapels
+    ctx.fillStyle = '#f8fafc';
+    ctx.beginPath();
+    ctx.moveTo(cx - headR * 0.52, shY);
+    ctx.lineTo(cx, shY + headR * 1.25);
+    ctx.lineTo(cx + headR * 0.52, shY);
+    ctx.closePath(); ctx.fill();
+    // Dark blazer lapel shadows + Gold QNN Lapel Pin
+    ctx.strokeStyle = '#3b0712'; ctx.lineWidth = Math.max(1.5, headR * 0.08);
+    ctx.beginPath();
+    ctx.moveTo(cx - headR * 0.66, shY + headR * 0.05); ctx.lineTo(cx, shY + headR * 1.28); ctx.lineTo(cx + headR * 0.66, shY + headR * 0.05);
+    ctx.stroke();
+    ctx.fillStyle = '#facc15';
+    ctx.beginPath(); ctx.arc(cx + headR * 0.72, shY + headR * 0.62, Math.max(2.5, headR * 0.09), 0, Math.PI * 2); ctx.fill();
+
+    // Neck & Warm Studio-Lit Face Oval
+    ctx.fillStyle = '#d9a482';
+    ctx.fillRect(cx - headR * 0.30, headY + headR * 0.78, headR * 0.60, headR * 0.56);
+    const faceG = ctx.createRadialGradient(cx - headR * 0.25, headY - headR * 0.2, headR * 0.1, cx, headY, headR * 1.15);
+    faceG.addColorStop(0, '#f5c9a8');
+    faceG.addColorStop(0.75, '#e2ad87');
+    faceG.addColorStop(1, '#c48a66');
+    ctx.fillStyle = faceG;
+    ctx.beginPath();
+    ctx.ellipse(cx, headY, headR * 0.88, headR * 1.04, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Front Side-Swept Studio Hair Bangs & Highlights
+    ctx.fillStyle = '#2d1a16';
+    ctx.beginPath();
+    ctx.arc(cx, headY - headR * 0.12, headR * 0.96, Math.PI * 1.04, Math.PI * 1.96);
+    ctx.quadraticCurveTo(cx + headR * 0.35, headY - headR * 0.42, cx - headR * 0.75, headY - headR * 0.28);
+    ctx.closePath(); ctx.fill();
+    // Hair warm studio rim highlight
+    ctx.strokeStyle = 'rgba(180,120,90,0.45)'; ctx.lineWidth = Math.max(1.5, headR * 0.07);
+    ctx.beginPath(); ctx.arc(cx, headY - headR * 0.18, headR * 0.88, Math.PI * 1.18, Math.PI * 1.65); ctx.stroke();
+
+    // Expressive Blinking Eyes & Eyebrows
+    const blinkCycle = t % 3.8;
+    const blinking = blinkCycle > 3.66;
+    const eyeY = headY - headR * 0.05;
+    const eyeOff = headR * 0.34;
+    ctx.strokeStyle = '#2a1814'; ctx.lineWidth = Math.max(1.4, headR * 0.065);
+    // Eyebrows (slight expressive raise when speaking!)
+    const browLift = speaking ? Math.sin(t * 5.2) * headR * 0.04 : 0;
+    for (const s of [-1, 1]) {
+      ctx.beginPath();
+      ctx.moveTo(cx + s * (eyeOff - headR * 0.16), eyeY - headR * 0.22 - browLift);
+      ctx.quadraticCurveTo(cx + s * eyeOff, eyeY - headR * 0.29 - browLift, cx + s * (eyeOff + headR * 0.17), eyeY - headR * 0.20 - browLift);
+      ctx.stroke();
+      if (blinking) {
+        ctx.beginPath();
+        ctx.moveTo(cx + s * (eyeOff - headR * 0.14), eyeY);
+        ctx.lineTo(cx + s * (eyeOff + headR * 0.14), eyeY);
+        ctx.stroke();
+      } else {
+        ctx.fillStyle = '#ffffff';
+        ctx.beginPath(); ctx.ellipse(cx + s * eyeOff, eyeY, headR * 0.145, headR * 0.095, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#1e3a5f';
+        ctx.beginPath(); ctx.arc(cx + s * eyeOff, eyeY, headR * 0.072, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#0f172a';
+        ctx.beginPath(); ctx.arc(cx + s * eyeOff, eyeY, headR * 0.036, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#ffffff';
+        ctx.beginPath(); ctx.arc(cx + s * eyeOff - headR * 0.03, eyeY - headR * 0.03, headR * 0.025, 0, Math.PI * 2); ctx.fill();
+      }
+    }
+
+    // Subtle Nose Bridge & Real-Time Lip-Synced Mouth!
+    ctx.strokeStyle = 'rgba(150,92,62,0.55)'; ctx.lineWidth = Math.max(1.2, headR * 0.045);
+    ctx.beginPath();
+    ctx.moveTo(cx, headY + headR * 0.06);
+    ctx.lineTo(cx - headR * 0.05, headY + headR * 0.27);
+    ctx.lineTo(cx + headR * 0.06, headY + headR * 0.28);
+    ctx.stroke();
+
+    const mouthY = headY + headR * 0.52;
+    const talkOpen = speaking ? (0.16 + Math.abs(Math.sin(t * 14.5) * Math.cos(t * 6.3)) * 0.65) : 0.04;
+    ctx.fillStyle = '#b91c3a';
+    ctx.beginPath();
+    ctx.ellipse(cx, mouthY, headR * (0.20 + talkOpen * 0.04), headR * (0.045 + talkOpen * 0.14), 0, 0, Math.PI * 2);
+    ctx.fill();
+    if (talkOpen > 0.22) {
+      ctx.fillStyle = '#fff5f5';
+      ctx.fillRect(cx - headR * 0.12, mouthY - headR * 0.055, headR * 0.24, headR * 0.042);
+    }
+
+    // Broadcast Boom Headset Microphone
+    ctx.strokeStyle = '#1e293b'; ctx.lineWidth = Math.max(1.8, headR * 0.075);
+    ctx.beginPath();
+    ctx.moveTo(cx + headR * 0.86, headY + headR * 0.12);
+    ctx.quadraticCurveTo(cx + headR * 0.62, headY + headR * 0.48, cx + headR * 0.28, mouthY + headR * 0.06);
+    ctx.stroke();
+    ctx.fillStyle = '#334155';
+    ctx.beginPath(); ctx.ellipse(cx + headR * 0.25, mouthY + headR * 0.07, headR * 0.075, headR * 0.05, -0.3, 0, Math.PI * 2); ctx.fill();
+
+    // 3. Foreground Glass & Obsidian News Anchor Desk + Live VU Audio Bars
+    const deskY = y + h * 0.77;
+    const deskG = ctx.createLinearGradient(x, deskY, x, y + h);
+    deskG.addColorStop(0, '#1e293b');
+    deskG.addColorStop(0.25, '#0f172a');
+    deskG.addColorStop(1, '#040812');
+    ctx.fillStyle = deskG; ctx.fillRect(x, deskY, w, y + h - deskY);
+    ctx.fillStyle = accent; ctx.fillRect(x, deskY, w, 3);
+
+    // Desk Front QNN LIVE Bug & Animated Voice VU Bars
+    const fSz = Math.max(9, Math.round(h * 0.046));
+    ctx.fillStyle = '#dc2626';
+    ctx.fillRect(x + 10, y + 10, Math.round(fSz * 4.4), Math.round(fSz * 1.65));
+    ctx.fillStyle = '#ffffff'; ctx.font = `900 ${fSz}px monospace`; ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
+    const dotBlink = Math.sin(t * 7.5) > -0.2;
+    ctx.fillText(dotBlink ? '● LIVE' : '  LIVE', x + 15, y + 10 + fSz * 0.85);
+
+    ctx.fillStyle = '#f8fafc'; ctx.font = `800 ${Math.max(10, Math.round(h * 0.052))}px monospace`;
+    ctx.textAlign = 'left';
+    ctx.fillText('ELENA VANCE • QNN DESK', x + 12, deskY + (y + h - deskY) * 0.44);
+
+    // Live audio bars on desk right
+    for (let i = 0; i < 8; i++) {
+      const amp = speaking ? (0.25 + (Math.sin(t * 16 + i * 0.9) * 0.5 + 0.5) * 0.75) : 0.14;
+      const bh = Math.max(3, (y + h - deskY) * 0.52 * amp);
+      ctx.fillStyle = i > 5 ? '#f59e0b' : accent;
+      ctx.fillRect(x + w - 12 - (8 - i) * 7, y + h - 8 - bh, 5, bh);
+    }
+    ctx.restore();
+  },
+
+  drawIncidentGraphic(ctx, x, y, w, h, t, graphicType, b) {
+    ctx.save();
+    ctx.beginPath(); ctx.rect(x, y, w, h); ctx.clip();
+
+    // Tactical Broadcast Schematic Backdrop
+    ctx.fillStyle = '#050c1a'; ctx.fillRect(x, y, w, h);
+    ctx.strokeStyle = 'rgba(56,189,248,0.11)'; ctx.lineWidth = 1;
+    const step = Math.max(18, Math.round(w / 14));
+    for (let gx = x; gx < x + w; gx += step) { ctx.beginPath(); ctx.moveTo(gx, y); ctx.lineTo(gx, y + h); ctx.stroke(); }
+    for (let gy = y; gy < y + h; gy += step) { ctx.beginPath(); ctx.moveTo(x, gy); ctx.lineTo(x + w, gy); ctx.stroke(); }
+
+    const fSm = Math.max(9, Math.round(h * 0.044));
+    const fMd = Math.max(11, Math.round(h * 0.054));
+    // Schematic Top Title Strip
+    ctx.fillStyle = 'rgba(15,23,42,0.92)'; ctx.fillRect(x, y, w, fMd * 1.9);
+    ctx.fillStyle = b.accent; ctx.fillRect(x, y + fMd * 1.9 - 2, w, 2);
+    ctx.fillStyle = '#e2e8f0'; ctx.font = `800 ${fSm}px monospace`; ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
+    ctx.fillText('LIVE GRAPHICS FEED // TACTICAL TELEMETRY', x + 10, y + fMd * 0.95);
+
+    const gy0 = y + fMd * 2.2, gh = h - fMd * 2.5, gx0 = x + 12, gw = w - 24;
+
+    if (graphicType === 'vix_crash') {
+      // Animated Crashing Candlestick Waterfall + VIX 44 Spike + EMP Target Reticle
+      const n = 14, cw = gw * 0.62 / n;
+      let prevY = gy0 + gh * 0.24;
+      for (let i = 0; i < n; i++) {
+        const drop = (i / n) * gh * 0.56 + Math.sin(t * 4.5 + i * 0.9) * gh * 0.06;
+        const cy = gy0 + gh * 0.16 + drop;
+        const isRed = i > 2;
+        ctx.strokeStyle = isRed ? '#ef4444' : '#22c55e';
+        ctx.fillStyle = isRed ? '#dc2626' : '#16a34a';
+        const bx = gx0 + i * cw + cw * 0.2;
+        ctx.lineWidth = 1.5;
+        ctx.beginPath(); ctx.moveTo(bx + cw * 0.3, cy - gh * 0.08); ctx.lineTo(bx + cw * 0.3, cy + gh * 0.14); ctx.stroke();
+        ctx.fillRect(bx, Math.min(prevY, cy), Math.max(4, cw * 0.6), Math.max(6, Math.abs(cy - prevY) + 4));
+        prevY = cy;
+      }
+      // VIX 44 pulsing warning box + EMP Reticle on right
+      const rx = gx0 + gw * 0.80, ry = gy0 + gh * 0.44, rr = Math.min(gw * 0.16, gh * 0.32);
+      ctx.strokeStyle = '#ff3b5c'; ctx.lineWidth = 2.5;
+      ctx.beginPath(); ctx.arc(rx, ry, rr * (0.85 + 0.15 * Math.sin(t * 8)), 0, Math.PI * 2); ctx.stroke();
+      ctx.strokeStyle = '#00f2fe'; ctx.lineWidth = 1.8;
+      ctx.beginPath(); ctx.moveTo(rx - rr * 1.25, ry); ctx.lineTo(rx + rr * 1.25, ry); ctx.moveTo(rx, ry - rr * 1.25); ctx.lineTo(rx, ry + rr * 1.25); ctx.stroke();
+      ctx.fillStyle = '#fde047'; ctx.font = `900 ${fMd}px monospace`; ctx.textAlign = 'center';
+      ctx.fillText('VIX 44.2', rx, gy0 + gh * 0.12);
+      ctx.fillStyle = '#00f2fe'; ctx.font = `800 ${fSm}px monospace`;
+      ctx.fillText('[2] EMP [F]', rx, gy0 + gh * 0.88);
+    } else if (graphicType === 'nyse_grid' || graphicType === 'coned_overload') {
+      // Animated Multi-Stage Electrical / Power Repair Schematic with Flowing Current Pulses!
+      const nodes = graphicType === 'nyse_grid'
+        ? [{ l: 'B1 FUSE', s: 'FAULT', c: '#ef4444' }, { l: '600V BUS', s: 'OFFLINE', c: '#f59e0b' }, { l: '2F BELL', s: 'LOCKED', c: '#38bdf8' }, { l: '1F VAULT', s: 'SEALED', c: '#22c55e' }]
+        : [{ l: '13.8kV', s: 'CONED', c: '#f59e0b' }, { l: '2N ATS', s: 'BACKUP', c: '#38bdf8' }, { l: '0U PDUs', s: '82% LOAD', c: '#ef4444' }, { l: '4F GPUs', s: 'SURGE', c: '#00f2fe' }];
+      const ny = gy0 + gh * 0.42;
+      // Connecting bus line + moving current packets
+      ctx.strokeStyle = '#334155'; ctx.lineWidth = 4;
+      ctx.beginPath(); ctx.moveTo(gx0 + gw * 0.1, ny); ctx.lineTo(gx0 + gw * 0.9, ny); ctx.stroke();
+      const pulseX = gx0 + gw * (0.1 + ((t * 0.45) % 0.8));
+      ctx.fillStyle = b.accent;
+      ctx.beginPath(); ctx.arc(pulseX, ny, 6, 0, Math.PI * 2); ctx.fill();
+      nodes.forEach((nd, i) => {
+        const nx = gx0 + gw * (0.12 + i * 0.255);
+        const bw = gw * 0.20, bh = gh * 0.42;
+        const flash = nd.c === '#ef4444' && Math.sin(t * 9) > 0;
+        ctx.fillStyle = flash ? 'rgba(239,68,68,0.28)' : 'rgba(15,23,42,0.92)';
+        ctx.strokeStyle = nd.c; ctx.lineWidth = 2;
+        ctx.fillRect(nx - bw / 2, ny - bh / 2, bw, bh);
+        ctx.strokeRect(nx - bw / 2, ny - bh / 2, bw, bh);
+        ctx.fillStyle = '#f8fafc'; ctx.font = `800 ${fSm}px monospace`; ctx.textAlign = 'center';
+        ctx.fillText(nd.l, nx, ny - fSm * 0.45);
+        ctx.fillStyle = nd.c; ctx.font = `900 ${Math.max(8, fSm - 1)}px monospace`;
+        ctx.fillText(nd.s, nx, ny + fSm * 0.75);
+      });
+      // Bottom 80% Continuous Load / Grid Power Gauge
+      const barY = gy0 + gh * 0.78, barH = Math.max(10, gh * 0.12);
+      ctx.fillStyle = '#0f172a'; ctx.fillRect(gx0 + 8, barY, gw - 16, barH);
+      const loadFrac = graphicType === 'nyse_grid' ? (0.15 + 0.10 * Math.sin(t * 6)) : (0.78 + 0.11 * Math.sin(t * 5));
+      ctx.fillStyle = loadFrac > 0.80 ? '#ef4444' : '#f59e0b';
+      ctx.fillRect(gx0 + 8, barY, (gw - 16) * loadFrac, barH);
+      ctx.strokeStyle = '#fde047'; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.moveTo(gx0 + 8 + (gw - 16) * 0.80, barY - 4); ctx.lineTo(gx0 + 8 + (gw - 16) * 0.80, barY + barH + 4); ctx.stroke();
+      ctx.fillStyle = '#fde68a'; ctx.font = `800 ${fSm}px monospace`; ctx.textAlign = 'right';
+      ctx.fillText(graphicType === 'nyse_grid' ? 'REPAIR: SLOT FUSE AT B1' : '80% BREAKER LIMIT', gx0 + gw - 8, barY - fSm * 0.65);
+    } else if (graphicType === 'patrol_heli' || graphicType === 'cargo_ship') {
+      // Rotating Lower Manhattan Tactical Airspace / Harbor Sonar Radar!
+      const cx = gx0 + gw * 0.36, cy = gy0 + gh * 0.50, rad = Math.min(gw * 0.32, gh * 0.44);
+      ctx.strokeStyle = graphicType === 'patrol_heli' ? 'rgba(239,68,68,0.45)' : 'rgba(168,85,247,0.45)';
+      ctx.lineWidth = 1.5;
+      for (const r of [0.35, 0.68, 1.0]) { ctx.beginPath(); ctx.arc(cx, cy, rad * r, 0, Math.PI * 2); ctx.stroke(); }
+      const ang = t * 2.2;
+      ctx.fillStyle = graphicType === 'patrol_heli' ? 'rgba(239,68,68,0.25)' : 'rgba(168,85,247,0.25)';
+      ctx.beginPath(); ctx.moveTo(cx, cy); ctx.arc(cx, cy, rad, ang - 0.55, ang); ctx.closePath(); ctx.fill();
+      // Target blip
+      const tx = cx + Math.cos(t * 0.9) * rad * 0.56, ty = cy + Math.sin(t * 0.9) * rad * 0.56;
+      ctx.fillStyle = graphicType === 'patrol_heli' ? '#ef4444' : '#c084fc';
+      ctx.beginPath(); ctx.arc(tx, ty, 5 + Math.sin(t * 10) * 2, 0, Math.PI * 2); ctx.fill();
+      // Right-hand tactical callout box
+      const bx = gx0 + gw * 0.66;
+      ctx.fillStyle = '#f8fafc'; ctx.font = `900 ${fMd}px monospace`; ctx.textAlign = 'left';
+      ctx.fillText(graphicType === 'patrol_heli' ? 'AIR THREAT' : '52M VESSEL', bx, gy0 + gh * 0.28);
+      ctx.fillStyle = b.accent; ctx.font = `800 ${fSm}px monospace`;
+      ctx.fillText(graphicType === 'patrol_heli' ? '• SHELTER INDOORS' : '• BOARD PIER', bx, gy0 + gh * 0.48);
+      ctx.fillText(graphicType === 'patrol_heli' ? '• OR [F] EMP JAM' : '• 12s LOCKED CRATE', bx, gy0 + gh * 0.65);
+      ctx.fillStyle = '#fde047';
+      ctx.fillText(graphicType === 'patrol_heli' ? 'RISK: BLEEDING' : 'LOOT: TIER 3 GPUs', bx, gy0 + gh * 0.82);
+    } else if (graphicType === 'fomc_wave') {
+      // Animated Fed Liquidity Wave Curve + Rising AUM Bar
+      ctx.strokeStyle = '#10b981'; ctx.lineWidth = 3;
+      ctx.beginPath();
+      for (let i = 0; i <= 28; i++) {
+        const px = gx0 + (i / 28) * gw;
+        const py = gy0 + gh * (0.76 - (i / 28) * 0.52 - Math.sin(t * 3.5 + i * 0.35) * 0.08);
+        if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+      }
+      ctx.stroke();
+      ctx.fillStyle = 'rgba(16,185,129,0.16)';
+      ctx.lineTo(gx0 + gw, gy0 + gh * 0.86); ctx.lineTo(gx0, gy0 + gh * 0.86); ctx.closePath(); ctx.fill();
+      ctx.fillStyle = '#4ade80'; ctx.font = `900 ${fMd}px monospace`; ctx.textAlign = 'left';
+      ctx.fillText('FOMC +25BPS • 2.0× HQ YIELD', gx0 + 10, gy0 + gh * 0.22);
+      ctx.fillStyle = '#fde047'; ctx.font = `800 ${fSm}px monospace`;
+      ctx.fillText('DEPLOY AT HQ [B] → +12% PERPETUAL', gx0 + 10, gy0 + gh * 0.88);
+    } else {
+      // Dynamic Active Mission Tactical Map Radar (YOU → TARGET with Live Distance!)
+      const pX = (typeof player !== 'undefined') ? player.x : 0;
+      const pZ = (typeof player !== 'undefined') ? player.z : 0;
+      const tgt = b.pinCoords || [40, 2, 56];
+      const distM = Math.round(Math.hypot(tgt[0] - pX, tgt[2] - pZ));
+      const mx = gx0 + gw * 0.5, my = gy0 + gh * 0.48;
+      // Stylized street grid lines
+      ctx.strokeStyle = 'rgba(0,242,254,0.20)'; ctx.lineWidth = 1.5;
+      for (let k = -2; k <= 2; k++) {
+        ctx.beginPath(); ctx.moveTo(gx0 + 10, my + k * gh * 0.16); ctx.lineTo(gx0 + gw - 10, my + k * gh * 0.16); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(mx + k * gw * 0.18, gy0 + 8); ctx.lineTo(mx + k * gw * 0.18, gy0 + gh - 8); ctx.stroke();
+      }
+      // Route dashed line YOU -> TARGET
+      const yx = gx0 + gw * 0.24, yy = gy0 + gh * 0.68;
+      const tx = gx0 + gw * 0.74, ty = gy0 + gh * 0.30;
+      ctx.strokeStyle = '#fde047'; ctx.lineWidth = 2.5; ctx.setLineDash([6, 5]);
+      ctx.beginPath(); ctx.moveTo(yx, yy); ctx.lineTo(tx, ty); ctx.stroke(); ctx.setLineDash([]);
+      // YOU dot
+      ctx.fillStyle = '#38bdf8'; ctx.beginPath(); ctx.arc(yx, yy, 6, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#bae6fd'; ctx.font = `800 ${fSm}px monospace`; ctx.textAlign = 'center';
+      ctx.fillText('YOU', yx, yy + fSm * 1.4);
+      // Pulsing TARGET beacon
+      const pr = 9 + Math.sin(t * 7) * 4;
+      ctx.strokeStyle = '#00f2fe'; ctx.lineWidth = 2.5;
+      ctx.beginPath(); ctx.arc(tx, ty, pr, 0, Math.PI * 2); ctx.stroke();
+      ctx.fillStyle = '#00f2fe'; ctx.beginPath(); ctx.arc(tx, ty, 5, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#fde047'; ctx.fillText(`GOAL (${distM}m)`, tx, ty - fSm * 1.3);
+    }
+    ctx.restore();
+  },
+
+  renderBroadcastFrame(ctx, W, H, t, b, introP, speaking, compactIpad = false) {
+    ctx.fillStyle = '#050914'; ctx.fillRect(0, 0, W, H);
+
+    // 1. Live Broadcast Split-Screen Studio (Anchor Elena Left + Live Schematic Graphics Right)
+    const topBarH = Math.round(H * (compactIpad ? 0.13 : 0.12));
+    const tickerH = Math.round(H * (compactIpad ? 0.21 : 0.17));
+    const bodyY = topBarH, bodyH = H - topBarH - tickerH;
+    const splitX = Math.round(W * (compactIpad ? 0.45 : 0.37));
+
+    this.drawAnchorElena(ctx, 0, bodyY, splitX, bodyH, t, speaking, b.accent);
+    this.drawIncidentGraphic(ctx, splitX + 2, bodyY, W - splitX - 2, bodyH, t, b.graphicType, b);
+
+    // Vertical studio divider glow
+    ctx.fillStyle = b.accent; ctx.fillRect(splitX, bodyY, 2, bodyH);
+
+    // 2. Top Crimson/Gold Broadcast Header Bar
+    const hGrd = ctx.createLinearGradient(0, 0, W, 0);
+    hGrd.addColorStop(0, b.severity === 'critical' ? '#991b1b' : '#0f294a');
+    hGrd.addColorStop(0.55, b.bannerBg);
+    hGrd.addColorStop(1, '#091122');
+    ctx.fillStyle = hGrd; ctx.fillRect(0, 0, W, topBarH);
+    ctx.fillStyle = b.accent; ctx.fillRect(0, topBarH - 3, W, 3);
+
+    const flash = Math.sin(t * 9) > -0.25;
+    const fTop = Math.max(12, Math.round(topBarH * 0.46));
+    ctx.fillStyle = flash ? '#ffffff' : '#fde047';
+    ctx.font = `900 ${fTop}px monospace`; ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
+    ctx.fillText(compactIpad ? '🔴 BREAKING NEWS • QNN' : `🔴 ${b.badge}`, 14, topBarH * 0.50);
+    ctx.fillStyle = '#fde68a'; ctx.font = `800 ${Math.max(10, Math.round(fTop * 0.78))}px monospace`; ctx.textAlign = 'right';
+    const clk = new Date().toTimeString().slice(0, 8);
+    ctx.fillText(compactIpad ? 'LIVE HD' : `QNN WALL ST • ${clk}`, W - 14, topBarH * 0.50);
+
+    // 3. Lower-Third Breaking News Headline + Scrolling Chyron Ticker
+    const ly = H - tickerH;
+    ctx.fillStyle = '#09101f'; ctx.fillRect(0, ly, W, tickerH);
+    ctx.fillStyle = '#dc2626'; ctx.fillRect(0, ly, W, Math.round(tickerH * 0.52));
+    ctx.fillStyle = '#facc15'; ctx.fillRect(0, ly, W, 3);
+
+    const fHead = Math.max(12, Math.round(tickerH * (compactIpad ? 0.24 : 0.30)));
+    ctx.fillStyle = '#ffffff'; ctx.font = `900 ${fHead}px system-ui,Segoe UI,sans-serif`; ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
+    ctx.fillText(b.headline.slice(0, compactIpad ? 30 : 62), 14, ly + tickerH * 0.27);
+
+    // Scrolling lower ticker tape (or compact centered CTA cue on held 3D iPad!)
+    const fTick = Math.max(11, Math.round(tickerH * (compactIpad ? 0.175 : 0.25)));
+    if (compactIpad) {
+      ctx.fillStyle = '#fde047'; ctx.font = `900 ${fTick}px monospace`; ctx.textAlign = 'center';
+      ctx.fillText('[Shift+N] / CLICK — WATCH BRIEF', W / 2, ly + tickerH * 0.77);
+    } else {
+      ctx.save();
+      ctx.beginPath(); ctx.rect(0, ly + tickerH * 0.52, W, tickerH * 0.48); ctx.clip();
+      ctx.fillStyle = '#fde68a'; ctx.font = `800 ${fTick}px monospace`; ctx.textAlign = 'left';
+      const txt = `${b.ticker}   ${b.ticker}`;
+      const tw = ctx.measureText(b.ticker).width || W;
+      const sx = -((t * 115) % tw);
+      ctx.fillText(txt, sx, ly + tickerH * 0.77);
+      ctx.restore();
+    }
+
+    // 4. 1.15s Kinetic "BREAKING NEWS ALERT" Motion-Graphics Stinger Wipe (Intro Overlay!)
+    if (introP < 1.0) {
+      const wipe = introP < 0.72 ? 0 : (introP - 0.72) / 0.28; // Holds hero card 0..0.72, wipes open 0.72..1.0
+      ctx.save();
+      if (wipe > 0) {
+        // Horizontal slatted reveal wipe
+        ctx.globalAlpha = 1 - wipe;
+      }
+      const stG = ctx.createLinearGradient(0, 0, W, H);
+      stG.addColorStop(0, '#3b0712');
+      stG.addColorStop(0.5, '#991b1b');
+      stG.addColorStop(1, '#091124');
+      ctx.fillStyle = stG; ctx.fillRect(0, 0, W, H);
+
+      // Rotating wireframe news globe rings in background
+      ctx.strokeStyle = 'rgba(250,204,21,0.28)'; ctx.lineWidth = 2;
+      const gr = Math.min(W, H) * 0.42;
+      for (let k = 0; k < 4; k++) {
+        ctx.beginPath();
+        ctx.ellipse(W / 2, H / 2, gr * Math.abs(Math.cos(t * 2.4 + k * 0.8)), gr, 0, 0, Math.PI * 2);
+        ctx.stroke();
+      }
+      // Kinetic diagonal crimson/gold light sweep streaks
+      for (let s = 0; s < 5; s++) {
+        const sx = ((introP * 1.9 + s * 0.22) % 1.4 - 0.2) * W;
+        ctx.fillStyle = s % 2 === 0 ? 'rgba(250,204,21,0.22)' : 'rgba(0,242,254,0.20)';
+        ctx.beginPath();
+        ctx.moveTo(sx, 0); ctx.lineTo(sx + W * 0.08, 0);
+        ctx.lineTo(sx - W * 0.06, H); ctx.lineTo(sx - W * 0.14, H);
+        ctx.closePath(); ctx.fill();
+      }
+      // Slamming center BREAKING NEWS ALERT plate
+      const sc = 0.78 + Math.min(1, introP * 3.2) * 0.22;
+      ctx.translate(W / 2, H / 2); ctx.scale(sc, sc);
+      ctx.fillStyle = 'rgba(5,9,20,0.88)';
+      ctx.strokeStyle = '#facc15'; ctx.lineWidth = 4;
+      const pw = W * 0.76, ph = H * 0.44;
+      ctx.fillRect(-pw / 2, -ph / 2, pw, ph);
+      ctx.strokeRect(-pw / 2, -ph / 2, pw, ph);
+      ctx.fillStyle = '#ef4444'; ctx.fillRect(-pw / 2, -ph / 2, pw, ph * 0.34);
+      ctx.fillStyle = '#ffffff'; ctx.font = `900 ${Math.round(H * 0.11)}px system-ui,Segoe UI,sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillText('BREAKING NEWS ALERT', 0, -ph * 0.02);
+      ctx.fillStyle = '#fde047'; ctx.font = `800 ${Math.round(H * 0.048)}px monospace`;
+      ctx.fillText(b.headline.slice(0, compactIpad ? 24 : 46), 0, ph * 0.28);
+      ctx.restore();
+    }
+  },
+
+  renderOnHeldIpad(ctx, W, H, t) {
+    const b = this.getActiveBriefing();
+    const introP = Math.min(1.0, this.introElapsed / 1.15);
+    this.renderBroadcastFrame(ctx, W, H, t, b, introP, this.speaking || true, true);
+  },
+
+  tick(dt, timeSec) {
+    if (this.ipadRaiseTimer > 0) this.ipadRaiseTimer = Math.max(0, this.ipadRaiseTimer - dt);
+    if (this.introElapsed < 1.2) this.introElapsed = Math.min(1.2, this.introElapsed + dt);
+    if (this.speechTimer > 0) {
+      this.speechTimer = Math.max(0, this.speechTimer - dt);
+      if (this.speechTimer <= 0) this.speaking = false;
+    }
+    if (!this.open) return;
+    const cv = document.getElementById('news-canvas');
+    if (!cv) return;
+    const ctx = cv.getContext('2d');
+    const b = this.getActiveBriefing();
+    const introP = Math.min(1.0, this.introElapsed / 1.15);
+    this.renderBroadcastFrame(ctx, cv.width, cv.height, timeSec, b, introP, this.speaking, false);
+  }
+};
+if (typeof window !== 'undefined') window.addEventListener('DOMContentLoaded', () => { try { NewsBroadcastSystem.init(); } catch (_) {} });

@@ -305,6 +305,23 @@ const SoundFX = {
     }
   },
 
+  // Step 121: Broadcast TV "BREAKING NEWS ALERT" Kinetic Stinger Chime & Newsroom Brass Chord
+  newsStinger(severity = 'high') {
+    const isCrit = severity === 'critical';
+    // Rapid broadcast alert Morse-pulse preamble (da-da-da-DAAA!)
+    const base = isCrit ? 587.33 : 523.25; // D5 or C5
+    this.tone(base,         base,         0.08, 'sawtooth', 0.13, 0.00, 'chimes');
+    this.tone(base,         base,         0.08, 'sawtooth', 0.14, 0.10, 'chimes');
+    this.tone(base,         base,         0.08, 'sawtooth', 0.15, 0.20, 'chimes');
+    // Dramatic newsroom impact chord + low sub-hit
+    this.tone(isCrit ? 116.54 : 130.81, 82.41, 0.48, 'triangle', 0.24, 0.30, 'chimes');
+    this.tone(base * 1.5,   base * 1.5,   0.38, 'triangle', 0.19, 0.30, 'chimes');
+    this.tone(base * 2.0,   base * 2.0,   0.46, 'sine',     0.18, 0.32, 'chimes');
+    this.tone(base * (isCrit ? 1.189 : 1.259), base * (isCrit ? 1.189 : 1.259), 0.40, 'triangle', 0.14, 0.32, 'chimes');
+    // Crisp crystalline broadcast shimmer tail
+    this.tone(base * 3.0,   base * 3.0,   0.26, 'sine',     0.10, 0.48, 'chimes');
+  },
+
   // Step 51: Optional Zero-Asset Procedural Ambient City Soundscape (Wall St Traffic, Harbor Surf, B1 Subway Rumble & B2 Sewer Drips!)
   ambientEnabled: false,
   amb: null,
@@ -2250,15 +2267,15 @@ function buildTextures() {
     for (let gy=24; gy<120; gy+=32) x.fillRect(6, gy, 116, 4);
     out.grate = makeTex(c);
   }
-  // Live Dynamic Texture for the Enlarged 3D Held QuantInvests AI iPad Screen (256x256)
+  // Live Dynamic Texture for the Enlarged 3D Held QuantInvests AI iPad Screen (512x512 HD for Live Breaking News + AgentFace!)
   {
     ipadScreenCanvas = document.createElement('canvas');
-    ipadScreenCanvas.width = 256; ipadScreenCanvas.height = 256;
+    ipadScreenCanvas.width = 512; ipadScreenCanvas.height = 512;
     const x = ipadScreenCanvas.getContext('2d');
-    x.fillStyle = '#050911'; x.fillRect(0, 0, 256, 256);
-    x.strokeStyle = '#00f2fe'; x.lineWidth = 4; x.strokeRect(4, 4, 248, 248);
-    x.fillStyle = '#00f2fe'; x.font = '800 18px monospace'; x.textAlign = 'center';
-    x.fillText('QI AI iPAD [C]', 128, 128);
+    x.fillStyle = '#050911'; x.fillRect(0, 0, 512, 512);
+    x.strokeStyle = '#00f2fe'; x.lineWidth = 6; x.strokeRect(8, 8, 496, 496);
+    x.fillStyle = '#00f2fe'; x.font = '800 32px monospace'; x.textAlign = 'center';
+    x.fillText('QI AI iPAD [C]', 256, 256);
     out.ipadScreen = makeTex(ipadScreenCanvas, true);
   }
   // Old-School Lower Manhattan Mobster Café Brick Facade (256x256)
