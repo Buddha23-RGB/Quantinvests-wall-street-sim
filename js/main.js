@@ -84,6 +84,7 @@ document.addEventListener('keydown', e => {
   if (e.code === 'KeyK') { e.preventDefault(); if (typeof SurvivalSystem !== 'undefined') SurvivalSystem.cycleGear(); return; }
   if (e.code === 'KeyR') { e.preventDefault(); if (typeof DriveSystem !== 'undefined') DriveSystem.refuel(); return; }
   if (e.code === 'KeyY') { e.preventDefault(); if (typeof FishingSystem !== 'undefined') FishingSystem.toggle(); return; }
+  if (e.code === 'Backspace') { e.preventDefault(); if (typeof unstuckPlayer === 'function') unstuckPlayer(); return; }
   if (e.code === 'Space' && typeof FishingSystem !== 'undefined' && FishingSystem.open && FishingSystem.state === 'idle') {
     e.preventDefault(); FishingSystem.cast(); return;
   }

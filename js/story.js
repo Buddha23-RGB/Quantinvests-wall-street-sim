@@ -1444,14 +1444,14 @@ const HW_3D_HITBOXES = {
   nvlink:       { cx: 46.78, cy: 1.960, cz: 46.92, rx: 0.14, ry: 0.07, rz: 0.24, prio: 5 },
   psu:          { cx: 45.02, cy: 1.660, cz: 47.22, rx: 0.28, ry: 0.18, rz: 0.26, prio: 4 },
   cooling:      { cx: 46.60, cy: 1.860, cz: 46.44, rx: 0.62, ry: 0.35, rz: 0.12, prio: 3 },
-  chassis4u:    { cx: 50.60, cy: 1.450, cz: 63.60, rx: 0.92, ry: 0.55, rz: 0.98, prio: 1 },
-  nic100g:      { cx: 49.76, cy: 2.550, cz: 64.20, rx: 0.24, ry: 1.15, rz: 0.25, prio: 4 },
-  torSwitch:    { cx: 49.78, cy: 3.680, cz: 63.60, rx: 0.28, ry: 0.26, rz: 0.85, prio: 4 },
-  zfsNas:       { cx: 49.78, cy: 2.550, cz: 63.60, rx: 0.26, ry: 0.48, rz: 0.85, prio: 3 },
-  subpanel240v: { cx: 52.08, cy: 2.250, cz: 63.60, rx: 0.28, ry: 0.90, rz: 0.62, prio: 3 },
-  upsBattery:   { cx: 50.60, cy: 1.450, cz: 61.65, rx: 0.74, ry: 1.00, rz: 0.64, prio: 3 },
-  cduChiller:   { cx: 50.60, cy: 1.550, cz: 65.45, rx: 0.74, ry: 1.10, rz: 0.64, prio: 3 },
-  localStack:   { cx: 50.50, cy: 4.600, cz: 63.60, rx: 0.65, ry: 0.60, rz: 0.92, prio: 4 }
+  chassis4u:    { cx: 51.05, cy: 1.450, cz: 63.55, rx: 0.82, ry: 0.55, rz: 0.94, prio: 1 },
+  nic100g:      { cx: 50.28, cy: 2.550, cz: 64.15, rx: 0.24, ry: 1.15, rz: 0.25, prio: 4 },
+  torSwitch:    { cx: 50.30, cy: 3.680, cz: 63.55, rx: 0.28, ry: 0.26, rz: 0.82, prio: 4 },
+  zfsNas:       { cx: 50.30, cy: 2.550, cz: 63.55, rx: 0.26, ry: 0.48, rz: 0.82, prio: 3 },
+  subpanel240v: { cx: 52.12, cy: 2.250, cz: 63.55, rx: 0.28, ry: 0.90, rz: 0.62, prio: 3 },
+  upsBattery:   { cx: 51.10, cy: 1.450, cz: 61.85, rx: 0.72, ry: 1.00, rz: 0.58, prio: 3 },
+  cduChiller:   { cx: 51.10, cy: 1.550, cz: 65.25, rx: 0.72, ry: 1.10, rz: 0.58, prio: 3 },
+  localStack:   { cx: 51.00, cy: 4.600, cz: 63.55, rx: 0.65, ry: 0.60, rz: 0.90, prio: 4 }
 };
 
 // Step 87: 4F ESD Server Construction Workbench Open 4U Chassis Component Hitboxes (wbX=40.0, wbZ=61.4, mineY=14.0)
@@ -1709,11 +1709,10 @@ const QuantHQSystem = {
       : {
           theme: 'cleanlab',
           list: [
-            { c: 1, r: 2, id: 'gpu_rack', rot: 1 }, { c: 1, r: 3, id: 'gpu_rack', rot: 1 }, { c: 1, r: 4, id: 'gpu_rack', rot: 1 },
-            { c: 5, r: 2, id: 'gpu_rack', rot: 3 }, { c: 5, r: 3, id: 'gpu_rack', rot: 3 }, { c: 5, r: 4, id: 'gpu_rack', rot: 3 },
-            { c: 2, r: 3, id: 'cold_aisle', rot: 1 }, { c: 3, r: 3, id: 'fiber_tray', rot: 0 },
-            { c: 6, r: 5, id: 'crac_unit', rot: 3 }, { c: 7, r: 4, id: 'ups_bank', rot: 3 },
-            { c: 4, r: 4, id: 'noc_kiosk', rot: 0 }
+            { c: 0, r: 2, id: 'gpu_rack', rot: 1 }, { c: 0, r: 3, id: 'gpu_rack', rot: 1 }, { c: 0, r: 4, id: 'gpu_rack', rot: 1 },
+            { c: 2, r: 1, id: 'noc_kiosk', rot: 0 }, { c: 3, r: 1, id: 'fiber_tray', rot: 0 },
+            { c: 4, r: 1, id: 'fiber_tray', rot: 0 }, { c: 5, r: 1, id: 'noc_kiosk', rot: 0 },
+            { c: 0, r: 5, id: 'crac_unit', rot: 1 }, { c: 1, r: 1, id: 'ups_bank', rot: 0 }
           ]
         };
     this.applyDesignTheme(tpl.theme);
@@ -2151,66 +2150,67 @@ const QuantHQSystem = {
     }
 
     if (this.built.fiber) {
-      // Sculpted 42U Co-Lo Optical Fiber Switch & Patch Cabinet w/ TEX.serverFront, 19" U-Rails & Clean Fiber Conduits!
-      addBox(gInt, 'solid', 49.8, 2.30, 47.2, 1.85, 3.60, 1.52, [0.08, 0.10, 0.14]);
-      addBox(gInt, 'grate', 49.8, 2.30, 47.98, 1.66, 3.42, 0.04, [0.30, 0.34, 0.40], { uvTile: 2.0 });
-      for (const ux of [49.02, 50.58]) addBox(gInt, 'solid', ux, 2.30, 46.44, 0.06, 3.48, 0.06, [0.38, 0.42, 0.48]);
+      // Sculpted 42U Co-Lo Optical Fiber Switch & Patch Cabinet flush-aligned along East Wall (X=50.85, Z=47.0)
+      addBox(gInt, 'solid', 50.85, 2.30, 47.0, 1.56, 3.60, 1.52, [0.08, 0.10, 0.14]);
+      addBox(gInt, 'grate', 50.85, 2.30, 47.78, 1.38, 3.42, 0.04, [0.30, 0.34, 0.40], { uvTile: 2.0 });
+      for (const ux of [50.14, 51.56]) addBox(gInt, 'solid', ux, 2.30, 46.24, 0.06, 3.48, 0.06, [0.38, 0.42, 0.48]);
       for (let fu = 0; fu < 5; fu++) {
-        addBox(gInt, 'serverFront', 49.8, 0.92 + fu * 0.56, 46.42, 1.44, 0.44, 0.04, [0.90, 0.95, 0.98], { uvStretch: true });
+        addBox(gInt, 'serverFront', 50.85, 0.92 + fu * 0.56, 46.22, 1.24, 0.44, 0.04, [0.90, 0.95, 0.98], { uvStretch: true });
       }
-      addLimbSegment(gInt, 'solid', [50.42, 0.75, 46.38], [50.42, 4.78, 46.38], 0.024, 0.024, 6, teal, 0.72);
-      addLimbSegment(gInt, 'solid', [50.32, 0.75, 46.38], [50.32, 4.78, 46.38], 0.020, 0.020, 6, [0.92, 0.74, 0.18], 0.65);
+      addLimbSegment(gInt, 'solid', [51.40, 0.75, 46.18], [51.40, 4.78, 46.18], 0.024, 0.024, 6, teal, 0.72);
+      addLimbSegment(gInt, 'solid', [51.30, 0.75, 46.18], [51.30, 4.78, 46.18], 0.020, 0.020, 6, [0.92, 0.74, 0.18], 0.65);
       // Overhead Steel Fiber Raceway Ladder Conduits
-      addBox(gInt, 'solid', 49.8, 4.80, 45.2, 0.24, 0.10, 4.8, [0.20, 0.24, 0.30]);
-      addBox(gInt, 'solid', 49.8, 4.80, 53.6, 0.22, 0.10, 12.8, [0.20, 0.24, 0.30]);
-      addBox(gInt, 'solid', 49.8, 4.86, 53.6, 0.08, 0.04, 12.8, teal, { emissive: 0.78 });
-      addBox(gInt, 'solid', 44.8, 4.80, 55.5, 10.0, 0.10, 0.22, [0.20, 0.24, 0.30]);
-      addBox(gInt, 'solid', 44.8, 4.86, 55.5, 10.0, 0.04, 0.08, [0.18, 0.88, 1.0], { emissive: 0.78 });
+      addBox(gInt, 'solid', 50.85, 4.80, 45.2, 0.24, 0.10, 4.8, [0.20, 0.24, 0.30]);
+      addBox(gInt, 'solid', 50.85, 4.80, 53.6, 0.22, 0.10, 12.8, [0.20, 0.24, 0.30]);
+      addBox(gInt, 'solid', 50.85, 4.86, 53.6, 0.08, 0.04, 12.8, teal, { emissive: 0.78 });
+      addBox(gInt, 'solid', 45.4, 4.80, 55.5, 10.8, 0.10, 0.22, [0.20, 0.24, 0.30]);
+      addBox(gInt, 'solid', 45.4, 4.86, 55.5, 10.8, 0.04, 0.08, [0.18, 0.88, 1.0], { emissive: 0.78 });
     }
 
     if (this.built.servers) {
-      // 4 Tier-4 42U Liquid-Cooled Institutional Server Racks (TEX.serverFront Blades, 19" U-Rails, Perforated Rear, Overhead Ladder & Micro LEDs — ZERO Giant Neon Bars!)
-      addBox(gInt, 'grate', 48.75, 0.514, 55.5, 0.96, 0.02, 11.4, [0.64, 0.70, 0.78], { uvTile: 2.2 }); // Cold-aisle floor grate
-      addBox(gInt, 'solid', 50.2, 4.32, 55.5, 1.12, 0.08, 11.8, [0.20, 0.24, 0.30]); // Overhead ladder tray
-      addLimbSegment(gInt, 'solid', [50.62, 4.42, 49.6], [50.62, 4.42, 61.4], 0.045, 0.045, 7, [0.10, 0.52, 0.82]); // Cold CDU supply
-      addLimbSegment(gInt, 'solid', [50.42, 4.42, 49.6], [50.42, 4.42, 61.4], 0.045, 0.045, 7, [0.78, 0.30, 0.20]); // Warm CDU return
-      for (let sz = 51.0; sz <= 60.0; sz += 3.0) {
-        addBox(gInt, 'solid', 50.2, 0.58, sz, 1.82, 0.14, 2.20, [0.11, 0.14, 0.18]);               // Leveling plinth
-        addBox(gInt, 'solid', 50.2, 4.14, sz, 1.84, 0.12, 2.22, [0.11, 0.14, 0.18]);               // Top fan roof
-        addBox(gInt, 'solid', 50.2, 2.36, sz - 1.08, 1.78, 3.44, 0.06, [0.08, 0.10, 0.14]);        // Acoustic side panels
-        addBox(gInt, 'solid', 50.2, 2.36, sz + 1.08, 1.78, 3.44, 0.06, [0.08, 0.10, 0.14]);
-        addBox(gInt, 'grate', 51.10, 2.36, sz, 0.05, 3.38, 2.08, [0.32, 0.36, 0.42], { uvTile: 2.0 }); // Perforated rear exhaust
-        for (const uz of [-1.00, 1.00]) addBox(gInt, 'solid', 49.30, 2.36, sz + uz, 0.06, 3.44, 0.06, [0.38, 0.42, 0.48]); // 19" U-rails
+      // Step 114: 4 Tier-4 42U Liquid-Cooled Server Racks flush-aligned along East Wall (X=50.95, Z=50.4..58.2)
+      // Leaves a massive 3.49m-wide East Cold Aisle (X: 46.71..50.20) & a 2.0m Cross-Corridor to the SE 42U Lab!
+      addBox(gInt, 'grate', 49.45, 0.514, 54.3, 0.96, 0.02, 10.2, [0.64, 0.70, 0.78], { uvTile: 2.2 }); // Cold-aisle floor grate
+      addBox(gInt, 'solid', 50.95, 4.32, 54.3, 1.04, 0.08, 10.6, [0.20, 0.24, 0.30]); // Overhead ladder tray
+      addLimbSegment(gInt, 'solid', [51.34, 4.42, 49.0], [51.34, 4.42, 59.6], 0.045, 0.045, 7, [0.10, 0.52, 0.82]); // Cold CDU supply
+      addLimbSegment(gInt, 'solid', [51.14, 4.42, 49.0], [51.14, 4.42, 59.6], 0.045, 0.045, 7, [0.78, 0.30, 0.20]); // Warm CDU return
+      for (const sz of [50.4, 53.0, 55.6, 58.2]) {
+        addBox(gInt, 'solid', 50.95, 0.58, sz, 1.50, 0.14, 2.06, [0.11, 0.14, 0.18]);               // Leveling plinth
+        addBox(gInt, 'solid', 50.95, 4.14, sz, 1.52, 0.12, 2.08, [0.11, 0.14, 0.18]);               // Top fan roof
+        addBox(gInt, 'solid', 50.95, 2.36, sz - 1.00, 1.46, 3.44, 0.06, [0.08, 0.10, 0.14]);        // Acoustic side panels
+        addBox(gInt, 'solid', 50.95, 2.36, sz + 1.00, 1.46, 3.44, 0.06, [0.08, 0.10, 0.14]);
+        addBox(gInt, 'grate', 51.70, 2.36, sz, 0.05, 3.38, 1.94, [0.32, 0.36, 0.42], { uvTile: 2.0 }); // Perforated rear exhaust
+        for (const uz of [-0.94, 0.94]) addBox(gInt, 'solid', 50.22, 2.36, sz + uz, 0.06, 3.44, 0.06, [0.38, 0.42, 0.48]); // 19" U-rails
         // Permanent 2U ToR InfiniBand Leaf Switch + 6× 4U Enterprise Server Blades (`TEX.serverFront`) w/ Chrome Pull-Handles & Micro LEDs!
-        addBox(gInt, 'solid', 50.15, 3.92, sz, 1.66, 0.22, 1.94, [0.14, 0.18, 0.24]);
-        addBox(gInt, 'solid', 49.28, 3.92, sz, 0.03, 0.035, 1.74, teal, { emissive: 0.80 });
+        addBox(gInt, 'solid', 50.92, 3.92, sz, 1.38, 0.22, 1.82, [0.14, 0.18, 0.24]);
+        addBox(gInt, 'solid', 50.20, 3.92, sz, 0.03, 0.035, 1.62, teal, { emissive: 0.80 });
         for (let su = 0; su < 6; su++) {
           const sy = 0.94 + su * 0.48;
-          addBox(gInt, 'solid',       50.16, sy, sz, 1.64, 0.40, 1.92, [0.10, 0.13, 0.18]);
-          addBox(gInt, 'serverFront', 49.32, sy, sz, 0.04, 0.37, 1.88, [0.92, 0.95, 0.98], { uvStretch: true });
-          for (const hz of [-0.90, 0.90]) addBox(gInt, 'solid', 49.28, sy, sz + hz, 0.04, 0.24, 0.028, [0.68, 0.72, 0.78]);
-          addBox(gInt, 'solid', 49.29, sy + 0.09, sz + 0.72, 0.02, 0.028, 0.036, su % 2 === 0 ? [0.00, 0.92, 0.50] : [0.22, 0.78, 1.00], { emissive: 0.92 });
+          addBox(gInt, 'solid',       50.92, sy, sz, 1.36, 0.40, 1.80, [0.10, 0.13, 0.18]);
+          addBox(gInt, 'serverFront', 50.23, sy, sz, 0.04, 0.37, 1.76, [0.92, 0.95, 0.98], { uvStretch: true });
+          for (const hz of [-0.84, 0.84]) addBox(gInt, 'solid', 50.19, sy, sz + hz, 0.04, 0.24, 0.028, [0.68, 0.72, 0.78]);
+          addBox(gInt, 'solid', 50.20, sy + 0.09, sz + 0.66, 0.02, 0.028, 0.036, su % 2 === 0 ? [0.00, 0.92, 0.50] : [0.22, 0.78, 1.00], { emissive: 0.92 });
         }
       }
-      addBox(gInt, 'solid', 49.1, 0.52, 55.5, 0.08, 0.03, 11.8, teal, { emissive: 0.55 });
+      addBox(gInt, 'solid', 49.95, 0.52, 54.3, 0.08, 0.03, 10.6, teal, { emissive: 0.55 });
     }
 
     if (this.built.gpuCluster) {
-      // Twin Tier-4 DGX SuperPOD Liquid-Cooled Compute Cabinets (TEX.serverFront Nodes + Telemetry Screen + Chilled-Water Manifold Crown!)
-      for (const gx of [33.2, 46.8]) {
-        addBox(gInt, 'solid', gx, 2.65, 63.2, 3.7, 4.3, 2.5, [0.08, 0.10, 0.14]);
-        for (const sx of [-1.78, 1.78]) addBox(gInt, 'solid', gx + sx, 2.65, 61.92, 0.10, 4.22, 0.10, [0.36, 0.40, 0.46]);
-        // Bottom & Top 4U DGX Server Blades flanking recessed center telemetry display
-        for (const sy of [0.98, 1.50, 4.22]) {
-          addBox(gInt, 'serverFront', gx, sy, 61.92, 3.32, 0.44, 0.06, [0.92, 0.96, 0.98], { uvStretch: true });
-        }
-        addBox(gInt, 'solid',    gx, 2.86, 61.94, 2.48, 2.02, 0.08, [0.12, 0.15, 0.20]);
-        addBox(gInt, 'qiScreen', gx, 2.86, 61.88, 2.32, 1.86, 0.04, [1,1,1], { uvStretch: true, emissive: 0.88 });
-        // Chilled-water overhead cooling dome & twin blue/coral manifold collars
-        addCylinder(gInt, 'solid', gx, 5.02, 63.2, 0.78, 1.04, 0.56, 12, [0.18, 0.22, 0.28]);
-        addCylinder(gInt, 'solid', gx, 5.34, 63.2, 0.62, 0.66, 0.08, 12, [0.16, 0.82, 0.96], 0.72);
+      // Step 114: Twin Sleek Low-Profile DGX SuperPOD Immersion Pods flanking Pipeline Pedestal (X=36.3 & X=43.7, Z=61.6)
+      // 100% clear of Founder's Desk/iPad Dock (SW), Offices Glass Wall, Giant Pipeline Wall Screen, & SE 42U Lab Promenade!
+      for (const gx of [36.3, 43.7]) {
+        addBox(gInt, 'solid', gx, 0.514, 61.6, 2.08, 0.02, 1.48, [0.04, 0.06, 0.09]); // Grounded shadow pad
+        addBox(gInt, 'solid', gx, 1.24, 61.6, 1.88, 1.44, 1.28, [0.08, 0.10, 0.14]);  // Immersion chassis
+        for (const sx of [-0.90, 0.90]) addBox(gInt, 'solid', gx + sx, 1.24, 60.94, 0.07, 1.40, 0.07, [0.36, 0.40, 0.46]);
+        // Twin 4U DGX Server Blades + Recessed Live Telemetry Monitor (below eye-level so Cinema Screen stays 100% open!)
+        addBox(gInt, 'serverFront', gx, 0.80, 60.94, 1.66, 0.34, 0.05, [0.92, 0.96, 0.98], { uvStretch: true });
+        addBox(gInt, 'solid',    gx, 1.44, 60.95, 1.56, 0.72, 0.06, [0.12, 0.15, 0.20]);
+        addBox(gInt, 'qiScreen', gx, 1.44, 60.91, 1.44, 0.62, 0.03, [1,1,1], { uvStretch: true, emissive: 0.88 });
+        // Chilled-water immersion manifold cap & cyan status ring
+        addCylinder(gInt, 'solid', gx, 2.08, 61.6, 0.42, 0.54, 0.24, 12, [0.18, 0.22, 0.28]);
+        addCylinder(gInt, 'solid', gx, 2.22, 61.6, 0.34, 0.36, 0.05, 12, [0.16, 0.82, 0.96], 0.72);
       }
-      addBox(gInt, 'solid', 40.0, 0.54, 60.0, 0.24, 0.05, 6.2, teal, { emissive: 0.65 });
+      addBox(gInt, 'solid', 40.0, 0.54, 59.6, 0.24, 0.05, 3.6, teal, { emissive: 0.65 });
     }
 
     if (this.built.aiCore) {
@@ -2362,46 +2362,47 @@ const QuantHQSystem = {
         addCablePath([[bx + 0.26, by + 0.36, bz - 0.24], [bx + 0.34, by + 0.44, bz - 0.38], [bx + 0.42, by + 0.38, radZ + 0.06]], 0.014, [0.22, 0.72, 0.84], 0.32);
       }
 
-      // TIERS 3 & 4: 42U Personal AI Datacenter Rack (Upgraded w/ TEX.serverFront, Perforated Rear & Micro LEDs — HQ SE Corner X=50.6, Z=63.6)!
-      const rx = 50.6, rz = 63.6;
+      // TIERS 3 & 4: 42U Personal AI Datacenter Rack flush-aligned against HQ SE East Wall (X=51.05, Z=63.55)!
+      // Zero narrow gap behind rack + wide 5.1m unobstructed viewing promenade in front (X: 45.2..50.3)!
+      const rx = 51.05, rz = 63.55;
       if (hw.chassis4u) {
-        addBox(gInt, 'solid', rx, 2.35, rz, 1.65, 3.7, 1.85, [0.08, 0.10, 0.14]);
-        addBox(gInt, 'grate', rx + 0.83, 2.35, rz, 0.04, 3.5, 1.68, [0.30, 0.34, 0.40], { uvTile: 2.0 });
+        addBox(gInt, 'solid', rx, 2.35, rz, 1.48, 3.7, 1.80, [0.08, 0.10, 0.14]);
+        addBox(gInt, 'grate', rx + 0.75, 2.35, rz, 0.04, 3.5, 1.64, [0.30, 0.34, 0.40], { uvTile: 2.0 });
         for (const uy of [1.25, 1.72]) {
-          addBox(gInt, 'serverFront', rx - 0.84, uy, rz, 0.06, 0.40, 1.56, [0.92, 0.95, 0.98], { uvStretch: true });
+          addBox(gInt, 'serverFront', rx - 0.75, uy, rz, 0.06, 0.40, 1.52, [0.92, 0.95, 0.98], { uvStretch: true });
         }
       }
       if (hw.nic100g) {
-        addLimbSegment(gInt, 'solid', [rx - 0.84, 1.45, rz + 0.68], [rx - 0.84, 3.65, rz + 0.68], 0.022, 0.022, 6, teal, 0.78);
-        addLimbSegment(gInt, 'solid', [rx - 0.84, 1.45, rz + 0.58], [rx - 0.84, 3.65, rz + 0.58], 0.018, 0.018, 6, [0.92, 0.74, 0.18], 0.72);
+        addLimbSegment(gInt, 'solid', [rx - 0.76, 1.45, rz + 0.66], [rx - 0.76, 3.65, rz + 0.66], 0.022, 0.022, 6, teal, 0.78);
+        addLimbSegment(gInt, 'solid', [rx - 0.76, 1.45, rz + 0.56], [rx - 0.76, 3.65, rz + 0.56], 0.018, 0.018, 6, [0.92, 0.74, 0.18], 0.72);
       }
       if (hw.torSwitch) {
-        addBox(gInt, 'solid', rx - 0.84, 3.68, rz, 0.10, 0.24, 1.55, [0.14, 0.18, 0.24]);
-        addBox(gInt, 'solid', rx - 0.89, 3.68, rz, 0.03, 0.04, 1.35, [0.00, 0.90, 0.96], { emissive: 0.85 });
+        addBox(gInt, 'solid', rx - 0.75, 3.68, rz, 0.10, 0.24, 1.50, [0.14, 0.18, 0.24]);
+        addBox(gInt, 'solid', rx - 0.80, 3.68, rz, 0.03, 0.04, 1.32, [0.00, 0.90, 0.96], { emissive: 0.85 });
       }
       if (hw.zfsNas) {
-        addBox(gInt, 'serverFront', rx - 0.84, 2.55, rz, 0.08, 0.76, 1.56, [0.88, 0.94, 0.96], { uvStretch: true });
-        addBox(gInt, 'solid', rx - 0.89, 2.86, rz + 0.62, 0.03, 0.04, 0.06, [0.00, 0.92, 0.50], { emissive: 0.90 });
+        addBox(gInt, 'serverFront', rx - 0.75, 2.55, rz, 0.08, 0.76, 1.52, [0.88, 0.94, 0.96], { uvStretch: true });
+        addBox(gInt, 'solid', rx - 0.80, 2.86, rz + 0.60, 0.03, 0.04, 0.06, [0.00, 0.92, 0.50], { emissive: 0.90 });
       }
       if (hw.subpanel240v) {
         // Wall-Mounted 240V / 3-Phase Electrical Sub-Panel on East HQ Wall
-        addBox(gInt, 'solid', 52.12, 2.25, 63.6, 0.22, 1.65, 1.05, [0.24, 0.27, 0.30]);
-        addBox(gInt, 'solid', 51.98, 2.65, 63.6, 0.06, 0.24, 0.65, [0.98, 0.76, 0.14], { emissive: 0.95 });
+        addBox(gInt, 'solid', 52.14, 2.25, 63.55, 0.22, 1.65, 1.05, [0.24, 0.27, 0.30]);
+        addBox(gInt, 'solid', 52.00, 2.65, 63.55, 0.06, 0.24, 0.65, [0.98, 0.76, 0.14], { emissive: 0.95 });
       }
       if (hw.upsBattery) {
         // Online Double-Conversion UPS Battery Tower (glowing green 100% READY LCD!)
-        addBox(gInt, 'solid', rx, 1.45, 61.65, 1.35, 1.90, 1.15, [0.09, 0.11, 0.15]);
-        addBox(gInt, 'solid', rx - 0.69, 2.02, 61.65, 0.06, 0.32, 0.68, [0.00, 0.94, 0.48], { emissive: 1.0 });
+        addBox(gInt, 'solid', rx + 0.05, 1.45, 61.85, 1.30, 1.90, 1.10, [0.09, 0.11, 0.15]);
+        addBox(gInt, 'solid', rx - 0.61, 2.02, 61.85, 0.06, 0.32, 0.66, [0.00, 0.94, 0.48], { emissive: 1.0 });
       }
       if (hw.cduChiller) {
         // Liquid Cooling Chiller Manifold (CDU) + Copper & Cyan Coolant Supply Pipes
-        addBox(gInt, 'solid', rx, 1.55, 65.45, 1.35, 2.10, 1.15, [0.12, 0.18, 0.24]);
-        addLimbSegment(gInt, 'solid', [rx - 0.68, 2.45, 65.1], [rx - 0.68, 2.45, 63.8], 0.05, 0.05, 6, copper);
-        addLimbSegment(gInt, 'solid', [rx - 0.68, 2.15, 65.1], [rx - 0.68, 2.15, 63.8], 0.05, 0.05, 6, teal, 0.95);
+        addBox(gInt, 'solid', rx + 0.05, 1.55, 65.25, 1.30, 2.10, 1.10, [0.12, 0.18, 0.24]);
+        addLimbSegment(gInt, 'solid', [rx - 0.60, 2.45, 64.9], [rx - 0.60, 2.45, 63.7], 0.05, 0.05, 6, copper);
+        addLimbSegment(gInt, 'solid', [rx - 0.60, 2.15, 64.9], [rx - 0.60, 2.15, 63.7], 0.05, 0.05, 6, teal, 0.95);
       }
       if (hw.localStack) {
         // Sovereign Local AI Online Holographic Beacon & Live Telemetry Crown above 42U Rack!
-        addBox(gInt, 'qiScreen', rx - 0.78, 4.55, rz, 0.10, 0.95, 1.65, [1,1,1], { uvStretch: true, emissive: 0.98 });
+        addBox(gInt, 'qiScreen', rx - 0.70, 4.55, rz, 0.10, 0.95, 1.60, [1,1,1], { uvStretch: true, emissive: 0.98 });
         addEllipsoid(gInt, 'solid', rx, 4.65, rz, 0.42, 0.42, 0.42, 0, [0.00, 0.96, 0.72], 1.0, 10, 6);
       }
     }

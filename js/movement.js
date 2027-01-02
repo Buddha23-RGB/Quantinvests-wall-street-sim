@@ -966,6 +966,40 @@ function collidesAt(nx, nz, footY) {
 }
 
 
+function unstuckPlayer() {
+  if (typeof DriveSystem !== 'undefined' && DriveSystem.activeCar) DriveSystem.exit(true);
+  // 1. Inside QuantInvests.com HQ: snap cleanly to the open center runway of the current floor
+  if (player.x >= 26.5 && player.x <= 53.5 && player.z >= 42.5 && player.z <= 67.5 && player.footY >= -0.5) {
+    let tx = 40.0, tz = 55.0, ty = 0.5, lbl = 'HQ 1F Center Runway';
+    if (player.footY >= 12.0) { tx = 40.0; tz = 51.5; ty = 14.0; lbl = 'HQ 4F QIIQ Runway'; }
+    else if (player.footY >= 7.5) { tx = 40.0; tz = 56.0; ty = 9.0; lbl = 'HQ 3F Linux Runway'; }
+    else if (player.footY >= 3.2) { tx = 40.0; tz = 45.0; ty = 4.65; lbl = 'HQ 2F Glass Catwalk'; }
+    player.x = tx; player.z = tz; player.footY = ty; player.smoothFootY = ty;
+    player.vx = 0; player.vz = 0; player.vy = 0; player.onGround = true;
+    showToast(`🧭 UNSTUCK — Moved cleanly to ${lbl} (press [Backspace] anytime if wedged)`);
+    return;
+  }
+  // 2. Anywhere else in Manhattan: spiral search for the nearest clear walkable spot
+  for (let rad = 0.8; rad <= 6.4; rad += 0.8) {
+    for (let k = 0; k < 12; k++) {
+      const a = (k / 12) * Math.PI * 2;
+      const nx = player.x + Math.cos(a) * rad;
+      const nz = player.z + Math.sin(a) * rad;
+      const ny = getFloorHeight(nx, nz, player.footY);
+      if (Math.abs(ny - player.footY) <= 1.5 && !collidesAt(nx, nz, ny)) {
+        player.x = nx; player.z = nz; player.footY = ny; player.smoothFootY = ny;
+        player.vx = 0; player.vz = 0; player.vy = 0; player.onGround = true;
+        showToast('🧭 UNSTUCK — Nudged to nearest open walkway!');
+        return;
+      }
+    }
+  }
+  // 3. Fallback: Broad & Wall St Plaza
+  player.x = 0; player.z = 29; player.footY = 0.24; player.smoothFootY = 0.24;
+  player.vx = 0; player.vz = 0; player.vy = 0; player.onGround = true;
+  showToast('🧭 UNSTUCK — Returned safely to Broad & Wall St Plaza!');
+}
+
 function rideElevator(nx, ny, nz, nyaw, title) {
   const fade = document.getElementById('travel-fade');
   document.getElementById('travel-title').textContent = '11 WALL SERVICE ELEVATOR';
