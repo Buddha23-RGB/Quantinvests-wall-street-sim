@@ -5,14 +5,16 @@ See [PROJECT_STATUS.md](PROJECT_STATUS.md) for current health & resume notes, [C
 
 ---
 
-## Next Up / Resume Queue (`Steps 107+`)
+## Next Up / Resume Queue (`Steps 108+`)
 
-- [ ] **Git Push `main` → `origin/main` & Upload GitHub Social Preview**: Run `git push origin main` to publish Steps 89–106 + refreshed cinema trailers + `assets/social-preview.jpg`, then upload `assets/social-preview.jpg` under GitHub → Settings → General → Social preview.
-- [ ] **Step 107 — Live 4F PDU / Breaker Load Stress Event & Interactive EPO Reset (`js/story.js`, `js/main.js`)**: Trigger optional AI training surge events on 4F QIIQ where imbalanced rack load tests the 80% breaker margin & lets players flip the red EPO / ATS reset switch or rebalance racks in `[Q]` for bonus `QIIQ` yield!
+- [ ] **Git Push `main` → `origin/main` & Upload GitHub Social Preview**: Run `git push origin main` to publish Steps 89–107 + refreshed cinema trailers + `assets/social-preview.jpg`, then upload `assets/social-preview.jpg` under GitHub → Settings → General → Social preview.
+- [ ] **Step 108 — Live 4F PDU / Breaker Load Stress Event & Interactive EPO Reset (`js/story.js`, `js/main.js`)**: Trigger optional AI training surge events on 4F QIIQ where imbalanced rack load tests the 80% breaker margin & lets players flip the red EPO / ATS reset switch or rebalance racks in `[Q]` for bonus `QIIQ` yield!
 
 ---
 
-## Completed Recent Milestones (`Steps 97–106`, `?v=135`)
+## Completed Recent Milestones (`Steps 97–107`, `?v=136`)
+
+- [x] **Step 107 — Universal Default 3D Potted Plant Model (`addPottedPlant()`, `js/graphics.js`, `js/world.js`, `js/story.js`, `?v=136`, `0` console errors)**: Replaced every ellipsoid-blob potted plant across all 9 locations (Café Bellini olive urns, 40 Broad St boxwoods, Apt 4B fiddle-leaf tree, NYSE Lobby palms, QuantHQ 1F corner ficus & 1F/3F cubicle desk succulent rosettes, Fulton Oculus planters & HQ Interior Designer `planter`) with a single reusable alpha-cutout botanical 3D plant model (`TEX.treeBark` forked trunks + `TEX.leafBranch` crossed leaf sprigs + river-pebble soil urns; `0 dynV` added, verified live at Café Bellini & QuantHQ!).
 
 - [x] **Step 106 — Interactive 42U Rack & ConEd Facility Electrical Chain Telemetry Inspector (`js/story.js`, `?v=135`, `0` console errors)**: Added 7 live 3D crosshair telemetry nodes (`FACILITY_CHAIN_NODES`) across **4F QIIQ Datacenter** (West/East 42U Dual 0U A/B PDUs & Copper Grounding Busbars `#18/#22–23`, Overhead Yellow 400G OS2 Fiber Raceway `#20–21`, Perimeter CRAC Chillers & Glass Cold-Aisle Loop `#13–17`, Cobalt-Blue 480V 3-Phase Overhead Busway `#25`) and **ConEd Powergrid Substation** (13.8 kV → 480Y/277V Step-Down Transformer `#25`, 2N ATS / Online LiFePO₄ UPS / EPO `#24 & #26`). Aiming at any node displays real-time calculated kW load, 80% breaker margin, supply °C, 400G bisection Tbps, and battery reserve in `#hw-inspector`, and pressing **`[E]`** announces live telemetry to AI Companion iPad (`[C]`) and opens **`Roadmap [T]` directly onto Track #6 (`⚡ GPU Compute & Facility Electrical Chain`)**!
 - [x] **Step 105 — Direct Showcase Jump List Spots (`index.html`, `js/world.js`, `js/movement.js`, `?v=135`, `0` console errors)**: Added 1-click **`🐂 Charging Bull (Rainy Noir)`** (`bullNoir`, auto-switches to Night + Rain facing the cast-bronze bull & wet cobble reflections) and **`⛲ Bethesda Terrace & Angel`** (`bethesda`, auto-switches to Golden Sunset centered on the smooth-lofted Bronze Angel, 5-Bay Carved Sandstone Arcade & Grand Twin Staircases) to `#interior-jumps`, with automatic lighting/weather mood sync in the `.jump-btn` handler!

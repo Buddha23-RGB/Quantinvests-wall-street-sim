@@ -3447,6 +3447,169 @@ function addLeafyTree(group, tx, floorY, tz, scale = 1.0, seed = 1, hasPit = tru
   emitLeafCluster(tx + (rng() - 0.5) * 0.4 * s, crownCY + 1.15 * s, tz + (rng() - 0.5) * 0.4 * s, 2.15 * s, 1.12);
 }
 
+// Step 107: Universal Default 3D Potted Plant Model (replaces ALL ellipsoid blob plants across Manhattan & HQ!)
+// Features grounded contact shadow, multi-tier sculpted planter urn/pot, river-pebble potting soil,
+// curved gnarled woody trunk & forked branches (TEX.treeBark), and crisp alpha-cutout botanical leaf-sprig cards (TEX.leafBranch)!
+function addPottedPlant(group, cx, floorY, cz, opts = {}) {
+  const s = opts.scale != null ? opts.scale : 1.0;
+  const pot = opts.pot || 'terracotta';
+  const style = opts.style || 'olive';
+  const rotY = opts.rotY || 0;
+  const rng = mulberry32(Math.floor(Math.abs((opts.seed || 1) * 7919 + cx * 43 + cz * 29)) + 17);
+
+  // --- A. COMPACT DESK SUCCULENT ROSETTE VARIANT (scale ~0.18..0.32 for AI Agent Cubicles & Desks!) ---
+  if (style === 'succulent') {
+    const potH = 0.62 * s, potRTop = 0.36 * s, potRBot = 0.28 * s;
+    const potCol = pot === 'obsidian' ? [0.16, 0.19, 0.24] : (pot === 'terracotta' ? [0.70, 0.36, 0.22] : [0.84, 0.85, 0.82]);
+    const rimCol = pot === 'obsidian' ? [0.72, 0.58, 0.28] : [0.74, 0.76, 0.72];
+    addCylinder(group, 'solid', cx, floorY + 0.004, cz, potRBot * 1.12, potRBot * 1.12, 0.008, 8, [0.06, 0.07, 0.09]);
+    addCylinder(group, 'solid', cx, floorY + potH * 0.50, cz, potRTop, potRBot, potH, 10, potCol);
+    addCylinder(group, 'solid', cx, floorY + potH, cz, potRTop * 1.06, potRTop * 1.02, 0.08 * s, 10, rimCol);
+    addCylinder(group, 'solid', cx, floorY + potH - 0.01 * s, cz, potRTop * 0.88, potRTop * 0.88, 0.04 * s, 8, [0.22, 0.16, 0.12]);
+    // Sculpted 2-tier botanical rosette of pointed architectural succulent leaves (14 radiating tapered blades!)
+    const baseY = floorY + potH + 0.02 * s;
+    for (let ring = 0; ring < 2; ring++) {
+      const cnt = ring === 0 ? 8 : 6;
+      const tilt = ring === 0 ? 0.58 : 0.96;
+      const len = (ring === 0 ? 0.44 : 0.30) * s;
+      const rad = (ring === 0 ? 0.09 : 0.065) * s;
+      const col = ring === 0 ? [0.24, 0.48, 0.30] : [0.34, 0.62, 0.38];
+      for (let i = 0; i < cnt; i++) {
+        const a = rotY + (i / cnt) * Math.PI * 2 + ring * 0.42;
+        const dx = Math.cos(a) * len * Math.cos(tilt);
+        const dy = len * Math.sin(tilt) + ring * 0.05 * s;
+        const dz = Math.sin(a) * len * Math.cos(tilt);
+        addLimbSegment(group, 'solid', [cx, baseY, cz], [cx + dx, baseY + dy, cz + dz], rad, 0.012 * s, 5, col);
+      }
+    }
+    return;
+  }
+
+  // --- B. ARCHITECTURAL PLANTER POT / URN + GROUNDED CONTACT SHADOW + SOIL & PEBBLES ---
+  const brass = [0.80, 0.64, 0.28];
+  const soilCol = [0.17, 0.12, 0.09];
+  let potTopY = floorY + 0.72 * s;
+  let soilR = 0.33 * s;
+
+  // Grounded floor contact shadow pad
+  addCylinder(group, 'solid', cx, floorY + 0.008, cz, 0.52 * s, 0.52 * s, 0.014, 12, [0.05, 0.06, 0.08]);
+
+  if (pot === 'designer') {
+    const acc = opts.accentCol || [0.00, 0.92, 0.96];
+    addBox(group, 'marble', cx, floorY + 0.34 * s, cz, 0.84 * s, 0.68 * s, 0.84 * s, [0.78, 0.78, 0.76], { rotY });
+    addBox(group, 'solid',  cx, floorY + 0.69 * s, cz, 0.88 * s, 0.055 * s, 0.88 * s, acc, { rotY, emissive: 0.75 });
+    addBox(group, 'solid',  cx, floorY + 0.67 * s, cz, 0.72 * s, 0.04 * s, 0.72 * s, soilCol, { rotY });
+    potTopY = floorY + 0.70 * s;
+    soilR = 0.34 * s;
+  } else {
+    const palettes = {
+      terracotta: { plinth: [0.22, 0.21, 0.20], bodyLo: [0.58, 0.30, 0.18], bodyHi: [0.70, 0.38, 0.23], band: brass, lip: [0.74, 0.41, 0.25], mat: 'solid', hasPlinth: true },
+      limestone:  { plinth: [0.46, 0.45, 0.43], bodyLo: [0.76, 0.73, 0.66], bodyHi: [0.84, 0.81, 0.74], band: brass, lip: [0.88, 0.85, 0.78], mat: 'marble', hasPlinth: true },
+      obsidian:   { plinth: [0.10, 0.12, 0.15], bodyLo: [0.14, 0.17, 0.22], bodyHi: [0.19, 0.22, 0.28], band: brass, lip: [0.72, 0.58, 0.28], mat: 'solid', hasPlinth: false },
+      aluminum:   { plinth: [0.18, 0.20, 0.24], bodyLo: [0.58, 0.62, 0.66], bodyHi: [0.70, 0.74, 0.78], band: [0.18, 0.20, 0.24], lip: [0.22, 0.25, 0.30], mat: 'solid', hasPlinth: false }
+    };
+    const pal = palettes[pot] || palettes.terracotta;
+    const baseOff = pal.hasPlinth ? 0.10 * s : 0.0;
+    if (pal.hasPlinth) {
+      addBox(group, 'solid', cx, floorY + 0.055 * s, cz, 0.62 * s, 0.11 * s, 0.62 * s, pal.plinth, { rotY });
+    }
+    addCylinder(group, pal.mat, cx, floorY + baseOff + 0.16 * s, cz, 0.31 * s, 0.23 * s, 0.32 * s, 14, pal.bodyLo);
+    addCylinder(group, pal.mat, cx, floorY + baseOff + 0.44 * s, cz, 0.38 * s, 0.31 * s, 0.30 * s, 14, pal.bodyHi);
+    addCylinder(group, 'solid', cx, floorY + baseOff + 0.34 * s, cz, 0.355 * s, 0.345 * s, 0.042 * s, 14, pal.band);
+    addCylinder(group, pal.mat, cx, floorY + baseOff + 0.61 * s, cz, 0.42 * s, 0.39 * s, 0.08 * s, 14, pal.lip);
+    potTopY = floorY + baseOff + 0.63 * s;
+    soilR = 0.34 * s;
+    addCylinder(group, 'solid', cx, potTopY, cz, soilR, soilR, 0.04 * s, 12, soilCol);
+  }
+  // Subtle decorative river pebbles / bark mulch chips on top of soil
+  for (let pi = 0; pi < 5; pi++) {
+    const a = (pi / 5) * Math.PI * 2 + rng() * 0.7;
+    const pr = soilR * (0.38 + rng() * 0.38);
+    addEllipsoid(group, 'solid', cx + Math.cos(a) * pr, potTopY + 0.025 * s, cz + Math.sin(a) * pr, 0.045 * s, 0.022 * s, 0.038 * s, a, [0.46, 0.44, 0.40], 0, 5, 3);
+  }
+
+  // --- C. PALM FROND VARIANT (Arching Botanical Fronds + Crisp Alpha-Cutout Leaf Sprays!) ---
+  const barkTint = [0.88, 0.80, 0.72];
+  if (style === 'palm') {
+    const fronds = 8;
+    for (let fi = 0; fi < fronds; fi++) {
+      const a = rotY + (fi / fronds) * Math.PI * 2 + (rng() - 0.5) * 0.25;
+      const tierUp = fi % 2 === 0 ? 1.05 : 0.72;
+      const midR = 0.22 * s, tipR = (0.58 + rng() * 0.14) * s;
+      const p0 = [cx + Math.cos(a) * 0.04 * s, potTopY + 0.02 * s, cz + Math.sin(a) * 0.04 * s];
+      const p1 = [cx + Math.cos(a) * midR, potTopY + 0.68 * s * tierUp, cz + Math.sin(a) * midR];
+      const p2 = [cx + Math.cos(a) * tipR, potTopY + 0.96 * s * tierUp, cz + Math.sin(a) * tipR];
+      addLimbSegment(group, 'treeBark', p0, p1, 0.028 * s, 0.018 * s, 5, [0.48, 0.56, 0.32]);
+      addLimbSegment(group, 'treeBark', p1, p2, 0.018 * s, 0.009 * s, 5, [0.42, 0.54, 0.28]);
+      const shade = 0.86 + rng() * 0.24;
+      const col = [0.88 * shade, 1.06 * shade, 0.84 * shade];
+      const mx = (p1[0] + p2[0]) * 0.5, my = (p1[1] + p2[1]) * 0.5 + 0.04 * s, mz = (p1[2] + p2[2]) * 0.5;
+      const nL = Math.hypot(Math.cos(a), 0.75, Math.sin(a)) || 1;
+      const nV = [Math.cos(a) / nL, 0.75 / nL, Math.sin(a) / nL];
+      addLeafCard(group, mx, my, mz, 0.66 * s, 0.54 * s, a + Math.PI * 0.5, 0.42, nV, col);
+      addLeafCard(group, p2[0], p2[1] - 0.04 * s, p2[2], 0.58 * s, 0.48 * s, a, -0.58, nV, [col[0] * 1.06, col[1] * 1.05, col[2] * 0.96]);
+    }
+    if (opts.collide && typeof colliders !== 'undefined') {
+      colliders.push({ minX: cx - 0.44 * s, maxX: cx + 0.44 * s, minY: floorY, maxY: floorY + 2.1 * s, minZ: cz - 0.44 * s, maxZ: cz + 0.44 * s });
+    }
+    return;
+  }
+
+  // --- D. WOODY MULTI-STEM TRUNK & FORKED BOUGHS (TEX.treeBark) + CRISP ALPHA-CUTOUT BOTANICAL LEAF SPRIGS (TEX.leafBranch)! ---
+  const isBoxwood = style === 'boxwood';
+  const isFiddle  = style === 'fiddle';
+  const trunkH    = (isBoxwood ? 0.30 : (isFiddle ? 0.78 : 0.62)) * s;
+  const leanX     = (rng() - 0.5) * 0.06 * s, leanZ = (rng() - 0.5) * 0.06 * s;
+  const tBase     = [cx, potTopY - 0.02 * s, cz];
+  const tMid      = [cx + leanX * 0.6, potTopY + trunkH * 0.55, cz + leanZ * 0.6];
+  const tFork     = [cx + leanX, potTopY + trunkH, cz + leanZ];
+
+  addLimbSegment(group, 'treeBark', tBase, tMid, 0.064 * s, 0.050 * s, 7, barkTint);
+  addLimbSegment(group, 'treeBark', tMid, tFork, 0.050 * s, 0.038 * s, 7, barkTint);
+
+  // 5 Organic Forked Primary Branches radiating cleanly into the leafy crown
+  const boughSpecs = isBoxwood
+    ? [[-0.16, 0.24, 0.14], [0.16, 0.26, 0.13], [-0.14, 0.22, -0.15], [0.15, 0.25, -0.14], [0.0, 0.44, 0.0]]
+    : [[-0.24, 0.34, 0.18], [0.25, 0.38, 0.16], [-0.20, 0.36, -0.22], [0.22, 0.32, -0.20], [0.03, 0.54, 0.02]];
+
+  const tintBase = style === 'olive' ? [0.92, 0.96, 0.80] : (isFiddle ? [0.84, 1.04, 0.84] : [0.88, 1.02, 0.82]);
+  const emitBotanicalSprig = (lx, ly, lz, cardSz, lightMul) => {
+    const yaw = rng() * Math.PI;
+    const dx = lx - cx, dz = lz - cz;
+    const nL = Math.hypot(dx, 0.85, dz) || 1;
+    const norm = [dx / nL, 0.85 / nL, dz / nL];
+    const sh = (0.86 + rng() * 0.24) * lightMul;
+    const c1 = [tintBase[0] * sh, tintBase[1] * sh, tintBase[2] * sh];
+    const c2 = [c1[0] * 0.91, c1[1] * 0.94, c1[2] * 0.92];
+    const c3 = [c1[0] * 1.06, c1[1] * 1.07, c1[2] * 0.98];
+    // 3 crossed angled alpha-cutout leaf cards per branch cluster -> rich 3D silhouette from every angle, zero lumpy meatballs!
+    addLeafCard(group, lx, ly, lz, cardSz, cardSz * 0.92, yaw, 0.22 + (rng() - 0.5) * 0.25, norm, c1);
+    addLeafCard(group, lx, ly + 0.03 * s, lz, cardSz * 0.94, cardSz * 0.88, yaw + Math.PI * 0.52, -0.24 + (rng() - 0.5) * 0.25, norm, c2);
+    addLeafCard(group, lx, ly + 0.07 * s, lz, cardSz * 0.90, cardSz * 0.90, yaw + 0.82, 1.05 + (rng() - 0.5) * 0.22, norm, c3);
+  };
+
+  // Shaded inner canopy heart + 5 forked branch sprays + sunlit crown apex
+  const baseCard = (isBoxwood ? 0.54 : (isFiddle ? 0.68 : 0.60)) * s;
+  emitBotanicalSprig(tFork[0], tFork[1] + 0.16 * s, tFork[2], baseCard * 0.95, 0.82);
+  for (let bi = 0; bi < boughSpecs.length; bi++) {
+    const [bx, by, bz] = boughSpecs[bi];
+    const tip = [tFork[0] + bx * s, tFork[1] + by * s, tFork[2] + bz * s];
+    addLimbSegment(group, 'treeBark', tFork, tip, 0.028 * s, 0.013 * s, 5, barkTint);
+    emitBotanicalSprig(tip[0], tip[1] + 0.04 * s, tip[2], baseCard * (bi === 4 ? 0.92 : (0.86 + rng() * 0.18)), bi === 4 ? 1.12 : 1.00);
+  }
+
+  // Optional warm golden café fairy-light micro-bulbs nestled gracefully among the leaves!
+  if (opts.fairyLights) {
+    for (const [fx, fy, fz] of [[0.24, 0.36, 0.15], [-0.22, 0.40, -0.14], [0.14, 0.56, -0.16], [-0.15, 0.52, 0.17]]) {
+      addEllipsoid(group, 'solid', tFork[0] + fx * s, tFork[1] + fy * s, tFork[2] + fz * s, 0.022 * s, 0.022 * s, 0.022 * s, 0, [1.0, 0.84, 0.46], 0.94, 5, 3);
+    }
+  }
+
+  if (opts.collide && typeof colliders !== 'undefined') {
+    colliders.push({ minX: cx - 0.42 * s, maxX: cx + 0.42 * s, minY: floorY, maxY: floorY + 2.0 * s, minZ: cz - 0.42 * s, maxZ: cz + 0.42 * s });
+  }
+}
+
 // Step 96: Generalized Alpha-Cutout Foliage Card + Evergreen Conifer, Tall Meadow Grass, Cattails & Rolling Terrain Knolls!
 function addFoliageCard(group, mat, cx, cy, cz, w, h, yaw, tilt, normVec, col) {
   const arr = group[mat] || group.solid;

@@ -2060,11 +2060,12 @@ const QuantHQSystem = {
         addBox(gInt, 'woodPanel', tx, py + 0.28, tz, 1.35, 0.36, 0.78, [0.88, 0.80, 0.72], { rotY });
         addBox(gInt, 'solid', tx, py + 0.48, tz, 1.24, 0.04, 0.68, teal, { rotY, emissive: 0.45 });
       } else if (it.id === 'planter') {
-        addBox(gInt, 'marble', px, py + 0.42, pz, 1.05, 0.84, 1.05, [0.76, 0.76, 0.74], { rotY });
-        addBox(gInt, 'solid',  px, py + 0.85, pz, 1.08, 0.06, 1.08, teal, { rotY, emissive: 0.75 });
-        addCylinder(gInt, 'solid', px, py + 1.45, pz, 0.09, 0.13, 1.35, 6, [0.36, 0.24, 0.16]);
-        addEllipsoid(gInt, 'solid', px, py + 2.35, pz, 0.82, 0.78, 0.82, 0, [0.16, 0.44, 0.24], 0, 8, 5);
-        addEllipsoid(gInt, 'solid', px + 0.32, py + 2.68, pz - 0.22, 0.52, 0.50, 0.52, 0, [0.22, 0.52, 0.28], 0, 7, 4);
+        if (typeof addPottedPlant === 'function') {
+          addPottedPlant(gInt, px, py, pz, { scale: 1.28, pot: 'designer', style: 'fiddle', accentCol: teal, rotY, seed: px * 5 + pz });
+        } else {
+          addBox(gInt, 'marble', px, py + 0.42, pz, 1.05, 0.84, 1.05, [0.76, 0.76, 0.74], { rotY });
+          addBox(gInt, 'solid',  px, py + 0.85, pz, 1.08, 0.06, 1.08, teal, { rotY, emissive: 0.75 });
+        }
       } else if (it.id === 'espresso') {
         addBox(gInt, 'woodPanel', px, py + 0.48, pz, 2.25, 0.96, 0.95, [0.68, 0.46, 0.30], { rotY });
         addBox(gInt, 'marble',    px, py + 0.98, pz, 2.35, 0.09, 1.04, [0.92, 0.91, 0.88], { rotY });

@@ -5,6 +5,14 @@ For plain-English instructions on how to tweak any visual or gameplay setting ad
 
 ---
 
+## Step 107 — Universal Default 3D Potted Plant Model (`addPottedPlant()`, `?v=136`)
+- **What changed:**
+  - **Reusable Botanical Plant Builder (`addPottedPlant(group, cx, floorY, cz, opts)` in `js/graphics.js`):** Replaced every lumpy green-ellipsoid potted plant across the game with one universal, high-craftsmanship 3D botanical plant model featuring a grounded contact shadow, multi-tier sculpted urn/pot (`terracotta`, `limestone`, `obsidian`, `aluminum`, `designer`, `ceramic`), river-pebble dark potting soil, curved fissured-bark woody trunks & forked branches (`TEX.treeBark`), and crisp double-sided alpha-cutout leaf-sprig cards (`TEX.leafBranch`) with sunlit depth gradients across 5 botanical styles (`olive`, `fiddle`, `boxwood`, `palm`, and compact multi-ring `succulent` rosettes).
+  - **Upgraded All 9 Plant Locations (`js/world.js`, `js/story.js`):** Upgraded **Café Bellini** patio terracotta olive trees (with warm fairy lights), **40 Broad St** portal limestone boxwoods, **Apt 4B Loft** corner fiddle-leaf tree, **NYSE 11 Wall Lobby** limestone urn palms, **QuantInvests HQ 1F** obsidian corner ficus trees & all **1F/3F AI Agent cubicle desk succulents**, **Fulton Oculus Concourse** aluminum urn ficus trees, and the **HQ Interior Designer** `planter` catalog item (`0` console errors, `0 dynV` added, verified live at Café Bellini & QuantHQ!).
+- **Files touched:** `js/graphics.js`, `js/world.js`, `js/story.js`, `index.html` (`?v=136`), `CHANGELOG.md`, `TODO.md`, `PROJECT_STATUS.md`.
+
+---
+
 ## Steps 105 & 106 — Direct Showcase Jump Spots & Interactive 26-Item Facility Electrical Chain Telemetry Inspector (`?v=135`)
 - **What changed:**
   - **Step 105 — Showcase Jump List Quick-Spots (`index.html`, `js/world.js`, `js/movement.js`):** Added 1-click **`🐂 Charging Bull (Rainy Noir)`** (`bullNoir`) and **`⛲ Bethesda Terrace & Angel`** (`bethesda`) buttons to `#interior-jumps`, and extended the `.jump-btn` handler in `js/movement.js` to automatically apply optional `preset` (`night`/`sunset`) and `weather` (`rain`/`clear`) showcase moods cleanly on jump.

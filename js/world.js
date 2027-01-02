@@ -827,24 +827,9 @@ function buildNYSEComplex() {
     addBox(baseWorld, 'solid', 22.72, 4.4, sz, 0.18, 0.85, 0.32, brass);
     addBox(baseWorld, 'solid', 22.60, 4.4, sz, 0.12, 0.62, 0.22, [1.0, 0.92, 0.68], { emissive: 0.88 });
   }
-  // Sculpted Limestone Urn Planters w/ Multi-Cluster Olive/Palm Foliage (Zero Cones or Boxes!)
+  // Step 107: Universal Default Sculpted Limestone Urn Palm Planters (Alpha-Cutout Botanical Fronds!)
   for (const px of [10.4, 17.2]) {
-    addCylinder(baseWorld, 'solid', px, 1.214, 12.3, 0.56, 0.56, 0.02, 10, [0.06, 0.07, 0.09]);
-    addCylinder(baseWorld, 'marble', px, 1.66, 12.3, 0.48, 0.36, 0.88, 10, [0.82, 0.79, 0.73]);
-    addCylinder(baseWorld, 'solid', px, 2.11, 12.3, 0.51, 0.51, 0.05, 10, brass);
-    addCylinder(baseWorld, 'solid', px, 2.08, 12.3, 0.43, 0.43, 0.04, 8, [0.18, 0.12, 0.08]);
-    addCylinder(baseWorld, 'solid', px, 2.66, 12.3, 0.07, 0.10, 1.18, 6, [0.34, 0.23, 0.14]);
-    addLimbSegment(baseWorld, 'solid', [px, 2.95, 12.3], [px - 0.38, 3.52, 12.48], 0.04, 0.02, 5, [0.34, 0.23, 0.14]);
-    addLimbSegment(baseWorld, 'solid', [px, 3.00, 12.3], [px + 0.38, 3.58, 12.14], 0.04, 0.02, 5, [0.34, 0.23, 0.14]);
-    for (const [ox, oy, oz, rx, ry, rz, col] of [
-      [ 0.00, 3.74,  0.00, 0.48, 0.40, 0.48, [0.16, 0.38, 0.20]],
-      [-0.40, 3.56,  0.22, 0.38, 0.28, 0.36, [0.19, 0.42, 0.22]],
-      [ 0.40, 3.60, -0.18, 0.38, 0.30, 0.36, [0.14, 0.34, 0.18]],
-      [ 0.14, 3.64,  0.34, 0.34, 0.26, 0.34, [0.21, 0.45, 0.24]],
-      [-0.20, 3.68, -0.32, 0.34, 0.28, 0.34, [0.15, 0.36, 0.19]]
-    ]) {
-      addEllipsoid(baseWorld, 'solid', px + ox, oy, 12.3 + oz, rx, ry, rz, ox, col, 0, 7, 5);
-    }
+    addPottedPlant(baseWorld, px, 1.20, 12.3, { scale: 1.24, pot: 'limestone', style: 'palm', seed: px * 3 });
   }
 
   // 1F Gold Vault Interior (Armored Hazard Stripes, Multi-Tier Bullion Pallets, Security Bars & Tier-4 HFT Vault Server Racks!)
@@ -2194,10 +2179,9 @@ function buildManhattanWorld() {
         addBox(baseWorld, 'solid',    deskX + inSign * 0.18, 1.298, tz - 0.08, 0.165, 0.024, 0.44, [0.15, 0.17, 0.21]);
         addBox(baseWorld, 'keyboard', deskX + inSign * 0.18, 1.311, tz - 0.08, 0.42, 0.008, 0.15, [1, 1, 1], { rotY: inSign * Math.PI * 0.5, uvStretch: true, emissive: 0.18 });
         addEllipsoid(baseWorld, 'solid', deskX + inSign * 0.20, 1.30, tz + 0.26, 0.055, 0.024, 0.036, 0, [0.18, 0.20, 0.24], 0, 8, 5);
-        // Mini potted desk succulent plant + warm ceramic mug
+        // Step 107: Universal Default Mini Desk Succulent Rosette + warm ceramic mug
         const plX = deskX - inSign * 0.16, plZ = tz + 0.66;
-        addCylinder(baseWorld, 'solid', plX, 1.35, plZ, 0.075, 0.060, 0.14, 7, [0.76, 0.78, 0.80]);
-        addEllipsoid(baseWorld, 'solid', plX, 1.47, plZ, 0.105, 0.10, 0.105, 0, [0.14, 0.54, 0.26], 0, 7, 4);
+        addPottedPlant(baseWorld, plX, 1.28, plZ, { scale: 0.22, pot: 'ceramic', style: 'succulent', seed: tz * 13 + plX });
         addCylinder(baseWorld, 'solid', deskX + inSign * 0.22, 1.33, tz + 0.54, 0.042, 0.038, 0.10, 6, qiAmber, 0.25);
 
         // Sculpted Ergonomic Office Swivel Chair positioned cleanly for the seated typing AI agent!
@@ -2254,26 +2238,9 @@ function buildManhattanWorld() {
     addBox(baseWorld, 'solid', 52.08, 7.52, 55.6, 0.08, 0.08, 12.2, qiAmber, { emissive: 1.0 });
     addBox(baseWorld, 'solid', 52.08, 5.92, 55.6, 0.08, 0.06, 12.2, qiTeal, { emissive: 0.85 });
 
-    // Corner Potted Executive Ficus Trees framing the panoramic North windows (Sculpted Urns + Multi-Branch Foliage!)
+    // Step 107: Universal Default Potted Executive Fiddle-Leaf Ficus Trees framing North windows!
     for (const [tx, tz] of [[33.4, 44.6], [45.0, 44.6]]) {
-      addCylinder(baseWorld, 'solid', tx, 0.514, tz, 0.58, 0.58, 0.02, 10, [0.05, 0.06, 0.08]); // Contact shadow
-      addCylinder(baseWorld, 'solid', tx, 0.94, tz, 0.48, 0.36, 0.84, 10, [0.16, 0.19, 0.24]); // Tapered obsidian urn
-      addCylinder(baseWorld, 'solid', tx, 1.37, tz, 0.50, 0.50, 0.05, 10, [0.68, 0.56, 0.28]); // Brushed brass lip
-      addCylinder(baseWorld, 'solid', tx, 1.34, tz, 0.44, 0.44, 0.04, 8, [0.18, 0.12, 0.08]);  // Dark potting soil
-      addCylinder(baseWorld, 'solid', tx, 1.92, tz, 0.065, 0.10, 1.22, 6, [0.30, 0.20, 0.13]); // Woody trunk
-      addLimbSegment(baseWorld, 'solid', [tx, 2.15, tz], [tx - 0.34, 2.75, tz + 0.22], 0.04, 0.02, 5, [0.30, 0.20, 0.13]);
-      addLimbSegment(baseWorld, 'solid', [tx, 2.22, tz], [tx + 0.36, 2.82, tz - 0.18], 0.04, 0.02, 5, [0.30, 0.20, 0.13]);
-      addLimbSegment(baseWorld, 'solid', [tx, 2.28, tz], [tx + 0.06, 2.95, tz + 0.28], 0.035, 0.018, 5, [0.30, 0.20, 0.13]);
-      for (const [ox, oy, oz, rx, ry, rz, col] of [
-        [ 0.00, 3.08,  0.00, 0.46, 0.42, 0.46, [0.14, 0.34, 0.18]],
-        [-0.36, 2.82,  0.22, 0.36, 0.30, 0.36, [0.17, 0.39, 0.21]],
-        [ 0.38, 2.86, -0.18, 0.38, 0.32, 0.36, [0.13, 0.31, 0.17]],
-        [ 0.12, 2.96,  0.34, 0.34, 0.28, 0.34, [0.19, 0.42, 0.22]],
-        [-0.24, 2.94, -0.28, 0.35, 0.30, 0.34, [0.15, 0.36, 0.19]],
-        [ 0.04, 3.34,  0.04, 0.30, 0.26, 0.30, [0.21, 0.44, 0.24]]
-      ]) {
-        addEllipsoid(baseWorld, 'solid', tx + ox, oy, tz + oz, rx, ry, rz, ox * 1.4, col, 0, 7, 5);
-      }
+      addPottedPlant(baseWorld, tx, 0.50, tz, { scale: 1.22, pot: 'obsidian', style: 'fiddle', seed: tx + tz });
     }
 
     // Wall-Mounted North-Bay Brand Sign + Step 100 Blueprint Double-Pedestal Founder's Partner's Desk & Swivel Chair + 3D AI Companion iPad Dock ([E]!)
@@ -2584,8 +2551,7 @@ function buildManhattanWorld() {
         addBox(baseWorld, 'solid',    dX3 + 0.18, engY + 0.79, tz - 0.06, 0.165, 0.024, 0.44, [0.15, 0.17, 0.21]);
         addBox(baseWorld, 'keyboard', dX3 + 0.18, engY + 0.803, tz - 0.06, 0.42, 0.008, 0.15, [1, 1, 1], { rotY: Math.PI * 0.5, uvStretch: true, emissive: 0.18 });
         addEllipsoid(baseWorld, 'solid', dX3 + 0.20, engY + 0.792, tz + 0.26, 0.055, 0.024, 0.036, 0, [0.18, 0.20, 0.24], 0, 8, 5);
-        addCylinder(baseWorld, 'solid', dX3 - 0.14, engY + 0.85, tz + 0.66, 0.07, 0.06, 0.13, 6, [0.76, 0.78, 0.80]);
-        addEllipsoid(baseWorld, 'solid', dX3 - 0.14, engY + 0.96, tz + 0.66, 0.095, 0.09, 0.095, 0, [0.14, 0.54, 0.26], 0, 6, 4);
+        addPottedPlant(baseWorld, dX3 - 0.14, engY + 0.78, tz + 0.66, { scale: 0.21, pot: 'ceramic', style: 'succulent', seed: tz * 19 });
         // Sculpted 5-Spoke Ergonomic Swivel Chair
         addCylinder(baseWorld, 'solid', chX3, engY + 0.05, tz, 0.30, 0.34, 0.05, 6, qiSteel);
         addCylinder(baseWorld, 'solid', chX3, engY + 0.24, tz, 0.04, 0.04, 0.34, 6, cAlum);
@@ -3364,23 +3330,7 @@ function buildManhattanWorld() {
       }
     }
     for (const [px, pz] of [[ux - 10.0, uz + 9.4], [ux + 10.0, uz + 9.4]]) {
-      addCylinder(baseWorld, 'solid', px, 0.234, pz, 0.86, 0.86, 0.02, 12, [0.08, 0.10, 0.12]); // Shadow pad
-      addCylinder(baseWorld, 'solid', px, 0.60, pz, 0.74, 0.58, 0.78, 12, alu);                 // Tapered aluminum urn
-      addCylinder(baseWorld, 'solid', px, 0.99, pz, 0.76, 0.76, 0.05, 12, darkSteel);           // Charcoal rim
-      addCylinder(baseWorld, 'solid', px, 0.96, pz, 0.66, 0.66, 0.04, 10, [0.18, 0.12, 0.08]);  // Dark soil
-      addCylinder(baseWorld, 'solid', px, 1.56, pz, 0.08, 0.12, 1.24, 6, [0.34, 0.24, 0.16]);   // Trunk
-      addLimbSegment(baseWorld, 'solid', [px, 1.88, pz], [px - 0.44, 2.48, pz + 0.28], 0.045, 0.022, 5, [0.34, 0.24, 0.16]);
-      addLimbSegment(baseWorld, 'solid', [px, 1.94, pz], [px + 0.44, 2.54, pz - 0.24], 0.045, 0.022, 5, [0.34, 0.24, 0.16]);
-      for (const [ox, oy, oz, rx, ry, rz, col] of [
-        [ 0.00, 2.74,  0.00, 0.56, 0.46, 0.56, [0.16, 0.38, 0.20]],
-        [-0.46, 2.52,  0.26, 0.42, 0.34, 0.42, [0.19, 0.43, 0.22]],
-        [ 0.48, 2.56, -0.24, 0.42, 0.34, 0.42, [0.14, 0.34, 0.18]],
-        [ 0.14, 2.62,  0.44, 0.38, 0.32, 0.38, [0.21, 0.46, 0.24]],
-        [-0.24, 2.66, -0.40, 0.38, 0.32, 0.38, [0.15, 0.36, 0.19]],
-        [ 0.04, 3.04,  0.06, 0.34, 0.28, 0.34, [0.22, 0.48, 0.25]]
-      ]) {
-        addEllipsoid(baseWorld, 'solid', px + ox, oy, pz + oz, rx, ry, rz, ox, col, 0, 7, 5);
-      }
+      addPottedPlant(baseWorld, px, 0.22, pz, { scale: 1.32, pot: 'aluminum', style: 'fiddle', seed: px * 5 });
     }
 
     addPickup('fuse', ux + 3.5, 0.95, uz + 1.2, 'ELECTRIC FUSE (FULTON CONCOURSE)');
@@ -4381,42 +4331,9 @@ function buildMobsterCafe() {
       addBistroChair(tx + 0.86, tz,  1);
     }
 
-    // Twin Sculpted Terracotta & Brass-Banded Olive Topiary Urn Planters flanking Café Bellini's doorway!
+    // Step 107: Universal Default Sculpted Terracotta & Brass-Banded Olive Tree Planters flanking Café Bellini's doorway!
     for (const pz of [53.6, 58.4]) {
-      const px = -23.1;
-      // Stepped granite pedestal + tapered warm terracotta urn + brass band + rolled terracotta rim + dark soil
-      addBox(baseWorld, 'solid', px, swY + 0.05, pz, 0.62, 0.10, 0.62, [0.22, 0.21, 0.20]);
-      addCylinder(baseWorld, 'solid', px, swY + 0.24, pz, 0.30, 0.23, 0.28, 12, terraDark);
-      addCylinder(baseWorld, 'solid', px, swY + 0.52, pz, 0.36, 0.30, 0.32, 12, terra);
-      addCylinder(baseWorld, 'solid', px, swY + 0.44, pz, 0.345, 0.335, 0.045, 12, brass);
-      addCylinder(baseWorld, 'solid', px, swY + 0.70, pz, 0.40, 0.38, 0.08, 12, terra);
-      addCylinder(baseWorld, 'solid', px, swY + 0.71, pz, 0.33, 0.33, 0.04, 10, [0.16, 0.12, 0.09]);
-      // Sculpted woody olive trunk & 3 short inner stems
-      const bark = [0.26, 0.19, 0.13];
-      addCylinder(baseWorld, 'solid', px, swY + 0.98, pz, 0.055, 0.085, 0.56, 8, bark);
-      for (const [bx, bz] of [[0.14, 0.10], [-0.13, 0.11], [0.02, -0.15]]) {
-        addLimbSegment(baseWorld, 'solid', [px, swY + 1.12, pz], [px + bx, swY + 1.44, pz + bz], 0.036, 0.022, 6, bark);
-      }
-      // Lush multi-cluster sculpted Mediterranean olive/boxwood topiary foliage (9 organic muted-olive clusters — ZERO green cubes!)
-      const clusters = [
-        [ 0.00, 1.38,  0.00, 0.34, 0.30, 0.34, [0.13, 0.22, 0.12]],
-        [ 0.24, 1.32,  0.14, 0.26, 0.24, 0.25, [0.18, 0.29, 0.14]],
-        [-0.23, 1.34,  0.15, 0.25, 0.23, 0.25, [0.16, 0.26, 0.13]],
-        [ 0.20, 1.35, -0.19, 0.25, 0.24, 0.24, [0.19, 0.30, 0.15]],
-        [-0.21, 1.31, -0.18, 0.24, 0.22, 0.25, [0.14, 0.24, 0.12]],
-        [ 0.04, 1.62,  0.04, 0.28, 0.25, 0.27, [0.21, 0.33, 0.16]],
-        [-0.12, 1.56, -0.08, 0.22, 0.20, 0.22, [0.17, 0.28, 0.14]],
-        [ 0.13, 1.55,  0.08, 0.21, 0.19, 0.21, [0.20, 0.31, 0.15]],
-        [ 0.00, 1.80,  0.00, 0.18, 0.16, 0.18, [0.23, 0.35, 0.17]]
-      ];
-      for (const [lx, ly, lz, rx, ry, rz, lc] of clusters) {
-        addEllipsoid(baseWorld, 'solid', px + lx, swY + ly, pz + lz, rx, ry, rz, (lx + lz) * 3.0, lc, 0, 7, 4);
-      }
-      // 4 tiny warm golden fairy-light micro-bulbs nestled in the olive leaves
-      for (const [fx, fy, fz] of [[0.28, 1.44, 0.16], [-0.26, 1.48, -0.14], [0.14, 1.68, -0.18], [-0.16, 1.64, 0.18]]) {
-        addEllipsoid(baseWorld, 'solid', px + fx, swY + fy, pz + fz, 0.024, 0.024, 0.024, 0, [1.0, 0.84, 0.46], 0.92, 5, 3);
-      }
-      colliders.push({ minX: px - 0.42, maxX: px + 0.42, minY: swY, maxY: swY + 1.9, minZ: pz - 0.42, maxZ: pz + 0.42 });
+      addPottedPlant(baseWorld, -23.1, swY, pz, { scale: 1.04, pot: 'terracotta', style: 'olive', fairyLights: true, collide: true, seed: pz * 7 });
     }
   }
 
@@ -4766,20 +4683,10 @@ function buildPlayerApartment() {
     addBox(baseWorld, 'solid', 4.49, swY + 1.37, az - 1.66, 0.025, 0.12, 0.13, [0.10, 0.14, 0.18]); // Intercom speaker/screen
     addBox(baseWorld, 'solid', 4.49, swY + 1.24, az - 1.66, 0.025, 0.05, 0.09, [0.04, 0.90, 0.86], { emissive: 0.90 }); // Crisp RFID status LED
 
-    // 6. Twin Grounded Limestone Urn Planters w/ Sculpted Boxwood Topiaries flanking the entrance
+    // 6. Step 107: Twin Universal Default Grounded Limestone Urn Boxwood Planters flanking 40 Broad St entrance!
     for (const s of [-1, 1]) {
-      const pz = az + s * 2.50, px = 4.44;
-      addBox(baseWorld, 'solid', px, swY + 0.012, pz, 0.72, 0.02, 0.72, [0.10, 0.11, 0.12]); // Ground shadow
-      addBox(baseWorld, 'solid', px, swY + 0.14, pz, 0.58, 0.26, 0.58, granite); // Square granite plinth
-      addCylinder(baseWorld, 'solid', px, swY + 0.54, pz, 0.28, 0.20, 0.56, 12, limestone); // Tapered stone urn
-      addCylinder(baseWorld, 'solid', px, swY + 0.82, pz, 0.31, 0.28, 0.07, 12, [0.76, 0.72, 0.64]); // Urn lip
-      addCylinder(baseWorld, 'solid', px, swY + 0.85, pz, 0.25, 0.25, 0.04, 10, [0.22, 0.15, 0.10]); // Dark soil
-      addCylinder(baseWorld, 'solid', px, swY + 1.00, pz, 0.045, 0.055, 0.26, 8, [0.32, 0.22, 0.14]); // Woody stem
-      // Sculpted multi-cluster boxwood foliage dome
-      addEllipsoid(baseWorld, 'solid', px, swY + 1.30, pz, 0.34, 0.36, 0.34, 0, [0.15, 0.34, 0.16]);
-      addEllipsoid(baseWorld, 'solid', px - 0.12, swY + 1.24, pz + 0.10, 0.22, 0.24, 0.22, 0.4, [0.19, 0.40, 0.19]);
-      addEllipsoid(baseWorld, 'solid', px + 0.10, swY + 1.38, pz - 0.10, 0.22, 0.23, 0.22, -0.3, [0.21, 0.44, 0.21]);
-      addEllipsoid(baseWorld, 'solid', px, swY + 1.54, pz, 0.20, 0.18, 0.20, 0.2, [0.24, 0.48, 0.22]);
+      const pz = az + s * 2.50;
+      addPottedPlant(baseWorld, 4.44, swY, pz, { scale: 0.94, pot: 'limestone', style: 'boxwood', seed: pz * 11 });
     }
   }
 
@@ -5164,13 +5071,8 @@ function buildPlayerApartment() {
   addCylinder(baseWorld, 'solid', 20.45, flY + 0.98, 91.85, 0.024, 0.028, 1.84, 8, warmBrass); // Tall brass stem
   addLimbSegment(baseWorld, 'solid', [20.45, flY + 1.88, 91.85], [19.95, flY + 1.98, 91.85], 0.022, 0.02, 8, warmBrass); // Lamp arm
   addCylinder(baseWorld, 'solid', 19.92, flY + 1.84, 91.85, 0.18, 0.24, 0.28, 12, [0.98, 0.87, 0.64], 0.72); // Warm drum shade
-  addCylinder(baseWorld, 'solid', 21.2, flY + 0.38, 93.4, 0.44, 0.34, 0.74, 12, [0.64, 0.38, 0.24]);
-  addCylinder(baseWorld, 'solid', 21.2, flY + 0.76, 93.4, 0.46, 0.44, 0.06, 12, [0.56, 0.32, 0.20]);
-  addCylinder(baseWorld, 'solid', 21.2, flY + 1.16, 93.4, 0.05, 0.07, 0.76, 8, [0.34, 0.22, 0.13]);
-  addEllipsoid(baseWorld, 'solid', 21.2, flY + 1.72, 93.4, 0.56, 0.54, 0.56, 0, [0.16, 0.40, 0.19]);
-  addEllipsoid(baseWorld, 'solid', 20.92, flY + 1.56, 93.22, 0.36, 0.34, 0.36, 0.4, [0.20, 0.46, 0.22]);
-  addEllipsoid(baseWorld, 'solid', 21.48, flY + 1.84, 93.56, 0.34, 0.32, 0.34, -0.3, [0.22, 0.50, 0.24]);
-  addEllipsoid(baseWorld, 'solid', 21.18, flY + 2.08, 93.36, 0.30, 0.28, 0.30, 0.2, [0.25, 0.52, 0.25]);
+  // Step 107: Universal Default Potted Fiddle-Leaf Tree in Apt 4B SE Lounge Corner!
+  addPottedPlant(baseWorld, 21.2, flY, 93.4, { scale: 1.12, pot: 'terracotta', style: 'fiddle', seed: 404 });
 
   // Sculpted Espresso Kitchenette Island, Counter Stools, Bar Sink & Floating Backlit Glassware Shelf (Center-South X=13.2, Z=93.6)
   addBox(baseWorld, 'solid', 13.2, flY + 0.008, 93.6, 3.85, 0.014, 1.50, softShadow);
