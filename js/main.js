@@ -1154,21 +1154,108 @@ function drawFPSViewmodel(camPos, activeYaw, pitch, timeSec, ms) {
     const ptS = (lx, ly) => camPt(padX + lx, padY + ly, sz);
     pushQ(scr, ptS(-sw, -sh), ptS(sw, -sh), ptS(sw, sh), ptS(-sw, sh), [-fx, -fy, -fz], [0, 0], [1, 0], [1, 1], [0, 1], [0.94, 0.97, 1.0], 0.76);
   } else if (eqSlot === 2) {
-    // [2] Sculpted Handheld 3D Tactical EMP Pulse Emitter (Obsidian Grip, Titanium Barrel, Copper-Wound Tesla Rings & Glowing Cyan Arc Core!)
-    const empPulse = 0.75 + 0.25 * Math.sin(timeSec * 9.0) + (NPCSystem.empFlash > 0 ? 0.6 : 0);
-    const gripTop = camPt(padX - 0.01, padY + 0.01, padZ - 0.02);
-    const gripBot = camPt(padX - 0.01, padY - 0.09, padZ - 0.05);
-    const barBack = camPt(padX - 0.01, padY + 0.04, padZ - 0.04);
-    const barMid  = camPt(padX - 0.01, padY + 0.05, padZ + 0.11);
-    const barTip  = camPt(padX - 0.01, padY + 0.055, padZ + 0.23);
-    addLimbSegment(vmG, 'solid', gripBot, gripTop, 0.024, 0.028, 7, [0.12, 0.14, 0.18]);       // Ergonomic pistol grip
-    addCamBox(padX - 0.01, padY + 0.04, padZ + 0.03, 0.068, 0.066, 0.14, [0.14, 0.17, 0.22]);  // Capacitor receiver housing
-    addCamBox(padX - 0.01, padY + 0.076, padZ + 0.02, 0.036, 0.012, 0.10, [0.00, 0.95, 1.00], empPulse); // Top charge strip
-    addLimbSegment(vmG, 'solid', barBack, barTip, 0.024, 0.018, 8, [0.36, 0.40, 0.46]);        // Brushed titanium emitter barrel
-    // Twin copper-wound Tesla induction collars + glowing electric-cyan discharge core!
-    addLimbSegment(vmG, 'solid', camPt(padX - 0.01, padY + 0.05, padZ + 0.10), camPt(padX - 0.01, padY + 0.052, padZ + 0.13), 0.036, 0.036, 8, [0.84, 0.50, 0.22]);
-    addLimbSegment(vmG, 'solid', camPt(padX - 0.01, padY + 0.053, padZ + 0.16), camPt(padX - 0.01, padY + 0.055, padZ + 0.19), 0.034, 0.034, 8, [0.84, 0.50, 0.22]);
-    addEllipsoid(vmG, 'solid', barTip[0], barTip[1], barTip[2], 0.030, 0.030, 0.030, activeYaw, [0.00, 0.96, 1.00], Math.min(1.0, empPulse), 7, 5);
+    // [2] Step 109: Sculpted 3D "Nano-Banana" EMP Pulse Rifle (Peeled Banana Armor Shrouds, Rear Stem, Holo Sight,
+    // Glowing Plasma Core, 9-Ring Copper Tesla Coil Barrel, Twin Muzzle Rings & Animated Crackling Lightning Arcs!)
+    const banYel  = [0.85, 0.69, 0.16]; // Matte tactical banana-armor yellow
+    const banDark = [0.66, 0.52, 0.12]; // Shaded peel underside
+    const carbon  = [0.11, 0.13, 0.17]; // Dark carbon-fiber inner frame & grip
+    const metal   = [0.30, 0.34, 0.40]; // Brushed gunmetal receiver & muzzle rings
+    const copper  = [0.82, 0.43, 0.18]; // Wound copper Tesla induction coils
+    const arcBlue = [0.22, 0.90, 1.00]; // High-voltage plasma cyan
+    const arcHot  = [0.82, 0.97, 1.00]; // White-hot arc core
+    const firing  = (NPCSystem.empFlash > 0 || player.actionKick > 0.25);
+    const empPulse = Math.min(1.0, 0.78 + 0.22 * Math.sin(timeSec * 12.0) + (firing ? 0.55 : 0));
+
+    // Anchor coordinates in right-hand camera space (slight upward ergonomic rifle cant)
+    const gx = padX - 0.035, gy = padY + 0.025, gz = padZ - 0.02;
+    const bp = (lx, ly, lz) => camPt(gx + lx, gy + ly, gz + lz);
+
+    // 1. Ergonomic Carbon Pistol Grip, Trigger Guard & Curved Banana-Yellow Rear Shoulder Stock
+    addLimbSegment(vmG, 'solid', bp(0.0, -0.095, -0.045), bp(0.0, -0.005, -0.015), 0.020, 0.023, 7, carbon);
+    addCamBox(gx, gy - 0.032, gz + 0.022, 0.014, 0.034, 0.048, carbon); // Trigger guard loop
+    addLimbSegment(vmG, 'solid', bp(0.0, 0.015, -0.045), bp(0.010, -0.005, -0.145), 0.028, 0.025, 7, banYel);
+    addLimbSegment(vmG, 'solid', bp(0.010, -0.005, -0.145), bp(0.016, -0.038, -0.235), 0.026, 0.032, 7, banYel);
+    addCamBox(gx + 0.016, gy - 0.042, gz - 0.242, 0.042, 0.074, 0.018, carbon); // Rubberized stock buttpad
+
+    // 2. Main Sculpted Yellow Banana Receiver, Telemetry Screen & Iconic Curved Rear Banana Stem!
+    addCamBox(gx, gy + 0.022, gz - 0.010, 0.056, 0.058, 0.130, banYel);
+    addCamBox(gx, gy - 0.004, gz + 0.005, 0.050, 0.026, 0.115, carbon);
+    // Side-mounted cyan capacitor telemetry strip on left face of receiver (visible in 1st-person!)
+    addCamBox(gx - 0.030, gy + 0.024, gz + 0.008, 0.006, 0.018, 0.054, [0.06, 0.12, 0.18]);
+    addCamBox(gx - 0.032, gy + 0.024, gz + 0.008, 0.004, 0.011, 0.044, arcBlue, empPulse);
+    // Iconic Upward-Curved Banana Stem at rear top of receiver + dark woody tip cap!
+    addLimbSegment(vmG, 'solid', bp(0.0, 0.048, -0.052), bp(0.0, 0.095, -0.078), 0.024, 0.014, 7, banYel);
+    addLimbSegment(vmG, 'solid', bp(0.0, 0.095, -0.078), bp(0.0, 0.122, -0.096), 0.014, 0.010, 6, [0.24, 0.20, 0.14]);
+
+    // 3. Top Holographic Reflex Sight (Gunmetal Hood + Glowing Cyan Reticle Crosshair!)
+    addCamBox(gx, gy + 0.056, gz + 0.018, 0.034, 0.014, 0.052, carbon);  // Picatinny sight mount
+    addCamBox(gx - 0.017, gy + 0.078, gz + 0.018, 0.006, 0.038, 0.034, metal); // Left optic frame
+    addCamBox(gx + 0.017, gy + 0.078, gz + 0.018, 0.006, 0.038, 0.034, metal); // Right optic frame
+    addCamBox(gx, gy + 0.096, gz + 0.018, 0.040, 0.006, 0.034, metal);         // Top optic hood
+    addCamBox(gx, gy + 0.078, gz + 0.018, 0.005, 0.005, 0.004, arcHot, 1.0);   // Crisp cyan reflex dot!
+    addCamBox(gx, gy + 0.078, gz + 0.018, 0.020, 0.002, 0.003, arcBlue, 0.85); // Horizontal reticle bar
+
+    // 4. Exposed Glowing Electric-Blue Plasma Core Chamber (center of rifle!)
+    addLimbSegment(vmG, 'solid', bp(0.0, 0.024, 0.052), bp(0.0, 0.026, 0.074), 0.034, 0.034, 9, metal); // Rear collar
+    addLimbSegment(vmG, 'solid', bp(0.0, 0.026, 0.074), bp(0.0, 0.028, 0.148), 0.029, 0.029, 9, arcBlue, empPulse);
+    addLimbSegment(vmG, 'solid', bp(0.0, 0.026, 0.078), bp(0.0, 0.028, 0.144), 0.014, 0.014, 7, arcHot, 1.0);
+    addLimbSegment(vmG, 'solid', bp(0.0, 0.028, 0.148), bp(0.0, 0.030, 0.172), 0.036, 0.036, 9, metal); // Front core collar
+
+    // 5. 9-Ring Wound Copper Tesla Induction Coil Barrel + Twin Muzzle Emitter Rings!
+    addLimbSegment(vmG, 'solid', bp(0.0, 0.030, 0.170), bp(0.0, 0.036, 0.365), 0.022, 0.020, 9, carbon);
+    for (let ci = 0; ci < 9; ci++) {
+      const cz0 = 0.178 + ci * 0.0185;
+      const cy0 = 0.030 + ci * 0.0006;
+      addLimbSegment(vmG, 'solid', bp(0.0, cy0, cz0), bp(0.0, cy0 + 0.0003, cz0 + 0.010), 0.032, 0.032, 9, copper);
+    }
+    // Twin Open Metallic Muzzle Emitter Halo Rings + Blazing Plasma Emitter Core!
+    for (const mz of [0.355, 0.386]) {
+      const ringSegs = 10, rr = 0.038;
+      for (let ri = 0; ri < ringSegs; ri++) {
+        const a0 = (ri / ringSegs) * Math.PI * 2, a1 = ((ri + 1) / ringSegs) * Math.PI * 2;
+        addLimbSegment(vmG, 'solid',
+          bp(Math.cos(a0) * rr, 0.036 + Math.sin(a0) * rr, mz),
+          bp(Math.cos(a1) * rr, 0.036 + Math.sin(a1) * rr, mz),
+          0.0055, 0.0055, 5, metal);
+      }
+    }
+    const muzCtr = bp(0.0, 0.036, 0.372);
+    addEllipsoid(vmG, 'solid', muzCtr[0], muzCtr[1], muzCtr[2], firing ? 0.044 : 0.026, firing ? 0.044 : 0.026, firing ? 0.048 : 0.026, activeYaw, firing ? arcHot : arcBlue, 1.0, 7, 5);
+
+    // 6. Signature Peeled Upper & Lower Banana-Yellow Armor Shrouds curving open around the Copper Tesla Coils!
+    // Upper Peel Shroud (sweeps forward & curls gracefully UPWARD above the coils!)
+    const upPts = [
+      bp(0.0, 0.056, 0.045), bp(0.0, 0.068, 0.145), bp(0.0, 0.098, 0.255), bp(0.0, 0.146, 0.348)
+    ];
+    for (let i = 0; i < upPts.length - 1; i++) {
+      addLimbSegment(vmG, 'solid', upPts[i], upPts[i + 1], 0.026 - i * 0.004, 0.022 - i * 0.005, 7, banYel);
+      addLimbSegment(vmG, 'solid',
+        bp(0.0, 0.048 + i * 0.018, 0.052 + i * 0.095),
+        bp(0.0, 0.060 + (i + 1) * 0.024, 0.145 + i * 0.095),
+        0.014, 0.011, 5, carbon);
+    }
+    addLimbSegment(vmG, 'solid', upPts[3], bp(0.0, 0.158, 0.362), 0.012, 0.007, 6, carbon); // Dark banana peel tip
+
+    // Lower Peel Shroud (sweeps forward & curves DOWNWARD beneath the coils!)
+    const loPts = [
+      bp(0.0, -0.006, 0.045), bp(0.0, -0.022, 0.155), bp(0.0, -0.030, 0.265), bp(0.0, -0.018, 0.348)
+    ];
+    for (let i = 0; i < loPts.length - 1; i++) {
+      addLimbSegment(vmG, 'solid', loPts[i], loPts[i + 1], 0.025 - i * 0.004, 0.021 - i * 0.005, 7, banDark);
+    }
+
+    // 7. Live Animated Crackling Blue Electric Lightning Arcs dancing along the Copper Coils & Muzzle!
+    const arcCount = firing ? 5 : 3;
+    for (let ai = 0; ai < arcCount; ai++) {
+      const ph = timeSec * (28.0 + ai * 9.0) + ai * 2.1;
+      const a0 = ph * 0.9, a1 = ph * 1.4 + 1.1, a2 = ph * 1.9 + 2.3;
+      const rA = firing ? 0.054 : 0.040;
+      const p0 = bp(Math.cos(a0) * rA, 0.032 + Math.sin(a0) * rA, 0.145 + (ai % 2) * 0.03);
+      const p1 = bp(Math.cos(a1) * (rA * 1.18), 0.034 + Math.sin(a1) * (rA * 1.18), 0.245 + Math.sin(ph) * 0.025);
+      const p2 = bp(Math.cos(a2) * (rA * 0.95), 0.036 + Math.sin(a2) * (rA * 0.95), firing ? 0.425 : 0.372);
+      addLimbSegment(vmG, 'solid', p0, p1, 0.0032, 0.0028, 4, arcHot, 1.0);
+      addLimbSegment(vmG, 'solid', p1, p2, 0.0028, 0.0022, 4, arcBlue, 1.0);
+    }
   } else if (eqSlot === 3) {
     // [3] 3D Rust Medical Syringe (Glass Cylinder, Glowing Emerald Serum, Chrome Plunger & Needle!)
     const sBot = camPt(padX, padY - 0.05, padZ - 0.02), sTop = camPt(padX, padY + 0.11, padZ + 0.05);
@@ -3146,7 +3233,7 @@ if (qiiqBtn) qiiqBtn.onclick = () => toggleQIIQModal(true);
 // Step 108: Rust-Style 6-Slot Quick-Equip Tactical Belt Controller ([1]-[6]!)
 const EQUIP_BELT_NAMES = {
   1: '📱 AI Companion iPad ([C] to open)',
-  2: '⚡ Handheld EMP Pulse Emitter (Left-Click or [F] to fire within 18m of Scientist!)',
+  2: '🍌⚡ Nano-Banana EMP Pulse Rifle (Left-Click or [F] to fire within 18m of Scientist!)',
   3: '💉 Medical Syringe (Left-Click or [H] to heal +40 HP)',
   4: '💧 Tactical Water Canteen (Left-Click or [U] to drink)',
   5: '🟣 Supply Signal Flare (Left-Click or [X] to call C-130 Airdrop)',

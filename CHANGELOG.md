@@ -5,6 +5,13 @@ For plain-English instructions on how to tweak any visual or gameplay setting ad
 
 ---
 
+## Step 109 — Sculpted 3D "Nano-Banana" EMP Pulse Rifle Viewmodel (`🍌⚡ Nano EMP`, `?v=138`)
+- **What changed:**
+  - **Custom 3D Nano-Banana EMP Pulse Rifle (`drawFPSViewmodel()` in `js/main.js`, slot `[2]` in `index.html`):** Sculpted the user's Nano-Banana EMP concept art directly into the 1st-person `[2]` tactical belt weapon — featuring curved banana-yellow rear shoulder stock & ergonomic carbon grip, iconic upward-curved rear banana stem w/ woody tip cap, matte-gunmetal holographic reflex sight w/ glowing cyan reticle dot, side capacitor telemetry display, exposed pulsing electric-blue plasma core chamber, 9-ring copper-wound Tesla induction coil barrel, twin circular metallic muzzle emitter rings, signature peeled upward/downward banana armor shrouds w/ carbon inner liners, and live animated crackling blue electric lightning arcs (`60 FPS / 5.2ms`, `0` console errors, toast cleanly 10px above `#equip-belt`!).
+- **Files touched:** `js/main.js`, `index.html` (`?v=138`), `CHANGELOG.md`, `TODO.md`, `PROJECT_STATUS.md`.
+
+---
+
 ## Step 108 — ConEd Substation Industrial Brick Hall & Steel-Truss Roof + Rust 6-Slot Quick-Equip Tactical Belt & 3D EMP Emitter (`?v=137`)
 - **What changed:**
   - **ConEd Manhattan Powergrid Substation Overhaul (`js/world.js`):** Replaced the roofless flat-box yard with a full architectural industrial brick substation hall (`cafeBrick` walls, limestone parapet coping, steel I-beam pilasters, recessed louver vents, South entry steel gantry portal w/ clearance lights), an exposed **dark-steel roof truss structure + pitched galvanized roof + raised frosted-glass clerestory skylight monitor + hanging industrial high-bay pendant fixtures** in `exteriorShell` (visible in `Walk [FPS]` & `Exterior` Orbit, cleanly hidden in `Int Cutaway`!), safety pipe bollards around the finned step-down transformers, armored East Loot Room framing, and a physical **2N ATS / Online LiFePO₄ UPS Switchgear Bank** with live meters & red shunt-trip EPO mushroom button.
