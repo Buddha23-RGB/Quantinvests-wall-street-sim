@@ -15,7 +15,7 @@ Welcome! This file gives Gemini (and any AI coding assistant) the exact architec
   - `docs/AI_COMPANION_IPAD.md` — AI Companion iPad OS internals
   - `docs/PERSONAL_AI_HARDWARE_BLUEPRINT.md` — 26-item 5-tier GPU compute, rack & facility electrical chain specs
   - `docs/DEFAULT_3D_MODELS_INVENTORY.md` — Canonical inventory of the 3 official default 3D models (`DEFAULT_3D_MODELS`: `partnersDesk`, `pottedPlant`, `subwayCar`)
-  - `PROJECT_STATUS.md` & `TODO.md` — Current completed milestones (`Steps 1–120`, `?v=150`, locked `60 FPS` across Walk, `Int Cutaway` & `Exterior` Orbit) & next resume queue (`Steps 121+`)
+  - `PROJECT_STATUS.md` & `TODO.md` — Current completed milestones (`Steps 1–121`, `?v=152`, locked `60 FPS` across Walk, `Int Cutaway` & `Exterior` Orbit) & next resume queue (`Steps 122+`)
   - `docs/PROGRESSION_BLUEPRINT_WALKTHROUGH.md` — Sequential 8-Phase / 20-Step progression walkthrough & achievements
 
 ---
