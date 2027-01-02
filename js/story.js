@@ -587,6 +587,11 @@ function doInteract() {
     toggleHQModal(true);
   } else if (t.type === 'facility-chain-inspect' && t.facility) {
     const f = t.facility;
+    // Step 123: Flip EPO / ATS Reset directly in 3D during an active 4F PDU / Breaker Load Surge!
+    if (typeof QIIQSystem !== 'undefined' && QIIQSystem.stressActive && (f.id === 'coned_ats_ups' || f.id === 'pdu_ab_west' || f.id === 'pdu_ab_east')) {
+      QIIQSystem.resetEpoAndBalance(f.id === 'coned_ats_ups' ? 'coned-epo' : '4f-pdu');
+      return;
+    }
     const live = typeof f.getTelemetry === 'function' ? f.getTelemetry() : { status: '● ONLINE', metrics: f.spec };
     if (typeof SoundFX !== 'undefined' && SoundFX.uiClick) SoundFX.uiClick();
     showToast(`⚡ ${f.name} (${f.blueprintRef}) — ${live.metrics}`);
@@ -1479,12 +1484,14 @@ const FACILITY_CHAIN_NODES = [
     box: { cx: 32.4, cy: 15.35, cz: 56.0, rx: 0.95, ry: 1.25, rz: 5.8, prio: 2 },
     getTelemetry() {
       const q = typeof QIIQSystem !== 'undefined' ? QIIQSystem : null;
+      const lb = q && q.getLoadBalanceStats ? q.getLoadBalanceStats() : null;
       const rigs = q ? q.rigs.filter(r => r.rack >= 0 && r.rack < 4).length : 0;
-      const kw = (6.4 + rigs * 2.8).toFixed(1);
-      const pct = Math.min(98, Math.round((parseFloat(kw) / 48.0) * 100));
+      const kw = lb ? lb.westKw.toFixed(1) : (6.4 + rigs * 2.8).toFixed(1);
+      const pct = lb ? lb.westPct : Math.min(98, Math.round((parseFloat(kw) / 48.0) * 100));
+      const surging = q && q.stressActive && q.stressSide === 'west';
       const online = typeof PowerGridSystem === 'undefined' || PowerGridSystem.gridPowered;
       return {
-        status: online ? `● FEED A/B BALANCED (${pct}% LOAD)` : '⚠ BATTERY RIDE-THROUGH',
+        status: surging ? `⚠ BREAKER SURGE (${pct}% > 80%!) — [E] EPO RESET` : (online ? `● FEED A/B BALANCED (${pct}% LOAD)` : '⚠ BATTERY RIDE-THROUGH'),
         metrics: `${kw} kW Draw • 80% Breaker Margin: ${Math.max(0, 80 - pct)}% • PF 0.99 • <0.1Ω Ground`
       };
     }
@@ -1497,12 +1504,14 @@ const FACILITY_CHAIN_NODES = [
     box: { cx: 47.6, cy: 15.35, cz: 56.0, rx: 0.95, ry: 1.25, rz: 5.8, prio: 2 },
     getTelemetry() {
       const q = typeof QIIQSystem !== 'undefined' ? QIIQSystem : null;
+      const lb = q && q.getLoadBalanceStats ? q.getLoadBalanceStats() : null;
       const rigs = q ? q.rigs.filter(r => r.rack >= 4 && r.rack < 8).length : 0;
-      const kw = (6.4 + rigs * 2.8).toFixed(1);
-      const pct = Math.min(98, Math.round((parseFloat(kw) / 48.0) * 100));
+      const kw = lb ? lb.eastKw.toFixed(1) : (6.4 + rigs * 2.8).toFixed(1);
+      const pct = lb ? lb.eastPct : Math.min(98, Math.round((parseFloat(kw) / 48.0) * 100));
+      const surging = q && q.stressActive && q.stressSide === 'east';
       const online = typeof PowerGridSystem === 'undefined' || PowerGridSystem.gridPowered;
       return {
-        status: online ? `● FEED A/B BALANCED (${pct}% LOAD)` : '⚠ BATTERY RIDE-THROUGH',
+        status: surging ? `⚠ BREAKER SURGE (${pct}% > 80%!) — [E] EPO RESET` : (online ? `● FEED A/B BALANCED (${pct}% LOAD)` : '⚠ BATTERY RIDE-THROUGH'),
         metrics: `${kw} kW Draw • 80% Breaker Margin: ${Math.max(0, 80 - pct)}% • PF 0.99 • <0.1Ω Ground`
       };
     }
@@ -1576,10 +1585,12 @@ const FACILITY_CHAIN_NODES = [
     box: { cx: 78.0, cy: 2.10, cz: 11.8, rx: 5.6, ry: 1.95, rz: 3.6, prio: 1 },
     getTelemetry() {
       const pg = typeof PowerGridSystem !== 'undefined' ? PowerGridSystem : null;
+      const q = typeof QIIQSystem !== 'undefined' ? QIIQSystem : null;
       const pct = pg ? Math.round(((pg.batteryCharge || 0) / Math.max(1, (typeof BATTERY_SPECS !== 'undefined' && BATTERY_SPECS[pg.batteryTier] ? BATTERY_SPECS[pg.batteryTier].cap : 400))) * 100) : 100;
+      const surging = q && q.stressActive;
       return {
-        status: (pg && pg.isIslandOnline()) ? '● 2N A/B REDUNDANT ARMED' : '● UPS RIDE-THROUGH READY',
-        metrics: `HQ Battery Reserve: ${pct}% • Ride-Through: 15 min • VESDA / EPO: ARMED ✓`
+        status: surging ? '🔴 EPO / ATS RESET REQUIRED — PRESS [E]!' : ((pg && pg.isIslandOnline()) ? '● 2N A/B REDUNDANT ARMED' : '● UPS RIDE-THROUGH READY'),
+        metrics: `HQ Battery Reserve: ${pct}% • Ride-Through: 15 min • ${surging ? `SURGE: ${q.stressSide.toUpperCase()} PDU (${Math.ceil(q.stressTimer)}s)` : 'VESDA / EPO: ARMED ✓'}`
       };
     }
   }
@@ -3886,6 +3897,8 @@ const SaveSystem = {
   clearAndReset() {
     try { localStorage.removeItem(SAVE_KEY); } catch (_) {}
     if (typeof SafeLockSystem !== 'undefined' && SafeLockSystem.reset) SafeLockSystem.reset();
+    if (typeof CryptogramSystem !== 'undefined' && CryptogramSystem.reset) CryptogramSystem.reset();
+    if (typeof RivalFundsSystem !== 'undefined' && RivalFundsSystem.reset) RivalFundsSystem.reset();
     player.x = 14.2; player.footY = 14.0; player.z = 84.5;
     if (typeof snapPlayerHeading === 'function') snapPlayerHeading(-0.34, -0.04);
     else { player.vy = 0; player.yaw = -0.34; player.pitch = -0.04; }
@@ -4085,6 +4098,408 @@ if ('speechSynthesis' in window) {
   }
 }
 
+// =========================================================================
+// STEP 122: DAILY BROADSHEET MARKET CRYPTOGRAM, $100K APPRENTICE PROVING
+// GROUND & $100M INSTITUTIONAL RIVAL FUND LEADERBOARD (100% OFFLINE)
+// =========================================================================
+const BROADSHEET_PUZZLES = [
+  {
+    id: 'rumor_news',
+    headline: 'BROAD STREET GAZETTE • EDITION I',
+    clue: 'Classic Wall Street timing maxim heard at the Café Bellini espresso counter.',
+    plain: 'BUY THE RUMOR, SELL THE NEWS',
+    shift: 5,
+    rewardCash: 7500,
+    rewardScrap: 50,
+    note: 'Crowded narratives often peak right as headlines hit the tape.'
+  },
+  {
+    id: 'vol_alpha',
+    headline: 'FINANCIAL CHRONICLE • EDITION II',
+    clue: 'Quant risk desk motto taped above the 4F QIIQ server corridor.',
+    plain: 'VOLATILITY IS THE PRICE OF ALPHA',
+    shift: 7,
+    rewardCash: 10000,
+    rewardScrap: 65,
+    note: 'Discipline and position sizing turn volatility spikes into edge.'
+  },
+  {
+    id: 'smart_money',
+    headline: 'LOWER MANHATTAN DISPATCH • EDITION III',
+    clue: 'Whispered tip scribbled on Don Sal\'s syndicate napkin.',
+    plain: 'FOLLOW SMART MONEY DOWN BROAD STREET',
+    shift: 11,
+    rewardCash: 12500,
+    rewardScrap: 75,
+    note: 'Orderflow, liquidity regimes, and institutional positioning leave tracks.'
+  }
+];
+
+const CryptogramSystem = {
+  idx: 0,
+  solved: {},
+  revealed: {}, // puzzleId -> array of revealed plain uppercase letters
+  lastGuess: '',
+
+  load() {
+    try {
+      const raw = localStorage.getItem('wallst3d_cryptogram_v1');
+      if (!raw) return;
+      const d = JSON.parse(raw);
+      if (Number.isFinite(d.idx)) this.idx = d.idx % BROADSHEET_PUZZLES.length;
+      if (d.solved) this.solved = { ...d.solved };
+      if (d.revealed) this.revealed = { ...d.revealed };
+    } catch (_) {}
+  },
+  save() {
+    try {
+      localStorage.setItem('wallst3d_cryptogram_v1', JSON.stringify({
+        idx: this.idx, solved: this.solved, revealed: this.revealed
+      }));
+    } catch (_) {}
+  },
+  reset() {
+    this.idx = 0; this.solved = {}; this.revealed = {}; this.lastGuess = '';
+    try { localStorage.removeItem('wallst3d_cryptogram_v1'); } catch (_) {}
+  },
+  encode(text, shift) {
+    return String(text || '').toUpperCase().split('').map(ch => {
+      const code = ch.charCodeAt(0);
+      if (code >= 65 && code <= 90) return String.fromCharCode(((code - 65 + shift) % 26) + 65);
+      return ch;
+    }).join('');
+  },
+  getCurrent() {
+    return BROADSHEET_PUZZLES[this.idx % BROADSHEET_PUZZLES.length];
+  },
+  getSolvedCount() {
+    return BROADSHEET_PUZZLES.filter(p => !!this.solved[p.id]).length;
+  },
+  revealHint() {
+    const p = this.getCurrent();
+    if (this.solved[p.id]) return;
+    const rev = this.revealed[p.id] ? [...this.revealed[p.id]] : [];
+    const uniq = Array.from(new Set(p.plain.replace(/[^A-Z]/g, '').split('')));
+    const remaining = uniq.filter(l => !rev.includes(l));
+    if (!remaining.length) { showToast('💡 All letters already revealed!'); return; }
+    // First hint is free; subsequent hints cost 10 Scrap
+    if (rev.length > 0) {
+      if ((player.scrap || 0) < 10) {
+        showToast('💡 Need 10 Scrap for an extra hint letter!');
+        return;
+      }
+      player.scrap -= 10;
+      if (typeof MonumentSystem !== 'undefined') MonumentSystem.syncUI();
+    }
+    const pick = remaining[0];
+    rev.push(pick);
+    this.revealed[p.id] = rev;
+    this.save();
+    showToast(`💡 HINT: Cipher '${this.encode(pick, p.shift)}' = '${pick}'${rev.length > 1 ? ' (-10 Scrap)' : ' (Free First Hint)'}`);
+    if (typeof StoryDialogue !== 'undefined' && StoryDialogue.open) StoryDialogue.render(false);
+  },
+  submitGuess(raw) {
+    const p = this.getCurrent();
+    this.lastGuess = String(raw || '').toUpperCase().trim();
+    if (this.solved[p.id]) return true;
+    const norm = s => s.toUpperCase().replace(/[^A-Z]/g, '');
+    if (norm(this.lastGuess) === norm(p.plain)) {
+      this.solved[p.id] = true;
+      this.save();
+      const cashBefore = Math.round(RoadmapSystem.netWorth || 0);
+      const scrapBefore = Math.round(player.scrap || 0);
+      RoadmapSystem.netWorth = (RoadmapSystem.netWorth || 0) + p.rewardCash;
+      player.scrap = (player.scrap || 0) + p.rewardScrap;
+      if (typeof PortfolioLedger !== 'undefined' && PortfolioLedger.log) {
+        PortfolioLedger.log('CRYPTOGRAM', `Broadsheet Cipher Solved: ${p.id}`, 'AUM', p.rewardCash, RoadmapSystem.netWorth - cashBefore, 'USD', `CRYPTO-${p.id}`);
+        PortfolioLedger.log('CRYPTOGRAM', `Broadsheet Scrap Bonus`, 'SCRAP', p.rewardScrap, player.scrap - scrapBefore, 'SCRAP', `CRYPTO-S-${p.id}`);
+      }
+      if (typeof RoadmapSystem !== 'undefined') RoadmapSystem.syncUI();
+      if (typeof MonumentSystem !== 'undefined') MonumentSystem.syncUI();
+      if (typeof SoundFX !== 'undefined' && SoundFX.card) SoundFX.card();
+      showToast(`📰 CRYPTOGRAM CRACKED! +$${p.rewardCash.toLocaleString()} AUM & +${p.rewardScrap} Scrap!`);
+      if (typeof CompanionSystem !== 'undefined') {
+        CompanionSystem.announce('PUZZLE', `Daily Broadsheet solved ("${p.plain}")! +$${p.rewardCash.toLocaleString()} AUM & +${p.rewardScrap} Scrap.`, 'gold', false, 'high');
+      }
+      if (typeof StoryDialogue !== 'undefined' && StoryDialogue.open) StoryDialogue.render(false);
+      return true;
+    }
+    showToast('❌ Not quite — check your Caesar shift or tap Reveal Hint Letter!');
+    return false;
+  },
+  renderInto(body) {
+    const p = this.getCurrent();
+    const cipher = this.encode(p.plain, p.shift);
+    const isSolved = !!this.solved[p.id];
+    const rev = this.revealed[p.id] || [];
+    const masked = p.plain.split('').map(ch => {
+      if (!/[A-Z]/.test(ch)) return ch;
+      if (isSolved || rev.includes(ch)) return ch;
+      return '_';
+    }).join(' ');
+    const solvedCnt = this.getSolvedCount();
+
+    body.innerHTML = `
+      <div class="st-banner" style="border-color:rgba(245,200,65,0.48);">
+        <div>
+          <div style="font-size:10px; font-family:monospace; color:#f5c841; letter-spacing:1px;">DAILY BROADSHEET MARKET CRYPTOGRAM • ${solvedCnt}/${BROADSHEET_PUZZLES.length} CRACKED</div>
+          <div style="font-size:14px; font-weight:900; color:#fff5e6; margin-top:2px;">Café Bellini &amp; Apt 4B Morning Edition Cipher Desk</div>
+        </div>
+        <div style="display:flex; gap:6px; flex-wrap:wrap;">
+          ${BROADSHEET_PUZZLES.map((pz, i) => `
+            <button class="btn btn-sm bg-pick-btn ${i === this.idx ? 'active' : ''}" data-idx="${i}" style="${this.solved[pz.id] ? 'border-color:#22c55e;color:#86efac;' : ''}">
+              Ed. ${i + 1} ${this.solved[pz.id] ? '✓' : ''}
+            </button>
+          `).join('')}
+        </div>
+      </div>
+
+      <div class="bg-paper">
+        <div class="bg-masthead">
+          <b style="font-family:Georgia, serif; font-size:16px; color:#fef08a; letter-spacing:1.2px;">${p.headline}</b>
+          <span style="font-family:monospace; font-size:10px; color:#d6c7a1;">CAESAR SHIFT +${p.shift} • BOUNTY: +$${p.rewardCash.toLocaleString()} &amp; +${p.rewardScrap} SCRAP</span>
+        </div>
+        <div style="font-size:11.5px; color:#e7e5e4; margin-bottom:10px;">
+          <b>Clue:</b> ${p.clue}
+        </div>
+        <div class="bg-cipher-box">${cipher}</div>
+        <div class="bg-decode-preview">${masked}</div>
+        <div class="bg-hint-chips">
+          ${rev.length ? rev.map(l => `<span class="bg-hint-chip">${this.encode(l, p.shift)} → ${l}</span>`).join('') : '<span style="font-family:monospace;font-size:10px;color:#a8a29e;">No hints revealed yet — first letter hint is free!</span>'}
+        </div>
+        ${isSolved ? `
+          <div style="padding:10px 12px; border-radius:6px; background:rgba(20,83,45,0.45); border:1px solid #22c55e; color:#dcfce7; font-size:12px;">
+            <b>✓ EDITION CRACKED:</b> "${p.plain}"<br/>
+            <span style="font-size:11px; color:#bbf7d0;">Desk Takeaway: ${p.note}</span>
+          </div>
+        ` : `
+          <div class="bg-input-row">
+            <input id="bg-guess-input" class="bg-input" type="text" placeholder="Type decoded phrase here..." value="${this.lastGuess.replace(/"/g, '&quot;')}" />
+            <button id="bg-submit-btn" class="btn btn-sm" style="background:#14532d;border-color:#22c55e;color:#dcfce7;">Decode &amp; Claim</button>
+            <button id="bg-hint-btn" class="btn btn-sm" style="border-color:#f5c841;color:#fef08a;">💡 Reveal Hint ${rev.length ? '(-10 Scrap)' : '(Free)'}</button>
+          </div>
+        `}
+      </div>
+    `;
+    body.querySelectorAll('.bg-pick-btn').forEach(b => {
+      b.onclick = () => { this.idx = Number(b.dataset.idx); this.lastGuess = ''; this.save(); StoryDialogue.render(false); };
+    });
+    const sub = document.getElementById('bg-submit-btn');
+    const inp = document.getElementById('bg-guess-input');
+    if (sub && inp) {
+      sub.onclick = () => this.submitGuess(inp.value);
+      inp.onkeydown = (e) => { if (e.key === 'Enter') this.submitGuess(inp.value); };
+    }
+    const hb = document.getElementById('bg-hint-btn');
+    if (hb) hb.onclick = () => this.revealHint();
+  }
+};
+CryptogramSystem.load();
+
+const RIVAL_FUNDS_DEF = [
+  { id: 'apex',      name: 'Apex Citadel Quantitative', style: 'Low-Vol Stat Arb',      baseAum: 100000000, color: '#a855f7', beta: 0.35, alphaDrift: 0.00055, vol: 0.0018 },
+  { id: 'meridian',  name: 'Meridian Macro Partners',   style: 'Catalyst Momentum',     baseAum: 100000000, color: '#f59e0b', beta: 0.85, alphaDrift: 0.00035, vol: 0.0034 },
+  { id: 'vanguard',  name: 'Vanguardia Index Trust',    style: 'SPY/QQQ Beta Benchmark',baseAum: 100000000, color: '#94a3b8', beta: 1.00, alphaDrift: 0.00018, vol: 0.0024 },
+  { id: 'bellini',   name: 'Bellini Street Capital',    style: 'Noir Event Syndicate',  baseAum: 100000000, color: '#ef4444', beta: 1.15, alphaDrift: 0.00042, vol: 0.0042 }
+];
+
+const RivalFundsSystem = {
+  basePlayerNlv: 100000,
+  funds: {},
+  playerSeries: [0],
+  tickAccum: 0,
+  maxPoints: 24,
+
+  init() {
+    for (const f of RIVAL_FUNDS_DEF) {
+      if (!this.funds[f.id]) this.funds[f.id] = { retPct: 0, series: [0] };
+    }
+  },
+  load() {
+    this.init();
+    try {
+      const raw = localStorage.getItem('wallst3d_rivals_v1');
+      if (!raw) return;
+      const d = JSON.parse(raw);
+      if (Number.isFinite(d.basePlayerNlv) && d.basePlayerNlv > 0) this.basePlayerNlv = d.basePlayerNlv;
+      if (Array.isArray(d.playerSeries) && d.playerSeries.length) this.playerSeries = d.playerSeries.slice(-this.maxPoints);
+      if (d.funds) {
+        for (const f of RIVAL_FUNDS_DEF) {
+          if (d.funds[f.id] && Array.isArray(d.funds[f.id].series)) {
+            this.funds[f.id] = {
+              retPct: Number(d.funds[f.id].retPct) || 0,
+              series: d.funds[f.id].series.slice(-this.maxPoints)
+            };
+          }
+        }
+      }
+    } catch (_) {}
+  },
+  save() {
+    try {
+      localStorage.setItem('wallst3d_rivals_v1', JSON.stringify({
+        basePlayerNlv: this.basePlayerNlv,
+        playerSeries: this.playerSeries.slice(-this.maxPoints),
+        funds: this.funds
+      }));
+    } catch (_) {}
+  },
+  reset() {
+    this.funds = {};
+    this.playerSeries = [0];
+    this.basePlayerNlv = 100000;
+    this.init();
+    try { localStorage.removeItem('wallst3d_rivals_v1'); } catch (_) {}
+  },
+  getPlayerNLV() {
+    if (typeof PortfolioLedger !== 'undefined' && PortfolioLedger.getNetLiqValue) return Math.max(0, PortfolioLedger.getNetLiqValue());
+    return Math.max(0, Number(RoadmapSystem.netWorth) || 0);
+  },
+  getPlayerReturnPct() {
+    const nlv = this.getPlayerNLV();
+    const base = Math.max(10000, this.basePlayerNlv);
+    return Number((((nlv - base) / base) * 100).toFixed(2));
+  },
+  getProvingGroundInfo() {
+    const nlv = this.getPlayerNLV();
+    const phase = nlv >= 500000 ? 3 : (nlv >= 150000 ? 2 : 1);
+    const label = phase === 3
+      ? 'Phase III — Institutional Syndicate Desk'
+      : phase === 2
+      ? 'Phase II — Catalyst Alpha Scaling'
+      : 'Phase I — Survival & Capital Preservation';
+    const nextGoal = phase === 1 ? 150000 : (phase === 2 ? 500000 : 1000000);
+    const pct = Math.max(0, Math.min(100, Math.round((nlv / nextGoal) * 100)));
+    return { nlv, phase, label, nextGoal, pct };
+  },
+  tick(dt) {
+    this.tickAccum += dt;
+    if (this.tickAccum < 3.5) return;
+    this.tickAccum = 0;
+    this.init();
+    const reg = (typeof MarketEventSystem !== 'undefined' && MarketEventSystem.getActive) ? MarketEventSystem.getActive() : { id: 'NORMAL' };
+    const mktDrift = reg.id === 'BULL_RALLY' ? 0.0022 : reg.id === 'FED_RATE_CUT' ? 0.0018 : reg.id === 'SHORT_SQUEEZE' ? 0.0028 : reg.id === 'FLASH_CRASH' ? -0.0032 : 0.0004;
+    for (const f of RIVAL_FUNDS_DEF) {
+      const st = this.funds[f.id];
+      const shock = (Math.random() - 0.5) * 2 * f.vol;
+      const step = f.alphaDrift + mktDrift * f.beta + shock;
+      st.retPct = Number((st.retPct + step * 100).toFixed(2));
+      st.series.push(st.retPct);
+      if (st.series.length > this.maxPoints) st.series.shift();
+    }
+    const pRet = this.getPlayerReturnPct();
+    this.playerSeries.push(pRet);
+    if (this.playerSeries.length > this.maxPoints) this.playerSeries.shift();
+    this.save();
+  },
+  getLeaderboard() {
+    this.init();
+    const pRet = this.getPlayerReturnPct();
+    const bench = this.funds.vanguard ? this.funds.vanguard.retPct : 0;
+    const rows = RIVAL_FUNDS_DEF.map(f => {
+      const st = this.funds[f.id];
+      return {
+        id: f.id, name: f.name, style: f.style, color: f.color, isPlayer: false,
+        aum: f.baseAum * (1 + st.retPct / 100),
+        retPct: st.retPct,
+        alphaPct: Number((st.retPct - bench).toFixed(2)),
+        series: st.series
+      };
+    });
+    rows.push({
+      id: 'player', name: 'QuantInvests.com (YOU)', style: '$100K Apprentice Desk', color: '#00f2fe', isPlayer: true,
+      aum: this.getPlayerNLV(),
+      retPct: pRet,
+      alphaPct: Number((pRet - bench).toFixed(2)),
+      series: this.playerSeries
+    });
+    rows.sort((a, b) => b.retPct - a.retPct);
+    return rows;
+  },
+  buildMultiCurveSvg() {
+    const rows = this.getLeaderboard();
+    const allPts = [];
+    rows.forEach(r => r.series.forEach(v => allPts.push(v)));
+    if (!allPts.length) allPts.push(0, 1);
+    let minV = Math.min(0, ...allPts);
+    let maxV = Math.max(0.5, ...allPts);
+    const span = Math.max(1.0, maxV - minV);
+    minV -= span * 0.1; maxV += span * 0.1;
+    const W = 560, H = 148, padL = 42, padR = 10, padT = 10, padB = 18;
+    const plotW = W - padL - padR, plotH = H - padT - padB;
+    const yOf = v => padT + plotH - ((v - minV) / (maxV - minV)) * plotH;
+    const zeroY = yOf(0);
+    const lines = rows.map(r => {
+      const s = r.series.length > 1 ? r.series : [0, r.retPct];
+      const pts = s.map((v, i) => {
+        const x = padL + (i / Math.max(1, s.length - 1)) * plotW;
+        return `${x.toFixed(1)},${yOf(v).toFixed(1)}`;
+      }).join(' ');
+      return `<polyline points="${pts}" fill="none" stroke="${r.color}" stroke-width="${r.isPlayer ? '2.8' : '1.7'}" stroke-dasharray="${r.id === 'vanguard' ? '4 3' : 'none'}" stroke-linejoin="round"><title>${r.name}: ${r.retPct >= 0 ? '+' : ''}${r.retPct}%</title></polyline>`;
+    }).join('');
+    return `
+      <svg class="rv-chart-svg" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none">
+        <rect x="0" y="0" width="${W}" height="${H}" fill="rgba(4,8,16,0.65)" rx="5" />
+        <line x1="${padL}" y1="${zeroY.toFixed(1)}" x2="${W - padR}" y2="${zeroY.toFixed(1)}" stroke="rgba(148,163,184,0.35)" stroke-dasharray="3 3" />
+        <text x="4" y="${(padT + 9)}" fill="#94a3b8" font-size="9" font-family="monospace">${maxV >= 0 ? '+' : ''}${maxV.toFixed(1)}%</text>
+        <text x="4" y="${Math.min(H - 6, Math.max(padT + 20, zeroY + 3))}" fill="#cbd5e1" font-size="9" font-family="monospace">0.0%</text>
+        <text x="4" y="${H - 4}" fill="#94a3b8" font-size="9" font-family="monospace">${minV >= 0 ? '+' : ''}${minV.toFixed(1)}%</text>
+        ${lines}
+      </svg>
+    `;
+  },
+  renderProvingGroundStrip() {
+    const pg = this.getProvingGroundInfo();
+    return `
+      <div class="pg-strip">
+        <div style="flex:1; min-width:220px;">
+          <div style="font-family:monospace; font-size:9.5px; color:#00f2fe; font-weight:900; letter-spacing:0.8px;">$100K APPRENTICE PROVING GROUND • ${pg.label.toUpperCase()}</div>
+          <div style="font-size:10.5px; color:#cbd5e1; margin-top:2px;">
+            Live NLV: <b style="color:#46d278;">$${Math.floor(pg.nlv).toLocaleString()}</b> • Next Milestone: <b>$${pg.nextGoal.toLocaleString()}</b> (${pg.pct}%)
+          </div>
+        </div>
+        <div class="pg-phases">
+          <span class="pg-phase-pill ${pg.phase > 1 ? 'done' : 'active'}">I: Preserve</span>
+          <span class="pg-phase-pill ${pg.phase > 2 ? 'done' : (pg.phase === 2 ? 'active' : '')}">II: Scale</span>
+          <span class="pg-phase-pill ${pg.phase === 3 ? 'active' : ''}">III: Syndicate</span>
+        </div>
+      </div>
+    `;
+  },
+  renderPanelHtml() {
+    const rows = this.getLeaderboard();
+    const fmtAum = v => v >= 1e6 ? `$${(v / 1e6).toFixed(2)}M` : `$${Math.round(v).toLocaleString()}`;
+    return `
+      <div class="rv-panel">
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
+          <div style="font-family:monospace; font-size:10.5px; font-weight:900; color:#4ade80; letter-spacing:0.8px;">🏆 $100M INSTITUTIONAL RIVAL FUND LEADERBOARD (NORMALIZED % RETURN)</div>
+          <span style="font-family:monospace; font-size:9.5px; color:#94a3b8;">Fair-Scale % Alpha vs $100M Desks</span>
+        </div>
+        ${this.buildMultiCurveSvg()}
+        <div class="rv-legend">
+          ${rows.map(r => `<span class="rv-legend-item"><span class="rv-dot" style="background:${r.color};"></span>${r.isPlayer ? '<b>YOU</b>' : r.name.split(' ')[0]} <span style="color:${r.retPct >= 0 ? '#4ade80' : '#f87171'};">${r.retPct >= 0 ? '+' : ''}${r.retPct.toFixed(2)}%</span></span>`).join('')}
+        </div>
+        <table class="rv-table">
+          <thead><tr><th>#</th><th>FUND</th><th>STYLE</th><th>LIVE AUM</th><th>% RETURN</th><th>ALPHA VS IDX</th></tr></thead>
+          <tbody>
+            ${rows.map((r, i) => `
+              <tr class="${r.isPlayer ? 'rv-player' : ''}">
+                <td>${i + 1}</td>
+                <td style="color:${r.color};">${r.name}</td>
+                <td style="color:#94a3b8;">${r.style}</td>
+                <td>${fmtAum(r.aum)}</td>
+                <td style="color:${r.retPct >= 0 ? '#4ade80' : '#f87171'};">${r.retPct >= 0 ? '+' : ''}${r.retPct.toFixed(2)}%</td>
+                <td style="color:${r.alphaPct >= 0 ? '#00f2fe' : '#f87171'};">${r.alphaPct >= 0 ? '+' : ''}${r.alphaPct.toFixed(2)}%</td>
+              </tr>
+            `).join('')}
+          </tbody>
+        </table>
+      </div>
+    `;
+  }
+};
+RivalFundsSystem.load();
+
 const StoryDialogue = {
   open: false,
   mode: 'journal', // 'journal' | 'npc'
@@ -4162,13 +4577,29 @@ const StoryDialogue = {
     const tabNpc = document.getElementById('st-tab-npc');
     const tabJrn = document.getElementById('st-tab-journal');
     const tabBp  = document.getElementById('st-tab-blueprint');
+    const tabBg  = document.getElementById('st-tab-broadsheet');
+    const tabRv  = document.getElementById('st-tab-rivals');
     if (tabNpc) tabNpc.classList.toggle('active', this.mode === 'npc');
     if (tabJrn) tabJrn.classList.toggle('active', this.mode === 'journal');
     if (tabBp)  tabBp.classList.toggle('active', this.mode === 'blueprint');
+    if (tabBg)  tabBg.classList.toggle('active', this.mode === 'broadsheet');
+    if (tabRv)  tabRv.classList.toggle('active', this.mode === 'rivals');
     VoiceActors.syncBadge();
 
     const body = document.getElementById('story-body');
     if (!body) return;
+
+    if (this.mode === 'broadsheet') {
+      VoiceActors.stop();
+      CryptogramSystem.renderInto(body);
+      return;
+    }
+
+    if (this.mode === 'rivals') {
+      VoiceActors.stop();
+      body.innerHTML = RivalFundsSystem.renderProvingGroundStrip() + RivalFundsSystem.renderPanelHtml();
+      return;
+    }
 
     if (this.mode === 'blueprint') {
       VoiceActors.stop();
@@ -4331,6 +4762,7 @@ const StoryDialogue = {
           showToast('💬 MARCO: "Step right past the red velvet curtain. Don Sal respects sharp traders."');
           this.speaker = 'don'; this.render(true);
         }},
+        { lbl: '📰 Crack Daily Broadsheet Market Cryptogram', col: '#f5c841', fn: () => { this.mode = 'broadsheet'; this.render(false); } },
         { lbl: '📖 Open 4-Act Story Chronicle', col: '#00f2fe', fn: () => { this.mode = 'journal'; this.render(); } }
       ];
     } else if (this.speaker === 'vinny') {
@@ -4446,6 +4878,10 @@ const stTabJrn = document.getElementById('st-tab-journal');
 if (stTabJrn) stTabJrn.onclick = () => { StoryDialogue.mode = 'journal'; StoryDialogue.render(false); };
 const stTabBp = document.getElementById('st-tab-blueprint');
 if (stTabBp) stTabBp.onclick = () => { StoryDialogue.mode = 'blueprint'; StoryDialogue.render(false); };
+const stTabBg = document.getElementById('st-tab-broadsheet');
+if (stTabBg) stTabBg.onclick = () => { StoryDialogue.mode = 'broadsheet'; StoryDialogue.render(false); };
+const stTabRv = document.getElementById('st-tab-rivals');
+if (stTabRv) stTabRv.onclick = () => { StoryDialogue.mode = 'rivals'; StoryDialogue.render(false); };
 const stVoiceBtn = document.getElementById('st-voice-btn');
 if (stVoiceBtn) stVoiceBtn.onclick = () => {
   VoiceActors.enabled = !VoiceActors.enabled;
@@ -6758,6 +7194,7 @@ const TradeDeskSystem = {
 
   tick(dt) {
     this.initQuotes();
+    if (typeof RivalFundsSystem !== 'undefined' && RivalFundsSystem.tick) RivalFundsSystem.tick(dt);
     // Tick open position countdowns continuously (even while walking outside HQ!)
     let expiredIds = null;
     for (const p of this.positions) {
@@ -6938,6 +7375,7 @@ const TradeDeskSystem = {
         <div class="td-edu-txt"><b>Why It Moves:</b> ${edu.why}</div>
         <div class="td-edu-txt" style="color:#fde68a;"><b>Risk Discipline:</b> ${edu.risk}</div>
       </div>
+      ${typeof RivalFundsSystem !== 'undefined' ? RivalFundsSystem.renderProvingGroundStrip() : ''}
 
       <div class="td-kpis">
         <div class="td-kpi"><span>NET LIQ VALUE (NLV)</span><b id="td-kpi-aum" style="color:#46d278;">$${(typeof PortfolioLedger !== 'undefined' ? PortfolioLedger.getNetLiqValue() : Math.floor(RoadmapSystem.netWorth)).toLocaleString()}</b></div>
@@ -7071,6 +7509,7 @@ const TradeDeskSystem = {
           `).join('')}
         </div>
       ` : ''}
+      ${typeof RivalFundsSystem !== 'undefined' ? RivalFundsSystem.renderPanelHtml() : ''}
     `;
 
     const nextCat = document.getElementById('td-next-cat');
@@ -7684,6 +8123,22 @@ const ENG_TASKS = [
     hintCmd: 'cat /var/log/trading.log | grep ERROR > /tmp/errors.txt', altCmd: 'cat /var/log/trading.log | grep ERROR | wc -l',
     reward: { scrap: 280, tech: 2, gpu: 2, fiber: 2, cash: 250000 },
     check: st => st.exportedIncident
+  },
+  {
+    id: 'audit_contract', num: 13, video: 'Syndicate Arc • Contract Audit',
+    title: 'Inspect Legacy Token Contract',
+    goal: 'Read /etc/legacy_token.contract and grep MIGRATE inside /var/log/token_audit.log to audit the Bellini v1 → v2 token migration.',
+    hintCmd: 'cat /etc/legacy_token.contract', altCmd: 'grep MIGRATE /var/log/token_audit.log',
+    reward: { scrap: 150, tech: 1, gpu: 0, fiber: 1, cash: 75000 },
+    check: st => st.readLegacyContract && st.grepMigrateLog
+  },
+  {
+    id: 'audit_migrate', num: 14, video: 'Syndicate Arc • v2 Migration',
+    title: 'Sign v2 Token Migration Proof',
+    goal: 'Export migration proof to /tmp/token_v2.sig using redirection (cat /var/log/token_audit.log | grep MIGRATE > /tmp/token_v2.sig).',
+    hintCmd: 'cat /var/log/token_audit.log | grep MIGRATE > /tmp/token_v2.sig', altCmd: 'cat /tmp/token_v2.sig',
+    reward: { scrap: 200, tech: 1, gpu: 1, fiber: 1, cash: 150000 },
+    check: st => st.signedTokenMigration
   }
 ];
 
@@ -7695,7 +8150,8 @@ const EngFloorSystem = {
     ranPwd: false, ranLsRoot: false, readQuantConf: false, ranMkdir: false, ranTouchOrCp: false,
     foundLogError: false, foundHiddenKey: false, chmodDeploy: false, killedRogue: false,
     ranDf: false, ranApt: false, ranMan: false,
-    hardenedKey: false, ranFree: false, ranSs: false, ranCurl: false, restartedRouter: false, exportedIncident: false
+    hardenedKey: false, ranFree: false, ranSs: false, ranCurl: false, restartedRouter: false, exportedIncident: false,
+    readLegacyContract: false, grepMigrateLog: false, signedTokenMigration: false
   },
   envVars: { USER: 'quant', HOME: '/home/quant', SHELL: '/bin/bash', QUANT_ENV: 'PROD_WALLST_3F', PATH: '/usr/local/bin:/usr/bin:/bin' },
   routerRestarts: 0,
@@ -7709,12 +8165,22 @@ const EngFloorSystem = {
     return {
       '/': { type: 'dir', children: ['bin', 'etc', 'var', 'home', 'proc', 'tmp'] },
       '/bin': { type: 'dir', children: ['bash', 'cat', 'cd', 'chmod', 'cp', 'df', 'find', 'grep', 'kill', 'less', 'ls', 'man', 'mkdir', 'mv', 'ps', 'pwd', 'rm', 'sudo', 'tail', 'touch'] },
-      '/etc': { type: 'dir', children: ['quant.conf', 'hostname', 'hosts'] },
+      '/etc': { type: 'dir', children: ['quant.conf', 'hostname', 'hosts', 'legacy_token.contract'] },
       '/etc/quant.conf': { type: 'file', perm: '-rw-r--r--', size: 312, content: '# QuantInvests.com 3F Linux Trading Engine Config\nCLUSTER_NODE=wallst-hq-3f\nNYSE_FEED=100GbE-MULTICAST\nMAX_LATENCY_US=14\nAI_CORE_GPU=NVDA-TENSOR\nLOG_PATH=/var/log/trading.log' },
+      '/etc/legacy_token.contract': { type: 'file', perm: '-rw-r-----', size: 348, content: '# Bellini Syndicate Legacy Token Contract (OFFLINE AUDIT SIM)\nCONTRACT_VER=v1_DEPRECATED\nNONCE_STATUS=REPLAY_EXPOSED\nOWNER=SYNDICATE_BROAD_ST\nTARGET_SPEC=v2_ED25519_MIGRATION\nSIGN_PROOF_PATH=/tmp/token_v2.sig' },
       '/etc/hostname': { type: 'file', perm: '-rw-r--r--', size: 15, content: 'wallst-hq-3f' },
       '/etc/hosts': { type: 'file', perm: '-rw-r--r--', size: 84, content: '127.0.0.1   localhost wallst-hq-3f\n10.40.0.11  nyse-colo-feed.internal' },
       '/var': { type: 'dir', children: ['log'] },
-      '/var/log': { type: 'dir', children: ['trading.log', 'syslog'] },
+      '/var/log': { type: 'dir', children: ['trading.log', 'syslog', 'token_audit.log'] },
+      '/var/log/token_audit.log': {
+        type: 'file', perm: '-rw-r-----', size: 420,
+        content: [
+          '09:40:02 [AUDIT]    Scanning Bellini Syndicate legacy v1 contract...',
+          '09:40:05 [CRITICAL] LEGACY_SIG_REPLAY detected on nonce bucket 0x04A',
+          '09:40:09 [AUDIT]    MIGRATE_FLAG=READY_V2 -> export proof to /tmp/token_v2.sig',
+          '09:40:11 [INFO]     v2 ED25519 migration preserves all verified balances.'
+        ].join('\n')
+      },
       '/var/log/trading.log': {
         type: 'file', perm: '-rw-r-----', size: 1840,
         content: [
@@ -7784,7 +8250,8 @@ const EngFloorSystem = {
       ranPwd: false, ranLsRoot: false, readQuantConf: false, ranMkdir: false, ranTouchOrCp: false,
       foundLogError: false, foundHiddenKey: false, chmodDeploy: false, killedRogue: false,
       ranDf: false, ranApt: false, ranMan: false,
-      hardenedKey: false, ranFree: false, ranSs: false, ranCurl: false, restartedRouter: false, exportedIncident: false
+      hardenedKey: false, ranFree: false, ranSs: false, ranCurl: false, restartedRouter: false, exportedIncident: false,
+      readLegacyContract: false, grepMigrateLog: false, signedTokenMigration: false
     };
     this.routerRestarts = 0;
     this.cwd = '/home/quant';
@@ -8049,6 +8516,7 @@ const EngFloorSystem = {
         const node = this.vfs[target];
         if (!node || node.type !== 'file') return { err: `${cmd}: ${targetArg}: No such file` };
         if (target === '/etc/quant.conf') this.flags.readQuantConf = true;
+        if (target === '/etc/legacy_token.contract') this.flags.readLegacyContract = true;
         if (target === '/home/quant/.alpha_key') this.flags.foundHiddenKey = true;
         text = node.content || '';
       }
@@ -8073,6 +8541,7 @@ const EngFloorSystem = {
       const re = new RegExp(pat.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'i');
       const hits = text.split('\n').filter(l => re.test(l));
       if (hits.some(l => l.includes('4092') || l.includes('ERROR'))) this.flags.foundLogError = true;
+      if (hits.some(l => l.includes('MIGRATE_FLAG=READY_V2'))) this.flags.grepMigrateLog = true;
       return { out: hits.length ? hits.join('\n') : `(no matches for "${pat}")` };
     }
     if (cmd === 'find') {
@@ -8233,6 +8702,7 @@ const EngFloorSystem = {
           this.vfs[dst] = { type: 'file', perm: '-rw-r--r--', size: finalText.length, content: finalText };
           if (!this.vfs[par].children.includes(base)) this.vfs[par].children.push(base);
           this.flags.exportedIncident = true;
+          if (dst === '/tmp/token_v2.sig') this.flags.signedTokenMigration = true;
           this.termLines.push({ cls: 'ok', txt: `[REDIRECT] Wrote ${finalText.length} bytes → ${dst}` });
         }
       } else if (!failed && pipeData) {
@@ -10153,6 +10623,12 @@ const QIIQSystem = {
   txSeq: 1,
   rigDraws: [],
   rigsDirty: true,
+  // Step 123: Live 4F PDU / Breaker Load Stress Event & Interactive EPO Reset
+  stressActive: false,
+  stressTimer: 0,
+  stressCooldown: 165,
+  stressSide: 'west',
+  stressEventsCleared: 0,
 
   init() {
     qiiqModal = document.getElementById('qiiq-modal');
@@ -10644,6 +11120,57 @@ const QIIQSystem = {
     this.syncHUD();
     if (this.open) this.render();
   },
+  getLoadBalanceStats() {
+    const westRigs = this.rigs.filter(r => r.rack >= 0 && r.rack < 4).length;
+    const eastRigs = this.rigs.filter(r => r.rack >= 4 && r.rack < 8).length;
+    const surgeW = (this.stressActive && this.stressSide === 'west') ? 22.5 : 0;
+    const surgeE = (this.stressActive && this.stressSide === 'east') ? 22.5 : 0;
+    const westKw = Number((6.4 + westRigs * 2.8 + surgeW).toFixed(1));
+    const eastKw = Number((6.4 + eastRigs * 2.8 + surgeE).toFixed(1));
+    const westPct = Math.min(99, Math.round((westKw / 48.0) * 100));
+    const eastPct = Math.min(99, Math.round((eastKw / 48.0) * 100));
+    return { westRigs, eastRigs, westKw, eastKw, westPct, eastPct, maxPct: Math.max(westPct, eastPct) };
+  },
+  triggerStressEvent(manual = false) {
+    if (this.stressActive) return;
+    const lb = this.getLoadBalanceStats();
+    this.stressSide = lb.westRigs >= lb.eastRigs ? 'west' : 'east';
+    this.stressActive = true;
+    this.stressTimer = 75;
+    this.stressCooldown = 210;
+    if (typeof SoundFX !== 'undefined' && SoundFX.heliWarning) SoundFX.heliWarning();
+    showToast(`⚡ 4F ${this.stressSide.toUpperCase()} PDU SURGE (>80% BREAKER)! Flip EPO / ATS Reset in [Q] or at ConEd [E]!`);
+    if (typeof CompanionSystem !== 'undefined') {
+      CompanionSystem.announce('GRID', `CRITICAL: 4F QIIQ ${this.stressSide.toUpperCase()} 42U PDU breached 80% continuous breaker margin! Flip the red EPO / ATS Reset in [Q] or at ConEd Substation.`, 'rose', false, 'critical');
+    }
+    if (typeof NewsBroadcastSystem !== 'undefined' && NewsBroadcastSystem.triggerAlert) {
+      NewsBroadcastSystem.triggerAlert('coned_overload', { autoOpen: !!manual });
+    }
+    if (this.open) this.render();
+  },
+  resetEpoAndBalance(source = 'epo') {
+    if (!this.stressActive) {
+      showToast('● 4F A/B PDUs balanced (<80% margin) — EPO / ATS armed & ready.');
+      return;
+    }
+    this.stressActive = false;
+    this.stressTimer = 0;
+    this.stressEventsCleared++;
+    this.cryo = Math.min(100, this.cryo + 10);
+    this.qiiq += 12.0;
+    this.qst += 35;
+    if (typeof player !== 'undefined') player.scrap = (player.scrap || 0) + 40;
+    if (typeof MonumentSystem !== 'undefined') MonumentSystem.syncUI();
+    this.logTx('EPO-RESET', '+12.00 QIIQ • +35 QST', `Cleared ${this.stressSide.toUpperCase()} 4F PDU surge (${source})`);
+    if (typeof SoundFX !== 'undefined' && SoundFX.card) SoundFX.card();
+    showToast(`🔴 EPO / ATS RESET COMPLETE! +12.00 QIIQ, +35 QST, +40 Scrap & +10% CRYO!`);
+    if (typeof CompanionSystem !== 'undefined') {
+      CompanionSystem.announce('GRID', `4F ${this.stressSide.toUpperCase()} PDU surge cleared via EPO/ATS reset! +12.00 QIIQ, +35 QST, +40 Scrap & +10% CRYO burst.`, 'emerald', false, 'high');
+    }
+    this.save();
+    this.syncHUD();
+    if (this.open) this.render();
+  },
   mineBlock() {
     const pb = this.getPowerBreakdown();
     const poolQiiq = QIIQ_POOL_QIIQ * pb.share;
@@ -10679,6 +11206,19 @@ const QIIQSystem = {
     if (this.storeCycleEndsAt > 0 && Date.now() >= this.storeCycleEndsAt) {
       this.rotateFlashStore(false);
     }
+    // Step 123: Optional 4F PDU / Breaker Load Stress countdown
+    if (this.stressActive) {
+      this.stressTimer -= dt;
+      if (this.stressTimer <= 0) {
+        this.stressActive = false;
+        this.stressTimer = 0;
+        this.cryo = Math.max(0, this.cryo - 8);
+        showToast('⚠ 4F BREAKER THERMAL TRIP — Auto-reset complete (-8% CRYO).');
+        if (this.open) this.render();
+      }
+    } else if (this.stressCooldown > 0) {
+      this.stressCooldown = Math.max(0, this.stressCooldown - dt);
+    }
     this.hudTimer += dt;
     if (this.hudTimer >= 0.5) {
       this.hudTimer = 0;
@@ -10686,6 +11226,8 @@ const QIIQSystem = {
       if (this.open && this.tab === 'mining') {
         const tm = document.getElementById('qiiq-blk-timer');
         if (tm) tm.textContent = this.formatTime(this.blockTimer);
+        const st = document.getElementById('qiiq-stress-timer');
+        if (st && this.stressActive) st.textContent = `${Math.ceil(this.stressTimer)}s`;
       }
       if (this.open && this.tab === 'store') {
         const remStr = this.formatHMS(this.storeCycleEndsAt - Date.now());
@@ -10729,7 +11271,22 @@ const QIIQSystem = {
     if (!body) return;
 
     if (this.tab === 'mining') {
-      body.innerHTML = `
+      const lb = this.getLoadBalanceStats();
+      const stressBar = this.stressActive
+        ? `<div class="qiiq-card" style="margin-bottom:10px;border-color:#ef4444;background:rgba(69,10,10,0.68);display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;">
+            <div>
+              <div style="font-family:monospace;font-size:11px;font-weight:900;color:#fca5a5;">🔴 ACTIVE 4F ${this.stressSide.toUpperCase()} PDU BREAKER SURGE • <span id="qiiq-stress-timer">${Math.ceil(this.stressTimer)}s</span></div>
+              <div style="font-size:11px;color:#fecaca;margin-top:2px;">West PDU: <b>${lb.westKw} kW (${lb.westPct}%)</b> • East PDU: <b>${lb.eastKw} kW (${lb.eastPct}%)</b> — Exceeds 80% continuous breaker margin!</div>
+            </div>
+            <button class="qiiq-btn" id="qiiq-epo-reset-btn" style="background:#991b1b;border-color:#f87171;color:#fff;font-weight:900;">🔴 FLIP EPO / ATS RESET (+12 QIIQ)</button>
+          </div>`
+        : `<div class="qiiq-card" style="margin-bottom:10px;border-color:rgba(0,242,254,0.28);display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;">
+            <div style="font-family:monospace;font-size:10.5px;color:#cbd5e1;">
+              ⚡ <b>4F A/B PDU LOAD:</b> West <b style="color:#4ade80;">${lb.westKw} kW (${lb.westPct}%)</b> • East <b style="color:#4ade80;">${lb.eastKw} kW (${lb.eastPct}%)</b> • Cleared: ${this.stressEventsCleared}
+            </div>
+            <button class="qiiq-btn sm" id="qiiq-stress-test-btn" style="border-color:#f59e0b;color:#fde68a;">⚡ Trigger Load Surge Test</button>
+          </div>`;
+      body.innerHTML = `${stressBar}
         <div class="qiiq-hero-grid">
           <div class="qiiq-card glow-cyan">
             <div class="qiiq-card-lbl">NEXT SIMULATED COMPUTE BLOCK #${this.blockHeight + 1}</div>
@@ -10778,6 +11335,8 @@ const QIIQSystem = {
           <div class="qiiq-tx-list">${this.ledger.slice(0, 6).map(tx => `<div class="qiiq-tx-row"><span class="qiiq-tx-k">${tx.kind}</span><b>${tx.amount}</b><span style="color:#94a3b8;">${tx.note}</span><span style="color:#64748b;margin-left:auto;">${tx.time}</span></div>`).join('')}</div>
         </div>`;
       const bBtn = document.getElementById('qiiq-burst-btn'); if (bBtn) bBtn.onclick = () => this.triggerCalibrationBurst();
+      const epoBtn = document.getElementById('qiiq-epo-reset-btn'); if (epoBtn) epoBtn.onclick = () => this.resetEpoAndBalance('4f-modal');
+      const tstBtn = document.getElementById('qiiq-stress-test-btn'); if (tstBtn) tstBtn.onclick = () => this.triggerStressEvent(true);
       const gArc = document.getElementById('qiiq-go-arcade'); if (gArc) gArc.onclick = () => { this.tab = 'arcade'; this.render(); };
       const dBtn = document.getElementById('qiiq-daily-btn'); if (dBtn) dBtn.onclick = () => this.claimDailyQst();
       const c1 = document.getElementById('qiiq-cryo-qst'); if (c1) c1.onclick = () => this.refillCryo('qst');

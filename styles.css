@@ -2140,3 +2140,67 @@ body.driving #equip-belt { display: none; }
   border-color: var(--ch-col, #00f2fe); box-shadow: 0 0 10px rgba(0, 242, 254, 0.32);
 }
 .news-cta-row { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+
+/* Step 122: Daily Broadsheet Cryptogram, $100K Apprentice Proving Ground & $100M Rival Funds */
+.pg-strip {
+  display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+  padding: 8px 11px; margin-bottom: 10px; border-radius: 7px;
+  background: linear-gradient(90deg, rgba(14, 24, 44, 0.94), rgba(8, 36, 48, 0.88));
+  border: 1px solid rgba(0, 242, 254, 0.35);
+}
+.pg-phases { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+.pg-phase-pill {
+  font-family: monospace; font-size: 9.5px; font-weight: 800; padding: 3px 8px;
+  border-radius: 999px; border: 1px solid rgba(148, 163, 184, 0.3); color: #94a3b8;
+  background: rgba(15, 23, 42, 0.75);
+}
+.pg-phase-pill.done { border-color: #22c55e; color: #86efac; background: rgba(20, 83, 45, 0.45); }
+.pg-phase-pill.active { border-color: #00f2fe; color: #cffafe; background: rgba(8, 51, 68, 0.8); box-shadow: 0 0 8px rgba(0, 242, 254, 0.28); }
+
+.bg-paper {
+  background: linear-gradient(180deg, rgba(36, 30, 22, 0.96), rgba(22, 18, 14, 0.96));
+  border: 1px solid rgba(245, 200, 65, 0.45); border-radius: 8px; padding: 14px 16px;
+}
+.bg-masthead {
+  display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: 6px;
+  border-bottom: 2px double rgba(245, 200, 65, 0.45); padding-bottom: 7px; margin-bottom: 10px;
+}
+.bg-cipher-box {
+  font-family: monospace; font-size: 16px; font-weight: 900; letter-spacing: 2px; line-height: 1.75;
+  color: #fde68a; background: rgba(10, 8, 6, 0.72); border: 1px dashed rgba(245, 200, 65, 0.45);
+  border-radius: 6px; padding: 12px 14px; text-align: center; margin-bottom: 10px;
+}
+.bg-decode-preview {
+  font-family: monospace; font-size: 13px; letter-spacing: 1.6px; color: #86efac;
+  background: rgba(6, 26, 18, 0.55); border: 1px solid rgba(34, 197, 94, 0.28);
+  border-radius: 5px; padding: 8px 11px; text-align: center; margin-bottom: 10px;
+}
+.bg-hint-chips { display: flex; flex-wrap: wrap; gap: 5px; margin-bottom: 10px; }
+.bg-hint-chip {
+  font-family: monospace; font-size: 10px; font-weight: 800; padding: 2px 7px;
+  border-radius: 4px; background: rgba(245, 200, 65, 0.14); border: 1px solid rgba(245, 200, 65, 0.45);
+  color: #fef08a;
+}
+.bg-input-row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+.bg-input {
+  flex: 1; min-width: 220px; padding: 8px 11px; border-radius: 6px;
+  background: rgba(8, 12, 20, 0.92); border: 1px solid rgba(245, 200, 65, 0.45);
+  color: #fef9c3; font-family: monospace; font-size: 12.5px; text-transform: uppercase;
+}
+.bg-input:focus { outline: none; border-color: #00f2fe; }
+
+.rv-panel {
+  background: rgba(8, 13, 24, 0.92); border: 1px solid rgba(255, 255, 255, 0.11);
+  border-radius: 7px; padding: 10px 12px; margin-top: 10px;
+}
+.rv-chart-svg { width: 100%; height: 150px; display: block; margin-top: 6px; }
+.rv-legend { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 6px; font-family: monospace; font-size: 10px; color: #cbd5e1; }
+.rv-legend-item { display: flex; align-items: center; gap: 5px; }
+.rv-dot { width: 9px; height: 9px; border-radius: 50%; display: inline-block; }
+.rv-table { width: 100%; border-collapse: collapse; font-family: monospace; font-size: 10.5px; margin-top: 8px; }
+.rv-table th {
+  text-align: left; color: #7dd3fc; font-size: 9px; letter-spacing: 0.6px;
+  padding: 5px 6px; border-bottom: 1px solid rgba(0, 242, 254, 0.25);
+}
+.rv-table td { padding: 6px; border-bottom: 1px solid rgba(255, 255, 255, 0.06); color: #e2e8f0; }
+.rv-table tr.rv-player td { background: rgba(0, 242, 254, 0.08); font-weight: 800; }
